@@ -185,7 +185,15 @@ export function Importer() {
 }
 
 /* ---------------- Upload papers ---------------- */
-type QItem = { key: string; file: File; subject: string; year: string; state: "ready" | "busy" | "done" | "error"; msg?: string };
+type QItem = { key: string; file: File; subject: string; year: string; state: "ready" | "busy" | "done" | "error"; msg?: string; set?: string; from?: string };
+// "Mathmatics_Std" → "Mathmatics Std", "341_Typography and Computer Applications (New)" → { name: "Typography and Computer Applications (New)", code: "341" }
+const nameFromFile = (stem: string) => {
+  const m = stem.match(/^(\d{1,4})[_\s-]+(.+)$/); const raw = (m ? m[2] : stem).replace(/[_]+/g, " ").replace(/\s{2,}/g, " ").trim();
+  const name = raw.replace(/\b([a-z])/g, (c) => c.toUpperCase()).replace(/\b(And|Of|In|The|For|With|To)\b/g, (w, _x, i) => (i ? w.toLowerCase() : w))
+    .replace(/\bMathmatics\b/i, "Mathematics").replace(/\bStd\b/, "Standard");
+  return { name, code: m ? m[1] : "" };
+};
+const isSetCode = (stem: string) => /^[\d\s\-_./()a-z]{0,3}[\d][\d\-_./]*[a-z]?$/i.test(stem.trim()) || /^set\b/i.test(stem.trim());
 const MAX = 25 * 1024 * 1024;
 export function Uploader() {
   const sb = supabase()!;
@@ -200,33 +208,70 @@ export function Uploader() {
   useEffect(() => { if (!program) { setSubjects([]); return; } sb.from("subjects").select("*").eq("program_id", program).eq("active", true).order("sort").order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, program]);
   const bodyOpts = useMemo(() => { const s = bodyQ.toLowerCase(); return bodies.filter((b) => b.category_id === cat && b.active && (!s || `${b.name} ${b.short_name || ""}`.toLowerCase().includes(s))).slice(0, 200); }, [bodies, cat, bodyQ]);
 
-  const guess = (name: string) => {
-    const base = name.replace(/\.pdf$/i, ""); const y = base.match(/(19|20)\d{2}/)?.[0] || "";
-    const low = base.toLowerCase(); const s = subjects.find((x) => low.includes(x.name.toLowerCase()) || (x.code && low.includes(x.code.toLowerCase())));
-    return { subject: s?.id || (subjects.length === 1 ? subjects[0].id : ""), year: y };
+  // Subject from the file name (or the ZIP's name when the PDF inside is only a set code). No AI involved.
+  const guess = (name: string, zipName = "") => {
+    const base = name.replace(/\.pdf$/i, "").split("/").pop()!; const zbase = zipName.replace(/\.zip$/i, "").split("/").pop()!;
+    const y = (base.match(/(19|20)\d{2}/) || zbase.match(/(19|20)\d{2}/))?.[0] || "";
+    const setOnly = !!zbase && isSetCode(base.replace(/(19|20)\d{2}/g, ""));
+    const src = setOnly ? zbase : base;
+    const low = src.toLowerCase().replace(/[_]+/g, " "); const s = subjects.find((x) => low.includes(x.name.toLowerCase()) || (x.code && new RegExp(`(^|\\D)${x.code.toLowerCase()}(\\D|$)`).test(low.split(" ")[0])));
+    const nf = nameFromFile(src.replace(/(19|20)\d{2}/g, "").trim());
+    const subject = s?.id || (subjects.length === 1 ? subjects[0].id : nf.name.length >= 2 ? `new:${nf.name}|${nf.code}` : "");
+    return { subject, year: y, set: setOnly ? `Set ${base.replace(/^set\s*/i, "")}` : "" };
   };
-  const add = (files: FileList | null) => {
+  const add = async (files: FileList | null) => {
     if (!files) return; setMsg(null);
     const list = Array.from(files); // copy now: the input is cleared right after this call
-    setQueue((q) => [...q, ...list.map((f) => { const g = guess(f.name); const bad = !/\.pdf$/i.test(f.name) && f.type !== "application/pdf" ? "Not a PDF" : f.size > MAX ? "Larger than 25 MB" : "";
-      return { key: `${f.name}-${f.size}-${Math.random()}`, file: f, subject: g.subject, year: g.year || defYear, state: bad ? "error" : "ready", msg: bad } as QItem; })]);
+    const items: QItem[] = [];
+    for (const f of list) {
+      if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) {
+        try {
+          const JSZip = (await import("jszip")).default; const zip = await JSZip.loadAsync(f);
+          const pdfs = Object.values(zip.files).filter((e) => !e.dir && /\.pdf$/i.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name));
+          if (!pdfs.length) { items.push({ key: `${f.name}-${Math.random()}`, file: f, subject: "", year: defYear, state: "error", msg: "No PDFs inside this ZIP" }); continue; }
+          for (const e of pdfs) {
+            const blob = await e.async("blob"); const file = new File([blob], e.name.split("/").pop()!, { type: "application/pdf" });
+            const g = guess(e.name, f.name);
+            items.push({ key: `${f.name}-${e.name}-${Math.random()}`, file, subject: g.subject, year: g.year || defYear, set: g.set, from: f.name, state: file.size > MAX ? "error" : "ready", msg: file.size > MAX ? "Larger than 25 MB" : "" });
+          }
+        } catch { items.push({ key: `${f.name}-${Math.random()}`, file: f, subject: "", year: defYear, state: "error", msg: "Could not open this ZIP" }); }
+        continue;
+      }
+      const g = guess(f.name); const bad = !/\.pdf$/i.test(f.name) && f.type !== "application/pdf" ? "Not a PDF or ZIP" : f.size > MAX ? "Larger than 25 MB" : "";
+      items.push({ key: `${f.name}-${f.size}-${Math.random()}`, file: f, subject: g.subject, year: g.year || defYear, state: bad ? "error" : "ready", msg: bad });
+    }
+    setQueue((q) => [...q, ...items]);
   };
+  // the class/course was picked after the files were added: match the names again
+  useEffect(() => { if (!subjects.length) return; setQueue((q) => q.map((it) => (it.state === "ready" && (!it.subject || it.subject.startsWith("new:")) ? { ...it, subject: guess(it.file.name, it.from).subject || it.subject } : it))); }, [subjects]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = (k: string, p: Partial<QItem>) => setQueue((q) => q.map((x) => (x.key === k ? { ...x, ...p } : x)));
   const b = bodies.find((x) => x.id === body); const pr = programs.find((x) => x.id === program);
   const upload = async () => {
     if (!program) { setMsg({ ok: false, t: "Pick the board/exam and class/course first." }); return; }
-    setRunning(true); setMsg(null); let ok = 0;
+    setRunning(true); setMsg(null); let ok = 0; const made = new Map<string, Subject>();
     for (const it of queue.filter((x) => x.state === "ready")) {
       if (!it.subject) { patch(it.key, { state: "error", msg: "Pick a subject" }); continue; }
-      const s = subjects.find((x) => x.id === it.subject)!;
+      let s = subjects.find((x) => x.id === it.subject);
+      if (!s && it.subject.startsWith("new:")) {
+        const [name, code] = it.subject.slice(4).split("|");
+        s = made.get(name.toLowerCase());
+        if (!s) {
+          const { data, error } = await sb.from("subjects").upsert({ program_id: program, name, ...(code ? { code } : {}) }, { onConflict: "program_id,name" }).select("*").single();
+          if (error) { patch(it.key, { state: "error", msg: `New subject: ${error.message}` }); continue; }
+          s = data as Subject; made.set(name.toLowerCase(), s);
+        }
+      }
+      if (!s) { patch(it.key, { state: "error", msg: "Pick a subject" }); continue; }
+      const v = `${variant.trim() || "Main exam"}${it.set ? ` · ${it.set}` : ""}`;
       patch(it.key, { state: "busy", msg: "Uploading…" });
-      const path = `${slug(b?.short_name || b?.name || "body")}/${it.year}/${slug(pr?.name || "")}-${slug(s.code || s.name)}-${slug(variant)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
+      const path = `${slug(b?.short_name || b?.name || "body")}/${it.year}/${slug(pr?.name || "")}-${slug(s.code || s.name)}-${slug(v)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
       const up = await sb.storage.from(BUCKET).upload(path, it.file, { contentType: "application/pdf", upsert: false });
       if (up.error) { patch(it.key, { state: "error", msg: up.error.message }); continue; }
-      const ins = await sb.from("papers").insert({ subject_id: it.subject, year: Number(it.year), variant: variant.trim() || "Main exam", language, memory_based: memory, has_solutions: solutions, file_path: path, file_size: it.file.size });
+      const ins = await sb.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: path, file_size: it.file.size });
       if (ins.error) { await sb.storage.from(BUCKET).remove([path]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? "This paper already exists" : ins.error.message }); continue; }
       ok++; patch(it.key, { state: "done", msg: "Published" });
     }
+    if (made.size) setSubjects((o) => [...o, ...[...made.values()].filter((m) => !o.some((x) => x.id === m.id))]);
     setRunning(false); setMsg({ ok: ok > 0, t: ok ? `${ok} paper${ok > 1 ? "s" : ""} published. They are live now.` : "Nothing was uploaded. Check the rows below." });
   };
   const ready = queue.filter((x) => x.state === "ready").length;
@@ -247,14 +292,14 @@ export function Uploader() {
       </div>
       <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>2. Add PDFs</h2><p className="hint">If the file name contains the subject and year (e.g. <code>Physics 2023.pdf</code>), they fill in automatically.</p></div>
       <label className={`drop ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
-        <input type="file" accept="application/pdf,.pdf" multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
-        <b>Tap to choose PDFs, or drop them here</b><span className="hint">Up to 25 MB each · many at once</span>
+        <input type="file" accept="application/pdf,.pdf,.zip,application/zip" multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        <b>Tap to choose PDFs or ZIPs, or drop them here</b><span className="hint">No AI used · a ZIP like <code>Mathematics.zip</code> becomes one paper per set · new subjects are created from the names</span>
       </label>
       {queue.length > 0 && <div className="queue">{queue.map((it) => (
         <div className="qrow" key={it.key}>
-          <div className="fname" title={it.file.name}>{it.file.name}<br /><span>{fmtSize(it.file.size)}</span></div>
+          <div className="fname" title={it.file.name}>{it.file.name}<br /><span>{fmtSize(it.file.size)}{it.from ? ` · from ${it.from}` : ""}{it.set ? ` · ${it.set}` : ""}</span></div>
           <div className="select"><select aria-label="Subject" value={it.subject} disabled={it.state === "busy" || it.state === "done"} onChange={(e) => patch(it.key, { subject: e.target.value, ...(it.msg === "Pick a subject" ? { state: "ready", msg: "" } : {}) })}>
-            <option value="">{subjects.length ? "Subject…" : "Pick a course first"}</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.code ? `${s.code} · ` : ""}{s.name}</option>)}</select></div>
+            <option value="">{subjects.length ? "Subject…" : "Pick a course first"}</option>{it.subject.startsWith("new:") && <option value={it.subject}>+ New: {it.subject.slice(4).split("|")[0]}</option>}{subjects.map((s) => <option key={s.id} value={s.id}>{s.code ? `${s.code} · ` : ""}{s.name}</option>)}</select></div>
           <div className="select"><select aria-label="Year" value={it.year} disabled={it.state === "busy" || it.state === "done"} onChange={(e) => patch(it.key, { year: e.target.value })}>{years.map((y) => <option key={y}>{y}</option>)}</select></div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
             <span className={`status ${it.state === "done" ? "ok" : it.state === "error" ? "err" : it.state === "busy" ? "busy" : ""}`}>{it.msg || "Ready"}</span>
