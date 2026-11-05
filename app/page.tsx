@@ -1,111 +1,59 @@
 import Link from "next/link";
 import Finder from "@/components/Finder";
-import YearMatrix from "@/components/YearMatrix";
+import Mascot from "@/components/Mascot";
 import { BigSearch } from "@/components/ClientBits";
 import { IWa } from "@/components/Icons";
-import { getCategories, getFacets, getRecent, getTopContributors } from "@/lib/data";
+import { getCategories, getFacets } from "@/lib/data";
 import RequestPaper from "@/components/RequestPaper";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, loc, fmtSize } from "@/lib/util";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-const CAT: Record<string, { k: string; icon: JSX.Element }> = {
-  school: { k: "school", icon: <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z" /> },
-  entrance: { k: "entrance", icon: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="3.5" /></> },
-  university: { k: "university", icon: <path d="M2 9.5 12 5l10 4.5L12 14zM6 11.5v4.5c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5" /> },
-  govt: { k: "govt", icon: <path d="M3 20.5h18M4.5 9.5h15M12 3.5l8.5 4.5h-17zM6.5 10v8M10 10v8M14 10v8M17.5 10v8" /> },
-};
-const catKey = (id: string) => (CAT[id] ? id : id.startsWith("univ") ? "university" : id.startsWith("entr") ? "entrance" : id.startsWith("gov") ? "govt" : "school");
-
 export default async function Home() {
   const lang = getLang(); const t = DICT[lang]; const hi = lang === "hi";
-  const [cats, facets, pool, top] = await Promise.all([getCategories(), getFacets(), getRecent(6), getTopContributors(8)]);
+  const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
   const total = facets.reduce((a, f) => a + f.n, 0);
-  // Bodies per category, ranked by papers.
-  const bodies = new Map<string, { id: string; label: string; cat: string; n: number }>();
-  for (const f of facets) { const b = bodies.get(f.body_id); b ? (b.n += f.n) : bodies.set(f.body_id, { id: f.body_id, label: bodyLabel(lang, f), cat: f.category_id, n: f.n }); }
-  const byCat = (cid: string) => [...bodies.values()].filter((b) => b.cat === cid).sort((a, b) => b.n - a.n);
-  const subjects = new Set(facets.map((f) => f.subject_id)).size;
-  const now = new Date().getFullYear(); const yrs = facets.map((f) => f.year).filter((y) => y >= 1990 && y <= now); const yMin = yrs.length ? Math.min(...yrs) : 0, yMax = yrs.length ? Math.max(...yrs) : 0;
   const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
-  const popular = [...bodies.values()].sort((a, b) => b.n - a.n).slice(0, 4);
+  const DL = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" /></svg>;
 
   return (
-    <main className="v3">
-      <section className="v3-hero"><div className="wrap">
-        <div className="v3-hero-l">
-          <span className="v3-caps red">{hi ? `मुफ़्त · बिना साइन-अप · ${total} पेपर` : `Free · no sign-up · ${total} papers and counting`}</span>
-          <h1>{hi ? <>पुराने पेपर,<br /><em>हर साल के</em>, मुफ़्त।</> : <>Past papers,<br /><em>every year</em>, free.</>}</h1>
-          <p className="v3-lede">{hi ? "बोर्ड, प्रवेश परीक्षा और यूनिवर्सिटी सेमेस्टर के पेपर। विषय से खोजें, एक टैप में खोलें, बिना अकाउंट डाउनलोड करें।" : "School boards, entrance exams and university semesters. Search by subject, open it in a tap, download without an account."}</p>
+    <main className="v6">
+      <section className="v6-hero"><div className="wrap">
+        <div className="l">
+          <h1>{hi ? <>हर पिछले साल का पेपर, <em>आपके लिए ढूँढा हुआ।</em></> : <>Every previous year paper, <em>found for you.</em></>}</h1>
+          <p className="sub">{hi ? "CBSE, GATE और यूनिवर्सिटी सेमेस्टर के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "CBSE, GATE and university semester papers. Search, open and download in seconds."}</p>
           <BigSearch lang={lang} />
-          {popular.length > 0 && <div className="v3-popular"><span>{hi ? "लोकप्रिय:" : "Popular:"}</span>{popular.map((b) => <Link key={b.id} href={`/papers?body=${b.id}`}>{b.label}</Link>)}</div>}
         </div>
-        {pool.length > 0 && <div className="v3-register">
-          <div className="hd"><span className="v3-caps"><i />{hi ? "अभी जोड़े गए" : "Just added"}</span><span className="v3-mono">{hi ? "हर सुबह अपडेट" : "Updated every morning"}</span></div>
-          {pool.slice(0, 5).map((p) => (
-            <Link key={p.id} href={`/paper/${p.id}`} className="row"><span className="y">{p.year}</span>
-              <span className="c"><span className="v3-caps">{bodyLabel(lang, p)} · {loc(lang, p.program, p.program_hi)}</span><b>{loc(lang, p.subject, p.subject_hi)}</b><small>{[p.variant, fmtSize(p.file_size)].filter(Boolean).join(" · ")}</small></span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></Link>
-          ))}
-          <Link href="/papers" className="ft">{hi ? `सभी ${total} पेपर देखें` : `See all ${total} papers`} →</Link>
-        </div>}
+        <div className="art"><Mascot /></div>
       </div></section>
 
       <div className="wrap">
-        <div className="v3-stats">
-          <div><b style={{ color: "var(--c-school)" }}>{total}</b><span>{hi ? "पेपर, सब मुफ़्त" : "papers, every one free"}</span></div>
-          <div><b style={{ color: "var(--c-university)" }}>{bodies.size}</b><span>{hi ? "बोर्ड और यूनिवर्सिटी" : "boards & universities"}</span></div>
-          <div><b style={{ color: "var(--c-entrance)" }}>{subjects}</b><span>{hi ? "विषय" : "subjects"}</span></div>
-          <div><b style={{ color: "var(--c-govt)" }}>{yMin}–{yMax}</b><span>{hi ? "साल" : "years covered"}</span></div>
-        </div>
-
-        <section className="v3-sec">
-          <SecHead letter="A" title={hi ? "पूरा संग्रह देखें" : "Browse the archive"} right={`${bodies.size} ${hi ? "स्रोत" : "sources"} · ${total} ${t.papers}`} sub={hi ? "हर लिस्ट में सिर्फ़ वही है जो हमारे पास है। कुछ भी खाली नहीं खुलेगा।" : "Every list only shows what we actually have. Nothing behind a click turns out empty."} />
-          <div className="v3-cats">{cats.map((c) => { const k = catKey(c.id); const list = byCat(c.id); const n = list.reduce((a, b) => a + b.n, 0); return (
-            <div key={c.id} className="v3-cat" style={{ ["--c" as string]: `var(--c-${k})`, ["--t" as string]: `var(--tint-${k})` }}>
-              <div className="h"><span className="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{CAT[k].icon}</svg></span><b>{loc(lang, c.name, c.name_hi)}</b><span className="n">{n || "—"}</span></div>
-              {list.length ? list.slice(0, 4).map((b) => <Link key={b.id} href={`/papers?body=${b.id}`} className="ix"><span>{b.label}</span><i /><span className="v3-mono">{b.n}</span></Link>)
-                : <div className="ix muted"><span>{hi ? "जल्द आ रहा है" : "Coming soon"}</span><i /><span className="v3-mono">{hi ? "जल्द" : "soon"}</span></div>}
-              <Link className="more" href={`/papers?category=${c.id}`}>{list.length ? (hi ? "सभी देखें" : `All ${loc(lang, c.name, c.name_hi).toLowerCase()}`) : (hi ? "बताएँ कौन सी परीक्षा" : "Tell us which exam")} →</Link>
-            </div>); })}</div>
-          <div className="v3-finder"><h3>{t.find}</h3><p>{t.findSub}</p><Finder facets={facets} cats={cats} lang={lang} /></div>
-        </section>
-
-        {facets.length > 0 && <section className="v3-sec v3-rule">
-          <SecHead letter="B" title={hi ? "तुरंत डाउनलोड" : "Quick download"} right={hi ? "साल पर टैप करें" : "Tap a year to download"} sub={hi ? "सबसे ज़्यादा खोले गए पेपर, टाइमटेबल की तरह। पंक्तियाँ विषय हैं, कॉलम साल।" : "The most-opened papers, as a timetable. Rows are subjects, columns are years."} />
-          <YearMatrix facets={facets} lang={lang} />
-        </section>}
-
-        <section className="v3-sec v3-rule">
-          <SecHead letter="C" title={hi ? "अपना पेपर नहीं मिला?" : "Can't find your paper?"} />
-          <div className="v3-two">
-            <div className="v3-card"><RequestPaper lang={lang} /></div>
-            <div className="v3-card v3-wa"><span className="ic"><IWa /></span><div><b>{t.waH}</b><p>{t.waP}</p></div><a className="btn wa" href={share} target="_blank" rel="noopener"><IWa />{t.waB}</a></div>
-          </div>
+        <section className="v6-sec">
+          <div className="v6-head"><div><span className="eyebrow">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? "श्रेणी से देखें" : "Browse by category"}</h2><p>{hi ? "जहाँ पढ़ते हैं वह चुनें, या चार स्टेप में सीधे अपने पेपर तक पहुँचें।" : "Pick where you study, or go straight to your paper in four steps."}</p></div>
+            <Link className="v6-link" href="/papers">{hi ? `सभी ${total} पेपर देखें` : `See all ${total} papers`} →</Link></div>
+          <div className="v6-finder"><Finder facets={facets} cats={cats} lang={lang} /></div>
+          <div className="v6-req"><RequestPaper lang={lang} /></div>
         </section>
       </div>
 
-      <section className="v3-band"><div className="wrap">
-        <div><span className="v3-caps red">{hi ? "सेक्शन D · योगदान" : "Section D · Contribute"}</span>
-          <h2>{hi ? <>पिछले साल का पेपर है?<br />आपके जूनियर्स को चाहिए।</> : <>Got last year&apos;s paper?<br />Your juniors need it.</>}</h2>
-          <p>{hi ? "फ़ोटो लें या PDF चुनें। हम उसे साफ़ करते हैं, धुंधला हो तो दोबारा टाइप करते हैं, और सही बोर्ड, विषय और साल में रखते हैं।" : "Snap a photo or pick the PDF. We clean it, retype it if it's blurry, and file it under the right board, subject and year — free for every student after you."}</p>
-          <Link className="btn v3-sun" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link></div>
-        <ol>{(hi ? [["फ़ोटो या PDF", "कोई भी फ़ोन चलेगा। कई पेज भी ठीक हैं।"], ["फ़ाइलिंग हम करेंगे", "बोर्ड, विषय, साल और सेट पेपर से पढ़ लिए जाते हैं।"], ["सबके लिए लाइव", "आपके नाम के साथ। न विज्ञापन, न पेवॉल।"]] : [["Photo or PDF", "Any phone camera works. Multiple pages are fine."], ["We do the filing", "Board, subject, year and set are read off the paper."], ["It's live for everyone", "Credited to you, if you like. No ads, no paywall."]]).map(([a, b], i) => <li key={a}><span>0{i + 1}</span><div><b>{a}</b><small>{b}</small></div></li>)}</ol>
+      <section className="v6-sec v6-soft"><div className="wrap">
+        <div className="v6-head"><div><span className="eyebrow">{hi ? "स्टूडेंट्स Rewind क्यों इस्तेमाल करते हैं" : "Why students use Rewind"}</span><h2>{hi ? "रिवीज़न वीक के लिए सब कुछ, बिना रुकावट" : "Everything for revision week, nothing in the way"}</h2></div></div>
+        <div className="v6-feats">
+          <div className="feat" style={{ background: "#E0E7FF" }}><h3>{hi ? "हर साल, एक साथ" : "Every year, side by side"}</h3><p>{hi ? "विषय चुनें, हमारे पास जितने साल हैं सब एक साथ देखें।" : "Pick a subject, see every year we have at once."}</p>
+            <div className="vis">{[["2025", "#1F6FD6", "#fff"], ["2024", "#E6F0FC", "#1F6FD6"], ["2023", "#E6F0FC", "#1F6FD6"]].map(([y, bg, fg]) => <div className="vrow" key={y}><span className="yy" style={{ background: bg, color: fg }}>{y}</span><span>Physics Theory<small>CBSE · Class 12</small></span><span className="d">{DL}</span></div>)}</div></div>
+          <div className="feat" style={{ background: "#D1FADF" }}><h3>{hi ? "एक टैप में खुलता है" : "Opens in a tap"}</h3><p>{hi ? "फ़ोन पर पढ़ें, न ऐप न अकाउंट।" : "Read on your phone, no app or account needed."}</p>
+            <div className="vis sheet"><b>SCIENCE</b><i>Class X</i><div className="rl"><span>Time: 3 hrs</span><span>M.M. 80</span></div><p>1. Which of the following is an example of a combination reaction?</p><p>2. A solution turns blue litmus red. Its pH is most likely:</p></div></div>
+          <div className="feat" style={{ background: "#FCE7F6" }}><h3>{hi ? "क्लास के साथ शेयर करें" : "Share with your class"}</h3><p>{hi ? "WhatsApp ग्रुप में एक लिंक, हर साल अंदर।" : "One link to your WhatsApp group, every year inside."}</p>
+            <div className="vis chat"><div className="b in">{hi ? "भाई GATE CSE का पेपर किसी के पास है?" : "bhai GATE CSE ka paper kisi ke paas hai?"}</div><div className="b out">{hi ? "ये लो, सारे साल हैं" : "ye le, saare years hain"}<span><IWa /> rewind · free PDF</span></div></div></div>
+          <div className="feat" style={{ background: "#FEF0C7" }}><h3>{hi ? "एक पेपर लौटाएँ" : "Give back a paper"}</h3><p>{hi ? "पिछले साल का पेपर फ़ोटो लें, बाकी हम करेंगे।" : "Snap last year's paper. We clean and file it for you."}</p>
+            <div className="vis"><div className="thumbs"><i /><i /><i className="add">+</i></div><div className="bar"><span /></div><b className="rd">{hi ? "पढ़ रहे हैं… CBSE · Science" : "Reading… CBSE · Science"}</b></div></div>
+        </div>
       </div></section>
 
-      {top.length > 0 && <div className="wrap"><section className="v3-sec">
-        <SecHead letter="E" title={hi ? "पेपर शेयर करने वाले हीरो" : "Top contributors"} sub={hi ? "इन स्टूडेंट्स ने अपने पेपर सबके लिए शेयर किए। शुक्रिया!" : "Students who shared their papers with everyone. Thank you!"} />
-        <ol className="topc">{top.map((c, i) => <li key={c.name + i}><span className="topc-r">{i + 1}</span><span className="topc-av">{c.name[0]}</span><b>{c.name}</b><span className="topc-n">{c.papers} {hi ? "पेपर" : c.papers === 1 ? "paper" : "papers"}</span></li>)}</ol>
-      </section></div>}
+      <div className="wrap"><section className="v6-cta"><div><h2>{hi ? "पिछले साल का पेपर है? आपके जूनियर्स को चाहिए।" : "Got last year's paper? Your juniors need it."}</h2><p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम साफ़ करके सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, any phone works. We clean it up and file it under the right board, subject and year — credited to you."}</p></div>
+        <div className="v6-cta-b"><Link className="btn v6-sun" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><a className="btn wa" href={share} target="_blank" rel="noopener"><IWa />{t.waB}</a></div></section></div>
     </main>
-  );
-}
-
-function SecHead({ letter, title, right, sub }: { letter: string; title: string; right?: string; sub?: string }) {
-  return (
-    <div className="v3-sh"><div className="top"><div><span className="v3-caps red">Section {letter}</span><h2>{title}</h2></div><i />{right && <span className="v3-mono">{right}</span>}</div>{sub && <p>{sub}</p>}</div>
   );
 }

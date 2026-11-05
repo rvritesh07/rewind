@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Mascot from "./Mascot";
 import { supabase } from "@/lib/supabase";
 import { DICT, type Lang } from "@/lib/i18n";
 import { fmtSize, loc, bodyProgram, bodyLabel } from "@/lib/util";
@@ -28,13 +29,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
       <div className="ptop"><h1>{t.savedTitle}</h1><p className="sub">{t.count(rows?.length || 0)}{!signedIn && <> · <Link href="/account?mode=signin" className="sync-link">{t.syncLink}</Link></>}</p></div>
       <div style={{ marginTop: 20 }}>
         {rows === null ? <p className="hint">…</p> : rows.length === 0 ? <div className="empty sv-empty">
-            <div className="sv-art" aria-hidden="true">
-              <div className="sv-card c1"><b /><i /><i /><i /></div>
-              <div className="sv-card c2"><b /><i /><i /><i /><span className="sv-mark" /></div>
-              <div className="sv-card c3"><b /><i /><i /><i /></div>
-              <span className="sv-tap" />
-              <div className="sv-tray"><span className="sv-cnt">+1</span></div>
-            </div>
+            <Mascot className="m-empty" />
             <h3>{t.savedEmpty}</h3><p>{t.savedEmptySub}</p>
             <Link href="/papers" className="btn btn-primary sv-cta">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"} →</Link>
           </div> : (
