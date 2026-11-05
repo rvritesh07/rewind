@@ -29,7 +29,7 @@ export default async function Home() {
   for (const f of facets) { const b = bodies.get(f.body_id); b ? (b.n += f.n) : bodies.set(f.body_id, { id: f.body_id, label: bodyLabel(lang, f), cat: f.category_id, n: f.n }); }
   const byCat = (cid: string) => [...bodies.values()].filter((b) => b.cat === cid).sort((a, b) => b.n - a.n);
   const subjects = new Set(facets.map((f) => f.subject_id)).size;
-  const yrs = facets.map((f) => f.year); const yMin = yrs.length ? Math.min(...yrs) : 0, yMax = yrs.length ? Math.max(...yrs) : 0;
+  const now = new Date().getFullYear(); const yrs = facets.map((f) => f.year).filter((y) => y >= 1990 && y <= now); const yMin = yrs.length ? Math.min(...yrs) : 0, yMax = yrs.length ? Math.max(...yrs) : 0;
   const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
   const popular = [...bodies.values()].sort((a, b) => b.n - a.n).slice(0, 4);
 
@@ -59,7 +59,7 @@ export default async function Home() {
           <div><b style={{ color: "var(--c-school)" }}>{total}</b><span>{hi ? "पेपर, सब मुफ़्त" : "papers, every one free"}</span></div>
           <div><b style={{ color: "var(--c-university)" }}>{bodies.size}</b><span>{hi ? "बोर्ड और यूनिवर्सिटी" : "boards & universities"}</span></div>
           <div><b style={{ color: "var(--c-entrance)" }}>{subjects}</b><span>{hi ? "विषय" : "subjects"}</span></div>
-          <div><b style={{ color: "var(--c-govt)" }}>{yMin}–{String(yMax).slice(2)}</b><span>{hi ? "साल" : "years covered"}</span></div>
+          <div><b style={{ color: "var(--c-govt)" }}>{yMin}–{yMax}</b><span>{hi ? "साल" : "years covered"}</span></div>
         </div>
 
         <section className="v3-sec">
