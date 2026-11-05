@@ -1,18 +1,26 @@
 name: Fetch papers
 on:
-  # schedule: [{ cron: "30 21 * * *" }]  # off: the Vercel cron (vercel.json) already runs the crawler daily
-  workflow_dispatch: {}                  # or run it by hand from the Actions tab
+  schedule: [{ cron: "20 8 * * *" }]   # daily, just after the free AI limit resets (~1:50 pm IST)
+  workflow_dispatch: {}                 # or run it by hand from the Actions tab
 jobs:
   crawl:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
+      NEXT_PUBLIC_SITE_URL: https://rewind-pyq.vercel.app
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npx tsx scripts/crawl.ts 50
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+      - name: Check secrets
+        id: ok
+        run: if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "Add the SUPABASE_SERVICE_ROLE_KEY secret first"; fi
+      - if: steps.ok.outputs.go
+        uses: actions/checkout@v4
+      - if: steps.ok.outputs.go
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: steps.ok.outputs.go
+        run: npm ci
+      - if: steps.ok.outputs.go
+        run: npx tsx scripts/crawl.ts 45
