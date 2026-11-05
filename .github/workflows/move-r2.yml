@@ -1,6 +1,9 @@
 name: Move PDFs to R2
 on:
-  workflow_dispatch: {}   # run by hand from the Actions tab once R2 is set up in Vercel; safe to re-run
+  workflow_dispatch: {}   # run by hand from the Actions tab; safe to re-run
+  push:                   # also runs by itself when the mover changes
+    branches: [main]
+    paths: [scripts/migrate-r2.ts, .github/workflows/move-r2.yml]
 jobs:
   move:
     runs-on: ubuntu-latest
