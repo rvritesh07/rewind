@@ -23,4 +23,9 @@ jobs:
       - if: steps.ok.outputs.go
         run: npm ci
       - if: steps.ok.outputs.go
-        run: node --conditions=react-server --import tsx scripts/crawl.ts 45
+        run: node --conditions=react-server --import tsx scripts/crawl.ts 40
+      - if: steps.ok.outputs.go
+        run: sudo apt-get install -y -qq ghostscript >/dev/null
+      - if: steps.ok.outputs.go
+        name: Shrink stored PDFs (saves free storage)
+        run: npx tsx scripts/compress.ts 15

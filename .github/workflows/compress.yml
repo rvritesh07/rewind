@@ -1,0 +1,17 @@
+name: Shrink PDFs
+on:
+  workflow_dispatch: {}   # run by hand from the Actions tab; the daily "Fetch papers" job also shrinks new uploads
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get install -y -qq ghostscript >/dev/null
+      - run: npx tsx scripts/compress.ts 45
