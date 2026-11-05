@@ -22,6 +22,14 @@ export default function AdminApp() {
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, [sb]);
+  const [toReview, setToReview] = useState(0);
+  useEffect(() => {
+    if (!sb || !isAdmin) return;
+    const count = () => sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review").then(({ count: c }) => setToReview(c || 0));
+    count(); const t = setInterval(count, 30_000);
+    window.addEventListener("focus", count); window.addEventListener("rw:inbox", count);
+    return () => { clearInterval(t); window.removeEventListener("focus", count); window.removeEventListener("rw:inbox", count); };
+  }, [sb, isAdmin, tab]);
   useEffect(() => { if (!sb || !session) { setIsAdmin(null); return; } sb.rpc("is_admin").then(({ data }) => setIsAdmin(Boolean(data))); }, [sb, session]);
 
   if (!isConfigured || !sb) return <main className="wrap admin"><div className="panel"><h1 style={{ fontSize: "1.6rem" }}>Connect Supabase first</h1><p className="hint">Add the environment variables from the README, then reload.</p></div></main>;
@@ -34,7 +42,7 @@ export default function AdminApp() {
         <div className="panel"><div className="msg err">This account doesn’t have admin access.</div><p className="hint">Admin rights are granted in the database (see the README). Student accounts can only sync saved papers.</p></div>
       ) : isAdmin === null ? <p className="hint">Checking access…</p> : (
         <div className="admin-grid">
-          <nav className="admin-nav" aria-label="Admin sections">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>
+          <nav className="admin-nav" aria-label="Admin sections">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}>{l}{k === "inbox" && toReview > 0 && <span className="nav-badge" aria-label={`${toReview} papers to review`}>{toReview > 99 ? "99+" : toReview}</span>}</button>)}</nav>
           <div>{tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "sources" ? <Sources /> : tab === "upload" ? <div style={{ display: "grid", gap: 16 }}><SmartUpload admin /><details className="panel"><summary style={{ cursor: "pointer" }}><b>Manual upload</b> <span className="hint">— pick board, course and subject yourself and keep the PDFs as they are</span></summary><div style={{ marginTop: 12 }}><Uploader /></div></details></div> : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}</div>
         </div>
       )}

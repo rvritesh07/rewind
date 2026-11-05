@@ -164,6 +164,7 @@ export function Inbox() {
       year: String(i.suggested.year || ""), variant: i.suggested.variant || "Main exam" }])));
   }, [sb, status, loadBodies]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { window.dispatchEvent(new Event("rw:inbox")); }, [items]); // keep the Inbox count in the menu current
   const src = (id: string | null) => sources.find((s) => s.id === id);
   const set = (id: string, p: Partial<Draft>) => setDraft((d) => ({ ...d, [id]: { ...d[id], ...p } }));
 
