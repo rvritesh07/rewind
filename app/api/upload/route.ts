@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
+import { deletePaperFiles } from "@/lib/paperFiles";
 import { parsePaper, scoreContent } from "@/lib/rebuild/parse";
 import { aiEnabled, findFigures, readWithAI } from "@/lib/rebuild/ai";
 import { makeScan } from "@/lib/rebuild/scan";
@@ -149,7 +150,7 @@ export async function POST(req: Request) {
           await sb.from("papers").update({ content, ...(filePath ? { file_path: filePath, file_size: fileSize || null } : {}) }).eq("id", ex.id);
           return J({ status: "published", paperId: ex.id, reader: content.by, replaced: true, ...summary });
         }
-        if (filePath) await sb.storage.from("papers").remove([filePath]);
+        if (filePath) await deletePaperFiles(sb, [filePath]);
         return J({ status: "duplicate", paperId: ex?.id || null, ...summary });
       }
       if (error) throw new Error(error.message);

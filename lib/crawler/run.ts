@@ -9,6 +9,7 @@ import { pdfLines } from "../rebuild/extract";
 import { parsePaper, scoreContent } from "../rebuild/parse";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
+import { savePaperFile, deletePaperFiles } from "../paperFiles";
 let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
 
@@ -133,9 +134,7 @@ async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, prog
     g.variant = `${g.variant} · ${stem ? (/^[\d\-\/.]+$/.test(stem) ? `Set ${stem}` : stem) : "Set"}`;
   }
   if (s.mode === "rebuild") { await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done); return; }
-  const file_path = `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`;
-  const up = await sb.storage.from(BUCKET).upload(file_path, bytes, { contentType: "application/pdf", upsert: false });
-  if (up.error) throw new Error(`storage: ${up.error.message}`);
+  const file_path = await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
 
   if (g.confident && s.auto_publish) {
     let subject_id = g.subject_id;
@@ -146,7 +145,7 @@ async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, prog
     }
     const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: s.default_language, file_path, file_size: bytes.length, source_url: it.url, source_id: s.id, published: true }).select("id").single();
     if (error) {
-      await sb.storage.from(BUCKET).remove([file_path]);
+      await deletePaperFiles(sb, [file_path]);
       if (error.code === "23505") { sum.skipped++; await done({ status: "skipped", reason: "Already on the site", suggested: g }); return; }
       throw new Error(error.message);
     }

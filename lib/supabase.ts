@@ -21,5 +21,6 @@ export function supabase(): SupabaseClient | null {
 }
 
 export function fileUrl(path: string) {
+  if (path.startsWith("r2/")) return `/api/file?p=${encodeURIComponent(path)}`; // R2: signed link via our API
   return `${url}/storage/v1/object/public/${BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }

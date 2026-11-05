@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import readXlsxFile from "read-excel-file";
 import { supabase, BUCKET } from "@/lib/supabase";
+import { uploadPaperFile, removePaperFiles } from "@/lib/clientFiles";
 import { slug, fmtSize } from "@/lib/util";
 import { CURRENT_YEAR, YEARS_BACK } from "@/lib/site";
 import { Msg, chunk, fetchAll, label, nul, parseCSV, type Body, type Cat, type Program, type Subject } from "./shared";
@@ -265,10 +266,10 @@ export function Uploader() {
       const v = `${variant.trim() || "Main exam"}${it.set ? ` · ${it.set}` : ""}`;
       patch(it.key, { state: "busy", msg: "Uploading…" });
       const path = `${slug(b?.short_name || b?.name || "body")}/${it.year}/${slug(pr?.name || "")}-${slug(s.code || s.name)}-${slug(v)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
-      const up = await sb.storage.from(BUCKET).upload(path, it.file, { contentType: "application/pdf", upsert: false });
-      if (up.error) { patch(it.key, { state: "error", msg: up.error.message }); continue; }
-      const ins = await sb.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: path, file_size: it.file.size });
-      if (ins.error) { await sb.storage.from(BUCKET).remove([path]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? "This paper already exists" : ins.error.message }); continue; }
+      let stored: string;
+      try { stored = await uploadPaperFile(sb, path, it.file); } catch (e) { patch(it.key, { state: "error", msg: (e as Error).message }); continue; }
+      const ins = await sb.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: stored, file_size: it.file.size });
+      if (ins.error) { await removePaperFiles(sb, [stored]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? "This paper already exists" : ins.error.message }); continue; }
       ok++; patch(it.key, { state: "done", msg: "Published" });
     }
     if (made.size) setSubjects((o) => [...o, ...[...made.values()].filter((m) => !o.some((x) => x.id === m.id))]);
@@ -327,7 +328,7 @@ export function Manager() {
   }, [sb, q]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   const toggle = async (r: Row) => { const { error } = await sb.from("papers").update({ published: !r.published }).eq("id", r.id); if (!error) setRows((x) => x.map((y) => (y.id === r.id ? { ...y, published: !r.published } : y))); };
-  const remove = async (r: Row) => { await sb.storage.from(BUCKET).remove([r.file_path]); const { error } = await sb.from("papers").delete().eq("id", r.id); if (!error) setRows((x) => x.filter((y) => y.id !== r.id)); setConfirm(null); };
+  const remove = async (r: Row) => { await removePaperFiles(sb, [r.file_path]); const { error } = await sb.from("papers").delete().eq("id", r.id); if (!error) setRows((x) => x.filter((y) => y.id !== r.id)); setConfirm(null); };
   return (
     <div className="panel">
       <label className="search" style={{ marginBottom: 14 }}><span className="sr">Search</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: cbse 12 physics 2023" /></label>

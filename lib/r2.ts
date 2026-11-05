@@ -1,0 +1,33 @@
+import "server-only";
+import { AwsClient } from "aws4fetch";
+
+// Cloudflare R2 (S3-compatible) for paper PDFs. Files stored there are recorded with an "r2/" prefix in file_path.
+const env = () => ({ acct: process.env.R2_ACCOUNT_ID, key: process.env.R2_ACCESS_KEY_ID, sec: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET || "rewind-papers" });
+export const R2_PREFIX = "r2/";
+export const r2On = () => { const e = env(); return !!(e.acct && e.key && e.sec); };
+export const isR2 = (path: string | null | undefined) => !!path && path.startsWith(R2_PREFIX);
+let c: AwsClient | null = null;
+const client = () => { const e = env(); if (!c) c = new AwsClient({ accessKeyId: e.key!, secretAccessKey: e.sec!, service: "s3", region: "auto" }); return c; };
+const objUrl = (key: string) => { const e = env(); return `https://${e.acct}.r2.cloudflarestorage.com/${e.bucket}/${key.split("/").map(encodeURIComponent).join("/")}`; };
+const keyOf = (path: string) => (isR2(path) ? path.slice(R2_PREFIX.length) : path);
+
+export async function r2Put(path: string, body: Uint8Array | ArrayBuffer | Blob, type = "application/pdf") {
+  const r = await client().fetch(objUrl(keyOf(path)), { method: "PUT", body: body as BodyInit, headers: { "content-type": type, "cache-control": "public, max-age=31536000" } });
+  if (!r.ok) throw new Error(`R2 upload failed (${r.status})`);
+}
+export async function r2Delete(path: string) {
+  const r = await client().fetch(objUrl(keyOf(path)), { method: "DELETE" });
+  if (!r.ok && r.status !== 404) throw new Error(`R2 delete failed (${r.status})`);
+}
+export async function r2Head(path: string): Promise<number | null> {
+  const r = await client().fetch(objUrl(keyOf(path)), { method: "HEAD" });
+  return r.ok ? Number(r.headers.get("content-length") || 0) : null;
+}
+/** Time-limited link: GET for viewing/downloading, PUT for direct uploads from the browser or jobs. */
+export async function r2Signed(path: string, o: { method?: "GET" | "PUT"; expires?: number; filename?: string } = {}) {
+  const u = new URL(objUrl(keyOf(path)));
+  u.searchParams.set("X-Amz-Expires", String(o.expires || 3600));
+  if (o.filename) u.searchParams.set("response-content-disposition", `attachment; filename="${o.filename.replace(/"/g, "")}"`);
+  const s = await client().sign(new Request(u.toString(), { method: o.method || "GET" }), { aws: { signQuery: true } });
+  return s.url;
+}

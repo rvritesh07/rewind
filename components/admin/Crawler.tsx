@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase, fileUrl, BUCKET } from "@/lib/supabase";
+import { removePaperFiles } from "@/lib/clientFiles";
 import type { PaperContent } from "@/lib/rebuild/types";
 import type { Paper } from "@/lib/types";
 import PaperDoc from "../PaperDoc";
@@ -204,7 +205,7 @@ export function Inbox() {
     setItems((x) => x.filter((y) => y.id !== it.id)); return true;
   };
   const reject = async (it: Item) => {
-    if (it.file_path) await sb.storage.from(BUCKET).remove([it.file_path]);
+    if (it.file_path) await removePaperFiles(sb, [it.file_path]);
     await sb.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).eq("id", it.id);
     setItems((x) => x.filter((y) => y.id !== it.id));
   };
@@ -222,7 +223,7 @@ export function Inbox() {
       if (error) { setMsg({ ok: false, t: error.message }); return; }
       if (!data?.length) break;
       const files = data.map((x) => x.file_path).filter(Boolean) as string[];
-      for (let i = 0; i < files.length; i += 100) await sb.storage.from(BUCKET).remove(files.slice(i, i + 100));
+      await removePaperFiles(sb, files);
       const { error: e2 } = await sb.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).in("id", data.map((x) => x.id));
       if (e2) { setMsg({ ok: false, t: e2.message }); return; }
       done += data.length; setMsg({ ok: true, t: `Working… ${done} of ${count}` });

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { uploadPaperFile } from "@/lib/clientFiles";
 import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/readPaper";
 import type { Line } from "@/lib/rebuild/extract";
 import "./upload.css";
@@ -110,7 +111,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       let filePath: string | undefined;
       if (admin && keepRef.current && job.kind === "pdf" && sb) {
         show({ detail: "Saving the original PDF" }); filePath = `uploads/${new Date().getFullYear()}/${crypto.randomUUID()}.pdf`;
-        const up = await sb.storage.from("papers").upload(filePath, file, { contentType: "application/pdf" }); if (up.error) throw new Error(up.error.message);
+        filePath = await uploadPaperFile(sb, filePath, file);
       }
       const send = (payload: object) => {
         stop();

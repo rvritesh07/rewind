@@ -2,12 +2,19 @@
   "name": "rewind-pyq",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": "22.x" },
-  "scripts": { "dev": "next dev", "build": "next build", "start": "next start" },
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^5.1.0",
     "@fontsource/geist-sans": "^5.2.5",
     "@supabase/supabase-js": "2.117.3",
+    "aws4fetch": "1.0.20",
     "cheerio": "^1.0.0",
     "jszip": "^3.10.1",
     "next": "14.2.15",
