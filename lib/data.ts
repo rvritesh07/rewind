@@ -1,0 +1,67 @@
+import type { PaperContent } from "./rebuild/types";
+import { supabase } from "./supabase";
+import type { Category, Facet, Filters, Note, Paper } from "./types";
+import { UUID } from "./util";
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) { console.error(fn, error.message); return []; }
+  return (data || []) as T[];
+}
+
+export const getFacets = () => rpc<Facet>("catalog_facets_v2");
+export const getRecent = (n = 8) => rpc<Paper>("recent_papers", { p_limit: n });
+export const getRelated = (id: string, n = 12) => rpc<Paper>("related_papers", { p_id: id, p_limit: n });
+export const getNotes = (bodyId: string) => (UUID.test(bodyId) ? rpc<Note>("body_notes", { p_body: bodyId }) : Promise.resolve([]));
+export const getPapersByIds = (ids: string[]) => rpc<Paper>("papers_by_ids", { p_ids: ids.filter((x) => UUID.test(x)) });
+
+export async function getPaper(id: string): Promise<Paper | null> {
+  if (!UUID.test(id)) return null;
+  return (await rpc<Paper>("get_paper", { p_id: id }))[0] || null;
+}
+
+export async function getPaperContent(id: string): Promise<PaperContent | null> {
+  if (!UUID.test(id)) return null;
+  const sb = supabase(); if (!sb) return null;
+  const { data } = await sb.rpc("get_paper_content", { p_id: id });
+  return (data as PaperContent) || null;
+}
+
+export async function searchPapers(f: Filters, page = 1, perPage = 24) {
+  const rows = await rpc<Paper>("search_papers_v2", {
+    p_category: f.category || null,
+    p_body: f.body && UUID.test(f.body) ? f.body : null,
+    p_program: f.program && UUID.test(f.program) ? f.program : null,
+    p_subject: f.subject && UUID.test(f.subject) ? f.subject : null,
+    p_year: f.year || null,
+    p_q: f.q || null,
+    p_limit: perPage + 1,
+    p_offset: (page - 1) * perPage,
+    ...(f.session ? { p_variant: f.session } : {}),
+  });
+  return { items: rows.slice(0, perPage), hasMore: rows.length > perPage };
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data, error } = await sb.from("categories").select("id,name,name_hi,sort").eq("active", true).order("sort");
+  if (error) { console.error("categories", error.message); return []; }
+  return data as Category[];
+}
+
+export async function getAllIds(): Promise<{ id: string; created_at: string }[]> {
+  const sb = supabase();
+  if (!sb) return [];
+  const { data } = await sb.from("papers").select("id,created_at").eq("published", true).limit(50000);
+  return data || [];
+}
+
+// Credit for students who share papers (first name only), and the leaderboard.
+export async function getUploader(id: string): Promise<string | null> {
+  if (!UUID.test(id)) return null; const sb = supabase(); if (!sb) return null;
+  const { data } = await sb.rpc("paper_uploader", { p_id: id }); return (data as string) || null;
+}
+export const getTopContributors = (n = 8) => rpc<{ name: string; papers: number }>("top_contributors", { p_limit: n });

@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import RequestPaper from "@/components/RequestPaper";
+import Finder from "@/components/Finder";
+import PaperCard from "@/components/PaperCard";
+import { BigSearch } from "@/components/ClientBits";
+import { getCategories, getFacets, getNotes, searchPapers } from "@/lib/data";
+import { getLang } from "@/lib/lang";
+import { DICT } from "@/lib/i18n";
+import { bodyLabel, loc, UUID } from "@/lib/util";
+import type { Filters } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+type SP = { [k: string]: string | string[] | undefined };
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+const idOr = (v?: string) => (v && UUID.test(v) ? v : undefined);
+function parse(sp: SP): Filters {
+  const y = Number(one(sp.year));
+  return { category: one(sp.category)?.slice(0, 40), body: idOr(one(sp.body)), program: idOr(one(sp.program)), session: one(sp.session)?.slice(0, 40), subject: idOr(one(sp.subject)), year: y > 1989 && y < 2101 ? y : undefined, q: one(sp.q)?.slice(0, 80) };
+}
+const href = (f: Filters, page = 1) => { const p = new URLSearchParams(); Object.entries(f).forEach(([k, v]) => v && p.set(k, String(v))); if (page > 1) p.set("page", String(page)); const s = p.toString(); return `/papers${s ? `?${s}` : ""}`; };
+
+async function labels(f: Filters) {
+  const [facets, cats] = await Promise.all([getFacets(), getCategories()]);
+  const lang = getLang();
+  const fb = facets.find((x) => (f.subject ? x.subject_id === f.subject : f.program ? x.program_id === f.program : x.body_id === f.body));
+  const cat = cats.find((c) => c.id === (f.category || fb?.category_id));
+  return {
+    facets, cats, lang,
+    category: cat ? loc(lang, cat.name, cat.name_hi) : undefined,
+    body: fb && (f.body || f.program || f.subject) ? bodyLabel(lang, fb) : undefined,
+    program: fb && (f.program || f.subject) ? loc(lang, fb.program, fb.program_hi) : undefined,
+    subject: fb && f.subject ? loc(lang, fb.subject, fb.subject_hi) : undefined,
+    bodyId: fb?.body_id,
+  };
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
+  const f = parse(searchParams); const l = await labels(f);
+  const name = f.q || [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
+  return { title: name ? `${name} Previous Year Question Papers PDF` : "All Previous Year Question Papers" };
+}
+
+export default async function PapersPage({ searchParams }: { searchParams: SP }) {
+  const f = parse(searchParams);
+  const page = Math.max(1, Number(one(searchParams.page)) || 1);
+  const [{ items, hasMore }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
+  const t = DICT[l.lang];
+  const notes = l.bodyId ? await getNotes(l.bodyId) : [];
+  const shownNotes = notes.filter((n) => !f.year || n.year === f.year);
+  const title = f.q ? `“${f.q}”` : [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
+  const order: (keyof Filters)[] = ["category", "body", "program", "session", "subject", "year", "q"];
+  const chips = order.filter((k) => f[k]).map((k) => {
+    const next: Filters = { ...f }; const i = order.indexOf(k);
+    order.slice(i, k === "year" || k === "q" ? i + 1 : 6).forEach((x) => delete next[x]);
+    const text = k === "category" ? l.category : k === "body" ? l.body : k === "program" ? l.program : k === "session" ? f.session : k === "subject" ? l.subject : k === "q" ? `“${f.q}”` : String(f.year);
+    return { k, text: text || "…", to: href(next) };
+  });
+
+  return (
+    <main className="wrap">
+      <div className="ptop"><h1>{title ? <>{t.results} {title}</> : t.all}</h1><p className="sub">{t.resSub}</p></div>
+      <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
+      <div style={{ marginBottom: 20 }}><Finder facets={l.facets} cats={l.cats} lang={l.lang} initial={f} key={JSON.stringify(f)} /></div>
+      <div className="rbar"><div className="fchips">{chips.length ? chips.map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>) : <span>{t.showing}</span>}</div></div>
+      {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
+      {items.length ? (
+        <>
+          <div className="grid">{items.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={l.lang} />)}</div>
+          {(page > 1 || hasMore) && <nav className="pager" aria-label="Pages">
+            {page > 1 && <Link className="btn" href={href(f, page - 1)}>← {t.prev}</Link>}
+            {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}
+          </nav>}
+        </>
+      ) : <div className="empty"><h3>{t.none}</h3><p>{t.noneSub}</p></div>}
+      <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ body: l.body || "", course: l.program || "", semester: f.session || "", subject: l.subject || (items.length ? "" : f.q || ""), year: f.year ? String(f.year) : "" }} /></div>
+    </main>
+  );
+}

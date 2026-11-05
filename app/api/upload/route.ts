@@ -1,0 +1,199 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { adminClient } from "@/lib/supabaseAdmin";
+import { parsePaper, scoreContent } from "@/lib/rebuild/parse";
+import { aiEnabled, findFigures, readWithAI } from "@/lib/rebuild/ai";
+import { makeScan } from "@/lib/rebuild/scan";
+import { cropFigures, hasFigureHints, locateFigures, missingFigures, placeFigures } from "@/lib/rebuild/figures";
+import type { PaperContent } from "@/lib/rebuild/types";
+import { identify, type CatBody, type CatProgram, type CatSubject, type Identity } from "@/lib/rebuild/identify";
+import type { Line } from "@/lib/rebuild/extract";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const DAILY_LIMIT = 30; // per student per 24 h; admins are not limited
+const noStore = (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" });
+
+// A signed-in student or admin sends the text lines of one paper (read in their browser: PDF text or OCR).
+// We rebuild it, work out where it belongs and publish it — or put it in the admin Inbox when unsure.
+export async function POST(req: Request) {
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return err(401, "Please sign in to upload.");
+  const user = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { headers: { Authorization: `Bearer ${token}` }, fetch: noStore }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: u } = await user.auth.getUser(token);
+  if (!u?.user) return err(401, "Please sign in again.");
+  const { data: isAdmin } = await user.rpc("is_admin");
+  const sb = adminClient();
+
+  const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number } | null;
+  if (!body || (!Array.isArray(body.lines) && !Array.isArray(body.images))) return err(400, "Nothing to read.");
+  const lines = (body.lines || []).slice(0, 20000).filter((l) => l && typeof l.text === "string").map((l) => ({ text: String(l.text).slice(0, 2000), page: Number(l.page) || 1, size: Number(l.size) || 10, ...(Number.isFinite(l.rightNum) ? { rightNum: Number(l.rightNum) } : {}) }));
+  const images = (body.images || []).slice(0, 16).filter((i) => typeof i?.data === "string" && /^image\/(jpeg|png|webp)$/.test(i.mime || "")).map((i) => ({ mime: i.mime!, data: i.data! }));
+  const pages = Math.max(1, Math.min(200, Number(body.pages) || 1));
+  const fileName = String(body.fileName || "Uploaded paper").slice(0, 200);
+
+  if (!isAdmin) {
+    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const [a, b] = await Promise.all([
+      sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("uploaded_by", u.user.id).gte("created_at", since),
+      sb.from("papers").select("id", { count: "exact", head: true }).eq("uploaded_by", u.user.id).gte("created_at", since),
+    ]);
+    if ((a.count || 0) + (b.count || 0) >= DAILY_LIMIT) return err(429, `You can upload ${DAILY_LIMIT} papers a day. Thank you — please come back tomorrow.`);
+  }
+  const filePath = isAdmin && body.filePath ? String(body.filePath) : null; // only admins may keep the original file
+
+  const uid = u.user.id, fileSize = body.fileSize;
+  // From here on the answer is streamed (one JSON object per line) so the uploader can show live progress.
+  const enc = new TextEncoder();
+  let gone = false; // the uploader cancelled or closed the page: read nothing into the site
+  const stream = new ReadableStream({
+    cancel() { gone = true; },
+    async start(ctl) {
+      const emit = (o: object) => { if (gone) return; try { ctl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { gone = true; } };
+      const ping = setInterval(() => emit({ t: "ping" }), 5000);
+      try { const r = await work(emit); emit({ t: "done", http: r.http, ...r.body }); }
+      catch (e) { emit({ t: "done", http: 500, error: (e as Error).message || "Something went wrong" }); }
+      finally { clearInterval(ping); try { ctl.close(); } catch { /* already closed */ } }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+
+  async function work(emit: (o: object) => void): Promise<Res> {
+  // 1) Read: the AI reader when it's set up (page images, or the PDF's text), otherwise the rule-based reader.
+  let content: PaperContent | null = null; let aiError = "";
+  if (aiEnabled() && (images.length || lines.length)) {
+    const text = lines.length ? lines.reduce((a, l, i) => a + (i && l.page !== lines[i - 1].page ? `\n--- page ${l.page} ---\n` : "\n") + l.text, "") : undefined;
+    emit({ t: "stage", stage: "ai" });
+    let last = 0;
+    const ai = await readWithAI({ images: images.length ? images : undefined, text, pages }, 240_000, (txt) => {
+      const now = Date.now(); if (now - last < 350) return; last = now;
+      emit({ t: "ai", chars: txt.length, q: (txt.match(/"n"\s*:/g) || []).length });
+    });
+    if ("error" in ai) aiError = ai.error;
+    else {
+      if (!ai.isPaper) return E(422, "This doesn’t look like a question paper. Please upload the question paper itself, not notes or answers.");
+      if (ai.content.sections.length) {
+        content = ai.content;
+        if (images.length) { // cut the diagrams out of the page images
+          emit({ t: "stage", stage: "figures" });
+          const log: string[] = [`pages:${images.length}`]; // kept with the paper so a missing figure can be traced
+          try {
+            if (hasFigureHints(content)) {
+              const ai = await findFigures(images); log.push(`ai:${ai === null ? "failed" : ai.map((f) => `p${f.page}q${f.question || "?"}`).join(",") || "none"}`);
+              const found = await locateFigures(images, ai); log.push(`found:${found.map((f) => `p${f.page}[${f.box.join(",")}]q${f.question || "?"}`).join(",") || "none"}`);
+              if (found.length) placeFigures(content, found);
+            } else log.push("no figure questions");
+          } catch (e) { log.push(`locate error:${(e as Error).message}`); }
+          for (let tries = 0; tries < 2; tries++) {
+            try { const n = await cropFigures(sb, content, images); log.push(`cropped:${n}`); break; }
+            catch (e) { log.push(`crop error:${(e as Error).message}`); }
+          }
+          // papers with figures also get the original pages, cleaned like a scanner app — the exact diagrams, one tap away
+          if (hasFigureHints(content) || summaryFigs(content)) {
+            try { const sc = await makeScan(sb, images); content.scan = sc; log.push(`scan:${sc.length}p/${sc.reduce((a, x) => a + (x.kb || 0), 0)}KB`); }
+            catch (e) { log.push(`scan error:${(e as Error).message}`); }
+          }
+          content.figLog = log.join(" · ").slice(0, 1500);
+        } else if (content.sections.some((s) => s.questions.some((q) => q.figure))) content.figLog = "no page images were sent";
+        scoreContent(content);
+      } else aiError = "AI found no questions";
+    }
+  } else if (!aiEnabled()) aiError = "AI reader is not set up";
+  if (!content) {
+    if (!lines.length) return J({ needOcr: true, aiError }); // the browser scans the images and sends text
+    if (lines.length < 12) return E(422, "We couldn’t read enough text. Try clearer photos: flat page, good light, whole page in the frame.");
+    content = parsePaper(lines, pages); content.by = "rules";
+  }
+  if (gone || req.signal?.aborted) return E(499, "Cancelled");
+  emit({ t: "stage", stage: "filing" });
+  const q = content.quality!;
+
+  // 2) Identify where it belongs: the paper's own header (or what the AI read from it), then the catalogue.
+  const m = content.meta || {};
+  const idLines = [m.board, m.university, content.title, [m.course, m.semester ? `Semester ${m.semester}` : ""].filter(Boolean).join(" "), m.subject ? `Subject: ${m.subject}` : "", m.year ? `Examination ${m.year}` : "", m.examName]
+    .filter(Boolean).map((text) => ({ text: String(text), page: 1, size: 10 }));
+  const idIn = content.by === "ai" ? [...idLines, ...lines.slice(0, 30)] : lines;
+  const bodies = (await sb.from("bodies").select("id,category_id,name,short_name,name_hi").eq("active", true)).data as CatBody[] || [];
+  let id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] });
+  if (id.body_id) {
+    const programs = (await sb.from("programs").select("id,body_id,name").eq("body_id", id.body_id)).data as CatProgram[] || [];
+    const subjects = programs.length ? ((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data as CatSubject[] || []) : [];
+    id = identify(idIn, content, fileName, { bodies, programs, subjects });
+  }
+  if (content.by === "ai") { // what the paper states about itself beats guesses from the layout
+    if (!id.subject_id && m.subject) id.subjectName = m.subject.replace(/\s*\(?\b\d{3,}\b\)?\s*$/, "").trim();
+    if (!id.program_id && !id.programName && m.course) id.programName = m.course.trim();
+    if (m.year && m.year >= 1990 && m.year <= new Date().getFullYear()) id.year = m.year;
+    if (m.semester && id.variant === "Main exam") { const sn = m.semester.match(/\d+/)?.[0] || ({ i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8" } as Record<string, string>)[m.semester.toLowerCase().replace(/[^ivx]/g, "")]; if (sn) id.variant = `Semester ${sn}`; }
+    const miss: string[] = [];
+    if (!id.body_id && !id.newBody) miss.push("board / university not printed on the paper — pick it");
+    if (!id.programName) miss.push("class / course not recognised");
+    if (!id.subjectName) miss.push("subject not recognised");
+    if (!id.year) miss.push("year not found");
+    id.confident = !miss.length; id.reason = miss.join(", ");
+  }
+
+  const good = id.confident && q.score >= 70 && !q.garbled;
+  const summary = { where: [id.bodyLabel, id.programName, id.subjectName, id.year, id.variant !== "Main exam" ? id.variant : null].filter(Boolean).join(" · "), questions: q.questions, score: q.score, figures: JSON.stringify(content.sections).split('"src":').length - 1 };
+  if (good) {
+    try {
+      const subject_id = await ensureCatalog(sb, id);
+      const row = { subject_id, year: id.year, variant: id.variant, language: id.language, content, origin: "upload", verified: false, uploaded_by: uid, ...(filePath ? { file_path: filePath, file_size: fileSize || null } : {}) };
+      const { data: p, error } = await sb.from("papers").insert(row).select("id").single();
+      if (error?.code === "23505") {
+        const { data: ex } = await sb.from("papers").select("id,content").eq("subject_id", subject_id).eq("year", id.year!).eq("variant", id.variant).eq("language", id.language).maybeSingle();
+        // an AI retype replaces an older rule-based one of the same paper
+        const old = ex?.content as PaperContent | null | undefined;
+        if (ex && content.by === "ai" && (isAdmin || old?.by !== "ai" || (missingFigures(old) && !missingFigures(content)) || (!old?.scan?.length && !!content.scan?.length))) { // an admin re-upload always refreshes the paper
+          await sb.from("papers").update({ content, ...(filePath ? { file_path: filePath, file_size: fileSize || null } : {}) }).eq("id", ex.id);
+          return J({ status: "published", paperId: ex.id, reader: content.by, replaced: true, ...summary });
+        }
+        if (filePath) await sb.storage.from("papers").remove([filePath]);
+        return J({ status: "duplicate", paperId: ex?.id || null, ...summary });
+      }
+      if (error) throw new Error(error.message);
+      return J({ status: "published", paperId: p.id, reader: content.by, aiError: aiError || undefined, ...summary });
+    } catch (e) { return review(sb, id, content, fileName, filePath, fileSize, uid, `Could not file automatically: ${(e as Error).message}`, summary); }
+  }
+  const why = [id.reason, q.score < 70 ? `quality ${q.score}/100${q.notes.length ? ` (${q.notes.join("; ")})` : ""}` : "", q.garbled ? "unreadable font" : ""].filter(Boolean).join(" · ");
+  return review(sb, id, content, fileName, filePath, fileSize, uid, why, { ...summary, reader: content.by, aiError: aiError || undefined });
+  }
+}
+
+const summaryFigs = (c: PaperContent) => JSON.stringify(c.sections).includes('"src":');
+type Res = { http: number; body: Record<string, unknown> };
+const J = (body: object): Res => ({ http: 200, body: body as Record<string, unknown> });
+const E = (http: number, error: string): Res => ({ http, body: { error } });
+
+async function review(sb: ReturnType<typeof adminClient>, id: Identity, content: unknown, fileName: string, filePath: string | null, fileSize: number | undefined, uid: string, reason: string, summary: object): Promise<Res> {
+  const { error } = await sb.from("crawl_items").insert({
+    source_id: null, url: `upload:${crypto.randomUUID()}`, entry: "", link_text: fileName, status: "review", reason, content, uploaded_by: uid,
+    file_path: filePath, file_size: filePath ? fileSize || null : null,
+    suggested: { body_id: id.body_id, new_body: id.newBody, program_id: id.program_id, program_name: id.programName, program_level: id.programLevel, subject_id: id.subject_id, subject_name: id.subject_id ? null : id.subjectName, year: id.year, variant: id.variant, language: id.language },
+  });
+  if (error) return E(500, error.message);
+  return J({ status: "review", reason, ...summary });
+}
+
+// Creates the body / course / subject when they are not in the catalogue yet. Returns the subject id.
+async function ensureCatalog(sb: ReturnType<typeof adminClient>, id: Identity): Promise<string> {
+  let bodyId = id.body_id;
+  if (!bodyId && id.newBody) {
+    if (id.newBody.category_id === "universities") await sb.from("categories").upsert({ id: "universities", name: "Universities", name_hi: "विश्वविद्यालय", sort: 3 }, { onConflict: "id", ignoreDuplicates: true });
+    const { data, error } = await sb.from("bodies").upsert({ ...id.newBody, source: "upload" }, { onConflict: "category_id,name" }).select("id").single();
+    if (error) throw new Error(error.message); bodyId = data.id;
+  }
+  if (!bodyId) throw new Error("no body");
+  let programId = id.program_id;
+  if (!programId) {
+    const { data, error } = await sb.from("programs").upsert({ body_id: bodyId, name: id.programName, level: id.programLevel }, { onConflict: "body_id,name" }).select("id").single();
+    if (error) throw new Error(error.message); programId = data.id;
+  }
+  if (id.subject_id) return id.subject_id;
+  const { data, error } = await sb.from("subjects").upsert({ program_id: programId, name: id.subjectName }, { onConflict: "program_id,name" }).select("id").single();
+  if (error) throw new Error(error.message);
+  return data.id;
+}
+
+const err = (status: number, error: string) => NextResponse.json({ error }, { status });

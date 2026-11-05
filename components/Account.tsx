@@ -1,0 +1,267 @@
+"use client";
+// Sign up / sign in / forgot password / set a new password, and the signed-in profile.
+// Email + password for everyone; Google and one-time email links when they are switched on.
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import { SITE } from "@/lib/site";
+import type { Lang } from "@/lib/i18n";
+import { startSync, readSaved } from "@/lib/savedSync";
+import { readRecent, type Recent } from "@/lib/recent";
+
+type Mode = "signup" | "signin" | "forgot" | "reset" | "check";
+const T = {
+  en: {
+    upT: "Create your free account", upS: "Save papers and find them on any device.",
+    inT: "Welcome back", inS: "Sign in to see your saved papers.",
+    fgT: "Reset your password", fgS: "Enter your email and we'll send you a link to set a new password.",
+    rsT: "Set a new password", rsS: "Choose a password you'll remember.",
+    tabUp: "Create account", tabIn: "Sign in",
+    google: "Continue with Google", or: "or with email",
+    name: "Your name", email: "Email", pass: "Password", newPass: "New password", show: "Show", hide: "Hide",
+    passHint: "At least 8 characters", create: "Create free account", signin: "Sign in", forgot: "Forgot password?",
+    send: "Send reset link", save: "Save new password", back: "← Back to sign in", link: "Email me a one-time sign-in link instead",
+    checkT: "Check your inbox", checkS: (e: string) => `We sent a link to ${e}. Open it on this device to finish.`, resend: "Send it again", resent: "Sent again.",
+    weak: "Weak", ok: "Okay", strong: "Strong",
+    hi: "Hi", member: (d: string) => `Member since ${d}`, view: "View saved papers", out: "Sign out", edit: "Edit name", saveName: "Save", cancel: "Cancel",
+    papers: (n: number) => `${n} saved`, done: "Password updated. You're signed in.",
+    terms: "Free forever. We never share your email.",
+    ups: "Papers you shared", upsNone: "You haven't shared a paper yet.", upNow: "Upload a paper →", live: "Live", review: "In review",
+    recent: "Recently viewed", recentNone: "Papers you open will show up here.",
+    danger: "Delete account", dangerS: "This removes your account and saved list for good. Papers you shared stay on Rewind, without your name.", typeDel: "Type DELETE to confirm", delBtn: "Delete my account", deleted: "Your account was deleted.",
+    err: {
+      creds: "Wrong email or password.", exists: "An account with this email already exists. Sign in instead.", confirm: "Please confirm your email first — check your inbox.",
+      short: "Password must be at least 8 characters.", rate: "Too many tries. Please wait a minute and try again.", email: "Please enter a valid email.", generic: "Something went wrong. Please try again.",
+    },
+  },
+  hi: {
+    upT: "मुफ़्त अकाउंट बनाएँ", upS: "पेपर सेव करें और किसी भी डिवाइस पर पाएँ।",
+    inT: "फिर से स्वागत है", inS: "सेव किए पेपर देखने के लिए साइन इन करें।",
+    fgT: "पासवर्ड रीसेट करें", fgS: "अपना ईमेल डालें, हम नया पासवर्ड बनाने का लिंक भेजेंगे।",
+    rsT: "नया पासवर्ड बनाएँ", rsS: "ऐसा पासवर्ड चुनें जो आपको याद रहे।",
+    tabUp: "अकाउंट बनाएँ", tabIn: "साइन इन",
+    google: "Google से जारी रखें", or: "या ईमेल से",
+    name: "आपका नाम", email: "ईमेल", pass: "पासवर्ड", newPass: "नया पासवर्ड", show: "दिखाएँ", hide: "छिपाएँ",
+    passHint: "कम से कम 8 अक्षर", create: "मुफ़्त अकाउंट बनाएँ", signin: "साइन इन", forgot: "पासवर्ड भूल गए?",
+    send: "रीसेट लिंक भेजें", save: "नया पासवर्ड सेव करें", back: "← साइन इन पर वापस", link: "इसकी जगह एक बार का साइन-इन लिंक ईमेल करें",
+    checkT: "इनबॉक्स देखें", checkS: (e: string) => `हमने ${e} पर लिंक भेजा है। इसी डिवाइस पर खोलें।`, resend: "फिर से भेजें", resent: "फिर से भेज दिया।",
+    weak: "कमज़ोर", ok: "ठीक", strong: "मज़बूत",
+    hi: "नमस्ते", member: (d: string) => `${d} से सदस्य`, view: "सेव किए पेपर देखें", out: "साइन आउट", edit: "नाम बदलें", saveName: "सेव", cancel: "रद्द करें",
+    papers: (n: number) => `${n} सेव`, done: "पासवर्ड बदल गया। आप साइन इन हैं।",
+    terms: "हमेशा मुफ़्त। आपका ईमेल किसी से शेयर नहीं होता।",
+    ups: "आपके शेयर किए पेपर", upsNone: "आपने अभी तक कोई पेपर शेयर नहीं किया।", upNow: "पेपर अपलोड करें →", live: "लाइव", review: "जाँच में",
+    recent: "हाल में देखे गए", recentNone: "आप जो पेपर खोलेंगे, वो यहाँ दिखेंगे।",
+    danger: "अकाउंट डिलीट करें", dangerS: "इससे आपका अकाउंट और सेव लिस्ट हमेशा के लिए हट जाएगी। आपके शेयर किए पेपर बिना नाम के रहेंगे।", typeDel: "कन्फ़र्म करने के लिए DELETE लिखें", delBtn: "मेरा अकाउंट डिलीट करें", deleted: "आपका अकाउंट डिलीट हो गया।",
+    err: {
+      creds: "ईमेल या पासवर्ड गलत है।", exists: "इस ईमेल से अकाउंट पहले से है। साइन इन करें।", confirm: "पहले अपना ईमेल कन्फ़र्म करें — इनबॉक्स देखें।",
+      short: "पासवर्ड कम से कम 8 अक्षर का हो।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल डालें।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
+    },
+  },
+};
+
+const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>;
+
+function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
+
+export default function Account({ lang, google, autoconfirm, mode: start }: { lang: Lang; google: boolean; autoconfirm: boolean; mode: "signup" | "signin" }) {
+  const t = T[lang]; const sb = supabase(); const router = useRouter();
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [mode, setMode] = useState<Mode>(start);
+  const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "err" | "ok"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false); const [n, setN] = useState(0);
+  const [editing, setEditing] = useState(false); const [newName, setNewName] = useState("");
+  const [sentTo, setSentTo] = useState(""); const [sentKind, setSentKind] = useState<"signup" | "magic" | "reset">("signup");
+  type Up = { id: string; subject: string; body: string; program: string; year: number; variant: string; published: boolean };
+  const [ups, setUps] = useState<Up[] | null>(null);
+  const [recent, setRecent] = useState<Recent[]>([]); const [delText, setDelText] = useState("");
+  useEffect(() => { setRecent(readRecent()); }, []);
+  useEffect(() => { if (!sb || !user) return; sb.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
+
+  useEffect(() => {
+    if (!sb) { setUser(null); return; } startSync();
+    sb.auth.getUser().then(({ data }) => setUser(data.user ?? null));
+    const { data: sub } = sb.auth.onAuthStateChange((e, s) => { setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
+    const f = () => setN(readSaved().length); f(); window.addEventListener("rw-saved", f);
+    if (/type=recovery/.test(window.location.hash)) setMode("reset");
+    return () => { sub.subscription.unsubscribe(); window.removeEventListener("rw-saved", f); };
+  }, [sb]);
+
+  const here = () => `${typeof window !== "undefined" ? window.location.origin : SITE.url}/account`;
+  const friendly = (m: string) => {
+    const s = m.toLowerCase();
+    if (s.includes("invalid login")) return t.err.creds;
+    if (s.includes("already registered") || s.includes("already exists")) return t.err.exists;
+    if (s.includes("not confirmed")) return t.err.confirm;
+    if (s.includes("at least") || s.includes("password should")) return t.err.short;
+    if (s.includes("rate") || s.includes("too many") || s.includes("seconds")) return t.err.rate;
+    if (s.includes("invalid") && s.includes("email")) return t.err.email;
+    return m || t.err.generic;
+  };
+  const go = (m: Mode) => { setMode(m); setMsg(null); };
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setMsg(null); try { await fn(); } catch (e) { setMsg({ kind: "err", text: friendly((e as Error).message) }); } setBusy(false); };
+
+  const signUp = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+    if (pass.length < 8) throw new Error("at least");
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { full_name: name.trim() }, emailRedirectTo: here() } });
+    if (error) throw error;
+    // Supabase hides "already registered" behind an empty identities list when confirmations are on
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("already registered");
+    if (!data.session) { setSentTo(email.trim()); setSentKind("signup"); setMode("check"); }
+  }); };
+  const signIn = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass }); if (error) throw error;
+  }); };
+  const magic = () => { if (!sb) return; if (!email.trim()) { setMsg({ kind: "err", text: t.err.email }); return; } run(async () => {
+    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: true } }); if (error) throw error;
+    setSentTo(email.trim()); setSentKind("magic"); setMode("check");
+  }); };
+  const forgot = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here() }); if (error) throw error;
+    setSentTo(email.trim()); setSentKind("reset"); setMode("check");
+  }); };
+  const reset = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+    if (pass.length < 8) throw new Error("at least");
+    const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error;
+    setPass(""); setMode("signin"); setMsg({ kind: "ok", text: t.done }); history.replaceState(null, "", "/account");
+  }); };
+  const resend = () => { if (!sb) return; run(async () => {
+    const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: here() } })
+      : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(sentTo, { redirectTo: here() })
+      : await sb.auth.signInWithOtp({ email: sentTo, options: { emailRedirectTo: here() } });
+    if (r.error) throw r.error; setMsg({ kind: "ok", text: t.resent });
+  }); };
+  const withGoogle = () => { if (!sb) return; run(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } }); if (error) throw error; }); };
+  const saveName = () => { if (!sb || !newName.trim()) return; run(async () => {
+    const { data, error } = await sb.auth.updateUser({ data: { full_name: newName.trim() } }); if (error) throw error;
+    setUser(data.user); setEditing(false); router.refresh();
+  }); };
+
+  const deleteAccount = () => { if (!sb || delText !== "DELETE") return; run(async () => {
+    const { data } = await sb.auth.getSession(); const token = data.session?.access_token;
+    const r = await fetch("/api/account/delete", { method: "POST", headers: { authorization: `Bearer ${token}` } });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "failed");
+    await sb.auth.signOut(); setMode("signup"); setMsg({ kind: "ok", text: t.deleted });
+  }); };
+
+  const strong = strength(pass);
+  const shownName = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
+  const avatar = user?.user_metadata?.avatar_url as string | undefined;
+  const since = user?.created_at ? new Date(user.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric" }) : "";
+
+  const passField = (label: string, auto: string) => (
+    <label className="af"><span>{label}</span>
+      <div className="af-pass"><input type={showPass ? "text" : "password"} required minLength={mode === "signin" ? undefined : 8} autoComplete={auto} value={pass} onChange={(e) => setPass(e.target.value)} />
+        <button type="button" onClick={() => setShowPass((s) => !s)}>{showPass ? t.hide : t.show}</button></div>
+      {mode !== "signin" && <div className={`af-meter s${strong}`} aria-hidden="true"><span className="m" /><span className="m" /><span className="m" /><small>{pass ? [t.weak, t.weak, t.ok, t.strong][strong] : t.passHint}</small></div>}
+    </label>
+  );
+
+  if (user === undefined) return <main className="wrap acct2"><div className="ac-card"><p className="hint">…</p></div></main>;
+
+  if (user && mode !== "reset") return (
+    <main className="wrap acct2">
+      <div className="ac-card ac-me">
+        <div className="ac-hero"><span className="ac-av">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span></div>
+        {editing ? (
+          <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} autoFocus maxLength={60} />
+            <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
+        ) : (
+          <h1>{t.hi}, <span className="ac-name">{shownName}</span> <button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
+        )}
+        <p className="ac-mail">{user.email}</p>
+        {since && <p className="ac-since">{t.member(since)}</p>}
+        <div className="ac-acts">
+          <Link className="btn btn-primary" href="/saved">{t.view}{n > 0 && <span className="ac-n">{t.papers(n)}</span>}</Link>
+          <button className="btn" type="button" onClick={() => sb?.auth.signOut()}>{t.out}</button>
+        </div>
+        {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
+      </div>
+
+      <section className="ac-card ac-sec">
+        <h2>{t.ups}{ups && ups.length > 0 && <span className="ac-count">{ups.length}</span>}</h2>
+        {ups === null ? <p className="hint">…</p> : !ups.length ? <p className="ac-empty">{t.upsNone} <Link href="/upload">{t.upNow}</Link></p> : (
+          <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
+        )}
+      </section>
+
+      <section className="ac-card ac-sec">
+        <h2>{t.recent}</h2>
+        {!recent.length ? <p className="ac-empty">{t.recentNone}</p> : (
+          <ul className="ac-list">{recent.map((r) => <li key={r.id}><Link href={`/paper/${r.id}`}><b>{r.title}</b><small>{r.sub}</small></Link></li>)}</ul>
+        )}
+      </section>
+
+      <details className="ac-card ac-sec ac-danger">
+        <summary>{t.danger}</summary>
+        <p>{t.dangerS}</p>
+        <label className="af"><span>{t.typeDel}</span><input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" /></label>
+        <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={deleteAccount}>{t.delBtn}</button>
+      </details>
+    </main>
+  );
+
+  const head = { signup: [t.upT, t.upS], signin: [t.inT, t.inS], forgot: [t.fgT, t.fgS], reset: [t.rsT, t.rsS], check: [t.checkT, t.checkS(sentTo)] }[mode];
+  return (
+    <main className="wrap acct2" data-g={google ? 1 : 0} data-ac={autoconfirm ? 1 : 0}>
+      <div className="ac-card">
+        {(mode === "signup" || mode === "signin") && (
+          <div className="ac-tabs" role="tablist">
+            <button role="tab" aria-selected={mode === "signup"} onClick={() => go("signup")}>{t.tabUp}</button>
+            <button role="tab" aria-selected={mode === "signin"} onClick={() => go("signin")}>{t.tabIn}</button>
+          </div>
+        )}
+        {mode === "check" && <div className="ac-mailart" aria-hidden="true"><span className="ac-env" /><span className="ac-letter" /></div>}
+        <h1>{head[0]}</h1>
+        <p className="ac-sub">{head[1]}</p>
+
+        {(mode === "signup" || mode === "signin") && google && <>
+          <button className="btn ac-google" type="button" disabled={busy} onClick={withGoogle}>{G}{t.google}</button>
+          <div className="ac-or"><span>{t.or}</span></div>
+        </>}
+
+        {mode === "signup" && (
+          <form className="ac-form" onSubmit={signUp}>
+            <label className="af"><span>{t.name}</span><input required autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label className="af"><span>{t.email}</span><input type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            {passField(t.pass, "new-password")}
+            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.create}</button>
+            <p className="ac-fine">{t.terms}</p>
+          </form>
+        )}
+        {mode === "signin" && (
+          <form className="ac-form" onSubmit={signIn}>
+            <label className="af"><span>{t.email}</span><input type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            {passField(t.pass, "current-password")}
+            <button type="button" className="ac-link right" onClick={() => go("forgot")}>{t.forgot}</button>
+            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.signin}</button>
+            <button type="button" className="ac-link" onClick={magic}>{t.link}</button>
+          </form>
+        )}
+        {mode === "forgot" && (
+          <form className="ac-form" onSubmit={forgot}>
+            <label className="af"><span>{t.email}</span><input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.send}</button>
+            <button type="button" className="ac-link" onClick={() => go("signin")}>{t.back}</button>
+          </form>
+        )}
+        {mode === "reset" && (
+          <form className="ac-form" onSubmit={reset}>
+            {passField(t.newPass, "new-password")}
+            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.save}</button>
+          </form>
+        )}
+        {mode === "check" && (
+          <div className="ac-form">
+            <button type="button" className="btn ac-go" disabled={busy} onClick={resend}>{t.resend}</button>
+            <button type="button" className="ac-link" onClick={() => go("signin")}>{t.back}</button>
+          </div>
+        )}
+        {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
+      </div>
+    </main>
+  );
+}

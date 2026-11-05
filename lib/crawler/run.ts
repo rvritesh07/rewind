@@ -1,0 +1,300 @@
+import JSZip from "jszip";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { extractLinks } from "./extract";
+import { classify, norm } from "./classify";
+import { cleanSubjectName } from "../subjectName";
+import { getBinary, getText } from "./fetcher";
+import type { Link, ProgramRow, Source, SubjectRow } from "./types";
+import { pdfLines } from "../rebuild/extract";
+import { parsePaper, scoreContent } from "../rebuild/parse";
+import { aiEnabled, readWithAI } from "../rebuild/ai";
+import type { PaperContent } from "../rebuild/types";
+let runDeadline = 0; // the AI reader may only use what is left of this run
+let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
+
+const BUCKET = "papers";
+const MAX_PDF = 40 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const rand = () => Math.random().toString(36).slice(2, 10);
+
+type Item = { id: string; source_id: string; url: string; entry: string; link_text: string | null; row_text: string | null; heading: string | null; reason?: string | null };
+export type RunOptions = { sourceId?: string; budgetMs?: number; maxItems?: number; discover?: boolean; log?: (s: string) => void };
+export type RunSummary = { discovered: number; published: number; review: number; skipped: number; errors: number; remaining: number; notes: string[] };
+
+// One crawl run: (1) read source pages and record new links, (2) download and file as many new links as the time budget allows.
+export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promise<RunSummary> {
+  const deadline = Date.now() + (opts.budgetMs ?? 50_000); runDeadline = deadline; aiOut = false; const log = opts.log || (() => {});
+  const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
+  let q = sb.from("crawl_sources").select("*").eq("enabled", true);
+  if (opts.sourceId) q = q.eq("id", opts.sourceId);
+  const { data: srcs, error } = await q; if (error) throw new Error(error.message);
+  const sources = (srcs || []) as Source[]; if (!sources.length) { sum.notes.push("No enabled sources."); return sum; }
+
+  // 1) Discover
+  if (opts.discover !== false) for (const s of sources) {
+    if (Date.now() > deadline) break;
+    try {
+      const queue = [s.url]; const visited = new Set<string>(); let found = 0;
+      while (queue.length && visited.size < s.max_pages && Date.now() < deadline) {
+        const page = queue.shift()!; if (visited.has(page)) continue; visited.add(page);
+        const html = await getText(page, { skipRobots: !!s.ignore_robots }); // ignore_robots: the owner gave written permission
+        const { links, pages } = extractLinks(html, page, s);
+        for (const p of pages) if (!visited.has(p)) queue.push(p);
+        for (let i = 0; i < links.length; i += 300) {
+          const rows = links.slice(i, i + 300).map((l) => ({ source_id: s.id, url: l.url, entry: "", link_text: l.link_text, row_text: l.row_text, heading: l.heading }));
+          const { data, error: e } = await sb.from("crawl_items").upsert(rows, { onConflict: "url,entry", ignoreDuplicates: true }).select("id");
+          if (e) throw new Error(e.message); found += data?.length || 0;
+        }
+      }
+      sum.discovered += found;
+      await sb.from("crawl_sources").update({ last_run_at: new Date().toISOString(), last_status: `Read ${visited.size} page(s), ${found} new link(s)` }).eq("id", s.id);
+      log(`${s.name}: ${found} new links`);
+    } catch (e) {
+      sum.errors++; sum.notes.push(`${s.name}: ${(e as Error).message}`);
+      await sb.from("crawl_sources").update({ last_run_at: new Date().toISOString(), last_status: `Error: ${(e as Error).message}` }).eq("id", s.id);
+    }
+  }
+
+  // 2) Process new links
+  const byId = new Map(sources.map((s) => [s.id, s]));
+  const bodyIds = [...new Set(sources.map((s) => s.body_id))];
+  const { data: bodies } = await sb.from("bodies").select("id,name,short_name").in("id", bodyIds);
+  const { data: progs } = await sb.from("programs").select("id,body_id,name").in("body_id", bodyIds);
+  const programs = (progs || []) as ProgramRow[];
+  const subjects: SubjectRow[] = programs.length ? (((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data) || []) as SubjectRow[] : [];
+  const bodyName = (id: string) => { const b = (bodies || []).find((x) => x.id === id); return b?.short_name || b?.name || "body"; };
+
+  let n = 0; const maxItems = opts.maxItems ?? 25;
+  const reserve = aiEnabled() ? 25_000 : 5000; // start a paper only when there is time to read it
+  const PARALLEL = 3; // papers read at the same time (downloads still wait their turn per site)
+  while (!aiOut && Date.now() < deadline - reserve && n < maxItems) {
+    let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason").eq("status", "new").order("created_at").limit(PARALLEL * 2);
+    if (opts.sourceId) iq = iq.eq("source_id", opts.sourceId);
+    const { data: batch } = await iq; if (!batch?.length) break;
+    const queue = [...(batch as Item[])];
+    const worker = async () => {
+      for (;;) {
+        const it = queue.shift(); if (!it || aiOut || Date.now() > deadline - reserve || n >= maxItems) return; n++;
+        const s = byId.get(it.source_id); if (!s) continue;
+        try { await processItem(sb, it, s, programs, subjects, bodyName(s.body_id), sum, log); }
+        catch (e) {
+          const msg = (e as Error).message; const blocked = /robots\.txt/i.test(msg);
+          if (blocked) sum.skipped++; else sum.errors++;
+          await sb.from("crawl_items").update({ status: blocked ? "skipped" : "error", reason: msg.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", it.id);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL }, worker));
+  }
+  let rq = sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "new");
+  if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
+  sum.remaining = (await rq).count || 0;
+  if (aiOut) sum.notes.push("AI usage limit reached — the remaining papers stay queued and continue when the limit resets");
+  return sum;
+}
+
+async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, sum: RunSummary, log: (s: string) => void) {
+  const link: Link = { url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" };
+  const path = new URL(it.url).pathname.toLowerCase();
+  const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
+
+  if (path.endsWith(".zip") && !it.entry) {
+    const zip = await JSZip.loadAsync(await getBinary(it.url, MAX_ZIP, { skipRobots: !!s.ignore_robots }));
+    const pdfs = Object.values(zip.files).filter((f) => !f.dir && /\.pdf$/i.test(f.name) && !/__macosx/i.test(f.name));
+    if (!pdfs.length) { sum.skipped++; await done({ status: "skipped", reason: "ZIP has no PDFs" }); return; }
+    for (const f of pdfs) {
+      const { data: child } = await sb.from("crawl_items").upsert({ source_id: s.id, url: it.url, entry: f.name, link_text: it.link_text, row_text: it.row_text, heading: it.heading }, { onConflict: "url,entry", ignoreDuplicates: true }).select("id").maybeSingle();
+      if (!child) continue; // already handled earlier
+      const bytes = await f.async("uint8array");
+      await fileOne(sb, { ...it, id: child.id, entry: f.name }, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log);
+    }
+    sum.skipped++; await done({ status: "skipped", reason: `ZIP opened: ${pdfs.length} PDF(s) filed separately` });
+    return;
+  }
+  if (!path.endsWith(".pdf") && !it.entry) {
+    sum.skipped++; await done({ status: "skipped", reason: `Unsupported file type (${path.split(".").pop()})` }); return;
+  }
+  const bytes = await getBinary(it.url, MAX_PDF, { skipRobots: !!s.ignore_robots });
+  await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log);
+}
+
+async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void) {
+  const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
+  if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) { sum.skipped++; await done({ status: "skipped", reason: "Not a PDF" }); return; }
+  const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
+  const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
+  if (multi) {
+    // "65-1-1 Accountancy.pdf" → "Set 65-1-1": keep what tells the sets apart, drop the subject name.
+    let stem = it.entry.split("/").pop()!.replace(/\.pdf$/i, "").replace(/[_]+/g, " ");
+    for (const w of subjName.split(/\s+/).filter((x) => x.length > 2)) stem = stem.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "");
+    stem = stem.replace(/\s{2,}/g, " ").replace(/^[\s\-–·.]+|[\s\-–·.]+$/g, "").slice(0, 40);
+    g.variant = `${g.variant} · ${stem ? (/^[\d\-\/.]+$/.test(stem) ? `Set ${stem}` : stem) : "Set"}`;
+  }
+  if (s.mode === "rebuild") { await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done); return; }
+  const file_path = `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`;
+  const up = await sb.storage.from(BUCKET).upload(file_path, bytes, { contentType: "application/pdf", upsert: false });
+  if (up.error) throw new Error(`storage: ${up.error.message}`);
+
+  if (g.confident && s.auto_publish) {
+    let subject_id = g.subject_id;
+    if (!subject_id && g.subject_name && s.auto_create_subjects) {
+      const { data: made, error } = await sb.from("subjects").upsert({ program_id: g.program_id, name: g.subject_name }, { onConflict: "program_id,name" }).select("id,program_id,name,code").single();
+      if (error) throw new Error(error.message);
+      subject_id = made.id; subjects.push(made as SubjectRow);
+    }
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: s.default_language, file_path, file_size: bytes.length, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+    if (error) {
+      await sb.storage.from(BUCKET).remove([file_path]);
+      if (error.code === "23505") { sum.skipped++; await done({ status: "skipped", reason: "Already on the site", suggested: g }); return; }
+      throw new Error(error.message);
+    }
+    sum.published++; log(`published ${subjName || g.subject_name} ${g.year} (${g.variant})`);
+    await done({ status: "published", paper_id: paper.id, file_path, file_size: bytes.length, suggested: { ...g, subject_id } });
+  } else {
+    sum.review++;
+    await done({ status: "review", reason: g.reason || "Waiting for approval", file_path, file_size: bytes.length, suggested: g });
+  }
+}
+
+// Third-party sources: read the questions out of the PDF and store our own retyped version.
+// The source file itself is never stored or republished.
+const REBUILD_MIN_SCORE = 70;
+async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, subjName: string, programs: ProgramRow[], subjects: SubjectRow[], bytes: Uint8Array, sum: RunSummary, log: (s: string) => void, done: (patch: Record<string, unknown>) => PromiseLike<unknown>) {
+  let content: PaperContent | undefined; let lines: Awaited<ReturnType<typeof pdfLines>>["lines"] = []; let pages = 1;
+  try { ({ lines, pages } = await pdfLines(bytes)); } catch { /* scanned or odd PDF: the AI reader can still see it */ }
+  // The AI reader looks at the PDF itself, so scanned papers work too. It only gets what is left of this run.
+  const left = runDeadline - Date.now() - 6000; let aiErr = left > 15000 ? "" : "no time left in this round";
+  if (aiEnabled() && left > 15000 && bytes.length < 15 * 1024 * 1024) {
+    const text = lines.length ? lines.reduce((a, l, i) => a + (i && l.page !== lines[i - 1].page ? `\n--- page ${l.page} ---\n` : "\n") + l.text, "") : undefined;
+    const ai = await readWithAI({ images: [{ mime: "application/pdf", data: Buffer.from(bytes).toString("base64") }], text, pages }, Math.min(left, 45_000));
+    if (!("error" in ai)) {
+      if (!ai.isPaper) { sum.skipped++; await done({ status: "skipped", reason: "AI: not a question paper", suggested: g }); return; }
+      if (ai.content.sections.length) { content = ai.content; content.by = "ai"; scoreContent(content); }
+    } else { aiErr = ai.error; log(`AI read failed: ${ai.error}`); }
+  }
+  if (!content) {
+    if (lines.length < 12 && /quota|exhausted|429|rate.?limit/i.test(aiErr)) {
+      // the key is out of quota for now: not this paper's fault, so no retry is used up
+      aiOut = true; await done({ status: "new", reason: "Waiting: AI usage limit reached" }); return;
+    }
+    if (lines.length < 12) {
+      // AI busy or out of time: put it back at the end of the queue and try again (up to 3 times) instead of filing it.
+      const tries = Number(/AI retry (\d+)/.exec(it.reason || "")?.[1] || 0);
+      if (aiEnabled() && tries < 3) { sum.skipped++; await done({ status: "new", reason: `AI retry ${tries + 1}: ${aiErr || "no answer"}`.slice(0, 300), created_at: new Date().toISOString() }); return; }
+      sum.review++; await done({ status: "review", reason: `Scanned PDF — the AI reader could not read it${aiErr ? ` (${aiErr})` : ""}`.slice(0, 300), suggested: g }); return;
+    }
+    try { content = parsePaper(lines, pages); content.by = "rules"; }
+    catch (e) { sum.errors++; await done({ status: "error", reason: `Could not read PDF: ${(e as Error).message}`.slice(0, 300), suggested: g }); return; }
+  }
+  try { content.source = { name: new URL(it.url).hostname.replace(/^www\./, ""), url: s.url }; } catch { /* keep going */ }
+  await nameFromPaper(sb, it, s, g, content, programs, subjects);
+  const q = content.quality!;
+  const good = g.confident && q.score >= REBUILD_MIN_SCORE && !q.garbled && q.questions >= 3; // long-answer papers can have only 3–4 questions
+  if (good && s.auto_publish) {
+    let subject_id = g.subject_id;
+    if (!subject_id && g.subject_name && s.auto_create_subjects) {
+      const { data: made, error } = await sb.from("subjects").upsert({ program_id: g.program_id, name: g.subject_name }, { onConflict: "program_id,name" }).select("id,program_id,name,code").single();
+      if (error) throw new Error(error.message);
+      subject_id = made.id; subjects.push(made as SubjectRow);
+    }
+    const language = content.lang === "hi" ? "Hindi" : content.lang === "bi" ? "Hindi + English" : s.default_language;
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language, content, origin: "third_party", verified: false, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+    if (error) {
+      if (error.code === "23505") { sum.skipped++; await done({ status: "skipped", reason: "Already on the site", suggested: g }); return; }
+      throw new Error(error.message);
+    }
+    sum.published++; log(`retyped ${subjName || g.subject_name} ${g.year}: ${q.questions} questions`);
+    await done({ status: "published", paper_id: paper.id, content, suggested: { ...g, subject_id } });
+  } else {
+    sum.review++;
+    const why = [g.confident ? "" : g.reason, q.score < REBUILD_MIN_SCORE ? `quality ${q.score}/100` : "", ...q.notes].filter(Boolean).join("; ");
+    await done({ status: "review", reason: `Retyped — check before publishing${why ? `: ${why}` : ""}`.slice(0, 300), content, suggested: g });
+  }
+}
+
+// Crawled links often say only "Download PDF". The file name ("b-ed-2-sem-teaching-of-physical-science-tc-203-2025.pdf")
+// and what the AI read on the paper itself (course, subject, semester, year) give the real names.
+const SMALL = /^(and|of|in|the|for|with|to|a|an|on|at|by|it)$/;
+const ROMAN: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+const courseKey = (x: string) => x.toLowerCase().replace(/\(.*?\)/g, " ").replace(/\bsem(ester)?\b.*$/, "").replace(/[^a-z]/g, "");
+// course codes in file names that are safe to trust, with how to show a new one
+const COURSES: Record<string, string> = { ug: "UG", pg: "PG", btech: "B.Tech", diploma: "Diploma", bba: "BBA", bca: "BCA", bed: "B.Ed", llb: "LLB", llm: "LLM", mba: "MBA", mca: "MCA", ba: "B.A.", bsc: "B.Sc.", bcom: "B.Com.", ma: "M.A.", msc: "M.Sc.", mcom: "M.Com.", fyugp: "FYUGP" };
+const MARK = /^(code|core|cc|ge|dse|sec|aecc|aec|mj|mn|mdc|vac|sa|paper|set|part|v\d)$/;
+// short forms used in file names and paper headers
+const ABBR: Array<[RegExp, string]> = [[/^(p|pol)-sc(?=-|$)/, "political-science"], [/^hist(?=-|$)/, "history"], [/^eco(?=-|$)/, "economics"], [/^eng(?=-|$)/, "english"],
+  [/^phy(?=-|$)/, "physics"], [/^chem(?=-|$)/, "chemistry"], [/^z(?=-|$)/, "zoology"], [/^bot(?=-|$)/, "botany"], [/^(g|geog)(?=-|$)/, "geography"], [/^maths?(?=-|$)/, "mathematics"],
+  [/^soc(?=-|$)/, "sociology"], [/^evs(?=-|$)/, "environmental-studies"], [/^psy(?=-|$)/, "psychology"], [/^phil(?=-|$)/, "philosophy"], [/^hin(?=-|$)/, "hindi"], [/^comp(?=-|$)/, "computer"], [/^leg-ad-awa(?=-|$)/, "legal-awareness"], [/^life-skills?-and-p-d(?=-|$)/, "life-skills-and-personality-development"]];
+const expand = (slug: string) => { for (const [re, to] of ABBR) if (re.test(slug)) return slug.replace(re, to); return slug; };
+// which degree a subject belongs to when the paper names no course (SKMU "KK" CBCS papers)
+const ARTS = /^(history|economics|english|geography|political science|hindi|sociology|philosophy|psychology|santhali|bengali|urdu|sanskrit|home science|music|anthropology)\b/i;
+const SCI = /^(physics|chemistry|zoology|botany|mathematics|geology|computer|statistics|electronics)\b/i;
+const tidyName = (x: string) => {
+  let t = x.replace(/\s*\((?:s?\d+\/[\d/]+|\d{2,4})\)\s*/gi, " ").replace(/\s+/g, " ").trim(); // "(S341/102/53)", "(301)"
+  const pre = t.match(/^((?:AEC|MDC|SEC|VAC|GE|DSE|MJ|MN|CORE)[-\s]?[IVX\d]*)\s*:\s*(.+)$/i); if (pre) t = `${pre[2]} (${pre[1].trim().toUpperCase()})`; // "AEC-I : HINDI" → "HINDI (AEC-I)"
+  t = t.replace(/\(Gr\.?\s*([A-Z])\)/i, "(Group $1)");
+  if (t === t.toUpperCase()) t = t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|In|The|For|To)\b/g, (m) => m.toLowerCase()).replace(/\((\w+)\)/g, (_m, w: string) => `(${w.toUpperCase()})`);
+  return cleanSubjectName(t.replace(/\b(Mdc|Aec|Sec|Vac|Dse|Ge|Mj|Mn|Core)(-[ivx\d]+)?\b/g, (m) => m.toUpperCase()));
+};
+export function slugInfo(url: string) {
+  let stem = ""; try { stem = decodeURIComponent(new URL(url).pathname.split("/").pop() || "").replace(/\.pdf$/i, "").toLowerCase(); } catch { return null; }
+  let year: number | null = null;
+  const y = stem.match(/-((?:19|20)\d{2})(?:-\d{2})?$/); if (y) { year = Number(y[1]); stem = stem.slice(0, -y[0].length); }
+  const m = stem.match(/^(.*?)-(?:(\d{1,2})-sem|sem-(\d{1,2})|part-(\d))-(.+)$/);
+  const pre = m ? m[1] : ""; const sem = m ? Number(m[2] || m[3] || m[4]) : 0;
+  const rest = expand((m ? m[5] : stem).replace(/^(\d{1,2}-sem-)+/, ""));
+  const first = pre.startsWith("b-ed") ? "bed" : pre.startsWith("b-sc") ? "bsc" : pre.startsWith("b-com") ? "bcom" : pre.split("-")[0];
+  const course = COURSES[first] ? first : "";
+  const t = rest.split("-").filter(Boolean); const words: string[] = []; let k = 0;
+  for (; k < t.length; k++) { const w = t[k]; if (/\d/.test(w) || MARK.test(w) || (w.length <= 4 && !SMALL.test(w) && /^\d{2,}/.test(t[k + 1] || ""))) break; words.push(w); }
+  const tail = t.slice(k); let tag = "";
+  const SPEC: Record<string, string> = { f: "Finance", m: "Marketing", hr: "HR" };
+  for (let j = 0; j < tail.length; j++) {
+    const pm = tail[j] === "paper" ? (tail[j + 1] || "").match(/^(\d+)([a-z]*)$/) : null; // "paper-26f" → "Paper 26 (Finance)"
+    if (pm) { tag = `Paper ${pm[1]}${pm[2] ? ` (${SPEC[pm[2]] || pm[2].toUpperCase()})` : ""}`; break; }
+    if (/^(tc|core|cc|dse|ge|sec|aecc|mj|mn)$/.test(tail[j]) && /^\d+[a-z]?$/.test(tail[j + 1] || "")) { tag = `${tail[j].toUpperCase()}-${tail[j + 1].toUpperCase()}`; break; }
+    if (/^[a-z]{2,5}$/.test(tail[j]) && /^\d{3}[a-z]?$/.test(tail[j + 1] || "")) { tag = `${tail[j].toUpperCase()}-${tail[j + 1]}`; break; }
+    if (/^[a-z]{2,5}\d{2,4}$/.test(tail[j])) { tag = tail[j].toUpperCase(); break; }
+  }
+  const trusted = !!m && (words.length >= 2 || (words.length === 1 && words[0].length >= 5)) && words.every((w) => w.length >= 3 || SMALL.test(w));
+  const subject = trusted ? words.map((w, i) => (w === "it" && i === words.length - 1 ? "IT" : i && SMALL.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ") : "";
+  return { course, sem, subject, tag, year };
+}
+async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, content: PaperContent, programs: ProgramRow[], subjects: SubjectRow[]) {
+  const info = slugInfo(it.url); const meta = content.meta || {};
+  const generic = !it.link_text || /^(download\b|click|view|pdf\b)/i.test(it.link_text.trim()) || /\b\w+-\w+-\w+-\w+/.test(it.link_text);
+  // course: a known code in the file name, else what the paper says
+  // Only real degree names count ("Hist", "Core-III", "GE" are not courses); a paper with none goes by its discipline.
+  const said0 = tidyName(expand((meta.subject || "").toLowerCase().replace(/\s+/g, "-")).replace(/-/g, " "));
+  const disc = info?.subject || said0;
+  const keys = [info?.course || "", meta.course ? courseKey(meta.course) : "", ARTS.test(disc) ? "ba" : SCI.test(disc) ? "bsc" : ""].filter((k) => k && COURSES[k]);
+  let p: ProgramRow | undefined;
+  for (const k of keys) { p = programs.find((x) => x.body_id === s.body_id && courseKey(x.name) === k); if (p) break; }
+  if (!p && s.auto_create_subjects && keys.length) {
+    const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: COURSES[keys[0]] }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
+    if (data) { p = data as ProgramRow; programs.push(p); }
+  }
+  if (p && (!g.program_id || generic)) { if (g.program_id !== p.id) g.subject_id = null; g.program_id = p.id; }
+  else if (!p && generic && !s.default_program_id) { g.program_id = null; g.subject_id = null; } // a course guessed from link text alone is not trusted
+  // subject: the file name when it spells it out, else the paper header; plus the paper code (TC-203, CORE-14…)
+  const said = tidyName((meta.subject || "").replace(/\s*\(?\b[A-Z]{1,5}\s*[-–]?\s*\d{2,4}\)?\s*$/, "").trim());
+  const short = /^[a-z.\s]{1,6}$/i.test(said) && said0.length > said.length; // "Hist", "Eco" → History, Economics
+  // the paper's own wording wins unless it is abbreviated ("Teach. of Phy. Sc.") or shorter than the file name's
+  let name = tidyName(said && !short && !/[a-z]\.\s/i.test(said + " ") && said.length >= (info?.subject || "").length ? said : info?.subject || (short ? said0 : said));
+  const tag = info?.tag || (meta.paperCode || "").replace(/\s+/g, "").toUpperCase();
+  if (!name && /^Paper /.test(tag)) name = tag;
+  else if (name && tag && !name.toUpperCase().includes(tag.toUpperCase())) name = `${name} (${tag})`;
+  if (name && (generic || !g.subject_id)) {
+    g.subject_id = null; g.subject_name = name.slice(0, 120);
+    if (g.program_id) { for (const x of subjects.filter((y) => y.program_id === g.program_id)) { if (norm(x.name) === norm(name)) { g.subject_id = x.id; g.subject_name = null; break; } } }
+  } else if (!name && generic) { g.subject_id = null; g.subject_name = null; } // no real name anywhere: let the admin name it
+  // year and semester
+  if (!g.year) g.year = info?.year || (meta.year && meta.year >= 1990 && meta.year <= new Date().getFullYear() ? meta.year : null);
+  const semRaw = info?.sem ? String(info.sem) : (meta.semester || "").toLowerCase().replace(/sem(ester)?|[^ivx\d]/g, "");
+  const sem = /^\d+$/.test(semRaw) ? Number(semRaw) : ROMAN[semRaw];
+  if (sem && (!g.variant || g.variant === "Main exam")) g.variant = `Semester ${sem}`;
+  const miss: string[] = [];
+  if (!g.program_id) miss.push("class/course not recognised");
+  if (!g.year) miss.push("year not found");
+  if (!g.subject_id && !(s.auto_create_subjects && g.subject_name)) miss.push("subject not recognised");
+  g.confident = !miss.length; g.reason = miss.join(", ");
+}

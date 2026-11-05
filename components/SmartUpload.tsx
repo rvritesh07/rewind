@@ -1,0 +1,235 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/readPaper";
+import type { Line } from "@/lib/rebuild/extract";
+import "./upload.css";
+
+type Step = "prepare" | "upload" | "ai" | "file";
+type State = "wait" | "busy" | "published" | "duplicate" | "review" | "error" | "cancelled";
+type Job = {
+  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>;
+  state: State; msg: string; where?: string; paperId?: string | null;
+  pct: number; step: Step; detail?: string; sent?: string; secs?: number;
+};
+type Ev = { t: string; stage?: string; chars?: number; q?: number; http?: number; [k: string]: unknown };
+
+const MAX = 40 * 1024 * 1024;
+const STEPS: Array<[Step, string]> = [["prepare", "Preparing"], ["upload", "Uploading"], ["ai", "Reading"], ["file", "Filing"]];
+const isImg = (n: string, t = "") => /^image\//.test(t) || /\.(jpe?g|png|webp)$/i.test(n);
+const isPdf = (n: string, t = "") => t === "application/pdf" || /\.pdf$/i.test(n);
+const isZip = (f: File) => /zip/.test(f.type) || /\.zip$/i.test(f.name);
+const mb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+const uid = () => Math.random().toString(36).slice(2);
+const base = (n: string) => n.split("/").pop() || n;
+
+// Sends one request with real upload progress (bytes sent) and reads the server's live events (one JSON per line).
+function post(token: string, body: string, on: { up: (sent: number, total: number) => void; sent: () => void; ev: (e: Ev) => void; xhr: (x: XMLHttpRequest) => void }): Promise<{ http: number; d: Record<string, unknown> }> {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest(); let seen = 0, final: Ev | null = null; on.xhr(x);
+    const pump = () => {
+      const txt = x.responseText; let i: number;
+      while ((i = txt.indexOf("\n", seen)) >= 0) { const line = txt.slice(seen, i).trim(); seen = i + 1; if (!line) continue; try { const e = JSON.parse(line) as Ev; if (e.t === "done") final = e; else on.ev(e); } catch { /* ignore */ } }
+    };
+    x.open("POST", "/api/upload"); x.setRequestHeader("content-type", "application/json"); x.setRequestHeader("authorization", `Bearer ${token}`);
+    x.upload.onprogress = (e) => on.up(e.loaded, e.lengthComputable ? e.total : body.length);
+    x.upload.onload = () => on.sent();
+    x.onprogress = pump;
+    x.onload = () => {
+      if (!/ndjson/.test(x.getResponseHeader("content-type") || "")) { let d: Record<string, unknown>; try { d = JSON.parse(x.responseText); } catch { d = { error: `Server error ${x.status}` }; } return resolve({ http: x.status, d }); }
+      pump(); const f = final as Ev | null;
+      if (!f) return resolve({ http: 500, d: { error: "The connection closed early. Please try again." } });
+      const { t: _t, http, ...d } = f; resolve({ http: Number(http) || 200, d });
+    };
+    x.onerror = () => reject(new Error("Network error — check your connection and try again."));
+    x.onabort = () => reject(new Error("Cancelled"));
+    x.ontimeout = () => reject(new Error("The server took too long. Please try again."));
+    x.timeout = 310_000;
+    x.send(body);
+  });
+}
+
+// Drop papers in — we read them, retype them, work out board / course / subject / year and file them.
+// Admins can drop many PDFs or a ZIP of them; those run three at a time.
+export default function SmartUpload({ admin = false }: { admin?: boolean }) {
+  const sb = supabase();
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
+  const running = useRef(new Set<string>()); const stopped = useRef(new Set<string>()); const xhrs = useRef(new Map<string, XMLHttpRequest>()); const keepRef = useRef(keep); keepRef.current = keep;
+  const LIMIT = admin ? 3 : 1;
+  useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
+
+  const patch = useCallback((k: string, p: Partial<Job>) => setJobs((j) => j.map((x) => (x.key === k ? { ...x, ...p } : x))), []);
+  const cancel = useCallback((keys: string[]) => {
+    for (const k of keys) { stopped.current.add(k); xhrs.current.get(k)?.abort(); }
+    setJobs((j) => j.map((x) => (keys.includes(x.key) && x.state === "wait" ? { ...x, state: "cancelled", msg: "Cancelled" } : x)));
+  }, []);
+  const newJob = (p: Partial<Job> & Pick<Job, "name" | "kind">): Job => ({ key: uid(), files: [], state: "wait", msg: "Waiting", pct: 0, step: "prepare", ...p });
+
+  const add = async (list: FileList | null) => {
+    if (!list) return; const files = Array.from(list); const nj: Job[] = [];
+    for (const z of files.filter(isZip)) {
+      if (!admin) { nj.push(newJob({ name: z.name, kind: "pdf", state: "error", msg: "ZIP files are for admins — please upload the PDFs" })); continue; }
+      setUnzipping(`Opening ${z.name}…`);
+      try {
+        const JSZip = (await import("jszip")).default; const zip = await JSZip.loadAsync(z);
+        const entries = Object.values(zip.files).filter((e) => !e.dir && !/(^|\/)(__MACOSX|\.)/.test(e.name) && isPdf(e.name))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+        if (!entries.length) nj.push(newJob({ name: z.name, kind: "pdf", state: "error", msg: "No PDFs inside this ZIP" }));
+        for (const e of entries) nj.push(newJob({ name: base(e.name), kind: "pdf", load: async () => new File([await e.async("blob")], base(e.name), { type: "application/pdf" }) }));
+      } catch { nj.push(newJob({ name: z.name, kind: "pdf", state: "error", msg: "Couldn’t open this ZIP" })); }
+    }
+    setUnzipping("");
+    for (const f of files.filter((f) => isPdf(f.name, f.type))) nj.push(newJob({ name: f.name, kind: "pdf", files: [f], ...(f.size > MAX ? { state: "error" as State, msg: "Larger than 40 MB" } : {}) }));
+    const imgs = files.filter((f) => isImg(f.name, f.type)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (imgs.length) nj.push(newJob({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos · one paper`, kind: "images", files: imgs.slice(0, 40) }));
+    const other = files.filter((f) => !isZip(f) && !isPdf(f.name, f.type) && !isImg(f.name, f.type)).length;
+    if (other) nj.push(newJob({ name: `${other} other file${other > 1 ? "s" : ""}`, kind: "pdf", state: "error", msg: "Only PDFs, photos" + (admin ? " or ZIPs" : "") }));
+    setJobs((j) => [...j, ...nj]);
+  };
+
+  const run = useCallback(async (job: Job, token: string) => {
+    let pct = 0, step: Step = "prepare", gotText = false, aiAt = 0, expect = 6000; const t0 = Date.now();
+    const show = (p: Partial<Job>) => { if (p.pct !== undefined) p.pct = pct = Math.max(pct, Math.min(99, p.pct)); if (p.step) step = p.step; patch(job.key, p); };
+    const creep = setInterval(() => { // while the AI is thinking, before it starts writing
+      if (step !== "ai" || gotText || !aiAt) return; const s = (Date.now() - aiAt) / 1000;
+      show({ pct: 32 + 20 * (1 - Math.exp(-s / 12)), detail: s < 3 ? "Handing the pages to the AI" : "AI is reading the pages" });
+    }, 400);
+    const stop = () => { if (stopped.current.has(job.key)) throw new Error("Cancelled"); };
+    try {
+      show({ state: "busy", step: "prepare", pct: 1, msg: "Opening" });
+      const file = job.load ? await job.load() : job.files[0];
+      const say = (m: string) => { const k = m.match(/(\d+) of (\d+)/); show({ detail: m.replace(/…$/, ""), ...(k ? { pct: 2 + 8 * (Number(k[1]) / Number(k[2])) } : {}) }); };
+      let lines: Line[] | undefined; let pages = 1; let canvases: HTMLCanvasElement[] = [];
+      if (job.kind === "pdf") { const t = await pdfText(file, say); pages = t.pages; if (!t.scanned) lines = t.lines; canvases = await pdfPages(t.bytes, say); } // page images too: the AI cuts the diagrams out of them
+      else { say("Preparing photos"); canvases = await photosToPages(job.files); }
+      stop(); if (canvases.length) pages = canvases.length;
+      expect = pages * 2600;
+      let filePath: string | undefined;
+      if (admin && keepRef.current && job.kind === "pdf" && sb) {
+        show({ detail: "Saving the original PDF" }); filePath = `uploads/${new Date().getFullYear()}/${crypto.randomUUID()}.pdf`;
+        const up = await sb.storage.from("papers").upload(filePath, file, { contentType: "application/pdf" }); if (up.error) throw new Error(up.error.message);
+      }
+      const send = (payload: object) => {
+        stop();
+        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...payload });
+        const t = Date.now(); let total = body.length;
+        show({ step: "upload", pct: 10, msg: "Uploading", detail: `0 KB of ${mb(total)}` });
+        return post(token, body, {
+          up: (sent, tot) => { total = tot; const s = Math.max(0.2, (Date.now() - t) / 1000); show({ step: "upload", pct: 10 + 20 * (sent / tot), detail: `${mb(sent)} of ${mb(tot)} · ${mb(sent / s)}/s` }); },
+          sent: () => { const s = Math.max(0.1, (Date.now() - t) / 1000); aiAt = aiAt || Date.now(); show({ step: "ai", pct: 32, msg: "Reading", sent: `↑ ${mb(total)} in ${s.toFixed(1)} s · ${mb(total / s)}/s`, detail: "Handing the pages to the AI" }); },
+          xhr: (x) => xhrs.current.set(job.key, x),
+          ev: (e) => {
+            if (e.t === "ai") { gotText = true; const f = Math.min(0.97, (e.chars || 0) / expect); if (f > 0.85) expect *= 1.25;
+              show({ step: "ai", pct: 52 + 40 * f, detail: e.q ? `${e.q} question${e.q === 1 ? "" : "s"} typed so far` : "Typing out the paper" }); }
+            if (e.t === "stage" && e.stage === "figures") show({ step: "ai", pct: 93, detail: "Cutting out the diagrams" });
+            if (e.t === "stage" && e.stage === "filing") show({ step: "file", pct: 95, msg: "Filing", detail: "Finding board, course, subject and year" });
+          },
+        });
+      };
+      let { http, d } = await send({ ...(lines ? { lines } : {}), ...(canvases.length ? { images: pagesToJpeg(canvases) } : {}) });
+      let aiNote = "";
+      if (http < 400 && d.needOcr) {
+        aiNote = String(d.aiError || ""); gotText = true; show({ step: "ai", detail: "Using the basic scanner" });
+        const ocr = await ocrPages(canvases, (m) => { const k = m.match(/(\d+) of (\d+)/); show({ detail: m.replace(/…$/, ""), ...(k ? { pct: 32 + 55 * (Number(k[1]) - 1) / Number(k[2]) } : {}) }); });
+        ({ http, d } = await send({ lines: ocr }));
+      }
+      stop();
+      if (http >= 400 || d.error) throw new Error(String(d.error || `Error ${http}`));
+      const secs = Math.round((Date.now() - t0) / 1000);
+      const note = admin && (aiNote || d.aiError) ? ` · basic scanner (AI: ${aiNote || d.aiError})` : "";
+      const fin = { pct: 100, detail: "", secs, where: String(d.where || "") || undefined, paperId: (d.paperId as string) || null };
+      if (d.status === "published") patch(job.key, { ...fin, state: "published", msg: `Published · ${d.questions} questions${note}` });
+      else if (d.status === "duplicate") patch(job.key, { ...fin, state: "duplicate", msg: "Already on the site" });
+      else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : "Sent for a quick check" });
+    } catch (e) {
+      if (stopped.current.has(job.key)) patch(job.key, { state: "cancelled", msg: "Cancelled", detail: "" });
+      else patch(job.key, { state: "error", msg: (e as Error).message || "Something went wrong", detail: "" });
+    } finally { clearInterval(creep); xhrs.current.delete(job.key); }
+  }, [admin, sb, patch]);
+
+  useEffect(() => { // start waiting jobs, up to LIMIT at a time
+    if (!session) return;
+    const free = LIMIT - running.current.size; if (free <= 0) return;
+    for (const job of jobs.filter((j) => j.state === "wait" && !running.current.has(j.key)).slice(0, free)) {
+      running.current.add(job.key);
+      run(job, session.access_token).finally(() => { running.current.delete(job.key); setJobs((j) => [...j]); });
+    }
+  }, [jobs, session, run, LIMIT]);
+
+  const sum = useMemo(() => {
+    const c = { all: jobs.length, done: 0, published: 0, review: 0, duplicate: 0, error: 0, cancelled: 0 };
+    for (const j of jobs) { if (j.state !== "wait" && j.state !== "busy") c.done++; if (j.state in c) (c as Record<string, number>)[j.state]++; }
+    return c;
+  }, [jobs]);
+
+  if (session === undefined) return <div className="up-card"><p className="up-muted">Loading…</p></div>;
+  if (!session) return (
+    <div className="up-card up-signin">
+      <b>Sign in to upload</b>
+      <Link className="btn btn-primary" href="/account">Sign in</Link>
+    </div>
+  );
+  const busy = sum.done < sum.all;
+  return (
+    <div className="up">
+      <label className={`up-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
+        <input type="file" accept={`application/pdf,.pdf,image/*${admin ? ",.zip,application/zip" : ""}`} multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
+        <span className="up-ico" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span>
+        <b>{unzipping || (over ? "Drop to upload" : "Upload a question paper")}</b>
+        <span className="up-muted">{admin ? "PDFs, photos or a ZIP of PDFs" : "PDF or photos of the pages"}</span>
+      </label>
+      {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
+
+      {sum.all > 1 && (
+        <div className="up-sum">
+          <div className="up-sum-top"><b>{sum.done} of {sum.all} done</b>
+            <span className="up-tags">{sum.published > 0 && <i className="ok">{sum.published} published</i>}{sum.review > 0 && <i className="rv">{sum.review} {admin ? "in Inbox" : "in review"}</i>}{sum.duplicate > 0 && <i>{sum.duplicate} already here</i>}{sum.error > 0 && <i className="er">{sum.error} failed</i>}{sum.cancelled > 0 && <i>{sum.cancelled} cancelled</i>}</span></div>
+          <div className={`up-bar${busy ? " busy" : " done"}`}><i style={{ width: `${Math.round(100 * (sum.done + jobs.filter((j) => j.state === "busy").reduce((a, j) => a + j.pct / 100, 0)) / sum.all)}%` }} /></div>
+          <div className="up-sum-acts">
+            {busy && <button className="up-link danger" onClick={() => { const left = jobs.filter((j) => j.state === "wait" || j.state === "busy"); if (left.length > 5 && !window.confirm(`Cancel the ${left.length} papers that haven’t finished? Papers already published stay.`)) return; cancel(left.map((j) => j.key)); }}>Cancel all remaining</button>}
+            {!busy && <button className="up-link" onClick={() => setJobs([])}>Clear list</button>}
+          </div>
+        </div>
+      )}
+
+      {jobs.length > 0 && <ul className="up-list">{jobs.map((j) => <Row key={j.key} j={j} admin={admin} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
+
+      {!admin && <p className="up-muted up-foot">Question papers only — no notes or solutions.</p>}
+    </div>
+  );
+}
+
+function Row({ j, admin, onRemove, onRetry, onCancel }: { j: Job; admin: boolean; onRemove: () => void; onRetry: () => void; onCancel: () => void }) {
+  const done = j.state === "published" || j.state === "duplicate" || j.state === "review";
+  const ci = STEPS.findIndex((s) => s[0] === j.step);
+  const pct = Math.round(done ? 100 : j.pct);
+  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
+  return (
+    <li className={`up-row s-${j.state}`}>
+      <div className="up-row-top">
+        <span className="up-file" aria-hidden>{j.kind === "images" ? "IMG" : "PDF"}</span>
+        <div className="up-name"><b title={j.name}>{j.name}</b>{j.where && <span>{j.where}</span>}</div>
+        <span className={`up-badge ${badge[1]}`}>{badge[0]}</span>
+        {(j.state === "busy" || j.state === "wait") && <button className="up-x" aria-label="Cancel" title="Cancel" onClick={onCancel}>✕</button>}
+      </div>
+      {j.state === "busy" && (<>
+        <div className="up-steps">{STEPS.map(([k, label], i) => <span key={k} className={i < ci ? "ok" : i === ci ? "on" : ""}>{label}</span>)}</div>
+        <div className="up-bar busy" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></div>
+        <div className="up-meta"><span>{j.detail || " "}</span>{j.sent && <span className="up-sent">{j.sent}</span>}</div>
+      </>)}
+      {(done || j.state === "error" || j.state === "cancelled") && (
+        <div className="up-end">
+          <span className="up-msg">{j.msg}{admin && j.secs !== undefined ? ` · ${j.secs}s` : ""}{admin && j.sent ? ` · ${j.sent}` : ""}</span>
+          <span className="up-acts">
+            {j.paperId && <Link className="btn btn-sm" href={`/paper/${j.paperId}`}>Open</Link>}
+            {(j.state === "error" || j.state === "cancelled") && (j.files.length > 0 || j.load) && <button className="btn btn-sm" onClick={onRetry}>Retry</button>}
+            <button className="up-x" aria-label="Remove" onClick={onRemove}>✕</button>
+          </span>
+        </div>
+      )}
+    </li>
+  );
+}

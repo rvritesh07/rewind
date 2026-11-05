@@ -1,0 +1,148 @@
+"use client";
+// Header menu: account (sign in / signed-in details / sign out), saved papers, upload, and preferences
+// (language, appearance). Dropdown on laptops, bottom sheet on phones.
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import { startSync } from "@/lib/savedSync";
+import { useSaved } from "./ClientBits";
+import type { Lang } from "@/lib/i18n";
+
+type Theme = "light" | "dark" | "auto";
+const T = {
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", iosHint: "On iPhone: tap Share, then “Add to Home Screen”.", prefs: "Preferences", language: "Language", look: "Appearance", light: "Light", dark: "Dark", auto: "Auto", out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", iosHint: "iPhone पर: Share दबाएँ, फिर “Add to Home Screen”।", prefs: "सेटिंग्स", language: "भाषा", look: "थीम", light: "लाइट", dark: "डार्क", auto: "ऑटो", out: "साइन आउट", synced: "सिंक" },
+};
+
+const I = {
+  menu: <path d="M4 7h16M4 12h16M4 17h10" />,
+  user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+  book: <path d="M6 3h12v18l-6-4-6 4z" />,
+  up: <path d="M12 16V4m0 0-5 5m5-5 5 5M5 20h14" />,
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+  share: <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></>,
+  out: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  moon: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
+  auto: <><circle cx="12" cy="12" r="9" /><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none" /></>,
+  x: <path d="M6 6l12 12M18 6 6 18" />,
+  chev: <path d="m9 6 6 6-6 6" />,
+  dl: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18h4" /></>,
+};
+const Ic = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+
+function readTheme(): Theme { const t = document.documentElement.dataset.theme; return t === "dark" || t === "light" ? t : "auto"; }
+function applyTheme(t: Theme) {
+  const root = document.documentElement;
+  if (t === "auto") { delete root.dataset.theme; document.cookie = "theme=; path=/; max-age=0; samesite=lax"; }
+  else { root.dataset.theme = t; document.cookie = `theme=${t}; path=/; max-age=31536000; samesite=lax`; }
+  const dark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#111A33" : "#FFFFFF"));
+}
+
+export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: string }) {
+  const t = T[lang]; const router = useRouter(); const path = usePathname(); const { ids } = useSaved();
+  const [open, setOpen] = useState(false);
+  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [theme, setTheme] = useState<Theme>("auto");
+  const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const [canInstall, setCanInstall] = useState(false); const [ios, setIos] = useState(false); const [iosTip, setIosTip] = useState(false);
+  useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches;
+    setIos(!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)); setCanInstall(!standalone && Boolean(window.__rwInstall));
+    const f = () => setCanInstall(true); window.addEventListener("rw-installable", f); return () => window.removeEventListener("rw-installable", f);
+  }, []);
+  const install = async () => { if (ios) { setIosTip((x) => !x); return; } const ev = window.__rwInstall; if (!ev?.prompt) return; await ev.prompt(); window.__rwInstall = undefined; setCanInstall(false); };
+  const btn = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sb = supabase(); if (!sb) { setUser(null); return; } startSync();
+    sb.auth.getUser().then(({ data }) => setUser(data.user ?? null));
+    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+  useEffect(() => { setTheme(readTheme()); }, [open]);
+  useEffect(() => { // the panel lives on <body> (the sticky header would trap a fixed panel), so place it under the button
+    if (!open) return;
+    const place = () => { const r = btn.current?.getBoundingClientRect(); if (r) setPos({ top: Math.round(r.bottom + 10), right: Math.max(8, Math.round(window.innerWidth - r.right)) }); };
+    place(); window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true });
+    return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place); };
+  }, [open]);
+  useEffect(() => { setOpen(false); }, [path]);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    const down = (e: MouseEvent) => { const n = e.target as Node; if (!panel.current?.contains(n) && !btn.current?.contains(n)) setOpen(false); };
+    document.addEventListener("keydown", key); document.addEventListener("mousedown", down);
+    const small = window.matchMedia("(max-width: 640px)").matches; if (small) document.body.style.overflow = "hidden";
+    setTimeout(() => panel.current?.querySelector<HTMLElement>("a,button")?.focus(), 30);
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); document.body.style.overflow = ""; };
+  }, [open]);
+
+  const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
+  const pickTheme = (x: Theme) => { setTheme(x); applyTheme(x); };
+  const signOut = async () => { await supabase()?.auth.signOut(); setOpen(false); };
+  const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
+  const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
+  const avatar = user?.user_metadata?.avatar_url as string | undefined;
+
+  return (
+    <div className="um">
+      <button ref={btn} type="button" className={`um-btn${user ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
+        <Ic d={I.menu} />
+        <span className="um-av" aria-hidden="true">{user ? (avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial) : <Ic d={I.user} />}</span>
+      </button>
+      {ready && createPortal(<>
+      {open && <div className="um-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
+      <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
+        <span className="um-grip" aria-hidden="true" />
+        <div className="um-head">
+          {user ? (
+            <Link href="/account" className="um-me">
+              <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+              <span className="um-who"><b>{name}</b><small>{user.email}</small></span>
+            </Link>
+          ) : (
+            <div className="um-guest">
+              <span className="um-av lg ghost"><Ic d={I.user} /></span>
+              <div><b>{t.hi} 👋</b><p>{t.guest}</p></div>
+              <Link href="/account?mode=signin" className="um-signin">{t.signin}</Link>
+              <Link href="/account?mode=signup" className="um-create">{t.create} →</Link>
+            </div>
+          )}
+          <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
+        </div>
+
+        <nav className="um-list" aria-label={t.menu}>
+          {user && <Link href="/account"><Ic d={I.user} /><span>{t.account}</span><i><Ic d={I.chev} /></i></Link>}
+          <Link href="/saved"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
+          <Link href="/upload"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
+          <Link href="/papers"><Ic d={I.grid} /><span>{t.browse}</span><i><Ic d={I.chev} /></i></Link>
+          <a href={shareUrl} target="_blank" rel="noopener"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></a>
+          {(canInstall || ios) && <button type="button" className="um-inst" onClick={install}><Ic d={I.dl} /><span>{t.install}</span><i><Ic d={I.chev} /></i></button>}
+          {iosTip && <p className="um-tip">{t.iosHint}</p>}
+        </nav>
+
+        <div className="um-prefs">
+          <span className="um-lbl">{t.prefs}</span>
+          <div className="um-row"><span>{t.language}</span>
+            <div className="um-seg" role="group" aria-label={t.language}>
+              <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
+              <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>हिंदी</button>
+            </div></div>
+          <div className="um-row"><span>{t.look}</span>
+            <div className="um-seg ic" role="group" aria-label={t.look}>
+              {(["light", "dark", "auto"] as Theme[]).map((x) => <button key={x} type="button" aria-pressed={theme === x} onClick={() => pickTheme(x)} title={t[x]}><Ic d={I[x === "light" ? "sun" : x === "dark" ? "moon" : "auto"]} /><span>{t[x]}</span></button>)}
+            </div></div>
+        </div>
+
+        {user && <button type="button" className="um-out" onClick={signOut}><Ic d={I.out} />{t.out}</button>}
+      </div></>, document.body)}
+    </div>
+  );
+}

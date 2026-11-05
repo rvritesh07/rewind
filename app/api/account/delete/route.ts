@@ -1,0 +1,19 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { adminClient } from "@/lib/supabaseAdmin";
+
+// Deletes the signed-in student's account (their saved list goes with it; papers they shared stay, without their name).
+export const dynamic = "force-dynamic";
+export async function POST(req: Request) {
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const { data, error } = await anon.auth.getUser(token);
+  if (error || !data.user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  const admin = adminClient();
+  const { data: isAdmin } = await admin.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  if (isAdmin) return NextResponse.json({ error: "Admin accounts can't be deleted from here." }, { status: 403 });
+  const del = await admin.auth.admin.deleteUser(data.user.id);
+  if (del.error) return NextResponse.json({ error: del.error.message }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
