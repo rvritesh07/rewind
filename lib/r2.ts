@@ -2,7 +2,7 @@ import "server-only";
 import { AwsClient } from "aws4fetch";
 
 // Cloudflare R2 (S3-compatible) for paper PDFs. Files stored there are recorded with an "r2/" prefix in file_path.
-const env = () => ({ acct: process.env.R2_ACCOUNT_ID, key: process.env.R2_ACCESS_KEY_ID, sec: process.env.R2_SECRET_ACCESS_KEY, bucket: process.env.R2_BUCKET || "rewind-papers" });
+const env = () => ({ acct: process.env.R2_ACCOUNT_ID, key: process.env.R2_ACCESS_KEY_ID, sec: process.env.R2_SECRET_ACCESS_KEY || process.env.R2_SECRET_ACCESS_KE, bucket: process.env.R2_BUCKET || "rewind-papers" });
 export const R2_PREFIX = "r2/";
 export const r2On = () => { const e = env(); return !!(e.acct && e.key && e.sec); };
 export const isR2 = (path: string | null | undefined) => !!path && path.startsWith(R2_PREFIX);
