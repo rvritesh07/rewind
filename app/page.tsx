@@ -8,12 +8,14 @@ import RequestPaper from "@/components/RequestPaper";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
+import LeaderBanner from "@/components/LeaderBanner";
+import { getLbSummary, getLeaderboard } from "@/lib/leaderboard";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const lang = getLang(); const t = DICT[lang]; const hi = lang === "hi";
-  const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
+  const [cats, facets, top, lbs] = await Promise.all([getCategories(), getFacets(), getLeaderboard("week", 1), getLbSummary()]);
   const total = facets.reduce((a, f) => a + f.n, 0);
   const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
   const DL = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" /></svg>;
@@ -36,6 +38,7 @@ export default async function Home() {
           <div className="v6-finder"><Finder facets={facets} cats={cats} lang={lang} /></div>
           <div className="v6-req"><RequestPaper lang={lang} /></div>
         </section>
+        <div className="v6-lb"><LeaderBanner lang={lang} top={top} sum={lbs} /></div>
       </div>
 
       <section className="v6-sec v6-soft"><div className="wrap">

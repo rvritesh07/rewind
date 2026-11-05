@@ -1198,3 +1198,105 @@ html, body { overflow-x: clip }
   .v6-cta { padding: 26px 18px }
   .v6-cta-b { flex-direction: column } .v6-cta-b .btn { width: 100%; justify-content: center }
 }
+/* ===== Install card in the menu ===== */
+.um-app { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 4px 0 8px; padding: 12px; border-radius: 16px; background: linear-gradient(135deg, #1F6FD6, #1659A8); color: #fff }
+.um-app img { width: 44px; height: 44px; border-radius: 12px; background: #fff }
+.um-app b { display: block; font-size: .98rem } .um-app small { display: block; color: #D6E6FB; font-size: .8rem; line-height: 1.35; margin-top: 2px }
+.um-app-btn { height: 40px; padding: 0 16px; border: 0; border-radius: 11px; background: var(--sun, #FFD23F); color: #0E2240; font-weight: 800; font-size: .92rem; cursor: pointer; box-shadow: 0 3px 0 #D9B100 }
+.um-app-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D9B100 }
+.um-app .um-tip { grid-column: 1 / -1; margin: 2px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.14); color: #fff; font-size: .85rem; line-height: 1.45 }
+.um-list em.new { background: #12B76A; color: #fff; font-size: .68rem; letter-spacing: .02em }
+.um-lb > svg { color: #D9A400 !important }
+
+/* ===== Cheering mascot ===== */
+.mascot.cheer .m-jump { animation: m-jump 1.6s cubic-bezier(.3,.7,.4,1) infinite }
+.mascot.cheer .m-al { transform-box: fill-box; transform-origin: 92% 92%; animation: m-al 0.8s ease-in-out infinite alternate }
+.mascot.cheer .m-ar { transform-box: fill-box; transform-origin: 8% 92%; animation: m-ar 0.8s ease-in-out infinite alternate }
+.mascot.cheer .m-shadow { animation: m-sh2 1.6s cubic-bezier(.3,.7,.4,1) infinite }
+.mascot.cheer .m-conf rect { transform-box: fill-box; transform-origin: 50% 50%; animation: m-conf 3s linear infinite }
+@keyframes m-jump { 0%, 100% { transform: translateY(0) } 30% { transform: translateY(-26px) } 55% { transform: translateY(0) } 65% { transform: translateY(-6px) } 75% { transform: translateY(0) } }
+@keyframes m-sh2 { 0%, 55%, 75%, 100% { transform: scaleX(1); opacity: 1 } 30% { transform: scaleX(.78); opacity: .55 } }
+@keyframes m-al { from { transform: rotate(8deg) } to { transform: rotate(-14deg) } }
+@keyframes m-ar { from { transform: rotate(-8deg) } to { transform: rotate(14deg) } }
+@keyframes m-conf { 0% { transform: translateY(0) rotate(0); opacity: 0 } 8% { opacity: 1 } 85% { opacity: 1 } 100% { transform: translateY(470px) rotate(540deg); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .mascot.cheer .m-conf { display: none } }
+
+/* ===== Leaderboard banner (home + upload) ===== */
+.v6-lb { margin: 8px 0 72px }
+.lb-banner { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: center; padding: 26px 34px 26px 22px; border-radius: 28px; background: linear-gradient(120deg, #FFF6D6 0%, #FFE9A8 55%, #FFD98A 100%); color: #0E2240; overflow: hidden; border: 1.5px solid #F3D27A }
+.lb-banner::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.35); pointer-events: none }
+.lb-b-art .mascot { max-width: 220px; margin: 0 auto }
+.lb-b-text { position: relative; z-index: 1; min-width: 0 }
+.lb-b-eye { display: inline-block; font-weight: 800; font-size: .82rem; padding: 5px 10px; border-radius: 99px; background: #0E2240; color: #FFD23F }
+.lb-banner h2 { color: #0E2240; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.15; margin: 12px 0 8px } .lb-banner h2 em { color: #1659A8 }
+.lb-banner p { color: #4A3D12; max-width: 560px }
+.lb-b-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: .9rem; color: #4A3D12 } .lb-b-stats b { color: #0E2240; font-size: 1.05rem; margin-right: 4px }
+.lb-b-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px }
+.btn.lb-up { background: var(--brand); border-color: var(--brand); color: #fff; height: 48px; padding: 0 20px; box-shadow: 0 3px 0 var(--brand-2, #1659A8) }
+.btn.lb-see { background: #fff; border-color: #0E2240; color: #0E2240; height: 48px; padding: 0 18px; box-shadow: 0 3px 0 #0E2240 }
+.lb-banner.compact { grid-template-columns: 150px minmax(0, 1fr); padding: 18px 24px 18px 14px } .lb-banner.compact .lb-b-art .mascot { max-width: 150px } .lb-banner.compact h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem) }
+.lb-up-wrap { margin: 28px 0 8px }
+:root[data-theme="dark"] .lb-banner { border-color: #6B5A1F }
+
+/* ===== Leaderboard page ===== */
+.lb-hero { background: #EAF4FE; border-bottom: 1px solid var(--line) }
+:root[data-theme="dark"] .lb-hero { background: var(--surface-2) }
+.lb-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; align-items: center; padding-top: 40px; padding-bottom: 36px }
+.lb-hero .eyebrow { color: var(--brand); font-weight: 700 }
+.lb-hero h1 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.08; letter-spacing: -.02em; margin: 8px 0 12px } .lb-hero h1 em { color: var(--brand); font-style: italic }
+.lb-hero .sub { color: var(--ink-2); max-width: 560px; font-size: 1.05rem }
+.lb-stat { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.lb-stat span { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 14px; font-size: .85rem; color: var(--ink-2); display: grid } .lb-stat b { font-size: 1.4rem; color: var(--ink); font-family: var(--f-head) }
+.lb-hero-art .mascot { max-width: 280px; margin: 0 auto }
+.lb-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; padding-top: 28px; padding-bottom: 72px }
+.lb-main, .lb-side { min-width: 0 }
+.lb-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 22px; max-width: 100% }
+.lb-tabs a { padding: 9px 16px; border-radius: 10px; text-decoration: none; color: var(--ink-2); font-weight: 700; font-size: .92rem; white-space: nowrap }
+.lb-tabs a[aria-current="page"] { background: var(--surface); color: var(--brand); box-shadow: 0 2px 0 var(--line-2, #D5DEEA) }
+.lb-podium { list-style: none; padding: 0; margin: 0 0 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end }
+.lb-podium li { position: relative; display: grid; justify-items: center; text-align: center; gap: 4px; padding: 18px 10px 0; border-radius: 20px 20px 0 0; background: var(--surface); border: 1.5px solid var(--line); border-bottom: 0; min-width: 0 }
+.lb-podium li b { font-size: 1rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .lb-podium li small { color: var(--ink-2); font-weight: 600 }
+.lb-podium li i { font-style: normal; font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: #FFF3C4; color: #6B5200 }
+.lb-medal { font-size: 1.8rem; line-height: 1 }
+.lb-av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: 1.4rem; font-family: var(--f-head) }
+.lb-av.sm { width: 36px; height: 36px; font-size: 1rem; flex: none }
+.lb-step { width: 100%; margin-top: 10px; padding: 10px 0; border-radius: 12px 12px 0 0; font-weight: 800; color: #fff; background: #1F6FD6 }
+.lb-podium .p1 .lb-step { padding: 28px 0; background: linear-gradient(#FFC93C, #E8A800); color: #0E2240 } .lb-podium .p1 .lb-av { background: #E8A800; color: #0E2240; width: 66px; height: 66px }
+.lb-podium .p2 .lb-step { padding: 18px 0; background: #8FA3BF } .lb-podium .p3 .lb-step { padding: 10px 0; background: #C9895B }
+.lb-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px }
+.lb-list li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--line); min-width: 0 }
+.lb-list b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .lb-rk { width: 34px; font-weight: 800; color: var(--ink-3) } .lb-n { color: var(--ink-2); font-weight: 600; font-size: .9rem; white-space: nowrap }
+.lb-empty { text-align: center; padding: 30px 20px; border: 1.5px dashed var(--line-2, #D5DEEA); border-radius: 20px; background: var(--surface) } .lb-empty .mascot { max-width: 140px; margin: 0 auto 6px } .lb-empty h2 { font-size: 1.4rem } .lb-empty p { color: var(--ink-2); margin: 6px 0 16px }
+.lb-note { color: var(--ink-3); font-size: .82rem; margin-top: 16px }
+.lb-side { display: grid; gap: 14px }
+.lb-me { background: var(--surface); border: 2px solid var(--brand); border-radius: 20px; padding: 18px; display: grid; gap: 12px; box-shadow: 0 5px 0 #CFE2FA }
+.lb-me.sk { height: 200px; border-color: var(--line); box-shadow: none; background: var(--surface-2) }
+.lb-me.guest { border-color: #F3D27A; box-shadow: 0 5px 0 #F7E3A6 } .lb-me.guest p { color: var(--ink-2); font-size: .9rem; margin-top: 4px }
+.lb-me-cta { display: flex; gap: 8px; flex-wrap: wrap } .lb-me-cta .btn { height: 44px }
+.lb-me-top { display: flex; gap: 14px; align-items: center }
+.lb-me-rank { display: grid; place-items: center; min-width: 92px; padding: 10px; border-radius: 14px; background: #EAF4FE; color: #0E2240 } .lb-me-rank small { font-size: .7rem; font-weight: 700; color: #44556F; text-align: center } .lb-me-rank b { font-size: 1.9rem; font-family: var(--f-head) }
+.lb-me-nums { display: grid; gap: 4px; font-size: .85rem; color: var(--ink-2); min-width: 0 } .lb-me-nums b { color: var(--ink); margin-right: 6px; font-size: 1rem }
+.lb-me-badge { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: .9rem } .lb-me-badge .nx { color: var(--ink-2); font-weight: 600 }
+.lb-me-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden } .lb-me-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #12B76A, #1F6FD6) }
+.lb-me-hint { color: var(--ink-2); font-size: .85rem }
+.lb-badges, .lb-how { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px 18px }
+.lb-badges h3, .lb-how h3 { font-size: 1.1rem; margin-bottom: 10px }
+.lb-badges ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px } .lb-badges li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 8px; align-items: center } .lb-badges li span { grid-row: span 2; font-size: 1.4rem } .lb-badges small { color: var(--ink-2) }
+.lb-how ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); font-size: .92rem }
+@media (max-width: 900px) {
+  .lb-hero .wrap { grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; padding-top: 24px; padding-bottom: 24px }
+  .lb-body { grid-template-columns: minmax(0, 1fr) } .lb-side { order: -1 }
+}
+@media (max-width: 760px) {
+  .v6-lb { margin: 0 0 52px }
+  .lb-banner, .lb-banner.compact { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; border-radius: 22px }
+  .lb-b-art { position: absolute; right: 6px; top: 8px; width: 104px; z-index: 2 } .lb-b-art .mascot, .lb-banner.compact .lb-b-art .mascot { max-width: 104px }
+  .lb-b-text h2, .lb-b-text > p { padding-right: 96px } .lb-b-text .lb-b-eye { margin-right: 96px }
+  .lb-banner h2, .lb-banner.compact h2 { font-size: 1.25rem; margin-top: 10px } .lb-banner p { font-size: .9rem }
+  .lb-b-cta { display: grid; grid-template-columns: minmax(0, 1fr) } .lb-b-cta .btn { width: 100%; justify-content: center }
+  .lb-hero h1 { font-size: clamp(1.7rem, 7.4vw, 2.2rem) } .lb-hero .sub { font-size: .95rem }
+  .lb-hero .wrap { grid-template-columns: minmax(0, 1fr) 96px } .lb-hero-t { min-width: 0 }
+  .lb-stat span { padding: 8px 10px } .lb-stat b { font-size: 1.15rem }
+  .lb-podium { gap: 6px } .lb-podium li { padding: 12px 4px 0 } .lb-av { width: 44px; height: 44px; font-size: 1.1rem } .lb-podium .p1 .lb-av { width: 52px; height: 52px } .lb-podium li b { font-size: .88rem }
+  .lb-tabs { display: flex } .lb-tabs a { flex: 1; text-align: center; padding: 9px 6px }
+}

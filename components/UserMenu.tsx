@@ -13,8 +13,8 @@ import type { Lang } from "@/lib/i18n";
 
 type Theme = "light" | "dark" | "auto";
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", iosHint: "On iPhone: tap Share, then “Add to Home Screen”.", prefs: "Preferences", language: "Language", look: "Appearance", light: "Light", dark: "Dark", auto: "Auto", out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", iosHint: "iPhone पर: Share दबाएँ, फिर “Add to Home Screen”।", prefs: "सेटिंग्स", language: "भाषा", look: "थीम", light: "लाइट", dark: "डार्क", auto: "ऑटो", out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", prefs: "Preferences", language: "Language", look: "Appearance", light: "Light", dark: "Dark", auto: "Auto", out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", prefs: "सेटिंग्स", language: "भाषा", look: "थीम", light: "लाइट", dark: "डार्क", auto: "ऑटो", out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -29,6 +29,7 @@ const I = {
   moon: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
   auto: <><circle cx="12" cy="12" r="9" /><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none" /></>,
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></>,
   chev: <path d="m9 6 6 6-6 6" />,
   dl: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18h4" /></>,
 };
@@ -51,13 +52,19 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  const [canInstall, setCanInstall] = useState(false); const [ios, setIos] = useState(false); const [iosTip, setIosTip] = useState(false);
+  const [canInstall, setCanInstall] = useState(false); const [ios, setIos] = useState(false); const [installed, setInstalled] = useState(true); const [tip, setTip] = useState<"" | "ios" | "other">("");
   useEffect(() => {
-    const standalone = window.matchMedia("(display-mode: standalone)").matches;
-    setIos(!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)); setCanInstall(!standalone && Boolean(window.__rwInstall));
-    const f = () => setCanInstall(true); window.addEventListener("rw-installable", f); return () => window.removeEventListener("rw-installable", f);
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setInstalled(standalone); setIos(/iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)); setCanInstall(Boolean(window.__rwInstall));
+    const f = () => setCanInstall(true); const g = () => { setInstalled(true); setCanInstall(false); };
+    window.addEventListener("rw-installable", f); window.addEventListener("appinstalled", g);
+    return () => { window.removeEventListener("rw-installable", f); window.removeEventListener("appinstalled", g); };
   }, []);
-  const install = async () => { if (ios) { setIosTip((x) => !x); return; } const ev = window.__rwInstall; if (!ev?.prompt) return; await ev.prompt(); window.__rwInstall = undefined; setCanInstall(false); };
+  const install = async () => {
+    const ev = window.__rwInstall;
+    if (ev?.prompt) { await ev.prompt(); window.__rwInstall = undefined; setCanInstall(false); return; }
+    setTip((x) => (x ? "" : ios ? "ios" : "other"));
+  };
   const btn = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -118,14 +125,20 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
         </div>
 
+        {!installed && <div className="um-app">
+          <img src="/icons/icon-192.png" alt="" width="44" height="44" />
+          <div><b>{t.install}</b><small>{t.instSub}</small></div>
+          <button type="button" className="um-app-btn" onClick={install} aria-expanded={tip ? true : undefined}>{t.instBtn}</button>
+          {tip && <p className="um-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
+        </div>}
+
         <nav className="um-list" aria-label={t.menu}>
           {user && <Link href="/account"><Ic d={I.user} /><span>{t.account}</span><i><Ic d={I.chev} /></i></Link>}
           <Link href="/saved"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
           <Link href="/upload"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
+          <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><em className="new">{t.lbNew}</em><i><Ic d={I.chev} /></i></Link>
           <Link href="/papers"><Ic d={I.grid} /><span>{t.browse}</span><i><Ic d={I.chev} /></i></Link>
           <a href={shareUrl} target="_blank" rel="noopener"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></a>
-          {(canInstall || ios) && <button type="button" className="um-inst" onClick={install}><Ic d={I.dl} /><span>{t.install}</span><i><Ic d={I.chev} /></i></button>}
-          {iosTip && <p className="um-tip">{t.iosHint}</p>}
         </nav>
 
         <div className="um-prefs">
