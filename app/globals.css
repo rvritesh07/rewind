@@ -1285,7 +1285,7 @@ html, body { overflow-x: clip }
 .lb-how ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--ink-2); font-size: .92rem }
 @media (max-width: 900px) {
   .lb-hero .wrap { grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; padding-top: 24px; padding-bottom: 24px }
-  .lb-body { grid-template-columns: minmax(0, 1fr) } .lb-side { order: -1 }
+  .lb-body { display: flex; flex-direction: column; gap: 14px } .lb-side { display: contents } .lb-side > .lb-me { order: -1 } .lb-main { order: 0 } .lb-badges, .lb-how { order: 1 }
 }
 @media (max-width: 760px) {
   .v6-lb { margin: 0 0 52px }
@@ -1296,7 +1296,8 @@ html, body { overflow-x: clip }
   .lb-b-cta { display: grid; grid-template-columns: minmax(0, 1fr) } .lb-b-cta .btn { width: 100%; justify-content: center }
   .lb-hero h1 { font-size: clamp(1.7rem, 7.4vw, 2.2rem) } .lb-hero .sub { font-size: .95rem }
   .lb-hero .wrap { grid-template-columns: minmax(0, 1fr) 96px } .lb-hero-t { min-width: 0 }
-  .lb-stat span { padding: 8px 10px } .lb-stat b { font-size: 1.15rem }
+  .lb-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px } .lb-stat span { padding: 8px; font-size: .74rem } .lb-stat b { font-size: 1.15rem }
   .lb-podium { gap: 6px } .lb-podium li { padding: 12px 4px 0 } .lb-av { width: 44px; height: 44px; font-size: 1.1rem } .lb-podium .p1 .lb-av { width: 52px; height: 52px } .lb-podium li b { font-size: .88rem }
   .lb-tabs { display: flex } .lb-tabs a { flex: 1; text-align: center; padding: 9px 6px }
 }
+.lb-podium.n1 { grid-template-columns: minmax(0, 220px); justify-content: center } .lb-podium.n2 { grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center }

@@ -46,7 +46,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
               <Link className="btn lb-up" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
             </div>
           ) : (<>
-            <ol className="lb-podium" aria-label={hi ? "टॉप 3" : "Top 3"}>
+            <ol className={`lb-podium n${order.length}`} aria-label={hi ? "टॉप 3" : "Top 3"}>
               {order.map((i) => { const r = podium[i]; const b = badgeFor(r.papers); return (
                 <li key={r.rank + r.name} className={`p${r.rank <= 3 ? r.rank : 3}`}>
                   <span className="lb-medal" aria-hidden="true">{medal[Math.min(r.rank, 3) - 1]}</span>
