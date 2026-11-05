@@ -124,7 +124,7 @@ export function Sources() {
           <label className="check"><input type="checkbox" checked={edit.auto_publish} onChange={(e) => set({ auto_publish: e.target.checked })} /> Publish confident matches automatically</label>
           <label className="check"><input type="checkbox" checked={edit.auto_create_subjects} onChange={(e) => set({ auto_create_subjects: e.target.checked })} /> Create new subjects when the name is clear</label>
           <label className="check"><input type="checkbox" checked={edit.enabled} onChange={(e) => set({ enabled: e.target.checked })} /> Enabled</label>
-          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button><button className="btn" onClick={() => setEdit(null)}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
+          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" onClick={() => setEdit(null)}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
         </div>
       )}
     </div>
