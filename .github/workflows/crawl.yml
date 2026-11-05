@@ -23,13 +23,13 @@ jobs:
       - if: steps.ok.outputs.go
         run: npm ci
       - if: steps.ok.outputs.go
-        run: node --conditions=react-server --import tsx scripts/crawl.ts 40
+        run: node --conditions=react-server --import tsx scripts/crawl.ts 35
       - if: steps.ok.outputs.go
         run: sudo apt-get install -y -qq ghostscript >/dev/null
       - if: steps.ok.outputs.go
         name: Shrink stored PDFs (saves free storage)
-        run: npx tsx scripts/compress.ts 15
+        run: npx tsx scripts/compress.ts 10
       - if: steps.ok.outputs.go
         name: Move new PDFs to R2 (10 GB free)
         continue-on-error: true
-        run: npx tsx scripts/migrate-r2.ts 10
+        run: npx tsx scripts/migrate-r2.ts 8
