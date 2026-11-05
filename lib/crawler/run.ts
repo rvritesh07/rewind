@@ -65,16 +65,18 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   const bodyName = (id: string) => { const b = (bodies || []).find((x) => x.id === id); return b?.short_name || b?.name || "body"; };
 
   let n = 0; const maxItems = opts.maxItems ?? 25;
-  const reserve = aiEnabled() ? 25_000 : 5000; // start a paper only when there is time to read it
+  const reserve = () => (aiEnabled() && !aiOut ? 25_000 : 5000); // start a paper only when there is time to read it
   const PARALLEL = 3; // papers read at the same time (downloads still wait their turn per site)
-  while (!aiOut && Date.now() < deadline - reserve && n < maxItems) {
+  while (Date.now() < deadline - reserve() && n < maxItems) {
     let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason").eq("status", "new").order("created_at").limit(PARALLEL * 2);
+    // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset.
+    if (aiOut) iq = iq.or('reason.is.null,reason.not.like."Waiting: AI*"');
     if (opts.sourceId) iq = iq.eq("source_id", opts.sourceId);
     const { data: batch } = await iq; if (!batch?.length) break;
     const queue = [...(batch as Item[])];
     const worker = async () => {
       for (;;) {
-        const it = queue.shift(); if (!it || aiOut || Date.now() > deadline - reserve || n >= maxItems) return; n++;
+        const it = queue.shift(); if (!it || Date.now() > deadline - reserve() || n >= maxItems) return; n++;
         const s = byId.get(it.source_id); if (!s) continue;
         try { await processItem(sb, it, s, programs, subjects, bodyName(s.body_id), sum, log); }
         catch (e) {
@@ -89,7 +91,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   let rq = sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "new");
   if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
   sum.remaining = (await rq).count || 0;
-  if (aiOut) sum.notes.push("AI usage limit reached — the remaining papers stay queued and continue when the limit resets");
+  if (aiOut) sum.notes.push("AI usage limit reached — papers with a text layer were still read; scanned ones stay queued and continue when the limit resets");
   return sum;
 }
 
@@ -162,9 +164,14 @@ const REBUILD_MIN_SCORE = 70;
 async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, subjName: string, programs: ProgramRow[], subjects: SubjectRow[], bytes: Uint8Array, sum: RunSummary, log: (s: string) => void, done: (patch: Record<string, unknown>) => PromiseLike<unknown>) {
   let content: PaperContent | undefined; let lines: Awaited<ReturnType<typeof pdfLines>>["lines"] = []; let pages = 1;
   try { ({ lines, pages } = await pdfLines(bytes)); } catch { /* scanned or odd PDF: the AI reader can still see it */ }
+  // Free first: when the PDF has a text layer and the rule reader gets a clean result, no AI call is spent.
+  let rules: PaperContent | undefined;
+  if (lines.length >= 12) { try { rules = parsePaper(lines, pages); rules.by = "rules"; } catch { /* AI may still read it */ } }
+  const rq = rules?.quality; const rulesGood = !!rq && rq.score >= REBUILD_MIN_SCORE && !rq.garbled && rq.questions >= 3;
+  if (rulesGood) content = rules;
   // The AI reader looks at the PDF itself, so scanned papers work too. It only gets what is left of this run.
-  const left = runDeadline - Date.now() - 6000; let aiErr = left > 15000 ? "" : "no time left in this round";
-  if (aiEnabled() && left > 15000 && bytes.length < 15 * 1024 * 1024) {
+  const left = runDeadline - Date.now() - 6000; let aiErr = aiOut ? "AI usage limit reached (quota)" : left > 15000 ? "" : "no time left in this round";
+  if (!content && !aiOut && aiEnabled() && left > 15000 && bytes.length < 15 * 1024 * 1024) {
     const text = lines.length ? lines.reduce((a, l, i) => a + (i && l.page !== lines[i - 1].page ? `\n--- page ${l.page} ---\n` : "\n") + l.text, "") : undefined;
     const ai = await readWithAI({ images: [{ mime: "application/pdf", data: Buffer.from(bytes).toString("base64") }], text, pages }, Math.min(left, 45_000));
     if (!("error" in ai)) {
@@ -173,9 +180,9 @@ async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType
     } else { aiErr = ai.error; log(`AI read failed: ${ai.error}`); }
   }
   if (!content) {
-    if (lines.length < 12 && /quota|exhausted|429|rate.?limit/i.test(aiErr)) {
-      // the key is out of quota for now: not this paper's fault, so no retry is used up
-      aiOut = true; await done({ status: "new", reason: "Waiting: AI usage limit reached" }); return;
+    if (aiEnabled() && /quota|exhausted|429|rate.?limit/i.test(aiErr)) {
+      // the key is out of quota for now: not this paper's fault, so no retry is used up; it waits for the reset
+      aiOut = true; sum.skipped++; await done({ status: "new", reason: "Waiting: AI usage limit reached" }); return;
     }
     if (lines.length < 12) {
       // AI busy or out of time: put it back at the end of the queue and try again (up to 3 times) instead of filing it.
@@ -183,7 +190,7 @@ async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType
       if (aiEnabled() && tries < 3) { sum.skipped++; await done({ status: "new", reason: `AI retry ${tries + 1}: ${aiErr || "no answer"}`.slice(0, 300), created_at: new Date().toISOString() }); return; }
       sum.review++; await done({ status: "review", reason: `Scanned PDF — the AI reader could not read it${aiErr ? ` (${aiErr})` : ""}`.slice(0, 300), suggested: g }); return;
     }
-    try { content = parsePaper(lines, pages); content.by = "rules"; }
+    try { content = rules || parsePaper(lines, pages); content.by = "rules"; }
     catch (e) { sum.errors++; await done({ status: "error", reason: `Could not read PDF: ${(e as Error).message}`.slice(0, 300), suggested: g }); return; }
   }
   try { content.source = { name: new URL(it.url).hostname.replace(/^www\./, ""), url: s.url }; } catch { /* keep going */ }
