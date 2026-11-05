@@ -194,6 +194,8 @@ const nameFromFile = (stem: string) => {
     .replace(/\bMathmatics\b/i, "Mathematics").replace(/\bStd\b/, "Standard");
   return { name, code: m ? m[1] : "" };
 };
+const CBSE_SET = /^(\d{1,4}[A-Z]?)[_\s-]+(\d{1,2}|[A-Z])(?:[_\s-]+(\d{1,2}))?[_\s-]+([A-Za-z(].{2,})$/;
+const norm = (t: string) => t.toLowerCase().replace(/\.pdf\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 const isSetCode = (stem: string) => /^[\d\s\-_./()a-z]{0,3}[\d][\d\-_./]*[a-z]?$/i.test(stem.trim()) || /^set\b/i.test(stem.trim());
 const MAX = 25 * 1024 * 1024;
 export function Uploader() {
@@ -214,11 +216,19 @@ export function Uploader() {
     const base = name.replace(/\.pdf$/i, "").split("/").pop()!; const zbase = zipName.replace(/\.zip$/i, "").split("/").pop()!;
     const y = (base.match(/(19|20)\d{2}/) || zbase.match(/(19|20)\d{2}/))?.[0] || "";
     const setOnly = !!zbase && isSetCode(base.replace(/(19|20)\d{2}/g, ""));
-    const src = setOnly ? zbase : base;
-    const low = src.toLowerCase().replace(/[_]+/g, " "); const s = subjects.find((x) => low.includes(x.name.toLowerCase()) || (x.code && new RegExp(`(^|\\D)${x.code.toLowerCase()}(\\D|$)`).test(low.split(" ")[0])));
-    const nf = nameFromFile(src.replace(/(19|20)\d{2}/g, "").trim());
-    const subject = s?.id || (subjects.length === 1 ? subjects[0].id : nf.name.length >= 2 ? `new:${nf.name}|${nf.code}` : "");
-    return { subject, year: y, set: setOnly ? `Set ${base.replace(/^set\s*/i, "")}` : "" };
+    const src = (setOnly ? zbase : base).replace(/(19|20)\d{2}/g, " ").replace(/\s{2,}/g, " ").trim();
+    // CBSE style "30_1_1_Maths Standard" / "430_B-5_Maths Basic for VI": subject code 30, set 30/1/1 → the set is part of the paper, not the subject
+    const cb = src.match(CBSE_SET);
+    const nf = nameFromFile(cb ? `${cb[1]}_${cb[4].replace(/^\((.*)\)$/, "$1").replace(/\.(?=\s)/g, "")}` : src);
+    const code = cb ? cb[1] : nf.code;
+    const n = norm(nf.name); const all = norm(src);
+    const byCode = code ? subjects.filter((x) => (x.code || "").toLowerCase() === code.toLowerCase()) : [];
+    const s = subjects.find((x) => norm(x.name) === n && (!code || !x.code || x.code === code)) // same name
+      || [...(byCode.length ? byCode : subjects)].filter((x) => norm(x.name).length > 2 && (` ${all} `).includes(` ${norm(x.name)} `)).sort((a, b) => b.name.length - a.name.length)[0] // longest name inside the file name
+      || (byCode.length === 1 ? byCode[0] : undefined);
+    const subject = s?.id || (subjects.length === 1 ? subjects[0].id : nf.name.length >= 2 ? `new:${nf.name}|${code}` : "");
+    const set = cb ? `Set ${cb[1]}/${cb[2].toUpperCase()}${cb[3] ? `/${cb[3]}` : ""}` : setOnly ? `Set ${base.replace(/^set\s*/i, "")}` : "";
+    return { subject, year: y, set };
   };
   const add = async (files: FileList | null) => {
     if (!files) return; setMsg(null);
@@ -239,12 +249,12 @@ export function Uploader() {
         continue;
       }
       const g = guess(f.name); const bad = !/\.pdf$/i.test(f.name) && f.type !== "application/pdf" ? "Not a PDF or ZIP" : f.size > MAX ? "Larger than 25 MB" : "";
-      items.push({ key: `${f.name}-${f.size}-${Math.random()}`, file: f, subject: g.subject, year: g.year || defYear, state: bad ? "error" : "ready", msg: bad });
+      items.push({ key: `${f.name}-${f.size}-${Math.random()}`, file: f, subject: g.subject, year: g.year || defYear, set: g.set, state: bad ? "error" : "ready", msg: bad });
     }
     setQueue((q) => [...q, ...items]);
   };
   // the class/course was picked after the files were added: match the names again
-  useEffect(() => { if (!subjects.length) return; setQueue((q) => q.map((it) => (it.state === "ready" && (!it.subject || it.subject.startsWith("new:")) ? { ...it, subject: guess(it.file.name, it.from).subject || it.subject } : it))); }, [subjects]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!subjects.length) return; setQueue((q) => q.map((it) => (it.state === "ready" && (!it.subject || it.subject.startsWith("new:")) ? { ...it, subject: guess(it.file.name, it.from).subject || it.subject, set: it.set || guess(it.file.name, it.from).set } : it))); }, [subjects]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = (k: string, p: Partial<QItem>) => setQueue((q) => q.map((x) => (x.key === k ? { ...x, ...p } : x)));
   const b = bodies.find((x) => x.id === body); const pr = programs.find((x) => x.id === program);
   const upload = async () => {
@@ -269,7 +279,7 @@ export function Uploader() {
       let stored: string;
       try { stored = await uploadPaperFile(sb, path, it.file); } catch (e) { patch(it.key, { state: "error", msg: (e as Error).message }); continue; }
       const ins = await sb.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: stored, file_size: it.file.size });
-      if (ins.error) { await removePaperFiles(sb, [stored]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? "This paper already exists" : ins.error.message }); continue; }
+      if (ins.error) { await removePaperFiles(sb, [stored]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? `Already on the site: ${s.name} · ${it.year} · ${v}` : ins.error.message }); continue; }
       ok++; patch(it.key, { state: "done", msg: "Published" });
     }
     if (made.size) setSubjects((o) => [...o, ...[...made.values()].filter((m) => !o.some((x) => x.id === m.id))]);
