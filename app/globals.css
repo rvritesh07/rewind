@@ -1173,3 +1173,28 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 650; letter-spacing: -.02e
   .up6-grid { grid-template-columns: 1fr } .up6-help { display: none }
 }
 .v6-finder .field label, .v6-finder .field > span, .v6-finder .cc-t small, .v6-finder .cc-t span, .v6-finder .mono { font-family: var(--f-body) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: .82rem }
+/* v6 mobile fixes: nothing may push the page wider than the phone */
+html, body { overflow-x: clip }
+.v6 { overflow-x: clip }
+.v6-hero .l, .v6-hero .l > *, .v6-sec, .v6-finder, .v6-req, .v6-feats > *, .v6-cta > * { min-width: 0 }
+.v6 .big-search input { min-width: 0; width: 100%; flex: 1 1 0 }
+.v6 .big-search button { flex: none }
+@media (max-width: 900px) {
+  .v6-hero .wrap { grid-template-columns: minmax(0, 1fr) }
+  .v6-cta { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 760px) {
+  .v6-hero h1 { font-size: clamp(1.9rem, 8.6vw, 2.4rem) }
+  .v6-hero .sub { font-size: 1rem }
+  .v6 .big-search { margin-top: 22px }
+  .v6 .big-search input { font-size: 16px }
+  /* feature tiles: one swipeable row instead of a cramped 2x2 */
+  .v6-feats { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none }
+  .v6-feats::-webkit-scrollbar { display: none }
+  .v6-feats .feat { flex: 0 0 78%; scroll-snap-align: start; min-height: 330px; padding: 18px 16px 0 }
+  .v6-feats .feat > p { display: block }
+  .v6-finder .finder { padding: 14px; border-radius: 16px }
+  .v6-finder .ccards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px }
+  .v6-cta { padding: 26px 18px }
+  .v6-cta-b { flex-direction: column } .v6-cta-b .btn { width: 100%; justify-content: center }
+}
