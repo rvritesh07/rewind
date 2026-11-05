@@ -1172,3 +1172,4 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 650; letter-spacing: -.02e
   .v6-cta { grid-template-columns: 1fr; padding: 30px 22px; border-radius: 22px; margin: 52px 0 }
   .up6-grid { grid-template-columns: 1fr } .up6-help { display: none }
 }
+.v6-finder .field label, .v6-finder .field > span, .v6-finder .cc-t small, .v6-finder .cc-t span, .v6-finder .mono { font-family: var(--f-body) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: .82rem }
