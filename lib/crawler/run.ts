@@ -151,7 +151,7 @@ async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, prog
       throw new Error(error.message);
     }
     sum.published++; log(`published ${subjName || g.subject_name} ${g.year} (${g.variant})`);
-    await done({ status: "published", paper_id: paper.id, file_path, file_size: bytes.length, suggested: { ...g, subject_id } });
+    await done({ status: "published", reason: null, paper_id: paper.id, file_path, file_size: bytes.length, suggested: { ...g, subject_id } });
   } else {
     sum.review++;
     await done({ status: "review", reason: g.reason || "Waiting for approval", file_path, file_size: bytes.length, suggested: g });
@@ -211,7 +211,7 @@ async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType
       throw new Error(error.message);
     }
     sum.published++; log(`retyped ${subjName || g.subject_name} ${g.year}: ${q.questions} questions`);
-    await done({ status: "published", paper_id: paper.id, content, suggested: { ...g, subject_id } });
+    await done({ status: "published", reason: null, paper_id: paper.id, content, suggested: { ...g, subject_id } });
   } else {
     sum.review++;
     const why = [g.confident ? "" : g.reason, q.score < REBUILD_MIN_SCORE ? `quality ${q.score}/100` : "", ...q.notes].filter(Boolean).join("; ");
