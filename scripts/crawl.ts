@@ -1,5 +1,5 @@
 // Long-running crawl for GitHub Actions or your own machine (no 60-second limit).
-//   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npx tsx scripts/crawl.ts [minutes]
+//   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node --conditions=react-server --import tsx scripts/crawl.ts [minutes]
 import { createClient } from "@supabase/supabase-js";
 import { runCrawl } from "../lib/crawler/run";
 

@@ -23,4 +23,4 @@ jobs:
       - if: steps.ok.outputs.go
         run: npm ci
       - if: steps.ok.outputs.go
-        run: npx tsx scripts/crawl.ts 45
+        run: node --conditions=react-server --import tsx scripts/crawl.ts 45
