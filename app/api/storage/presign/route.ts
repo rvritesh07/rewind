@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   if (!r2On()) return NextResponse.json({ fallback: true });
-  const b = (await req.json().catch(() => ({}))) as { path?: string };
+  const b = (await req.json().catch(() => ({}))) as { path?: string; get?: boolean };
   let path = String(b.path || "").replace(/^\/+/, ""); if (!path || path.includes("..")) return NextResponse.json({ error: "Bad path" }, { status: 400 });
   if (!path.startsWith(R2_PREFIX)) path = R2_PREFIX + path;
+  if (b.get) return NextResponse.json({ url: await r2Signed(path, { expires: 300 }) }); // admin preview of any stored file
   return NextResponse.json({ path, url: await r2Signed(path, { method: "PUT", expires: 600 }) });
 }

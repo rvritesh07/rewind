@@ -2,6 +2,7 @@
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
 // Email + password for everyone; Google and one-time email links when they are switched on.
 import { useEffect, useState } from "react";
+import { SITE_KEY, Turnstile } from "./Turnstile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
@@ -71,6 +72,8 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
   const [mode, setMode] = useState<Mode>(start);
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [cap, setCap] = useState(""); const [capKey, setCapKey] = useState(0); // Turnstile token (single-use)
+  const capOpt = cap ? { captchaToken: cap } : {};
   const [msg, setMsg] = useState<{ kind: "err" | "ok"; text: string } | null>(null);
   const [busy, setBusy] = useState(false); const [n, setN] = useState(0);
   const [editing, setEditing] = useState(false); const [newName, setNewName] = useState("");
@@ -102,38 +105,38 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
     return m || t.err.generic;
   };
   const go = (m: Mode) => { setMode(m); setMsg(null); };
-  const run = async (fn: () => Promise<void>) => { setBusy(true); setMsg(null); try { await fn(); } catch (e) { setMsg({ kind: "err", text: friendly((e as Error).message) }); } setBusy(false); };
+  const run = async (fn: () => Promise<void>, needsCap = false) => { if (needsCap && SITE_KEY && !cap) { setMsg({ kind: "err", text: lang === "hi" ? "कृपया पहले नीचे की जाँच पूरी करें।" : "Please finish the quick check below first." }); return; } setBusy(true); setMsg(null); try { await fn(); } catch (e) { setMsg({ kind: "err", text: friendly((e as Error).message) }); } setBusy(false); if (needsCap) setCapKey((k) => k + 1); };
 
   const signUp = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
     if (pass.length < 8) throw new Error("at least");
-    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { full_name: name.trim() }, emailRedirectTo: here() } });
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { full_name: name.trim() }, emailRedirectTo: here(), ...capOpt } });
     if (error) throw error;
     // Supabase hides "already registered" behind an empty identities list when confirmations are on
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("already registered");
     if (!data.session) { setSentTo(email.trim()); setSentKind("signup"); setMode("check"); }
-  }); };
+  }, true); };
   const signIn = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
-    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass }); if (error) throw error;
-  }); };
+    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: capOpt }); if (error) throw error;
+  }, true); };
   const magic = () => { if (!sb) return; if (!email.trim()) { setMsg({ kind: "err", text: t.err.email }); return; } run(async () => {
-    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: true } }); if (error) throw error;
+    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: true, ...capOpt } }); if (error) throw error;
     setSentTo(email.trim()); setSentKind("magic"); setMode("check");
-  }); };
+  }, true); };
   const forgot = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
-    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here() }); if (error) throw error;
+    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt }); if (error) throw error;
     setSentTo(email.trim()); setSentKind("reset"); setMode("check");
-  }); };
+  }, true); };
   const reset = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
     if (pass.length < 8) throw new Error("at least");
     const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error;
     setPass(""); setMode("signin"); setMsg({ kind: "ok", text: t.done }); history.replaceState(null, "", "/account");
   }); };
   const resend = () => { if (!sb) return; run(async () => {
-    const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: here() } })
-      : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(sentTo, { redirectTo: here() })
-      : await sb.auth.signInWithOtp({ email: sentTo, options: { emailRedirectTo: here() } });
+    const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: here(), ...capOpt } })
+      : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(sentTo, { redirectTo: here(), ...capOpt })
+      : await sb.auth.signInWithOtp({ email: sentTo, options: { emailRedirectTo: here(), ...capOpt } });
     if (r.error) throw r.error; setMsg({ kind: "ok", text: t.resent });
-  }); };
+  }, true); };
   const withGoogle = () => { if (!sb) return; run(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } }); if (error) throw error; }); };
   const saveName = () => { if (!sb || !newName.trim()) return; run(async () => {
     const { data, error } = await sb.auth.updateUser({ data: { full_name: newName.trim() } }); if (error) throw error;
@@ -260,6 +263,7 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
             <button type="button" className="ac-link" onClick={() => go("signin")}>{t.back}</button>
           </div>
         )}
+        {mode !== "reset" && <Turnstile action="auth" onToken={setCap} resetKey={capKey} className="ac-ts" />}
         {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
       </div>
     </main>

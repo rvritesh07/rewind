@@ -9,7 +9,7 @@ import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 import LeaderBanner from "@/components/LeaderBanner";
-import { getLbSummary, getLeaderboard } from "@/lib/leaderboard";
+import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 
 export const dynamic = "force-dynamic";
 

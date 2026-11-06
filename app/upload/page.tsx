@@ -3,7 +3,7 @@ import { UploadHero } from "@/components/UploadBanner";
 import { getLang } from "@/lib/lang";
 import Mascot from "@/components/Mascot";
 import LeaderBanner from "@/components/LeaderBanner";
-import { getLbSummary, getLeaderboard } from "@/lib/leaderboard";
+import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Upload a question paper", description: "Share a previous year question paper. We retype it and file it under the right board, class, subject and year." };
 export default async function UploadPage() {

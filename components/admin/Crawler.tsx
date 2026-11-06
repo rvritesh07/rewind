@@ -1,12 +1,24 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase, fileUrl, BUCKET } from "@/lib/supabase";
+import { ensureHuman } from "../Turnstile";
 import { removePaperFiles } from "@/lib/clientFiles";
 import type { PaperContent } from "@/lib/rebuild/types";
 import type { Paper } from "@/lib/types";
 import PaperDoc from "../PaperDoc";
 import { ScanDoc } from "../PaperViews";
 import { Msg, fetchAll, label, type Body, type Program, type Subject } from "./shared";
+
+// Admin preview of a stored PDF (crawler finds aren't public, so they open through a short admin-only link).
+async function previewFile(path: string) {
+  if (!path.startsWith("r2/")) { window.open(fileUrl(path), "_blank", "noopener"); return; }
+  const w = window.open("about:blank", "_blank");
+  const sb = supabase(); const token = (await sb?.auth.getSession())?.data.session?.access_token || "";
+  await ensureHuman();
+  const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path, get: true }) });
+  const j = (await r.json().catch(() => ({}))) as { url?: string };
+  if (j.url && w) w.location.href = j.url; else w?.close();
+}
 
 type Rule = { match: string; program_id?: string; variant?: string };
 type Source = {
@@ -256,7 +268,7 @@ export function Inbox() {
               {!upload && <div className="hint" style={{ overflowWrap: "anywhere" }}><a href={it.url} target="_blank" rel="noopener">{it.url}</a></div>}
               {it.reason && <div className="hint" style={{ color: "var(--pen)" }}>{it.reason}</div>}</div>
             <div style={{ display: "flex", gap: 6, alignItems: "start" }}>
-              {it.file_path && <a className="btn btn-sm" href={fileUrl(it.file_path)} target="_blank" rel="noopener">Preview PDF</a>}{it.content && !upload && <a className="btn btn-sm" href={it.url} target="_blank" rel="noopener noreferrer">Original ↗</a>}
+              {it.file_path && <button type="button" className="btn btn-sm" onClick={() => previewFile(it.file_path!)}>Preview PDF</button>}{it.content && !upload && <a className="btn btn-sm" href={it.url} target="_blank" rel="noopener noreferrer">Original ↗</a>}
               {it.paper_id && <a className="btn btn-sm" href={`/paper/${it.paper_id}`} target="_blank" rel="noopener">Open on site</a>}
             </div>
           </div>

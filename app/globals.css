@@ -1301,3 +1301,16 @@ html, body { overflow-x: clip }
   .lb-tabs { display: flex } .lb-tabs a { flex: 1; text-align: center; padding: 9px 6px }
 }
 .lb-podium.n1 { grid-template-columns: minmax(0, 220px); justify-content: center } .lb-podium.n2 { grid-template-columns: repeat(2, minmax(0, 220px)); justify-content: center }
+/* ===== Turnstile / human check ===== */
+.ts-box { min-height: 0; margin: 4px 0 }
+.ac-ts { margin-top: 14px; display: flex; justify-content: center }
+.hg { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); width: min(360px, calc(100vw - 24px)); z-index: 80; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: 0 18px 40px -12px rgba(14,34,64,.35); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s }
+.hg.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto }
+.hg p { font-weight: 700; font-size: .9rem; margin: 0 0 6px; color: var(--ink) }
+@media (min-width: 761px) { .hg { bottom: 20px } }
+.vf { min-height: 60vh; display: grid; place-items: center; padding: 40px 16px }
+.vf-card { width: min(440px, 100%); text-align: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 26px 22px; box-shadow: var(--sh) }
+.vf-card h1 { font-size: 1.6rem; margin: 6px 0 } .vf-card p { color: var(--ink-2); margin-bottom: 14px } .vf-card .ts-box { display: flex; justify-content: center }
+.vf-ok { color: #067647 !important; font-weight: 700 } .vf-bad { color: #B42318 !important; font-weight: 700 }
+.rq-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0 }
+.gf-wait { display: grid; place-items: center; min-height: 360px; background: var(--surface-2) } .gf-wait span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: gf 0.9s linear infinite } @keyframes gf { to { transform: rotate(360deg) } }

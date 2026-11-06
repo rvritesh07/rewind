@@ -1,20 +1,26 @@
 "use client";
 // "Can't find your paper? Request it" — tells the admin exactly what students are looking for.
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { ensureHuman } from "./Turnstile";
 import type { Lang } from "@/lib/i18n";
 
 type Pre = { body?: string; course?: string; semester?: string; subject?: string; year?: string };
 export default function RequestPaper({ lang, pre = {}, open: start = false }: { lang: Lang; pre?: Pre; open?: boolean }) {
   const hi = lang === "hi";
   const [open, setOpen] = useState(start); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false); const [err, setErr] = useState("");
+  const [hp, setHp] = useState(""); // honeypot: hidden field only bots fill in
   const [f, setF] = useState({ body: pre.body || "", course: pre.course || "", semester: pre.semester || "", subject: pre.subject || "", year: pre.year || "", note: "" });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   const submit = async (e: React.FormEvent) => {
-    e.preventDefault(); const sb = supabase(); if (!sb) return; setBusy(true); setErr("");
+    e.preventDefault(); setBusy(true); setErr("");
     const clean = (v: string, n: number) => v.trim().slice(0, n) || null;
-    const { error } = await sb.from("paper_requests").insert({ body: f.body.trim().slice(0, 120), course: clean(f.course, 80), semester: clean(f.semester, 40), subject: f.subject.trim().slice(0, 120), year: clean(f.year, 20), note: clean(f.note, 500) });
-    setBusy(false); if (error) setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); else setSent(true);
+    let ok = false;
+    try {
+      await ensureHuman();
+      const r = await fetch("/api/request", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ body: f.body.trim().slice(0, 120), course: clean(f.course, 80), semester: clean(f.semester, 40), subject: f.subject.trim().slice(0, 120), year: clean(f.year, 20), note: clean(f.note, 500), company: hp }) });
+      ok = r.ok;
+    } catch { ok = false; }
+    setBusy(false); if (!ok) setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); else setSent(true);
   };
   if (sent) return <div className="rq rq-done"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई!" : "Request received!"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
   if (!open) return (
@@ -27,6 +33,7 @@ export default function RequestPaper({ lang, pre = {}, open: start = false }: { 
   return (
     <form className="rq rq-form" onSubmit={submit}>
       <div className="rq-head"><b>{hi ? "पेपर रिक्वेस्ट करें" : "Request a paper"}</b><button type="button" className="rq-x" aria-label={hi ? "बंद करें" : "Close"} onClick={() => setOpen(false)}>✕</button></div>
+      <input className="rq-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" value={hp} onChange={(e) => setHp(e.target.value)} name="company" />
       <div className="rq-grid">
         <label className="af"><span>{hi ? "यूनिवर्सिटी / बोर्ड / परीक्षा *" : "University / board / exam *"}</span><input required minLength={2} maxLength={120} value={f.body} onChange={set("body")} placeholder={hi ? "जैसे: सिदो कान्हू मुर्मू यूनिवर्सिटी" : "e.g. Sido Kanhu Murmu University"} /></label>
         <label className="af"><span>{hi ? "विषय *" : "Subject *"}</span><input required minLength={2} maxLength={120} value={f.subject} onChange={set("subject")} placeholder={hi ? "जैसे: इतिहास" : "e.g. History"} /></label>

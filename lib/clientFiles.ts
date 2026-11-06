@@ -1,10 +1,12 @@
 "use client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BUCKET } from "./supabase";
+import { ensureHuman } from "@/components/Turnstile";
 
 const tokenOf = async (sb: SupabaseClient) => (await sb.auth.getSession()).data.session?.access_token || "";
 /** Upload a paper PDF from the browser: straight to R2 when configured, else Supabase Storage. Returns the stored path. */
 export async function uploadPaperFile(sb: SupabaseClient, path: string, file: Blob): Promise<string> {
+  await ensureHuman();
   const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await tokenOf(sb)}` }, body: JSON.stringify({ path }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `Upload not allowed (${r.status})`);

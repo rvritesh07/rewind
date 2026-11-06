@@ -1,5 +1,6 @@
 import type { PaperContent } from "./rebuild/types";
-import { supabase } from "./supabase";
+import "server-only";
+import { db as supabase } from "./db";
 import type { Category, Facet, Filters, Note, Paper } from "./types";
 import { UUID } from "./util";
 

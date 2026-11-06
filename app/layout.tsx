@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { BottomNav } from "@/components/ClientBits";
 import AppShell from "@/components/AppShell";
+import { HumanGate } from "@/components/Turnstile";
 import { SITE } from "@/lib/site";
 import { isConfigured } from "@/lib/supabase";
 import { getCategories, getFacets } from "@/lib/data";
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
             <Footer cats={cats} facets={facets} lang={lang} />
             <BottomNav lang={lang} shareUrl={share} />
-            <AppShell />
+            <AppShell /><HumanGate />
           </>
         ) : (
           <main className="wrap"><div className="setup-box">

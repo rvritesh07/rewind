@@ -9,7 +9,11 @@ export const isR2 = (p: string) => p.startsWith("r2/");
 
 export async function readFile(sb: SupabaseClient, path: string): Promise<Uint8Array> {
   if (isR2(path)) {
-    const r = await fetch(`${SITE}/api/file?p=${encodeURIComponent(path)}`, { redirect: "follow" });
+    // a short admin-only read link (the public /api/file only serves published papers to real browsers)
+    const l = await fetch(`${SITE}/api/storage/presign`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${KEY()}` }, body: JSON.stringify({ path, get: true }) });
+    const j = (await l.json().catch(() => ({}))) as { url?: string; error?: string };
+    if (!l.ok || !j.url) throw new Error(`R2 read link failed (${l.status}) ${j.error || ""}`);
+    const r = await fetch(j.url);
     if (!r.ok) throw new Error(`R2 read failed (${r.status})`);
     return new Uint8Array(await r.arrayBuffer());
   }

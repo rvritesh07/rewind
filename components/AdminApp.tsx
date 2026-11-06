@@ -6,6 +6,7 @@ import Catalog from "./admin/Catalog";
 import { Inbox, Sources } from "./admin/Crawler";
 import SmartUpload from "./SmartUpload";
 import Requests from "./admin/Requests";
+import { Turnstile } from "./Turnstile";
 import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections";
 
 const TABS = [["inbox", "Inbox"], ["requests", "Requests"], ["sources", "Auto-fetch"], ["upload", "Upload papers"], ["manage", "Manage papers"], ["catalog", "Catalog"], ["categories", "Categories"], ["import", "Import"], ["notes", "Year notes"]] as const;
@@ -53,15 +54,17 @@ export default function AdminApp() {
 function Login() {
   const sb = supabase()!;
   const [email, setEmail] = useState(""); const [pw, setPw] = useState(""); const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
+  const [cap, setCap] = useState(""); const [capKey, setCapKey] = useState(0);
   return (
     <main className="wrap admin" style={{ maxWidth: 440 }}>
-      <form className="panel" style={{ display: "grid", gap: 14 }} onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(""); const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) setErr(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message); setBusy(false); }}>
+      <form className="panel" style={{ display: "grid", gap: 14 }} onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(""); const { error } = await sb.auth.signInWithPassword({ email, password: pw, options: cap ? { captchaToken: cap } : {} }); setCapKey((k) => k + 1); if (error) setErr(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message); setBusy(false); }}>
         <h1 style={{ fontSize: "1.6rem" }}>Admin sign in</h1>
         {err && <div className="msg err" style={{ margin: 0 }}>{err}</div>}
         <div className="field"><label htmlFor="a-email">Email</label><input id="a-email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
         <div className="field"><label htmlFor="a-pw">Password</label><input id="a-pw" className="input" type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></div>
+        <Turnstile action="admin" onToken={setCap} resetKey={capKey} />
         <button className="btn btn-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-        <button className="btn" type="button" disabled={busy || !email} onClick={async () => { setBusy(true); setErr(""); const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/admin`, shouldCreateUser: false } }); setErr(error ? error.message : "Check your inbox for a sign-in link."); setBusy(false); }}>Email me a sign-in link instead</button>
+        <button className="btn" type="button" disabled={busy || !email} onClick={async () => { setBusy(true); setErr(""); const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/admin`, shouldCreateUser: false, ...(cap ? { captchaToken: cap } : {}) } }); setCapKey((k) => k + 1); setErr(error ? error.message : "Check your inbox for a sign-in link."); setBusy(false); }}>Email me a sign-in link instead</button>
       </form>
     </main>
   );

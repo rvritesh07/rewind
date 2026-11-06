@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ensureHuman } from "./Turnstile";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -27,7 +28,8 @@ const uid = () => Math.random().toString(36).slice(2);
 const base = (n: string) => n.split("/").pop() || n;
 
 // Sends one request with real upload progress (bytes sent) and reads the server's live events (one JSON per line).
-function post(token: string, body: string, on: { up: (sent: number, total: number) => void; sent: () => void; ev: (e: Ev) => void; xhr: (x: XMLHttpRequest) => void }): Promise<{ http: number; d: Record<string, unknown> }> {
+async function post(token: string, body: string, on: { up: (sent: number, total: number) => void; sent: () => void; ev: (e: Ev) => void; xhr: (x: XMLHttpRequest) => void }): Promise<{ http: number; d: Record<string, unknown> }> {
+  await ensureHuman();
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest(); let seen = 0, final: Ev | null = null; on.xhr(x);
     const pump = () => {

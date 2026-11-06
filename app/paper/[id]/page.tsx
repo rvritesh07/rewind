@@ -9,6 +9,7 @@ import TrackView from "@/components/TrackView";
 import { IDl, IWa } from "@/components/Icons";
 import { getPaper, getPaperContent, getRelated, getUploader } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
+import GatedFrame from "@/components/GatedFrame";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, bodyProgram, fmtSize, loc, paperTitle } from "@/lib/util";
@@ -51,7 +52,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         ) : url ? (
           <div className="viewer has-pdf">
             <div className="viewer-bar"><span>{t.pdfHere}</span><a className="more" href={url} target="_blank" rel="noopener">{t.open} ↗</a></div>
-            <iframe src={`${url}#view=FitH`} title={`${paperTitle(p)} question paper`} loading="lazy" />
+            <GatedFrame src={`${url}#view=FitH`} title={`${paperTitle(p)} question paper`} />
           </div>
         ) : null}
         <aside className="aside">

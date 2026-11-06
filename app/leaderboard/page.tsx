@@ -2,7 +2,8 @@ import Link from "next/link";
 import MascotCheer from "@/components/MascotCheer";
 import MyStanding from "@/components/MyStanding";
 import { getLang } from "@/lib/lang";
-import { asPeriod, BADGES, badgeFor, getLbSummary, getLeaderboard, PERIODS, type Period } from "@/lib/leaderboard";
+import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderboard";
+import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Weekly, monthly and all time." };
