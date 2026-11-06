@@ -1304,7 +1304,7 @@ html, body { overflow-x: clip }
 /* ===== Turnstile / human check ===== */
 .ts-box { min-height: 0; margin: 4px 0 }
 .ac-ts { margin-top: 14px; display: flex; justify-content: center }
-.hg { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); width: min(360px, calc(100vw - 24px)); z-index: 80; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: 0 18px 40px -12px rgba(14,34,64,.35); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s }
+.hg { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); width: min(360px, calc(100vw - 24px)); z-index: 95; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: 0 18px 40px -12px rgba(14,34,64,.35); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s }
 .hg.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto }
 .hg p { font-weight: 700; font-size: .9rem; margin: 0 0 6px; color: var(--ink) }
 @media (min-width: 761px) { .hg { bottom: 20px } }

@@ -18,13 +18,13 @@ export function loadTurnstile() {
 }
 
 /** A Turnstile widget. Gives a fresh token through onToken; resetKey changes make it run again (tokens are single-use). */
-export function Turnstile({ onToken, action, appearance = "always", resetKey = 0, className = "" }: { onToken: (t: string) => void; action?: string; appearance?: "always" | "interaction-only" | "execute"; resetKey?: number; className?: string }) {
-  const el = useRef<HTMLDivElement>(null); const id = useRef<string>(""); const cb = useRef(onToken); cb.current = onToken;
+export function Turnstile({ onToken, onNeedTap, action, appearance = "always", resetKey = 0, className = "" }: { onToken: (t: string) => void; onNeedTap?: () => void; action?: string; appearance?: "always" | "interaction-only" | "execute"; resetKey?: number; className?: string }) {
+  const el = useRef<HTMLDivElement>(null); const id = useRef<string>(""); const cb = useRef(onToken); cb.current = onToken; const tap = useRef(onNeedTap); tap.current = onNeedTap;
   useEffect(() => {
     if (!SITE_KEY) return; let gone = false;
     loadTurnstile().then(() => {
       if (gone || !el.current || !window.turnstile) return;
-      id.current = window.turnstile.render(el.current, { sitekey: SITE_KEY, action, appearance, theme: "auto", size: "flexible", callback: (t: string) => cb.current(t), "expired-callback": () => cb.current(""), "error-callback": () => cb.current("") });
+      id.current = window.turnstile.render(el.current, { sitekey: SITE_KEY, action, appearance, theme: "auto", size: "flexible", callback: (t: string) => cb.current(t), "expired-callback": () => cb.current(""), "error-callback": () => { cb.current(""); tap.current?.(); }, "before-interactive-callback": () => tap.current?.(), "unsupported-callback": () => tap.current?.() });
     }).catch(() => {});
     return () => { gone = true; if (id.current && window.turnstile) try { window.turnstile.remove(id.current); } catch { /* already gone */ } };
   }, [action, appearance]);
@@ -47,7 +47,8 @@ export function ensureHuman(): Promise<boolean> {
   return window.__rwHumanWait;
 }
 
-/** Mounted once in the layout: quietly gets the pass in the background so downloads just work. */
+/** Mounted once in the layout: quietly gets the pass in the background so downloads just work.
+ *  Only when Cloudflare wants a tap does a small card slide up. */
 export function HumanGate() {
   const [need, setNeed] = useState(false); const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -61,20 +62,11 @@ export function HumanGate() {
   return (
     <div className={`hg ${visible ? "show" : ""}`} role="dialog" aria-label="Quick check">
       <p>Quick check that you&apos;re a student, not a bot</p>
-      <Turnstile appearance="interaction-only" action="human" onToken={async (t) => {
-        if (!t) { setVisible(true); return; }
+      <Turnstile appearance="interaction-only" action="human" onNeedTap={() => setVisible(true)} onToken={async (t) => {
+        if (!t) return;
         const ok = await sendHumanToken(t);
         window.__rwHumanDone?.(ok); window.__rwHumanWait = undefined; setNeed(!ok); setVisible(!ok);
       }} />
-      <BeforeInteractive onShow={() => setVisible(true)} />
     </div>
   );
-}
-// Turnstile in "interaction-only" mode only shows itself when needed; watch for it so our wrapper becomes visible too.
-function BeforeInteractive({ onShow }: { onShow: () => void }) {
-  useEffect(() => {
-    const iv = setInterval(() => { const f = document.querySelector<HTMLIFrameElement>(".hg iframe"); if (f && f.offsetHeight > 30) { onShow(); clearInterval(iv); } }, 400);
-    return () => clearInterval(iv);
-  }, [onShow]);
-  return null;
 }
