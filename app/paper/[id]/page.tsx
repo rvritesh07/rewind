@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import PaperCard from "@/components/PaperCard";
 import { PrintButton, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
-import ShareBar from "@/components/ShareBar";
 import TrackView from "@/components/TrackView";
 import { IDl, IWa } from "@/components/Icons";
 import { getPaper, getPaperContent, getRelated, getUploader } from "@/lib/data";
@@ -45,7 +44,6 @@ export default async function PaperPage({ params, searchParams }: { params: { id
       <div className="phead"><div><h1>{loc(lang, p.subject, p.subject_hi)} {p.year}</h1><p>{bodyProgram(p.body, loc(lang, p.program, p.program_hi))} · {p.variant}</p>
         {uploader && <p className="upby">🙏 {lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} />
-      <ShareBar url={`${SITE.url}/paper/${p.id}`} text={`${paperTitle(p)} question paper (free PDF)`} lang={lang} />
       <div className="pbody">
         {content ? (
           <div className="viewer has-doc"><PaperViews p={p} c={content} /></div>
