@@ -33,6 +33,7 @@ export default function Donate({ lang, upi, upiName, paypal }: { lang: Lang; upi
         ) : (
           <div className="dn-qr">{qr ? <img src={qr} width={200} height={200} alt={hi ? "UPI QR कोड" : "UPI QR code"} /> : <span className="dn-qr-sk" />}<p>{hi ? `फ़ोन के किसी भी UPI ऐप से स्कैन करें — ₹${value}` : `Scan with any UPI app on your phone — ₹${value}`}</p></div>
         )}
+        <p className="dn-who">{hi ? "आपका UPI ऐप बैंक अकाउंट होल्डर (Rewind चलाने वाले) का नाम दिखाएगा — यह सही है।" : "Your UPI app will show the bank account holder's name — that's the person who runs Rewind."}</p>
         <p className="dn-id">UPI ID: <b>{upi}</b> <button type="button" onClick={copy}>{copied ? (hi ? "कॉपी हो गया" : "Copied") : (hi ? "कॉपी करें" : "Copy")}</button></p>
       </section>}
       {paypal && <section className="dn-card">
