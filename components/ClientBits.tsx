@@ -89,7 +89,8 @@ export function ThemeToggle({ lang }: { lang: Lang }) {
   );
 }
 
-export function PrintButton({ label, className = "btn dl", auto = false }: { label: string; className?: string; auto?: boolean }) {
+// Retyped papers have no stored file: the browser makes the PDF (phones save it straight away; laptops show "Save as PDF").
+export function PrintButton({ label, className = "btn dl", auto = false }: { label: React.ReactNode; className?: string; auto?: boolean }) {
   useEffect(() => { if (auto) { const t = setTimeout(() => window.print(), 600); return () => clearTimeout(t); } }, [auto]);
   return <button type="button" className={className} onClick={() => window.print()}>{label}</button>;
 }

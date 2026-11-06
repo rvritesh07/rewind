@@ -57,7 +57,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         ) : null}
         <aside className="aside">
           {url ? <a className="btn dl" href={`/api/download/${p.id}`} rel="nofollow"><IDl />{t.download}{p.file_size ? ` · ${fmtSize(p.file_size)}` : ""}</a>
-            : <PrintButton label={lang === "hi" ? "प्रिंट / PDF सेव करें" : "Print / Save as PDF"} auto={searchParams.print === "1"} />}
+            : <PrintButton label={<><IDl />{t.download}</>} auto={searchParams.print === "1"} />}
           <a className="btn wa" href={wa} target="_blank" rel="noopener"><IWa />{t.waB}</a>
           <SaveButton id={p.id} lang={lang} big />
           <h3>{t.details}</h3>
