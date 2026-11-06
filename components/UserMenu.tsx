@@ -10,11 +10,12 @@ import { supabase } from "@/lib/supabase";
 import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
+import { donateOn } from "@/lib/site";
 
 type Theme = "light" | "dark" | "auto";
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", prefs: "Preferences", language: "Language", look: "Appearance", light: "Light", dark: "Dark", auto: "Auto", out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", prefs: "सेटिंग्स", language: "भाषा", look: "थीम", light: "लाइट", dark: "डार्क", auto: "ऑटो", out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", look: "Appearance", light: "Light", dark: "Dark", auto: "Auto", out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", look: "थीम", light: "लाइट", dark: "डार्क", auto: "ऑटो", out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -29,6 +30,7 @@ const I = {
   moon: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
   auto: <><circle cx="12" cy="12" r="9" /><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none" /></>,
   x: <path d="M6 6l12 12M18 6 6 18" />,
+  heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></>,
   chev: <path d="m9 6 6 6-6 6" />,
   dl: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18h4" /></>,
@@ -139,6 +141,7 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><em className="new">{t.lbNew}</em><i><Ic d={I.chev} /></i></Link>
           <Link href="/papers"><Ic d={I.grid} /><span>{t.browse}</span><i><Ic d={I.chev} /></i></Link>
           <a href={shareUrl} target="_blank" rel="noopener"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></a>
+          {donateOn() && <Link href="/support" className="um-heart"><Ic d={I.heart} /><span>{t.support}</span><i><Ic d={I.chev} /></i></Link>}
         </nav>
 
         <div className="um-prefs">

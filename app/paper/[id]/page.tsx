@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PaperCard from "@/components/PaperCard";
-import { PrintButton, SaveButton } from "@/components/ClientBits";
+import { SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl, IWa } from "@/components/Icons";
 import { getPaper, getPaperContent, getRelated, getUploader } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
 import GatedFrame from "@/components/GatedFrame";
+import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, bodyProgram, fmtSize, loc, paperTitle } from "@/lib/util";
-import { SITE } from "@/lib/site";
+import { bodyLabel, bodyProgram, fmtSize, loc, paperTitle, slug } from "@/lib/util";
+import { SITE, donateOn } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     alternates: { canonical: `/paper/${p.id}` } };
 }
 
-export default async function PaperPage({ params, searchParams }: { params: { id: string }; searchParams: { print?: string } }) {
+export default async function PaperPage({ params, searchParams }: { params: { id: string }; searchParams: { print?: string; dl?: string } }) {
   const p = await getPaper(params.id);
   if (!p) notFound();
   const lang = getLang(); const t = DICT[lang];
@@ -55,9 +56,10 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         ) : null}
         <aside className="aside">
           {url ? <a className="btn dl" href={`/api/download/${p.id}`} rel="nofollow"><IDl />{t.download}{p.file_size ? ` · ${fmtSize(p.file_size)}` : ""}</a>
-            : <PrintButton label={<><IDl />{t.download}</>} auto={searchParams.print === "1"} />}
+            : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl />{t.download}</>} auto={searchParams.dl === "1" || searchParams.print === "1"} />}
           <a className="btn wa" href={wa} target="_blank" rel="noopener"><IWa />{t.waB}</a>
           <SaveButton id={p.id} lang={lang} big />
+          {donateOn() && <Link className="sp-nudge" href="/support">{lang === "hi" ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें ❤️</b></> : <>Rewind is free for everyone. <b>Help keep it running ❤️</b></>}</Link>}
           <h3>{t.details}</h3>
           <dl className="dl-list">
             <dt>{t.exam}</dt><dd>{bodyLabel(lang, p)}</dd><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd>

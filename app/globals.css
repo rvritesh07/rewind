@@ -1314,3 +1314,29 @@ html, body { overflow-x: clip }
 .vf-ok { color: #067647 !important; font-weight: 700 } .vf-bad { color: #B42318 !important; font-weight: 700 }
 .rq-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; opacity: 0 }
 .gf-wait { display: grid; place-items: center; min-height: 360px; background: var(--surface-2) } .gf-wait span { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: gf 0.9s linear infinite } @keyframes gf { to { transform: rotate(360deg) } }
+/* ===== Support / donations ===== */
+.um-heart > svg { color: #E5484D !important }
+.sp-nudge { display: block; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFF1F2; color: #7A1E2B; font-size: .85rem; text-decoration: none; line-height: 1.4 } .sp-nudge b { color: #B4232F }
+:root[data-theme="dark"] .sp-nudge { background: #3A1A1F; color: #F6C9CF } :root[data-theme="dark"] .sp-nudge b { color: #FF8A94 }
+.sp-hero { background: #FFF1F2; border-bottom: 1px solid var(--line) } :root[data-theme="dark"] .sp-hero { background: var(--surface-2) }
+.sp-hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: center; padding-top: 40px; padding-bottom: 36px }
+.sp-hero .eyebrow { color: #B4232F; font-weight: 700 }
+.sp-hero h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.08; letter-spacing: -.02em; margin: 8px 0 12px } .sp-hero h1 em { color: var(--brand); font-style: italic }
+.sp-hero .sub { color: var(--ink-2); max-width: 600px; font-size: 1.05rem }
+.sp-art .mascot { max-width: 240px; margin: 0 auto }
+.sp-body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; padding-top: 28px; padding-bottom: 72px }
+.sp-soon { padding: 24px; border: 1.5px dashed var(--line-2, #D5DEEA); border-radius: 20px; text-align: center; color: var(--ink-2) }
+.dn { display: grid; gap: 16px; min-width: 0 }
+.dn-card { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 20px; display: grid; gap: 14px; min-width: 0 }
+.dn-h { display: flex; gap: 12px; align-items: center } .dn-flag { font-size: 1.8rem } .dn-h h2 { font-size: 1.3rem } .dn-h p { color: var(--ink-2); font-size: .9rem }
+.dn-amts { display: flex; flex-wrap: wrap; gap: 8px }
+.dn-amts button { height: 46px; min-width: 70px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line-2, #D5DEEA); background: var(--surface); color: var(--ink); font: 700 1rem var(--f-body); cursor: pointer }
+.dn-amts button[aria-pressed="true"] { border-color: var(--brand); background: #EAF4FE; color: var(--brand); box-shadow: 0 3px 0 #CFE2FA }
+.dn-custom { display: flex; align-items: center; height: 46px; border: 1.5px solid var(--line-2, #D5DEEA); border-radius: 12px; padding: 0 10px; background: var(--surface); flex: 1 1 110px; min-width: 0 } .dn-custom span { font-weight: 700; color: var(--ink-2) }
+.dn-custom input { border: 0; outline: 0; background: transparent; font: 700 1rem var(--f-body); color: var(--ink); width: 100%; min-width: 0; padding-left: 4px }
+.btn.dn-pay, .btn.dn-pp { height: 52px; justify-content: center; font-size: 1.05rem; font-weight: 800; color: #fff; border: 0 }
+.btn.dn-pay { background: #12B76A; box-shadow: 0 3px 0 #067647 } .btn.dn-pp { background: #0070BA; box-shadow: 0 3px 0 #003087 }
+.dn-qr { display: flex; gap: 16px; align-items: center } .dn-qr img, .dn-qr-sk { width: 200px; height: 200px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; flex: none } .dn-qr p { color: var(--ink-2) }
+.dn-id { font-size: .9rem; color: var(--ink-2); overflow-wrap: anywhere } .dn-id b { color: var(--ink) } .dn-id button { margin-left: 6px; border: 0; background: none; color: var(--brand); font-weight: 700; cursor: pointer }
+.sp-notes { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px 20px; display: grid; gap: 10px; color: var(--ink-2); font-size: .92rem } .sp-notes h3 { color: var(--ink); font-size: 1.1rem } .sp-notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px } .sp-notes a { color: var(--brand); font-weight: 700 }
+@media (max-width: 900px) { .sp-body { grid-template-columns: minmax(0, 1fr) } .sp-hero .wrap { grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; padding-top: 24px; padding-bottom: 24px } .sp-hero h1 { font-size: clamp(1.7rem, 7.4vw, 2.2rem) } .sp-hero .sub { font-size: .95rem } .dn-qr { flex-direction: column; text-align: center } }

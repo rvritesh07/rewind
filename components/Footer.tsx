@@ -3,7 +3,7 @@ import Logo from "./Logo";
 import type { Category, Facet } from "@/lib/types";
 import { DICT, type Lang } from "@/lib/i18n";
 import { loc, bodyLabel } from "@/lib/util";
-import { SITE } from "@/lib/site";
+import { SITE, donateOn } from "@/lib/site";
 
 export default function Footer({ cats, facets, lang }: { cats: Category[]; facets: Facet[]; lang: Lang }) {
   const t = DICT[lang];
@@ -26,6 +26,7 @@ export default function Footer({ cats, facets, lang }: { cats: Category[]; facet
         <Link href="/about">{lang === "hi" ? "हमारे बारे में" : "About"}</Link>
         <Link href="/upload">{lang === "hi" ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
         <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}</Link>
+        {donateOn() && <Link href="/support">{lang === "hi" ? "❤️ सपोर्ट करें" : "❤️ Support Rewind"}</Link>}
         <a href="mailto:rkritesh2580@gmail.com">{lang === "hi" ? "संपर्क" : "Contact"}</a>
         <Link href="/privacy">{lang === "hi" ? "प्राइवेसी" : "Privacy"}</Link>
         <Link href="/terms">{lang === "hi" ? "नियम" : "Terms"}</Link>
