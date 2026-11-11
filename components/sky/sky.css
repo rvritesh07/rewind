@@ -16,7 +16,7 @@
 .sky-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
 .sky-hero.live .sky-gl{opacity:1}
 .sky-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(6,22,60,.3),rgba(6,22,60,0) 22%),radial-gradient(70% 40% at 50% 28%,rgba(6,22,60,.34),transparent 72%)}
-.hero-meadow{position:absolute;left:0;bottom:-2px;width:100%;height:calc(var(--meadow-zone) + 30px);display:block;z-index:6}
+.hero-meadow{position:absolute;left:0;bottom:-8px;width:100%;height:calc(var(--meadow-zone) + 30px);display:block;z-index:6}
 .sky-reader{position:absolute;z-index:7;left:clamp(4px,4vw,80px);bottom:calc(var(--meadow-zone)*.18);width:clamp(230px,27vw,380px)}
 .sky-reader::before{content:"";position:absolute;left:4%;right:8%;bottom:6%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,40,15,.45),transparent);z-index:-1}
 .sky-boy,.sky-boy-still{display:block;width:100%;height:auto;aspect-ratio:1140/590;transform:scaleX(-1)}
@@ -205,4 +205,4 @@ html.sky-top .header .um-btn,html.sky-top .header .hd-right>a,html.sky-top .head
 html.sky-home-on:not(.sky-top) .header{background:color-mix(in srgb,var(--surface) 62%,transparent)!important;backdrop-filter:saturate(1.4) blur(16px)!important;-webkit-backdrop-filter:saturate(1.4) blur(16px)!important}
 
 /* the meadow fades into the page instead of ending on a hard line */
-.sky-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;z-index:8;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg))}
+.sky-hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:70px;z-index:8;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg) 85%)}
