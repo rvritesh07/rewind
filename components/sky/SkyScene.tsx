@@ -46,15 +46,17 @@ export default function SkyScene() {
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;
         const fringe = c.classList.contains("fringe");
-        let clearing: ((x: number, y: number) => number) | undefined;
-        if (!fringe && reader && c.parentElement?.contains(reader)) clearing = (x, y) => {
-          const cr = c.getBoundingClientRect(), r = reader.getBoundingClientRect();
-          const cx = r.left - cr.left + r.width * 0.5, by = r.bottom - cr.top - r.height * 0.12;
-          const dx = (x - cx) / (r.width * 0.58), dy = (y - by) / (r.height * 0.42), d = dx * dx + dy * dy;
-          return d >= 1 ? 1 : 0.18 + 0.82 * d * d;
+        // Where he lies the grass is flattened: blades under him are pressed nearly flat, the ones around him
+        // are pushed outward (left of his centre lean left, right lean right) and spring back the further away they are.
+        let press: ((x: number, y: number) => { k: number; side: number }) | undefined;
+        const box = () => { const cr = c.getBoundingClientRect(), r = reader!.getBoundingClientRect(); return { cx: r.left - cr.left + r.width * 0.5, by: r.bottom - cr.top - r.height * 0.1, w: r.width, h: r.height }; };
+        if (reader && (fringe || c.parentElement?.contains(reader))) press = (x, y) => {
+          const b = fringe ? { cx: c.clientWidth / 2, by: c.clientHeight * 0.4, w: c.clientWidth * 0.86, h: c.clientHeight * 2.6 } : box();
+          const dx = (x - b.cx) / (b.w * 0.62), dy = (y - b.by) / (b.h * 0.45), d = Math.sqrt(dx * dx + dy * dy);
+          return { k: d >= 1.25 ? 0 : Math.min(1, (1.25 - d) / 0.6), side: x < b.cx ? -1 : 1 };
         };
-        const o = fringe ? { noGround: true, profile: PROF.fringe, max: 420, sparse: 7, blade: 0.55, shade: 0.72, wind: 2.4 }
-          : { clearing, profile: PROF[c.dataset.profile || "hill"], max: small ? 5000 : 14000, sparse: small ? 13 : 11, blade: c.dataset.profile === "hill" ? 1 : 0.8 };
+        const o = fringe ? { noGround: true, press, profile: PROF.fringe, max: 140, sparse: 9, blade: 0.32, shade: 0.75, wind: 2.2 }
+          : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 5000 : 14000, sparse: small ? 13 : 11, blade: c.dataset.profile === "hill" ? 1 : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
       const heroM = ctls.find((x) => (x.el as HTMLElement).classList.contains("hero-meadow"));

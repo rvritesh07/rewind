@@ -75,13 +75,13 @@ window.RewindMeadow=function(canvas,opts){
       var depth=Math.min(1,(y-c)/Math.max(30,H-c)); if(opts.noGround)depth=0.85+0.15*depth;
       var sc=0.22+0.95*Math.pow(depth,1.15);                              // far blades are smaller
       var L=(18+62*Math.random()*Math.random()+20)*sc*(opts.blade||1);
-      if(opts.clearing){var cf=opts.clearing(x,y,W,H);L*=cf;}
+      var pk=0,ps=1; if(opts.press){var pr=opts.press(x,y,W,H);if(pr&&pr.k>0){pk=pr.k;ps=pr.side;L*=1-0.45*pk;}}   // a body lying here pushes blades down and outward
       var stiff=0.7+Math.random()*0.6;
       var f=Math.min(3.2,Math.max(1.4,2.6*Math.sqrt(stiff)*Math.pow(60/(L/sc),0.5)));  // longer = lower natural freq
       var isSeed=!opts.noGround&&Math.random()<0.03; if(isSeed)L*=1.55;
       blades.push({x:x,y:y,d:depth,L:L,w:(isSeed?-1:1)*(1.6+2.2*Math.random())*sc*(opts.blade||1),k:Math.pow(2*Math.PI*f,2),
-        c:2*0.18*2*Math.PI*f,g:(0.9+Math.random()*0.5)/(stiff),dir:(Math.random()<0.88?1:-1)*(0.75+Math.random()*0.25),ph:Math.random(),
-        col:Math.random()<0.1?5:((Math.random()*5)|0),rest:(Math.random()-0.35)*0.35,shade:(0.85+Math.random()*0.3)*(opts.shade||1)});
+        c:2*0.18*2*Math.PI*f,g:(0.9+Math.random()*0.5)/(stiff),dir:(pk>0?ps:(Math.random()<0.88?1:-1))*(0.75+Math.random()*0.25),ph:Math.random(),
+        col:Math.random()<0.1?5:((Math.random()*5)|0),rest:pk>0?(0.35+0.85*pk)*(0.85+Math.random()*0.3):(Math.random()-0.35)*0.35,shade:(0.85+Math.random()*0.3)*(opts.shade||1)});
     }
     blades.sort(function(a,b){return a.y-b.y});
     // world coordinates for the wind field (metres-ish): x spreads with depth, z along view

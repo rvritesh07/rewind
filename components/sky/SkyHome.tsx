@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getFacets, getRecent } from "@/lib/data";
+import { getFacets } from "@/lib/data";
 import { getLang } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 import { loc } from "@/lib/util";
@@ -10,15 +10,14 @@ import { IWa } from "@/components/Icons";
 import SkyScene from "./SkyScene";
 import SkySearch from "./SkySearch";
 import SkyFinder from "./SkyFinder";
-import SkyYears from "./SkyYears";
 import "./sky.css";
 
-const PLANE = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
+const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
 export default async function SkyHome() {
   const lang = getLang(); const hi = lang === "hi";
-  const [cats, facets, recent, top, lbs] = await Promise.all([getCategories(), getFacets(), getRecent(3).catch(() => []), getLeaderboard("week", 1), getLbSummary()]);
+  const [cats, facets, top, lbs] = await Promise.all([getCategories(), getFacets(), getLeaderboard("week", 1), getLbSummary()]);
   const total = facets.reduce((a, f) => a + f.n, 0);
   // most-used subjects (body + class + subject) for the quick picks
   const subj = new Map<string, { n: number; label: string; href: string }>();
@@ -32,22 +31,14 @@ export default async function SkyHome() {
   const years = [...byYear.entries()].sort((a, b) => a[0] - b[0]);
   const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
   const lead = top[0];
-  const planeSpots = [{ l: "9%", t: "30%", d: "13s", dx: "46px", dy: "-18px", tl: "110px", ta: "10deg" }, { l: "77%", t: "20%", d: "16s", dx: "-30px", dy: "12px", tl: "140px", ta: "-6deg" }, { l: "85%", t: "50%", d: "11s", dx: "-20px", dy: "-10px", tl: "90px", ta: "4deg" }];
 
   return (
     <main className="sky-home">
       <section className="sky-hero">
         <SkyScene />
-        <div className="sky-planes" aria-label={hi ? "हाल में जुड़े पेपर" : "Recently added papers"}>
-          {recent.slice(0, 3).map((p, i) => { const s = planeSpots[i]; return (
-            <Link key={p.id} href={`/paper/${p.id}`} className={`sky-plane p${i + 1}`} style={{ left: s.l, top: s.t, ["--d" as string]: s.d, ["--dx" as string]: s.dx, ["--dy" as string]: s.dy, ["--tl" as string]: s.tl, ["--ta" as string]: s.ta }}>
-              <i className="trail" />{PLANE}<span>{p.body_short} {p.program.replace(/^Class\s*/i, "")} · {loc(lang, p.subject, p.subject_hi)} · {p.year}</span>
-            </Link>); })}
-        </div>
         <div className="wrap sky-copy">
           <h1>{hi ? <>हर पिछले साल का पेपर,<br /><i>आपके लिए ढूँढा हुआ।</i></> : <>Every previous year paper,<br /><i>found for you.</i></>}</h1>
           <p>{hi ? "CBSE, GATE और यूनिवर्सिटी सेमेस्टर के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "CBSE, GATE and university semester papers. Search, open and download in seconds."}</p>
-          <Link className="sky-pill" href="/papers">{hi ? "सभी पेपर देखें" : "Browse all papers"} <small>{hi ? "— मुफ़्त" : "— it's free"}</small></Link>
           <div className="sky-window">
             <SkySearch lang={lang} total={total} yearsFrom={years[0]?.[0]} yearsTo={years[years.length - 1]?.[0]} />
           </div>
@@ -60,8 +51,6 @@ export default async function SkyHome() {
         <SkyFinder facets={facets} cats={cats} lang={lang} />
         <div className="sky-req"><RequestPaper lang={lang} /></div>
       </div></section>
-
-      <section className="wrap"><SkyYears years={years} total={total} lang={lang} /></section>
 
       <section className="sky-sec"><div className="wrap"><div className="sky-dusk">
         <canvas className="sky-meadow" data-profile="soft" data-mode="sunset" aria-hidden="true" />
@@ -92,7 +81,7 @@ export default async function SkyHome() {
         <h2>{hi ? <>पिछले साल का पेपर जूनियर्स तक <i>उड़ा दें</i>।</> : <>Send last year&apos;s paper <i>flying</i> to your juniors.</>}</h2>
         <p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम साफ़ करके सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, any phone works. We clean it up and file it under the right board, subject and year — credited to you."}</p>
         <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><a className="sky-btn wa" href={share} target="_blank" rel="noopener"><IWa />{hi ? "WhatsApp पर शेयर करें" : "Share on WhatsApp"}</a></div>
-        <div className="sky-bigplane">{PLANE}</div>
+        <div className="sky-bigplane">{PLANE_SVG}</div>
       </div></section>
     </main>
   );
