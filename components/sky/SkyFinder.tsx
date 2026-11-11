@@ -9,11 +9,19 @@ import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
 
 type Key = "category" | "body" | "program" | "session" | "subject" | "year";
-type Opt = { id: string; t: string; sub?: string; img?: string; soon?: boolean };
+type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; soon?: boolean };
 type Sel = Partial<Record<Key, string>>;
 const ORDER: Key[] = ["category", "body", "program", "session", "subject", "year"];
 const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
 const SW = ["/sky/sky-day.webp", "/sky/sky-sunset.webp", "/sky/sky-night.webp"];
+// line icons for the four categories (school boards, entrance exams, universities, government jobs)
+const CAT_KEY = (id: string, name: string) => { const x = `${id} ${name}`.toLowerCase(); return /school|board/.test(x) ? "school" : /entr/.test(x) ? "entrance" : /univ/.test(x) ? "university" : /govt|gov|job/.test(x) ? "govt" : "school"; };
+const ICON: Record<string, string> = {
+  school: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6",
+  entrance: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
+  university: "M2 9l10-5 10 5-10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6",
+  govt: "M3 21h18M4 10h16M12 3l9 5H3zM6 10v8M10 10v8M14 10v8M18 10v8",
+};
 const CHEV = <span className="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>;
 function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt) {
   const m = new Map<string, { o: Opt; n: number }>();
@@ -42,7 +50,7 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
   const L: Record<Key, string> = { category: hi ? "श्रेणी" : "Category", body: hi ? "बोर्ड / यूनिवर्सिटी" : "Board / University", program: hi ? "क्लास / कोर्स" : "Class / Course",
     session: hi ? "सेमेस्टर" : "Semester", subject: hi ? "विषय" : "Subject", year: hi ? "साल" : "Year" };
   const opts: Record<Key, Opt[]> = {
-    category: cats.map((c, i) => ({ id: c.id, t: loc(lang, c.name, c.name_hi), img: SW[i % 3], soon: !withData.has(c.id), sub: withData.has(c.id) ? undefined : (hi ? "जल्द आ रहा है" : "Coming soon") })),
+    category: cats.map((c, i) => ({ id: c.id, t: loc(lang, c.name, c.name_hi), img: SW[i % 3], ic: ICON[CAT_KEY(c.id, c.name)], soon: !withData.has(c.id), sub: withData.has(c.id) ? undefined : (hi ? "जल्द आ रहा है" : "Coming soon") })),
     body: rank(inCat, (f) => f.body_id, (f) => ({ id: f.body_id, t: f.body_short || bodyLabel(lang, f), sub: bodyLabel(lang, f) })),
     program: rank(inBody, (f) => f.program_id, (f) => ({ id: f.program_id, t: loc(lang, f.program, f.program_hi) })),
     session: sems,
@@ -80,7 +88,7 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
         {list.map((o, i) => (
           <button key={o.id} type="button" role="option" aria-selected={s[open] === o.id} disabled={o.soon} className={`opt${o.soon ? " soon" : ""}${s[open] === o.id ? " on" : ""}`}
             style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }} onClick={() => choose(open, o.id)}>
-            {o.img && <span className="sw" style={{ backgroundImage: `url(${o.img})` }} />}
+            {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
             <span className="tx"><b>{o.t}</b>{o.sub && o.sub !== o.t && <small>{o.sub}</small>}</span>
           </button>))}
         {!list.length && <p className="pf-none">{hi ? "कुछ नहीं मिला" : "Nothing matches"}</p>}
