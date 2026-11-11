@@ -17,7 +17,7 @@
 .sky-hero.live .sky-gl{opacity:1}
 .sky-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(6,22,60,.3),rgba(6,22,60,0) 22%),radial-gradient(70% 40% at 50% 28%,rgba(6,22,60,.34),transparent 72%)}
 .hero-meadow{position:absolute;left:0;bottom:-2px;width:100%;height:var(--mz);display:block;z-index:6}
-.sky-reader{position:absolute;z-index:7;left:clamp(4px,4vw,80px);bottom:calc(var(--mz)*.17);width:clamp(230px,27vw,380px)}
+.sky-reader{position:absolute;z-index:7;left:clamp(4px,4vw,80px);bottom:calc(var(--mz)*.22);width:clamp(260px,30vw,420px)}
 .sky-reader::before{content:"";position:absolute;left:4%;right:8%;bottom:6%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,40,15,.45),transparent);z-index:-1}
 .sky-boy,.sky-boy-still{display:block;width:100%;height:auto;aspect-ratio:1140/590;transform:scaleX(-1)}
 .sky-boy{position:absolute;inset:0;opacity:0}
@@ -168,7 +168,7 @@
 @media(min-width:700px){.sky-bigplane{display:block}}
 .sky-home .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-@media(max-width:700px){.sky-reader{left:6px;width:min(230px,60vw);bottom:34px}}
+@media(max-width:700px){.sky-reader{left:4px;width:min(290px,76vw);bottom:50px}}
 
 /* --- the reading student blends into the meadow: softer ink, scene-matched colour, legs and body sink into the grass --- */
 .sky-reader>img,.sky-reader>.sky-boy{filter:blur(.45px) saturate(.88) contrast(.9) brightness(.98) sepia(.08);
