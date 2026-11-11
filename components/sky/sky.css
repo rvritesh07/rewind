@@ -168,7 +168,7 @@
 @media(min-width:700px){.sky-bigplane{display:block}}
 .sky-home .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-@media(max-width:700px){.sky-reader{left:6px;width:min(230px,60vw);bottom:108px}.sky-window{padding-bottom:120px}}
+@media(max-width:700px){.sky-reader{left:6px;width:min(230px,60vw);bottom:92px}.sky-window{padding-bottom:104px}}
 
 /* --- the reading student blends into the meadow: softer ink, scene-matched colour, legs and body sink into the grass --- */
 .sky-reader>img,.sky-reader>.sky-boy{filter:blur(.45px) saturate(.88) contrast(.9) brightness(.98) sepia(.08);
