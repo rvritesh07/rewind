@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import RequestPaper from "@/components/RequestPaper";
 import Finder from "@/components/Finder";
+import SkyFinder from "@/components/sky/SkyFinder";
+import { cookies } from "next/headers";
 import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
 import { getCategories, getFacets, getNotes, searchPapers } from "@/lib/data";
@@ -46,6 +48,8 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   const page = Math.max(1, Number(one(searchParams.page)) || 1);
   const [{ items, hasMore }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
   const t = DICT[l.lang];
+  const uiPick = cookies().get("ui")?.value;
+  const sky = uiPick === "sky" || (uiPick !== "classic" && process.env.NEXT_PUBLIC_UI !== "classic");
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];
   const shownNotes = notes.filter((n) => !f.year || n.year === f.year);
   const title = f.q ? `“${f.q}”` : [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
@@ -61,7 +65,9 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
     <main className="wrap">
       <div className="ptop"><h1>{title ? <>{t.results} {title}</> : t.all}</h1><p className="sub">{t.resSub}</p></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
-      <div style={{ marginBottom: 20 }}><Finder facets={l.facets} cats={l.cats} lang={l.lang} initial={f} key={JSON.stringify(f)} /></div>
+      <div style={{ marginBottom: 20 }} className="finder-host">{sky
+        ? <SkyFinder facets={l.facets} cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} />
+        : <Finder facets={l.facets} cats={l.cats} lang={l.lang} initial={f} key={JSON.stringify(f)} />}</div>
       <div className="rbar"><div className="fchips">{chips.length ? chips.map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>) : <span>{t.showing}</span>}</div></div>
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
       {items.length ? (

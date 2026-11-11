@@ -1,13 +1,17 @@
 "use client";
-// The four-step finder as dropdown boxes: Category → Board / University → Class / Course → Subject
-// (+ Semester only where a course files papers by semester). Same routes as the classic finder.
+// The finder as dropdown boxes: Category → Board / University → Class / Course → (Semester where papers are filed by
+// semester) → Subject → (Year, on the papers page). Same /papers routes as the classic finder.
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Category, Facet } from "@/lib/types";
+import type { Category, Facet, Filters } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
+import "./sky.css";
 
+type Key = "category" | "body" | "program" | "session" | "subject" | "year";
 type Opt = { id: string; t: string; sub?: string; img?: string; soon?: boolean };
+type Sel = Partial<Record<Key, string>>;
+const ORDER: Key[] = ["category", "body", "program", "session", "subject", "year"];
 const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
 const SW = ["/sky/sky-day.webp", "/sky/sky-sunset.webp", "/sky/sky-night.webp"];
 const CHEV = <span className="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>;
@@ -17,57 +21,61 @@ function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt
   return [...m.values()].sort((a, b) => b.n - a.n || a.o.t.localeCompare(b.o.t, undefined, { numeric: true })).map((x) => x.o);
 }
 
-export default function SkyFinder({ facets, cats, lang }: { facets: Facet[]; cats: Category[]; lang: Lang }) {
+export default function SkyFinder({ facets, cats, lang, initial, withYear = false }: { facets: Facet[]; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
   const router = useRouter(); const hi = lang === "hi";
-  const [v, setV] = useState<string[]>([]); // chosen ids by step
-  const [open, setOpen] = useState(0);
-  const [filter, setFilter] = useState("");
   const withData = useMemo(() => new Set(facets.map((f) => f.category_id)), [facets]);
+  const [s, setS] = useState<Sel>(() => {
+    if (!initial) return {};
+    const cat = initial.category || facets.find((f) => f.body_id === initial.body)?.category_id;
+    return { category: cat, body: initial.body, program: initial.program, session: initial.session, subject: initial.subject, year: initial.year ? String(initial.year) : undefined };
+  });
+  const [open, setOpen] = useState<Key | null>(initial && (initial.body || initial.category || initial.q) ? null : "category");
+  const [filter, setFilter] = useState("");
 
-  const inCat = facets.filter((f) => f.category_id === v[0]);
-  const inBody = inCat.filter((f) => f.body_id === v[1]);
-  const inProg = inBody.filter((f) => f.program_id === v[2]);
+  const inCat = facets.filter((f) => f.category_id === s.category);
+  const inBody = inCat.filter((f) => f.body_id === s.body);
+  const inProg = inBody.filter((f) => f.program_id === s.program);
   const sems = rank(inProg.filter((f) => isSem(f.variant)), (f) => f.variant!, (f) => ({ id: f.variant!, t: hi ? f.variant!.replace(/^semester/i, "सेमेस्टर") : f.variant! }))
     .sort((a, b) => a.t.localeCompare(b.t, undefined, { numeric: true }));
-  const hasSem = sems.length > 0;
-  const steps: { key: string; label: string; opts: Opt[] }[] = [
-    { key: "category", label: hi ? "श्रेणी" : "Category", opts: cats.map((c, i) => ({ id: c.id, t: loc(lang, c.name, c.name_hi), img: SW[i % 3], soon: !withData.has(c.id),
-      sub: withData.has(c.id) ? undefined : (hi ? "जल्द आ रहा है" : "Coming soon") })) },
-    { key: "body", label: hi ? "बोर्ड / यूनिवर्सिटी" : "Board / University", opts: rank(inCat, (f) => f.body_id, (f) => ({ id: f.body_id, t: f.body_short || bodyLabel(lang, f), sub: bodyLabel(lang, f) })) },
-    { key: "program", label: hi ? "क्लास / कोर्स" : "Class / Course", opts: rank(inBody, (f) => f.program_id, (f) => ({ id: f.program_id, t: loc(lang, f.program, f.program_hi) })) },
-    ...(hasSem ? [{ key: "session", label: hi ? "सेमेस्टर" : "Semester", opts: sems }] : []),
-    { key: "subject", label: hi ? "विषय" : "Subject", opts: rank(inProg.filter((f) => !hasSem || !v[3] || f.variant === v[3]), (f) => f.subject_id, (f) => ({ id: f.subject_id, t: loc(lang, f.subject, f.subject_hi) })) },
-  ];
-  const label = (k: number) => steps[k].opts.find((o) => o.id === v[k])?.t;
+  const inSem = inProg.filter((f) => !s.session || f.variant === s.session);
+  const L: Record<Key, string> = { category: hi ? "श्रेणी" : "Category", body: hi ? "बोर्ड / यूनिवर्सिटी" : "Board / University", program: hi ? "क्लास / कोर्स" : "Class / Course",
+    session: hi ? "सेमेस्टर" : "Semester", subject: hi ? "विषय" : "Subject", year: hi ? "साल" : "Year" };
+  const opts: Record<Key, Opt[]> = {
+    category: cats.map((c, i) => ({ id: c.id, t: loc(lang, c.name, c.name_hi), img: SW[i % 3], soon: !withData.has(c.id), sub: withData.has(c.id) ? undefined : (hi ? "जल्द आ रहा है" : "Coming soon") })),
+    body: rank(inCat, (f) => f.body_id, (f) => ({ id: f.body_id, t: f.body_short || bodyLabel(lang, f), sub: bodyLabel(lang, f) })),
+    program: rank(inBody, (f) => f.program_id, (f) => ({ id: f.program_id, t: loc(lang, f.program, f.program_hi) })),
+    session: sems,
+    subject: rank(inSem, (f) => f.subject_id, (f) => ({ id: f.subject_id, t: loc(lang, f.subject, f.subject_hi) })),
+    year: [...new Set(inSem.filter((f) => !s.subject || f.subject_id === s.subject).map((f) => f.year))].sort((a, b) => b - a).map((y) => ({ id: String(y), t: String(y) })),
+  };
+  const steps = ORDER.filter((k) => (k === "session" ? sems.length > 0 : k === "year" ? withYear : true));
+  const reached = (k: Key) => { const i = steps.indexOf(k); return i === 0 || steps.slice(0, i).every((p) => p === "session" || p === "year" || s[p]); };
 
-  const choose = (k: number, id: string) => {
-    const nv = [...v.slice(0, k), id];
-    // skip steps that have only one choice (works off the new selection)
-    const auto = (sel: string[]) => {
-      const c = facets.filter((f) => f.category_id === sel[0]);
-      if (sel.length === 1) { const b = [...new Set(c.map((f) => f.body_id))]; return b.length === 1 ? b[0] : null; }
-      const b = c.filter((f) => f.body_id === sel[1]);
-      if (sel.length === 2) { const p = [...new Set(b.map((f) => f.program_id))]; return p.length === 1 ? p[0] : null; }
-      return null;
-    };
-    for (let a = auto(nv); a && nv.length < 3; a = auto(nv)) nv.push(a);
-    setV(nv); setFilter(""); setOpen(nv.length < steps.length ? nv.length : -1);
+  const choose = (k: Key, id: string) => {
+    const ns: Sel = {}; for (const key of ORDER) { if (key === k) break; if (s[key]) ns[key] = s[key]; } ns[k] = id;
+    // skip a step that has only one choice
+    const c = facets.filter((f) => f.category_id === ns.category);
+    if (k === "category") { const b = [...new Set(c.map((f) => f.body_id))]; if (b.length === 1) ns.body = b[0]; }
+    if (ns.body && !ns.program) { const p = [...new Set(c.filter((f) => f.body_id === ns.body).map((f) => f.program_id))]; if (p.length === 1) ns.program = p[0]; }
+    setS(ns); setFilter("");
+    const hasSem = !!ns.program && facets.some((f) => f.body_id === ns.body && f.program_id === ns.program && isSem(f.variant));
+    const nextSteps = ORDER.filter((x) => (x === "session" ? hasSem : x === "year" ? withYear : true));
+    setOpen(nextSteps.find((x) => ORDER.indexOf(x) > ORDER.indexOf(k) && !ns[x]) || null);
   };
   const go = () => {
     const p = new URLSearchParams();
-    if (!v[1]) { if (v[0]) p.set("category", v[0]); }
-    else { p.set("body", v[1]); if (v[2]) p.set("program", v[2]); steps.forEach((s, i) => { if (i > 2 && v[i]) p.set(s.key, v[i]); }); }
+    if (!s.body) { if (s.category) p.set("category", s.category); }
+    else { p.set("body", s.body); (["program", "session", "subject", "year"] as Key[]).forEach((k) => { if (s[k]) p.set(k, s[k]!); }); }
     router.push(`/papers?${p}`);
   };
   if (!facets.length) return null;
-  const cur = open >= 0 && open < steps.length ? steps[open] : null;
-  const list = cur ? cur.opts.filter((o) => !filter || o.t.toLowerCase().includes(filter.toLowerCase())) : [];
-  const pop = cur && (
-    <div className="pf-pop" key={`pop${open}`}>
-      {cur.opts.length > 8 && <div className="pf-filter"><input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={hi ? "खोजें" : `Search ${cur.label.toLowerCase()}`} aria-label={hi ? "खोजें" : `Search ${cur.label.toLowerCase()}`} /></div>}
-      <div className={`pf-opts${open === 0 ? " cats4" : ""}`} role="listbox" aria-label={cur.label}>
+  const list = open ? opts[open].filter((o) => !filter || o.t.toLowerCase().includes(filter.toLowerCase())) : [];
+  const pop = open && (
+    <div className="pf-pop" key={`pop-${open}`}>
+      {opts[open].length > 8 && <div className="pf-filter"><input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={hi ? "खोजें" : `Search ${L[open].toLowerCase()}`} aria-label={hi ? "खोजें" : `Search ${L[open].toLowerCase()}`} /></div>}
+      <div className={`pf-opts${open === "category" ? " cats4" : ""}`} role="listbox" aria-label={L[open]}>
         {list.map((o, i) => (
-          <button key={o.id} type="button" role="option" aria-selected={v[open] === o.id} disabled={o.soon} className={`opt${o.soon ? " soon" : ""}${v[open] === o.id ? " on" : ""}`}
+          <button key={o.id} type="button" role="option" aria-selected={s[open] === o.id} disabled={o.soon} className={`opt${o.soon ? " soon" : ""}${s[open] === o.id ? " on" : ""}`}
             style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }} onClick={() => choose(open, o.id)}>
             {o.img && <span className="sw" style={{ backgroundImage: `url(${o.img})` }} />}
             <span className="tx"><b>{o.t}</b>{o.sub && o.sub !== o.t && <small>{o.sub}</small>}</span>
@@ -75,17 +83,18 @@ export default function SkyFinder({ facets, cats, lang }: { facets: Facet[]; cat
         {!list.length && <p className="pf-none">{hi ? "कुछ नहीं मिला" : "Nothing matches"}</p>}
       </div>
     </div>);
+  const label = (k: Key) => opts[k].find((o) => o.id === s[k])?.t;
   return (
-    <div className={`pf${hasSem ? " f5" : ""}`}>
+    <div className="pf" style={{ ["--pf-n" as string]: steps.length }}>
       <div className="pf-fields">
-        {steps.map((s, k) => (
-          <div className="pf-cell" key={s.key}>
-            <button type="button" className="fld" disabled={k > v.length} aria-haspopup="listbox" aria-expanded={open === k} onClick={() => { setFilter(""); setOpen(open === k ? -1 : k); }}>
-              <span className="tx"><small>{s.label}</small><b className={label(k) ? "" : "ph"}>{label(k) || (hi ? "चुनें" : "Choose")}</b></span>{CHEV}
+        {steps.map((k) => (
+          <div className="pf-cell" key={k}>
+            <button type="button" className="fld" disabled={!reached(k)} aria-haspopup="listbox" aria-expanded={open === k} onClick={() => { setFilter(""); setOpen(open === k ? null : k); }}>
+              <span className="tx"><small>{L[k]}</small><b className={label(k) ? "" : "ph"}>{label(k) || (k === "year" ? (hi ? "सभी साल" : "All years") : hi ? "चुनें" : "Choose")}</b></span>{CHEV}
             </button>
             {open === k && <div className="pf-inline">{pop}</div>}
           </div>))}
-        <button type="button" className="pf-show" disabled={!v[0]} onClick={go}>{hi ? "पेपर दिखाएँ" : "Show papers"} →</button>
+        <button type="button" className="pf-show" disabled={!s.category} onClick={go}>{hi ? "पेपर दिखाएँ" : "Show papers"} →</button>
       </div>
       <div className="pf-below">{pop}</div>
     </div>

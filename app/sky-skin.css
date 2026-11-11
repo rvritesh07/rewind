@@ -64,3 +64,9 @@ html[data-ui="sky"] .big-search button{border-radius:12px}
 /* footer: open, light */
 html[data-ui="sky"] .footer{background:transparent;border-top:1px solid var(--line)}
 html[data-ui="sky"] .footer h4{font-family:var(--f-body);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-weight:600}
+
+/* the sky finder outside the home page takes the site colours */
+html[data-ui="sky"] .finder-host{--sk-card:var(--surface);--sk-glass:color-mix(in srgb,var(--surface) 78%,transparent);--sk-ink:var(--ink);--sk-ink2:var(--ink-2);--sk-line:var(--line);
+  --sk-acc:var(--brand);--sk-chip:var(--surface-2);--sk-shadow:0 22px 50px -34px rgba(16,50,110,.6)}
+html[data-ui="sky"] .big-search{border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 85%,transparent);box-shadow:0 18px 40px -30px rgba(16,50,110,.6);backdrop-filter:blur(12px)}
+html[data-ui="sky"] .big-search:focus-within{border-color:var(--brand)}

@@ -63,8 +63,7 @@
 .pf{background:var(--sk-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--sk-line);border-radius:26px;box-shadow:var(--sk-shadow);padding:clamp(14px,2.4vw,20px)}
 .pf-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .pf-cell{min-width:0;position:relative}
-@media(min-width:900px){.pf-fields{grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:0;background:var(--sk-card);border:1px solid var(--sk-line);border-radius:18px;padding:6px}
-  .pf.f5 .pf-fields{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+@media(min-width:900px){.pf-fields{grid-template-columns:repeat(var(--pf-n,4),minmax(0,1fr)) auto;gap:0;background:var(--sk-card);border:1px solid var(--sk-line);border-radius:18px;padding:6px}
   .pf-cell+.pf-cell::before{content:"";position:absolute;left:0;top:20%;bottom:20%;border-left:1px solid var(--sk-line)}
   .pf-inline{display:none}}
 @media(max-width:899px){.pf-below{display:none}}
