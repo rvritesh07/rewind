@@ -19,7 +19,7 @@ export default function SupportPage() {
         <div className="sp-art"><Mascot /></div>
       </div></section>
       <div className="wrap sp-body">
-        {donateOn() ? <Donate lang={lang} upi={DONATE.upi} upiName={DONATE.upiName} paypal={DONATE.paypal} /> : (
+        {donateOn() ? <Donate lang={lang} upi={DONATE.upi} upiName={DONATE.upiName} paypal={DONATE.paypal} merchant={DONATE.merchant} /> : (
           <p className="sp-soon">{hi ? "डोनेशन जल्द शुरू होगा।" : "Donations are opening soon."}</p>
         )}
         <div className="sp-notes">

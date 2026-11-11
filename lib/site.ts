@@ -12,6 +12,7 @@ export const YEARS_BACK = 10;
 //   NEXT_PUBLIC_PAYPAL_ME   e.g. yourname          (paypal.me/yourname, for supporters abroad)
 export const DONATE = {
   upi: (process.env.NEXT_PUBLIC_UPI_ID || "").trim(),
+  merchant: process.env.NEXT_PUBLIC_UPI_MERCHANT === "1", // set to 1 once the UPI ID is a business/merchant ID: then one-tap pay is safe
   upiName: (process.env.NEXT_PUBLIC_UPI_NAME || "Rewind").trim(),
   paypal: (process.env.NEXT_PUBLIC_PAYPAL_ME || "").trim().replace(/^https?:\/\/(www\.)?paypal\.me\//i, "").replace(/\/.*$/, ""),
 };

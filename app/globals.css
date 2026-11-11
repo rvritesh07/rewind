@@ -1341,3 +1341,5 @@ html, body { overflow-x: clip }
 .sp-notes { background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px 20px; display: grid; gap: 10px; color: var(--ink-2); font-size: .92rem } .sp-notes h3 { color: var(--ink); font-size: 1.1rem } .sp-notes ul { margin: 0; padding-left: 18px; display: grid; gap: 4px } .sp-notes a { color: var(--brand); font-weight: 700 }
 @media (max-width: 900px) { .sp-body { grid-template-columns: minmax(0, 1fr) } .sp-hero .wrap { grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; padding-top: 24px; padding-bottom: 24px } .sp-hero h1 { font-size: clamp(1.7rem, 7.4vw, 2.2rem) } .sp-hero .sub { font-size: .95rem } .dn-qr { flex-direction: column; text-align: center } }
 .dn-who { margin-top: 8px; font-size: .82rem; color: var(--ink-3) }
+.dn-steps { display: grid; gap: 10px } .dn-steps > p { font-size: .95rem; color: var(--ink-2) }
+.dn-qr.sm { display: flex; gap: 12px; align-items: center; text-align: left } .dn-qr.sm img { flex: none } .dn-qr.sm p { font-size: .85rem } .dn-qr.sm a { color: var(--brand); font-weight: 700 }
