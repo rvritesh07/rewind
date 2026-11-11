@@ -57,9 +57,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   useEffect(() => { const m = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/); setSky(m ? (m[1] as "day" | "sunset" | "night") : "auto"); }, []);
   const pickSky = (x: "auto" | "day" | "sunset" | "night") => {
     setSky(x); document.cookie = x === "auto" ? "sky=; path=/; max-age=0; samesite=lax" : `sky=${x}; path=/; max-age=31536000; samesite=lax`;
+    const d = document.documentElement; let m: string = x;
+    if (x === "auto") { const dark = d.dataset.theme === "dark" || (!d.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); const h = new Date().getHours(); m = dark ? "night" : h >= 19 || h < 5 ? "night" : h >= 17 ? "sunset" : "day"; }
+    d.dataset.sky = m;
     window.dispatchEvent(new Event("rw-sky"));
   };
-  const pickUi = (x: "sky" | "classic") => { setUi(x); document.cookie = `ui=${x}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
+  const pickUi = (x: "sky" | "classic") => { setUi(x); document.cookie = `ui=${x}; path=/; max-age=31536000; samesite=lax`; document.documentElement.dataset.ui = x; router.refresh(); };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
