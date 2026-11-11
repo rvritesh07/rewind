@@ -21,6 +21,7 @@ const PROF: Record<string, (u: number) => number> = {
   hill: (u) => 0.30 - 0.12 * Math.sin(u * Math.PI * 1.05 + 0.25) - 0.045 * Math.sin(u * 6.1 + 1.3),
   soft: (u) => 0.22 - 0.07 * Math.sin(u * Math.PI * 1.2 + 0.6) - 0.03 * Math.sin(u * 5.3),
   fringe: (u) => 0.35 + 0.08 * Math.sin(u * 9),
+  bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
 export default function SkyScene() {
@@ -45,17 +46,18 @@ export default function SkyScene() {
       const reader = home.querySelector(".sky-reader") as HTMLElement | null;
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;
-        const fringe = c.classList.contains("fringe");
+        const fringe = c.classList.contains("fringe"), bokeh = c.classList.contains("sky-bokeh");
         // Where he lies the grass is flattened: blades under him are pressed nearly flat, the ones around him
         // are pushed outward (left of his centre lean left, right lean right) and spring back the further away they are.
         let press: ((x: number, y: number) => { k: number; side: number }) | undefined;
         const box = () => { const cr = c.getBoundingClientRect(), r = reader!.getBoundingClientRect(); return { cx: r.left - cr.left + r.width * 0.5, by: r.bottom - cr.top - r.height * 0.1, w: r.width, h: r.height }; };
-        if (reader && (fringe || c.parentElement?.contains(reader))) press = (x, y) => {
+        if (reader && !bokeh && (fringe || c.parentElement?.contains(reader))) press = (x, y) => {
           const b = fringe ? { cx: c.clientWidth / 2, by: c.clientHeight * 0.4, w: c.clientWidth * 0.86, h: c.clientHeight * 2.6 } : box();
           const dx = (x - b.cx) / (b.w * 0.5), dy = (y - b.by) / (b.h * 0.3), d = Math.sqrt(dx * dx + dy * dy);
           return { k: d >= 1 ? 0 : Math.min(1, (1 - d) / 0.45), side: x < b.cx ? -1 : 1 };   // only right under and beside him
         };
-        const o = fringe ? { noGround: true, press, profile: PROF.fringe, max: 140, sparse: 9, blade: 0.32, shade: 0.75, wind: 2.2 }
+        const o = bokeh ? { noGround: true, profile: PROF.bokeh, max: small ? 14 : 26, sparse: 1, blade: small ? 2.6 : 3.4, shade: 1.15, wind: 2.6 }
+          : fringe ? { noGround: true, press, profile: PROF.fringe, max: 140, sparse: 9, blade: 0.32, shade: 0.75, wind: 2.2 }
           : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
@@ -89,6 +91,7 @@ export default function SkyScene() {
         <canvas className="sky-meadow fringe" />
       </div>
       <canvas className="sky-meadow hero-meadow" data-profile="hill" />
+      <canvas className="sky-meadow sky-bokeh" data-profile="bokeh" />
     </div>
   );
 }
