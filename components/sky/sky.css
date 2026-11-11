@@ -7,8 +7,8 @@
 :root[data-theme="dark"] .sky-home{--sk-bg:#0b1222;--sk-card:#141e33;--sk-glass:rgba(20,30,52,.74);--sk-ink:#e9eef8;--sk-ink2:#9fadc4;--sk-line:rgba(233,238,248,.1);--sk-acc:#8fb4ff;--sk-chip:#1b2742;--sk-shadow:0 30px 70px -36px rgba(0,0,0,.9)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home{--sk-bg:#0b1222;--sk-card:#141e33;--sk-glass:rgba(20,30,52,.74);--sk-ink:#e9eef8;--sk-ink2:#9fadc4;--sk-line:rgba(233,238,248,.1);--sk-acc:#8fb4ff;--sk-chip:#1b2742;--sk-shadow:0 30px 70px -36px rgba(0,0,0,.9)}}
 .sky-home h1,.sky-home h2{font-family:"Instrument Serif","Source Serif 4",Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
-.sky-home h2 :is(i,em),.sky-home h1 :is(i,em){font-style:normal}
-.sky-eye{display:block;font:600 13px Inter,sans-serif;color:var(--sk-acc);margin-bottom:8px}
+.sky-home h2 i,.sky-home h1 i{font-style:italic}
+.sky-eye{display:block;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-acc);margin-bottom:10px}
 /* hero */
 .sky-hero{position:relative;padding-bottom:var(--mz-gap);overflow:hidden;background:var(--sk-still) center 30%/cover;isolation:isolate}
 .sky-scene{position:absolute;inset:0;pointer-events:none}
@@ -109,24 +109,62 @@
 .sky-log .alt button.on span::before{content:"";position:absolute;left:50%;bottom:calc(100% + 8px);width:30px;height:30px;transform:translateX(-50%) rotate(-10deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 30 60 8 44 56 32 40Z' fill='%23fff'/%3E%3Cpath d='M32 40 60 8 26 36Z' fill='%23dbe7f6'/%3E%3C/svg%3E") center/contain no-repeat}
 .sky-log .alt small{margin-top:6px;color:#fff;font:600 10.5px Inter,sans-serif;background:rgba(8,24,60,.45);padding:2px 5px;border-radius:999px}
 @media(max-width:600px){.sky-log .alt button:nth-child(even) small{visibility:hidden}.sky-log .alt small{font-size:9.5px;padding:2px 3px}}
-/* leaderboard + upload: plain, quiet cards */
-:is(.sky-dusk,.sky-takeoff){background:var(--sk-card);border:1px solid var(--sk-line);border-radius:20px;color:var(--sk-ink);padding:clamp(22px,4vw,40px)}
-.sky-takeoff{margin-bottom:clamp(40px,6vw,72px)}
-:is(.sky-dusk,.sky-takeoff) h2{font-size:clamp(28px,4vw,40px);line-height:1.08;max-width:22ch}
-:is(.sky-dusk,.sky-takeoff) p{max-width:56ch;margin:10px 0 18px;color:var(--sk-ink2)}
-.sky-lbstat{font-size:14px}.sky-lbstat b{color:var(--sk-ink)}
+/* leaderboard band */
+.sky-dusk{position:relative;overflow:hidden;border-radius:26px;background:url(/sky/sky-sunset.webp) center 30%/cover;color:#fff;padding:clamp(24px,5vw,52px) clamp(20px,5vw,52px) clamp(120px,15vw,170px)}
+.sky-home[data-sky="night"] .sky-dusk{background-image:url(/sky/sky-night.webp)}
+.sky-dusk::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,20,60,.55),rgba(40,20,60,.15) 60%,transparent)}
+.sky-dusk>*:not(.sky-meadow){position:relative;z-index:1}
+.sky-dusk .sky-meadow{position:absolute;left:0;bottom:-2px;width:100%;height:clamp(120px,15vw,180px);display:block}
+.sky-dusk .sky-eye{color:#ffd9c2}
+.sky-dusk h2{font-size:clamp(34px,5vw,58px);line-height:1;text-shadow:0 2px 24px rgba(60,20,60,.35)}
+.sky-dusk p{max-width:52ch;margin:12px 0 18px;opacity:.95}
+.sky-lbstat{font-size:14px}
 .sky-cta{display:flex;gap:10px;flex-wrap:wrap}
-.sky-btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 18px;font:600 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}
-.sky-btn.w{background:var(--sk-ink);color:var(--sk-card)}.sky-btn.ghost{background:transparent;color:var(--sk-ink);box-shadow:inset 0 0 0 1px var(--sk-line)}.sky-btn.wa{background:#1f8a4c;color:#fff}
-/* why: icon + text rows */
+.sky-btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 20px;font:600 15px Inter,sans-serif;text-decoration:none;white-space:nowrap}
+.sky-btn.w{background:#fff;color:#0e1a2c}.sky-btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}.sky-btn.wa{background:#1f8a4c;color:#fff}
+/* bento */
 .sky-why{padding-bottom:clamp(52px,8vw,96px)}
-.sky-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:4px 32px}
-@media(min-width:760px){.sky-rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.sky-rows li{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--sk-line)}
-.sky-rows .ri{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--sk-chip);color:var(--sk-acc)}
-.sky-rows .ri svg{width:18px;height:18px}
-.sky-rows h3{font:600 16px Inter,sans-serif;margin:0;color:var(--sk-ink)}
-.sky-rows p{margin:3px 0 0;font-size:14px;color:var(--sk-ink2)}
+.sky-bento{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:760px){.sky-bento{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.sky-bento{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bx{background:var(--sk-card);border:1px solid var(--sk-line);border-radius:24px;padding:12px 12px 20px;box-shadow:var(--sk-shadow)}
+.bx h3{font:600 17px Inter,sans-serif;margin:16px 8px 0;color:var(--sk-ink)}.bx p{color:var(--sk-ink2);font-size:14px;margin:4px 8px 0}
+.vis{position:relative;height:170px;border-radius:16px;overflow:hidden;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.75)),var(--sk-still) center/700px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px}
+:root[data-theme="dark"] .sky-home .vis{background:linear-gradient(rgba(14,22,40,.45),rgba(14,22,40,.7)),var(--sk-still) center/700px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home .vis{background:linear-gradient(rgba(14,22,40,.45),rgba(14,22,40,.7)),var(--sk-still) center/700px}}
+.yrow{display:flex;align-items:center;gap:10px;background:var(--sk-card);border-radius:12px;padding:7px 10px}
+.yrow .y{font:600 12px Inter,sans-serif;padding:4px 8px;border-radius:8px;background:var(--sk-chip);color:var(--sk-acc)}.yrow .y.on{background:var(--sk-acc);color:#fff}
+.yrow>span:nth-child(2){flex:1;min-width:0;line-height:1.2}.yrow b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yrow small{font-size:11px;color:var(--sk-ink2)}
+.yrow em{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--sk-ink);color:var(--sk-card);font-size:13px}
+.phone{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:132px;height:190px;border-radius:20px;background:var(--sk-card);border:5px solid #0e1a2c;padding:16px 12px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.phone .bar{position:absolute;top:5px;width:34px;height:4px;border-radius:9px;background:#0e1a2c}
+.phone b{font-size:11px;letter-spacing:.08em}.phone i{font-size:9.5px;color:var(--sk-ink2)}
+.phone .ln{width:100%;height:5px;border-radius:9px;background:var(--sk-chip)}.phone .ln.s{width:70%}
+.phone .tap{position:absolute;bottom:34px;font:600 10.5px Inter,sans-serif;background:var(--sk-acc);color:#fff;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.chat{display:flex;flex-direction:column;gap:8px}
+.chat .b{max-width:85%;font-size:12.5px;padding:8px 11px;border-radius:14px;line-height:1.35}
+.chat .in{background:var(--sk-card);border-bottom-left-radius:4px}
+.chat .out{align-self:flex-end;background:#d9fdd3;color:#0e1a2c;border-bottom-right-radius:4px}
+.chat .lp{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.7);border-radius:9px;padding:6px;margin-bottom:5px}
+.chat .lp .th{width:30px;height:30px;border-radius:7px;background:url(/sky/sky-day.webp) 30% 40%/240px;flex:none}
+.chat .lp b{font-size:11.5px;display:block}.chat .lp small{font-size:10.5px;color:#58667c}
+.upl{display:flex;flex-direction:column;gap:12px}
+.upl .thumbs{display:flex;gap:8px}
+.upl .thumbs i{width:46px;height:58px;border-radius:9px;background:var(--sk-card);position:relative}
+.upl .thumbs i::before{content:"";position:absolute;inset:10px 8px auto;height:24px;background:repeating-linear-gradient(var(--sk-line) 0 2px,transparent 2px 6px)}
+.upl .thumbs .add{display:grid;place-items:center;font-style:normal;color:var(--sk-acc);font-size:22px;border:1.5px dashed var(--sk-acc);background:transparent}.upl .thumbs .add::before{display:none}
+.upl .prog{height:8px;border-radius:9px;background:rgba(255,255,255,.7)}
+.upl .prog span{display:block;width:68%;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sk-acc),#7fb0ff)}
+.upl small{font-size:12px;color:var(--sk-ink);font-weight:500}
+/* upload CTA */
+.sky-takeoff{position:relative;overflow:hidden;border-radius:26px;background:var(--sk-still) center 20%/cover;color:#fff;padding:clamp(26px,5vw,56px);margin-bottom:clamp(40px,6vw,72px)}
+.sky-takeoff::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,30,80,.55),rgba(8,30,80,0) 70%)}
+.sky-takeoff>*{position:relative}
+.sky-takeoff .sky-eye{color:#d6e6ff}
+.sky-takeoff h2{font-size:clamp(34px,5vw,56px);line-height:1;max-width:14ch}
+.sky-takeoff p{max-width:46ch;opacity:.95;margin:12px 0 20px}
+.sky-bigplane{position:absolute!important;right:clamp(10px,6vw,90px);top:50%;width:clamp(90px,14vw,170px);transform:translateY(-50%) rotate(-8deg);display:none}
+@media(min-width:700px){.sky-bigplane{display:block}}
 .sky-home .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 @media(max-width:700px){.sky-reader{left:4px;width:min(290px,76vw);bottom:76px}}
@@ -217,7 +255,7 @@ html[data-sky="night"] .sky-home:not([data-sky]) .meadow-still{background-image:
 html[data-sky="night"] .sky-home:not([data-sky]) .sky-reader>:is(img,.sky-boy){filter:blur(.35px) brightness(.55) saturate(.65) contrast(.88) hue-rotate(-8deg)}
 html[data-sky="sunset"] .sky-home:not([data-sky]) .sky-reader>:is(img,.sky-boy){filter:blur(.35px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92)}
 
-/* category tiles: a pane of frosted glass over a patch of sky, with a white line icon (static) */
+/* category tiles: a pane of frosted glass over a slowly drifting patch of sky, with a white line icon */
 .opt .sw{position:relative;display:grid;place-items:center;overflow:hidden;width:44px;height:44px;border-radius:14px;color:#fff;
   background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 55%,rgba(255,255,255,.18)),var(--sw) 30% 40%/320px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.8),0 8px 18px -10px rgba(16,50,110,.55)}
