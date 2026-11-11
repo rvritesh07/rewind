@@ -1,10 +1,16 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v1";
-const PAGES = `${V}-pages`, STATIC = `${V}-static`;
+const V = "rw-v2";
+const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
+// the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
+const SKY_FILES = ["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js", "/sky/boy-cut.webp", "/sky/rig.png",
+  "/sky/sky-day.webp", "/sky/sky-sunset.webp", "/sky/sky-night.webp", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp"];
 const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(PAGES).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(Promise.all([
+    caches.open(PAGES).then((c) => c.addAll(SHELL)),
+    caches.open(SKY).then((c) => c.addAll(SKY_FILES)).catch(() => {}),   // never block install on these
+  ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => !k.startsWith(V)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -19,6 +25,16 @@ self.addEventListener("fetch", (e) => {
   // built files never change: cache first
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     e.respondWith(caches.open(STATIC).then(async (c) => (await c.match(req)) || fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()); return r; })));
+    return;
+  }
+  // sky scene: answer from the device at once, refresh the copy in the background (stale-while-revalidate)
+  if (url.pathname.startsWith("/sky/")) {
+    e.respondWith(caches.open(SKY).then(async (c) => {
+      const hit = await c.match(req, { ignoreSearch: true });
+      const net = fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
+      if (hit) { e.waitUntil(net); return hit; }
+      return net;
+    }));
     return;
   }
   // pages: fresh from the network, the saved copy when offline
