@@ -245,12 +245,25 @@ export function Inbox() {
   const approveAll = async () => { let n = 0; for (const it of items) if (complete(draft[it.id]) && (await approve(it))) n++; setMsg({ ok: true, t: `Approved ${n} paper(s).` }); };
   const bodyName = (it: Item, d?: Draft) => { const b = bodies.find((x) => x.id === d?.body_id); return b ? b.short_name || b.name : it.suggested.new_body?.short_name || it.suggested.new_body?.name || src(it.source_id)?.name || "Board"; };
   const counts = useMemo(() => items.length, [items]);
+  const [rechecking, setRechecking] = useState(false);
+  const recheck = async () => {
+    setRechecking(true); setMsg(null);
+    try {
+      const { data } = await sb.auth.getSession();
+      const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ action: "recheck" }) });
+      const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+      if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      setMsg({ ok: true, t: `Re-checked ${j.checked}: ${j.published} filed and live, ${j.still} still need you.` }); load();
+    } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
+    setRechecking(false);
+  };
 
   return (
     <div className="panel" style={{ display: "grid", gap: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>Inbox</h2><p className="hint">Papers from Auto-fetch and uploads that couldn’t be filed with confidence. Check, fix, approve.</p></div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {status === "review" && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort the papers below again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
           {["review", "error", "skipped", "published", "rejected"].map((s) => <button key={s} className={`btn btn-sm ${status === s ? "btn-primary" : ""}`} onClick={() => setStatus(s)}>{s}</button>)}
         </div>
       </div>

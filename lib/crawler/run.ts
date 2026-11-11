@@ -2,6 +2,7 @@ import JSZip from "jszip";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractLinks } from "./extract";
 import { classify, norm } from "./classify";
+import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
 import { getBinary, getText } from "./fetcher";
 import type { Link, ProgramRow, Source, SubjectRow } from "./types";
@@ -92,8 +93,58 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   let rq = sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "new");
   if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
   sum.remaining = (await rq).count || 0;
+  if (Date.now() < deadline - 3000) {
+    try { const r = await recheckReview(sb, { sourceId: opts.sourceId, limit: 60, log }); if (r.published) { sum.published += r.published; sum.notes.push(`${r.published} paper(s) from the Inbox filed by the latest rules`); } }
+    catch (e) { sum.notes.push(`Inbox re-check: ${(e as Error).message}`); }
+  }
   if (aiOut) sum.notes.push("AI usage limit reached — papers with a text layer were still read; scanned ones stay queued and continue when the limit resets");
   return sum;
+}
+
+// Papers waiting in the Inbox are sorted again with the latest rules (a new "UX → B.Ed" rule, a new course or subject).
+// Uses the text already read from each paper — no download, no AI. Runs after every crawl and from the admin "Re-check" button.
+export async function recheckReview(sb: SupabaseClient, opts: { sourceId?: string; limit?: number; log?: (s: string) => void } = {}) {
+  const log = opts.log || (() => {}); const out = { checked: 0, published: 0, still: 0 };
+  let q = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,content").eq("status", "review").not("source_id", "is", null).not("content", "is", null).order("updated_at").limit(opts.limit ?? 150);
+  if (opts.sourceId) q = q.eq("source_id", opts.sourceId);
+  const { data: items, error } = await q; if (error) throw new Error(error.message);
+  if (!items?.length) return out;
+  const srcIds = [...new Set(items.map((i) => i.source_id as string))];
+  const { data: srcs } = await sb.from("crawl_sources").select("*").in("id", srcIds);
+  const byId = new Map(((srcs || []) as Source[]).map((x) => [x.id, x]));
+  const bodyIds = [...new Set(((srcs || []) as Source[]).map((x) => x.body_id))];
+  const { data: progs } = await sb.from("programs").select("id,body_id,name").in("body_id", bodyIds);
+  const programs = (progs || []) as ProgramRow[];
+  const subjects: SubjectRow[] = programs.length ? (((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data) || []) as SubjectRow[] : [];
+  for (const raw of items) {
+    const it = raw as Item & { content: PaperContent }; const s = byId.get(it.source_id); if (!s) continue; out.checked++;
+    const link: Link = { url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" };
+    const g = classify(link, it.entry || "", s, programs, subjects);
+    await nameFromPaper(sb, it, s, g, it.content, programs, subjects);
+    const qy = it.content.quality; const good = g.confident && !!qy && qy.score >= REBUILD_MIN_SCORE && !qy.garbled && qy.questions >= 3;
+    const now = new Date().toISOString();
+    if (!good || !s.auto_publish) {
+      const why = [g.confident ? "" : g.reason, qy && qy.score < REBUILD_MIN_SCORE ? `quality ${qy.score}/100` : "", ...(qy?.notes || [])].filter(Boolean).join("; ");
+      await sb.from("crawl_items").update({ reason: `Retyped — check before publishing${why ? `: ${why}` : ""}`.slice(0, 300), suggested: g }).eq("id", it.id);
+      out.still++; continue;
+    }
+    let subject_id = g.subject_id;
+    if (!subject_id && g.subject_name && s.auto_create_subjects) {
+      const { data: made, error: e } = await sb.from("subjects").upsert({ program_id: g.program_id, name: g.subject_name }, { onConflict: "program_id,name" }).select("id,program_id,name,code").single();
+      if (e || !made) { out.still++; continue; }
+      subject_id = made.id; subjects.push(made as SubjectRow);
+    }
+    const language = it.content.lang === "hi" ? "Hindi" : it.content.lang === "bi" ? "Hindi + English" : s.default_language;
+    const { data: paper, error: pe } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language, content: it.content, origin: "third_party", verified: false, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+    if (pe) {
+      // same subject, year and session already live: could be a second part or a duplicate — a person decides
+      if (pe.code === "23505") { await sb.from("crawl_items").update({ reason: "Retyped — check before publishing: a paper with the same subject, year and session is already live (duplicate or another part?)", suggested: g }).eq("id", it.id); out.still++; continue; }
+      out.still++; continue;
+    }
+    await sb.from("crawl_items").update({ status: "published", reason: null, paper_id: paper.id, suggested: { ...g, subject_id }, updated_at: now }).eq("id", it.id);
+    out.published++; log(`re-check published ${g.subject_name || subject_id} ${g.year}`);
+  }
+  return out;
 }
 
 async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, sum: RunSummary, log: (s: string) => void) {
@@ -271,21 +322,26 @@ async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnT
   // course: a known code in the file name, else what the paper says
   // Only real degree names count ("Hist", "Core-III", "GE" are not courses); a paper with none goes by its discipline.
   const said0 = tidyName(expand((meta.subject || "").toLowerCase().replace(/\s+/g, "-")).replace(/-/g, " "));
-  const disc = info?.subject || said0;
+  const disc = (info?.subject || said0).replace(/^(hons?|honours)\s+/i, "");
   const keys = [info?.course || "", meta.course ? courseKey(meta.course) : "", ARTS.test(disc) ? "ba" : SCI.test(disc) ? "bsc" : ""].filter((k) => k && COURSES[k]);
   let p: ProgramRow | undefined;
-  for (const k of keys) { p = programs.find((x) => x.body_id === s.body_id && courseKey(x.name) === k); if (p) break; }
+  // A saved rule for this source ("UX-… → B.Ed") beats every guess, and is never thrown away below.
+  const ctx = `${decodeURIComponent(it.url)} ${it.link_text || ""} ${it.row_text || ""}`;
+  const ruled = (s.program_rules || []).find((r) => { try { return !!r.program_id && new RegExp(r.match, "i").test(ctx); } catch { return false; } });
+  if (ruled) p = programs.find((x) => x.id === ruled.program_id);
+  if (!p) for (const k of keys) { p = programs.find((x) => x.body_id === s.body_id && courseKey(x.name) === k); if (p) break; }
   if (!p && s.auto_create_subjects && keys.length) {
     const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: COURSES[keys[0]] }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
     if (data) { p = data as ProgramRow; programs.push(p); }
   }
-  if (p && (!g.program_id || generic)) { if (g.program_id !== p.id) g.subject_id = null; g.program_id = p.id; }
+  if (p && (!g.program_id || generic || ruled)) { if (g.program_id !== p.id) g.subject_id = null; g.program_id = p.id; }
   else if (!p && generic && !s.default_program_id) { g.program_id = null; g.subject_id = null; } // a course guessed from link text alone is not trusted
   // subject: the file name when it spells it out, else the paper header; plus the paper code (TC-203, CORE-14…)
   const said = tidyName((meta.subject || "").replace(/\s*\(?\b[A-Z]{1,5}\s*[-–]?\s*\d{2,4}\)?\s*$/, "").trim());
   const short = /^[a-z.\s]{1,6}$/i.test(said) && said0.length > said.length; // "Hist", "Eco" → History, Economics
   // the paper's own wording wins unless it is abbreviated ("Teach. of Phy. Sc.") or shorter than the file name's
   let name = tidyName(said && !short && !/[a-z]\.\s/i.test(said + " ") && said.length >= (info?.subject || "").length ? said : info?.subject || (short ? said0 : said));
+  if (p && courseKey(p.name) === "bed") name = bedCourse(`${it.link_text || ""} ${decodeURIComponent(it.url)} ${meta.subject || ""} ${meta.course || ""}`) || name;
   const tag = info?.tag || (meta.paperCode || "").replace(/\s+/g, "").toUpperCase();
   if (!name && /^Paper /.test(tag)) name = tag;
   else if (name && tag && !name.toUpperCase().includes(tag.toUpperCase())) name = `${name} (${tag})`;
