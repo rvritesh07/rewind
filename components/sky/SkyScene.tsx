@@ -1,0 +1,87 @@
+"use client";
+// Live sky (WebGL clouds), wind-driven meadow and the reading student. The heavy scripts live in /public/sky and
+// load after first paint; until then (or without WebGL / with reduced motion) the painted still of the same sky shows.
+import { useEffect, useRef } from "react";
+
+type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
+type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null;
+  RewindReader?: (c: HTMLCanvasElement, img: string, rig: string, wind: () => number, mirror: boolean) => Ctl | null };
+
+const load = (src: string) => new Promise<void>((ok, bad) => {
+  if (document.querySelector(`script[data-sky="${src}"]`)) return ok();
+  const s = document.createElement("script"); s.src = src; s.async = true; s.dataset.sky = src; s.onload = () => ok(); s.onerror = () => bad(); document.head.appendChild(s);
+});
+export const skyMode = () => {
+  const t = document.documentElement.dataset.theme;
+  const dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (dark) return "night";
+  const h = new Date().getHours(); return h >= 19 || h < 5 ? "night" : h >= 17 ? "sunset" : "day";
+};
+const PROF: Record<string, (u: number) => number> = {
+  hill: (u) => 0.30 - 0.12 * Math.sin(u * Math.PI * 1.05 + 0.25) - 0.045 * Math.sin(u * 6.1 + 1.3),
+  soft: (u) => 0.22 - 0.07 * Math.sin(u * Math.PI * 1.2 + 0.6) - 0.03 * Math.sin(u * 5.3),
+  fringe: (u) => 0.35 + 0.08 * Math.sin(u * 9),
+};
+
+export default function SkyScene() {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const home = root.current?.closest(".sky-home") as HTMLElement | null; if (!home) return;
+    const setMode = () => { home.dataset.sky = skyMode(); return home.dataset.sky; };
+    let mode = setMode();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
+    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; let sky: Ctl | null = null;
+    const cleanup: (() => void)[] = [];
+    (async () => {
+      try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { return; }
+      if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
+      try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }
+      if (sky) { sky.setMode?.(mode); hero.classList.add("live"); }
+      const reader = home.querySelector(".sky-reader") as HTMLElement | null;
+      home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
+        if (c.clientWidth < 2) return;
+        const fringe = c.classList.contains("fringe");
+        let clearing: ((x: number, y: number) => number) | undefined;
+        if (!fringe && reader && c.parentElement?.contains(reader)) clearing = (x, y) => {
+          const cr = c.getBoundingClientRect(), r = reader.getBoundingClientRect();
+          const cx = r.left - cr.left + r.width * 0.5, by = r.bottom - cr.top - r.height * 0.12;
+          const dx = (x - cx) / (r.width * 0.58), dy = (y - by) / (r.height * 0.42), d = dx * dx + dy * dy;
+          return d >= 1 ? 1 : 0.18 + 0.82 * d * d;
+        };
+        const o = fringe ? { noGround: true, profile: PROF.fringe, max: 420, sparse: 7, blade: 0.55, shade: 0.72, wind: 2.4 }
+          : { clearing, profile: PROF[c.dataset.profile || "hill"], max: small ? 5000 : 14000, sparse: small ? 13 : 11, blade: c.dataset.profile === "hill" ? 1 : 0.8 };
+        try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
+      });
+      const heroM = ctls.find((x) => (x.el as HTMLElement).classList.contains("hero-meadow"));
+      const bc = home.querySelector(".sky-boy") as HTMLCanvasElement | null;
+      if (bc) { try { boy = w.RewindReader?.(bc, "/sky/boy-cut.webp", "/sky/rig.png", () => {
+        const m = heroM?.c; if (!m?.wind) return 3; const cr = (heroM!.el as HTMLElement).getBoundingClientRect(), r = bc.getBoundingClientRect();
+        return m.wind(r.left - cr.left + r.width * 0.7); }, true) || null; } catch { boy = null; } }
+      if (boy) reader?.classList.add("live");
+      if (reduce) return;
+      const check = () => {
+        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
+        const hr = hero.getBoundingClientRect(), hv = !document.hidden && hr.bottom > 0;
+        if (sky) hv ? sky.start() : sky.stop(); if (boy) hv ? boy.start() : boy.stop();
+      };
+      let rt = 0; const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => { sky?.resize(); ctls.forEach((x) => x.c.resize()); boy?.resize(); check(); }, 200); };
+      addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); check();
+      cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); });
+    })();
+    const mo = new MutationObserver(() => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => { gone = true; mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
+  }, []);
+  return (
+    <div ref={root} className="sky-scene" aria-hidden="true">
+      <canvas className="sky-gl" />
+      <div className="sky-reader">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sky-boy-still" src="/sky/boy-cut.webp" alt="" width={1140} height={590} />
+        <canvas className="sky-boy" />
+        <canvas className="sky-meadow fringe" />
+      </div>
+      <canvas className="sky-meadow hero-meadow" data-profile="hill" />
+    </div>
+  );
+}

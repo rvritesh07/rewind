@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Rewi from "@/components/Rewi";
 import MyStanding from "@/components/MyStanding";
 import { getLang } from "@/lib/lang";
 import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderboard";
@@ -30,7 +29,6 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             <span><b>{sum.week_papers}</b>{hi ? "इस हफ़्ते" : "this week"}</span>
           </div>
         </div>
-        <div className="lb-hero-art"><Rewi name="leaderboard" /></div>
       </div></section>
 
       <div className="wrap lb-body">
@@ -41,7 +39,6 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
           {rows.length === 0 ? (
             <div className="lb-empty">
-              <Rewi name="paper-hero" className="rewi-empty" />
               <h2>{hi ? `${label[period]} अभी बोर्ड खाली है` : `The board is empty ${period === "all" ? "so far" : label[period].toLowerCase()}`}</h2>
               <p>{hi ? "पहला पेपर अपलोड करें और नंबर 1 बनें।" : "Upload the first paper and you're number 1."}</p>
               <Link className="btn lb-up" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>

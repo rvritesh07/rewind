@@ -1,11 +1,5 @@
 import Link from "next/link";
-import Rewi from "./Rewi";
 import type { Lang } from "@/lib/i18n";
-
-// The phone-scans-a-sheet loop, shared by the homepage banner and the upload page header.
-function Art() {
-  return <div className="upb-rewi"><Rewi name="upload" /></div>;
-}
 
 // Homepage call to share a paper.
 export default function UploadBanner({ lang }: { lang: Lang; total?: number }) {
@@ -21,7 +15,6 @@ export default function UploadBanner({ lang }: { lang: Lang; total?: number }) {
           <span className="upb-meta">{hi ? "फ़ोटो या PDF · 1 मिनट" : "Photo or PDF · takes a minute"}</span>
         </div>
       </div>
-      <Art />
     </section>
   );
 }
@@ -39,7 +32,6 @@ export function UploadHero({ lang }: { lang: Lang }) {
         <h1 id="upb-h">{hi ? <>आपका पुराना पेपर, किसी का <em>पास</em> होना।</> : <>Your old paper could be someone's <em>pass</em>.</>}</h1>
         <ol className="upb-steps">{steps.map(([a, b], i) => <li key={i}><span>{i + 1}</span><div><b>{a}</b><small>{b}</small></div></li>)}</ol>
       </div>
-      <Art />
     </section>
   );
 }

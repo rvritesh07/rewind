@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Rewi from "./Rewi";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, isConfigured } from "@/lib/supabase";
 import Catalog from "./admin/Catalog";
@@ -41,7 +40,7 @@ export default function AdminApp() {
       <div className="sec-head"><h1 style={{ fontSize: "clamp(1.6rem,4vw,2.2rem)" }}>Admin</h1>
         <span className="hint" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>{session.user.email}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
       {isAdmin === false ? (
-        <div className="panel"><Rewi name="not-admin" className="rewi-empty" /><div className="msg err">This account doesn’t have admin access.</div><p className="hint">Admin rights are granted in the database (see the README). Student accounts can only sync saved papers.</p></div>
+        <div className="panel"><div className="msg err">This account doesn’t have admin access.</div><p className="hint">Admin rights are granted in the database (see the README). Student accounts can only sync saved papers.</p></div>
       ) : isAdmin === null ? <p className="hint">Checking access…</p> : (
         <div className="admin-grid">
           <nav className="admin-nav" aria-label="Admin sections">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}>{l}{k === "inbox" && toReview > 0 && <span className="nav-badge" aria-label={`${toReview} papers to review`}>{toReview > 99 ? "99+" : toReview}</span>}</button>)}</nav>

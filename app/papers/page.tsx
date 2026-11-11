@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Rewi from "@/components/Rewi";
 import Link from "next/link";
 import RequestPaper from "@/components/RequestPaper";
 import Finder from "@/components/Finder";
@@ -73,7 +72,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
             {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}
           </nav>}
         </>
-      ) : <div className="empty"><Rewi name="no-results" className="rewi-empty" /><h3>{t.none}</h3><p>{t.noneSub}</p></div>}
+      ) : <div className="empty"><h3>{t.none}</h3><p>{t.noneSub}</p></div>}
       <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ body: l.body || "", course: l.program || "", semester: f.session || "", subject: l.subject || (items.length ? "" : f.q || ""), year: f.year ? String(f.year) : "" }} /></div>
     </main>
   );

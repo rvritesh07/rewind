@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Rewi from "@/components/Rewi";
 import Donate from "@/components/Donate";
 import { getLang } from "@/lib/lang";
 import { DONATE, donateOn } from "@/lib/site";
@@ -16,7 +15,6 @@ export default function SupportPage() {
           <h1>{hi ? <>हमेशा फ़्री। <em>आपकी मदद से।</em></> : <>Free for everyone. <em>Kept alive by you.</em></>}</h1>
           <p className="sub">{hi ? "Rewind पर हर पेपर मुफ़्त है — न ऐड, न पेवॉल, न लॉगिन की ज़बरदस्ती। सर्वर, स्टोरेज और पेपर पढ़ने वाला AI पैसे लेते हैं। अगर Rewind ने आपकी तैयारी में मदद की, तो छोटा-सा योगदान इसे सबके लिए फ़्री रखता है।" : "Every paper on Rewind is free — no ads, no paywall, no forced sign-up. The servers, storage and the AI that reads papers cost money. If Rewind helped your preparation, a small contribution keeps it free for the next student."}</p>
         </div>
-        <div className="sp-art"><Rewi name="donate-heart" /></div>
       </div></section>
       <div className="wrap sp-body">
         {donateOn() ? <Donate lang={lang} upi={DONATE.upi} upiName={DONATE.upiName} paypal={DONATE.paypal} merchant={DONATE.merchant} /> : (

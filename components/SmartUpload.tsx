@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
-import Rewi from "./Rewi";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
@@ -169,7 +168,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
     return c;
   }, [jobs]);
 
-  if (session === undefined) return <div className="up-card"><Rewi name="loading" width={110} /></div>;
+  if (session === undefined) return <div className="up-card"><span className="rw-spin" /></div>;
   if (!session) return (
     <div className="up-card up-signin">
       <b>Sign in to upload</b>
@@ -200,12 +199,12 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       )}
 
       {!busy && jobs.length > 0 && (sum.published + sum.review > 0 ? (
-        <div className="up-out ok"><Rewi name="upload-success" />
+        <div className="up-out ok">
           <div><b>{sum.published + sum.review === 1 ? "Thank you! Your paper is in." : `Thank you! ${sum.published + sum.review} papers are in.`}</b>
             <p>{sum.review > 0 && !admin ? "We'll give it a quick check and file it under the right board, subject and year. It will be credited to you." : "It's live for every student now."}</p>
             {!admin && <Link className="up-link" href="/leaderboard">See the leaderboard →</Link>}</div></div>
       ) : sum.error > 0 ? (
-        <div className="up-out bad"><Rewi name="upload-failed" />
+        <div className="up-out bad">
           <div><b>That didn&apos;t upload.</b><p>Check the reason under the file below, then tap Retry. A clearer photo or a smaller PDF usually fixes it.</p></div></div>
       ) : null)}
 

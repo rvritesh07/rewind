@@ -51,6 +51,9 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [theme, setTheme] = useState<Theme>("auto");
+  const [ui, setUi] = useState<"sky" | "classic">("sky");
+  useEffect(() => { const m = document.cookie.match(/(?:^|; )ui=(sky|classic)/); setUi(m ? (m[1] as "sky" | "classic") : process.env.NEXT_PUBLIC_UI === "classic" ? "classic" : "sky"); }, []);
+  const pickUi = (x: "sky" | "classic") => { setUi(x); document.cookie = `ui=${x}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -154,6 +157,10 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           <div className="um-row"><span>{t.look}</span>
             <div className="um-seg ic" role="group" aria-label={t.look}>
               {(["light", "dark", "auto"] as Theme[]).map((x) => <button key={x} type="button" aria-pressed={theme === x} onClick={() => pickTheme(x)} title={t[x]}><Ic d={I[x === "light" ? "sun" : x === "dark" ? "moon" : "auto"]} /><span>{t[x]}</span></button>)}
+            </div></div>
+          <div className="um-row"><span>{lang === "hi" ? "डिज़ाइन" : "Style"}</span>
+            <div className="um-seg" role="group" aria-label={lang === "hi" ? "डिज़ाइन" : "Style"}>
+              {(["sky", "classic"] as const).map((x) => <button key={x} type="button" aria-pressed={ui === x} onClick={() => pickUi(x)}>{x === "sky" ? (lang === "hi" ? "स्काई" : "Sky") : (lang === "hi" ? "क्लासिक" : "Classic")}</button>)}
             </div></div>
         </div>
 

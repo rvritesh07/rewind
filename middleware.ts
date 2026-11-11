@@ -28,4 +28,4 @@ export async function middleware(req: NextRequest) {
   const res = NextResponse.next(); res.headers.set("x-robots-tag", NOAI); return res;
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|icons/|favicon|sw.js|manifest.webmanifest|offline.html).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|icons/|sky/|favicon|sw.js|manifest.webmanifest|offline.html).*)"] };

@@ -5,7 +5,6 @@ import Footer from "@/components/Footer";
 import { BottomNav } from "@/components/ClientBits";
 import AppShell from "@/components/AppShell";
 import { HumanGate } from "@/components/Turnstile";
-import Splash, { SPLASH_HEAD } from "@/components/Splash";
 import { SITE } from "@/lib/site";
 import { isConfigured } from "@/lib/supabase";
 import { getCategories, getFacets } from "@/lib/data";
@@ -32,14 +31,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: SPLASH_HEAD }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mukta:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&family=Inter:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;700&display=swap" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mukta:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Tinos:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;700&display=swap" />
       </head>
       <body>
-        <Splash />
         {isConfigured ? (
           <>
             <Header cats={cats} lang={lang} />
