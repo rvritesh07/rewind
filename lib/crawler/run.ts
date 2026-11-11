@@ -393,8 +393,11 @@ async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnT
   const short = /^[a-z.\s]{1,6}$/i.test(said) && said0.length > said.length; // "Hist", "Eco" → History, Economics
   // the paper's own wording wins unless it is abbreviated ("Teach. of Phy. Sc.") or shorter than the file name's
   let name = tidyName(said && !short && !/[a-z]\.\s/i.test(said + " ") && said.length >= (info?.subject || "").length ? said : info?.subject || (short ? said0 : said));
-  if (p && courseKey(p.name) === "bed") name = bedCourse(`${it.link_text || ""} ${decodeURIComponent(it.url)} ${meta.subject || ""} ${meta.course || ""}`) || name;
-  const tag = info?.tag || (meta.paperCode || "").replace(/\s+/g, "").toUpperCase();
+  // B.Ed: the standard course title, with no paper code tacked on ("(UX(1))") — one subject per course
+  const bed = p && courseKey(p.name) === "bed" ? bedCourse(`${it.link_text || ""} ${decodeURIComponent(it.url)} ${meta.subject || ""} ${meta.course || ""}`) : null;
+  if (bed) name = bed;
+  if (name && /^(hons?|honours)\s+/i.test(name)) name = `${name.replace(/^(hons?|honours)\s+/i, "")} (Honours)`; // "Hons Mathematics"
+  const tag = bed ? "" : info?.tag || (meta.paperCode || "").replace(/\s+/g, "").toUpperCase();
   if (!name && /^Paper /.test(tag)) name = tag;
   else if (name && tag && !name.toUpperCase().includes(tag.toUpperCase())) name = `${name} (${tag})`;
   if (name && (generic || !g.subject_id)) {

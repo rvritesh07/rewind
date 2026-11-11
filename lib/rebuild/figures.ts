@@ -173,17 +173,17 @@ export async function localFigures(img: { data: string }): Promise<number[][]> {
 export async function locateFigures(images: Array<{ data: string }>, ai: Array<{ page: number; box: number[]; question: string; caption?: string }> | null) {
   const local: number[][][] = [];
   for (const im of images) { try { local.push(await localFigures(im)); } catch { local.push([]); } }
-  const used = new Set<string>(); const out: Array<{ page: number; box: number[]; question: string; caption?: string }> = [];
+  const used = new Set<string>(); const out: Array<{ page: number; box: number[]; question: string; caption?: string; raw?: boolean }> = [];
   for (const f of ai || []) { // snap each AI box to the drawing it overlaps most on that page
     const regs = local[f.page - 1] || []; let best = -1, bestO = 0;
     regs.forEach((r, i) => { const o = overlap(r, f.box) / Math.min(area(r), area(f.box)); if (o > bestO) { bestO = o; best = i; } });
     if (best >= 0 && bestO > 0.2) { used.add(`${f.page}:${best}`); out.push({ ...f, box: regs[best] }); }
-    else out.push({ ...f, page: -f.page }); // no drawing there: placed below
+    else out.push({ ...f, page: -f.page, raw: true }); // no drawing there: placed below
   }
   // an AI box that matched no drawing usually means it got the page or position wrong: give it the next unused drawing
   const spare: Array<{ page: number; box: number[] }> = [];
   local.forEach((regs, p) => regs.forEach((r, i) => { if (!used.has(`${p + 1}:${i}`) && !(p === 0 && r[2] < 180)) spare.push({ page: p + 1, box: r }); }));
-  for (const f of out) if (f.page < 0) { const s = spare.shift(); if (s) { f.page = s.page; f.box = s.box; } else f.page = -f.page; }
+  for (const f of out) if (f.page < 0) { const s = spare.shift(); if (s) { f.page = s.page; f.box = s.box; delete f.raw; } else f.page = -f.page; }
   // If the page-by-page AI look didn't work (or saw nothing), fall back to the drawings found on the pages, in reading
   // order; they go to the questions marked as having a figure. The top of page 1 is skipped (logos, roll-number boxes).
   if (!out.length) local.forEach((regs, p) => regs.forEach((r) => { if (!(p === 0 && r[2] < 180)) out.push({ page: p + 1, box: r, question: "" }); }));
@@ -204,9 +204,15 @@ export async function cutFiguresFromPdf(sb: SupabaseClient, c: PaperContent, byt
     try { const { findFigures } = await import("./ai"); ai = await findFigures(images, opts.budgetMs ?? 60_000); log.push(`ai:${ai === null ? "failed" : ai.length}`); }
     catch (e) { log.push(`ai error:${(e as Error).message}`); }
   } else log.push("ai:skipped");
-  const found = await locateFigures(images, ai); log.push(`found:${found.length}`);
+  const all = await locateFigures(images, ai);
+  // Only boxes that line up with a drawing actually found on the page are cut. An AI box on plain text (a matrix,
+  // a typed table) would cut through words, so those papers go to the Inbox instead of going live with a bad crop.
+  const found = all.filter((f) => !f.raw); const unsure = all.length - found.length;
+  log.push(`found:${found.length}${unsure ? ` unconfirmed:${unsure}` : ""}`);
   if (found.length) placeFigures(c, found);
+  else for (const list of allFigureLists(c)) for (let i = list.length - 1; i >= 0; i--) if (!list[i].src) list.splice(i, 1); // drop rough first-read boxes
   let cut = 0;
   for (let tries = 0; tries < 2; tries++) { try { cut = await cropFigures(sb, c, images); log.push(`cropped:${cut}`); break; } catch (e) { log.push(`crop error:${(e as Error).message}`); } }
+  if (unsure) c.figuresUnconfirmed = unsure; // scoreContent keeps such a paper out of auto-publish
   return { cut, log: log.join(" · ") };
 }

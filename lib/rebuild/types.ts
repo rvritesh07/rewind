@@ -30,6 +30,7 @@ export type PaperContent = {
   meta?: PaperMeta;          // what the paper says about itself (AI reading)
   source?: { name: string; url: string }; // where a crawled paper came from (credited on the paper page)
   figLog?: string;           // what happened while cutting out figures (for the admin / debugging)
+  figuresUnconfirmed?: number; // diagrams the AI saw but no drawing on the page confirmed — needs a person
   scan?: ScanPage[];         // "Original (clean scan)": only for papers with figures
   quality?: { questions: number; marksTotal: number; marksMatch: boolean | null; garbled: boolean; figures: number; score: number; notes: string[] };
 };

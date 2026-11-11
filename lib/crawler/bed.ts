@@ -14,5 +14,11 @@ export function bedCourse(text: string): string | null {
   const t = text.toLowerCase().replace(/[^a-z0-9]+/g, " ");
   const part = /\bp\s*(2|ii)\b/.test(t) ? " (Part II)" : /\bp\s*(1|i)\b/.test(t) ? " (Part I)" : ""; // "P-II"; "PART-1" in a file name is the year
   if (/peda|teach\w*\s+of/.test(t)) { const sub = PEDA.find(([re]) => re.test(t.replace(/.*?(peda\w*|teach\w*\s+of)/, ""))); return sub ? `Pedagogy of ${sub[1]}${part}` : null; }
-  const hit = BED.find(([re]) => re.test(t)); return hit ? `${hit[1]}${part}` : null;
+  const hit = BED.find(([re]) => re.test(t)); if (!hit) return null;
+  // Knowledge and Curriculum comes in two parts: course 8-A (Part I, 2nd sem) and 8-B (Part II, 4th sem)
+  if (hit[1] === "Knowledge and Curriculum" && !part) {
+    if (/\b(8|viii)\s*b\b/.test(t)) return `${hit[1]} (Part II)`;
+    if (/\b(8|viii)\s*a\b|curr\w*\s+1\b|\b(c|curriculum)\s*i\b/.test(t)) return `${hit[1]} (Part I)`;
+  }
+  return `${hit[1]}${part}`;
 }

@@ -189,6 +189,7 @@ export function scoreContent(out: PaperContent, garbled = false) {
   const figures = qs.filter((x) => x.figure).length;
   const noImage = qs.filter((x) => x.figure && !(x.figures || []).some((f) => f.src)).length; // a paper missing its diagrams isn't complete
   if (noImage) notes.push(`${noImage} figure(s) missing — check against the original`);
+  if (out.figuresUnconfirmed) notes.push(`${out.figuresUnconfirmed} figure(s) unconfirmed — check the diagrams`);
   // OR alternatives and "answer any N" sections mean totals rarely match exactly; within 15% counts.
   const marksMatch = out.maxMarks && marksTotal ? Math.abs(marksTotal - out.maxMarks) / out.maxMarks <= 0.15 : null;
   if (marksMatch === false) notes.push(`marks add up to ${marksTotal}, paper says ${out.maxMarks}`);
@@ -199,7 +200,7 @@ export function scoreContent(out: PaperContent, garbled = false) {
   if (marksMatch !== false) score += marksMatch ? 20 : 10;
   if (out.time || out.maxMarks) score += 10;
   if (!garbled) score += 10; else score = Math.min(score, 30);
-  if (noImage) score = Math.min(score, 60); // goes to the Inbox instead of publishing
+  if (noImage || out.figuresUnconfirmed) score = Math.min(score, 60); // goes to the Inbox instead of publishing
   out.quality = { questions: qs.length, marksTotal, marksMatch, garbled, figures, score, notes };
   return out.quality;
 }
