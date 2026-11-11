@@ -30,7 +30,7 @@
 .sky-copy>p{max-width:520px;margin:16px auto 0;font-size:clamp(15px,1.6vw,18px);font-weight:500;text-shadow:0 1px 3px rgba(8,30,80,.5),0 1px 14px rgba(8,30,80,.45)}
 .sky-pill{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 16px;border-radius:999px;font:600 14px Inter,sans-serif;text-decoration:none;color:#0e1a2c;background:rgba(255,255,255,.92);box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
 .sky-pill small{color:#58667c;font-weight:500}
-.sky-window{position:relative;margin:clamp(26px,4vw,40px) auto 0;width:min(820px,100%);border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(236,244,253,.94));border:1px solid rgba(255,255,255,.9);box-shadow:var(--sk-shadow);padding:clamp(18px,3vw,30px) clamp(16px,3vw,30px) clamp(200px,24vw,290px);color:#0e1a2c;animation:skyRise 1.1s .2s cubic-bezier(.2,.8,.2,1) both}
+.sky-window{position:relative;margin:clamp(26px,4vw,40px) auto 0;width:min(820px,100%);border-radius:22px 22px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(236,244,253,.94));border:1px solid rgba(255,255,255,.9);box-shadow:var(--sk-shadow);padding:clamp(18px,3vw,30px) clamp(16px,3vw,30px) clamp(170px,21vw,260px);color:#0e1a2c;animation:skyRise 1.1s .2s cubic-bezier(.2,.8,.2,1) both}
 :root[data-theme="dark"] .sky-home .sky-window{background:linear-gradient(180deg,rgba(24,34,58,.96),rgba(16,24,44,.94));border-color:rgba(255,255,255,.08);color:#e9eef8}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home .sky-window{background:linear-gradient(180deg,rgba(24,34,58,.96),rgba(16,24,44,.94));border-color:rgba(255,255,255,.08);color:#e9eef8}}
 @keyframes skyRise{from{transform:translateY(40px);opacity:0}}
@@ -169,15 +169,14 @@
 @media(min-width:700px){.sky-bigplane{display:block}}
 .sky-home .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-@media(max-width:700px){.sky-reader{left:6px;width:min(250px,64vw)}.sky-window{padding-bottom:210px}}
+@media(max-width:700px){.sky-reader{left:6px;width:min(250px,64vw)}.sky-window{padding-bottom:150px}}
 
 /* --- the reading student blends into the meadow: softer ink, scene-matched colour, legs and body sink into the grass --- */
 .sky-reader>img,.sky-reader>.sky-boy{filter:blur(.45px) saturate(.88) contrast(.9) brightness(.98) sepia(.08);
   -webkit-mask-image:linear-gradient(0deg,transparent 0,#000 16%);mask-image:linear-gradient(0deg,transparent 0,#000 16%)}
 .sky-home[data-sky="sunset"] .sky-reader>:is(img,.sky-boy){filter:blur(.45px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92)}
 .sky-home[data-sky="night"] .sky-reader>:is(img,.sky-boy){filter:blur(.45px) brightness(.5) saturate(.65) contrast(.88) hue-rotate(-8deg)}
-.sky-reader::after{content:"";position:absolute;inset:-6% -4% 0;pointer-events:none;border-radius:40%;
-  background:radial-gradient(60% 55% at 60% 40%,rgba(255,236,190,.16),transparent 70%);mix-blend-mode:soft-light}
+
 .sky-reader .fringe{left:-14%;width:128%;height:46%;bottom:-4%}
 /* --- request a paper, restyled --- */
 .sky-req .rq{border:1px solid var(--sk-line);border-radius:20px;background:var(--sk-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--sk-ink);box-shadow:0 18px 40px -30px rgba(16,50,110,.6)}
