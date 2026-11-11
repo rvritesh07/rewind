@@ -43,7 +43,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
       </nav>
       <div className="phead"><div><h1>{loc(lang, p.subject, p.subject_hi)} {p.year}</h1><p>{bodyProgram(p.body, loc(lang, p.program, p.program_hi))} · {p.variant}</p>
-        {uploader && <p className="upby">🙏 {lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
+        {uploader && <p className="upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} />
       <div className="pbody">
         {content ? (
@@ -59,7 +59,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
             : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl />{t.download}</>} auto={searchParams.dl === "1" || searchParams.print === "1"} />}
           <a className="btn wa" href={wa} target="_blank" rel="noopener"><IWa />{t.waB}</a>
           <SaveButton id={p.id} lang={lang} big />
-          {donateOn() && <Link className="sp-nudge" href="/support">{lang === "hi" ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें ❤️</b></> : <>Rewind is free for everyone. <b>Help keep it running ❤️</b></>}</Link>}
+          {donateOn() && <Link className="sp-nudge" href="/support">{lang === "hi" ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
           <h3>{t.details}</h3>
           <dl className="dl-list">
             <dt>{t.exam}</dt><dd>{bodyLabel(lang, p)}</dd><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd>

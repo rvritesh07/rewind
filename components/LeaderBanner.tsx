@@ -14,7 +14,7 @@ export default function LeaderBanner({ lang, top, sum, compact = false }: { lang
   return (
     <section className={`lb-banner${compact ? " compact" : ""}`} aria-label={hi ? "लीडरबोर्ड" : "Leaderboard"}>
       <div className="lb-b-text">
-        <span className="lb-b-eye">{hi ? "🏆 पेपर हीरो लीडरबोर्ड" : "🏆 Paper Hero leaderboard"}</span>
+        <span className="lb-b-eye">{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</span>
         <h2>{title}</h2>
         <p>{sub}</p>
         {sum.students > 0 && <div className="lb-b-stats"><span><b>{sum.students}</b> {hi ? "स्टूडेंट्स ने शेयर किया" : sum.students === 1 ? "student has shared" : "students have shared"}</span><span><b>{sum.papers}</b> {hi ? "पेपर" : "papers"}</span></div>}

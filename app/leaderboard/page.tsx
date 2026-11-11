@@ -20,7 +20,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
     <main className="v6 lb">
       <section className="lb-hero"><div className="wrap">
         <div className="lb-hero-t">
-          <span className="eyebrow">{hi ? "🏆 पेपर हीरो" : "🏆 Paper Heroes"}</span>
+          <span className="eyebrow">{hi ? "पेपर हीरो" : "Paper Heroes"}</span>
           <h1>{hi ? <>जो पेपर शेयर करते हैं, <em>वो यहाँ हैं।</em></> : <>The students who share, <em>right here.</em></>}</h1>
           <p className="sub">{hi ? "हर अप्रूव्ड पेपर = लीडरबोर्ड पर एक पॉइंट। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है, इसलिए कोई भी टॉप पर आ सकता है।" : "Every approved paper you upload is one point. The weekly board starts fresh every Monday, so anyone can reach the top."}</p>
           <div className="lb-stat">

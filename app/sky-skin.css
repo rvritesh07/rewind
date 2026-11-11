@@ -1,6 +1,7 @@
 /* ===== Rewind Sky — site-wide skin. Everything is scoped to html[data-ui="sky"], so the Classic style is untouched.
    Page heads become painted-sky banners (the same sky the home page shows for the visitor's time of day);
-   the rest is calm: glass header, soft cards, pill buttons, serif headings. ===== */
+   the rest is calm: glass header, soft cards, serif headings. Labels are sentence case, corners follow element size,
+   and nothing loops unless it is live. ===== */
 html[data-ui="sky"]{--sky-img:url(/sky/sky-day.webp);--sky-tint:#e4eefb;--sky-veil:rgba(6,22,60,.5)}
 html[data-ui="sky"][data-sky="sunset"]{--sky-img:url(/sky/sky-sunset.webp);--sky-tint:#f3e8ec;--sky-veil:rgba(50,20,60,.5)}
 html[data-ui="sky"][data-sky="night"]{--sky-img:url(/sky/sky-night.webp);--sky-tint:#e2e8f3;--sky-veil:rgba(4,10,30,.45)}
@@ -9,7 +10,7 @@ html[data-ui="sky"][data-theme="dark"]{--sky-tint:#0d1730}
 
 html[data-ui="sky"] body{background:linear-gradient(180deg,var(--sky-tint) 0,var(--bg) 560px) var(--bg) no-repeat}
 html[data-ui="sky"] :is(h1,h2){font-family:"Instrument Serif","Noto Serif Devanagari",Georgia,serif;font-weight:400;letter-spacing:-.01em}
-html[data-ui="sky"] :is(h1,h2) em{font-style:italic}
+html[data-ui="sky"] :is(h1,h2) :is(em,i){font-style:normal}
 html[data-ui="sky"] h3{font-family:var(--f-body);font-weight:600;letter-spacing:-.01em}
 
 /* header: frosted glass everywhere (the home page lets it go clear over the sky) */
@@ -23,15 +24,15 @@ html[data-ui="sky"] .ptop h1,html[data-ui="sky"] .phead h1{font-size:clamp(2.1re
 html[data-ui="sky"] :is(.ptop,.phead,.sp-hero,.lb-hero) :is(p,.sub,.upby,small,.eyebrow,span:not(.btn)){color:rgba(255,255,255,.92)!important}
 html[data-ui="sky"] .phead{border-bottom:0;padding-bottom:clamp(22px,4vw,38px)}
 html[data-ui="sky"] .phead p{font-family:var(--f-body);font-size:.95rem;margin-top:8px}
-html[data-ui="sky"] .phead .upby{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+html[data-ui="sky"] .phead .upby{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:8px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px)}
 html[data-ui="sky"] .crumb{padding-top:16px;gap:8px}
-html[data-ui="sky"] .crumb a{padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:.85rem}
+html[data-ui="sky"] .crumb a{padding:5px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:.85rem}
 /* full-width section heads (leaderboard, support) */
 html[data-ui="sky"] :is(.lb-hero,.sp-hero){border-radius:0 0 30px 30px;border-bottom:0}
 html[data-ui="sky"] :is(.lb-hero,.sp-hero) h1{color:#fff;font-size:clamp(2.4rem,6vw,3.8rem);text-shadow:0 2px 22px rgba(4,20,60,.35)}
 html[data-ui="sky"] :is(.lb-hero,.sp-hero) h1 em{color:#fff}
-html[data-ui="sky"] :is(.lb-hero,.sp-hero) .eyebrow{letter-spacing:.12em;text-transform:uppercase;font-size:.75rem}
-html[data-ui="sky"] .lb-stat span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);color:#fff}
+html[data-ui="sky"] :is(.lb-hero,.sp-hero) .eyebrow{font-size:.9rem}
+html[data-ui="sky"] .lb-stat span{border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);color:#fff}
 html[data-ui="sky"] .lb-stat b{color:#fff}
 /* upload hero */
 html[data-ui="sky"] .upb{background:linear-gradient(100deg,var(--sky-veil),rgba(6,22,60,.1) 75%),var(--sky-img) center 35%/cover!important;border:0;border-radius:26px;box-shadow:0 26px 60px -34px rgba(16,50,110,.7)}
@@ -54,16 +55,16 @@ html[data-ui="sky"] .empty h3{font-family:"Instrument Serif",Georgia,serif;font-
 html[data-ui="sky"] :is(.finder,.ac-card,.vf-card,.lb-me,.lb-badges,.lb-how,.sp-notes,.up-box,.up6-help,.dn-card,.rq){border-radius:24px}
 html[data-ui="sky"] :is(.finder,.ac-card,.vf-card,.lb-badges,.lb-how,.sp-notes,.up6-help){box-shadow:0 18px 44px -32px rgba(16,50,110,.55)}
 html[data-ui="sky"] .sel select,html[data-ui="sky"] .af input,html[data-ui="sky"] .af textarea,html[data-ui="sky"] .big-search{border-radius:14px}
-html[data-ui="sky"] .fchip{border-radius:999px}
+html[data-ui="sky"] .fchip{border-radius:8px}
 html[data-ui="sky"] .note{border-radius:16px}
-/* buttons: pills, no 3D ledge */
-html[data-ui="sky"] .btn{border-radius:999px}
+/* buttons: radius by size, no 3D ledge */
+html[data-ui="sky"] .btn{border-radius:12px}
 html[data-ui="sky"] :is(.btn.dl,.big-search button,.btn-primary){box-shadow:0 10px 22px -12px color-mix(in srgb,var(--brand) 70%,transparent)}
 html[data-ui="sky"] :is(.btn.dl,.big-search button,.btn-primary):active{transform:translateY(1px);box-shadow:none}
 html[data-ui="sky"] .big-search button{border-radius:12px}
 /* footer: open, light */
 html[data-ui="sky"] .footer{background:transparent;border-top:1px solid var(--line)}
-html[data-ui="sky"] .footer h4{font-family:var(--f-body);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-3);font-weight:600}
+html[data-ui="sky"] .footer h4{font-family:var(--f-body);font-size:.88rem;color:var(--ink-3);font-weight:600}
 
 /* the sky finder outside the home page takes the site colours */
 html[data-ui="sky"] .finder-host{--sk-card:var(--surface);--sk-glass:color-mix(in srgb,var(--surface) 78%,transparent);--sk-ink:var(--ink);--sk-ink2:var(--ink-2);--sk-line:var(--line);
@@ -71,13 +72,11 @@ html[data-ui="sky"] .finder-host{--sk-card:var(--surface);--sk-glass:color-mix(i
 html[data-ui="sky"] .big-search{border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 85%,transparent);box-shadow:0 18px 40px -30px rgba(16,50,110,.6);backdrop-filter:blur(12px)}
 html[data-ui="sky"] .big-search:focus-within{border-color:var(--brand)}
 
-/* leaderboard banner (upload page, classic leaderboard teaser) → sunset sky */
-html[data-ui="sky"] .lb-banner{background:linear-gradient(100deg,rgba(50,20,60,.6),rgba(50,20,60,.12) 75%),url(/sky/sky-sunset.webp) center 30%/cover!important;border:0!important;color:#fff;box-shadow:0 26px 60px -34px rgba(60,20,60,.7)}
-html[data-ui="sky"][data-sky="night"] .lb-banner{background-image:linear-gradient(100deg,rgba(4,10,30,.55),rgba(4,10,30,.12) 75%),url(/sky/sky-night.webp)!important}
-html[data-ui="sky"] .lb-banner :is(h2,h2 em,p,.lb-b-stats,.lb-b-stats b){color:#fff}
-html[data-ui="sky"] .lb-b-eye{background:rgba(255,255,255,.18);color:#ffe2c4;backdrop-filter:blur(6px)}
-html[data-ui="sky"] .lb-banner .lb-see{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.5)}
-html[data-ui="sky"] .lb-banner .lb-up{background:#fff;color:#0e1a2c;border-color:#fff}
+/* leaderboard teaser (upload page): a plain, quiet card */
+html[data-ui="sky"] .lb-banner{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:20px;color:var(--ink);box-shadow:none}
+html[data-ui="sky"] .lb-banner :is(h2,h2 em,p,.lb-b-stats,.lb-b-stats b){color:var(--ink)}
+html[data-ui="sky"] .lb-banner p{color:var(--ink-2)}
+html[data-ui="sky"] .lb-banner :is(.lb-see,.lb-up){border-radius:12px}
 /* "your standing" card: calm glass instead of the yellow ledge */
 html[data-ui="sky"] .lb-me{border:1px solid var(--line);box-shadow:0 18px 44px -32px rgba(16,50,110,.55)}
 /* account: the form card floats on a strip of sky */
@@ -89,3 +88,12 @@ html[data-ui="sky"] .ac-card{box-shadow:0 26px 60px -36px rgba(16,50,110,.7)}
 /* quick check page */
 html[data-ui="sky"] .vf{position:relative}
 html[data-ui="sky"] .vf-card{box-shadow:0 26px 60px -36px rgba(16,50,110,.7)}
+
+/* ---------- unslop: sentence-case labels, size-based corners, no idle loops ---------- */
+html[data-ui="sky"] :is(.eyebrow,.sec-head .lbl,.field label,.aside h3,.col h3,.upb-kicker,.um-lbl,.lb-b-eye,.v3-caps){text-transform:none;letter-spacing:0;font-family:var(--f-body);font-size:.85rem;font-weight:600}
+html[data-ui="sky"] .lb-b-eye{background:var(--surface-2);color:var(--ink-2);border-radius:8px}
+html[data-ui="sky"] :is(.nav a,.trend a,.pill,.ctabs button,.h3-kick){border-radius:8px}
+html[data-ui="sky"] :is(.lang){border-radius:10px}html[data-ui="sky"] .lang button{border-radius:7px}
+html[data-ui="sky"] .um-btn{border-radius:12px}
+html[data-ui="sky"] :is(.ac-letter,.h3-kick i,.flap-tag i){animation:none}
+html[data-ui="sky"] .ptop .sub{display:none}
