@@ -28,6 +28,11 @@ export default function SkyScene() {
   useEffect(() => {
     const home = root.current?.closest(".sky-home") as HTMLElement | null; if (!home) return;
     const setMode = () => { home.dataset.sky = skyMode(); return home.dataset.sky; };
+    // header floats clear over the sky until the hero scrolls away
+    const html = document.documentElement; html.classList.add("sky-home-on");
+    const heroEl = home.querySelector(".sky-hero") as HTMLElement;
+    const top = () => html.classList.toggle("sky-top", heroEl.getBoundingClientRect().bottom > 140);
+    top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
     let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; let sky: Ctl | null = null;
@@ -70,7 +75,7 @@ export default function SkyScene() {
     })();
     const mo = new MutationObserver(() => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => { gone = true; mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
+    return () => { gone = true; removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
   }, []);
   return (
     <div ref={root} className="sky-scene" aria-hidden="true">

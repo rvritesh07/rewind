@@ -50,7 +50,6 @@ export default async function SkyHome() {
           <Link className="sky-pill" href="/papers">{hi ? "सभी पेपर देखें" : "Browse all papers"} <small>{hi ? "— मुफ़्त" : "— it's free"}</small></Link>
           <div className="sky-window">
             <SkySearch lang={lang} total={total} yearsFrom={years[0]?.[0]} yearsTo={years[years.length - 1]?.[0]} />
-            <div className="sky-quick">{quick.map((q) => <Link key={q.href} href={q.href}>{q.label}</Link>)}</div>
           </div>
         </div>
       </section>

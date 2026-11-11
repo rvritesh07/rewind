@@ -32,7 +32,7 @@ export default function SkyFinder({ facets, cats, lang }: { facets: Facet[]; cat
   const hasSem = sems.length > 0;
   const steps: { key: string; label: string; opts: Opt[] }[] = [
     { key: "category", label: hi ? "श्रेणी" : "Category", opts: cats.map((c, i) => ({ id: c.id, t: loc(lang, c.name, c.name_hi), img: SW[i % 3], soon: !withData.has(c.id),
-      sub: withData.has(c.id) ? [...new Set(facets.filter((f) => f.category_id === c.id).map((f) => f.body_short))].slice(0, 5).join(" · ") : (hi ? "जल्द आ रहा है" : "Coming soon") })) },
+      sub: withData.has(c.id) ? undefined : (hi ? "जल्द आ रहा है" : "Coming soon") })) },
     { key: "body", label: hi ? "बोर्ड / यूनिवर्सिटी" : "Board / University", opts: rank(inCat, (f) => f.body_id, (f) => ({ id: f.body_id, t: f.body_short || bodyLabel(lang, f), sub: bodyLabel(lang, f) })) },
     { key: "program", label: hi ? "क्लास / कोर्स" : "Class / Course", opts: rank(inBody, (f) => f.program_id, (f) => ({ id: f.program_id, t: loc(lang, f.program, f.program_hi) })) },
     ...(hasSem ? [{ key: "session", label: hi ? "सेमेस्टर" : "Semester", opts: sems }] : []),
