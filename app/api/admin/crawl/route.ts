@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
-import { recheckReview, runCrawl } from "@/lib/crawler/run";
+import { fixMissingFigures, recheckReview, runCrawl } from "@/lib/crawler/run";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -19,7 +19,10 @@ export async function POST(req: Request) {
   if (!ok) return new NextResponse("Forbidden", { status: 403 });
   const body = await req.json().catch(() => ({}));
   const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
-  if (body.action === "recheck") { try { return NextResponse.json(await recheckReview(db, { limit: 200 })); } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
+  if (body.action === "recheck") { try {
+    const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
+    return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });
+  } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
   try { return NextResponse.json(await runCrawl(process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient, { sourceId: body.sourceId || undefined, budgetMs: 50_000, discover: body.discover !== false })); }
   catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }

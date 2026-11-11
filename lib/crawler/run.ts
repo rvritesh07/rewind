@@ -8,6 +8,7 @@ import { getBinary, getText } from "./fetcher";
 import type { Link, ProgramRow, Source, SubjectRow } from "./types";
 import { pdfLines } from "../rebuild/extract";
 import { parsePaper, scoreContent } from "../rebuild/parse";
+import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
@@ -93,6 +94,10 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   let rq = sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "new");
   if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
   sum.remaining = (await rq).count || 0;
+  if (Date.now() < deadline - 40_000) {
+    try { const f = await fixMissingFigures(sb, { limit: 8, deadline, log }); if (f.fixed || f.pulled) sum.notes.push(`Diagrams: ${f.fixed} paper(s) fixed, ${f.pulled} taken offline until checked`); }
+    catch (e) { sum.notes.push(`Diagram backfill: ${(e as Error).message}`); }
+  }
   if (Date.now() < deadline - 3000) {
     try { const r = await recheckReview(sb, { sourceId: opts.sourceId, limit: 60, log }); if (r.published) { sum.published += r.published; sum.notes.push(`${r.published} paper(s) from the Inbox filed by the latest rules`); } }
     catch (e) { sum.notes.push(`Inbox re-check: ${(e as Error).message}`); }
@@ -143,6 +148,47 @@ export async function recheckReview(sb: SupabaseClient, opts: { sourceId?: strin
     }
     await sb.from("crawl_items").update({ status: "published", reason: null, paper_id: paper.id, suggested: { ...g, subject_id }, updated_at: now }).eq("id", it.id);
     out.published++; log(`re-check published ${g.subject_name || subject_id} ${g.year}`);
+  }
+  return out;
+}
+
+// Backfill: papers read before the crawler could cut diagrams. Downloads the PDF again (only the diagrams are kept),
+// cuts the figures and re-scores. Inbox papers that come out complete are then filed by recheckReview; a live paper that
+// still can't show its diagram is taken offline and sent to the Inbox, so students never meet a "see the original" dead end.
+export async function fixMissingFigures(sb: SupabaseClient, opts: { limit?: number; deadline?: number; log?: (s: string) => void } = {}) {
+  const log = opts.log || (() => {}); const deadline = opts.deadline ?? Date.now() + 50_000;
+  const out = { fixed: 0, still: 0, pulled: 0, skipped: 0 };
+  const tried = (c: PaperContent) => /\bbackfill\b/.test(c.figLog || "");
+  const { data: srcs } = await sb.from("crawl_sources").select("*"); const byId = new Map(((srcs || []) as Source[]).map((x) => [x.id, x]));
+  const work = async (url: string, sourceId: string | null, content: PaperContent) => {
+    const s = sourceId ? byId.get(sourceId) : undefined;
+    const bytes = await getBinary(url, MAX_PDF, { skipRobots: !!s?.ignore_robots });
+    if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) throw new Error("not a PDF");
+    const r = await cutFiguresFromPdf(sb, content, bytes, { useAI: aiEnabled(), budgetMs: Math.max(15_000, Math.min(60_000, deadline - Date.now() - 5000)) });
+    content.figLog = `backfill · ${r.log}`.slice(0, 1500); scoreContent(content);
+    return !missingFigures(content);
+  };
+  // 1) Inbox
+  const MISSING = "%figure(s) missing%"; // set by scoreContent on papers with a diagram that isn't cut out yet
+  const { data: items } = await sb.from("crawl_items").select("id,url,entry,source_id,content").eq("status", "review").not("source_id", "is", null).filter("content->quality->>notes", "ilike", MISSING).order("updated_at").limit(50);
+  for (const it of (items || []) as Array<{ id: string; url: string; entry: string; source_id: string; content: PaperContent }>) {
+    if (Date.now() > deadline - 25_000 || out.fixed + out.still >= (opts.limit ?? 10)) break;
+    if (!missingFigures(it.content) || tried(it.content) || it.entry) { continue; }
+    try { const ok = await work(it.url, it.source_id, it.content); await sb.from("crawl_items").update({ content: it.content }).eq("id", it.id); if (ok) out.fixed++; else out.still++; log(`figures ${ok ? "fixed" : "still missing"}: ${it.url}`); }
+    catch (e) { out.skipped++; it.content.figLog = `backfill · error: ${(e as Error).message}`.slice(0, 300); await sb.from("crawl_items").update({ content: it.content }).eq("id", it.id); }
+  }
+  // 2) Live papers
+  const { data: live } = await sb.from("papers").select("id,source_url,source_id,content").eq("published", true).eq("origin", "third_party").not("source_url", "is", null).filter("content->quality->>notes", "ilike", MISSING).limit(50);
+  for (const p of (live || []) as Array<{ id: string; source_url: string; source_id: string | null; content: PaperContent }>) {
+    if (Date.now() > deadline - 25_000 || out.fixed + out.still >= (opts.limit ?? 10)) break;
+    if (!missingFigures(p.content) || tried(p.content)) continue;
+    let ok = false;
+    try { ok = await work(p.source_url, p.source_id, p.content); } catch (e) { p.content.figLog = `backfill · error: ${(e as Error).message}`.slice(0, 300); }
+    if (ok) { await sb.from("papers").update({ content: p.content }).eq("id", p.id); out.fixed++; log(`live paper fixed: ${p.id}`); continue; }
+    // can't show the diagram: offline + back to the Inbox (approving it there puts it live again)
+    await sb.from("papers").update({ content: p.content, published: false }).eq("id", p.id);
+    await sb.from("crawl_items").update({ status: "review", content: p.content, reason: "Taken offline: a diagram could not be cut from the original — check before publishing", updated_at: new Date().toISOString() }).eq("paper_id", p.id);
+    out.pulled++; out.still++; log(`live paper pulled back: ${p.id}`);
   }
   return out;
 }
@@ -244,6 +290,12 @@ async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType
     catch (e) { sum.errors++; await done({ status: "error", reason: `Could not read PDF: ${(e as Error).message}`.slice(0, 300), suggested: g }); return; }
   }
   try { content.source = { name: new URL(it.url).hostname.replace(/^www\./, ""), url: s.url }; } catch { /* keep going */ }
+  // Diagrams: cut them out of the PDF's pages and put them under their questions (a paper missing one never goes live on its own).
+  if (missingFigures(content) && runDeadline - Date.now() > 20_000) {
+    try { const r = await cutFiguresFromPdf(sb, content, bytes, { useAI: aiEnabled() && !aiOut, budgetMs: Math.min(60_000, runDeadline - Date.now() - 8000) }); content.figLog = r.log; log(`figures: ${r.log}`); }
+    catch (e) { content.figLog = `figure error: ${(e as Error).message}`.slice(0, 300); }
+    scoreContent(content);
+  }
   await nameFromPaper(sb, it, s, g, content, programs, subjects);
   const q = content.quality!;
   const good = g.confident && q.score >= REBUILD_MIN_SCORE && !q.garbled && q.questions >= 3; // long-answer papers can have only 3–4 questions

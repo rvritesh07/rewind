@@ -210,7 +210,7 @@ export function Inbox() {
     let { data: p, error } = await sb.from("papers").insert({ ...key, ...fields }).select("id").single();
     if (error?.code === "23505") { // the paper is already on the site: the version just approved replaces it
       const { data: ex } = await sb.from("papers").select("id").match(key).maybeSingle();
-      if (ex) ({ data: p, error } = await sb.from("papers").update(fields).eq("id", ex.id).select("id").single());
+      if (ex) ({ data: p, error } = await sb.from("papers").update({ ...fields, published: true }).eq("id", ex.id).select("id").single());
     }
     if (error || !p) { setMsg({ ok: false, t: error?.message || "Could not save the paper." }); return false; }
     await sb.from("crawl_items").update({ status: "published", paper_id: p.id, updated_at: new Date().toISOString() }).eq("id", it.id);
@@ -253,7 +253,7 @@ export function Inbox() {
       const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ action: "recheck" }) });
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
       if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
-      setMsg({ ok: true, t: `Re-checked ${j.checked}: ${j.published} filed and live, ${j.still} still need you.` }); load();
+      setMsg({ ok: true, t: `Re-checked ${j.checked}: ${j.published} filed and live, ${j.still} still need you.${j.figures ? ` Diagrams: ${j.figures.fixed} fixed${j.figures.pulled ? `, ${j.figures.pulled} live paper(s) taken offline until checked` : ""}.` : ""}` }); load();
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
     setRechecking(false);
   };

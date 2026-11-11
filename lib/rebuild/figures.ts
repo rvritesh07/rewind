@@ -189,3 +189,24 @@ export async function locateFigures(images: Array<{ data: string }>, ai: Array<{
   if (!out.length) local.forEach((regs, p) => regs.forEach((r) => { if (!(p === 0 && r[2] < 180)) out.push({ page: p + 1, box: r, question: "" }); }));
   return out;
 }
+
+// One call for server-side papers (crawler, backfill): PDF bytes → page images → find each diagram → place it under its
+// question → cut it out. The whole source PDF is never stored — only the diagrams that belong to the questions.
+// useAI=false (AI quota used up) still works: drawings found on the pages go, in reading order, to the questions marked as having one.
+export async function cutFiguresFromPdf(sb: SupabaseClient, c: PaperContent, bytes: Uint8Array, opts: { useAI?: boolean; budgetMs?: number } = {}): Promise<{ cut: number; log: string }> {
+  const log: string[] = [];
+  if (!hasFigureHints(c)) return { cut: 0, log: "no figure questions" };
+  const { pdfToImages } = await import("./render");
+  const images = await pdfToImages(bytes, { maxPages: 12 }); log.push(`pages:${images.length}`);
+  if (!images.length) return { cut: 0, log: log.join(" · ") };
+  let ai: Awaited<ReturnType<typeof import("./ai").findFigures>> = null;
+  if (opts.useAI !== false) {
+    try { const { findFigures } = await import("./ai"); ai = await findFigures(images, opts.budgetMs ?? 60_000); log.push(`ai:${ai === null ? "failed" : ai.length}`); }
+    catch (e) { log.push(`ai error:${(e as Error).message}`); }
+  } else log.push("ai:skipped");
+  const found = await locateFigures(images, ai); log.push(`found:${found.length}`);
+  if (found.length) placeFigures(c, found);
+  let cut = 0;
+  for (let tries = 0; tries < 2; tries++) { try { cut = await cropFigures(sb, c, images); log.push(`cropped:${cut}`); break; } catch (e) { log.push(`crop error:${(e as Error).message}`); } }
+  return { cut, log: log.join(" · ") };
+}
