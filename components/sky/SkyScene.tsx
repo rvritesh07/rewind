@@ -31,7 +31,7 @@ export default function SkyScene() {
     // header floats clear over the sky until the hero scrolls away
     const html = document.documentElement; html.classList.add("sky-home-on");
     const heroEl = home.querySelector(".sky-hero") as HTMLElement;
-    const top = () => html.classList.toggle("sky-top", heroEl.getBoundingClientRect().bottom > 140);
+    const top = () => html.classList.toggle("sky-top", scrollY < 8 && heroEl.getBoundingClientRect().bottom > 140);
     top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
@@ -56,7 +56,7 @@ export default function SkyScene() {
           return { k: d >= 1 ? 0 : Math.min(1, (1 - d) / 0.45), side: x < b.cx ? -1 : 1 };   // only right under and beside him
         };
         const o = fringe ? { noGround: true, press, profile: PROF.fringe, max: 140, sparse: 9, blade: 0.32, shade: 0.75, wind: 2.2 }
-          : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 5000 : 14000, sparse: small ? 13 : 11, blade: c.dataset.profile === "hill" ? 1 : 0.8 };
+          : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 8000 : 14000, sparse: small ? 8 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.62 : 0.9) : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
       const heroM = ctls.find((x) => (x.el as HTMLElement).classList.contains("hero-meadow"));

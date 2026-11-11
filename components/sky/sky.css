@@ -1,6 +1,6 @@
 /* ===== Rewind Sky home ===== */
 .sky-home{--meadow-zone:clamp(210px,22vw,300px);--sk-bg:#eef4fb;--sk-card:#fff;--sk-glass:rgba(255,255,255,.74);--sk-ink:#0e1a2c;--sk-ink2:#58667c;--sk-line:rgba(14,26,44,.1);--sk-acc:#1d5fd1;--sk-chip:#eef3fa;--sk-shadow:0 30px 70px -36px rgba(16,50,110,.6);--sk-still:url(/sky/sky-day.webp);
-  background:linear-gradient(180deg,var(--sk-bg),transparent 900px);color:var(--sk-ink);overflow-x:clip}
+  background:var(--bg);color:var(--sk-ink);overflow-x:clip}
 .sky-home[data-sky="sunset"]{--sk-acc:#7a4fc0;--sk-bg:#f6efee;--sk-chip:#f5ecee;--sk-still:url(/sky/sky-sunset.webp)}
 /* the evening sky only changes the pictures; colours of cards and text follow the site light/dark theme */
 .sky-home[data-sky="night"]{--sk-still:url(/sky/sky-night.webp);--sk-bg:#dfe6f2}
@@ -203,3 +203,6 @@ html.sky-top .header .logo,html.sky-top .header .nav a{color:#fff;text-shadow:0 
 html.sky-top .header .logo svg rect:first-child{fill:rgba(0,0,0,.35)}
 html.sky-top .header .um-btn,html.sky-top .header .hd-right>a,html.sky-top .header .hd-right>button{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 html.sky-home-on:not(.sky-top) .header{background:color-mix(in srgb,var(--surface) 62%,transparent)!important;backdrop-filter:saturate(1.4) blur(16px)!important;-webkit-backdrop-filter:saturate(1.4) blur(16px)!important}
+
+/* the meadow fades into the page instead of ending on a hard line */
+.sky-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;z-index:8;pointer-events:none;background:linear-gradient(180deg,transparent,var(--bg))}
