@@ -31,6 +31,7 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
   });
   const [open, setOpen] = useState<Key | null>(initial && (initial.body || initial.category || initial.q) ? null : "category");
   const [filter, setFilter] = useState("");
+  const [folded, setFolded] = useState(Boolean(initial && (initial.body || initial.category)));   // phones: a one-line summary until tapped
 
   const inCat = facets.filter((f) => f.category_id === s.category);
   const inBody = inCat.filter((f) => f.body_id === s.body);
@@ -85,7 +86,10 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
     </div>);
   const label = (k: Key) => opts[k].find((o) => o.id === s[k])?.t;
   return (
-    <div className="pf" style={{ ["--pf-n" as string]: steps.length }}>
+    <div className={`pf${folded ? " folded" : ""}`} style={{ ["--pf-n" as string]: steps.length }}>
+      {folded && <button type="button" className="pf-sum" onClick={() => setFolded(false)}>
+        <span className="tx"><small>{hi ? "फ़िल्टर" : "Filters"}</small><b>{steps.map((k) => label(k)).filter(Boolean).join(" · ") || (hi ? "चुनें" : "Choose")}</b></span>
+        <span className="pf-edit">{hi ? "बदलें" : "Change"}</span></button>}
       <div className="pf-fields">
         {steps.map((k) => (
           <div className="pf-cell" key={k}>
