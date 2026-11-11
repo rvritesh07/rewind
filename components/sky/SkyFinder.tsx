@@ -16,11 +16,11 @@ const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
 const SW = ["/sky/sky-day.webp", "/sky/sky-sunset.webp", "/sky/sky-night.webp"];
 // line icons for the four categories (school boards, entrance exams, universities, government jobs)
 const CAT_KEY = (id: string, name: string) => { const x = `${id} ${name}`.toLowerCase(); return /school|board/.test(x) ? "school" : /entr/.test(x) ? "entrance" : /univ/.test(x) ? "university" : /govt|gov|job/.test(x) ? "govt" : "school"; };
-const ICON: Record<string, string> = {
-  school: "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M8 7h8M8 11h6",
-  entrance: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01",
-  university: "M2 9l10-5 10 5-10 5zM6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9v6",
-  govt: "M3 21h18M4 10h16M12 3l9 5H3zM6 10v8M10 10v8M14 10v8M18 10v8",
+const ICON: Record<string, string> = {   // rounded line icons (Lucide style)
+  school: "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
+  entrance: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4z",
+  university: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
+  govt: "M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z",
 };
 const CHEV = <span className="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>;
 function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt) {
@@ -88,7 +88,7 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
         {list.map((o, i) => (
           <button key={o.id} type="button" role="option" aria-selected={s[open] === o.id} disabled={o.soon} className={`opt${o.soon ? " soon" : ""}${s[open] === o.id ? " on" : ""}`}
             style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }} onClick={() => choose(open, o.id)}>
-            {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
+            {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
             <span className="tx"><b>{o.t}</b>{o.sub && o.sub !== o.t && <small>{o.sub}</small>}</span>
           </button>))}
         {!list.length && <p className="pf-none">{hi ? "कुछ नहीं मिला" : "Nothing matches"}</p>}
