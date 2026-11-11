@@ -1386,3 +1386,12 @@ html.rw-splash[data-theme="dark"] .rw-splash-ov { background: #1B2340 }
 .ac-list li { min-width: 0 }
 .vf { grid-template-columns: minmax(0, 1fr); justify-items: center } .vf-card { max-width: 100%; min-width: 0 }
 .ts-box { max-width: 100%; overflow: hidden }
+/* Phone footer: just the essentials (the rest lives in the menu and bottom bar) */
+@media (max-width: 760px) {
+  .footer { margin-top: 36px; padding-block: 16px 18px; border-top: 1px solid var(--line) }
+  .fgrid, .flinks .fl-wide { display: none }
+  .flinks { margin: 0; padding: 0; border: 0; gap: 0; justify-content: center }
+  .flinks a { font-size: .85rem; font-weight: 600; padding: 6px 10px; color: var(--ink-2) }
+  .flinks a + a::before { content: "·"; margin-right: 10px; margin-left: -10px; color: var(--ink-3); position: relative; left: -1px }
+  .fnote { margin-top: 6px; padding-top: 0; border: 0; font-size: .68rem; line-height: 1.5; letter-spacing: 0 }
+}
