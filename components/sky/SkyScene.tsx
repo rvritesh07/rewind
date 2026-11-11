@@ -12,6 +12,8 @@ const load = (src: string) => new Promise<void>((ok, bad) => {
   const s = document.createElement("script"); s.src = src; s.async = true; s.dataset.sky = src; s.onload = () => ok(); s.onerror = () => bad(); document.head.appendChild(s);
 });
 export const skyMode = () => {
+  const pick = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/);   // chosen in Menu → Preferences → Sky
+  if (pick) return pick[1];
   const t = document.documentElement.dataset.theme;
   const dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
   if (dark) return "night";
@@ -79,7 +81,10 @@ export default function SkyScene() {
     })();
     const mo = new MutationObserver(() => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => { gone = true; removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on"); html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
+    const onPick = () => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); };
+    addEventListener("rw-sky", onPick);
+    const tick = window.setInterval(onPick, 5 * 60 * 1000);   // auto mode moves from day to dusk to night while the page is open
+    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on"); html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
   }, []);
   return (
     <div ref={root} className="sky-scene" aria-hidden="true">

@@ -7,7 +7,7 @@ export default function SkySearch({ lang, total, yearsFrom, yearsTo }: { lang: L
   const router = useRouter(); const [q, setQ] = useState(""); const hi = lang === "hi";
   const [greet, setGreet] = useState(hi ? "आज क्या रिवाइज़ कर रहे हैं?" : "What are you revising today?");
   useEffect(() => {
-    const h = new Date().getHours(); const night = h >= 19 || h < 5;
+    const h = new Date().getHours(); const pick = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/)?.[1]; const night = pick ? pick === "night" : h >= 19 || h < 5;
     setGreet(hi ? (h < 5 ? "देर रात तक पढ़ाई? " : h < 12 ? "सुप्रभात। " : h < 17 ? "नमस्ते। " : "शुभ संध्या। ") + (night ? "आज रात क्या रिवाइज़ कर रहे हैं?" : "आज क्या रिवाइज़ कर रहे हैं?")
       : (h < 5 ? "Up late? " : h < 12 ? "Good morning. " : h < 17 ? "Good afternoon. " : "Good evening. ") + (night ? "What are you revising tonight?" : "What are you revising today?"));
   }, [hi]);

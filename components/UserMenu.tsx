@@ -53,6 +53,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const [theme, setTheme] = useState<Theme>("auto");
   const [ui, setUi] = useState<"sky" | "classic">("sky");
   useEffect(() => { const m = document.cookie.match(/(?:^|; )ui=(sky|classic)/); setUi(m ? (m[1] as "sky" | "classic") : process.env.NEXT_PUBLIC_UI === "classic" ? "classic" : "sky"); }, []);
+  const [sky, setSky] = useState<"auto" | "day" | "sunset" | "night">("auto");
+  useEffect(() => { const m = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/); setSky(m ? (m[1] as "day" | "sunset" | "night") : "auto"); }, []);
+  const pickSky = (x: "auto" | "day" | "sunset" | "night") => {
+    setSky(x); document.cookie = x === "auto" ? "sky=; path=/; max-age=0; samesite=lax" : `sky=${x}; path=/; max-age=31536000; samesite=lax`;
+    window.dispatchEvent(new Event("rw-sky"));
+  };
   const pickUi = (x: "sky" | "classic") => { setUi(x); document.cookie = `ui=${x}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
@@ -162,6 +168,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
             <div className="um-seg" role="group" aria-label={lang === "hi" ? "डिज़ाइन" : "Style"}>
               {(["sky", "classic"] as const).map((x) => <button key={x} type="button" aria-pressed={ui === x} onClick={() => pickUi(x)}>{x === "sky" ? (lang === "hi" ? "स्काई" : "Sky") : (lang === "hi" ? "क्लासिक" : "Classic")}</button>)}
             </div></div>
+          {ui === "sky" && <div className="um-row"><span>{lang === "hi" ? "आसमान" : "Sky"}</span>
+            <div className="um-seg um-sky" role="group" aria-label={lang === "hi" ? "आसमान" : "Sky"}>
+              {(["auto", "day", "sunset", "night"] as const).map((x) => <button key={x} type="button" aria-pressed={sky === x} onClick={() => pickSky(x)}
+                title={x === "auto" ? (lang === "hi" ? "आपके समय के हिसाब से" : "Follows your local time") : undefined}>
+                {lang === "hi" ? { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }[x] : { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }[x]}</button>)}
+            </div></div>}
         </div>
 
         {user && <button type="button" className="um-out" onClick={signOut}><Ic d={I.out} />{t.out}</button>}

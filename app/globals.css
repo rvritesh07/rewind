@@ -788,6 +788,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } a.s
 .um-seg button svg { width: 15px; height: 15px }
 .um-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(14,26,58,.14) }
 .um-seg.ic button { padding: 6px 9px }
+.um-seg.um-sky button { padding: 6px 8px; font-size: .8rem }
 .um-out { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 4px; padding: 11px; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: transparent; color: #C0392B; font-weight: 700; font-size: .92rem; cursor: pointer }
 .um-out:hover { background: color-mix(in srgb, #C0392B 8%, var(--surface)) }
 .um-out svg { width: 18px; height: 18px }
