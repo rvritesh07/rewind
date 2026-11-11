@@ -34,6 +34,7 @@ export default async function SkyHome() {
 
   return (
     <main className="sky-home">
+      {["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map((h) => <link key={h} rel="preload" as="script" href={h} />)}
       <section className="sky-hero">
         <SkyScene />
         <div className="wrap sky-copy">

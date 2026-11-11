@@ -63,6 +63,7 @@ export default function SkyScene() {
           : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
+      requestAnimationFrame(() => hero.classList.add("grass-live"));   // live grass fades in over the identical still
       const heroM = ctls.find((x) => (x.el as HTMLElement).classList.contains("hero-meadow"));
       const bc = home.querySelector(".sky-boy") as HTMLCanvasElement | null;
       if (bc) { try { boy = w.RewindReader?.(bc, "/sky/boy-cut.webp", "/sky/rig.png", () => {
@@ -95,6 +96,7 @@ export default function SkyScene() {
         <canvas className="sky-boy" />
         <canvas className="sky-meadow fringe" />
       </div>
+      <div className="meadow-still" />
       <canvas className="sky-meadow hero-meadow" data-profile="hill" />
       <canvas className="sky-meadow sky-bokeh" data-profile="bokeh" />
     </div>

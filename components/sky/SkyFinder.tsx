@@ -50,6 +50,8 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
     year: [...new Set(inSem.filter((f) => !s.subject || f.subject_id === s.subject).map((f) => f.year))].sort((a, b) => b - a).map((y) => ({ id: String(y), t: String(y) })),
   };
   const steps = ORDER.filter((k) => (k === "session" ? sems.length > 0 : k === "year" ? withYear : true));
+  // show a box only once the one before it is answered (session/year are optional and never block)
+  const shown = steps.filter((k) => { const i = steps.indexOf(k); return i === 0 || steps.slice(0, i).every((p) => p === "session" || p === "year" || s[p]); });
   const reached = (k: Key) => { const i = steps.indexOf(k); return i === 0 || steps.slice(0, i).every((p) => p === "session" || p === "year" || s[p]); };
 
   const choose = (k: Key, id: string) => {
@@ -86,19 +88,19 @@ export default function SkyFinder({ facets, cats, lang, initial, withYear = fals
     </div>);
   const label = (k: Key) => opts[k].find((o) => o.id === s[k])?.t;
   return (
-    <div className={`pf${folded ? " folded" : ""}`} style={{ ["--pf-n" as string]: steps.length }}>
+    <div className={`pf${folded ? " folded" : ""}`} style={{ ["--pf-n" as string]: shown.length }}>
       {folded && <button type="button" className="pf-sum" onClick={() => setFolded(false)}>
         <span className="tx"><small>{hi ? "फ़िल्टर" : "Filters"}</small><b>{steps.map((k) => label(k)).filter(Boolean).join(" · ") || (hi ? "चुनें" : "Choose")}</b></span>
         <span className="pf-edit">{hi ? "बदलें" : "Change"}</span></button>}
       <div className="pf-fields">
-        {steps.map((k) => (
+        {shown.map((k) => (
           <div className="pf-cell" key={k}>
             <button type="button" className="fld" disabled={!reached(k)} aria-haspopup="listbox" aria-expanded={open === k} onClick={() => { setFilter(""); setOpen(open === k ? null : k); }}>
               <span className="tx"><small>{L[k]}</small><b className={label(k) ? "" : "ph"}>{label(k) || (k === "year" ? (hi ? "सभी साल" : "All years") : hi ? "चुनें" : "Choose")}</b></span>{CHEV}
             </button>
             {open === k && <div className="pf-inline">{pop}</div>}
           </div>))}
-        <button type="button" className="pf-show" disabled={!s.category} onClick={go}>{hi ? "पेपर दिखाएँ" : "Show papers"} →</button>
+        {s.category && <button type="button" className="pf-show" onClick={go}>{hi ? "पेपर दिखाएँ" : "Show papers"} →</button>}
       </div>
       <div className="pf-below">{pop}</div>
     </div>
