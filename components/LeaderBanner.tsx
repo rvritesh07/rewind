@@ -1,5 +1,5 @@
 import Link from "next/link";
-import MascotCheer from "./MascotCheer";
+import Rewi from "./Rewi";
 import type { Lang } from "@/lib/i18n";
 import type { LbRow, LbSummary } from "@/lib/leaderboard";
 
@@ -14,7 +14,7 @@ export default function LeaderBanner({ lang, top, sum, compact = false }: { lang
     : (hi ? "इस हफ़्ते अभी तक किसी ने पेपर नहीं डाला। एक पेपर अपलोड करें और लीडरबोर्ड पर सबसे ऊपर आएँ।" : "Nobody has shared a paper yet this week. Upload one and you're at the top of the board.");
   return (
     <section className={`lb-banner${compact ? " compact" : ""}`} aria-label={hi ? "लीडरबोर्ड" : "Leaderboard"}>
-      <div className="lb-b-art"><MascotCheer /></div>
+      <div className="lb-b-art"><Rewi name="paper-hero" /></div>
       <div className="lb-b-text">
         <span className="lb-b-eye">{hi ? "🏆 पेपर हीरो लीडरबोर्ड" : "🏆 Paper Hero leaderboard"}</span>
         <h2>{title}</h2>

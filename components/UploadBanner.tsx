@@ -1,16 +1,10 @@
 import Link from "next/link";
+import Rewi from "./Rewi";
 import type { Lang } from "@/lib/i18n";
 
 // The phone-scans-a-sheet loop, shared by the homepage banner and the upload page header.
 function Art() {
-  return (
-    <div className="upb-art" aria-hidden="true">
-      <div className="upb-shelf"><i /><i /><i /><span className="upb-count">+1</span></div>
-      <div className="upb-sheet"><b /><i /><i /><i /><i /><i /></div>
-      <div className="upb-phone"><span className="upb-scan" /><span className="upb-cnr" /></div>
-      <span className="upb-spark s1" /><span className="upb-spark s2" /><span className="upb-spark s3" />
-    </div>
-  );
+  return <div className="upb-rewi"><Rewi name="upload" /></div>;
 }
 
 // Homepage call to share a paper.

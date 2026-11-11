@@ -1,6 +1,6 @@
 import Link from "next/link";
+import Rewi from "@/components/Rewi";
 import Finder from "@/components/Finder";
-import Mascot from "@/components/Mascot";
 import { BigSearch } from "@/components/ClientBits";
 import { IWa } from "@/components/Icons";
 import { getCategories, getFacets } from "@/lib/data";
@@ -28,7 +28,7 @@ export default async function Home() {
           <p className="sub">{hi ? "CBSE, GATE और यूनिवर्सिटी सेमेस्टर के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "CBSE, GATE and university semester papers. Search, open and download in seconds."}</p>
           <BigSearch lang={lang} />
         </div>
-        <div className="art"><Mascot /></div>
+        <div className="art"><Rewi name="hero" /></div>
       </div></section>
 
       <div className="wrap">
