@@ -1374,3 +1374,9 @@ html.rw-splash[data-theme="dark"] .rw-splash-ov { background: #1B2340 }
 .rw-splash-icon { position: absolute; left: 50%; top: 50%; width: calc(100% / 2.4); transform: translate(-50%, -50%); border-radius: 22% }
 .rw-splash-anim { position: absolute; inset: 0 } .rw-splash-ov.live .rw-splash-icon { opacity: 0 }
 @media (max-width: 760px) { .up-out { grid-template-columns: 84px minmax(0, 1fr) } }
+/* Rewi on phones: art above the heading, a good size, no empty gaps */
+@media (max-width: 760px) {
+  .upb-rewi { order: -1 } .upb-rewi .rewi { max-width: 190px }
+  .lb-hero .wrap, .sp-hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  .lb-hero-art, .sp-art { order: -1 } .lb-hero-art .rewi, .sp-art .rewi { max-width: 180px }
+}
