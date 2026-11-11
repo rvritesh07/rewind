@@ -12,7 +12,22 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
   return (data || []) as T[];
 }
 
-export const getFacets = () => rpc<Facet>("catalog_facets_v2");
+// The database returns at most 1,000 rows per request. The catalog has one row per board/class/subject/year/session
+// (thousands), so read it page by page in a fixed order — otherwise counts are a random, shrinking subset.
+const PAGE = 1000;
+export async function getFacets(): Promise<Facet[]> {
+  const sb = supabase(); if (!sb) return [];
+  const out: Facet[] = [];
+  for (let from = 0; from < 200_000; from += PAGE) {
+    const { data, error } = await sb.rpc("catalog_facets_v2")
+      .order("category_id").order("body_id").order("program_id").order("subject_id").order("year").order("variant")
+      .range(from, from + PAGE - 1);
+    if (error) { console.error("catalog_facets_v2", error.message); break; }
+    out.push(...((data || []) as Facet[]));
+    if (!data || data.length < PAGE) break;
+  }
+  return out;
+}
 export const getRecent = (n = 8) => rpc<Paper>("recent_papers", { p_limit: n });
 export const getRelated = (id: string, n = 12) => rpc<Paper>("related_papers", { p_id: id, p_limit: n });
 export const getNotes = (bodyId: string) => (UUID.test(bodyId) ? rpc<Note>("body_notes", { p_body: bodyId }) : Promise.resolve([]));
@@ -56,8 +71,14 @@ export async function getCategories(): Promise<Category[]> {
 export async function getAllIds(): Promise<{ id: string; created_at: string }[]> {
   const sb = supabase();
   if (!sb) return [];
-  const { data } = await sb.from("papers").select("id,created_at").eq("published", true).limit(50000);
-  return data || [];
+  const out: { id: string; created_at: string }[] = [];
+  for (let from = 0; from < 200_000; from += PAGE) {
+    const { data, error } = await sb.from("papers").select("id,created_at").eq("published", true).order("id").range(from, from + PAGE - 1);
+    if (error) { console.error("sitemap ids", error.message); break; }
+    out.push(...(data || []));
+    if (!data || data.length < PAGE) break;
+  }
+  return out;
 }
 
 // Credit for students who share papers (first name only), and the leaderboard.
