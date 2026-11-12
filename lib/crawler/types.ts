@@ -1,4 +1,4 @@
-export type Rule = { match: string; program_id?: string; variant?: string; subject?: string };
+export type Rule = { match: string; program_id?: string; variant?: string; subject?: string; year?: number };
 export type Source = {
   id: string; name: string; url: string; body_id: string; default_program_id: string | null;
   link_pattern: string; follow_pattern: string | null; exclude_pattern: string | null; max_pages: number;

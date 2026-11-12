@@ -68,4 +68,77 @@ export async function jpscDiscover(s: Source, until: number, log: (m: string) =>
   return { links, state, note: `JPSC: read ${done} of ${exams.length} exam(s), ${Object.keys(state.folders).length} known${stopped ? `; paused — ${stopped}` : ""}` };
 }
 
-export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover };
+// BPSC "Question Booklets" (https://bpsc.bihar.gov.in/question-booklets/): a tree of drop-downs (exam family → exam →
+// paper group) filled in by the site's own WordPress calls: admin-ajax.php "get_children" (sub-items) and
+// "get_question_booklets_pdfs" (the PDFs of an item: address + paper name). The page carries the call's key (nonce).
+// include_pattern is tested on the item path ("Combined Competitive Examinations (CCE) > 70th … > …"), so only the exam
+// families that are set up are opened. A walk that does not finish in one run carries on in the next (state.queue);
+// after a full walk the tree is read again only every few days (state.walkedAt), leaving runs free for downloading.
+type BpscNode = { id: string; title: string; c: boolean; p: boolean; path: string[] };
+type BpscState = { queue: BpscNode[]; walkedAt: number | null };
+const BPSC_REWALK_DAYS = 3;
+export async function bpscDiscover(s: Source, until: number, log: (m: string) => void = () => {}): Promise<Discovered> {
+  const opt = { skipRobots: !!s.ignore_robots };
+  const prev = (s.adapter_state || {}) as Partial<BpscState>;
+  const state: BpscState = { queue: Array.isArray(prev.queue) ? prev.queue : [], walkedAt: prev.walkedAt || null };
+  const keepRe = s.include_pattern ? new RegExp(s.include_pattern, "i") : null;
+  const skipRe = s.exclude_pattern ? new RegExp(s.exclude_pattern, "i") : null;
+  if (!state.queue.length && state.walkedAt && Date.now() - state.walkedAt < BPSC_REWALK_DAYS * 86400_000) {
+    const d = Math.floor((Date.now() - state.walkedAt) / 86400_000);
+    return { links: [], state, note: `BPSC: list read ${d ? `${d} day(s)` : "today"}; read again after ${BPSC_REWALK_DAYS} days` };
+  }
+  const html = await getText(s.url, opt);
+  const pm = /question_booklets_params\s*=\s*(\{[^;]*\})/.exec(html);
+  let params: { ajax_url?: string; nonce?: string } = {};
+  try { params = pm ? JSON.parse(pm[1]) : {}; } catch { /* handled below */ }
+  if (!params.ajax_url || !params.nonce) return { links: [], state, note: "BPSC: the page's list settings were not found (page changed?)" };
+  const ajax = new URL(params.ajax_url, s.url).toString();
+  const call = async (fields: Record<string, string>) => {
+    const r = await postForm(ajax, { ...fields, nonce: params.nonce! }, opt);
+    const t = await r.text(); let j: { success?: boolean; data?: Record<string, unknown> };
+    try { j = JSON.parse(t); } catch { throw new Error(`BPSC list call answered with a web page instead of data (${t.slice(0, 80)})`); }
+    if (!j.success || !j.data) throw new Error(`BPSC list call refused: ${t.slice(0, 120)}`);
+    return j.data;
+  };
+  const yes = (v: unknown) => v === true || v === 1 || v === "1" || v === "true";
+  if (!state.queue.length) {
+    const $ = cheerio.load(html);
+    state.queue = $(".question-booklets-dropdown").first().find("option").toArray()
+      .map((o) => ({ id: ($(o).attr("value") || "").trim(), title: clean($(o).text()), c: yes($(o).attr("data-has-children")), p: yes($(o).attr("data-has-pdfs")), path: [] as string[] }))
+      .filter((n) => /^\d+$/.test(n.id) && (!keepRe || keepRe.test(n.title)));
+    if (!state.queue.length) return { links: [], state, note: "BPSC: no exams in the list (page changed?)" };
+  }
+  const links: Link[] = []; let calls = 0; let stopped = "";
+  try {
+    while (state.queue.length) {
+      if (Date.now() > until - 4000) break;
+      const n = state.queue[0]; const path = [...n.path, n.title]; const heading = path.join(" > ");
+      if (n.p) {
+        const d = await call({ action: "get_question_booklets_pdfs", item_id: n.id }); calls++;
+        for (const f of (Array.isArray(d.pdfs) ? d.pdfs : []) as Array<{ file_url?: string; title?: string }>) {
+          if (!f.file_url) continue;
+          let url: string; try { url = new URL(f.file_url, s.url).toString(); } catch { continue; }
+          const name = clean(f.title || "");
+          if (skipRe && skipRe.test(`${decodeURIComponent(url)} ${name} ${heading}`)) continue;
+          links.push({ url, link_text: name, row_text: `${name} · ${heading}`.slice(0, 300), heading: heading.slice(0, 300) });
+        }
+        n.p = false; // done; children (if any) next
+        if (Date.now() > until - 4000) break;
+      }
+      let kids: BpscNode[] = [];
+      if (n.c) {
+        const d = await call({ action: "get_children", parent_id: n.id }); calls++;
+        kids = ((Array.isArray(d.children) ? d.children : []) as Array<{ id?: unknown; title?: string; has_children?: unknown; has_pdfs?: unknown }>)
+          .map((k) => ({ id: String(k.id ?? ""), title: clean(k.title || ""), c: yes(k.has_children), p: yes(k.has_pdfs), path }))
+          .filter((k) => /^\d+$/.test(k.id));
+      }
+      state.queue.splice(0, 1, ...kids); // depth first: an exam family is finished before the next starts
+    }
+  } catch (e) { stopped = (e as Error).message; }
+  if (!state.queue.length && !stopped) state.walkedAt = Date.now();
+  log(`BPSC: ${calls} list call(s), ${links.length} paper(s)${stopped ? `; stopped: ${stopped}` : ""}`);
+  const left = state.queue.length ? `; ${state.queue.length} item(s) left for the next run` : "; whole list read";
+  return { links, state, note: `BPSC: ${links.length} paper(s) listed${stopped ? `; paused — ${stopped}` : left}` };
+}
+
+export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover };

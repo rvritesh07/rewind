@@ -60,7 +60,7 @@ const ABBR: Array<[RegExp, string]> = [[/\bLit\b\.?/gi, "Literature"], [/\bEngg\
   [/\bGS\b/gi, "General Studies"], [/\bPshycology\b/gi, "Psychology"], [/\bPhilosphy\b/gi, "Philosophy"], [/\bGereral\b/gi, "General"],
   [/\bEvidance\b/gi, "Evidence"], [/\bMath\w*tics\b/gi, "Mathematics"], [/\bMechnical\b/gi, "Mechanical"], [/\bLaguage\b/gi, "Language"],
   [/\bLitrature\b/gi, "Literature"], [/\bGloblization\b/gi, "Globalization"], [/\benviroment\b/gi, "Environment"], [/\bVaterinary\b/gi, "Veterinary"],
-  [/\bIndia Penal\b/gi, "Indian Penal"], [/\bLanguage ad\b/gi, "Language and"], [/\bGENEARAL\b/gi, "General"], [/\bMinor Act\b/gi, "Minor Acts"]];
+  [/\bIndia Penal\b/gi, "Indian Penal"], [/\bLanguage ad\b/gi, "Language and"], [/\bGENEARAL\b/gi, "General"], [/\bMinor Act\b/gi, "Minor Acts"], [/\bCdpo\b/g, "CDPO"]];
 export function tidyLabel(raw: string) {
   let t = raw.replace(/\.pdf$/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
   // shouted names ("CIVIL ENGINEERING PAPER-2-SUBJECTIVE") in normal case; Roman numerals stay
@@ -72,6 +72,7 @@ export function tidyLabel(raw: string) {
   t = t.replace(/\s*[-–]\s*([IVX]+)\s*$/, " Paper $1"); // "Commerce and Accountancy -II" → "… Paper II"
   for (const [re, to] of ABBR) t = t.replace(re, to);
   t = t.replace(/\s+/g, " ").replace(/^[\s\-–·.,]+|[\s\-–·.,]+$/g, "").trim();
+  t = t.replace(/(?<=\S )(And|Of|In|The|For|With|To)(?= )/g, (w) => w.toLowerCase()); // "Animal Husbandry And …" → "and"
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // subject_rules: the first rule whose pattern matches the paper's name (tidied: "Paper-1" reads "Paper I") gives the subject
@@ -96,7 +97,10 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   // Variant: rules → default, plus the file name when a ZIP holds several sets.
   let variant = src.default_variant || "Main exam";
   for (const r of src.variant_rules as Rule[]) if (r.variant && test(r.match, ctx)) { variant = r.variant; break; }
-  const year = pickYear(item, entry, src.min_year || 1990, now, !!(src.label_selector || src.adapter));
+  let year = pickYear(item, entry, src.min_year || 1990, now, !!(src.label_selector || src.adapter));
+  // a session rule can also carry the year, for exams named by number ("68th Combined Competitive Examination" → 2023)
+  // year 0 = the exam's year is not known for sure: the paper waits in the Inbox instead of taking the year in its notice number
+  for (const r of src.variant_rules as Rule[]) if (typeof r.year === "number" && test(r.match, ctx)) { year = r.year || null; break; }
   // pages read with a label column (or a site reader) name each paper exactly: use that name, tidied, instead of guessing
   const labelled = !!(src.label_selector || src.adapter);
   const name = ruleSubject(src, item.link_text || "", program_id) || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));

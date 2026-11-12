@@ -1,0 +1,386 @@
+{
+ "name": "BPSC question booklets (CCE, Judicial, AE, Teachers)",
+ "url": "https://bpsc.bihar.gov.in/question-booklets/",
+ "mode": "file",
+ "adapter": "bpsc",
+ "enabled": true,
+ "max_pages": 1,
+ "link_pattern": "\\.pdf$",
+ "include_pattern": "^(Combined Competitive Examinations|Bihar Judicial Service|Teacher Recruitment Examinations|Assistant Engineer Civil)",
+ "exclude_pattern": "(answer[ _-]?key|model[ _-]?answer|syllabus|notice)|^(?=.*70th Combined Competitive\\s*\\(Main\\))(?=.*\\b(Essay|General Hindi|General studies|FAO|CDPO|Home Science)\\b)",
+ "default_variant": "Main exam",
+ "default_language": "Hindi + English",
+ "auto_publish": true,
+ "auto_create_subjects": true,
+ "ignore_robots": false,
+ "program_rules": [
+  {
+   "match": "Combined \\(Preliminary\\)",
+   "program_id": "b936ded6-10f3-4721-9d64-942bd8cae0cc"
+  },
+  {
+   "match": "Combined Main|Combined Competitive\\s*\\(Main\\)",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "Judicial Services? Main \\(Prelims\\)|Judicial Services? \\(?Prelim",
+   "program_id": "a43dba7c-c130-4055-bbe9-5f465f04661c"
+  },
+  {
+   "match": "Judicial Services? Main \\(Written\\)",
+   "program_id": "23098524-504e-4d26-81f4-58c8ab70020a"
+  },
+  {
+   "match": "ASSISTANT ENGINEER \\(CIVIL\\)",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "ASSISTANT ENGINEER \\(MECHANICAL\\)",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "ASSISTANT ENGINEER \\(ELECTRICAL\\)",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "TRE [123]\\.0.*For Class 0?1\\s*-\\s*0?5\\b",
+   "program_id": "63ef9bc6-fa02-414d-9bba-a02f9819a37a"
+  },
+  {
+   "match": "TRE [123]\\.0.*For Class 0?6\\s*-\\s*0?8\\b",
+   "program_id": "05b1d941-f9ed-41e0-a515-33c2e7203a55"
+  },
+  {
+   "match": "TRE [123]\\.0.*For Class 0?9\\s*-\\s*10\\b",
+   "program_id": "9c9f2cdc-6eb2-45fe-bfc8-acd1260e4136"
+  },
+  {
+   "match": "TRE [123]\\.0.*For Class 11\\s*-\\s*12\\b",
+   "program_id": "a468c468-a037-4f74-b729-16567a9266b8"
+  }
+ ],
+ "variant_rules": [
+  {
+   "match": "66th Combined",
+   "variant": "66th CCE",
+   "year": 0
+  },
+  {
+   "match": "67th Combined \\(Preliminary\\) Competitive Examination \\(Re-?Exam\\)",
+   "variant": "67th CCE (re-exam)",
+   "year": 2022
+  },
+  {
+   "match": "67th Combined \\(Preliminary\\)",
+   "variant": "67th CCE",
+   "year": 2022
+  },
+  {
+   "match": "67th Combined Main",
+   "variant": "67th CCE",
+   "year": 2022
+  },
+  {
+   "match": "67th Combined Competitive\\s*\\(Main\\)",
+   "variant": "67th CCE",
+   "year": 2023
+  },
+  {
+   "match": "68th Combined",
+   "variant": "68th CCE",
+   "year": 2023
+  },
+  {
+   "match": "Integrated 69th Combined",
+   "variant": "69th CCE",
+   "year": 2023
+  },
+  {
+   "match": "69th Combined (Main|Competitive\\s*\\(Main\\))",
+   "variant": "69th CCE",
+   "year": 2024
+  },
+  {
+   "match": "04-01-25",
+   "variant": "70th CCE (re-exam)",
+   "year": 2025
+  },
+  {
+   "match": "13-12-24",
+   "variant": "70th CCE",
+   "year": 2024
+  },
+  {
+   "match": "70th Combined (Main|Competitive\\s*\\(Main\\))",
+   "variant": "70th CCE",
+   "year": 2025
+  },
+  {
+   "match": "Integrated 71st Combined",
+   "variant": "71st CCE",
+   "year": 2025
+  },
+  {
+   "match": "71st Combined (Main|Competitive\\s*\\(Main\\))",
+   "variant": "71st CCE",
+   "year": 2026
+  },
+  {
+   "match": "32nd Bihar Judicial",
+   "variant": "32nd BJS",
+   "year": 2023
+  },
+  {
+   "match": "TRE 1\\.0",
+   "variant": "TRE 1.0",
+   "year": 2023
+  },
+  {
+   "match": "TRE 2\\.0",
+   "variant": "TRE 2.0"
+  },
+  {
+   "match": "TRE 3\\.0",
+   "variant": "TRE 3.0"
+  },
+  {
+   "match": "Advt\\.? No\\.?-?\\s*07-2020",
+   "variant": "Advt. 07/2020",
+   "year": 2022
+  },
+  {
+   "match": "Advt\\.? No\\.?-?\\s*03-2020",
+   "variant": "Advt. 03/2020",
+   "year": 0
+  },
+  {
+   "match": "Advt\\.? No\\.?-?\\s*08-2020",
+   "variant": "Advt. 08/2020",
+   "year": 0
+  },
+  {
+   "match": "Advt\\.? No\\.?-?\\s*09-2020",
+   "variant": "Advt. 09/2020",
+   "year": 0
+  },
+  {
+   "match": "Advt\\.? No\\.?-?\\s*(32|33)-2024",
+   "variant": "Advt. 32–33/2024",
+   "year": 2024
+  },
+  {
+   "match": "Advt\\.? No\\.?-?\\s*(29|30|31)-2025",
+   "variant": "Advt. 29–31/2025",
+   "year": 2025
+  }
+ ],
+ "subject_rules": [
+  {
+   "match": ".",
+   "subject": "General Studies",
+   "program_id": "b936ded6-10f3-4721-9d64-942bd8cae0cc"
+  },
+  {
+   "match": "^(.+?)\\W*\\(?\\b(FAO|CDPO)\\)?$",
+   "subject": "$1 ($2)",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^Home Science$",
+   "subject": "Home Science (CDPO)",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^General Studies\\W*(Paper)?\\W*(II|2)$",
+   "subject": "General Studies Paper II",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^General Studies\\W*(Paper)?\\W*(I|1)$",
+   "subject": "General Studies Paper I",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^Maith[ai]li\\b",
+   "subject": "Maithili Language and Literature",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^(\\w+) Language (?:&|and) Literature$",
+   "subject": "$1 Language and Literature",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^Labou?re? and Social Welfare$",
+   "subject": "Labour and Social Welfare",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^Pub(?:li|il)c Administration$",
+   "subject": "Public Administration",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "^Political Science and International Relations?$",
+   "subject": "Political Science and International Relations",
+   "program_id": "cbd4e5d7-9b37-451b-a2b0-a59b0949f906"
+  },
+  {
+   "match": "Evidence and Procedure",
+   "subject": "Law of Evidence and Procedure",
+   "program_id": "23098524-504e-4d26-81f4-58c8ab70020a"
+  },
+  {
+   "match": "General English",
+   "subject": "Paper I General English",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "General Hindi",
+   "subject": "Paper II General Hindi",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "General Engineering Science",
+   "subject": "Paper IV General Engineering Science",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "General S\\w*dies",
+   "subject": "Paper III General Studies",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "Paper VI\\b",
+   "subject": "Paper VI Civil Engineering",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "Paper V\\b",
+   "subject": "Paper V Civil Engineering",
+   "program_id": "9c46532c-9e16-4b26-9f65-4c4067bde80e"
+  },
+  {
+   "match": "General English",
+   "subject": "Paper I General English",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "General Hindi",
+   "subject": "Paper II General Hindi",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "General Engineering Science",
+   "subject": "Paper IV General Engineering Science",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "General S\\w*dies",
+   "subject": "Paper III General Studies",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "Paper VI\\b",
+   "subject": "Paper VI Mechanical Engineering",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "Paper V\\b",
+   "subject": "Paper V Mechanical Engineering",
+   "program_id": "c38b39de-2fc9-48c5-965c-c4b98e0fb6c7"
+  },
+  {
+   "match": "General English",
+   "subject": "Paper I General English",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "General Hindi",
+   "subject": "Paper II General Hindi",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "General Engineering Science",
+   "subject": "Paper IV General Engineering Science",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "General S\\w*dies",
+   "subject": "Paper III General Studies",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "Paper VI\\b",
+   "subject": "Paper VI Electrical Engineering",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "Paper V\\b",
+   "subject": "Paper V Electrical Engineering",
+   "program_id": "44dc2c34-2c54-443e-98b3-a521c91fff4e"
+  },
+  {
+   "match": "\\b(Bangli|Bangla|Bengali)$",
+   "subject": "Bengali",
+   "program_id": "63ef9bc6-fa02-414d-9bba-a02f9819a37a"
+  },
+  {
+   "match": "\\bMusic/Arts?$",
+   "subject": "Music/Art",
+   "program_id": "63ef9bc6-fa02-414d-9bba-a02f9819a37a"
+  },
+  {
+   "match": "^(?:Language, )?General Studies and (.+)$",
+   "subject": "$1",
+   "program_id": "63ef9bc6-fa02-414d-9bba-a02f9819a37a"
+  },
+  {
+   "match": "\\b(Bangli|Bangla|Bengali)$",
+   "subject": "Bengali",
+   "program_id": "05b1d941-f9ed-41e0-a515-33c2e7203a55"
+  },
+  {
+   "match": "\\bMusic/Arts?$",
+   "subject": "Music/Art",
+   "program_id": "05b1d941-f9ed-41e0-a515-33c2e7203a55"
+  },
+  {
+   "match": "^(?:Language, )?General Studies and (.+)$",
+   "subject": "$1",
+   "program_id": "05b1d941-f9ed-41e0-a515-33c2e7203a55"
+  },
+  {
+   "match": "\\b(Bangli|Bangla|Bengali)$",
+   "subject": "Bengali",
+   "program_id": "9c9f2cdc-6eb2-45fe-bfc8-acd1260e4136"
+  },
+  {
+   "match": "\\bMusic/Arts?$",
+   "subject": "Music/Art",
+   "program_id": "9c9f2cdc-6eb2-45fe-bfc8-acd1260e4136"
+  },
+  {
+   "match": "^(?:Language, )?General Studies and (.+)$",
+   "subject": "$1",
+   "program_id": "9c9f2cdc-6eb2-45fe-bfc8-acd1260e4136"
+  },
+  {
+   "match": "\\b(Bangli|Bangla|Bengali)$",
+   "subject": "Bengali",
+   "program_id": "a468c468-a037-4f74-b729-16567a9266b8"
+  },
+  {
+   "match": "\\bMusic/Arts?$",
+   "subject": "Music/Art",
+   "program_id": "a468c468-a037-4f74-b729-16567a9266b8"
+  },
+  {
+   "match": "^(?:Language, )?General Studies and (.+)$",
+   "subject": "$1",
+   "program_id": "a468c468-a037-4f74-b729-16567a9266b8"
+  }
+ ],
+ "body": "BPSC",
+ "note": "Exam dates behind each year rule are listed in the comments of the generator; year 0 = not confirmed, waits in the Inbox."
+}
