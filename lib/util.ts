@@ -15,3 +15,11 @@ export function bodyProgram(body: string, program: string, sep = " · ") {
   const n = (s: string) => (s || "").toLowerCase().replace(/[^a-z0-9ऀ-ॿ]/g, "");
   return !program || n(body) === n(program) ? body : !body ? program : `${body}${sep}${program}`;
 }
+
+// A paper's language as a short tag. English is the usual case and gets no tag; any other language does, so an English
+// and a Hindi copy of the same paper (JEE Advanced 2019 onward) never look like the same paper listed twice.
+const LANG_HI: Record<string, string> = { English: "अंग्रेज़ी", Hindi: "हिंदी", Bengali: "बांग्ला", Urdu: "उर्दू" };
+export function langTag(lang: string, language: string | null | undefined): string | null {
+  if (!language || language === "English") return null;
+  return lang === "hi" ? language.split(/\s*\+\s*/).map((x) => LANG_HI[x] || x).join(" + ") : language;
+}

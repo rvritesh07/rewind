@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { DICT, type Lang } from "@/lib/i18n";
-import { fmtSize, loc, bodyProgram, bodyLabel } from "@/lib/util";
+import { fmtSize, loc, bodyProgram, bodyLabel, langTag } from "@/lib/util";
 import type { Paper } from "@/lib/types";
 import { SaveButton, useSaved } from "./ClientBits";
 import { IDl } from "./Icons";
@@ -36,7 +36,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
               <div className="cover"><div className="ex">{bodyProgram(bodyLabel(lang, p), loc(lang, p.program, p.program_hi))}</div>
                 <Link href={`/paper/${p.id}`} className="ttl">{loc(lang, p.subject, p.subject_hi)}</Link>
                 <div className="rw"><span>{p.variant}</span><span className="yr">{p.year}</span></div></div>
-              <div className="body"><div className="tags">{p.file_size ? <span className="tag">{fmtSize(p.file_size)}</span> : null}</div>
+              <div className="body"><div className="tags">{langTag(lang, p.language) && <span className="tag">{langTag(lang, p.language)}</span>}{p.file_size ? <span className="tag">{fmtSize(p.file_size)}</span> : null}</div>
                 <div className="acts"><a className="btn dl" href={`/api/download/${p.id}`} rel="nofollow"><IDl />{t.download}</a><SaveButton id={p.id} lang={lang} /></div></div>
             </article>))}</div>
         )}

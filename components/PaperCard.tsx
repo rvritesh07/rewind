@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Paper } from "@/lib/types";
 import { DICT, type Lang } from "@/lib/i18n";
-import { fmtSize, loc, bodyProgram, bodyLabel } from "@/lib/util";
+import { fmtSize, loc, bodyProgram, bodyLabel, langTag } from "@/lib/util";
 import { SaveButton } from "./ClientBits";
 import { IDl } from "./Icons";
 
@@ -19,6 +19,7 @@ export default function PaperCard({ p, i = 0, lang }: { p: Paper; i?: number; la
       </div>
       <div className="body">
         <div className="tags">
+          {langTag(lang, p.language) && <span className="tag">{langTag(lang, p.language)}</span>}
           {p.has_solutions && <span className="tag ok">✓ {t.sol}</span>}
           {p.memory_based && <span className="tag mem">{t.mem}</span>}
           {!p.has_content && p.file_size ? <span className="tag">{fmtSize(p.file_size)}</span> : null}
