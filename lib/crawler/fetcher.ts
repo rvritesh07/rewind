@@ -16,10 +16,14 @@ async function politeFetch(url: string, init: RequestInit = {}, timeoutMs = 2000
   // one request per ~1.2 s per site, even when several papers are being read at once: each call books its own slot
   const host = new URL(url).host; const now = Date.now(); const slot = Math.max(now, (lastHit.get(host) || 0) + (SLOW_HOSTS[host] || 1200));
   lastHit.set(host, slot); if (slot > now) await sleep(slot - now);
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
+  // the time limit covers the whole exchange, body included: a site that answers but then sends the page very slowly (or
+  // never finishes) must not hold the run until the server kills it
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(new Error(`timed out after ${Math.round(timeoutMs / 1000)} s (${host})`)), timeoutMs);
   try { return await fetch(url, { ...init, headers: { ...BASE_HEADERS, ...(init.headers || {}) }, signal: ctl.signal, redirect: "follow", cache: "no-store" }); }
-  finally { clearTimeout(t); }
+  catch (e) { clearTimeout(t); throw ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : e; }
 }
+// reading a body after the limit fires throws the same "timed out" error
+const why = (e: unknown, signalReason?: unknown) => (signalReason instanceof Error ? signalReason : e instanceof Error ? e : new Error(String(e)));
 
 // Respect robots.txt the standard way: a "RewindBot" group wins over "*"; the longest matching rule decides; Allow beats Disallow on a tie.
 // A source whose owner gave written permission (crawl_sources.ignore_robots) skips the check.
@@ -55,20 +59,21 @@ type Opt = { skipRobots?: boolean };
 
 export async function getText(url: string, o: Opt = {}) {
   if (!o.skipRobots && !(await allowed(url))) throw new Error("blocked by robots.txt");
-  const r = await politeFetch(url);
-  if (!r.ok) throw new Error(`HTTP ${r.status}${r.headers.get("server") ? ` (server: ${r.headers.get("server")})` : ""}`);
-  return r.text();
+  const t0 = Date.now(); const r = await politeFetch(url, {}, 25000);
+  if (!r.ok) { await r.body?.cancel().catch(() => {}); throw new Error(`HTTP ${r.status}${r.headers.get("server") ? ` (server: ${r.headers.get("server")})` : ""}`); }
+  try { return await r.text(); } catch (e) { throw new Error(`page read failed after ${Math.round((Date.now() - t0) / 1000)} s: ${why(e).message}`); }
 }
 
 // Download with a size cap so a 900 MB file can't stall a run.
 export async function getBinary(url: string, maxBytes: number, opt: Opt = {}): Promise<Uint8Array> {
   if (!opt.skipRobots && !(await allowed(url))) throw new Error("blocked by robots.txt");
-  const r = await politeFetch(url, {}, 45000);
+  const r = await politeFetch(url, {}, 50000);
   if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
   const len = Number(r.headers.get("content-length") || 0);
   if (len && len > maxBytes) throw new Error(`file too large (${Math.round(len / 1048576)} MB)`);
   const reader = r.body.getReader(); const parts: Uint8Array[] = []; let size = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > maxBytes) { await reader.cancel(); throw new Error("file too large"); } parts.push(value); }
+  try { for (;;) { const { done, value } = await reader.read(); if (done) break; size += value.length; if (size > maxBytes) { await reader.cancel(); throw new Error("file too large"); } parts.push(value); } }
+  catch (e) { throw new Error(`download stopped at ${Math.round(size / 1024)} KB: ${why(e).message}`); }
   const out = new Uint8Array(size); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
   return out;
 }

@@ -60,7 +60,7 @@ const ABBR: Array<[RegExp, string]> = [[/\bLit\b\.?/gi, "Literature"], [/\bEngg\
   [/\bGS\b/gi, "General Studies"], [/\bPshycology\b/gi, "Psychology"], [/\bPhilosphy\b/gi, "Philosophy"], [/\bGereral\b/gi, "General"],
   [/\bEvidance\b/gi, "Evidence"], [/\bMath\w*tics\b/gi, "Mathematics"], [/\bMechnical\b/gi, "Mechanical"], [/\bLaguage\b/gi, "Language"],
   [/\bLitrature\b/gi, "Literature"], [/\bGloblization\b/gi, "Globalization"], [/\benviroment\b/gi, "Environment"], [/\bVaterinary\b/gi, "Veterinary"],
-  [/\bIndia Penal\b/gi, "Indian Penal"], [/\bLanguage ad\b/gi, "Language and"], [/\bGENEARAL\b/gi, "General"]];
+  [/\bIndia Penal\b/gi, "Indian Penal"], [/\bLanguage ad\b/gi, "Language and"], [/\bGENEARAL\b/gi, "General"], [/\bMinor Act\b/gi, "Minor Acts"]];
 export function tidyLabel(raw: string) {
   let t = raw.replace(/\.pdf$/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
   // shouted names ("CIVIL ENGINEERING PAPER-2-SUBJECTIVE") in normal case; Roman numerals stay
