@@ -276,3 +276,5 @@ html[data-sky="night"] .sky-home:not([data-sky]){--sk-still:image-set(url(/sky/s
 .sky-home[data-sky="night"] .sky-dusk{background-image:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
 .chat .lp .th,.sky-req .rq-ic{background-image:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
 }
+
+@supports (background-image:image-set(url(/sky/sky-day.avif) type("image/avif"))){.opt .sw{background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 55%,rgba(255,255,255,.18)),var(--sw2,var(--sw)) 30% 40%/320px}}

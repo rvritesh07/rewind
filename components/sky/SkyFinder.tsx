@@ -90,7 +90,7 @@ export default function SkyFinder({ facets: packed, cats, lang, initial, withYea
         {list.map((o, i) => (
           <button key={o.id} type="button" role="option" aria-selected={s[open] === o.id} disabled={o.soon} className={`opt${o.soon ? " soon" : ""}${s[open] === o.id ? " on" : ""}`}
             style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }} onClick={() => choose(open, o.id)}>
-            {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
+            {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})`, ["--sw2" as string]: `image-set(url(${o.img.replace(/\.webp$/, ".avif")}) type("image/avif"),url(${o.img}) type("image/webp"))` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
             <span className="tx"><b>{o.t}</b>{o.sub && o.sub !== o.t && <small>{o.sub}</small>}</span>
           </button>))}
         {!list.length && <p className="pf-none">{hi ? "कुछ नहीं मिला" : "Nothing matches"}</p>}
