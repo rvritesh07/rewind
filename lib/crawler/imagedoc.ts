@@ -135,10 +135,32 @@ export async function imagesRetype(sb: SupabaseClient, b: { staged: { job: strin
   // smaller pages keep the request light; text stays readable at 1100 px
   const imgs = await Promise.all(bufs.map(async (x) => ({ mime: "image/jpeg", data: (await sharp(Buffer.from(x)).resize({ width: 1100, withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer()).toString("base64") })));
   const cleanup = async () => { for (let i = 0; i < b.staged.count; i++) await r2Delete(tmpKey(b.staged.job, i)).catch(() => {}); };
-  const ai = await readWithAI({ images: imgs, pages: imgs.length }, Math.max(20_000, 250_000 - (Date.now() - t0)));
-  if ("error" in ai) { return { status: "ai failed", reason: ai.error }; }
-  if (!ai.isPaper) { await cleanup(); return { status: "skipped", reason: "AI: not a question paper" }; }
-  const content = ai.content; content.by = "ai"; content.source = { name: b.sourceName, url: b.sourceUrl };
+  // A long bilingual paper written out in one answer overflows the model's output limit, so it is read a few pages at a
+  // time and the sections are joined back together (a question cut across two reads keeps its fuller copy).
+  const CH = imgs.length > 8 ? 6 : imgs.length;
+  let content: import("../rebuild/types").PaperContent | null = null; let model = "";
+  for (let start = 0; start < imgs.length; start += CH) {
+    const part = imgs.slice(start, start + CH);
+    const left = 280_000 - (Date.now() - t0); if (left < 25_000) return { status: "ai failed", reason: "ran out of time" };
+    const ai = await readWithAI({ images: part, pages: part.length }, Math.min(left - 5000, 120_000));
+    if ("error" in ai) return { status: "ai failed", reason: `pages ${start + 1}–${start + part.length}: ${ai.error}`.slice(0, 400) };
+    if (!ai.isPaper && start === 0) { await cleanup(); return { status: "skipped", reason: "AI: not a question paper" }; }
+    model = ai.model; const c = ai.content;
+    for (const sec of c.sections) for (const q of sec.questions) for (const f of [...(q.figures || []), ...(q.parts || []).flatMap((x) => x.figures || []), ...(q.alt?.figures || [])]) if (f.page) f.page += start;
+    if (!content) { content = c; continue; }
+    for (const sec of c.sections) {
+      const last = content.sections[content.sections.length - 1];
+      if (last && (!sec.title || sec.title === last.title)) {
+        const tail = last.questions[last.questions.length - 1], head = sec.questions[0];
+        if (tail && head && tail.n === head.n) { if ((head.text || "").length > (tail.text || "").length || (head.options?.length || 0) > (tail.options?.length || 0)) last.questions[last.questions.length - 1] = head; sec.questions.shift(); }
+        last.questions.push(...sec.questions);
+      } else content.sections.push(sec);
+    }
+    if (!content.instructions.length && c.instructions.length) content.instructions = c.instructions;
+  }
+  if (!content) return { status: "ai failed", reason: "no pages" };
+  content.pages = imgs.length; content.by = "ai"; content.source = { name: b.sourceName, url: b.sourceUrl };
+  const ai = { model };
   scoreContent(content);
   if (missingFigures(content)) { try { await cropFigures(sb, content, imgs); } catch { /* reported by the score */ } scoreContent(content); }
   const q = content.quality!;
