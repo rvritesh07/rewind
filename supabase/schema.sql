@@ -261,6 +261,17 @@ create index if not exists crawl_items_status on public.crawl_items (status, cre
 alter table public.papers add column if not exists source_url text;
 alter table public.papers add column if not exists source_id uuid references public.crawl_sources on delete set null;
 
+-- Pages where a link is only an icon: where the paper's name and exam sit (CSS), which papers to take, how to name subjects,
+-- and an optional site reader for form-based pages (adapter = 'jpsc'; adapter_state keeps its place between runs).
+alter table public.crawl_sources
+  add column if not exists row_selector text,
+  add column if not exists label_selector text,
+  add column if not exists heading_selector text,
+  add column if not exists include_pattern text,
+  add column if not exists subject_rules jsonb not null default '[]',
+  add column if not exists adapter text,
+  add column if not exists adapter_state jsonb;
+
 alter table public.crawl_sources enable row level security;
 alter table public.crawl_items   enable row level security;
 drop policy if exists "admin all" on public.crawl_sources;

@@ -70,3 +70,12 @@ export async function getBinary(url: string, maxBytes: number, opt: Opt = {}): P
   const out = new Uint8Array(size); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
   return out;
 }
+
+// A form post (for sites whose paper list sits behind a "choose exam" form). Same politeness and robots rules as a page read.
+// Returns the response unread so the caller can take just the final address of a redirect and cancel the body.
+export async function postForm(url: string, fields: Record<string, string>, o: Opt = {}) {
+  if (!o.skipRobots && !(await allowed(url))) throw new Error("blocked by robots.txt");
+  const r = await politeFetch(url, { method: "POST", body: new URLSearchParams(fields).toString(), headers: { "content-type": "application/x-www-form-urlencoded", referer: url } });
+  if (!r.ok) { await r.body?.cancel().catch(() => {}); throw new Error(`HTTP ${r.status}`); }
+  return r;
+}

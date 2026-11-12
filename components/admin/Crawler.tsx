@@ -20,12 +20,15 @@ async function previewFile(path: string) {
   if (j.url && w) w.location.href = j.url; else w?.close();
 }
 
-type Rule = { match: string; program_id?: string; variant?: string };
+type Rule = { match: string; program_id?: string; variant?: string; subject?: string };
 type Source = {
   id?: string; name: string; url: string; body_id: string; default_program_id: string | null; link_pattern: string; exclude_pattern: string | null;
   follow_pattern: string | null; max_pages: number; program_rules: Rule[]; variant_rules: Rule[]; default_variant: string; default_language: string;
   auto_publish: boolean; auto_create_subjects: boolean; min_year: number | null; enabled: boolean; mode: "file" | "rebuild"; last_run_at?: string | null; last_status?: string | null; ignore_robots?: boolean; permission_note?: string | null;
+  row_selector?: string | null; label_selector?: string | null; heading_selector?: string | null; include_pattern?: string | null; subject_rules?: Rule[]; adapter?: string | null;
 };
+type TestRow = { url: string; link_text: string; heading: string; program: string | null; subject: string | null; new_subject: boolean; year: number | null; variant: string; confident: boolean; reason: string };
+type TestOut = { note: string; pages: string[]; links: TestRow[]; download?: string };
 type M = { ok: boolean; t: string } | null;
 const BLANK: Source = { name: "", url: "", body_id: "", default_program_id: null, link_pattern: "\\.(pdf|zip)(\\?.*)?$", exclude_pattern: "(answer[ _-]?key|_keys?([/._-]|$)|/keys?/|marking[ _-]?scheme|syllabus|notice|brochure|poster|advertisement|newspaper|report|sample|mock|model[ _-]?paper|expected)", mode: "file",
   follow_pattern: null, max_pages: 1, program_rules: [], variant_rules: [], default_variant: "Main exam", default_language: "English", auto_publish: true, auto_create_subjects: true, min_year: new Date().getFullYear() - 10, enabled: true };
@@ -37,6 +40,15 @@ async function runNow(sourceId?: string, discover = true) {
   if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
   return j as { discovered: number; published: number; review: number; skipped: number; errors: number; remaining: number; notes: string[] };
 }
+// Dry run: what the crawler would find on a source's pages and how it would file each paper. Writes nothing.
+async function testNow(source: Source) {
+  const sb = supabase()!; const { data } = await sb.auth.getSession();
+  const { last_run_at, last_status, ...src } = source; void last_run_at; void last_status;
+  const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ action: "test", source: src, download: true }) });
+  const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+  if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+  return j as TestOut;
+}
 
 /* ---------------- Sources ---------------- */
 export function Sources() {
@@ -44,6 +56,7 @@ export function Sources() {
   const [rows, setRows] = useState<Source[]>([]); const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]);
   const [edit, setEdit] = useState<Source | null>(null); const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
   const [counts, setCounts] = useState<Record<string, Record<string, number>>>({});
+  const [tested, setTested] = useState<TestOut | null>(null);
   const load = useCallback(async () => {
     const [s, b] = await Promise.all([fetchAll<Source>(sb, "crawl_sources", "*", "name"), fetchAll<Body>(sb, "bodies")]); setRows(s); setBodies(b);
     const c: Record<string, Record<string, number>> = {};
@@ -55,7 +68,7 @@ export function Sources() {
 
   const save = async () => {
     if (!edit) return; setMsg(null);
-    try { new RegExp(edit.link_pattern); if (edit.exclude_pattern) new RegExp(edit.exclude_pattern); if (edit.follow_pattern) new RegExp(edit.follow_pattern); edit.program_rules.forEach((r) => new RegExp(r.match)); edit.variant_rules.forEach((r) => new RegExp(r.match)); }
+    try { new RegExp(edit.link_pattern); if (edit.exclude_pattern) new RegExp(edit.exclude_pattern); if (edit.follow_pattern) new RegExp(edit.follow_pattern); edit.program_rules.forEach((r) => new RegExp(r.match)); edit.variant_rules.forEach((r) => new RegExp(r.match)); (edit.subject_rules || []).forEach((r) => new RegExp(r.match)); if (edit.include_pattern) new RegExp(edit.include_pattern); }
     catch (e) { setMsg({ ok: false, t: `Pattern error: ${(e as Error).message}` }); return; }
     const { id, last_run_at, last_status, ...row } = edit; void last_run_at; void last_status;
     const { error } = id ? await sb.from("crawl_sources").update(row).eq("id", id) : await sb.from("crawl_sources").insert(row);
@@ -80,19 +93,26 @@ export function Sources() {
   };
   const bodyName = (id: string) => { const b = bodies.find((x) => x.id === id); return b ? b.short_name || b.name : "?"; };
   const set = (p: Partial<Source>) => setEdit((e) => (e ? { ...e, ...p } : e));
-  const rulesEditor = (key: "program_rules" | "variant_rules") => (
+  const runTest = async () => {
+    if (!edit) return; setBusy(true); setMsg(null); setTested(null);
+    try { const t = await testNow(edit); setTested(t); setMsg({ ok: true, t: `${t.note}${t.download ? ` · first file: ${t.download}` : ""}` }); }
+    catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
+    setBusy(false);
+  };
+  const rulesEditor = (key: "program_rules" | "variant_rules" | "subject_rules") => (
     <div className="full" style={{ display: "grid", gap: 6 }}>
-      <label className="hint">{key === "program_rules" ? "Class/course rules: if the link, its row or heading matches the pattern, use this class/course" : "Session rules: if the pattern matches, use this session name"}</label>
-      {edit![key].map((r, i) => (
+      <label className="hint">{key === "program_rules" ? "Class/course rules: if the link, its row or heading matches the pattern, use this class/course" : key === "variant_rules" ? "Session rules: if the pattern matches, use this session name" : "Subject rules: if the paper's name matches, use this subject name ($1 = the first bracket in the pattern)"}</label>
+      {(edit![key] || []).map((r, i) => (
         <div key={i} style={{ display: "flex", gap: 6 }}>
-          <input className="input" value={r.match} placeholder={key === "program_rules" ? "e.g. /XII/" : "e.g. COMPTT"} onChange={(e) => set({ [key]: edit![key].map((x, k) => (k === i ? { ...x, match: e.target.value } : x)) } as Partial<Source>)} />
+          <input className="input" value={r.match} placeholder={key === "program_rules" ? "e.g. /XII/" : "e.g. COMPTT"} onChange={(e) => set({ [key]: (edit![key] || []).map((x, k) => (k === i ? { ...x, match: e.target.value } : x)) } as Partial<Source>)} />
           {key === "program_rules"
             ? <div className="select" style={{ flex: 1 }}><select value={r.program_id || ""} onChange={(e) => set({ program_rules: edit!.program_rules.map((x, k) => (k === i ? { ...x, program_id: e.target.value } : x)) })}><option value="">Class / course…</option>{programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-            : <input className="input" value={r.variant || ""} placeholder="e.g. Compartment" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => (k === i ? { ...x, variant: e.target.value } : x)) })} />}
-          <button className="btn btn-sm btn-ghost" type="button" onClick={() => set({ [key]: edit![key].filter((_, k) => k !== i) } as Partial<Source>)}>✕</button>
+            : key === "variant_rules" ? <input className="input" value={r.variant || ""} placeholder="e.g. Compartment" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => (k === i ? { ...x, variant: e.target.value } : x)) })} />
+            : <input className="input" value={r.subject || ""} placeholder="e.g. Paper $1" onChange={(e) => set({ subject_rules: (edit!.subject_rules || []).map((x, k) => (k === i ? { ...x, subject: e.target.value } : x)) })} />}
+          <button className="btn btn-sm btn-ghost" type="button" onClick={() => set({ [key]: (edit![key] || []).filter((_, k) => k !== i) } as Partial<Source>)}>✕</button>
         </div>
       ))}
-      <div><button className="btn btn-sm" type="button" onClick={() => set({ [key]: [...edit![key], { match: "" }] } as Partial<Source>)}>+ Add rule</button></div>
+      <div><button className="btn btn-sm" type="button" onClick={() => set({ [key]: [...(edit![key] || []), { match: "" }] } as Partial<Source>)}>+ Add rule</button></div>
     </div>
   );
 
@@ -123,6 +143,7 @@ export function Sources() {
           <div className="field"><label>Default class / course</label><div className="select"><select value={edit.default_program_id || ""} onChange={(e) => set({ default_program_id: e.target.value || null })}><option value="">Use rules below</option>{programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div></div>
           {rulesEditor("program_rules")}
           {rulesEditor("variant_rules")}
+          {rulesEditor("subject_rules")}
           <div className="field"><label>Default session</label><input className="input" value={edit.default_variant} onChange={(e) => set({ default_variant: e.target.value })} /></div>
           <div className="field"><label>Language</label><input className="input" value={edit.default_language} onChange={(e) => set({ default_language: e.target.value })} /></div>
           <div className="field"><label>Ignore papers before (year)</label><input className="input" type="number" value={edit.min_year ?? ""} onChange={(e) => set({ min_year: e.target.value ? Number(e.target.value) : null })} /></div>
@@ -133,11 +154,19 @@ export function Sources() {
           </select></div></div>
           <div className="field"><label>Paper link pattern</label><input className="input" value={edit.link_pattern} onChange={(e) => set({ link_pattern: e.target.value })} /></div>
           <div className="field"><label>Ignore links matching</label><input className="input" value={edit.exclude_pattern || ""} onChange={(e) => set({ exclude_pattern: e.target.value || null })} /></div>
+          <div className="field full"><label>Only take papers matching (optional — name, row, heading or address)</label><input className="input" value={edit.include_pattern || ""} onChange={(e) => set({ include_pattern: e.target.value || null })} placeholder="e.g. Civil Services|Engineering Services" /></div>
+          <div className="field"><label>Row of a paper (CSS, optional)</label><input className="input" value={edit.row_selector || ""} onChange={(e) => set({ row_selector: e.target.value || null })} placeholder="e.g. tr or .release-row" /></div>
+          <div className="field"><label>Paper name inside the row (CSS, &amp; = the row)</label><input className="input" value={edit.label_selector || ""} onChange={(e) => set({ label_selector: e.target.value || null })} placeholder="e.g. .release-title" /></div>
+          <div className="field"><label>Exam name inside the row (CSS, optional)</label><input className="input" value={edit.heading_selector || ""} onChange={(e) => set({ heading_selector: e.target.value || null })} placeholder="e.g. .release-meta" /></div>
+          <div className="field"><label>Site reader</label><div className="select"><select value={edit.adapter || ""} onChange={(e) => set({ adapter: e.target.value || null })}><option value="">Plain links on the page</option><option value="jpsc">JPSC exam form</option></select></div></div>
           <div className="field full"><label>Follow sub-pages matching (optional)</label><input className="input" value={edit.follow_pattern || ""} onChange={(e) => set({ follow_pattern: e.target.value || null })} placeholder="e.g. [?&]page=\d+" /></div>
           <label className="check"><input type="checkbox" checked={edit.auto_publish} onChange={(e) => set({ auto_publish: e.target.checked })} /> Publish confident matches automatically</label>
           <label className="check"><input type="checkbox" checked={edit.auto_create_subjects} onChange={(e) => set({ auto_create_subjects: e.target.checked })} /> Create new subjects when the name is clear</label>
           <label className="check"><input type="checkbox" checked={edit.enabled} onChange={(e) => set({ enabled: e.target.checked })} /> Enabled</label>
-          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" onClick={() => setEdit(null)}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
+          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" disabled={busy || !edit.url || !edit.body_id} onClick={runTest}>Test (saves nothing)</button><button className="btn" onClick={() => { setEdit(null); setTested(null); }}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
+          {tested && <div className="full table-wrap"><table className="table"><thead><tr><th>Paper</th><th>Class / course</th><th>Subject</th><th>Year</th><th>Session</th><th></th></tr></thead><tbody>
+            {tested.links.slice(0, 400).map((l) => <tr key={l.url}><td><a href={l.url} target="_blank" rel="noopener">{l.link_text || l.url.split("/").pop()}</a><br /><span className="hint">{l.heading}</span></td><td>{l.program || "—"}</td><td>{l.subject || "—"}{l.subject && l.new_subject ? <span className="hint"> (new)</span> : null}</td><td>{l.year ?? "—"}</td><td>{l.variant}</td><td>{l.confident ? "✓ auto" : <span className="hint">Inbox: {l.reason}</span>}</td></tr>)}
+          </tbody></table>{tested.links.length > 400 && <p className="hint">Showing 400 of {tested.links.length}.</p>}</div>}
         </div>
       )}
     </div>

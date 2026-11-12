@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractLinks } from "./extract";
+import { ADAPTERS } from "./adapters";
 import { classify, norm } from "./classify";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
@@ -37,6 +38,22 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   if (opts.discover !== false) for (const s of sources) {
     if (Date.now() > deadline) break;
     try {
+      const reader = s.adapter ? ADAPTERS[s.adapter] : null;
+      if (s.adapter && !reader) throw new Error(`unknown site reader "${s.adapter}"`);
+      if (reader) {
+        // a form-based site: its reader finds the paper addresses (with a share of this run's time), then they are recorded as usual
+        const r = await reader(s, Math.min(deadline - 15_000, Date.now() + 30_000), log);
+        let found = 0;
+        for (let i = 0; i < r.links.length; i += 300) {
+          const rows = r.links.slice(i, i + 300).map((l) => ({ source_id: s.id, url: l.url, entry: "", link_text: l.link_text, row_text: l.row_text, heading: l.heading }));
+          const { data, error: e } = await sb.from("crawl_items").upsert(rows, { onConflict: "url,entry", ignoreDuplicates: true }).select("id");
+          if (e) throw new Error(e.message); found += data?.length || 0;
+        }
+        sum.discovered += found;
+        await sb.from("crawl_sources").update({ adapter_state: r.state, last_run_at: new Date().toISOString(), last_status: `${r.note}; ${found} new link(s)` }).eq("id", s.id);
+        log(`${s.name}: ${found} new links`);
+        continue;
+      }
       const queue = [s.url]; const visited = new Set<string>(); let found = 0;
       while (queue.length && visited.size < s.max_pages && Date.now() < deadline) {
         const page = queue.shift()!; if (visited.has(page)) continue; visited.add(page);
@@ -414,4 +431,37 @@ async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnT
   if (!g.year) miss.push("year not found");
   if (!g.subject_id && !(s.auto_create_subjects && g.subject_name)) miss.push("subject not recognised");
   g.confident = !miss.length; g.reason = miss.join(", ");
+}
+
+// "Test" from the admin panel: read a source's pages (saved or not) and show what would be recorded and how each paper
+// would be filed. Nothing is written. With download=true the first paper is also fetched to prove it can be downloaded.
+export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs?: number; download?: boolean } = {}) {
+  const deadline = Date.now() + (opts.budgetMs ?? 40_000);
+  const out: { pages: string[]; links: Array<Link & { program: string | null; subject: string | null; new_subject: boolean; year: number | null; variant: string; confident: boolean; reason: string }>; note: string; download?: string } = { pages: [], links: [], note: "" };
+  let links: Link[] = [];
+  if (s.adapter) {
+    const reader = ADAPTERS[s.adapter]; if (!reader) throw new Error(`unknown site reader "${s.adapter}"`);
+    const r = await reader({ ...s, adapter_state: s.adapter_state || null }, deadline - 8000); links = r.links; out.note = r.note;
+  } else {
+    const queue = [s.url]; const visited = new Set<string>(); const seen = new Set<string>();
+    while (queue.length && visited.size < s.max_pages && Date.now() < deadline - 8000) {
+      const page = queue.shift()!; if (visited.has(page)) continue; visited.add(page);
+      const r = extractLinks(await getText(page, { skipRobots: !!s.ignore_robots }), page, s);
+      for (const p of r.pages) if (!visited.has(p)) queue.push(p);
+      for (const l of r.links) if (!seen.has(l.url)) { seen.add(l.url); links.push(l); }
+    }
+    out.pages = [...visited]; out.note = `Read ${visited.size} page(s), ${links.length} paper link(s)`;
+  }
+  const { data: progs } = await sb.from("programs").select("id,body_id,name").eq("body_id", s.body_id);
+  const programs = (progs || []) as ProgramRow[];
+  const subjects: SubjectRow[] = programs.length ? (((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data) || []) as SubjectRow[] : [];
+  for (const l of links) {
+    const g = classify(l, "", s, programs, subjects);
+    out.links.push({ ...l, program: programs.find((p) => p.id === g.program_id)?.name || null, subject: subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name, new_subject: !g.subject_id, year: g.year, variant: g.variant, confident: g.confident, reason: g.reason });
+  }
+  if (opts.download && links[0] && Date.now() < deadline - 3000) {
+    try { const b = await getBinary(links[0].url, MAX_PDF, { skipRobots: !!s.ignore_robots }); out.download = `${links[0].url}: ${Math.round(b.length / 1024)} KB, ${b[0] === 0x25 && b[1] === 0x50 ? "PDF ✓" : "not a PDF"}`; }
+    catch (e) { out.download = `${links[0].url}: ${(e as Error).message}`; }
+  }
+  return out;
 }

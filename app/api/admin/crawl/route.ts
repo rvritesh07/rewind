@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
-import { fixMissingFigures, recheckReview, runCrawl } from "@/lib/crawler/run";
+import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
+import type { Source } from "@/lib/crawler/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -19,10 +20,23 @@ export async function POST(req: Request) {
   if (!ok) return new NextResponse("Forbidden", { status: 403 });
   const body = await req.json().catch(() => ({}));
   const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
+  if (body.action === "test") return test(process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient, body);
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
     return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
   try { return NextResponse.json(await runCrawl(process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient, { sourceId: body.sourceId || undefined, budgetMs: 50_000, discover: body.discover !== false })); }
   catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+}
+
+// Dry run of a source: a saved one (sourceId) or the settings being edited (source). Reads pages, writes nothing.
+async function test(db: ReturnType<typeof adminClient>, body: { sourceId?: string; source?: Partial<Source>; download?: boolean }) {
+  try {
+    let s = body.source as Source | undefined;
+    if (body.sourceId) { const { data, error } = await db.from("crawl_sources").select("*").eq("id", body.sourceId).single(); if (error) throw new Error(error.message); s = { ...(data as Source), ...(body.source || {}) }; }
+    if (!s?.url || !s.body_id) throw new Error("source needs a page URL and a board / exam");
+    const defaults: Partial<Source> = { max_pages: 1, link_pattern: "\\.(pdf|zip)(\\?.*)?$", program_rules: [], variant_rules: [], subject_rules: [], default_variant: "Main exam", default_language: "English", auto_create_subjects: true };
+    s = { ...defaults, ...s } as Source;
+    return NextResponse.json(await testSource(db, s, { budgetMs: 45_000, download: !!body.download }));
+  } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
