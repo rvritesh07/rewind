@@ -2,7 +2,8 @@ import Link from "next/link";
 import Finder from "@/components/Finder";
 import { BigSearch } from "@/components/ClientBits";
 import { IWa } from "@/components/Icons";
-import { getCategories, getFacets } from "@/lib/data";
+import { getCategories, getFacetsPacked } from "@/lib/data";
+import { unpackFacets } from "@/lib/facetPack";
 import RequestPaper from "@/components/RequestPaper";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
@@ -12,7 +13,8 @@ import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 
 export default async function ClassicHome() {
   const lang = getLang(); const t = DICT[lang]; const hi = lang === "hi";
-  const [cats, facets, top, lbs] = await Promise.all([getCategories(), getFacets(), getLeaderboard("week", 1), getLbSummary()]);
+  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
+  const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
   const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
   const DL = <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" /></svg>;
@@ -31,7 +33,7 @@ export default async function ClassicHome() {
         <section className="v6-sec">
           <div className="v6-head"><div><span className="eyebrow">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? "श्रेणी से देखें" : "Browse by category"}</h2><p>{hi ? "जहाँ पढ़ते हैं वह चुनें, या चार स्टेप में सीधे अपने पेपर तक पहुँचें।" : "Pick where you study, or go straight to your paper in four steps."}</p></div>
             <Link className="v6-link" href="/papers">{hi ? `सभी ${total} पेपर देखें` : `See all ${total} papers`} →</Link></div>
-          <div className="v6-finder"><Finder facets={facets} cats={cats} lang={lang} /></div>
+          <div className="v6-finder"><Finder facets={packed || []} cats={cats} lang={lang} /></div>
           <div className="v6-req"><RequestPaper lang={lang} /></div>
         </section>
         <div className="v6-lb"><LeaderBanner lang={lang} top={top} sum={lbs} /></div>

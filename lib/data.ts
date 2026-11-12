@@ -3,6 +3,8 @@ import "server-only";
 import { db as supabase } from "./db";
 import type { Category, Facet, Filters, Note, Paper } from "./types";
 import { UUID } from "./util";
+import { unstable_cache } from "next/cache";
+import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T[]> {
   const sb = supabase();
@@ -15,19 +17,27 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 // The database returns at most 1,000 rows per request. The catalog has one row per board/class/subject/year/session
 // (thousands), so read it page by page in a fixed order — otherwise counts are a random, shrinking subset.
 const PAGE = 1000;
-export async function getFacets(): Promise<Facet[]> {
+async function readFacets(): Promise<Facet[]> {
   const sb = supabase(); if (!sb) return [];
   const out: Facet[] = [];
   for (let from = 0; from < 200_000; from += PAGE) {
     const { data, error } = await sb.rpc("catalog_facets_v2")
       .order("category_id").order("body_id").order("program_id").order("subject_id").order("year").order("variant")
       .range(from, from + PAGE - 1);
-    if (error) { console.error("catalog_facets_v2", error.message); break; }
+    if (error) { console.error("catalog_facets_v2", error.message); throw new Error(error.message); }
     out.push(...((data || []) as Facet[]));
     if (!data || data.length < PAGE) break;
   }
   return out;
 }
+// Every page needs the catalog (footer, finder). Reading it took 7 database round trips per visit, and pages marked
+// force-dynamic bypass the fetch cache — so keep the packed copy for 10 minutes (packed, it is far under the cache's
+// 2 MB item limit). A failed read throws, so an empty catalog is never cached.
+const cachedPacked = unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v2-packed"], { revalidate: 600, tags: ["catalog"] });
+export async function getFacetsPacked(): Promise<PackedFacets | null> {
+  try { return await cachedPacked(); } catch (e) { console.error("facets", (e as Error).message); return null; }
+}
+export async function getFacets(): Promise<Facet[]> { return unpackFacets(await getFacetsPacked()); }
 export const getRecent = (n = 8) => rpc<Paper>("recent_papers", { p_limit: n });
 export const getRelated = (id: string, n = 12) => rpc<Paper>("related_papers", { p_id: id, p_limit: n });
 export const getNotes = (bodyId: string) => (UUID.test(bodyId) ? rpc<Note>("body_notes", { p_body: bodyId }) : Promise.resolve([]));

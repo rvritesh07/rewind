@@ -4,6 +4,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Facet, Filters } from "@/lib/types";
+import { unpackFacets, type PackedFacets } from "@/lib/facetPack";
 import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
@@ -29,7 +30,8 @@ function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt
   return [...m.values()].sort((a, b) => b.n - a.n || a.o.t.localeCompare(b.o.t, undefined, { numeric: true })).map((x) => x.o);
 }
 
-export default function SkyFinder({ facets, cats, lang, initial, withYear = false }: { facets: Facet[]; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
+export default function SkyFinder({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
+  const facets = useMemo(() => unpackFacets(packed), [packed]);
   const router = useRouter(); const hi = lang === "hi";
   const withData = useMemo(() => new Set(facets.map((f) => f.category_id)), [facets]);
   const [s, setS] = useState<Sel>(() => {

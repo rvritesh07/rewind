@@ -66,7 +66,9 @@ export default function SkyScene() {
       requestAnimationFrame(() => hero.classList.add("grass-live"));   // live grass fades in over the identical still
       const heroM = ctls.find((x) => (x.el as HTMLElement).classList.contains("hero-meadow"));
       const bc = home.querySelector(".sky-boy") as HTMLCanvasElement | null;
-      if (bc) { try { boy = w.RewindReader?.(bc, "/sky/boy-cut.webp", "/sky/rig.png", () => {
+      // the canvas draws the same picture the <picture> already chose (AVIF or WebP), so it is downloaded once
+      const still = home.querySelector(".sky-boy-still") as HTMLImageElement | null;
+      if (bc) { try { boy = w.RewindReader?.(bc, still?.currentSrc || "/sky/boy-cut.webp", "/sky/rig.png", () => {
         const m = heroM?.c; if (!m?.wind) return 3; const cr = (heroM!.el as HTMLElement).getBoundingClientRect(), r = bc.getBoundingClientRect();
         return m.wind(r.left - cr.left + r.width * 0.7); }, true) || null; } catch { boy = null; } }
       if (boy) reader?.classList.add("live");
@@ -92,7 +94,10 @@ export default function SkyScene() {
       <canvas className="sky-gl" />
       <div className="sky-reader">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="sky-boy-still" src="/sky/boy-cut.webp" alt="" width={1140} height={590} />
+        <picture>
+          <source srcSet="/sky/boy-cut.avif" type="image/avif" />
+          <img className="sky-boy-still" src="/sky/boy-cut.webp" alt="" width={1140} height={590} />
+        </picture>
         <canvas className="sky-boy" />
         <canvas className="sky-meadow fringe" />
       </div>

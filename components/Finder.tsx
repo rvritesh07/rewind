@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Facet, Filters } from "@/lib/types";
+import { unpackFacets, type PackedFacets } from "@/lib/facetPack";
 import { DICT, type Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 
@@ -27,7 +28,8 @@ function Sel({ id, label, value, ph, opts, onChange, disabled }: { id: string; l
   );
 }
 
-export default function Finder({ facets, cats, lang, initial = {} }: { facets: Facet[]; cats: Category[]; lang: Lang; initial?: Filters }) {
+export default function Finder({ facets: packed, cats, lang, initial = {} }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters }) {
+  const facets = useMemo(() => unpackFacets(packed), [packed]);
   const t = DICT[lang]; const router = useRouter();
   const withData = useMemo(() => new Set(facets.map((f) => f.category_id)), [facets]);
   const catN = useMemo(() => { const m = new Map<string, number>(); for (const f of facets) m.set(f.category_id, (m.get(f.category_id) || 0) + f.n); return m; }, [facets]);

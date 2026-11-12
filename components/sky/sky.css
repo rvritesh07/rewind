@@ -19,12 +19,13 @@
 .hero-meadow{position:absolute;left:0;bottom:-2px;width:100%;height:var(--mz);display:block;z-index:6}
 .sky-reader{position:absolute;z-index:7;left:clamp(4px,4vw,80px);bottom:calc(var(--mz)*.3);width:clamp(260px,30vw,420px)}
 .sky-reader::before{content:"";position:absolute;left:4%;right:8%;bottom:6%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,40,15,.45),transparent);z-index:-1}
+.sky-reader>picture{display:contents}
 .sky-boy,.sky-boy-still{display:block;width:100%;height:auto;aspect-ratio:1140/590;transform:scaleX(-1)}
 .sky-boy{position:absolute;inset:0;opacity:0}
 .sky-reader.live .sky-boy{opacity:1}.sky-reader.live .sky-boy-still{visibility:hidden}
 .sky-reader .fringe{position:absolute;left:-8%;bottom:-6%;width:116%;height:34%;display:block}
-.sky-home[data-sky="sunset"] .sky-reader>:is(img,.sky-boy){filter:sepia(.25) saturate(1.1) brightness(.95)}
-.sky-home[data-sky="night"] .sky-reader>:is(img,.sky-boy){filter:brightness(.55) saturate(.7) hue-rotate(-8deg)}
+.sky-home[data-sky="sunset"] .sky-reader :is(.sky-boy-still,.sky-boy){filter:sepia(.25) saturate(1.1) brightness(.95)}
+.sky-home[data-sky="night"] .sky-reader :is(.sky-boy-still,.sky-boy){filter:brightness(.55) saturate(.7) hue-rotate(-8deg)}
 .sky-copy{position:relative;z-index:5;text-align:center;color:#fff;padding-top:clamp(26px,6vw,84px);padding-bottom:0}
 .sky-copy h1{font-size:clamp(44px,7.4vw,92px);line-height:.98;text-shadow:0 2px 6px rgba(8,30,80,.35),0 4px 40px rgba(8,30,80,.45)}
 .sky-copy>p{max-width:520px;margin:16px auto 0;font-size:clamp(15px,1.6vw,18px);font-weight:500;text-shadow:0 1px 3px rgba(8,30,80,.5),0 1px 14px rgba(8,30,80,.45)}
@@ -170,10 +171,10 @@
 @media(max-width:700px){.sky-reader{left:4px;width:min(290px,76vw);bottom:76px}}
 
 /* --- the reading student blends into the meadow: softer ink, scene-matched colour, legs and body sink into the grass --- */
-.sky-reader>img,.sky-reader>.sky-boy{filter:blur(.45px) saturate(.88) contrast(.9) brightness(.98) sepia(.08);
+.sky-reader .sky-boy-still,.sky-reader>.sky-boy{filter:blur(.45px) saturate(.88) contrast(.9) brightness(.98) sepia(.08);
   -webkit-mask-image:linear-gradient(0deg,transparent 0,#000 16%);mask-image:linear-gradient(0deg,transparent 0,#000 16%)}
-.sky-home[data-sky="sunset"] .sky-reader>:is(img,.sky-boy){filter:blur(.45px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92)}
-.sky-home[data-sky="night"] .sky-reader>:is(img,.sky-boy){filter:blur(.45px) brightness(.5) saturate(.65) contrast(.88) hue-rotate(-8deg)}
+.sky-home[data-sky="sunset"] .sky-reader :is(.sky-boy-still,.sky-boy){filter:blur(.45px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92)}
+.sky-home[data-sky="night"] .sky-reader :is(.sky-boy-still,.sky-boy){filter:blur(.45px) brightness(.5) saturate(.65) contrast(.88) hue-rotate(-8deg)}
 
 .sky-reader .fringe{left:-6%;width:112%;height:20%;bottom:-3%}
 /* --- request a paper, restyled --- */
@@ -217,7 +218,7 @@ html.sky-top .header .um-btn,html.sky-top .header .hd-right>a{background:rgba(25
 @media(prefers-reduced-motion:reduce){.sky-window{animation:none}}
 .sky-reader{left:50%!important;width:var(--bw)!important;margin-left:calc(var(--bw)*-.56);bottom:var(--boy-b)!important}
 .sky-reader::before{left:2%;right:6%;bottom:2%;height:14%;background:radial-gradient(closest-side,rgba(10,40,15,.5),transparent)}
-.sky-reader>img,.sky-reader>.sky-boy{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 9%);mask-image:linear-gradient(0deg,transparent 0,#000 9%)}
+.sky-reader .sky-boy-still,.sky-reader>.sky-boy{-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 9%);mask-image:linear-gradient(0deg,transparent 0,#000 9%)}
 .sky-reader .fringe{left:-4%!important;width:108%!important;height:16%!important;bottom:-2%!important}
 .sky-bokeh{position:absolute;left:-4%;bottom:-6px;width:108%;height:calc(var(--mz) * 1.25);z-index:9;display:block;pointer-events:none;filter:blur(5px);opacity:.92}
 @media(max-width:700px){.sky-bokeh{filter:blur(4px)}}
@@ -226,9 +227,9 @@ html.sky-top .header .um-btn,html.sky-top .header .hd-right>a{background:rgba(25
    (thin rim on top, soft contact shadow below) */
 .sky-window::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--mz)*.9);pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(20,50,30,.10) 60%,rgba(10,30,15,.22))}
-.sky-reader>img,.sky-reader>.sky-boy{filter:blur(.35px) saturate(.9) contrast(.92) brightness(.98) drop-shadow(0 -1px 0 rgba(255,255,255,.18)) drop-shadow(0 6px 8px rgba(10,35,15,.28))}
-.sky-home[data-sky="sunset"] .sky-reader>:is(img,.sky-boy){filter:blur(.35px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92) drop-shadow(0 -1px 0 rgba(255,200,150,.35)) drop-shadow(0 6px 8px rgba(40,20,10,.3))}
-.sky-home[data-sky="night"] .sky-reader>:is(img,.sky-boy){filter:blur(.35px) brightness(.55) saturate(.65) contrast(.88) hue-rotate(-8deg) drop-shadow(0 -1px 0 rgba(170,190,255,.25)) drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.sky-reader .sky-boy-still,.sky-reader>.sky-boy{filter:blur(.35px) saturate(.9) contrast(.92) brightness(.98) drop-shadow(0 -1px 0 rgba(255,255,255,.18)) drop-shadow(0 6px 8px rgba(10,35,15,.28))}
+.sky-home[data-sky="sunset"] .sky-reader :is(.sky-boy-still,.sky-boy){filter:blur(.35px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92) drop-shadow(0 -1px 0 rgba(255,200,150,.35)) drop-shadow(0 6px 8px rgba(40,20,10,.3))}
+.sky-home[data-sky="night"] .sky-reader :is(.sky-boy-still,.sky-boy){filter:blur(.35px) brightness(.55) saturate(.65) contrast(.88) hue-rotate(-8deg) drop-shadow(0 -1px 0 rgba(170,190,255,.25)) drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 
 .pf-sum{display:none}
 @media(max-width:899px){.pf.folded .pf-fields,.pf.folded .pf-below{display:none}
@@ -252,8 +253,8 @@ html[data-sky="sunset"] .sky-home:not([data-sky]){--sk-still:url(/sky/sky-sunset
 html[data-sky="night"] .sky-home:not([data-sky]){--sk-still:url(/sky/sky-night.webp)}
 html[data-sky="sunset"] .sky-home:not([data-sky]) .meadow-still{background-image:url(/sky/meadow-sunset.webp)}
 html[data-sky="night"] .sky-home:not([data-sky]) .meadow-still{background-image:url(/sky/meadow-night.webp)}
-html[data-sky="night"] .sky-home:not([data-sky]) .sky-reader>:is(img,.sky-boy){filter:blur(.35px) brightness(.55) saturate(.65) contrast(.88) hue-rotate(-8deg)}
-html[data-sky="sunset"] .sky-home:not([data-sky]) .sky-reader>:is(img,.sky-boy){filter:blur(.35px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92)}
+html[data-sky="night"] .sky-home:not([data-sky]) .sky-reader :is(.sky-boy-still,.sky-boy){filter:blur(.35px) brightness(.55) saturate(.65) contrast(.88) hue-rotate(-8deg)}
+html[data-sky="sunset"] .sky-home:not([data-sky]) .sky-reader :is(.sky-boy-still,.sky-boy){filter:blur(.35px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92)}
 
 /* category tiles: a pane of frosted glass over a slowly drifting patch of sky, with a white line icon */
 .opt .sw{position:relative;display:grid;place-items:center;overflow:hidden;width:44px;height:44px;border-radius:14px;color:#fff;
@@ -263,3 +264,15 @@ html[data-sky="sunset"] .sky-home:not([data-sky]) .sky-reader>:is(img,.sky-boy){
 .opt .sw svg{position:relative;width:22px;height:22px;filter:drop-shadow(0 1px 2px rgba(6,22,60,.45))}
 .opt.soon .sw{filter:grayscale(.75) brightness(1.05)}
 
+
+/* AVIF where the browser takes it (about half the size of the WebP); everyone else keeps the WebP above */
+@supports (background-image:image-set(url(/sky/sky-day.avif) type("image/avif"))){
+.sky-home{--sk-still:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
+.sky-home[data-sky="sunset"]{--sk-still:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
+.sky-home[data-sky="night"]{--sk-still:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
+html[data-sky="sunset"] .sky-home:not([data-sky]){--sk-still:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
+html[data-sky="night"] .sky-home:not([data-sky]){--sk-still:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
+.sky-dusk{background-image:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
+.sky-home[data-sky="night"] .sky-dusk{background-image:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
+.chat .lp .th,.sky-req .rq-ic{background-image:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
+}

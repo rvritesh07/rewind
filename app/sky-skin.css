@@ -90,3 +90,10 @@ html[data-ui="sky"] .ac-card{box-shadow:0 26px 60px -36px rgba(16,50,110,.7)}
 html[data-ui="sky"] .vf{position:relative}
 html[data-ui="sky"] .vf-card{box-shadow:0 26px 60px -36px rgba(16,50,110,.7)}
 html[data-ui="sky"] :is(.ctabs button,.um-btn,.lb-banner .lb-see,.lb-banner .lb-up){border-radius:12px}
+
+/* AVIF where supported, WebP otherwise */
+@supports (background-image:image-set(url(/sky/sky-day.avif) type("image/avif"))){
+html[data-ui="sky"]{--sky-img:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
+html[data-ui="sky"][data-sky="sunset"]{--sky-img:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
+html[data-ui="sky"][data-sky="night"]{--sky-img:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
+}

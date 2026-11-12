@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getFacets } from "@/lib/data";
+import { getFacetsPacked } from "@/lib/data";
+import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 import { loc } from "@/lib/util";
@@ -17,7 +18,8 @@ const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
 export default async function SkyHome() {
   const lang = getLang(); const hi = lang === "hi";
-  const [cats, facets, top, lbs] = await Promise.all([getCategories(), getFacets(), getLeaderboard("week", 1), getLbSummary()]);
+  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
+  const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
   // most-used subjects (body + class + subject) for the quick picks
   const subj = new Map<string, { n: number; label: string; href: string }>();
@@ -49,7 +51,7 @@ export default async function SkyHome() {
       <section className="sky-sec sky-browse"><div className="wrap">
         <div className="sky-head"><div><span className="sky-eye">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? <>चार टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>four taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
-        <SkyFinder facets={facets} cats={cats} lang={lang} />
+        {packed ? <SkyFinder facets={packed} cats={cats} lang={lang} /> : null}
         <div className="sky-req"><RequestPaper lang={lang} /></div>
       </div></section>
 
