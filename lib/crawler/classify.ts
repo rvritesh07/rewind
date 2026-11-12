@@ -18,8 +18,11 @@ const test = (re: string, s: string) => { try { return new RegExp(re, "i").test(
 
 // File addresses made of random ids ("…/565B8917-C6E6-42D5-83A4-90FBE9C54A77.pdf") can contain a year-like group of digits.
 const RANDOM_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-export function pickYear(item: Link, entry: string, minYear: number, maxYear: number): number | null {
-  const pools = [decodeURIComponent(new URL(item.url).pathname).replace(RANDOM_ID, " "), item.heading, entry, item.row_text, item.link_text];
+// headingFirst: on pages read with a label column or a site reader the heading is the exam's own name ("… Exam-2023"), which
+// beats a folder name in the address ("…/CCSE Main Exam Advt. NO. 01-2024 …/").
+export function pickYear(item: Link, entry: string, minYear: number, maxYear: number, headingFirst = false): number | null {
+  const path = decodeURIComponent(new URL(item.url).pathname).replace(RANDOM_ID, " ");
+  const pools = headingFirst ? [item.heading, path, entry, item.row_text, item.link_text] : [path, item.heading, entry, item.row_text, item.link_text];
   for (const p of pools) {
     for (const m of p.matchAll(/(?<!\d)(19|20)\d{2}(?!\d)/g)) { const y = Number(m[0]); if (y >= minYear && y <= maxYear) return y; }
   }
@@ -54,23 +57,30 @@ export function subjectName(item: Link, entry = ""): string | null {
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 const ABBR: Array<[RegExp, string]> = [[/\bLit\b\.?/gi, "Literature"], [/\bEngg\b\.?/gi, "Engineering"], [/\bHusb?\b\.?/gi, "Husbandry"], [/\bVet\b\.?/gi, "Veterinary"],
   [/\bSc\b\.?/g, "Science"], [/\bAdmn\b\.?/gi, "Administration"], [/\bG\.\s?S\.?(?=\s|$|\))/g, "General Studies"], [/\bG\.\s?K\.?(?=\s|$|\))/g, "General Knowledge"],
-  [/\bGS\b/g, "General Studies"], [/\bPshycology\b/gi, "Psychology"], [/\bPhilosphy\b/gi, "Philosophy"]];
+  [/\bGS\b/gi, "General Studies"], [/\bPshycology\b/gi, "Psychology"], [/\bPhilosphy\b/gi, "Philosophy"], [/\bGereral\b/gi, "General"],
+  [/\bEvidance\b/gi, "Evidence"], [/\bMath\w*tics\b/gi, "Mathematics"], [/\bMechnical\b/gi, "Mechanical"], [/\bLaguage\b/gi, "Language"],
+  [/\bLitrature\b/gi, "Literature"], [/\bGloblization\b/gi, "Globalization"], [/\benviroment\b/gi, "Environment"], [/\bVaterinary\b/gi, "Veterinary"],
+  [/\bIndia Penal\b/gi, "Indian Penal"], [/\bLanguage ad\b/gi, "Language and"], [/\bGENEARAL\b/gi, "General"]];
 export function tidyLabel(raw: string) {
-  let t = raw.replace(/\s+/g, " ").trim();
+  let t = raw.replace(/\.pdf$/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
+  // shouted names ("CIVIL ENGINEERING PAPER-2-SUBJECTIVE") in normal case; Roman numerals stay
+  const letters = t.replace(/[^A-Za-z]/g, ""); const upper = t.replace(/[^A-Z]/g, "").length;
+  if (letters.length && upper / letters.length > 0.7) t = t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|In|The|For|With|To)\b/g, (m) => m.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix)\b/g, (m) => m.toUpperCase());
+  else t = t.replace(/\b[A-Z]{4,}\b/g, (w) => (/^[IVXL]+$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())); // "(SUBJECTIVE)"; short ones (HO, MCA) stay
   t = t.replace(/^question\s+paper\s+(of|for)\s+/i, "").replace(/\(\s*main\s*\)\s*$/i, "").replace(/\s*[-–]\s*compulsory\s+paper\s*$/i, "");
   t = t.replace(/\bpaper\s*[-–:]?\s*([ivx]+|\d{1,2})\b/gi, (_m, n: string) => `Paper ${/^\d+$/.test(n) ? ROMAN[Number(n)] || n : n.toUpperCase()}`);
   t = t.replace(/\s*[-–]\s*([IVX]+)\s*$/, " Paper $1"); // "Commerce and Accountancy -II" → "… Paper II"
   for (const [re, to] of ABBR) t = t.replace(re, to);
-  if (t === t.toUpperCase()) t = t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|In|The|For|With|To)\b/g, (m) => m.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii)\b/g, (m) => m.toUpperCase());
   t = t.replace(/\s+/g, " ").replace(/^[\s\-–·.,]+|[\s\-–·.,]+$/g, "").trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
-// subject_rules: the first rule whose pattern matches the paper's name gives the subject ("$1" = the first group).
+// subject_rules: the first rule whose pattern matches the paper's name (tidied: "Paper-1" reads "Paper I") gives the subject
+// ("$1" = the first group).
 // A rule with program_id only applies to papers filed under that class / course / exam.
 function ruleSubject(src: Source, label: string, programId: string | null): string | null {
   for (const r of src.subject_rules || []) {
     if (!r.subject || (r.program_id && r.program_id !== programId)) continue;
-    let m: RegExpExecArray | null = null; try { m = new RegExp(r.match, "i").exec(label); } catch { continue; }
+    let m: RegExpExecArray | null = null; try { m = new RegExp(r.match, "i").exec(tidyLabel(label)); } catch { continue; }
     if (m) return tidyLabel(r.subject.replace(/\$(\d)/g, (_x, i: string) => m![Number(i)] || ""));
   }
   return null;
@@ -86,7 +96,7 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   // Variant: rules → default, plus the file name when a ZIP holds several sets.
   let variant = src.default_variant || "Main exam";
   for (const r of src.variant_rules as Rule[]) if (r.variant && test(r.match, ctx)) { variant = r.variant; break; }
-  const year = pickYear(item, entry, src.min_year || 1990, now);
+  const year = pickYear(item, entry, src.min_year || 1990, now, !!(src.label_selector || src.adapter));
   // pages read with a label column (or a site reader) name each paper exactly: use that name, tidied, instead of guessing
   const labelled = !!(src.label_selector || src.adapter);
   const name = ruleSubject(src, item.link_text || "", program_id) || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));
