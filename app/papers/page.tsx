@@ -68,8 +68,8 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
       <div className="ptop"><h1>{title ? <>{t.results} {title}</> : t.all}</h1><p className="sub">{t.resSub}</p></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
       <div style={{ marginBottom: 20 }} className="finder-host">{sky
-        ? <SkyFinder facets={l.packed || []} cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} />
-        : <Finder facets={l.packed || []} cats={l.cats} lang={l.lang} initial={f} key={JSON.stringify(f)} />}</div>
+        ? <SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} />
+        : <Finder cats={l.cats} lang={l.lang} initial={f} key={JSON.stringify(f)} />}</div>
       <div className="rbar"><div className="fchips">{chips.length ? chips.map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>) : <span>{t.showing}</span>}</div></div>
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
       {items.length ? (

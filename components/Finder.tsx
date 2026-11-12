@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Facet, Filters } from "@/lib/types";
 import { unpackFacets, type PackedFacets } from "@/lib/facetPack";
+import { useCatalog } from "@/lib/useCatalog";
 import { DICT, type Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 
@@ -28,7 +29,7 @@ function Sel({ id, label, value, ph, opts, onChange, disabled }: { id: string; l
   );
 }
 
-export default function Finder({ facets: packed, cats, lang, initial = {} }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters }) {
+function FinderInner({ facets: packed, cats, lang, initial = {} }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters }) {
   const facets = useMemo(() => unpackFacets(packed), [packed]);
   const t = DICT[lang]; const router = useRouter();
   const withData = useMemo(() => new Set(facets.map((f) => f.category_id)), [facets]);
@@ -92,4 +93,12 @@ export default function Finder({ facets: packed, cats, lang, initial = {} }: { f
       </form>
     </div>
   );
+}
+
+// The finder waits for the catalog (fetched after the page shows, unless the server handed it in) and then starts,
+// so its first state is worked out from the real data. Until then a same-size placeholder keeps the layout still.
+export default function Finder(props: { facets?: Facet[] | PackedFacets | null; cats: Category[]; lang: Lang; initial?: Filters }) {
+  const facets = useCatalog(props.facets);
+  if (!facets) return <div className="finder" aria-busy="true" style={{ minHeight: 220 }} />;
+  return <FinderInner {...props} facets={facets} />;
 }

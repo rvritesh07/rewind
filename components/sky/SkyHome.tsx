@@ -51,7 +51,7 @@ export default async function SkyHome() {
       <section className="sky-sec sky-browse"><div className="wrap">
         <div className="sky-head"><div><span className="sky-eye">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? <>चार टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>four taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
-        {packed ? <SkyFinder facets={packed} cats={cats} lang={lang} /> : null}
+        <SkyFinder cats={cats} lang={lang} />
         <div className="sky-req"><RequestPaper lang={lang} /></div>
       </div></section>
 

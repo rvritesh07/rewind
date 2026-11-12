@@ -33,7 +33,7 @@ export default async function ClassicHome() {
         <section className="v6-sec">
           <div className="v6-head"><div><span className="eyebrow">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? "श्रेणी से देखें" : "Browse by category"}</h2><p>{hi ? "जहाँ पढ़ते हैं वह चुनें, या चार स्टेप में सीधे अपने पेपर तक पहुँचें।" : "Pick where you study, or go straight to your paper in four steps."}</p></div>
             <Link className="v6-link" href="/papers">{hi ? `सभी ${total} पेपर देखें` : `See all ${total} papers`} →</Link></div>
-          <div className="v6-finder"><Finder facets={packed || []} cats={cats} lang={lang} /></div>
+          <div className="v6-finder"><Finder cats={cats} lang={lang} /></div>
           <div className="v6-req"><RequestPaper lang={lang} /></div>
         </section>
         <div className="v6-lb"><LeaderBanner lang={lang} top={top} sum={lbs} /></div>

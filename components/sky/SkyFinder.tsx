@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Facet, Filters } from "@/lib/types";
 import { unpackFacets, type PackedFacets } from "@/lib/facetPack";
+import { useCatalog } from "@/lib/useCatalog";
 import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
@@ -30,7 +31,7 @@ function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt
   return [...m.values()].sort((a, b) => b.n - a.n || a.o.t.localeCompare(b.o.t, undefined, { numeric: true })).map((x) => x.o);
 }
 
-export default function SkyFinder({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
+function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
   const facets = useMemo(() => unpackFacets(packed), [packed]);
   const router = useRouter(); const hi = lang === "hi";
   const withData = useMemo(() => new Set(facets.map((f) => f.category_id)), [facets]);
@@ -115,4 +116,12 @@ export default function SkyFinder({ facets: packed, cats, lang, initial, withYea
       <div className="pf-below">{pop}</div>
     </div>
   );
+}
+
+// The finder waits for the catalog (fetched after the page shows, unless the server handed it in) and then starts,
+// so its first state is worked out from the real data. Until then a same-size placeholder keeps the layout still.
+export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | null; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
+  const facets = useCatalog(props.facets);
+  if (!facets) return <div className="pf pf-wait" aria-busy="true" style={{ minHeight: 92 }} />;
+  return <SkyFinderInner {...props} facets={facets} />;
 }
