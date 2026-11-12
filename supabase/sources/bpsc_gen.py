@@ -13,6 +13,8 @@ progs = [
  ("TRE_6_8","School Teacher (TRE) Class 6–8","विद्यालय अध्यापक (TRE) कक्षा 6–8"),
  ("TRE_9_10","School Teacher (TRE) Class 9–10","विद्यालय अध्यापक (TRE) कक्षा 9–10"),
  ("TRE_11_12","School Teacher (TRE) Class 11–12","विद्यालय अध्यापक (TRE) कक्षा 11–12"),
+ ("TRE_6_10","School Teacher (TRE) Class 6–10","विद्यालय अध्यापक (TRE) कक्षा 6–10"),
+ ("TRE_COMMON","School Teacher (TRE) — common papers","विद्यालय अध्यापक (TRE) — सामान्य प्रश्नपत्र"),
 ]
 program_rules = [
  {"match": r"Combined \(Preliminary\)", "program_id": P("CCE_PRE")},
@@ -26,13 +28,16 @@ program_rules = [
  {"match": r"TRE [123]\.0.*For Class 0?6\s*-\s*0?8\b", "program_id": P("TRE_6_8")},
  {"match": r"TRE [123]\.0.*For Class 0?9\s*-\s*10\b", "program_id": P("TRE_9_10")},
  {"match": r"TRE [123]\.0.*For Class 11\s*-\s*12\b", "program_id": P("TRE_11_12")},
+ {"match": r"TRE [123]\.0.*For Class 0?6\s*-\s*10\b", "program_id": P("TRE_6_10")},
+ # TRE 1.0 language and general-studies papers listed by sitting, not by class
+ {"match": r"TRE 1\.0.*(Language, Paper-?1|General Studies, Paper-?2)", "program_id": P("TRE_COMMON")},
 ]
 V = lambda m, v, y: {"match": m, "variant": v, "year": y}
 variant_rules = [
- # CCE — dates checked: 66th PT 27 Dec 2020 (a re-exam followed, so the Inbox decides); 67th PT 8 May 2022 (cancelled) and
+ # CCE — dates checked: 66th PT 27 Dec 2020 (booklet code "PT-2020"; a re-exam for some centres followed in Feb 2021); 67th PT 8 May 2022 (cancelled) and
  # re-exam 30 Sep 2022; 67th Main GS Dec 2022, optionals Jan 2023; 68th PT 12 Feb 2023, Main 2023; 69th PT 30 Sep 2023,
  # Main 3–21 Jan 2024; 70th PT 13 Dec 2024 + re-exam 4 Jan 2025, Main Apr 2025; 71st PT 13 Sep 2025, Main Apr 2026
- V(r"66th Combined", "66th CCE", 0),
+ V(r"66th Combined", "66th CCE", 2020),
  V(r"67th Combined \(Preliminary\) Competitive Examination \(Re-?Exam\)", "67th CCE (re-exam)", 2022),
  V(r"67th Combined \(Preliminary\)", "67th CCE", 2022),
  V(r"67th Combined Main", "67th CCE", 2022),
@@ -48,15 +53,16 @@ variant_rules = [
  # Judicial: 32nd PT 4 Jun 2023, Main 25–29 Nov 2023
  V(r"32nd Bihar Judicial", "32nd BJS", 2023),
  # Teachers: TRE 1.0 Aug 2023; TRE 2.0 Dec 2023 and TRE 3.0 Jul 2024 (dates in the headings)
+ V(r"TRE 1\.0.*1st Sitting", "TRE 1.0 · 1st sitting", 2023), V(r"TRE 1\.0.*2nd Sitting", "TRE 1.0 · 2nd sitting", 2023),
  V(r"TRE 1\.0", "TRE 1.0", 2023),
  {"match": r"TRE 2\.0", "variant": "TRE 2.0"},
  {"match": r"TRE 3\.0", "variant": "TRE 3.0"},
  # Assistant Engineer: 07/2020 written 10–11 Nov 2022; 32–33/2024 18–19 Dec 2024; 29–31/2025 17–19 Jul 2025.
- # 03/2020, 08/2020 and 09/2020: exam dates not confirmed → Inbox
+ # 03/2020 written 13–14 Oct 2022; the 2020 advertisements (03, 07–09/2020) were all examined in Oct–Nov 2022
  V(r"Advt\.? No\.?-?\s*07-2020", "Advt. 07/2020", 2022),
- V(r"Advt\.? No\.?-?\s*03-2020", "Advt. 03/2020", 0),
- V(r"Advt\.? No\.?-?\s*08-2020", "Advt. 08/2020", 0),
- V(r"Advt\.? No\.?-?\s*09-2020", "Advt. 09/2020", 0),
+ V(r"Advt\.? No\.?-?\s*03-2020", "Advt. 03/2020", 2022),
+ V(r"Advt\.? No\.?-?\s*08-2020", "Advt. 08/2020", 2022),
+ V(r"Advt\.? No\.?-?\s*09-2020", "Advt. 09/2020", 2022),
  V(r"Advt\.? No\.?-?\s*(32|33)-2024", "Advt. 32–33/2024", 2024),
  V(r"Advt\.? No\.?-?\s*(29|30|31)-2025", "Advt. 29–31/2025", 2025),
 ]
@@ -84,7 +90,8 @@ for pid, disc in [("AE_CIVIL","Civil"),("AE_MECH","Mechanical"),("AE_ELEC","Elec
     S(r"Paper VI\b", f"Paper VI {disc} Engineering", pid),
     S(r"Paper V\b", f"Paper V {disc} Engineering", pid),
   ]
-for pid in ["TRE_1_5","TRE_6_8","TRE_9_10","TRE_11_12"]:
+subject_rules += [S(r"^Language", "Language (Paper 1)", "TRE_COMMON"), S(r"^General Studies", "General Studies (Paper 2)", "TRE_COMMON")]
+for pid in ["TRE_1_5","TRE_6_8","TRE_9_10","TRE_11_12","TRE_6_10"]:
   subject_rules += [
     S(r"\b(Bangli|Bangla|Bengali)$", "Bengali", pid),
     S(r"\bMusic/Arts?$", "Music/Art", pid),

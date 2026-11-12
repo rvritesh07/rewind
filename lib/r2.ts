@@ -15,9 +15,17 @@ export async function r2Put(path: string, body: Uint8Array | ArrayBuffer | Blob,
   // Sign first, then send the bytes ourselves. Passing a signed Request (with its body) through the server's fetch sent
   // it without a length, which R2 refuses with 411 Length Required.
   const bytes = body instanceof Blob ? new Uint8Array(await body.arrayBuffer()) : body instanceof Uint8Array ? body : new Uint8Array(body);
-  const signed = await client().sign(objUrl(keyOf(path)), { method: "PUT", headers: { "content-type": type, "cache-control": "public, max-age=31536000" } });
-  const r = await fetch(signed.url, { method: "PUT", headers: signed.headers, body: bytes, cache: "no-store" }); // a byte array: fetch sends Content-Length
-  if (!r.ok) throw new Error(`R2 upload failed (${r.status}${r.status === 411 ? ": length missing" : ""})`);
+  // R2 now and then answers 503 "slow down" / 500 under load: try again a little later (3 tries) before giving up
+  let status = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((res) => setTimeout(res, attempt * 1500));
+    const signed = await client().sign(objUrl(keyOf(path)), { method: "PUT", headers: { "content-type": type, "cache-control": "public, max-age=31536000" } });
+    const r = await fetch(signed.url, { method: "PUT", headers: signed.headers, body: bytes, cache: "no-store" }); // a byte array: fetch sends Content-Length
+    if (r.ok) return;
+    status = r.status; await r.body?.cancel().catch(() => {});
+    if (!(status >= 500 || status === 429)) break;
+  }
+  throw new Error(`R2 upload failed (${status}${status === 411 ? ": length missing" : ""})`);
 }
 export async function r2Delete(path: string) {
   const r = await client().fetch(objUrl(keyOf(path)), { method: "DELETE" });

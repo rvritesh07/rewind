@@ -25,6 +25,34 @@ type Item = { id: string; source_id: string; url: string; entry: string; link_te
 export type RunOptions = { sourceId?: string; budgetMs?: number; maxItems?: number; discover?: boolean; log?: (s: string) => void };
 export type RunSummary = { discovered: number; published: number; review: number; skipped: number; errors: number; remaining: number; notes: string[] };
 
+// A PDF starts with "%PDF-", but readers accept it anywhere in the first 1 KB, and some official files begin with a blank
+// line (JEE Advanced 2017 Paper 1). The file is kept exactly as published.
+function looksLikePdf(b: Uint8Array) {
+  const n = Math.min(b.length - 4, 1024);
+  for (let i = 0; i < n; i++) if (b[i] === 0x25 && b[i + 1] === 0x50 && b[i + 2] === 0x44 && b[i + 3] === 0x46) return true;
+  return false;
+}
+// Programs and subjects of the given bodies, read in full: the database returns at most 1,000 rows per request, and a
+// run over every source covers more subjects than that (a subject missing here sends its papers to the Inbox as
+// "subject not recognised").
+async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
+  const programs: ProgramRow[] = []; const subjects: SubjectRow[] = [];
+  for (let i = 0; i < bodyIds.length; i += 100) {
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from("programs").select("id,body_id,name").in("body_id", bodyIds.slice(i, i + 100)).order("id").range(from, from + 999);
+      if (error) throw new Error(error.message); programs.push(...((data || []) as ProgramRow[])); if (!data || data.length < 1000) break;
+    }
+  }
+  const pids = programs.map((p) => p.id);
+  for (let i = 0; i < pids.length; i += 100) {
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await sb.from("subjects").select("id,program_id,name,code").in("program_id", pids.slice(i, i + 100)).order("id").range(from, from + 999);
+      if (error) throw new Error(error.message); subjects.push(...((data || []) as SubjectRow[])); if (!data || data.length < 1000) break;
+    }
+  }
+  return { programs, subjects };
+}
+
 // One crawl run: (1) read source pages and record new links, (2) download and file as many new links as the time budget allows.
 export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promise<RunSummary> {
   const deadline = Date.now() + (opts.budgetMs ?? 50_000); runDeadline = deadline; aiOut = false; const log = opts.log || (() => {});
@@ -79,9 +107,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   const byId = new Map(sources.map((s) => [s.id, s]));
   const bodyIds = [...new Set(sources.map((s) => s.body_id))];
   const { data: bodies } = await sb.from("bodies").select("id,name,short_name").in("id", bodyIds);
-  const { data: progs } = await sb.from("programs").select("id,body_id,name").in("body_id", bodyIds);
-  const programs = (progs || []) as ProgramRow[];
-  const subjects: SubjectRow[] = programs.length ? (((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data) || []) as SubjectRow[] : [];
+  const { programs, subjects } = await loadCatalog(sb, bodyIds);
   const bodyName = (id: string) => { const b = (bodies || []).find((x) => x.id === id); return b?.short_name || b?.name || "body"; };
 
   let n = 0; const maxItems = opts.maxItems ?? 25;
@@ -129,7 +155,8 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
 // Uses the text already read from each paper — no download, no AI. Runs after every crawl and from the admin "Re-check" button.
 export async function recheckReview(sb: SupabaseClient, opts: { sourceId?: string; limit?: number; log?: (s: string) => void } = {}) {
   const log = opts.log || (() => {}); const out = { checked: 0, published: 0, still: 0 };
-  let q = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,content").eq("status", "review").not("source_id", "is", null).not("content", "is", null).order("updated_at").limit(opts.limit ?? 150);
+  // retyped papers (content) and official PDFs kept for review (file_path)
+  let q = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,content,file_path,file_size").eq("status", "review").not("source_id", "is", null).or("content.not.is.null,file_path.not.is.null").order("updated_at").limit(opts.limit ?? 150);
   if (opts.sourceId) q = q.eq("source_id", opts.sourceId);
   const { data: items, error } = await q; if (error) throw new Error(error.message);
   if (!items?.length) return out;
@@ -137,14 +164,31 @@ export async function recheckReview(sb: SupabaseClient, opts: { sourceId?: strin
   const { data: srcs } = await sb.from("crawl_sources").select("*").in("id", srcIds);
   const byId = new Map(((srcs || []) as Source[]).map((x) => [x.id, x]));
   const bodyIds = [...new Set(((srcs || []) as Source[]).map((x) => x.body_id))];
-  const { data: progs } = await sb.from("programs").select("id,body_id,name").in("body_id", bodyIds);
-  const programs = (progs || []) as ProgramRow[];
-  const subjects: SubjectRow[] = programs.length ? (((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data) || []) as SubjectRow[] : [];
+  const { programs, subjects } = await loadCatalog(sb, bodyIds);
   for (const raw of items) {
-    const it = raw as Item & { content: PaperContent }; const s = byId.get(it.source_id); if (!s) continue; out.checked++;
+    const it = raw as Item & { content: PaperContent | null; file_path: string | null; file_size: number | null }; const s = byId.get(it.source_id); if (!s) continue; out.checked++;
     const link: Link = { url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" };
     const g = classify(link, it.entry || "", s, programs, subjects);
-    await nameFromPaper(sb, it, s, g, it.content, programs, subjects);
+    if (!it.content) {
+      // an official PDF already stored: file it once the latest rules recognise it
+      const now = new Date().toISOString();
+      if (!it.file_path) { out.still++; continue; }
+      if (!g.confident || !s.auto_publish) { await sb.from("crawl_items").update({ reason: g.confident ? "Waiting for approval" : g.reason, suggested: g }).eq("id", it.id); out.still++; continue; }
+      let subject_id = g.subject_id;
+      if (!subject_id && g.subject_name && s.auto_create_subjects) {
+        const { data: made, error: e } = await sb.from("subjects").upsert({ program_id: g.program_id, name: g.subject_name }, { onConflict: "program_id,name" }).select("id,program_id,name,code").single();
+        if (e || !made) { out.still++; continue; }
+        subject_id = made.id; subjects.push(made as SubjectRow);
+      }
+      const { data: paper, error: pe } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path: it.file_path, file_size: it.file_size, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+      if (pe) {
+        if (pe.code === "23505") { await deletePaperFiles(sb, [it.file_path]); await sb.from("crawl_items").update({ status: "skipped", reason: "Already on the site", file_path: null, suggested: g, updated_at: now }).eq("id", it.id); out.still++; continue; }
+        out.still++; continue;
+      }
+      await sb.from("crawl_items").update({ status: "published", reason: null, paper_id: paper.id, suggested: { ...g, subject_id }, updated_at: now }).eq("id", it.id);
+      out.published++; log(`re-check filed ${g.subject_name || subject_id} ${g.year}`); continue;
+    }
+    await nameFromPaper(sb, it as Item & { content: PaperContent }, s, g, it.content, programs, subjects);
     const qy = it.content.quality; const good = g.confident && !!qy && qy.score >= REBUILD_MIN_SCORE && !qy.garbled && qy.questions >= 3;
     const now = new Date().toISOString();
     if (!good || !s.auto_publish) {
@@ -182,7 +226,7 @@ export async function fixMissingFigures(sb: SupabaseClient, opts: { limit?: numb
   const work = async (url: string, sourceId: string | null, content: PaperContent) => {
     const s = sourceId ? byId.get(sourceId) : undefined;
     const bytes = await getBinary(url, MAX_PDF, { skipRobots: !!s?.ignore_robots });
-    if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) throw new Error("not a PDF");
+    if (!looksLikePdf(bytes)) throw new Error("not a PDF");
     const r = await cutFiguresFromPdf(sb, content, bytes, { useAI: aiEnabled(), budgetMs: Math.max(15_000, Math.min(60_000, deadline - Date.now() - 5000)) });
     content.figLog = `backfill · ${r.log}`.slice(0, 1500); scoreContent(content);
     return !missingFigures(content);
@@ -239,7 +283,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
 
 async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void) {
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
-  if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) {
+  if (!looksLikePdf(bytes)) {
     // form-based sites (JPSC) answer "too many requests" with their web page instead of the file: try again later, 3 times
     const tries = Number(/Retry (\d+)/.exec(it.reason || "")?.[1] || 0);
     if (s.adapter && tries < 3) { sum.skipped++; await done({ status: "new", reason: `Retry ${tries + 1}: the site sent a web page instead of the PDF (busy?)` }); return; }
@@ -459,15 +503,13 @@ export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs
     }
     out.pages = [...visited]; out.note = `Read ${visited.size} page(s), ${links.length} paper link(s)`;
   }
-  const { data: progs } = await sb.from("programs").select("id,body_id,name").eq("body_id", s.body_id);
-  const programs = (progs || []) as ProgramRow[];
-  const subjects: SubjectRow[] = programs.length ? (((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data) || []) as SubjectRow[] : [];
+  const { programs, subjects } = await loadCatalog(sb, [s.body_id]);
   for (const l of links) {
     const g = classify(l, "", s, programs, subjects);
     out.links.push({ ...l, program: programs.find((p) => p.id === g.program_id)?.name || null, subject: subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name, new_subject: !g.subject_id, year: g.year, variant: g.variant, confident: g.confident, reason: g.reason });
   }
   if (opts.download && links[0] && Date.now() < deadline - 3000) {
-    try { const b = await getBinary(links[0].url, MAX_PDF, { skipRobots: !!s.ignore_robots }); out.download = `${links[0].url}: ${Math.round(b.length / 1024)} KB, ${b[0] === 0x25 && b[1] === 0x50 ? "PDF ✓" : "not a PDF"}`; }
+    try { const b = await getBinary(links[0].url, MAX_PDF, { skipRobots: !!s.ignore_robots }); out.download = `${links[0].url}: ${Math.round(b.length / 1024)} KB, ${looksLikePdf(b) ? "PDF ✓" : "not a PDF"}`; }
     catch (e) { out.download = `${links[0].url}: ${(e as Error).message}`; }
   }
   return out;
