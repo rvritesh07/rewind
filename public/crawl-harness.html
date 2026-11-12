@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>harness</title><script src="crawl-harness.js"></script>
+<script>
+window.addEventListener('message', (e) => {
+  const d = e.data || {}; if (!d.id) return;
+  try {
+    let r;
+    if (d.kind === 'extract') r = H.extractLinks(d.html, d.pageUrl, d.src);
+    else if (d.kind === 'classify') {
+      const subs = (d.subjects || []).slice();
+      r = d.links.map((l) => { const g = H.classify(l, '', d.src, d.programs || [], subs, d.now || new Date().getFullYear());
+        if (g.confident && !g.subject_id && g.subject_name && d.src.auto_create_subjects) { const s = { id: 'new:' + g.subject_name, program_id: g.program_id, name: g.subject_name, code: null }; subs.push(s); g.subject_id = s.id; }
+        return g; });
+    }
+    e.source.postMessage({ id: d.id, ok: true, r }, '*');
+  } catch (err) { e.source.postMessage({ id: d.id, ok: false, err: String(err && err.stack || err) }, '*'); }
+});
+if (window.opener) window.opener.postMessage({ ready: true }, '*');
+</script>
