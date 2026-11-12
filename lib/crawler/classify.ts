@@ -104,7 +104,9 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   if (program_id && name) {
     const n = norm(name);
     for (const s of subjects.filter((x) => x.program_id === program_id)) {
-      const score = norm(s.name) === n || (s.code && norm(ctx).includes(norm(s.code))) ? 1 : similarity(s.name, name);
+      // Exact names only on labelled pages: "General Studies Paper I" and "… Paper II" (or Hindi / Urdu literature) look
+      // almost alike to a fuzzy match, but are different papers. Guessed names may still match loosely.
+      const score = norm(s.name) === n || (!labelled && s.code && norm(ctx).includes(norm(s.code))) ? 1 : labelled ? 0 : similarity(s.name, name);
       if (score > best) { best = score; subject_id = s.id; }
     }
     if (best < 0.86) subject_id = null;
