@@ -3,10 +3,10 @@
 // them to the Rewind admin tab that opened it. It talks to nobody else.
 (() => {
   const ADMIN = "https://rewind-pyq.vercel.app";
-  const GAP = 1500; // ms between requests to the site
+  const GAP = 5000; // ms between requests to the site (UPSC starts stalling downloads when asked faster)
   const MAX = 80 * 1024 * 1024;
   let last = 0, rules = null;
-  // Chrome stretches timers in background tabs to once a minute; a worker's timers are left alone, so the pause stays 1.5 s.
+  // Chrome stretches timers in background tabs to once a minute; a worker's timers are left alone, so the pause stays as set.
   const sleep = (() => {
     try {
       const w = new Worker(URL.createObjectURL(new Blob(["onmessage=(e)=>setTimeout(()=>postMessage(e.data.id),e.data.ms)"], { type: "text/javascript" })));
@@ -14,7 +14,7 @@
       return (ms) => new Promise((r) => { const id = ++k; p.set(id, r); w.postMessage({ id, ms }); });
     } catch { return (ms) => new Promise((r) => setTimeout(r, ms)); }
   })();
-  const wait = async () => { const d = last + GAP - Date.now(); if (d > 0) await sleep(d); last = Date.now(); };
+  const wait = async () => { const d = last + GAP - Date.now(); last = Math.max(Date.now(), last + GAP); if (d > 0) await sleep(d); }; // each request books its own slot
   async function allowed(u) {
     if (!rules) {
       rules = [];
@@ -44,7 +44,8 @@
       const u = new URL(url, location.href); if (u.origin !== location.origin) throw new Error("other site");
       if (!(await allowed(u.toString()))) throw new Error("robots.txt disallows " + u.pathname);
       await wait();
-      const r = await fetch(u.toString(), { cache: "no-store", credentials: "omit" }); if (!r.ok) throw new Error("HTTP " + r.status);
+      const ac = new AbortController(); sleep(75000).then(() => ac.abort()); // a stuck download is dropped, not left hanging
+      const r = await fetch(u.toString(), { cache: "no-store", credentials: "omit", signal: ac.signal }); if (!r.ok) throw new Error("HTTP " + r.status);
       if (cmd === "page") {
         const html = (await r.text()).replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
         reply({ ok: true, html, url: r.url }); return;
