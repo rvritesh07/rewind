@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
+import { relayFile, relayPages, relayPending } from "@/lib/crawler/relay";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -20,6 +21,16 @@ export async function POST(req: Request) {
   if (!ok) return new NextResponse("Forbidden", { status: 403 });
   const body = await req.json().catch(() => ({}));
   const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
+  // browser runs: the admin's browser reads the site and brings the PDFs into storage; the server files them
+  if (typeof body.action === "string" && body.action.startsWith("relay-")) {
+    const rdb = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
+    try {
+      if (body.action === "relay-pages") return NextResponse.json(await relayPages(rdb, String(body.sourceId), Array.isArray(body.pages) ? body.pages : []));
+      if (body.action === "relay-pending") return NextResponse.json(await relayPending(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined, limit: Number(body.limit) || 50 }));
+      if (body.action === "relay-file") return NextResponse.json(await relayFile(rdb, { itemId: String(body.itemId), path: String(body.path) }));
+      return NextResponse.json({ error: "unknown action" }, { status: 400 });
+    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  }
   if (body.action === "test") return test(process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient, body);
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)

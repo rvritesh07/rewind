@@ -21,7 +21,7 @@ const MAX_PDF = 60 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024; // some official s
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const rand = () => Math.random().toString(36).slice(2, 10);
 
-type Item = { id: string; source_id: string; url: string; entry: string; link_text: string | null; row_text: string | null; heading: string | null; reason?: string | null };
+export type Item = { id: string; source_id: string; url: string; entry: string; link_text: string | null; row_text: string | null; heading: string | null; reason?: string | null };
 export type RunOptions = { sourceId?: string; budgetMs?: number; maxItems?: number; discover?: boolean; log?: (s: string) => void };
 export type RunSummary = { discovered: number; published: number; review: number; skipped: number; errors: number; remaining: number; notes: string[] };
 
@@ -35,7 +35,7 @@ function looksLikePdf(b: Uint8Array) {
 // Programs and subjects of the given bodies, read in full: the database returns at most 1,000 rows per request, and a
 // run over every source covers more subjects than that (a subject missing here sends its papers to the Inbox as
 // "subject not recognised").
-async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
+export async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
   const programs: ProgramRow[] = []; const subjects: SubjectRow[] = [];
   for (let i = 0; i < bodyIds.length; i += 100) {
     for (let from = 0; ; from += 1000) {
@@ -281,9 +281,11 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log);
 }
 
-async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void) {
+// stored: the PDF is already in storage (brought in through the admin's own browser for sites that refuse our server);
+// it was checked to be a PDF there, and is filed exactly like a downloaded one.
+export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void, stored?: { path: string; size: number }) {
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
-  if (!looksLikePdf(bytes)) {
+  if (!stored && !looksLikePdf(bytes)) {
     // form-based sites (JPSC) answer "too many requests" with their web page instead of the file: try again later, 3 times
     const tries = Number(/Retry (\d+)/.exec(it.reason || "")?.[1] || 0);
     if (s.adapter && tries < 3) { sum.skipped++; await done({ status: "new", reason: `Retry ${tries + 1}: the site sent a web page instead of the PDF (busy?)` }); return; }
@@ -298,8 +300,9 @@ async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, prog
     stem = stem.replace(/\s{2,}/g, " ").replace(/^[\s\-–·.]+|[\s\-–·.]+$/g, "").slice(0, 40);
     g.variant = `${g.variant} · ${stem ? (/^[\d\-\/.]+$/.test(stem) ? `Set ${stem}` : stem) : "Set"}`;
   }
-  if (s.mode === "rebuild") { await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done); return; }
-  const file_path = await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
+  if (s.mode === "rebuild") { if (stored) throw new Error("third-party sources are retyped, not stored"); await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done); return; }
+  const file_path = stored ? stored.path : await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
+  const fileSize = stored ? stored.size : bytes.length;
 
   if (g.confident && s.auto_publish) {
     let subject_id = g.subject_id;
@@ -308,17 +311,17 @@ async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, prog
       if (error) throw new Error(error.message);
       subject_id = made.id; subjects.push(made as SubjectRow);
     }
-    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path, file_size: bytes.length, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path, file_size: fileSize, source_url: it.url, source_id: s.id, published: true }).select("id").single();
     if (error) {
       await deletePaperFiles(sb, [file_path]);
       if (error.code === "23505") { sum.skipped++; await done({ status: "skipped", reason: "Already on the site", suggested: g }); return; }
       throw new Error(error.message);
     }
     sum.published++; log(`published ${subjName || g.subject_name} ${g.year} (${g.variant})`);
-    await done({ status: "published", reason: null, paper_id: paper.id, file_path, file_size: bytes.length, suggested: { ...g, subject_id } });
+    await done({ status: "published", reason: null, paper_id: paper.id, file_path, file_size: fileSize, suggested: { ...g, subject_id } });
   } else {
     sum.review++;
-    await done({ status: "review", reason: g.reason || "Waiting for approval", file_path, file_size: bytes.length, suggested: g });
+    await done({ status: "review", reason: g.reason || "Waiting for approval", file_path, file_size: fileSize, suggested: g });
   }
 }
 
