@@ -1,0 +1,264 @@
+{
+ "note": "Crawler settings for UPSC's previous-question-paper pages. Switched off: upsc.gov.in answers our crawler (RewindBot) with HTTP 403. Program ids are by name; map them to ids when re-adding (see supabase/schema.sql crawl_sources).",
+ "sources": [
+  {
+   "name": "UPSC previous question papers",
+   "url": "https://www.upsc.gov.in/examinations/previous-question-papers"
+  },
+  {
+   "name": "UPSC previous question papers (archive)",
+   "url": "https://www.upsc.gov.in/examinations/previous-question-papers/archives"
+  }
+ ],
+ "programs": [
+  "Civil Services (Preliminary)",
+  "Civil Services (Main)",
+  "Indian Forest Service (Main)",
+  "Engineering Services (Preliminary)",
+  "Engineering Services (Main)",
+  "Engineering Services (until 2016)",
+  "Combined Defence Services",
+  "National Defence Academy",
+  "Combined Medical Services",
+  "Central Armed Police Forces (Assistant Commandants)",
+  "Indian Economic Service and Indian Statistical Service",
+  "Combined Geo-Scientist (Preliminary)",
+  "Combined Geo-Scientist (Main)",
+  "Combined Geo-Scientist and Geologist"
+ ],
+ "settings": {
+  "link_pattern": "\\.pdf(\\?.*)?$",
+  "exclude_pattern": "(answer[ _-]?key|_keys?([/._-]|$)|/keys?/|marking[ _-]?scheme|syllabus|notice|model[ _-]?q)",
+  "row_selector": "li",
+  "label_selector": "&",
+  "heading_selector": null,
+  "include_pattern": "Civil Services \\(|Indian Forest Service|Engineering Services|Combined Defence Services|National Defence Academy|Combined Medical Services|Central Armed Police Forces|Indian Economic Service|Geo-?Scientist",
+  "program_rules": [
+   {
+    "match": "Civil Services \\(Prel",
+    "program": "Civil Services (Preliminary)"
+   },
+   {
+    "match": "Civil Services \\(Main",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "Indian Forest Service",
+    "program": "Indian Forest Service (Main)"
+   },
+   {
+    "match": "Engineering Services \\(Prel",
+    "program": "Engineering Services (Preliminary)"
+   },
+   {
+    "match": "Engineering Services \\(Main",
+    "program": "Engineering Services (Main)"
+   },
+   {
+    "match": "Engineering Services Exam",
+    "program": "Engineering Services (until 2016)"
+   },
+   {
+    "match": "Combined Defence Services",
+    "program": "Combined Defence Services"
+   },
+   {
+    "match": "National Defence Academy",
+    "program": "National Defence Academy"
+   },
+   {
+    "match": "Combined Medical Services",
+    "program": "Combined Medical Services"
+   },
+   {
+    "match": "Central Armed Police Forces",
+    "program": "Central Armed Police Forces (Assistant Commandants)"
+   },
+   {
+    "match": "Indian Economic Service",
+    "program": "Indian Economic Service and Indian Statistical Service"
+   },
+   {
+    "match": "Geo-?Scientist \\(Prel",
+    "program": "Combined Geo-Scientist (Preliminary)"
+   },
+   {
+    "match": "Geo-?Scientist \\(Main",
+    "program": "Combined Geo-Scientist (Main)"
+   },
+   {
+    "match": "Geo-?Scientist and Geologist",
+    "program": "Combined Geo-Scientist and Geologist"
+   }
+  ],
+  "variant_rules": [
+   {
+    "match": "\\(I\\)\\s*&\\s*\\(II\\)",
+    "variant": "Exam (I) & (II)"
+   },
+   {
+    "match": "Examination\\s*\\(II\\)",
+    "variant": "Exam (II)"
+   },
+   {
+    "match": "Examination\\s*\\(I\\)",
+    "variant": "Exam (I)"
+   },
+   {
+    "match": "(ENGG|E & T)\\s+PAPER-[12][A-D]",
+    "variant": "Objective papers"
+   },
+   {
+    "match": "Engineering Services Examination\\s*,\\s*2016",
+    "variant": "Conventional papers"
+   }
+  ],
+  "subject_rules": [
+   {
+    "match": "^Essay\\b",
+    "subject": "Essay",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^(Odia|Oriya)\\s*(\\(?\\s*compulsory\\s*\\)?)?$",
+    "subject": "Odia (Compulsory)",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^(Santali|Santhali)\\s*(\\(?\\s*compulsory\\s*\\)?)?$",
+    "subject": "Santali (Compulsory)",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^Sindhi\\s*\\(?\\s*Deva?nagari\\s*\\)?\\s*(\\(?\\s*compulsory\\s*\\)?)?$|^Sindhi Compulsory Dev$",
+    "subject": "Sindhi (Devanagari) (Compulsory)",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^Sindhi\\s*\\(Arabic\\)\\s*(\\(?\\s*compulsory\\s*\\)?)?$",
+    "subject": "Sindhi (Arabic) (Compulsory)",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^(Assamese|Bengali|Bodo|Dogri|Gujarati|Hindi|Kannada|Kashmiri|Konkani|Maithili|Malayalam|Manipuri|Marathi|Nepali|Punjabi|Sanskrit|Tamil|Telugu|Urdu|English|Sindhi)\\s*(\\(?\\s*compulsory\\s*\\)?)?$",
+    "subject": "$1 (Compulsory)",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^(Odia|Oriya)( Literature)? Paper\\s*([IV]+)$",
+    "subject": "Odia Literature Paper $3",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^(Santali|Santhali)( Literature)? Paper\\s*([IV]+)$",
+    "subject": "Santali Literature Paper $3",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^Sindhi\\s*\\(?Deva?nagari\\)?( Literature)? Paper\\s*([IV]+)$|^Sindhi Literature Paper\\s*([IV]+)\\s*\\(Deva?nagari\\)$",
+    "subject": "Sindhi Literature (Devanagari) Paper $2$3",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^Sindhi\\s*\\(Arabic\\)( Literature)? Paper\\s*([IV]+)$",
+    "subject": "Sindhi Literature (Arabic) Paper $2",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^(Assamese|Bengali|Bodo|Dogri|Gujarati|Hindi|Kannada|Kashmiri|Konkani|Maithili|Malayalam|Manipuri|Marathi|Nepali|Punjabi|Sanskrit|Tamil|Telugu|Urdu|English|Sindhi)( Literature)? Paper\\s*([IV]+)$",
+    "subject": "$1 Literature Paper $3",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^Political Science\\s*(and|&)\\s*(International Relations?|IR) Paper\\s*([IV]+)",
+    "subject": "Political Science and International Relations Paper $3"
+   },
+   {
+    "match": "^Commerce\\s*(&|and)\\s*Accountancy Paper\\s*([IV]+)",
+    "subject": "Commerce and Accountancy Paper $2"
+   },
+   {
+    "match": "^Animal Husband\\w*\\s*(&|and)\\s*Veterinary Science Paper\\s*([IV]+)",
+    "subject": "Animal Husbandry and Veterinary Science Paper $2"
+   },
+   {
+    "match": "^Agricultural Paper\\s*([IV]+)$",
+    "subject": "Agriculture Paper $1",
+    "program": "Civil Services (Main)"
+   },
+   {
+    "match": "^Agricultur(e|al) Engineering Paper\\s*([IV]+)$",
+    "subject": "Agricultural Engineering Paper $2",
+    "program": "Indian Forest Service (Main)"
+   },
+   {
+    "match": "^kashi?miri.*compulsory",
+    "subject": "Kashmiri (Compulsory)"
+   },
+   {
+    "match": "^Electronics\\s*(and|&)\\s*Tele(\\.|communication)?\\s*(Engineering)?\\s*Paper\\s*-?\\s*([IV]+)",
+    "subject": "Electronics and Telecommunication Engineering Paper $4"
+   },
+   {
+    "match": "^E\\s*&\\s*T\\s*Engineering Paper\\s*-?\\s*([IV]+)",
+    "subject": "Electronics and Telecommunication Engineering Paper $1"
+   },
+   {
+    "match": "^Geo-?physics Paper\\s*-?\\s*([IV]+)",
+    "subject": "Geophysics Paper $1"
+   },
+   {
+    "match": "^Hydro-?geology$",
+    "subject": "Hydrogeology"
+   },
+   {
+    "match": "^GAT$",
+    "subject": "General Ability Test"
+   },
+   {
+    "match": "^(General )?English$",
+    "subject": "English",
+    "program": "Combined Defence Services"
+   },
+   {
+    "match": "^(Paper\\s*-?\\s*I\\b\\s*:?\\s*)?General Studies$|^Paper\\s*-?\\s*I$",
+    "subject": "Paper I General Studies",
+    "program": "Combined Geo-Scientist (Preliminary)"
+   },
+   {
+    "match": "Geology\\s*(/|-|and)?\\s*Hydro(geo)?logy|^Paper\\s*-?\\s*II\\s*:?\\s*Geology$",
+    "subject": "Paper II Geology/Hydrogeology",
+    "program": "Combined Geo-Scientist (Preliminary)"
+   },
+   {
+    "match": "Geo-?physics",
+    "subject": "Paper II Geophysics",
+    "program": "Combined Geo-Scientist (Preliminary)"
+   },
+   {
+    "match": "Chemistry",
+    "subject": "Paper II Chemistry",
+    "program": "Combined Geo-Scientist (Preliminary)"
+   },
+   {
+    "match": "General Studies\\s*(and|&)\\s*Engineering\\s*Ap+titude",
+    "subject": "Paper I General Studies and Engineering Aptitude",
+    "program": "Engineering Services (Preliminary)"
+   },
+   {
+    "match": "^(Paper\\s*-?\\s*II\\s*:?\\s*)?(Civil|Mechanical|Electrical) Engineering( Paper)?$",
+    "subject": "Paper II $2 Engineering",
+    "program": "Engineering Services (Preliminary)"
+   },
+   {
+    "match": "^(Paper\\s*-?\\s*II\\s*:?\\s*)?Electronics\\s*(and|&)\\s*Telecommunication( Engineering)?( Paper)?$",
+    "subject": "Paper II Electronics and Telecommunication Engineering",
+    "program": "Engineering Services (Preliminary)"
+   }
+  ],
+  "default_variant": "Main exam",
+  "default_language": "Hindi + English",
+  "min_year": null,
+  "max_pages": 1
+ }
+}
