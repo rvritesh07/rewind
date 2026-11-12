@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractLinks } from "./extract";
+import { classify } from "./classify";
 import { fileOne, loadCatalog, type Item, type RunSummary } from "./run";
 import type { Link, Source } from "./types";
 import { r2Head, r2Signed } from "../r2";
@@ -75,4 +76,32 @@ export async function relayFile(sb: SupabaseClient, b: { itemId: string; path: s
   await fileOne(sb, it, link, s, programs, subjects, bodyRow?.short_name || bodyRow?.name || "body", new Uint8Array(0), false, sum, (m) => logs.push(m), { path: b.path, size });
   const { data: after } = await sb.from("crawl_items").select("status,reason,suggested").eq("id", raw.id).single();
   return { status: after?.status, reason: after?.reason || null, note: logs.join("; "), suggested: after?.suggested };
+}
+
+// Dry run over the links recorded but not yet brought in: how the source's rules would file them. Nothing is changed.
+export async function relayPreview(sb: SupabaseClient, sourceId: string, opts: { match?: string } = {}) {
+  const s = await sourceById(sb, sourceId);
+  const { programs, subjects } = await loadCatalog(sb, [s.body_id]);
+  const rows: Array<{ url: string; link_text: string | null; row_text: string | null; heading: string | null }> = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from("crawl_items").select("url,link_text,row_text,heading").eq("source_id", sourceId).eq("status", "new").order("id").range(from, from + 999);
+    if (error) throw new Error(error.message); rows.push(...(data || [])); if (!data || data.length < 1000) break;
+  }
+  let re: RegExp | null = null; if (opts.match) re = new RegExp(opts.match, "i");
+  const progName = new Map(programs.map((p) => [p.id, p.name])); const subjName = new Map(subjects.map((x) => [x.id, x.name]));
+  const filed: Record<string, Record<string, number[]>> = {}; const held = new Map<string, number>(); const dup = new Map<string, number>(); const seen = new Set<string>();
+  let ok = 0, review = 0;
+  for (const r of rows) {
+    const link: Link = { url: r.url, link_text: r.link_text || "", row_text: r.row_text || "", heading: r.heading || "" };
+    if (re && !re.test(`${decodeURIComponent(r.url)} ${link.link_text} ${link.row_text} ${link.heading}`)) continue;
+    const g = classify(link, "", s, programs.filter((p) => p.body_id === s.body_id), subjects);
+    if (!g.confident) { review++; const k = `${g.reason} | ${progName.get(g.program_id || "") || "?"} | ${g.subject_name || "?"} | ${link.heading.slice(0, 70)}`; held.set(k, (held.get(k) || 0) + 1); continue; }
+    ok++;
+    const pn = progName.get(g.program_id!) || "?"; const sn = subjName.get(g.subject_id || "") || g.subject_name || "?";
+    const key = `${g.subject_id || sn}|${g.year}|${g.variant}|${g.language || s.default_language}`;
+    if (seen.has(key)) { const k = `${pn} | ${sn} | ${g.year} | ${g.variant}`; dup.set(k, (dup.get(k) || 0) + 1); } seen.add(key);
+    ((filed[pn] = filed[pn] || {})[`${sn}${g.variant !== s.default_variant ? ` · ${g.variant}` : ""}`] = filed[pn][`${sn}${g.variant !== s.default_variant ? ` · ${g.variant}` : ""}`] || []).push(g.year || 0);
+  }
+  const top = (m: Map<string, number>, n: number) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${v}× ${k}`);
+  return { total: rows.length, ok, review, held: top(held, 80), duplicates: top(dup, 40), filed: Object.fromEntries(Object.entries(filed).map(([p, o]) => [p, Object.fromEntries(Object.entries(o).map(([k, ys]) => [k, `${ys.length}: ${Math.min(...ys)}–${Math.max(...ys)}`]))])) };
 }

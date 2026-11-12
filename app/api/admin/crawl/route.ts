@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
-import { relayFile, relayPages, relayPending } from "@/lib/crawler/relay";
+import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
     try {
       if (body.action === "relay-pages") return NextResponse.json(await relayPages(rdb, String(body.sourceId), Array.isArray(body.pages) ? body.pages : []));
       if (body.action === "relay-pending") return NextResponse.json(await relayPending(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined, limit: Number(body.limit) || 50 }));
+      if (body.action === "relay-preview") return NextResponse.json(await relayPreview(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined }));
       if (body.action === "relay-file") return NextResponse.json(await relayFile(rdb, { itemId: String(body.itemId), path: String(body.path) }));
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
