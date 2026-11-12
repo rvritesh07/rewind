@@ -17,7 +17,7 @@ let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
 
 const BUCKET = "papers";
-const MAX_PDF = 40 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024;
+const MAX_PDF = 60 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024; // some official scans (UPSC) are 40–55 MB
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const rand = () => Math.random().toString(36).slice(2, 10);
 
