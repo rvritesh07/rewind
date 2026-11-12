@@ -1,0 +1,86 @@
+import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { r2Delete, r2Put, r2Signed } from "../r2";
+
+// Official files that bundle many papers in one PDF (e.g. JAC's model question papers: every subject of a class in one
+// scanned file). The admin's browser brings the whole official file into storage (browser run); here the server
+//  1) draws a contact sheet of a page range, so a person can see where each paper starts, and
+//  2) cuts the file into one PDF per paper by page range and files each as an official paper.
+// Nothing is changed inside the pages: each part is the official pages as published.
+
+const relayPath = (p: string) => /^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(p);
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "paper";
+
+async function load(path: string) {
+  if (!relayPath(path)) throw new Error("file is not in the browser-run folder");
+  const r = await fetch(await r2Signed(path, { expires: 300 }), { cache: "no-store" });
+  if (!r.ok) throw new Error(`could not read the stored file (${r.status})`);
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+/** Pages from..to (1-based) as one JPEG grid: the top part of each page, numbered. */
+export async function pdfSheet(path: string, o: SheetOpts = {}) { return sheetFromBytes(await load(path), o); }
+type SheetOpts = { from?: number; to?: number; cols?: number; width?: number; crop?: number };
+export async function sheetFromBytes(bytes: Uint8Array, o: SheetOpts = {}) {
+  const mupdf = await import("mupdf"); const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const sharp = (await import("sharp")).default;
+  const pages = doc.countPages();
+  const from = Math.max(1, o.from || 1), to = Math.min(pages, o.to || from + 23);
+  const cols = Math.min(6, Math.max(1, o.cols || 4)), w = Math.min(600, Math.max(160, o.width || 360)), crop = Math.min(1, Math.max(0.1, o.crop || 0.4));
+  const tiles: Array<{ input: Buffer; left: number; top: number }> = [];
+  let h = 0;
+  for (let i = from; i <= to; i++) {
+    const page = doc.loadPage(i - 1);
+    const [x0, y0, x1, y1] = page.getBounds(); const s = w / Math.max(1, x1 - x0);
+    const pix = page.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
+    const full = await sharp(Buffer.from(pix.asPNG())).flatten({ background: "#ffffff" }).toBuffer();
+    const meta = await sharp(full).metadata(); const fw = Math.min(w, meta.width || w);
+    const ch = Math.min(meta.height || 40, Math.max(40, Math.round((y1 - y0) * s * crop)));
+    const label = Buffer.from(`<svg width="${fw + 6}" height="28"><rect width="100%" height="100%" fill="#1f4fd1"/><text x="8" y="20" font-size="18" font-family="sans-serif" fill="#fff">page ${i}</text></svg>`);
+    const tile = await sharp(full).extract({ left: 0, top: 0, width: fw, height: ch })
+      .extend({ top: 28, bottom: 6, left: 3, right: 3, background: "#ffffff" }).composite([{ input: label, top: 0, left: 0 }]).png().toBuffer();
+    const k = i - from; h = Math.max(h, ch + 34);
+    tiles.push({ input: tile, left: (k % cols) * (w + 6), top: 0 }); // rows placed below, once the tallest tile is known
+    pix.destroy?.(); page.destroy?.();
+  }
+  tiles.forEach((t, k) => { t.top = Math.floor(k / cols) * h; });
+  const rows = Math.ceil(tiles.length / cols);
+  const img = await sharp({ create: { width: cols * (w + 6), height: rows * h, channels: 3, background: "#dddddd" } }).composite(tiles).jpeg({ quality: 70 }).toBuffer();
+  doc.destroy?.();
+  return { pages, from, to, image: img.toString("base64") };
+}
+
+type Part = { from: number; to: number; subject_id: string; year: number; variant: string; language: string; name?: string };
+
+/** Cut the stored official file into parts and file each as an official paper. */
+export async function pdfSplit(sb: SupabaseClient, b: { path: string; sourceUrl: string; parts: Part[] }) {
+  if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
+  if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > 60) throw new Error("1–60 parts");
+  const bytes = await load(b.path);
+  const mupdf = await import("mupdf"); const d0 = mupdf.Document.openDocument(bytes, "application/pdf"); const pages = d0.countPages(); d0.destroy?.();
+  const out: Array<{ name: string; pages: string; status: string; paper_id?: string; size?: number }> = [];
+  const dir = b.path.replace(/^r2\//, "").replace(/\/[^/]+$/, "");
+  for (const p of b.parts) {
+    const name = p.name || `${p.from}-${p.to}`;
+    if (!(p.from >= 1 && p.to >= p.from && p.to <= pages)) { out.push({ name, pages: `${p.from}–${p.to}`, status: "bad page range" }); continue; }
+    const { data: subj } = await sb.from("subjects").select("id").eq("id", p.subject_id).maybeSingle();
+    if (!subj) { out.push({ name, pages: `${p.from}–${p.to}`, status: "subject not found" }); continue; }
+    const data = await partFromBytes(bytes, p.from, p.to);
+    const file_path = `r2/${dir}/${slug(name)}-p${p.from}-${p.to}-${Math.random().toString(36).slice(2, 8)}.pdf`;
+    await r2Put(file_path, data);
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id: p.subject_id, year: p.year, variant: p.variant, language: p.language, file_path, file_size: data.byteLength, source_url: b.sourceUrl, origin: "official", verified: true, published: true }).select("id").single();
+    if (error) { await r2Delete(file_path).catch(() => {}); out.push({ name, pages: `${p.from}–${p.to}`, status: error.code === "23505" ? "already on the site" : error.message }); continue; }
+    out.push({ name, pages: `${p.from}–${p.to}`, status: "published", paper_id: paper.id, size: data.byteLength });
+  }
+  return { pages, parts: out };
+}
+
+/** Pages from..to (1-based) of a PDF as a new PDF, the pages themselves untouched. */
+export async function partFromBytes(bytes: Uint8Array, from: number, to: number) {
+  const mupdf = await import("mupdf");
+  const part = mupdf.Document.openDocument(bytes, "application/pdf").asPDF();
+  if (!part) throw new Error("not a PDF");
+  part.rearrangePages(Array.from({ length: to - from + 1 }, (_x, i) => from - 1 + i));
+  const data = part.saveToBuffer("garbage=compact,compress").asUint8Array(); part.destroy?.();
+  return new Uint8Array(data);
+}
