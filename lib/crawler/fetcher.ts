@@ -20,7 +20,25 @@ async function politeFetch(url: string, init: RequestInit = {}, timeoutMs = 2000
   // never finishes) must not hold the run until the server kills it
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(new Error(`timed out after ${Math.round(timeoutMs / 1000)} s (${host})`)), timeoutMs);
   try { return await fetch(url, { ...init, headers: { ...BASE_HEADERS, ...(init.headers || {}) }, signal: ctl.signal, redirect: "follow", cache: "no-store" }); }
-  catch (e) { clearTimeout(t); throw ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : e; }
+  catch (e) { clearTimeout(t); throw ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : netError(e, host); }
+}
+// Node reports every network failure as "fetch failed"; the reason is in e.cause ("certificate chain incomplete",
+// "connection reset", "name not found", …). Say it plainly so the cause can be fixed.
+const NET_CODES: Record<string, string> = {
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: "the site's security certificate is sent without its middle (intermediate) certificate",
+  UNABLE_TO_GET_ISSUER_CERT_LOCALLY: "the site's security certificate is sent without its middle (intermediate) certificate",
+  CERT_HAS_EXPIRED: "the site's security certificate has expired", DEPTH_ZERO_SELF_SIGNED_CERT: "the site uses a self-signed certificate",
+  SELF_SIGNED_CERT_IN_CHAIN: "the site's certificate chain contains a self-signed certificate", ERR_TLS_CERT_ALTNAME_INVALID: "the certificate is for a different site name",
+  ECONNRESET: "the site closed the connection (firewall?)", ECONNREFUSED: "the site refused the connection", ETIMEDOUT: "the connection timed out (site blocks this region or is down?)",
+  UND_ERR_CONNECT_TIMEOUT: "the connection timed out (site blocks this region or is down?)", ENOTFOUND: "the site name was not found (DNS)", EAI_AGAIN: "the site name could not be looked up (DNS)",
+  UND_ERR_SOCKET: "the connection broke off", EPROTO: "the secure connection could not be agreed (old TLS?)",
+};
+function netError(e: unknown, host: string) {
+  if (!(e instanceof Error)) return new Error(String(e));
+  const c = (e as Error & { cause?: { code?: string; message?: string } }).cause;
+  if (!c) return e;
+  const code = c.code || ""; const plain = NET_CODES[code] || "";
+  return new Error(`${e.message} — ${host}: ${plain || c.message || code}${code ? ` [${code}]` : ""}`);
 }
 // reading a body after the limit fires throws the same "timed out" error
 const why = (e: unknown, signalReason?: unknown) => (signalReason instanceof Error ? signalReason : e instanceof Error ? e : new Error(String(e)));
