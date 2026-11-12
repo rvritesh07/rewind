@@ -61,7 +61,7 @@ export function extractLinks(html: string, pageUrl: string, src: Src) {
             const labels = src.label_selector === "&" ? row : row.find(src.label_selector);
             const pick = labels.length === rowUrls.length ? labels.eq(idx) : labels.length === 1 ? labels.eq(0) : null;
             const t = pick ? spacedText($, pick) : "";
-            if (t) linkText = t;
+            linkText = t || clean(linkText.replace(SIZE, " ")); // a link that is only "(91.5 KB)" has no name: left empty, it goes to the Inbox
           }
           if (src.heading_selector) { const h = spacedText($, row.find(src.heading_selector).first()); if (h) head = h; }
           rowText = [linkText, head !== heading ? head : ""].filter(Boolean).join(" · ");

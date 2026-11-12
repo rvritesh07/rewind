@@ -52,7 +52,7 @@ export function subjectName(item: Link, entry = ""): string | null {
 // Names written next to links on exam-body pages ("General Studies Paper - I", "Animal Hus. and Vet. Sc. Paper-II (Main)"):
 // tidied, never cut down — "Paper I" and "Paper II" stay two subjects.
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-const ABBR: Array<[RegExp, string]> = [[/\bLit\b\.?/gi, "Literature"], [/\bEngg\b\.?/gi, "Engineering"], [/\bHus\b\.?/gi, "Husbandry"], [/\bVet\b\.?/gi, "Veterinary"],
+const ABBR: Array<[RegExp, string]> = [[/\bLit\b\.?/gi, "Literature"], [/\bEngg\b\.?/gi, "Engineering"], [/\bHusb?\b\.?/gi, "Husbandry"], [/\bVet\b\.?/gi, "Veterinary"],
   [/\bSc\b\.?/g, "Science"], [/\bAdmn\b\.?/gi, "Administration"], [/\bG\.\s?S\.?(?=\s|$|\))/g, "General Studies"], [/\bG\.\s?K\.?(?=\s|$|\))/g, "General Knowledge"],
   [/\bGS\b/g, "General Studies"], [/\bPshycology\b/gi, "Psychology"], [/\bPhilosphy\b/gi, "Philosophy"]];
 export function tidyLabel(raw: string) {
@@ -66,9 +66,10 @@ export function tidyLabel(raw: string) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // subject_rules: the first rule whose pattern matches the paper's name gives the subject ("$1" = the first group).
-function ruleSubject(src: Source, label: string): string | null {
+// A rule with program_id only applies to papers filed under that class / course / exam.
+function ruleSubject(src: Source, label: string, programId: string | null): string | null {
   for (const r of src.subject_rules || []) {
-    if (!r.subject) continue;
+    if (!r.subject || (r.program_id && r.program_id !== programId)) continue;
     let m: RegExpExecArray | null = null; try { m = new RegExp(r.match, "i").exec(label); } catch { continue; }
     if (m) return tidyLabel(r.subject.replace(/\$(\d)/g, (_x, i: string) => m![Number(i)] || ""));
   }
@@ -88,7 +89,7 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   const year = pickYear(item, entry, src.min_year || 1990, now);
   // pages read with a label column (or a site reader) name each paper exactly: use that name, tidied, instead of guessing
   const labelled = !!(src.label_selector || src.adapter);
-  const name = ruleSubject(src, item.link_text || "") || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));
+  const name = ruleSubject(src, item.link_text || "", program_id) || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));
   let subject_id: string | null = null; let best = 0;
   if (program_id && name) {
     const n = norm(name);
