@@ -18,6 +18,6 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
   const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
   try {
-    return NextResponse.json(await imagesRetype(db, { staged: { job: String(b.staged?.job || ""), count: Number(b.staged?.count) }, subject_id: String(b.subject_id || ""), year: Number(b.year), variant: String(b.variant || "Main exam"), sourceUrl: String(b.sourceUrl || ""), sourceName: String(b.sourceName || "") }));
+    return NextResponse.json(await imagesRetype(db, { chunk: Number(b.chunk) || undefined, staged: { job: String(b.staged?.job || ""), count: Number(b.staged?.count) }, subject_id: String(b.subject_id || ""), year: Number(b.year), variant: String(b.variant || "Main exam"), sourceUrl: String(b.sourceUrl || ""), sourceName: String(b.sourceName || "") }));
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }); }
 }

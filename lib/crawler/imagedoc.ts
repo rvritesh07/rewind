@@ -121,7 +121,7 @@ export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; sta
 /** Pages that carry the site's mark (watermark, link, its own typed copy): only the questions are kept — the AI reader
  *  retypes them from the page images (diagrams cut out of the pages), credited to the source. Published only when the
  *  result passes the same quality bar as other retyped papers; otherwise nothing is saved and the reason is returned. */
-export async function imagesRetype(sb: SupabaseClient, b: { staged: { job: string; count: number }; subject_id: string; year: number; variant: string; sourceUrl: string; sourceName: string }) {
+export async function imagesRetype(sb: SupabaseClient, b: { chunk?: number; staged: { job: string; count: number }; subject_id: string; year: number; variant: string; sourceUrl: string; sourceName: string }) {
   const { readWithAI, aiEnabled } = await import("../rebuild/ai");
   const { scoreContent } = await import("../rebuild/parse");
   const { cropFigures, missingFigures } = await import("../rebuild/figures");
@@ -137,7 +137,7 @@ export async function imagesRetype(sb: SupabaseClient, b: { staged: { job: strin
   const cleanup = async () => { for (let i = 0; i < b.staged.count; i++) await r2Delete(tmpKey(b.staged.job, i)).catch(() => {}); };
   // A long bilingual paper written out in one answer overflows the model's output limit, so it is read a few pages at a
   // time and the sections are joined back together (a question cut across two reads keeps its fuller copy).
-  const CH = imgs.length > 8 ? 6 : imgs.length;
+  const CH = Math.max(1, Math.min(imgs.length, b.chunk || (imgs.length > 4 ? 3 : imgs.length)));
   let content: import("../rebuild/types").PaperContent | null = null; let model = "";
   for (let start = 0; start < imgs.length; start += CH) {
     const part = imgs.slice(start, start + CH);
