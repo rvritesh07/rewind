@@ -60,7 +60,12 @@ type Opt = { skipRobots?: boolean };
 export async function getText(url: string, o: Opt = {}) {
   if (!o.skipRobots && !(await allowed(url))) throw new Error("blocked by robots.txt");
   const t0 = Date.now(); const r = await politeFetch(url, {}, 25000);
-  if (!r.ok) { await r.body?.cancel().catch(() => {}); throw new Error(`HTTP ${r.status}${r.headers.get("server") ? ` (server: ${r.headers.get("server")})` : ""}`); }
+  if (!r.ok) {
+    // say who refused and how ("Access Denied … Reference #…" from a firewall reads very differently from a missing page)
+    const body = await r.text().catch(() => ""); const msg = body.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+    const who = ["server", "via", "x-cdn", "cf-ray", "x-akamai-transformed", "x-iinfo"].map((h) => (r.headers.get(h) ? `${h}: ${r.headers.get(h)!.slice(0, 40)}` : "")).filter(Boolean).join(", ");
+    throw new Error(`HTTP ${r.status}${who ? ` (${who})` : ""}${msg ? ` — "${msg}"` : ""}`);
+  }
   try { return await r.text(); } catch (e) { throw new Error(`page read failed after ${Math.round((Date.now() - t0) / 1000)} s: ${why(e).message}`); }
 }
 
