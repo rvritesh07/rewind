@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getBinary, getText } from "./fetcher";
-import { r2Delete, r2Put } from "../r2";
+import { r2Delete, r2Put, r2Signed } from "../r2";
 
 // Papers that a third-party site shows only as page images (AglaSem's viewer: one JPEG per page). Used when the scan
 // itself is clean — the board's own paper, with no mark, link or watermark of the site on its pages. The site's own
@@ -67,13 +67,37 @@ export async function imageSheet(urls: string[], o: { cols?: number; width?: num
   return { pages: urls.length, image: out.toString("base64") };
 }
 
+// Long papers: the site is read politely (one request every ~1.2 s), so 40 pages would outlast one server call. The pages are
+// first copied into temporary storage a few at a time, then the PDF is built from there in one quick call.
+const tmpKey = (job: string, n: number) => `r2/auto/relay/tmp/${job}/${String(n).padStart(3, "0")}.jpg`;
+const okJob = (j: string) => /^[a-z0-9-]{6,60}$/.test(j);
+export async function imagesStage(b: { urls: string[]; job: string; offset: number }) {
+  if (!okJob(b.job)) throw new Error("bad job id");
+  if (b.urls.length > 12) throw new Error("at most 12 pages per call");
+  const bufs = await images(b.urls);
+  for (let k = 0; k < bufs.length; k++) await r2Put(tmpKey(b.job, b.offset + k), bufs[k], "image/jpeg");
+  return { staged: bufs.length };
+}
+async function readStaged(job: string, count: number) {
+  if (!okJob(job) || !(count >= 1 && count <= 120)) throw new Error("bad staged pages");
+  const out: Uint8Array[] = new Array(count);
+  for (let i = 0; i < count; i += 8) {
+    const got = await Promise.all(Array.from({ length: Math.min(8, count - i) }, async (_x, k) => {
+      const r = await fetch(await r2Signed(tmpKey(job, i + k), { expires: 300 }), { cache: "no-store" });
+      if (!r.ok) throw new Error(`staged page ${i + k + 1} missing`); return new Uint8Array(await r.arrayBuffer());
+    }));
+    got.forEach((b, k) => { out[i + k] = b; });
+  }
+  return out;
+}
+
 /** The chosen pages → one PDF (each page the site's image, unchanged) → filed as a paper. */
-export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string; tag?: string }) {
+export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; staged?: { job: string; count: number }; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string; tag?: string }) {
   if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
   if (!(Number.isInteger(b.year) && b.year >= 1990 && b.year <= new Date().getFullYear())) throw new Error("bad year");
   const { data: subj } = await sb.from("subjects").select("id").eq("id", b.subject_id).maybeSingle();
   if (!subj) throw new Error("subject not found");
-  const bufs = await images(b.urls);
+  const bufs = b.staged ? await readStaged(b.staged.job, b.staged.count) : await images(b.urls);
   const sharp = (await import("sharp")).default;
   const { jsPDF } = await import("jspdf");
   let doc: InstanceType<typeof jsPDF> | null = null;
@@ -89,6 +113,7 @@ export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; sub
   const file_path = `r2/auto/relay/${slug(b.tag || "site")}/${slug(b.name || "paper")}-${Math.random().toString(36).slice(2, 8)}.pdf`;
   await r2Put(file_path, data);
   const { data: paper, error } = await sb.from("papers").insert({ subject_id: b.subject_id, year: b.year, variant: b.variant, language: b.language, file_path, file_size: data.byteLength, source_url: b.sourceUrl, origin: "third_party", verified: false, published: true }).select("id").single();
+  if (b.staged) for (let i = 0; i < b.staged.count; i++) await r2Delete(tmpKey(b.staged.job, i)).catch(() => {});
   if (error) { await r2Delete(file_path).catch(() => {}); return { status: error.code === "23505" ? "already on the site" : error.message }; }
   return { status: "published", paper_id: paper.id, size: data.byteLength, pages: bufs.length };
 }
