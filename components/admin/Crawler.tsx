@@ -20,7 +20,7 @@ async function previewFile(path: string) {
   if (j.url && w) w.location.href = j.url; else w?.close();
 }
 
-type Rule = { match: string; program_id?: string; variant?: string; subject?: string };
+type Rule = { match: string; program_id?: string; variant?: string; subject?: string; year?: number | string; language?: string; on?: "url" };
 type Source = {
   id?: string; name: string; url: string; body_id: string; default_program_id: string | null; link_pattern: string; exclude_pattern: string | null;
   follow_pattern: string | null; max_pages: number; program_rules: Rule[]; variant_rules: Rule[]; default_variant: string; default_language: string;
@@ -101,14 +101,21 @@ export function Sources() {
   };
   const rulesEditor = (key: "program_rules" | "variant_rules" | "subject_rules") => (
     <div className="full" style={{ display: "grid", gap: 6 }}>
-      <label className="hint">{key === "program_rules" ? "Class/course rules: if the link, its row or heading matches the pattern, use this class/course" : key === "variant_rules" ? "Session rules: if the pattern matches, use this session name" : "Subject rules: if the paper's name matches, use this subject name ($1 = the first bracket in the pattern)"}</label>
+      <label className="hint">{key === "program_rules" ? "Class/course rules: if the link, its row or heading matches the pattern, use this class/course" : key === "variant_rules" ? "Session rules: if the pattern matches, use this session name ($1 = the first bracket); a year or language here applies to the same papers" : "Subject rules: if the paper's name matches, use this subject name ($1 = the first bracket in the pattern)"}</label>
       {(edit![key] || []).map((r, i) => (
         <div key={i} style={{ display: "flex", gap: 6 }}>
           <input className="input" value={r.match} placeholder={key === "program_rules" ? "e.g. /XII/" : "e.g. COMPTT"} onChange={(e) => set({ [key]: (edit![key] || []).map((x, k) => (k === i ? { ...x, match: e.target.value } : x)) } as Partial<Source>)} />
           {key === "program_rules"
             ? <div className="select" style={{ flex: 1 }}><select value={r.program_id || ""} onChange={(e) => set({ program_rules: edit!.program_rules.map((x, k) => (k === i ? { ...x, program_id: e.target.value } : x)) })}><option value="">Class / course…</option>{programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-            : key === "variant_rules" ? <input className="input" value={r.variant || ""} placeholder="e.g. Compartment" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => (k === i ? { ...x, variant: e.target.value } : x)) })} />
-            : <input className="input" value={r.subject || ""} placeholder="e.g. Paper $1" onChange={(e) => set({ subject_rules: (edit!.subject_rules || []).map((x, k) => (k === i ? { ...x, subject: e.target.value } : x)) })} />}
+            : key === "variant_rules" ? <>
+              <input className="input" value={r.variant || ""} placeholder="e.g. Compartment" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => (k === i ? { ...x, variant: e.target.value } : x)) })} />
+              <input className="input" style={{ maxWidth: 90 }} inputMode="numeric" value={r.year === undefined ? "" : String(r.year)} placeholder="Year" title="Year for papers this rule matches: a number, $1 (from the pattern), or 0 = not known (Inbox)" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => { if (k !== i) return x; const v = e.target.value.trim(); const { year: _y, ...rest } = x; return /^\d{1,4}$/.test(v) ? { ...rest, year: Number(v) } : /^\$\d/.test(v) || /^20\$\d$/.test(v) ? { ...rest, year: v } : rest; }) })} />
+              <input className="input" style={{ maxWidth: 120 }} value={r.language || ""} placeholder="Language" title="Language for papers this rule matches" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => { if (k !== i) return x; const { language: _l, ...rest } = x; return e.target.value ? { ...rest, language: e.target.value } : rest; }) })} />
+            </>
+            : <>
+              <input className="input" value={r.subject || ""} placeholder="e.g. Paper $1" onChange={(e) => set({ subject_rules: (edit!.subject_rules || []).map((x, k) => (k === i ? { ...x, subject: e.target.value } : x)) })} />
+              <label className="hint" style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }} title="Test the pattern on the file's address instead of the paper's name"><input type="checkbox" checked={r.on === "url"} onChange={(e) => set({ subject_rules: (edit!.subject_rules || []).map((x, k) => { if (k !== i) return x; const { on: _o, ...rest } = x; return e.target.checked ? { ...rest, on: "url" as const } : rest; }) })} /> address</label>
+            </>}
           <button className="btn btn-sm btn-ghost" type="button" onClick={() => set({ [key]: (edit![key] || []).filter((_, k) => k !== i) } as Partial<Source>)}>✕</button>
         </div>
       ))}

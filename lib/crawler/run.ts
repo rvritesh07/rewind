@@ -264,7 +264,7 @@ async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, prog
       if (error) throw new Error(error.message);
       subject_id = made.id; subjects.push(made as SubjectRow);
     }
-    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: s.default_language, file_path, file_size: bytes.length, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path, file_size: bytes.length, source_url: it.url, source_id: s.id, published: true }).select("id").single();
     if (error) {
       await deletePaperFiles(sb, [file_path]);
       if (error.code === "23505") { sum.skipped++; await done({ status: "skipped", reason: "Already on the site", suggested: g }); return; }

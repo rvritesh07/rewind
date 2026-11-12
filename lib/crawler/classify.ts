@@ -78,10 +78,11 @@ export function tidyLabel(raw: string) {
 // subject_rules: the first rule whose pattern matches the paper's name (tidied: "Paper-1" reads "Paper I") gives the subject
 // ("$1" = the first group).
 // A rule with program_id only applies to papers filed under that class / course / exam.
-function ruleSubject(src: Source, label: string, programId: string | null): string | null {
+function ruleSubject(src: Source, label: string, programId: string | null, url = ""): string | null {
+  let path = ""; try { path = decodeURIComponent(new URL(url).pathname); } catch { /* no address */ }
   for (const r of src.subject_rules || []) {
     if (!r.subject || (r.program_id && r.program_id !== programId)) continue;
-    let m: RegExpExecArray | null = null; try { m = new RegExp(r.match, "i").exec(tidyLabel(label)); } catch { continue; }
+    let m: RegExpExecArray | null = null; try { m = new RegExp(r.match, "i").exec(r.on === "url" ? path : tidyLabel(label)); } catch { continue; }
     if (m) return tidyLabel(r.subject.replace(/\$(\d)/g, (_x, i: string) => m![Number(i)] || ""));
   }
   return null;
@@ -96,14 +97,26 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   if (!program_id) { const n = norm(ctx); const hit = programs.filter((p) => n.includes(norm(p.name))).sort((a, b) => b.name.length - a.name.length)[0]; program_id = hit?.id || null; }
   // Variant: rules → default, plus the file name when a ZIP holds several sets.
   let variant = src.default_variant || "Main exam";
-  for (const r of src.variant_rules as Rule[]) if (r.variant && test(r.match, ctx)) { variant = r.variant; break; }
+  const groups = (re: string) => { try { return new RegExp(re, "i").exec(ctx); } catch { return null; } };
+  for (const r of src.variant_rules as Rule[]) {
+    if (!r.variant) continue; const m = groups(r.match);
+    if (m) { variant = r.variant.replace(/\$(\d)/g, (_x, i: string) => m[Number(i)] || "").replace(/\s+/g, " ").trim(); break; }
+  }
+  let language: string | undefined;
+  for (const r of src.variant_rules as Rule[]) if (r.language && test(r.match, ctx)) { language = r.language; break; }
   let year = pickYear(item, entry, src.min_year || 1990, now, !!(src.label_selector || src.adapter));
   // a session rule can also carry the year, for exams named by number ("68th Combined Competitive Examination" → 2023)
   // year 0 = the exam's year is not known for sure: the paper waits in the Inbox instead of taking the year in its notice number
-  for (const r of src.variant_rules as Rule[]) if (typeof r.year === "number" && test(r.match, ctx)) { year = r.year || null; break; }
+  // year "$1" = taken from the pattern ("UCEED_(20\d\d)_Question" when the address also holds the site's own year)
+  for (const r of src.variant_rules as Rule[]) {
+    if (r.year === undefined || r.year === null || r.year === "") continue; const m = groups(r.match); if (!m) continue;
+    if (typeof r.year === "number") { year = r.year || null; break; }
+    const y = Number(String(r.year).replace(/\$(\d)/g, (_x, i: string) => m[Number(i)] || ""));
+    year = Number.isInteger(y) && y >= 1950 && y <= now ? y : null; break;
+  }
   // pages read with a label column (or a site reader) name each paper exactly: use that name, tidied, instead of guessing
   const labelled = !!(src.label_selector || src.adapter);
-  const name = ruleSubject(src, item.link_text || "", program_id) || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));
+  const name = ruleSubject(src, item.link_text || "", program_id, item.url) || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));
   let subject_id: string | null = null; let best = 0;
   if (program_id && name) {
     const n = norm(name);
@@ -119,5 +132,5 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   if (!program_id) reasons.push("class/course not recognised");
   if (!year) reasons.push("year not found");
   if (!subject_id && !(src.auto_create_subjects && name)) reasons.push("subject not recognised");
-  return { program_id, subject_id, subject_name: subject_id ? null : name, year, variant, confident: reasons.length === 0, reason: reasons.join(", ") };
+  return { program_id, subject_id, subject_name: subject_id ? null : name, year, variant, ...(language ? { language } : {}), confident: reasons.length === 0, reason: reasons.join(", ") };
 }

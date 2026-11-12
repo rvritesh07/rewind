@@ -1,4 +1,6 @@
-export type Rule = { match: string; program_id?: string; variant?: string; subject?: string; year?: number };
+// variant / subject may use "$1"… (groups of match). variant rules can also set year (0 = not known: Inbox) and language;
+// subject rules with on: "url" are tested on the file's address instead of its name.
+export type Rule = { match: string; program_id?: string; variant?: string; subject?: string; year?: number | string; language?: string; on?: "url" };
 export type Source = {
   id: string; name: string; url: string; body_id: string; default_program_id: string | null;
   link_pattern: string; follow_pattern: string | null; exclude_pattern: string | null; max_pages: number;
@@ -12,5 +14,5 @@ export type ProgramRow = { id: string; body_id: string; name: string };
 export type SubjectRow = { id: string; program_id: string; name: string; code: string | null };
 export type Suggestion = {
   program_id: string | null; subject_id: string | null; subject_name: string | null; year: number | null; variant: string;
-  confident: boolean; reason: string;
+  language?: string; confident: boolean; reason: string;
 };
