@@ -39,6 +39,7 @@
   }
   window.addEventListener("message", async (e) => {
     if (e.origin !== ADMIN || !e.data || !e.data.relay) return;
+    if (e.data.hello) { e.source.postMessage({ relay: true, ready: true }, ADMIN); return; } // the runner window saying hello
     const { id, cmd, url } = e.data; const reply = (o, tr) => e.source.postMessage({ relay: true, id, ...o }, ADMIN, tr || []);
     try {
       const u = new URL(url, location.href); if (u.origin !== location.origin) throw new Error("other site");
@@ -58,5 +59,14 @@
     } catch (err) { reply({ ok: false, error: String((err && err.message) || err) }); }
   });
   if (window.opener) window.opener.postMessage({ relay: true, ready: true, origin: location.origin }, ADMIN);
+  // A button that opens the runner as its own small window (needs a click), so this tab and the runner both stay on
+  // screen; Chrome freezes a tab that is out of sight. jobs: [{ source, match, tag, label }].
+  window.__relayButton = (jobs, label = "Start Rewind browser run") => {
+    document.getElementById("__relaystart")?.remove();
+    const b = document.createElement("button"); b.id = "__relaystart"; b.textContent = label;
+    b.style.cssText = "position:fixed;z-index:2147483647;right:20px;bottom:20px;padding:14px 20px;font:16px system-ui;background:#1f4fd1;color:#fff;border:0;border-radius:10px";
+    b.onclick = () => { window.open(`${ADMIN}/admin/relay?site=${encodeURIComponent(location.origin)}&jobs=${encodeURIComponent(JSON.stringify(jobs))}`, "rewind_runner", "popup,width=480,height=640,left=40,top=40"); b.remove(); };
+    document.body.appendChild(b); return "button shown";
+  };
   return "helper ready";
 })();
