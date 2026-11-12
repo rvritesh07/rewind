@@ -44,10 +44,14 @@ export async function relayPages(sb: SupabaseClient, sourceId: string, pages: Ar
 
 // 2) The papers still to bring in. match (optional): only those whose name / row / heading matches, e.g. one exam first.
 export async function relayPending(sb: SupabaseClient, sourceId: string, opts: { match?: string; limit?: number } = {}) {
-  const { data, error } = await sb.from("crawl_items").select("id,url,link_text,row_text,heading").eq("source_id", sourceId).eq("status", "new").eq("entry", "").order("created_at").limit(5000);
-  if (error) throw new Error(error.message);
+  // read every waiting link in pages of 1000 (the database hands back at most 1000 rows per request)
+  const data: Array<{ id: string; url: string; link_text: string | null; row_text: string | null; heading: string | null }> = [];
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data: page, error } = await sb.from("crawl_items").select("id,url,link_text,row_text,heading").eq("source_id", sourceId).eq("status", "new").eq("entry", "").order("created_at").order("id").range(from, from + 999);
+    if (error) throw new Error(error.message); data.push(...(page || [])); if (!page || page.length < 1000) break;
+  }
   let re: RegExp | null = null; if (opts.match) { try { re = new RegExp(opts.match, "i"); } catch { throw new Error("bad match pattern"); } }
-  const items = (data || []).filter((i) => !re || re.test(`${decodeURIComponent(i.url)} ${i.link_text || ""} ${i.row_text || ""} ${i.heading || ""}`));
+  const items = data.filter((i) => !re || re.test(`${decodeURIComponent(i.url)} ${i.link_text || ""} ${i.row_text || ""} ${i.heading || ""}`));
   return { total: items.length, items: items.slice(0, opts.limit ?? 50).map((i) => ({ id: i.id, url: i.url, name: (i.link_text || i.row_text || "").slice(0, 120) })) };
 }
 
