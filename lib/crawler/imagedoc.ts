@@ -117,3 +117,36 @@ export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; sta
   if (error) { await r2Delete(file_path).catch(() => {}); return { status: error.code === "23505" ? "already on the site" : error.message }; }
   return { status: "published", paper_id: paper.id, size: data.byteLength, pages: bufs.length };
 }
+
+/** Pages that carry the site's mark (watermark, link, its own typed copy): only the questions are kept — the AI reader
+ *  retypes them from the page images (diagrams cut out of the pages), credited to the source. Published only when the
+ *  result passes the same quality bar as other retyped papers; otherwise nothing is saved and the reason is returned. */
+export async function imagesRetype(sb: SupabaseClient, b: { staged: { job: string; count: number }; subject_id: string; year: number; variant: string; sourceUrl: string; sourceName: string }) {
+  const { readWithAI, aiEnabled } = await import("../rebuild/ai");
+  const { scoreContent } = await import("../rebuild/parse");
+  const { cropFigures, missingFigures } = await import("../rebuild/figures");
+  if (!aiEnabled()) throw new Error("AI reader is not set up");
+  if (!(Number.isInteger(b.year) && b.year >= 1990 && b.year <= new Date().getFullYear())) throw new Error("bad year");
+  const { data: subj } = await sb.from("subjects").select("id").eq("id", b.subject_id).maybeSingle();
+  if (!subj) throw new Error("subject not found");
+  const t0 = Date.now();
+  const bufs = await readStaged(b.staged.job, b.staged.count);
+  const sharp = (await import("sharp")).default;
+  // smaller pages keep the request light; text stays readable at 1100 px
+  const imgs = await Promise.all(bufs.map(async (x) => ({ mime: "image/jpeg", data: (await sharp(Buffer.from(x)).resize({ width: 1100, withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer()).toString("base64") })));
+  const cleanup = async () => { for (let i = 0; i < b.staged.count; i++) await r2Delete(tmpKey(b.staged.job, i)).catch(() => {}); };
+  const ai = await readWithAI({ images: imgs, pages: imgs.length }, Math.max(20_000, 250_000 - (Date.now() - t0)));
+  if ("error" in ai) { return { status: "ai failed", reason: ai.error }; }
+  if (!ai.isPaper) { await cleanup(); return { status: "skipped", reason: "AI: not a question paper" }; }
+  const content = ai.content; content.by = "ai"; content.source = { name: b.sourceName, url: b.sourceUrl };
+  scoreContent(content);
+  if (missingFigures(content)) { try { await cropFigures(sb, content, imgs); } catch { /* reported by the score */ } scoreContent(content); }
+  const q = content.quality!;
+  const good = q.score >= 70 && !q.garbled && q.questions >= 3 && !missingFigures(content);
+  if (!good) { await cleanup(); return { status: "not good enough", reason: `quality ${q.score}/100, ${q.questions} questions${q.garbled ? ", garbled" : ""}${missingFigures(content) ? ", diagrams missing" : ""}; ${q.notes.join("; ")}`.slice(0, 300) }; }
+  const language = content.lang === "hi" ? "Hindi" : content.lang === "bi" ? "Hindi + English" : "English";
+  const { data: paper, error } = await sb.from("papers").insert({ subject_id: b.subject_id, year: b.year, variant: b.variant, language, content, origin: "third_party", verified: false, source_url: b.sourceUrl, published: true }).select("id").single();
+  await cleanup();
+  if (error) return { status: error.code === "23505" ? "already on the site" : error.message };
+  return { status: "published", paper_id: paper.id, questions: q.questions, score: q.score, model: ai.model, secs: Math.round((Date.now() - t0) / 1000) };
+}
