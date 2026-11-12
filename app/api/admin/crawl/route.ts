@@ -5,7 +5,7 @@ import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/cr
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
 import { pdfSheet, pdfSplit } from "@/lib/crawler/pdfsplit";
-import { aglasemDoc, aglasemList, imageSheet, imagesStage, imagesToPaper } from "@/lib/crawler/imagedoc";
+import { aglasemDoc, aglasemList, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -35,6 +35,8 @@ export async function POST(req: Request) {
       if (body.action === "relay-ag-list") return NextResponse.json(await aglasemList(String(body.path || "")));
       if (body.action === "relay-ag-doc") return NextResponse.json(await aglasemDoc(String(body.id || "")));
       if (body.action === "relay-imgsheet") return NextResponse.json(await imageSheet(Array.isArray(body.urls) ? body.urls.map(String) : [], { cols: Number(body.cols) || undefined, width: Number(body.width) || undefined, strip: body.strip || undefined }));
+      if (body.action === "relay-ss-fetch") return NextResponse.json(await selfstudysFetch(String(body.page || "")));
+      if (body.action === "relay-stored-paper") return NextResponse.json(await storedToPaper(rdb, { path: String(body.path || ""), from: Number(body.from) || undefined, to: Number(body.to) || undefined, subject_id: String(body.subject_id || ""), year: Number(body.year), variant: String(body.variant || "Main exam"), language: String(body.language || "Hindi + English"), sourceUrl: String(body.sourceUrl || "") }));
       if (body.action === "relay-imgstage") return NextResponse.json(await imagesStage({ urls: Array.isArray(body.urls) ? body.urls.map(String) : [], job: String(body.job || ""), offset: Number(body.offset) || 0 }));
       if (body.action === "relay-imgpaper") return NextResponse.json(await imagesToPaper(rdb, { urls: Array.isArray(body.urls) ? body.urls.map(String) : [], staged: body.staged ? { job: String(body.staged.job), count: Number(body.staged.count) } : undefined, subject_id: String(body.subject_id || ""), year: Number(body.year), variant: String(body.variant || "Main exam"), language: String(body.language || "Hindi + English"), sourceUrl: String(body.sourceUrl || ""), name: body.name ? String(body.name) : undefined, tag: body.tag ? String(body.tag) : undefined }));
       if (body.action === "relay-file") return NextResponse.json(await relayFile(rdb, { itemId: String(body.itemId), path: String(body.path) }));

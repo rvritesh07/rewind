@@ -172,3 +172,46 @@ export async function imagesRetype(sb: SupabaseClient, b: { chunk?: number; stag
   if (error) return { status: error.code === "23505" ? "already on the site" : error.message };
   return { status: "published", paper_id: paper.id, questions: q.questions, score: q.score, model: ai.model, secs: Math.round((Date.now() - t0) / 1000) };
 }
+
+// SelfStudys: each paper page names its PDF (/sitepdfs/<id>). The server reads the page and the PDF the polite way
+// (robots.txt respected) and keeps the PDF in the browser-run folder for review; nothing is published here.
+export async function selfstudysFetch(page: string) {
+  const u = new URL(page);
+  if (u.host !== "www.selfstudys.com" || !/^\/books\/[a-z0-9/_-]+\/\d+$/i.test(u.pathname)) throw new Error("not a SelfStudys paper page");
+  const html = await getText(u.toString());
+  const pdf = (html.match(/https:\/\/www\.selfstudys\.com\/sitepdfs\/[A-Za-z0-9_-]+/) || [])[0];
+  if (!pdf) return { status: "no pdf on page" };
+  const bytes = await getBinary(pdf, 60 * 1024 * 1024);
+  let isPdf = false; for (let i = 0; i + 4 < Math.min(1024, bytes.length); i++) if (bytes[i] === 0x25 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x44 && bytes[i + 3] === 0x46) { isPdf = true; break; }
+  if (!isPdf) return { status: "not a PDF", pdf };
+  const mupdf = await import("mupdf"); const d = mupdf.Document.openDocument(bytes, "application/pdf"); const pages = d.countPages(); d.destroy?.();
+  const path = `r2/auto/relay/selfstudys/${slug(u.pathname.split("/").slice(-2).join("-"))}-${Math.random().toString(36).slice(2, 8)}.pdf`;
+  await r2Put(path, bytes);
+  return { status: "stored", path, pdf, pages, size: bytes.length };
+}
+
+/** A PDF already in the browser-run folder → filed as a paper (third-party copy, only when its pages are clean).
+ *  from/to (1-based) leave out the site's own pages; the paper's pages themselves are not changed. */
+export async function storedToPaper(sb: SupabaseClient, b: { path: string; from?: number; to?: number; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string }) {
+  if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(b.path)) throw new Error("file is not in the browser-run folder");
+  if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
+  if (!(Number.isInteger(b.year) && b.year >= 1990 && b.year <= new Date().getFullYear())) throw new Error("bad year");
+  const { data: subj } = await sb.from("subjects").select("id").eq("id", b.subject_id).maybeSingle();
+  if (!subj) throw new Error("subject not found");
+  let file_path = b.path; let size = 0;
+  if (b.from || b.to) {
+    const r = await fetch(await r2Signed(b.path, { expires: 300 }), { cache: "no-store" }); if (!r.ok) throw new Error(`stored file missing (${r.status})`);
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    const mupdf = await import("mupdf"); const d = mupdf.Document.openDocument(bytes, "application/pdf"); const n = d.countPages(); d.destroy?.();
+    const from = Math.max(1, b.from || 1), to = Math.min(n, b.to || n); if (to < from) throw new Error("bad page range");
+    const { partFromBytes } = await import("./pdfsplit");
+    const part = await partFromBytes(bytes, from, to);
+    file_path = b.path.replace(/\.pdf$/, `-p${from}-${to}.pdf`); await r2Put(file_path, part); size = part.byteLength;
+    await r2Delete(b.path).catch(() => {});
+  } else {
+    const r = await fetch(await r2Signed(b.path, { expires: 120 }), { method: "HEAD", cache: "no-store" }); size = Number(r.headers.get("content-length") || 0);
+  }
+  const { data: paper, error } = await sb.from("papers").insert({ subject_id: b.subject_id, year: b.year, variant: b.variant, language: b.language, file_path, file_size: size || null, source_url: b.sourceUrl, origin: "third_party", verified: false, published: true }).select("id").single();
+  if (error) { await r2Delete(file_path).catch(() => {}); return { status: error.code === "23505" ? "already on the site" : error.message }; }
+  return { status: "published", paper_id: paper.id, size };
+}
