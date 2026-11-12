@@ -5,6 +5,7 @@ import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/cr
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
 import { pdfSheet, pdfSplit } from "@/lib/crawler/pdfsplit";
+import { aglasemDoc, aglasemList, imageSheet, imagesToPaper } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -31,6 +32,10 @@ export async function POST(req: Request) {
       if (body.action === "relay-preview") return NextResponse.json(await relayPreview(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined }));
       if (body.action === "relay-sheet") return NextResponse.json(await pdfSheet(String(body.path), { from: Number(body.from) || 1, to: Number(body.to) || undefined, cols: Number(body.cols) || undefined, width: Number(body.width) || undefined, crop: Number(body.crop) || undefined }));
       if (body.action === "relay-split") return NextResponse.json(await pdfSplit(rdb, { path: String(body.path), sourceUrl: String(body.sourceUrl || ""), parts: Array.isArray(body.parts) ? body.parts : [] }));
+      if (body.action === "relay-ag-list") return NextResponse.json(await aglasemList(String(body.path || "")));
+      if (body.action === "relay-ag-doc") return NextResponse.json(await aglasemDoc(String(body.id || "")));
+      if (body.action === "relay-imgsheet") return NextResponse.json(await imageSheet(Array.isArray(body.urls) ? body.urls.map(String) : [], { cols: Number(body.cols) || undefined, width: Number(body.width) || undefined, strip: body.strip || undefined }));
+      if (body.action === "relay-imgpaper") return NextResponse.json(await imagesToPaper(rdb, { urls: Array.isArray(body.urls) ? body.urls.map(String) : [], subject_id: String(body.subject_id || ""), year: Number(body.year), variant: String(body.variant || "Main exam"), language: String(body.language || "Hindi + English"), sourceUrl: String(body.sourceUrl || ""), name: body.name ? String(body.name) : undefined, tag: body.tag ? String(body.tag) : undefined }));
       if (body.action === "relay-file") return NextResponse.json(await relayFile(rdb, { itemId: String(body.itemId), path: String(body.path) }));
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
