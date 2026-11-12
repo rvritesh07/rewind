@@ -1,3 +1,6 @@
+import tls from "node:tls";
+import { X509Certificate } from "node:crypto";
+import { Agent, fetch as ufetch } from "undici";
 // Standard crawler format (like Googlebot's): honest bot name + contact URL, with the headers a normal client sends.
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://rewind-pyq.vercel.app";
 const UA = `Mozilla/5.0 (compatible; RewindBot/1.1; +${SITE})`;
@@ -6,6 +9,45 @@ const BASE_HEADERS: Record<string, string> = {
   accept: "text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf,application/zip,*/*;q=0.8",
   "accept-language": "en-IN,en;q=0.9,hi;q=0.8",
 };
+// Some official sites send their security certificate without the middle (intermediate) certificate. Browsers fetch the
+// missing one from the address written inside the certificate (AIA); Node does not, and refuses the site. We do what the
+// browser does: fetch the named issuer certificate, check that it really signed the site's certificate and that the chain
+// ends at a root Node already trusts, then connect again with that certificate added. Verification stays fully on.
+const CHAIN_CODES = new Set(["UNABLE_TO_VERIFY_LEAF_SIGNATURE", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY"]);
+const chainAgents = new Map<string, Promise<Agent>>();
+function readCert(buf: Buffer) {
+  const txt = buf.toString("latin1");
+  if (txt.includes("-----BEGIN CERTIFICATE-----")) return new X509Certificate(txt.slice(txt.indexOf("-----BEGIN CERTIFICATE-----")));
+  return new X509Certificate(buf); // DER
+}
+export async function missingIntermediates(host: string, port = 443, roots: readonly string[] = tls.rootCertificates): Promise<string[]> {
+  // read the site's own certificate (a TLS hello only; nothing is requested from the site)
+  const leaf = await new Promise<tls.PeerCertificate>((res, rej) => {
+    const sock = tls.connect({ host, port, servername: host, rejectUnauthorized: false, timeout: 10000 }, () => { const c = sock.getPeerCertificate(); sock.end(); res(c); });
+    sock.on("error", rej); sock.on("timeout", () => { sock.destroy(); rej(new Error("timed out reading the certificate")); });
+  });
+  const trusted = roots.map((p) => new X509Certificate(p));
+  let cur = new X509Certificate(leaf.raw); const found: string[] = [];
+  for (let depth = 0; depth < 4; depth++) {
+    if (trusted.some((r) => cur.checkIssued(r) && cur.verify(r.publicKey))) return found; // chain reaches a trusted root
+    const url = /CA Issuers - URI:(\S+)/.exec(cur.infoAccess || "")?.[1];
+    if (!url) throw new Error("the certificate does not say where its issuer certificate is");
+    const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`issuer certificate download failed (HTTP ${r.status})`);
+    const next = readCert(Buffer.from(await r.arrayBuffer()));
+    if (!cur.checkIssued(next) || !cur.verify(next.publicKey)) throw new Error("the downloaded issuer certificate did not sign the site's certificate");
+    found.push(next.toString()); cur = next;
+  }
+  throw new Error("the certificate chain does not reach a trusted root");
+}
+function chainAgent(host: string, port: number) {
+  let a = chainAgents.get(host);
+  if (!a) {
+    a = missingIntermediates(host, port).then((pems) => new Agent({ connect: { ca: [...tls.rootCertificates, ...pems] } }));
+    a.catch(() => chainAgents.delete(host)); chainAgents.set(host, a);
+  }
+  return a;
+}
 const lastHit = new Map<string, number>();
 // sites that refuse requests closer together than this (ms); everyone else gets one request per ~1.2 s
 const SLOW_HOSTS: Record<string, number> = { "www.jpsc.gov.in": 2000, "jpsc.gov.in": 2000 };
@@ -19,8 +61,25 @@ async function politeFetch(url: string, init: RequestInit = {}, timeoutMs = 2000
   // the time limit covers the whole exchange, body included: a site that answers but then sends the page very slowly (or
   // never finishes) must not hold the run until the server kills it
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(new Error(`timed out after ${Math.round(timeoutMs / 1000)} s (${host})`)), timeoutMs);
-  try { return await fetch(url, { ...init, headers: { ...BASE_HEADERS, ...(init.headers || {}) }, signal: ctl.signal, redirect: "follow", cache: "no-store" }); }
-  catch (e) { clearTimeout(t); throw ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : netError(e, host); }
+  const opts = { ...init, headers: { ...BASE_HEADERS, ...(init.headers || {}) }, signal: ctl.signal, redirect: "follow" as const };
+  const u = new URL(url); const port = Number(u.port) || 443;
+  // undici's own fetch takes the agent that carries the added certificate
+  const viaAgent = async (a: Agent) => (await ufetch(url, { ...(opts as object), dispatcher: a } as Parameters<typeof ufetch>[1])) as unknown as Response;
+  try {
+    const known = chainAgents.get(u.hostname);
+    if (known && u.protocol === "https:") return await viaAgent(await known);
+    return await fetch(url, { ...opts, cache: "no-store" });
+  } catch (e) {
+    const code = (e as { cause?: { code?: string } })?.cause?.code || "";
+    if (!ctl.signal.aborted && u.protocol === "https:" && CHAIN_CODES.has(code) && !chainAgents.has(u.hostname)) {
+      let a: Agent;
+      try { a = await chainAgent(u.hostname, port); }
+      catch (fixErr) { clearTimeout(t); const ne = netError(e, host); throw new Error(`${ne.message}; could not add it: ${(fixErr as Error).message}`); }
+      try { return await viaAgent(a); }
+      catch (e2) { clearTimeout(t); throw ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : netError(e2, host); }
+    }
+    clearTimeout(t); throw ctl.signal.aborted && ctl.signal.reason instanceof Error ? ctl.signal.reason : netError(e, host);
+  }
 }
 // Node reports every network failure as "fetch failed"; the reason is in e.cause ("certificate chain incomplete",
 // "connection reset", "name not found", …). Say it plainly so the cause can be fixed.
