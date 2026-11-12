@@ -6,7 +6,15 @@
   const GAP = 1500; // ms between requests to the site
   const MAX = 80 * 1024 * 1024;
   let last = 0, rules = null;
-  const wait = async () => { const d = last + GAP - Date.now(); if (d > 0) await new Promise((r) => setTimeout(r, d)); last = Date.now(); };
+  // Chrome stretches timers in background tabs to once a minute; a worker's timers are left alone, so the pause stays 1.5 s.
+  const sleep = (() => {
+    try {
+      const w = new Worker(URL.createObjectURL(new Blob(["onmessage=(e)=>setTimeout(()=>postMessage(e.data.id),e.data.ms)"], { type: "text/javascript" })));
+      let k = 0; const p = new Map(); w.onmessage = (e) => { const r = p.get(e.data); p.delete(e.data); if (r) r(); };
+      return (ms) => new Promise((r) => { const id = ++k; p.set(id, r); w.postMessage({ id, ms }); });
+    } catch { return (ms) => new Promise((r) => setTimeout(r, ms)); }
+  })();
+  const wait = async () => { const d = last + GAP - Date.now(); if (d > 0) await sleep(d); last = Date.now(); };
   async function allowed(u) {
     if (!rules) {
       rules = [];
