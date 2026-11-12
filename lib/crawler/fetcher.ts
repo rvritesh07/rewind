@@ -7,12 +7,14 @@ const BASE_HEADERS: Record<string, string> = {
   "accept-language": "en-IN,en;q=0.9,hi;q=0.8",
 };
 const lastHit = new Map<string, number>();
+// sites that refuse requests closer together than this (ms); everyone else gets one request per ~1.2 s
+const SLOW_HOSTS: Record<string, number> = { "www.jpsc.gov.in": 2000, "jpsc.gov.in": 2000 };
 const robotsCache = new Map<string, Array<{ allow: boolean; path: string }>>();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function politeFetch(url: string, init: RequestInit = {}, timeoutMs = 20000) {
   // one request per ~1.2 s per site, even when several papers are being read at once: each call books its own slot
-  const host = new URL(url).host; const now = Date.now(); const slot = Math.max(now, (lastHit.get(host) || 0) + 1200);
+  const host = new URL(url).host; const now = Date.now(); const slot = Math.max(now, (lastHit.get(host) || 0) + (SLOW_HOSTS[host] || 1200));
   lastHit.set(host, slot); if (slot > now) await sleep(slot - now);
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeoutMs);
   try { return await fetch(url, { ...init, headers: { ...BASE_HEADERS, ...(init.headers || {}) }, signal: ctl.signal, redirect: "follow", cache: "no-store" }); }

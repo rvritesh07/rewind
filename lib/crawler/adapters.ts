@@ -21,13 +21,16 @@ export async function jpscDiscover(s: Source, until: number, log: (m: string) =>
   const state: JpscState = { next: prev.next || 0, folders: { ...(prev.folders || {}) }, empty: { ...(prev.empty || {}) } };
   const keepRe = s.include_pattern ? new RegExp(s.include_pattern, "i") : null;
   const skipRe = s.exclude_pattern ? new RegExp(s.exclude_pattern, "i") : null;
-  const post = async (fields: Record<string, string>) => { await sleep(1500); return postForm(s.url, fields, opt); };
+  const post = async (fields: Record<string, string>) => { await sleep(800); return postForm(s.url, fields, opt); }; // + the 2 s host gap
   const $ = cheerio.load(await getText(s.url, opt));
   const exams = $("select[name=exam_name] option").toArray().map((o) => ({ v: ($(o).attr("value") || "").trim(), name: clean($(o).text()) }))
     .filter((e) => /^\d+$/.test(e.v) && (!keepRe || keepRe.test(e.name)));
   if (!exams.length) return { links: [], state, note: "JPSC: no exams in the list (page changed?)" };
   if (state.next >= exams.length) state.next = 0;
   const order = [...new Set([0, 1, 2].filter((i) => i < exams.length).concat(Array.from({ length: exams.length }, (_, k) => (state.next + k) % exams.length)))];
+  // once every exam's folder is known, a run only re-reads the newest exams and a few others in turn (≈15 s), leaving the
+  // rest of the run for downloading
+  if (exams.every((e) => state.folders[e.name])) until = Math.min(until, Date.now() + 15_000);
   const links: Link[] = []; let done = 0; let stopped = "";
   for (const i of order) {
     if (Date.now() > until - 5000) break;

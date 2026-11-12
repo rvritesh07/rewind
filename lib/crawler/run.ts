@@ -85,9 +85,11 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   const bodyName = (id: string) => { const b = (bodies || []).find((x) => x.id === id); return b?.short_name || b?.name || "body"; };
 
   let n = 0; const maxItems = opts.maxItems ?? 25;
-  const reserve = () => (aiEnabled() && !aiOut ? 25_000 : 5000); // start a paper only when there is time to read it
+  // start a paper only when there is time to finish it: retyping with the AI needs ~25 s, filing an official PDF much less
+  const reserve = (sid?: string) => (aiEnabled() && !aiOut && (sid ? byId.get(sid)?.mode === "rebuild" : sources.some((x) => x.mode === "rebuild")) ? 25_000 : 8000);
+  const minReserve = 8000;
   const PARALLEL = 3; // papers read at the same time (downloads still wait their turn per site)
-  while (Date.now() < deadline - reserve() && n < maxItems) {
+  while (Date.now() < deadline - minReserve && n < maxItems) {
     let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason").eq("status", "new").order("created_at").limit(PARALLEL * 2);
     // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset.
     if (aiOut) iq = iq.or('reason.is.null,reason.not.like."Waiting: AI*"');
@@ -96,7 +98,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
     const queue = [...(batch as Item[])];
     const worker = async () => {
       for (;;) {
-        const it = queue.shift(); if (!it || Date.now() > deadline - reserve() || n >= maxItems) return; n++;
+        const it = queue.shift(); if (!it || Date.now() > deadline - reserve(it.source_id) || n >= maxItems) return; n++;
         const s = byId.get(it.source_id); if (!s) continue;
         try { await processItem(sb, it, s, programs, subjects, bodyName(s.body_id), sum, log); }
         catch (e) {
@@ -237,7 +239,12 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
 
 async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void) {
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
-  if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) { sum.skipped++; await done({ status: "skipped", reason: "Not a PDF" }); return; }
+  if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) {
+    // form-based sites (JPSC) answer "too many requests" with their web page instead of the file: try again later, 3 times
+    const tries = Number(/Retry (\d+)/.exec(it.reason || "")?.[1] || 0);
+    if (s.adapter && tries < 3) { sum.skipped++; await done({ status: "new", reason: `Retry ${tries + 1}: the site sent a web page instead of the PDF (busy?)` }); return; }
+    sum.skipped++; await done({ status: "skipped", reason: "Not a PDF" }); return;
+  }
   const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
   if (multi) {
