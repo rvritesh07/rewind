@@ -42,7 +42,7 @@
           if (R.stop) break;
           R.current = it.name || it.url;
           try {
-            const f = await ask("file", it.url);
+            const f = await ask("file", it.url, 90000); // the site sometimes stalls on one file; it is tried again on the next pass
             const pre = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token() }, body: JSON.stringify({ path: `auto/relay/${slug(opts.tag || "site")}/${slug(it.name)}-${Math.random().toString(36).slice(2, 8)}.pdf` }) }).then((x) => x.json());
             if (!pre.url) throw new Error("no upload link");
             const put = await fetch(pre.url, { method: "PUT", headers: { "content-type": "application/pdf" }, body: f.buf }); if (!put.ok) throw new Error("upload " + put.status);
