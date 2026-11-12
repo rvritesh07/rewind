@@ -12,8 +12,12 @@ const objUrl = (key: string) => { const e = env(); return `https://${e.acct}.r2.
 const keyOf = (path: string) => (isR2(path) ? path.slice(R2_PREFIX.length) : path);
 
 export async function r2Put(path: string, body: Uint8Array | ArrayBuffer | Blob, type = "application/pdf") {
-  const r = await client().fetch(objUrl(keyOf(path)), { method: "PUT", body: body as BodyInit, headers: { "content-type": type, "cache-control": "public, max-age=31536000" } });
-  if (!r.ok) throw new Error(`R2 upload failed (${r.status})`);
+  // Sign first, then send the bytes ourselves. Passing a signed Request (with its body) through the server's fetch sent
+  // it without a length, which R2 refuses with 411 Length Required.
+  const bytes = body instanceof Blob ? new Uint8Array(await body.arrayBuffer()) : body instanceof Uint8Array ? body : new Uint8Array(body);
+  const signed = await client().sign(objUrl(keyOf(path)), { method: "PUT", headers: { "content-type": type, "cache-control": "public, max-age=31536000" } });
+  const r = await fetch(signed.url, { method: "PUT", headers: signed.headers, body: bytes, cache: "no-store" }); // a byte array: fetch sends Content-Length
+  if (!r.ok) throw new Error(`R2 upload failed (${r.status}${r.status === 411 ? ": length missing" : ""})`);
 }
 export async function r2Delete(path: string) {
   const r = await client().fetch(objUrl(keyOf(path)), { method: "DELETE" });
