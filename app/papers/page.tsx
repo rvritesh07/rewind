@@ -59,7 +59,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
     : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
   // nothing picked yet: offer the busiest boards and classes instead of a random newest-first list
   const nothing = !Object.values(f).some(Boolean) && page === 1;
-  const popular = nothing ? [...l.facets.reduce((m, x) => { const k = `${x.body_id}|${x.program_id}`; const c = m.get(k); if (c) c.n += x.n; else m.set(k, { body: x.body_id, program: x.program_id, label: `${x.body_short || x.body} ${loc(l.lang, x.program, x.program_hi)}`, n: x.n }); return m; }, new Map<string, { body: string; program: string; label: string; n: number }>()).values()]
+  const popular = nothing ? [...l.facets.reduce((m, x) => { const k = `${x.body_id}|${x.program_id}`; const c = m.get(k); if (c) c.n += x.n; else m.set(k, { body: x.body_id, program: x.program_id, label: ((b, g) => (g.toLowerCase().startsWith(b.toLowerCase()) ? g : `${b} ${g}`))(x.body_short || x.body, loc(l.lang, x.program, x.program_hi)), n: x.n }); return m; }, new Map<string, { body: string; program: string; label: string; n: number }>()).values()]
     .sort((a, b) => b.n - a.n).slice(0, 10) : [];
   const title = f.q ? `“${f.q}”` : [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
   const order: (keyof Filters)[] = ["category", "body", "program", "session", "subject", "year", "q"];

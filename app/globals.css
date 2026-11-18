@@ -1437,6 +1437,7 @@ html, body { overflow-x: clip }
 :root[data-theme="dark"] .pc2 .cover :is(.ex, .yr) { color: hsl(var(--hue, 220) 60% 80%) }
 
 /* search suggestions */
+.big-search, .sky-ask { position: relative; z-index: 30 }
 .sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; list-style: none; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(14,34,64,.35); text-align: left; max-height: 60vh; overflow: auto }
 .sugg li { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: var(--ink) }
 .sugg li b { font-weight: 600; font-size: .98rem } .sugg li small { font-size: .8rem; color: var(--ink-2) }
@@ -1445,4 +1446,4 @@ html, body { overflow-x: clip }
 /* papers list: count, popular shortcuts */
 .rcount { margin-left: auto; font-size: .88rem; font-weight: 600; color: var(--ink-2); white-space: nowrap }
 .popular { margin: 4px 0 18px } .popular h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); font-family: var(--f-body); font-weight: 700; margin-bottom: 8px }
-.pop-chips { display: flex; flex-wrap: wrap; gap: 8px }
+.pop-chips { display: flex; flex-wrap: wrap; gap: 8px } .pop-chips .yc { font-family: var(--f-body); font-size: .86rem; font-weight: 600 }
