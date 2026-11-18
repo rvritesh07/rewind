@@ -46,7 +46,7 @@ export default function SkyScene({ calm = false }: { calm?: boolean }) {
     (async () => {
       // calm hero: drawn with plain HTML/CSS; only the grass in the boxes further down uses a script
       if (calm) { if (!home.querySelector("canvas.sky-meadow")) return; try { await load("/sky/meadow.js"); } catch { return; } }
-      else { try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { heroBox.classList.add("still"); reveal(); return; } }
+      else { try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js?v=2"].map(load)); } catch { heroBox.classList.add("still"); reveal(); return; } }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
       if (!calm) {
         try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }

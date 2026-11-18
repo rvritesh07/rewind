@@ -39,7 +39,7 @@ export default async function SkyHome({ calm = false }: { calm?: boolean }) {
   return (
     <main className="sky-home">
       {calm ? <link rel="preload" as="image" href="/sky/boy-cut.avif" type="image/avif" fetchPriority="high" />
-        : <>{["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map((h) => <link key={h} rel="preload" as="script" href={h} />)}
+        : <>{["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js?v=2"].map((h) => <link key={h} rel="preload" as="script" href={h} />)}
             <link rel="preload" as="image" href="/sky/boy-cut.avif" type="image/avif" fetchPriority="high" /></>}
       <section className="sky-hero">
         <SkyScene calm={calm} />
