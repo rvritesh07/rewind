@@ -72,7 +72,7 @@ export function parseSubjectName(raw: string): CleanSubject {
   m = s.match(/^(\d+[A-Z])\s+(.*)$/); if (m) { code = code || m[1]; s = m[2]; }             // "33A Hindustani Music", "5A Urdu A"
   s = s.replace(/^B(?:-\d+)?\s+/, "");                                                      // "B Maths Basic …", "B-5 Maths …"
   s = s.replace(/\s+(?:X|XII|Cl\.?\s?1[02]|E2\s+(?:X|10|12))$/i, "").replace(/\.\s*$/, "").replace(/\s*\.\s+/g, " ").trim(); // "… X", "… Cl.10", "… E2 10"
-  s = s.replace(/^\(([^()]*)\)$/, "$1");
+  s = s.replace(/^\(([^()]*)\)$/, "$1").replace(/^\(([^()]+)\)\s+/, "$1 ");
   if (/\bfor vi$/i.test(s)) s = s.replace(/\bfor vi$/i, "for VI Candidates");
   for (const [re, to] of SHORT) if (re.test(s)) { s = s.replace(re, to); break; }
   s = tidyCodes(titleCase(s));

@@ -28,7 +28,12 @@ export async function cleanSubjects(sb: SupabaseClient, o: { apply?: boolean; ca
   const bySub = new Map<string, Pap[]>(); for (const p of papers) (bySub.get(p.subject_id) || bySub.set(p.subject_id, []).get(p.subject_id)!).push(p);
 
   const groups = new Map<string, { subs: Sub[]; clean: string }>();
-  for (const s of subs) { const c = parseSubjectName(s.name); if (!c.name) continue; const k = `${s.program_id}|${norm(c.name)}`; const g = groups.get(k) || { subs: [], clean: c.name }; g.subs.push(s); groups.set(k, g); }
+  for (const s of subs) {
+    const c = parseSubjectName(s.name); if (!c.name) continue; const k = `${s.program_id}|${norm(c.name)}`;
+    const g = groups.get(k) || { subs: [], clean: c.name }; g.subs.push(s);
+    if (s.name === c.name) g.clean = c.name; // a subject already named properly decides the spelling
+    groups.set(k, g);
+  }
 
   const renames: string[] = []; const moves: Array<{ from: string; to: string; cls: string; n: number }> = []; const conflicts: string[] = []; const off: string[] = [];
   const plan: Array<{ paper: string; subject: string; variant: string }> = []; const renameOps: Array<{ id: string; name: string; code?: string }> = []; const offOps: string[] = [];
