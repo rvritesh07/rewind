@@ -26,7 +26,7 @@ export function useSuggestions(q: string, lang: Lang): Sug[] {
       const cur = m.get(k);
       if (cur) { cur.n += f.n; continue; }
       const hay = ` ${[f.body_short, f.body, f.program, f.subject, f.subject_hi || "", f.program_hi || ""].join(" ").toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, " ")} `;
-      m.set(k, { key: k, hay, n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${f.body_short || f.body} · ${loc(lang, f.program, f.program_hi)}${year ? ` · ${year}` : ""}`,
+      m.set(k, { key: k, hay, n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(f.body_short || f.body, loc(lang, f.program, f.program_hi))}${year ? ` · ${year}` : ""}`, // "JAM", not "JAM · JAM"
         href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}${year ? `&year=${year}` : ""}` });
     }
     // whole word 3, start of a word 2, inside a word 1 — but a short bit like "du" must start a word ("DU", not "eDUcation")
