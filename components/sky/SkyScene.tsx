@@ -2,6 +2,7 @@
 // Live sky (WebGL clouds), wind-driven meadow and the reading student. The heavy scripts live in /public/sky and
 // load after first paint; until then (or without WebGL / with reduced motion) the painted still of the same sky shows.
 import { useEffect, useRef } from "react";
+import CalmHills from "./CalmHills";
 
 type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
 type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null;
@@ -32,17 +33,13 @@ export default function SkyScene() {
     top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
-    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; let sky: Ctl | null = null;
+    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; const sky = null as Ctl | null;
     const cleanup: (() => void)[] = [];
-    // if the moving sky isn't up soon (slow phone or network), show the painted still sky instead of a bare gradient
-    const heroBox = home.querySelector(".sky-hero") as HTMLElement;
-    const late = window.setTimeout(() => { if (!heroBox.classList.contains("live")) heroBox.classList.add("still"); }, 2500);
-    cleanup.push(() => clearTimeout(late));
     (async () => {
-      try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { heroBox.classList.add("still"); return; }
+      // the hero is drawn with plain HTML/CSS now; only the grass in the boxes further down still uses the script
+      if (!home.querySelector("canvas.sky-meadow")) return;
+      try { await load("/sky/meadow.js"); } catch { return; }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
-      try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }
-      if (sky) { sky.setMode?.(mode); if (!reduce) sky.start(); requestAnimationFrame(() => hero.classList.add("live")); } else hero.classList.add("still");
       const reader = home.querySelector(".sky-reader") as HTMLElement | null;
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;
@@ -88,20 +85,19 @@ export default function SkyScene() {
     return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on"); html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
   }, []);
   return (
-    <div ref={root} className="sky-scene" aria-hidden="true">
-      <canvas className="sky-gl" />
+    <div ref={root} className="sky-scene calm" aria-hidden="true">
+      {/* drawn by the page itself, so the scene is complete and already moving from the very first frame */}
+      <div className="calm-sun" />
+      <div className="calm-stars" />
+      {[1, 2, 3, 4, 5].map((n) => <div key={n} className={`calm-cloud k${n}`} />)}
       <div className="sky-reader">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <picture>
           <source srcSet="/sky/boy-cut.avif" type="image/avif" />
-          <img className="sky-boy-still" src="/sky/boy-cut.webp" alt="" width={1140} height={590} />
+          <img className="sky-boy-still" src="/sky/boy-cut.webp" alt="" width={1140} height={590} fetchPriority="high" decoding="async" />
         </picture>
-        <canvas className="sky-boy" />
-        <canvas className="sky-meadow fringe" />
       </div>
-      <div className="meadow-still" />
-      <canvas className="sky-meadow hero-meadow" data-profile="hill" />
-      <canvas className="sky-meadow sky-bokeh" data-profile="bokeh" />
+      <CalmHills />
     </div>
   );
 }
