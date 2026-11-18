@@ -320,7 +320,6 @@ html[data-tod="evening"] .sky-greet .g[data-g="evening"],html[data-tod="night"] 
 .sky-hero{background:linear-gradient(180deg,#346ACE 0%,#5C93DF 45%,#94C2F2 100%)}
 html[data-sky="sunset"] .sky-hero{background:linear-gradient(180deg,#6A577E 0%,#B5767A 50%,#FF9E6B 100%)}
 html[data-sky="night"] .sky-hero{background:linear-gradient(180deg,#0A1228 0%,#121D3A 50%,#1A294D 100%)}
-.sky-hero.still{background:var(--sk-still) center 30%/cover}
 .sky-gl{transition:opacity 1.4s cubic-bezier(.4,0,.2,1)}
 .sky-hero .sky-meadow{transition:opacity 1.1s ease}
 
@@ -359,3 +358,10 @@ html[data-sky="night"] .calm-stars{display:block}
 html[data-sky="sunset"] .sky-scene.calm .sky-boy-still{filter:blur(.35px) sepia(.3) saturate(1.05) contrast(.9) brightness(.92) drop-shadow(0 6px 8px rgba(40,20,10,.3))}
 html[data-sky="night"] .sky-scene.calm .sky-boy-still{filter:blur(.35px) brightness(.55) saturate(.65) contrast(.88) hue-rotate(-8deg) drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 @media (prefers-reduced-motion:reduce){.calm-cloud,.calm-hills .sway,.calm-stars{animation:none}}
+
+/* one smooth reveal: the sky, grass and boy wait (hidden) until every part is drawn, then fade in together.
+   Before that only the sky colours, the heading and the search box show — nothing appears piece by piece. */
+.sky-hero .sky-scene:not(.calm){opacity:0;transition:opacity .55s cubic-bezier(.4,0,.2,1)}
+.sky-hero.ready .sky-scene:not(.calm){opacity:1}
+.sky-hero:not(.ready) .sky-scene *{transition:none!important}
+.sky-hero.still .sky-scene:not(.calm){background:var(--sk-still) center 30%/cover}

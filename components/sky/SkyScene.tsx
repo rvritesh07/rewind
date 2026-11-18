@@ -35,17 +35,22 @@ export default function SkyScene({ calm = false }: { calm?: boolean }) {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
     let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; let sky: Ctl | null = null;
     const cleanup: (() => void)[] = [];
-    // live hero: if the moving sky isn't up soon (slow phone or network), show the painted still sky instead
+    // The scene (sky, grass, boy) stays hidden until all of it is drawn, then appears in one soft fade — never piece
+    // by piece. If that takes too long (slow phone or network), the painted stills of the same scene appear instead.
     const heroBox = home.querySelector(".sky-hero") as HTMLElement;
-    if (!calm) { const late = window.setTimeout(() => { if (!heroBox.classList.contains("live")) heroBox.classList.add("still"); }, 2500); cleanup.push(() => clearTimeout(late)); }
+    const reveal = () => heroBox.classList.add("ready");
+    if (calm) reveal();
+    else { const late = window.setTimeout(() => { if (!heroBox.classList.contains("ready")) { if (!heroBox.classList.contains("live")) heroBox.classList.add("still"); reveal(); } }, 1600); cleanup.push(() => clearTimeout(late)); }
+    const stillBoy = home.querySelector(".sky-boy-still") as HTMLImageElement | null;
+    const boyShown = stillBoy ? Promise.race([stillBoy.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
     (async () => {
       // calm hero: drawn with plain HTML/CSS; only the grass in the boxes further down uses a script
       if (calm) { if (!home.querySelector("canvas.sky-meadow")) return; try { await load("/sky/meadow.js"); } catch { return; } }
-      else { try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { heroBox.classList.add("still"); return; } }
+      else { try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { heroBox.classList.add("still"); reveal(); return; } }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
       if (!calm) {
         try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }
-        if (sky) { sky.setMode?.(mode); if (!reduce) sky.start(); requestAnimationFrame(() => hero.classList.add("live")); } else hero.classList.add("still");
+        if (sky) { sky.setMode?.(mode); hero.classList.add("live"); } else hero.classList.add("still");
       }
       const reader = home.querySelector(".sky-reader") as HTMLElement | null;
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
@@ -65,7 +70,7 @@ export default function SkyScene({ calm = false }: { calm?: boolean }) {
           : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
-      requestAnimationFrame(() => hero.classList.add("grass-live"));   // live grass fades in over the identical still
+      hero.classList.add("grass-live");
       const heroM = ctls.find((x) => (x.el as HTMLElement).classList.contains("hero-meadow"));
       const bc = home.querySelector(".sky-boy") as HTMLCanvasElement | null;
       // the canvas draws the same picture the <picture> already chose (AVIF or WebP), so it is downloaded once
@@ -73,7 +78,9 @@ export default function SkyScene({ calm = false }: { calm?: boolean }) {
       if (bc) { try { boy = w.RewindReader?.(bc, still?.currentSrc || "/sky/boy-cut.webp", "/sky/rig.png", () => {
         const m = heroM?.c; if (!m?.wind) return 3; const cr = (heroM!.el as HTMLElement).getBoundingClientRect(), r = bc.getBoundingClientRect();
         return m.wind(r.left - cr.left + r.width * 0.7); }, true) || null; } catch { boy = null; } }
-      if (boy) reader?.classList.add("live");
+      // the moving boy takes over from the identical still once his picture is drawn (no blank frame)
+      if (boy && bc) bc.addEventListener("rw-ready", () => reader?.classList.add("live"), { once: true });
+      if (!calm) { await boyShown; if (!gone) requestAnimationFrame(() => requestAnimationFrame(reveal)); }
       if (reduce) return;
       const check = () => {
         ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });

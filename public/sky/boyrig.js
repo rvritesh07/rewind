@@ -41,7 +41,7 @@ window.RewindReader=function(canvas,imgSrc,rigSrc,getWind,mirror){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    ready=1;size();for(var s=0;s<60;s++)sim(1/30);draw();
+    ready=1;size();for(var s=0;s<60;s++)sim(1/30);draw();try{canvas.dispatchEvent(new Event('rw-ready'))}catch(e){}
   }
   function sim(dt){t+=dt;
     var w=getWind?getWind():3; if(!(w>=0))w=3;
