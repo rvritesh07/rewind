@@ -11,7 +11,7 @@ import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn } from "@/lib/site";
-import { isDark, picked, setPick, type Pick } from "@/lib/theme";
+import { isDark, picked, pickedSky, setPick, setSkyPick, type Pick, type SkyPick } from "@/lib/theme";
 
 
 const T = {
@@ -44,7 +44,9 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const [user, setUser] = useState<User | null | undefined>(undefined);
   // the moon switch shows what is on screen now and flips it; "Auto" goes back to the phone + clock
   const [dark, setDark] = useState(false); const [pick, setPickS] = useState<Pick>(null);
-  useEffect(() => { setDark(isDark()); setPickS(picked()); }, [open]);
+  const [sky, setSky] = useState<SkyPick>(null);
+  useEffect(() => { setDark(isDark()); setPickS(picked()); setSky(pickedSky()); }, [open]);
+  const chooseSky = (x: SkyPick) => { setSky(x); setSkyPick(x); };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -142,6 +144,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
             <div className="um-seg" role="group" aria-label={t.language}>
               <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
               <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>हिंदी</button>
+            </div></div>
+          <div className="um-row"><span>{lang === "hi" ? "आसमान" : "Sky"}</span>
+            <div className="um-seg um-sky" role="group" aria-label={lang === "hi" ? "आसमान" : "Sky"}>
+              {([null, "day", "sunset", "night"] as SkyPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={sky === x} onClick={() => chooseSky(x)}
+                title={x === null ? (lang === "hi" ? "समय और थीम के हिसाब से" : "Follows the time of day and your theme") : undefined}>
+                {lang === "hi" ? { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }[x || "auto"] : { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }[x || "auto"]}</button>)}
             </div></div>
         </div>
 

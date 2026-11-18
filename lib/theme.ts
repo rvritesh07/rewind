@@ -17,10 +17,18 @@ export function applyLook() {
   else if (night) { d.dataset.theme = "dark"; d.dataset.auto = "1"; }
   else { delete d.dataset.theme; delete d.dataset.auto; }
   const dark = isDark();
-  const sky = dark ? "night" : h >= DUSK_FROM || night ? "sunset" : "day"; // light look late at night: the dusk sky
+  const sky = pickedSky() || (dark ? "night" : h >= DUSK_FROM || night ? "sunset" : "day"); // light look late at night: the dusk sky
   const changed = d.dataset.sky !== sky; d.dataset.sky = sky;
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0D1224" : "#EAF4FE"));
   if (changed) window.dispatchEvent(new Event("rw-sky"));
+}
+
+// the home page sky can also be fixed by hand (Menu → Sky): Day, Dusk or Night; Auto follows the look above
+export type SkyPick = "day" | "sunset" | "night" | null;
+export const pickedSky = (): SkyPick => (document.cookie.match(/(?:^|; )sky=(day|sunset|night)/)?.[1] as SkyPick) || null;
+export function setSkyPick(p: SkyPick) {
+  document.cookie = p ? `sky=${p}; path=/; max-age=31536000; samesite=lax` : "sky=; path=/; max-age=0; samesite=lax";
+  applyLook();
 }
 
 export function setPick(p: Pick) {
@@ -28,10 +36,9 @@ export function setPick(p: Pick) {
   applyLook();
 }
 
-/** Inline, before first paint. Also clears the old Appearance / Sky choices from the menu we removed. */
+/** Inline, before first paint. */
 export const LOOK_SCRIPT = `(function(){try{var d=document.documentElement,c=document.cookie,h=new Date().getHours();
-if(/(?:^|; )sky=/.test(c))document.cookie="sky=; path=/; max-age=0";
 var m=c.match(/(?:^|; )theme=(dark|light)/),n=h>=${NIGHT_FROM}||h<${DAY_FROM};
 if(m)d.dataset.theme=m[1];else if(n){d.dataset.theme="dark";d.dataset.auto="1"}
 var t=d.dataset.theme,dark=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);
-d.dataset.sky=dark?"night":(h>=${DUSK_FROM}||n)?"sunset":"day"}catch(e){}})();`;
+var k=c.match(/(?:^|; )sky=(day|sunset|night)/);d.dataset.sky=k?k[1]:dark?"night":(h>=${DUSK_FROM}||n)?"sunset":"day"}catch(e){}})();`;
