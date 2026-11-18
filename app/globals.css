@@ -1651,3 +1651,6 @@ html.admin-on body { padding-bottom: 0 !important }
   border-color: rgba(140,190,255,.22); box-shadow: 0 0 0 1px rgba(110,180,255,.18), 0 0 28px -6px rgba(90,170,255,.35), 0 24px 60px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08) }
 :root[data-theme="dark"] .sugg.holo .sg-t small { color: #9fb0cc } :root[data-theme="dark"] .sugg.holo .sg-n { color: #a9c8ff } :root[data-theme="dark"] .sugg.holo .sg-foot { color: #8090ad }
 @media (prefers-reduced-motion: reduce) { .sugg.holo, .sugg.holo::before { animation: none } }
+.sugg.holo li { flex-direction: row; text-align: left }
+.sugg.holo { text-align: left; scrollbar-width: thin; background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(238,247,255,.72)), repeating-linear-gradient(0deg, rgba(120,170,255,.045) 0 1px, transparent 1px 4px) }
+:root[data-theme="dark"] .sugg.holo { background: linear-gradient(180deg, rgba(20,30,56,.84), rgba(14,22,44,.78)), repeating-linear-gradient(0deg, rgba(120,190,255,.05) 0 1px, transparent 1px 4px) }
