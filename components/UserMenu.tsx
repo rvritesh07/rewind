@@ -51,8 +51,6 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [theme, setTheme] = useState<Theme>("auto");
-  const [ui, setUi] = useState<"sky" | "classic">("sky");
-  useEffect(() => { const m = document.cookie.match(/(?:^|; )ui=(sky|classic)/); setUi(m ? (m[1] as "sky" | "classic") : process.env.NEXT_PUBLIC_UI === "classic" ? "classic" : "sky"); }, []);
   const [sky, setSky] = useState<"auto" | "day" | "sunset" | "night">("auto");
   useEffect(() => { const m = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/); setSky(m ? (m[1] as "day" | "sunset" | "night") : "auto"); }, []);
   const pickSky = (x: "auto" | "day" | "sunset" | "night") => {
@@ -62,7 +60,6 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
     d.dataset.sky = m;
     window.dispatchEvent(new Event("rw-sky"));
   };
-  const pickUi = (x: "sky" | "classic") => { setUi(x); document.cookie = `ui=${x}; path=/; max-age=31536000; samesite=lax`; document.documentElement.dataset.ui = x; router.refresh(); };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -151,7 +148,6 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           <Link href="/saved"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
           <Link href="/upload"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
           <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><em className="new">{t.lbNew}</em><i><Ic d={I.chev} /></i></Link>
-          <Link href="/papers"><Ic d={I.grid} /><span>{t.browse}</span><i><Ic d={I.chev} /></i></Link>
           <a href={shareUrl} target="_blank" rel="noopener"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></a>
           {donateOn() && <Link href="/support" className="um-heart"><Ic d={I.heart} /><span>{t.support}</span><i><Ic d={I.chev} /></i></Link>}
         </nav>
@@ -167,16 +163,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
             <div className="um-seg ic" role="group" aria-label={t.look}>
               {(["light", "dark", "auto"] as Theme[]).map((x) => <button key={x} type="button" aria-pressed={theme === x} onClick={() => pickTheme(x)} title={t[x]}><Ic d={I[x === "light" ? "sun" : x === "dark" ? "moon" : "auto"]} /><span>{t[x]}</span></button>)}
             </div></div>
-          <div className="um-row"><span>{lang === "hi" ? "डिज़ाइन" : "Style"}</span>
-            <div className="um-seg" role="group" aria-label={lang === "hi" ? "डिज़ाइन" : "Style"}>
-              {(["sky", "classic"] as const).map((x) => <button key={x} type="button" aria-pressed={ui === x} onClick={() => pickUi(x)}>{x === "sky" ? (lang === "hi" ? "स्काई" : "Sky") : (lang === "hi" ? "क्लासिक" : "Classic")}</button>)}
-            </div></div>
-          {ui === "sky" && <div className="um-row"><span>{lang === "hi" ? "आसमान" : "Sky"}</span>
+          <div className="um-row"><span>{lang === "hi" ? "आसमान" : "Sky"}</span>
             <div className="um-seg um-sky" role="group" aria-label={lang === "hi" ? "आसमान" : "Sky"}>
               {(["auto", "day", "sunset", "night"] as const).map((x) => <button key={x} type="button" aria-pressed={sky === x} onClick={() => pickSky(x)}
                 title={x === "auto" ? (lang === "hi" ? "आपके समय के हिसाब से" : "Follows your local time") : undefined}>
                 {lang === "hi" ? { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }[x] : { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }[x]}</button>)}
-            </div></div>}
+            </div></div>
         </div>
 
         {user && <button type="button" className="um-out" onClick={signOut}><Ic d={I.out} />{t.out}</button>}

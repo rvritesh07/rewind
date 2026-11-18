@@ -29,12 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = getLang();
   const tc = cookies().get("theme")?.value;
   const theme = tc === "dark" || tc === "light" ? tc : undefined;
-  const uiPick = cookies().get("ui")?.value;
-  const ui = uiPick === "classic" || uiPick === "sky" ? uiPick : process.env.NEXT_PUBLIC_UI === "classic" ? "classic" : "sky";
   const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
   const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
   return (
-    <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} data-ui={ui} suppressHydrationWarning>
+    <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} data-ui="sky" suppressHydrationWarning>
       <head>
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var d=document.documentElement,m=document.cookie.match(/(?:^|; )sky=(day|sunset|night)/),s;if(m)s=m[1];else{var t=d.dataset.theme;if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))s="night";else{var h=new Date().getHours();s=h>=19||h<5?"night":h>=17?"sunset":"day"}}d.dataset.sky=s}catch(e){}})();` }} />
