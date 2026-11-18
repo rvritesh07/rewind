@@ -278,3 +278,9 @@ html[data-sky="night"] .sky-home:not([data-sky]){--sk-still:image-set(url(/sky/s
 }
 
 @supports (background-image:image-set(url(/sky/sky-day.avif) type("image/avif"))){.opt .sw{background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 55%,rgba(255,255,255,.18)),var(--sw2,var(--sw)) 30% 40%/320px}}
+/* finder: "opening…" state while the next list loads */
+.pf-show.busy,.pf-show.busy[disabled]{opacity:1;cursor:progress;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pf-spin{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pf-rot .7s linear infinite;flex:none}
+.pf-loading{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter,sans-serif;color:var(--sk-ink);padding:0 6px;align-self:center}
+@keyframes pf-rot{to{transform:rotate(360deg)}}
+html.rw-busy main .grid,html.rw-busy main .sky-results{opacity:.45;transition:opacity .2s;pointer-events:none}

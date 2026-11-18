@@ -1,7 +1,7 @@
 "use client";
 // The finder as dropdown boxes: Category → Board / University → Class / Course → (Semester where papers are filed by
 // semester) → Subject → (Year, on the papers page). Same /papers routes as the classic finder.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Facet, Filters } from "@/lib/types";
 import { unpackFacets, type PackedFacets } from "@/lib/facetPack";
@@ -34,15 +34,24 @@ function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt
 function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
   const facets = useMemo(() => unpackFacets(packed), [packed]);
   const router = useRouter(); const hi = lang === "hi";
+  const [busy, startNav] = useTransition();
+  // while the next list loads, the results underneath dim and the button spins (globals.css: html.rw-busy)
+  useEffect(() => { document.documentElement.classList.toggle("rw-busy", busy); return () => document.documentElement.classList.remove("rw-busy"); }, [busy]);
   const withData = useMemo(() => new Set(facets.map((f) => f.category_id)), [facets]);
   const [s, setS] = useState<Sel>(() => {
     if (!initial) return {};
     const cat = initial.category || facets.find((f) => f.body_id === initial.body)?.category_id;
     return { category: cat, body: initial.body, program: initial.program, session: initial.session, subject: initial.subject, year: initial.year ? String(initial.year) : undefined };
   });
-  const [open, setOpen] = useState<Key | null>(initial && (initial.body || initial.category || initial.q) ? null : "category");
+  // On the papers page the finder is rebuilt after every pick (the URL changed); open the next unanswered box so the
+  // flow carries on where the student left off. A finished choice (subject picked) or a search starts closed.
+  const [open, setOpen] = useState<Key | null>(() => {
+    if (!initial || (!initial.category && !initial.body && !initial.q)) return "category";
+    if (initial.subject || (initial.q && !initial.body && !initial.category)) return null;
+    if (!initial.body) return "body"; if (!initial.program) return "program"; return "subject";
+  });
   const [filter, setFilter] = useState("");
-  const [folded, setFolded] = useState(Boolean(initial && (initial.body || initial.category)));   // phones: a one-line summary until tapped
+  const [folded, setFolded] = useState(Boolean(initial && initial.subject));   // phones: a one-line summary until tapped
 
   const inCat = facets.filter((f) => f.category_id === s.category);
   const inBody = inCat.filter((f) => f.body_id === s.body);
@@ -74,13 +83,17 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
     setS(ns); setFilter("");
     const hasSem = !!ns.program && facets.some((f) => f.body_id === ns.body && f.program_id === ns.program && isSem(f.variant));
     const nextSteps = ORDER.filter((x) => (x === "session" ? hasSem : x === "year" ? withYear : true));
-    setOpen(nextSteps.find((x) => ORDER.indexOf(x) > ORDER.indexOf(k) && !ns[x]) || null);
+    const next = nextSteps.find((x) => ORDER.indexOf(x) > ORDER.indexOf(k) && !ns[x]) || null;
+    setOpen(k === "subject" || k === "year" ? null : next);
+    // Picking the subject (or a year) is the last real step: open the papers straight away. On the papers page every
+    // pick updates the list underneath, so what you see always matches what you've chosen.
+    if (k === "subject" || k === "year" || withYear) go(ns, withYear);
   };
-  const go = () => {
+  const go = (sel: Sel = s, replace = false) => {
     const p = new URLSearchParams();
-    if (!s.body) { if (s.category) p.set("category", s.category); }
-    else { p.set("body", s.body); (["program", "session", "subject", "year"] as Key[]).forEach((k) => { if (s[k]) p.set(k, s[k]!); }); }
-    router.push(`/papers?${p}`);
+    if (!sel.body) { if (sel.category) p.set("category", sel.category); }
+    else { p.set("body", sel.body); (["program", "session", "subject", "year"] as Key[]).forEach((k) => { if (sel[k]) p.set(k, sel[k]!); }); }
+    startNav(() => { if (replace) router.replace(`/papers?${p}`, { scroll: false }); else router.push(`/papers?${p}`); });
   };
   if (!facets.length) return null;
   const list = open ? opts[open].filter((o) => !filter || o.t.toLowerCase().includes(filter.toLowerCase())) : [];
@@ -111,7 +124,9 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
             </button>
             {open === k && <div className="pf-inline">{pop}</div>}
           </div>))}
-        {s.category && <button type="button" className="pf-show" onClick={go}>{hi ? "पेपर दिखाएँ" : "Show papers"} →</button>}
+        {s.category && !withYear && <button type="button" className={`pf-show${busy ? " busy" : ""}`} onClick={() => go()} disabled={busy} aria-busy={busy}>
+          {busy ? <><span className="pf-spin" aria-hidden="true" />{hi ? "खुल रहा है…" : "Opening…"}</> : <>{hi ? "पेपर दिखाएँ" : "Show papers"} →</>}</button>}
+        {withYear && busy && <span className="pf-loading" role="status"><span className="pf-spin" aria-hidden="true" />{hi ? "पेपर ढूँढ रहे हैं…" : "Finding papers…"}</span>}
       </div>
       <div className="pf-below">{pop}</div>
     </div>

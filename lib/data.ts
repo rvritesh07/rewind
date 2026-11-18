@@ -30,12 +30,24 @@ async function readFacets(): Promise<Facet[]> {
   }
   return out;
 }
-// Every page needs the catalog (footer, finder). Reading it took 7 database round trips per visit, and pages marked
-// force-dynamic bypass the fetch cache — so keep the packed copy for 3 hours (each refresh reads ~2 MB from Supabase, whose free plan allows 5 GB a month) (packed, it is far under the cache's
-// 2 MB item limit). A failed read throws, so an empty catalog is never cached.
-const cachedPacked = unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v2-packed"], { revalidate: 10800, tags: ["catalog"] });
+// Every page needs the catalog (footer, finder). Reading it costs ~2 MB of Supabase egress (free plan: 5 GB a month), so
+// it is kept until the catalog actually changes: a tiny "stamp" (number of published papers + the newest one's time)
+// is checked at most every 10 minutes, and the full catalog is read again only when the stamp is different. New papers
+// therefore show up in the finder within ~10 minutes, while an unchanged catalog is never re-read. A failed read throws,
+// so an empty catalog is never cached.
+const cachedStamp = unstable_cache(async () => {
+  const sb = supabase(); if (!sb) return "none";
+  const [{ count }, { data }] = await Promise.all([
+    sb.from("papers").select("id", { count: "exact", head: true }).eq("published", true),
+    sb.from("papers").select("created_at").eq("published", true).order("created_at", { ascending: false }).limit(1),
+  ]);
+  return `${count ?? 0}-${(data?.[0] as { created_at?: string } | undefined)?.created_at ?? ""}`;
+}, ["catalog-stamp"], { revalidate: 600, tags: ["catalog"] });
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
-  try { return await cachedPacked(); } catch (e) { console.error("facets", (e as Error).message); return null; }
+  try {
+    const stamp = await cachedStamp().catch(() => "fallback");
+    return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v2-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
+  } catch (e) { console.error("facets", (e as Error).message); return null; }
 }
 export async function getFacets(): Promise<Facet[]> { return unpackFacets(await getFacetsPacked()); }
 export const getRecent = (n = 8) => rpc<Paper>("recent_papers", { p_limit: n });

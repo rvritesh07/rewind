@@ -41,7 +41,7 @@ export default async function SkyHome() {
         <SkyScene />
         <div className="wrap sky-copy">
           <h1>{hi ? <>हर पिछले साल का पेपर,<br /><i>आपके लिए ढूँढा हुआ।</i></> : <>Every previous year paper,<br /><i>found for you.</i></>}</h1>
-          <p>{hi ? "CBSE, GATE और यूनिवर्सिटी सेमेस्टर के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "CBSE, GATE and university semester papers. Search, open and download in seconds."}</p>
+          <p>{hi ? "बोर्ड परीक्षा, प्रवेश परीक्षा, यूनिवर्सिटी सेमेस्टर और सरकारी नौकरी की परीक्षाओं के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "Board exams, entrance tests, university semesters and government job exams. Search, open and download in seconds."}</p>
           <div className="sky-window">
             <SkySearch lang={lang} total={total} yearsFrom={years[0]?.[0]} yearsTo={years[years.length - 1]?.[0]} />
           </div>
@@ -61,7 +61,7 @@ export default async function SkyHome() {
         <h2>{lead ? (hi ? <>इस हफ़्ते के पेपर हीरो: <i>{lead.name}</i></> : <>This week&apos;s Paper Hero: <i>{lead.name}</i></>) : (hi ? <>इस हफ़्ते के <i>पहले</i> पेपर हीरो बनें</> : <>Be this week&apos;s <i>first</i> Paper Hero</>)}</h2>
         <p>{lead ? (hi ? `${lead.papers} पेपर इस हफ़्ते शेयर किए। आपके एक पेपर से भी जूनियर्स की मदद होती है।` : `${lead.papers} paper${lead.papers > 1 ? "s" : ""} shared this week. Every paper you add helps your juniors — get your name on the board.`)
           : (hi ? "हर अप्रूव्ड पेपर एक पॉइंट है। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper you upload is one point. The weekly board starts fresh every Monday, so anyone can reach the top.")}</p>
-        {lbs.students > 0 && <p className="sky-lbstat"><b>{lbs.students}</b> {hi ? "स्टूडेंट्स ने शेयर किया" : lbs.students === 1 ? "student has shared" : "students have shared"} · <b>{lbs.papers}</b> {hi ? "पेपर" : "papers"}</p>}
+        {lbs.students > 0 && <p className="sky-lbstat">{hi ? <>अब तक <b>{lbs.students}</b> स्टूडेंट्स ने <b>{lbs.papers}</b> पेपर शेयर किए</> : <>So far, <b>{lbs.students}</b> {lbs.students === 1 ? "student has" : "students have"} shared <b>{lbs.papers}</b> papers</>}</p>}
         <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><Link className="sky-btn ghost" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
       </div></div></section>
 

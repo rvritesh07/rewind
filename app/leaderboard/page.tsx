@@ -8,8 +8,12 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Weekly, monthly and all time." };
 
 export default async function LeaderboardPage({ searchParams }: { searchParams: { p?: string } }) {
-  const lang = getLang(); const hi = lang === "hi"; const period: Period = asPeriod(searchParams.p);
-  const [rows, sum] = await Promise.all([getLeaderboard(period, 50), getLbSummary()]);
+  const lang = getLang(); const hi = lang === "hi";
+  // With no tab chosen, open on this week — unless nobody has shared yet this week; then all time, so the first thing a
+  // visitor sees is real people who shared, not an empty board.
+  let period: Period = asPeriod(searchParams.p);
+  const [firstRows, sum] = await Promise.all([getLeaderboard(period, 50), getLbSummary()]); let rows = firstRows;
+  if (!searchParams.p && !rows.length && sum.students > 0) { period = "all"; rows = await getLeaderboard("all", 50); }
   const label = { week: hi ? "इस हफ़्ते" : "This week", month: hi ? "इस महीने" : "This month", all: hi ? "अब तक" : "All time" };
   const podium = rows.slice(0, 3); const rest = rows.slice(3);
   const order = [1, 0, 2].filter((i) => podium[i]); // 2nd, 1st, 3rd
@@ -34,7 +38,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
       <div className="wrap lb-body">
         <div className="lb-main">
           <nav className="lb-tabs" aria-label={hi ? "समय" : "Period"}>
-            {PERIODS.map((p) => <Link key={p} href={p === "week" ? "/leaderboard" : `/leaderboard?p=${p}`} aria-current={p === period ? "page" : undefined}>{label[p]}</Link>)}
+            {PERIODS.map((p) => <Link key={p} href={`/leaderboard?p=${p}`} aria-current={p === period ? "page" : undefined}>{label[p]}</Link>)}
           </nav>
 
           {rows.length === 0 ? (

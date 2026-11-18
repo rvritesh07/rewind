@@ -8,7 +8,7 @@ import TrackView from "@/components/TrackView";
 import { IDl, IWa } from "@/components/Icons";
 import { getPaper, getPaperContent, getRelated, getUploader } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
-import GatedFrame from "@/components/GatedFrame";
+import PdfPages from "@/components/PdfPages";
 import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
@@ -32,7 +32,11 @@ export default async function PaperPage({ params, searchParams }: { params: { id
   const [related, uploader] = await Promise.all([getRelated(p.id), getUploader(p.id)]);
   const content = p.has_content ? await getPaperContent(p.id) : null;
   const url = p.file_path ? fileUrl(p.file_path) : null;
-  const years = [...new Map(related.map((r) => [r.year, r])).values()];
+  // every other paper of this subject, newest first; when a year has more than one paper (MCQ booklet, written paper,
+  // Term I, a stream…) the chip says which one
+  const short = (v: string) => v.replace(/^Main exam\s*/i, "").replace(/^\((.*)\)$/, "$1").replace(/^Objective \(Booklet A\)$/i, "MCQ").replace(/^Subjective$/i, "Written").replace(/^Compartmental exam$/i, "Compartment").replace(/^Practical exam$/i, "Practical").trim();
+  const perYear = related.reduce((m, r) => m.set(r.year, (m.get(r.year) || 0) + 1), new Map<number, number>());
+  const years = [...related].sort((a, b) => b.year - a.year || a.variant.localeCompare(b.variant)).map((r) => ({ id: r.id, label: perYear.get(r.year)! > 1 || r.year === p.year ? `${r.year}${short(r.variant) ? ` · ${short(r.variant)}` : ""}` : String(r.year) }));
   const wa = `https://wa.me/?text=${encodeURIComponent(`${paperTitle(p)} question paper (free PDF): ${SITE.url}/paper/${p.id}`)}`;
 
   return (
@@ -50,8 +54,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
           <div className="viewer has-doc"><PaperViews p={p} c={content} /></div>
         ) : url ? (
           <div className="viewer has-pdf">
-            <div className="viewer-bar"><span>{t.pdfHere}</span><a className="more" href={url} target="_blank" rel="noopener">{t.open} ↗</a></div>
-            <GatedFrame src={`${url}#view=FitH`} title={`${paperTitle(p)} question paper`} />
+            <PdfPages src={url} title={`${paperTitle(p)} question paper`} openLabel={lang === "hi" ? "मूल PDF खोलें" : "Open the original PDF"} />
           </div>
         ) : null}
         <aside className="aside">
@@ -65,9 +68,8 @@ export default async function PaperPage({ params, searchParams }: { params: { id
             <dt>{t.exam}</dt><dd>{bodyLabel(lang, p)}</dd><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd>
             <dt>{t.subject}</dt><dd>{loc(lang, p.subject, p.subject_hi)}{p.subject_code ? ` (${p.subject_code})` : ""}</dd>
             <dt>{t.year}</dt><dd>{p.year}</dd><dt>{t.session}</dt><dd>{p.variant}</dd><dt>{t.language}</dt><dd>{p.language}</dd>
-            <dt>{t.sol}</dt><dd>{p.has_solutions ? "✓" : "—"}</dd>
           </dl>
-          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`}>{r.year}</Link>)}</div></>}
+          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`}>{r.label}</Link>)}</div></>}
         </aside>
       </div>
       {related.length > 0 && <section className="section"><div className="sec-head"><div><h2>{t.more}</h2></div></div>

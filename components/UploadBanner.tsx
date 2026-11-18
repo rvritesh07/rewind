@@ -23,8 +23,8 @@ export default function UploadBanner({ lang }: { lang: Lang; total?: number }) {
 export function UploadHero({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   const steps = hi
-    ? [["फ़ोटो या PDF डालें", "साफ़ फ़ोटो, हर पेज की एक"], ["हम टाइप करके फ़ाइल करते हैं", "यूनिवर्सिटी, कोर्स, सेमेस्टर, साल"], ["सबके लिए मुफ़्त", "आपके जूनियर्स ढूँढ लेंगे"]]
-    : [["Drop a photo or PDF", "One clear photo per page"], ["We retype and file it", "University, course, semester, year"], ["Free for everyone", "Your juniors will find it"]];
+    ? [["फ़ोटो या PDF डालें", "साफ़ फ़ोटो, हर पेज की एक"], ["हम साफ़ करके फ़ाइल करते हैं", "बोर्ड या यूनिवर्सिटी, क्लास, विषय, साल"], ["सबके लिए मुफ़्त", "आपके जूनियर्स ढूँढ लेंगे"]]
+    : [["Drop a photo or PDF", "One clear photo per page"], ["We clean it up and file it", "Board or university, class, subject, year"], ["Free for everyone", "Your juniors will find it"]];
   return (
     <section className="upb upb-page" aria-labelledby="upb-h">
       <div className="upb-copy">

@@ -5,7 +5,7 @@ export default function About() {
     <main className="wrap legal">
       <h1>About Rewind</h1>
       <p>Rewind is a free library of previous year question papers — university semesters, school boards, entrance and government job exams — in one place, on any phone.</p>
-      <p>It&apos;s built by students of <b>St. Xavier&apos;s College, Maharo, Dumka</b>. We know the struggle of hunting for last year&apos;s paper the night before an exam, scrolling through blurry photos in WhatsApp groups. So we collect the papers, retype them cleanly and file them by university, course, semester, subject and year.</p>
+      <p>It&apos;s built by students of <b>St. Xavier&apos;s College, Maharo, Dumka</b>. We know the struggle of hunting for last year&apos;s paper the night before an exam, scrolling through blurry photos in WhatsApp groups. So we collect the papers — the original scans wherever we can find them, and a clean questions-only retype when the only copy around is messy — and file them by board or university, class or course, subject and year.</p>
       <h2>How it stays free</h2>
       <p>No ads, no paywall, no sign-up needed to read or download. Students like you keep it growing by sharing the papers they have.</p>
       <h2>Help us</h2>
