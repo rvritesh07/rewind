@@ -1462,3 +1462,14 @@ html, body { overflow-x: clip }
 .lb-medal { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 700 .95rem/1 var(--f-body); color: #3D2B00; background: linear-gradient(145deg, #FFE48A, #E9B828); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12) }
 .lb-medal.m2 { color: #2E3440; background: linear-gradient(145deg, #F1F3F7, #C3C9D3) } .lb-medal.m3 { color: #3B1F0A; background: linear-gradient(145deg, #F4C9A0, #C98A55) }
 .bdg-ic { vertical-align: -3px }
+
+/* leaderboard: badges as a horizontal milestone track under the board */
+.lb-track { margin-top: 22px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 22px; padding: 18px clamp(14px, 3vw, 26px) 20px; display: grid; grid-template-columns: minmax(180px, .8fr) minmax(0, 2.2fr); gap: 10px 28px; align-items: center }
+.lb-track-head h3 { font-size: 1.15rem; margin: 0 0 4px } .lb-track-head p { margin: 0; font-size: .88rem; color: var(--ink-2); line-height: 1.45 }
+.lb-track ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative }
+.lb-track ol::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 22px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #3BAA6B, #2F7BD8, #7A5AE0, #E0A21A); opacity: .55 }
+.lb-track li { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 0 4px }
+.lb-track .disc { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 6px; color: #fff; border: 3px solid var(--surface); box-shadow: 0 6px 14px -6px rgba(14,34,64,.45); background: hsl(calc(145 - var(--i) * 70) 55% 46%) }
+.lb-track li:last-child .disc { background: linear-gradient(145deg, #F2C14E, #D4910F) }
+.lb-track b { font-size: .92rem; line-height: 1.2 } .lb-track small { font-size: .78rem; color: var(--ink-2) }
+@media (max-width: 760px) { .lb-track { grid-template-columns: minmax(0, 1fr); gap: 14px } .lb-track .disc { width: 40px; height: 40px } .lb-track ol::before { top: 19px } .lb-track b { font-size: .84rem } }
