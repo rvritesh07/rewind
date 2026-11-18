@@ -37,3 +37,15 @@ CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
 CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
 CREATE INDEX IF NOT EXISTS requests_status ON paper_requests(status, created_at);
 CREATE INDEX IF NOT EXISTS search_log_time ON search_log(created_at);
+
+-- The same "paper catalog" the site reads in Supabase: every paper with its subject, course, board and category,
+-- only where all of them are switched on, plus one lowercase "search" text to match against.
+DROP VIEW IF EXISTS paper_catalog;
+CREATE VIEW paper_catalog AS SELECT p.id, p.year, p.variant, p.language, p.memory_based, p.has_solutions, p.file_path, p.file_size, p.downloads, p.published, p.created_at,
+  c.id AS category_id, c.name AS category, c.name_hi AS category_hi, b.id AS body_id, b.name AS body, COALESCE(b.short_name, b.name) AS body_short, b.name_hi AS body_hi, b.kind AS body_kind,
+  g.id AS program_id, g.name AS program, g.name_hi AS program_hi, s.id AS subject_id, s.name AS subject, s.code AS subject_code, s.name_hi AS subject_hi,
+  lower(c.name || ' ' || b.name || COALESCE(' ' || b.short_name, '') || COALESCE(' ' || b.conducted_by, '') || ' ' || g.name || ' ' || s.name || COALESCE(' ' || s.code, '') || ' ' || p.year || ' ' || p.variant || ' ' || p.language) AS search,
+  (p.content IS NOT NULL) AS has_content, p.origin, p.verified
+FROM papers p JOIN subjects s ON s.id = p.subject_id AND s.active JOIN programs g ON g.id = s.program_id AND g.active JOIN bodies b ON b.id = g.body_id AND b.active JOIN categories c ON c.id = b.category_id AND c.active;
+-- fast "contains" search over that text (3+ letters), so a search doesn't read every paper
+CREATE VIRTUAL TABLE IF NOT EXISTS paper_fts USING fts5(id UNINDEXED, search, tokenize = 'trigram');

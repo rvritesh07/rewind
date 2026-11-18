@@ -1,0 +1,19 @@
+name: Deploy data service (Cloudflare)
+# Publishes workers/data (read-only answers from D1) to rewind-data.<account>.workers.dev. The website does not use it
+# until we switch it on; .github/workflows/d1-compare.yml checks it gives the same answers as Supabase first.
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: ["workers/data/**", ".github/workflows/data-worker.yml"] }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g wrangler@4.164.0 && npm i -D @cloudflare/workers-types@latest --no-save --prefix workers/data >/dev/null 2>&1 || true
+      - run: cd workers/data && wrangler deploy

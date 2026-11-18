@@ -29,6 +29,8 @@ jobs:
       - name: Load the rows
         run: |
           for f in d1-load/*.sql; do echo "== $f"; wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --file "$f" -y > /dev/null || { echo "failed on $f"; exit 1; }; done
+      - name: Rebuild the search index
+        run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml -y --command "DELETE FROM paper_fts; INSERT INTO paper_fts (id, search) SELECT id, search FROM paper_catalog WHERE published;"
       - name: Check nothing is missing
         run: |
           node -e '
