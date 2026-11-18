@@ -1619,3 +1619,5 @@ html.admin-on body { padding-bottom: 0 !important }
 .col-add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center }
 .col .col-add .input, .col .col-add .select select { padding: 8px 10px; font-size: .9rem }
 .col .col-add .btn { justify-self: start }
+.field .file-btn, label.file-btn { text-transform: none; letter-spacing: normal; font-size: .92rem; font-weight: 600; color: var(--ink); justify-self: start; width: auto }
+.admin .up-keep { align-self: stretch; width: auto }
