@@ -5,7 +5,7 @@ import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/cr
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
 import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText } from "@/lib/crawler/pdfsplit";
-import { aglasemDoc, aglasemList, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
+import { aglasemDoc, aglasemList, contentToPaper, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -35,6 +35,7 @@ export async function POST(req: Request) {
       if (body.action === "relay-pdftext") return NextResponse.json(await pdfText(String(body.path), Number(body.from) || 1, Number(body.to) || undefined));
       if (body.action === "relay-page") return NextResponse.json(await pdfPage(String(body.path), Number(body.page) || 1, { width: Number(body.width) || undefined, box: Array.isArray(body.box) ? body.box.map(Number) : undefined }));
       if (body.action === "relay-figure") return NextResponse.json(await pdfFigure(rdb, String(body.path), Number(body.page) || 1, Array.isArray(body.box) ? body.box.map(Number) : []));
+      if (body.action === "relay-content-paper") return NextResponse.json(await contentToPaper(rdb, { content: body.content, subject_id: String(body.subject_id || ""), year: Number(body.year), variant: String(body.variant || "Main exam"), language: String(body.language || "Hindi + English"), sourceUrl: String(body.sourceUrl || ""), dryRun: !!body.dryRun }));
       if (body.action === "relay-pdfinfo") return NextResponse.json(await pdfInfo(String(body.path)));
       if (body.action === "relay-ag-list") return NextResponse.json(await aglasemList(String(body.path || "")));
       if (body.action === "relay-ag-doc") return NextResponse.json(await aglasemDoc(String(body.id || "")));

@@ -215,3 +215,19 @@ export async function storedToPaper(sb: SupabaseClient, b: { path: string; from?
   if (error) { await r2Delete(file_path).catch(() => {}); return { status: error.code === "23505" ? "already on the site" : error.message }; }
   return { status: "published", paper_id: paper.id, size };
 }
+
+/** A paper retyped by hand (questions only, no answers): checked like other retyped papers, then filed as third-party. */
+export async function contentToPaper(sb: SupabaseClient, b: { content: import("../rebuild/types").PaperContent; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; dryRun?: boolean }) {
+  const { scoreContent } = await import("../rebuild/parse");
+  const c = b.content;
+  if (!c || c.v !== 1 || !Array.isArray(c.sections) || !c.sections.length) throw new Error("content missing");
+  if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
+  if (!(Number.isInteger(b.year) && b.year >= 1990 && b.year <= new Date().getFullYear())) throw new Error("bad year");
+  const { data: subj } = await sb.from("subjects").select("id").eq("id", b.subject_id).maybeSingle();
+  if (!subj) throw new Error("subject not found");
+  const q = scoreContent(c);
+  if (b.dryRun) return { status: "checked", quality: q };
+  const { data: paper, error } = await sb.from("papers").insert({ subject_id: b.subject_id, year: b.year, variant: b.variant, language: b.language, content: c, origin: "third_party", verified: false, source_url: b.sourceUrl, published: true }).select("id").single();
+  if (error) return { status: error.code === "23505" ? "already on the site" : error.message, quality: q };
+  return { status: "published", paper_id: paper.id, quality: q };
+}
