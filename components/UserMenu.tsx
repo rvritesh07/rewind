@@ -128,7 +128,7 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           ) : (
             <div className="um-guest">
               <span className="um-av lg ghost"><Ic d={I.user} /></span>
-              <div><b>{t.hi} 👋</b><p>{t.guest}</p></div>
+              <div><b>{t.hi}</b><p>{t.guest}</p></div>
               <Link href="/account?mode=signin" className="um-signin">{t.signin}</Link>
               <Link href="/account?mode=signup" className="um-create">{t.create} →</Link>
             </div>

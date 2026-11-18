@@ -1,5 +1,6 @@
 "use client";
 // The signed-in student's own place on the leaderboard, read live with their session.
+import BadgeIcon from "./BadgeIcon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -43,8 +44,8 @@ export default function MyStanding({ lang, period }: { lang: Lang; period: Perio
         </div>
       </div>
       <div className="lb-me-badge">
-        <span>{b ? `${b.icon} ${hi ? b.hi : b.en}` : hi ? "अभी कोई बैज नहीं" : "No badge yet"}</span>
-        {nb && <span className="nx">{hi ? `${nb.hi} बैज तक ${nb.at - st.papers_all} पेपर और` : `${nb.at - st.papers_all} more to ${nb.icon} ${nb.en}`}</span>}
+        <span>{b ? <><BadgeIcon k={b.icon} /> {hi ? b.hi : b.en}</> : hi ? "अभी कोई बैज नहीं" : "No badge yet"}</span>
+        {nb && <span className="nx">{hi ? `${nb.hi} बैज तक ${nb.at - st.papers_all} पेपर और` : <>{nb.at - st.papers_all} more to <BadgeIcon k={nb.icon} /> {nb.en}</>}</span>}
       </div>
       <div className="lb-me-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${Math.max(4, pct)}%` }} /></div>
       {!rank && <p className="lb-me-hint">{hi ? `${per} अभी आपका कोई अप्रूव्ड पेपर नहीं है। एक अपलोड करें और बोर्ड पर आएँ।` : `No approved papers ${per} yet. Upload one to join the board.`}</p>}

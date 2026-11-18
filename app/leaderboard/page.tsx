@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BadgeIcon from "@/components/BadgeIcon";
 import MyStanding from "@/components/MyStanding";
 import { getLang } from "@/lib/lang";
 import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderboard";
@@ -17,7 +18,6 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const label = { week: hi ? "इस हफ़्ते" : "This week", month: hi ? "इस महीने" : "This month", all: hi ? "अब तक" : "All time" };
   const podium = rows.slice(0, 3); const rest = rows.slice(3);
   const order = [1, 0, 2].filter((i) => podium[i]); // 2nd, 1st, 3rd
-  const medal = ["🥇", "🥈", "🥉"];
   const papers = (n: number) => (hi ? `${n} पेपर` : `${n} paper${n === 1 ? "" : "s"}`);
 
   return (
@@ -51,10 +51,10 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             <ol className={`lb-podium n${order.length}`} aria-label={hi ? "टॉप 3" : "Top 3"}>
               {order.map((i) => { const r = podium[i]; const b = badgeFor(r.papers); return (
                 <li key={r.rank + r.name} className={`p${r.rank <= 3 ? r.rank : 3}`}>
-                  <span className="lb-medal" aria-hidden="true">{medal[Math.min(r.rank, 3) - 1]}</span>
+                  <span className={`lb-medal m${Math.min(r.rank, 3)}`} aria-hidden="true">{r.rank}</span>
                   <span className="lb-av" aria-hidden="true">{r.name[0]}</span>
                   <b>{r.name}</b><small>{papers(r.papers)}</small>
-                  {b && period === "all" && <i>{b.icon} {hi ? b.hi : b.en}</i>}
+                  {b && period === "all" && <i><BadgeIcon k={b.icon} size={14} /> {hi ? b.hi : b.en}</i>}
                   <span className="lb-step">#{r.rank}</span>
                 </li>); })}
             </ol>
@@ -69,7 +69,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
           <MyStanding lang={lang} period={period} />
           <div className="lb-badges">
             <h3>{hi ? "बैज" : "Badges"}</h3>
-            <ul>{BADGES.map((b) => <li key={b.at}><span>{b.icon}</span><b>{hi ? b.hi : b.en}</b><small>{hi ? `${b.at} अप्रूव्ड पेपर` : `${b.at} approved paper${b.at > 1 ? "s" : ""}`}</small></li>)}</ul>
+            <ul>{BADGES.map((b) => <li key={b.at}><span><BadgeIcon k={b.icon} size={22} /></span><b>{hi ? b.hi : b.en}</b><small>{hi ? `${b.at} अप्रूव्ड पेपर` : `${b.at} approved paper${b.at > 1 ? "s" : ""}`}</small></li>)}</ul>
           </div>
           <div className="lb-how">
             <h3>{hi ? "कैसे चढ़ें" : "How to climb"}</h3>

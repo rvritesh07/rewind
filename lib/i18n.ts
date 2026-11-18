@@ -15,7 +15,7 @@ const en = {
   chat1: "bhai CBSE physics 2024 ka paper kisi ke paas hai?", chat2: "ye le, solutions bhi hai", chat3: "legend 🙏 baaki years bhi hain isme",
   download: "Download PDF", open: "Open full screen", save: "Save", savedOn: "Saved", sol: "Solutions", mem: "Memory-based",
   results: "Papers for", all: "All papers", resSub: "Open any paper to read it here, or download the PDF.", showing: "Showing everything",
-  count: (n: number) => `${n} papers`, prev: "Previous", next: "Next page",
+  count: (n: number) => `${n} paper${n === 1 ? "" : "s"}`, prev: "Previous", next: "Next page",
   none: "No papers match that yet", noneSub: "Try fewer words, like “neet 2023” or “cbse 10 science”.",
   details: "Paper details", session: "Session", language: "Language", other: "Other years", more: "More papers for this subject",
   pdfHere: "On a phone? Use “Open full screen” for the best view.",

@@ -45,7 +45,7 @@ export default function Donate({ lang, upi, upiName, paypal, merchant = false }:
         <p className="dn-id">UPI ID: <b>{upi}</b> <button type="button" onClick={copy}>{copied ? (hi ? "कॉपी हो गया" : "Copied") : (hi ? "कॉपी करें" : "Copy")}</button></p>
       </section>}
       {paypal && <section className="dn-card">
-        <div className="dn-h"><span className="dn-flag">🌍</span><div><h2>{hi ? "PayPal से (विदेश से)" : "With PayPal (from abroad)"}</h2><p>{hi ? "कार्ड या PayPal बैलेंस" : "Card or PayPal balance"}</p></div></div>
+        <div className="dn-h"><span className="dn-flag" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg></span><div><h2>{hi ? "PayPal से (विदेश से)" : "With PayPal (from abroad)"}</h2><p>{hi ? "कार्ड या PayPal बैलेंस" : "Card or PayPal balance"}</p></div></div>
         <div className="dn-amts" role="group" aria-label="Amount">{USD.map((a) => <button key={a} type="button" aria-pressed={usd === a} onClick={() => setUsd(a)}>${a}</button>)}</div>
         <a className="btn dn-pp" href={`https://www.paypal.com/paypalme/${encodeURIComponent(paypal)}/${usd}USD`} target="_blank" rel="noopener noreferrer">{hi ? `PayPal से $${usd} दें` : `Give $${usd} with PayPal`}</a>
       </section>}

@@ -1453,3 +1453,12 @@ html, body { overflow-x: clip }
 .um-app.sm .um-app-btn { height: 32px; padding: 0 12px; font-size: .85rem; box-shadow: none } .um-app.sm .um-tip { color: var(--ink-2) }
 .um-app.sm small { display: none } .um-app.sm b { font-size: .9rem }
 @media (max-width: 640px) { .um-list .um-dup { display: none } .um-panel { max-height: 86dvh } }
+
+/* one reading font for labels, chips and fine print (the typewriter font stays only in paper illustrations and code) */
+:is(.fnote, .yc, .fchip, .ac-since, .aside h3, .footer h4, .um-lbl, .um-sync, .field label, .sec-head .lbl, .col h3, .cc-t small, .srow .nm span, .mono, .h3-kick, .upb-kicker, .upb-meta, .upb-steps li > span, .upb-count) { font-family: var(--f-body) }
+.fnote { letter-spacing: 0; font-size: .76rem }
+.yc, .fchip { font-variant-numeric: tabular-nums; font-weight: 600 }
+.fchip { font-size: .82rem; border-radius: 999px; padding: 5px 10px }
+.lb-medal { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 700 .95rem/1 var(--f-body); color: #3D2B00; background: linear-gradient(145deg, #FFE48A, #E9B828); box-shadow: inset 0 -2px 0 rgba(0,0,0,.12) }
+.lb-medal.m2 { color: #2E3440; background: linear-gradient(145deg, #F1F3F7, #C3C9D3) } .lb-medal.m3 { color: #3B1F0A; background: linear-gradient(145deg, #F4C9A0, #C98A55) }
+.bdg-ic { vertical-align: -3px }
