@@ -1534,6 +1534,7 @@ html.admin-on body { padding-bottom: 0 !important }
 .admin-head p { margin: 4px 0 0 }
 .admin .panel { padding: 22px }
 @media (max-width: 900px) {
+  .admin-grid { grid-template-columns: minmax(0, 1fr) }
   .admin-nav { display: none !important }
   .admin-pick { display: block; position: sticky; top: 64px; z-index: 5 }
   .admin-pick select { font-weight: 700; background: var(--surface); box-shadow: var(--sh) }
