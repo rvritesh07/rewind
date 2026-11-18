@@ -1,0 +1,7 @@
+# Only used by the "Copy to Cloudflare D1" workflow to reach the database (no Worker is deployed from here).
+name = "rewind-d1-tools"
+compatibility_date = "2026-11-01"
+[[d1_databases]]
+binding = "DB"
+database_name = "rewind-db"
+database_id = "24cc7b81-02f4-4693-9fc9-60c19760531e"

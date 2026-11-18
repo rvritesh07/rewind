@@ -1,0 +1,39 @@
+-- Rewind on Cloudflare D1 (SQLite). Same tables, columns and keys as the Supabase (Postgres) database, so every row
+-- copies across unchanged: uuids and timestamps are text (ISO 8601), true/false are 1/0, JSON is text.
+PRAGMA foreign_keys = OFF;
+CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, name_hi TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS bodies (id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), kind TEXT NOT NULL DEFAULT 'board', name TEXT NOT NULL, short_name TEXT, name_hi TEXT,
+  conducted_by TEXT, state TEXT, district TEXT, aishe_code TEXT, university_type TEXT, established INTEGER, website TEXT, source TEXT, active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), UNIQUE (category_id, name));
+CREATE TABLE IF NOT EXISTS programs (id TEXT PRIMARY KEY, body_id TEXT NOT NULL REFERENCES bodies(id) ON DELETE CASCADE, name TEXT NOT NULL, name_hi TEXT, level TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, UNIQUE (body_id, name));
+CREATE TABLE IF NOT EXISTS subjects (id TEXT PRIMARY KEY, program_id TEXT NOT NULL REFERENCES programs(id) ON DELETE CASCADE, name TEXT NOT NULL, code TEXT, name_hi TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1, UNIQUE (program_id, name));
+CREATE TABLE IF NOT EXISTS papers (id TEXT PRIMARY KEY, subject_id TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE, year INTEGER NOT NULL, variant TEXT NOT NULL DEFAULT 'Main exam', language TEXT NOT NULL DEFAULT 'English',
+  memory_based INTEGER NOT NULL DEFAULT 0, has_solutions INTEGER NOT NULL DEFAULT 0, file_path TEXT, file_size INTEGER, downloads INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), source_url TEXT, source_id TEXT, content TEXT, origin TEXT NOT NULL DEFAULT 'official', verified INTEGER NOT NULL DEFAULT 1,
+  uploaded_by TEXT, compressed_at TEXT, UNIQUE (subject_id, year, variant, language));
+CREATE TABLE IF NOT EXISTS exam_notes (id TEXT PRIMARY KEY, body_id TEXT NOT NULL REFERENCES bodies(id) ON DELETE CASCADE, year INTEGER NOT NULL, note TEXT NOT NULL, note_hi TEXT, UNIQUE (body_id, year));
+CREATE TABLE IF NOT EXISTS crawl_sources (id TEXT PRIMARY KEY, name TEXT NOT NULL, url TEXT NOT NULL, body_id TEXT NOT NULL, default_program_id TEXT, link_pattern TEXT NOT NULL, follow_pattern TEXT, exclude_pattern TEXT,
+  max_pages INTEGER NOT NULL DEFAULT 1, program_rules TEXT NOT NULL DEFAULT '[]', variant_rules TEXT NOT NULL DEFAULT '[]', default_variant TEXT NOT NULL DEFAULT 'Main exam', default_language TEXT NOT NULL DEFAULT 'English',
+  auto_publish INTEGER NOT NULL DEFAULT 1, auto_create_subjects INTEGER NOT NULL DEFAULT 1, min_year INTEGER, enabled INTEGER NOT NULL DEFAULT 1, last_run_at TEXT, last_status TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), mode TEXT NOT NULL DEFAULT 'file', ignore_robots INTEGER NOT NULL DEFAULT 0, permission_note TEXT, rewrite_from TEXT, rewrite_to TEXT,
+  row_selector TEXT, label_selector TEXT, heading_selector TEXT, include_pattern TEXT, subject_rules TEXT NOT NULL DEFAULT '[]', adapter TEXT, adapter_state TEXT);
+CREATE TABLE IF NOT EXISTS crawl_items (id TEXT PRIMARY KEY, source_id TEXT, url TEXT NOT NULL, entry TEXT NOT NULL DEFAULT '', link_text TEXT, row_text TEXT, heading TEXT, status TEXT NOT NULL DEFAULT 'new', reason TEXT,
+  suggested TEXT NOT NULL DEFAULT '{}', file_path TEXT, file_size INTEGER, paper_id TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), content TEXT, uploaded_by TEXT);
+CREATE TABLE IF NOT EXISTS paper_requests (id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), user_id TEXT, body TEXT NOT NULL, course TEXT, semester TEXT, subject TEXT NOT NULL,
+  year TEXT, note TEXT, status TEXT NOT NULL DEFAULT 'open');
+CREATE TABLE IF NOT EXISTS saved_papers (user_id TEXT NOT NULL, paper_id TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY (user_id, paper_id));
+CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS search_log (id INTEGER PRIMARY KEY, q TEXT NOT NULL, results INTEGER NOT NULL, lang TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE TABLE IF NOT EXISTS rate_hits (key TEXT NOT NULL, bucket TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (key, bucket));
+-- lookups the site does all the time
+CREATE INDEX IF NOT EXISTS bodies_cat ON bodies(category_id);
+CREATE INDEX IF NOT EXISTS programs_body ON programs(body_id);
+CREATE INDEX IF NOT EXISTS subjects_program ON subjects(program_id);
+CREATE INDEX IF NOT EXISTS papers_subject ON papers(subject_id, year);
+CREATE INDEX IF NOT EXISTS papers_created ON papers(created_at);
+CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at);
+CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
+CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
+CREATE INDEX IF NOT EXISTS requests_status ON paper_requests(status, created_at);
+CREATE INDEX IF NOT EXISTS search_log_time ON search_log(created_at);

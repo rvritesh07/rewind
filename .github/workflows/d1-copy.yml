@@ -1,0 +1,44 @@
+name: Copy to Cloudflare D1
+# Makes Cloudflare D1 an exact copy of the Supabase data (Supabase is only read, never changed), then checks that
+# every table has the same number of rows on both sides. Run by hand, or by changing .github/d1-copy-now.
+# Note: each full copy writes ~15,000 rows — fine for D1's free daily limit (100,000), so don't run it many times a day.
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: [".github/d1-copy-now"] }
+concurrency: { group: d1-copy, cancel-in-progress: false }
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g wrangler@4.164.0
+      - name: Read everything from Supabase
+        run: node scripts/backup.mjs backup
+      - name: Turn it into SQL
+        run: node scripts/d1-import.mjs backup d1-load
+      - name: Create the tables (if new)
+        run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --file d1/schema.sql -y
+      - name: Load the rows
+        run: |
+          for f in d1-load/*.sql; do echo "== $f"; wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --file "$f" -y > /dev/null || { echo "failed on $f"; exit 1; }; done
+      - name: Check nothing is missing
+        run: |
+          node -e '
+            const { execSync } = require("child_process");
+            const want = require("./d1-load/counts.json"); let bad = 0;
+            for (const [t, n] of Object.entries(want)) {
+              const out = execSync(`wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --json --command "SELECT COUNT(*) AS n FROM ${t}"`).toString();
+              const got = JSON.parse(out)[0].results[0].n;
+              console.log(`${t.padEnd(16)} Supabase ${String(n).padStart(6)}   D1 ${String(got).padStart(6)}   ${got >= n ? "OK" : "MISSING ROWS"}`);
+              if (got < n) bad++;
+            }
+            if (bad) { console.error(`${bad} table(s) are short`); process.exit(1); }
+          '
