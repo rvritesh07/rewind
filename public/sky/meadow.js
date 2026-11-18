@@ -7,6 +7,8 @@
    Far rows are smaller, denser, hazier and move less on screen. */
 window.RewindMeadow=function(canvas,opts){
   opts=opts||{};
+  // fixed seed: the field is laid out the same way on every visit (no different grass after each refresh)
+  var _s=1;function _rnd(){_s=(_s*16807)%2147483647;return (_s-1)/2147483646}
   var gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true});
   if(!gl) return null;
   var VS=[
@@ -62,7 +64,7 @@ window.RewindMeadow=function(canvas,opts){
     var a=h2(ix,iy),b=h2(ix+1,iy),c=h2(ix,iy+1),d=h2(ix+1,iy+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
   var profile=opts.profile||function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
   function crest(x){return H*profile(Math.max(0,Math.min(1,x/W)))}
-  function build(){
+  function build(){_s=opts.seed||20261118;
     var w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;dpr=Math.min(2,window.devicePixelRatio||1);
     W=w;H=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);gl.viewport(0,0,canvas.width,canvas.height);
     var area=0;for(var x=0;x<W;x+=8)area+=(H-crest(x))*8;
@@ -70,18 +72,18 @@ window.RewindMeadow=function(canvas,opts){
     var P=PAL[mode];
     var blades=[];
     for(var i=0;i<N;i++){
-      var x=Math.random()*(W+60)-30, c=crest(Math.max(0,Math.min(W,x)));
-      var r=Math.pow(Math.random(),1.5), y=c+r*(H-c)+4;                   // denser toward the crest (perspective)
+      var x=_rnd()*(W+60)-30, c=crest(Math.max(0,Math.min(W,x)));
+      var r=Math.pow(_rnd(),1.5), y=c+r*(H-c)+4;                   // denser toward the crest (perspective)
       var depth=Math.min(1,(y-c)/Math.max(30,H-c)); if(opts.noGround)depth=0.85+0.15*depth;
       var sc=0.22+0.95*Math.pow(depth,1.15);                              // far blades are smaller
-      var L=(18+62*Math.random()*Math.random()+20)*sc*(opts.blade||1);
+      var L=(18+62*_rnd()*_rnd()+20)*sc*(opts.blade||1);
       var pk=0,ps=1; if(opts.press){var pr=opts.press(x,y,W,H);if(pr&&pr.k>0){pk=pr.k;ps=pr.side;L*=1-0.35*pk;}}   // a body lying here pushes blades down and outward
-      var stiff=0.7+Math.random()*0.6;
+      var stiff=0.7+_rnd()*0.6;
       var f=Math.min(3.2,Math.max(1.4,2.6*Math.sqrt(stiff)*Math.pow(60/(L/sc),0.5)));  // longer = lower natural freq
-      var isSeed=!opts.noGround&&Math.random()<0.03; if(isSeed)L*=1.55;
-      blades.push({x:x,y:y,d:depth,L:L,w:(isSeed?-1:1)*(1.6+2.2*Math.random())*sc*(opts.blade||1),k:Math.pow(2*Math.PI*f,2),
-        c:2*0.18*2*Math.PI*f,g:(0.9+Math.random()*0.5)/(stiff),dir:(pk>0?ps:(Math.random()<0.88?1:-1))*(0.75+Math.random()*0.25),ph:Math.random(),
-        col:Math.random()<0.1?5:((Math.random()*5)|0),rest:pk>0?(0.15+0.55*pk)*(0.85+Math.random()*0.3):(Math.random()-0.35)*0.35,shade:(0.85+Math.random()*0.3)*(opts.shade||1)});
+      var isSeed=!opts.noGround&&_rnd()<0.03; if(isSeed)L*=1.55;
+      blades.push({x:x,y:y,d:depth,L:L,w:(isSeed?-1:1)*(1.6+2.2*_rnd())*sc*(opts.blade||1),k:Math.pow(2*Math.PI*f,2),
+        c:2*0.18*2*Math.PI*f,g:(0.9+_rnd()*0.5)/(stiff),dir:(pk>0?ps:(_rnd()<0.88?1:-1))*(0.75+_rnd()*0.25),ph:_rnd(),
+        col:_rnd()<0.1?5:((_rnd()*5)|0),rest:pk>0?(0.15+0.55*pk)*(0.85+_rnd()*0.3):(_rnd()-0.35)*0.35,shade:(0.85+_rnd()*0.3)*(opts.shade||1)});
     }
     blades.sort(function(a,b){return a.y-b.y});
     // world coordinates for the wind field (metres-ish): x spreads with depth, z along view

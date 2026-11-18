@@ -47,4 +47,4 @@ var t=d.dataset.theme,dark=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-
 d.dataset.tod=h<5?"late":h<12?"morning":h<${DUSK_FROM}?"afternoon":h<${NIGHT_FROM}?"evening":"night";
 var home=location.pathname==="/";if(home&&scrollY<60){d.classList.add("sky-home-on","sky-top");d.style.setProperty("--hdr","0")}
 var k=c.match(/(?:^|; )sky=(day|sunset|night)/);d.dataset.sky=k?k[1]:dark?"night":(h>=${DUSK_FROM}||n)?"sunset":"day";
-if(home){var s=d.dataset.sky;["/sky/sky-"+s+".avif","/sky/meadow-"+s+".webp"].forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="image";l.href=u;l.setAttribute("fetchpriority","high");document.head.appendChild(l)})}}catch(e){}})();`;
+if(home){var s=d.dataset.sky;["/sky/sky-"+s+".avif"].forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="image";l.href=u;l.setAttribute("fetchpriority","high");document.head.appendChild(l)})}}catch(e){}})();`;

@@ -38,7 +38,7 @@ export default async function SkyHome() {
 
   return (
     <main className="sky-home">
-      <link rel="preload" as="script" href="/sky/meadow.js" />
+      
       <section className="sky-hero">
         <SkyScene />
         <div className="wrap sky-copy">

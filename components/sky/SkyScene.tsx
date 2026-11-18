@@ -20,6 +20,13 @@ const PROF: Record<string, (u: number) => number> = {
   bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
+const GRASS_JS = "/sky/meadow.js?v=3";
+const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow||c.clientWidth<2)return;
+var small=innerWidth<700,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
+var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return;
+m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass");
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)m.start()}catch(e){}})();`;
+
 export default function SkyScene() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -37,10 +44,12 @@ export default function SkyScene() {
     // The scene is there from the first frame: the painted sky (slowly drifting, pure CSS) and the painted grass.
     // Only the grass has a live version, and it looks the same as the painting, so it simply takes over softly.
     (async () => {
-      try { await load("/sky/meadow.js"); } catch { return; }
+      if (!(window as W).RewindMeadow) { try { await load(GRASS_JS); } catch { return; } }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;
+        const pre = (window as W & { __rwGrass?: { m: Ctl; c: HTMLCanvasElement } }).__rwGrass;
+        if (pre && pre.c === c) { ctls.push({ c: pre.m, el: c }); return; }   // already drawn while the page was loading
         const fringe = c.classList.contains("fringe"), bokeh = c.classList.contains("sky-bokeh");
         const press = undefined;
         const o = bokeh ? { noGround: true, profile: PROF.bokeh, max: small ? 14 : 26, sparse: 1, blade: small ? 2.6 : 3.4, shade: 1.15, wind: 2.6 }
@@ -48,7 +57,7 @@ export default function SkyScene() {
           : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
-      if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) hero.classList.add("grass-live");   // only when the live grass really drew; else the painted grass stays
+      if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) html.classList.add("rw-grass");   // only when the live grass really drew; else the painted grass stays
       if (reduce) return;
       const check = () => {
         ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
@@ -64,14 +73,17 @@ export default function SkyScene() {
     const onPick = () => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); };
     addEventListener("rw-sky", onPick);
     const tick = window.setInterval(onPick, 5 * 60 * 1000);   // auto mode moves from day to dusk to night while the page is open
-    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on"); html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); ctls.forEach((x) => x.c.stop()); };
+    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on", "rw-grass"); (window as W & { __rwGrass?: unknown }).__rwGrass = undefined; html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); ctls.forEach((x) => x.c.stop()); };
   }, []);
   return (
     <div ref={root} className="sky-scene" aria-hidden="true">
       <div className="sky-pan" />
+      <canvas id="rw-hero-grass" className="sky-meadow hero-meadow" data-profile="hill" />
+      {/* Draw the grass right here, while the page is still loading, so the first frame already has it — no painted
+          stand-in that gets swapped. On a repeat visit the script comes from the phone's own storage. */}
+      <script src={GRASS_JS} />
+      <script dangerouslySetInnerHTML={{ __html: GRASS_NOW }} />
       <div className="meadow-still" />
-      <canvas className="sky-meadow hero-meadow" data-profile="hill" />
-      <canvas className="sky-meadow sky-bokeh" data-profile="bokeh" />
     </div>
   );
 }

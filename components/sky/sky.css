@@ -336,3 +336,10 @@ html[data-sky="night"] .sky-home .meadow-still{background-image:url(/sky/meadow-
 @media (prefers-reduced-motion:reduce){.sky-pan{animation:none}}
 /* no reading student in the hero any more: the search card only needs to reach down into the grass */
 .sky-home{--wp:calc(var(--mz) * .9 - var(--mz-gap) + 22px)}
+
+/* the grass is drawn while the page loads (see SkyScene): it is simply there — no fade, no painted stand-in.
+   The painted grass only shows if the live grass can't run at all. */
+.sky-hero .hero-meadow{opacity:1!important;transition:none!important}
+.meadow-still{transition:none!important}
+html.rw-grass .sky-hero .meadow-still{display:none}
+html:not(.rw-grass) .sky-hero .hero-meadow{visibility:hidden}
