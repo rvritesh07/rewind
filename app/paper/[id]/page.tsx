@@ -1,3 +1,4 @@
+import { paperShareText, wa as waLink } from "@/lib/share";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,7 +60,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
     { "@type": "ListItem", position: 2, name: p.body_short || p.body, item: `${SITE.url}/papers?body=${p.body_id}` },
     { "@type": "ListItem", position: 3, name: p.program, item: `${SITE.url}/papers?body=${p.body_id}&program=${p.program_id}` },
     { "@type": "ListItem", position: 4, name: `${p.subject} ${p.year}` }] };
-  const wa = `https://wa.me/?text=${encodeURIComponent(`${paperTitle(p)} question paper (free PDF): ${SITE.url}/paper/${p.id}`)}`;
+  const wa = waLink(paperShareText(paperTitle(p), `${SITE.url}/paper/${p.id}`));
 
   return (
     <main className="wrap">

@@ -1,3 +1,4 @@
+import { SITE_SHARE_TEXT, wa } from "@/lib/share";
 import { RecentStrip } from "@/components/RecentStrip";
 import Link from "next/link";
 import { getFacetsPacked } from "@/lib/data";
@@ -32,7 +33,7 @@ export default async function SkyHome() {
   const quick = [...subj.values()].sort((a, b) => b.n - a.n).slice(0, 4);
   const byYear = new Map<number, number>(); for (const f of facets) byYear.set(f.year, (byYear.get(f.year) || 0) + f.n);
   const years = [...byYear.entries()].sort((a, b) => a[0] - b[0]);
-  const share = `https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`;
+  const share = wa(SITE_SHARE_TEXT);
   const lead = top[0];
 
   return (
@@ -52,9 +53,9 @@ export default async function SkyHome() {
       <section className="sky-sec sky-browse"><div className="wrap">
         <div className="sky-head"><div><span className="sky-eye">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
-        <RecentStrip lang={lang} />
         <SkyFinder cats={cats} lang={lang} />
         <div className="sky-req"><RequestPaper lang={lang} /></div>
+        <RecentStrip lang={lang} />
       </div></section>
 
       <section className="sky-sec"><div className="wrap"><div className="sky-dusk">

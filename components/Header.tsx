@@ -1,3 +1,4 @@
+import { SITE_SHARE_TEXT, wa } from "@/lib/share";
 import Link from "next/link";
 import Logo from "./Logo";
 import { SavedCount } from "./ClientBits";
@@ -14,7 +15,7 @@ export default function Header({ cats, lang }: { cats: Category[]; lang: Lang })
       <nav className="nav" aria-label="Categories">
         {cats.map((c) => <Link key={c.id} href={`/papers?category=${c.id}`}>{loc(lang, c.name, c.name_hi)}</Link>)}
       </nav>
-      <div className="hd-right"><SavedCount lang={lang} /><UserMenu lang={lang} shareUrl={`https://wa.me/?text=${encodeURIComponent(`Free previous year question papers: ${SITE.url}`)}`} /></div>
+      <div className="hd-right"><SavedCount lang={lang} /><UserMenu lang={lang} shareUrl={wa(SITE_SHARE_TEXT)} /></div>
     </div></header>
   );
 }

@@ -1487,3 +1487,15 @@ html, body { overflow-x: clip }
 .recent-strip li a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--surface-2);text-decoration:none;color:inherit;min-width:0}
 .recent-strip li b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .recent-strip li small{font-size:.78rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* menu header: "always dark" switch (and the close button on phones) on the right, opposite the name */
+.um-head:has(.um-me) .um-me { margin-right: 48px }
+.um-tools { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px }
+.um-head:has(.um-guest) .um-tools { top: 10px; transform: none }
+.um-guest { padding-right: 44px }
+.um-tools .um-x { position: static }
+.um-dark { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s, border-color .2s }
+.um-dark:hover { color: var(--ink) }
+.um-dark.on { background: #1b2742; border-color: #33496A; color: #FFD43B }
+@media (max-width: 640px) { .um-head:has(.um-me) .um-me { margin-right: 88px } .um-guest { padding-right: 84px } }
+.sky-req + .recent-strip { margin: 18px 0 0 }

@@ -11,14 +11,8 @@ const load = (src: string) => new Promise<void>((ok, bad) => {
   if (document.querySelector(`script[data-sky="${src}"]`)) return ok();
   const s = document.createElement("script"); s.src = src; s.async = true; s.dataset.sky = src; s.onload = () => ok(); s.onerror = () => bad(); document.head.appendChild(s);
 });
-export const skyMode = () => {
-  const pick = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/);   // chosen in Menu → Preferences → Sky
-  if (pick) return pick[1];
-  const t = document.documentElement.dataset.theme;
-  const dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
-  if (dark) return "night";
-  const h = new Date().getHours(); return h >= 19 || h < 5 ? "night" : h >= 17 ? "sunset" : "day";
-};
+// set by lib/theme (phone dark mode → night; otherwise day → dusk → night by the clock; or "always dark")
+export const skyMode = () => document.documentElement.dataset.sky || "day";
 const PROF: Record<string, (u: number) => number> = {
   hill: (u) => 0.30 - 0.12 * Math.sin(u * Math.PI * 1.05 + 0.25) - 0.045 * Math.sin(u * 6.1 + 1.3),
   soft: (u) => 0.22 - 0.07 * Math.sin(u * Math.PI * 1.2 + 0.6) - 0.03 * Math.sin(u * 5.3),

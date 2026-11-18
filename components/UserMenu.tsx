@@ -11,11 +11,12 @@ import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn } from "@/lib/site";
+import { forcedDark, setForcedDark } from "@/lib/theme";
 
-type Theme = "light" | "dark" | "auto";
+
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", look: "Appearance", light: "Light", dark: "Dark", auto: "Auto", out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", look: "थीम", light: "लाइट", dark: "डार्क", auto: "ऑटो", out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", darkSw: "Dark theme", darkOn: "Dark theme is on — tap to follow your phone and the time of day", darkOff: "Tap for dark theme", out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", darkSw: "डार्क थीम", darkOn: "डार्क थीम चालू है — फ़ोन और समय के हिसाब से चलाने के लिए टैप करें", darkOff: "डार्क थीम के लिए टैप करें", out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -37,29 +38,12 @@ const I = {
 };
 const Ic = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
-function readTheme(): Theme { const t = document.documentElement.dataset.theme; return t === "dark" || t === "light" ? t : "auto"; }
-function applyTheme(t: Theme) {
-  const root = document.documentElement;
-  if (t === "auto") { delete root.dataset.theme; document.cookie = "theme=; path=/; max-age=0; samesite=lax"; }
-  else { root.dataset.theme = t; document.cookie = `theme=${t}; path=/; max-age=31536000; samesite=lax`; }
-  const dark = t === "dark" || (t === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#111A33" : "#FFFFFF"));
-}
-
 export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: string }) {
   const t = T[lang]; const router = useRouter(); const path = usePathname(); const { ids } = useSaved();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [theme, setTheme] = useState<Theme>("auto");
-  const [sky, setSky] = useState<"auto" | "day" | "sunset" | "night">("auto");
-  useEffect(() => { const m = document.cookie.match(/(?:^|; )sky=(day|sunset|night)/); setSky(m ? (m[1] as "day" | "sunset" | "night") : "auto"); }, []);
-  const pickSky = (x: "auto" | "day" | "sunset" | "night") => {
-    setSky(x); document.cookie = x === "auto" ? "sky=; path=/; max-age=0; samesite=lax" : `sky=${x}; path=/; max-age=31536000; samesite=lax`;
-    const d = document.documentElement; let m: string = x;
-    if (x === "auto") { const dark = d.dataset.theme === "dark" || (!d.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches); const h = new Date().getHours(); m = dark ? "night" : h >= 19 || h < 5 ? "night" : h >= 17 ? "sunset" : "day"; }
-    d.dataset.sky = m;
-    window.dispatchEvent(new Event("rw-sky"));
-  };
+  const [dark, setDark] = useState(false); // "always dark" switch; otherwise the look follows the phone and the clock
+  useEffect(() => { setDark(forcedDark()); }, [open]);
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -84,7 +68,6 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
     return () => sub.subscription.unsubscribe();
   }, []);
-  useEffect(() => { setTheme(readTheme()); }, [open]);
   useEffect(() => { // the panel lives on <body> (the sticky header would trap a fixed panel), so place it under the button
     if (!open) return;
     const place = () => { const r = btn.current?.getBoundingClientRect(); if (r) setPos({ top: Math.round(r.bottom + 10), right: Math.max(8, Math.round(window.innerWidth - r.right)) }); };
@@ -103,7 +86,7 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   }, [open]);
 
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
-  const pickTheme = (x: Theme) => { setTheme(x); applyTheme(x); };
+  const flipDark = () => { const on = !dark; setDark(on); setForcedDark(on); };
   const signOut = async () => { await supabase()?.auth.signOut(); setOpen(false); };
   const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
@@ -133,7 +116,11 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
               <Link href="/account?mode=signup" className="um-create">{t.create} →</Link>
             </div>
           )}
-          <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
+          <div className="um-tools">
+            <button type="button" className={`um-dark${dark ? " on" : ""}`} role="switch" aria-checked={dark} onClick={flipDark}
+              aria-label={t.darkSw} title={dark ? t.darkOn : t.darkOff}><Ic d={dark ? I.moon : I.sun} /></button>
+            <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
+          </div>
         </div>
 
 
@@ -152,16 +139,6 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
             <div className="um-seg" role="group" aria-label={t.language}>
               <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
               <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>हिंदी</button>
-            </div></div>
-          <div className="um-row"><span>{t.look}</span>
-            <div className="um-seg ic" role="group" aria-label={t.look}>
-              {(["light", "dark", "auto"] as Theme[]).map((x) => <button key={x} type="button" aria-pressed={theme === x} onClick={() => pickTheme(x)} title={t[x]}><Ic d={I[x === "light" ? "sun" : x === "dark" ? "moon" : "auto"]} /><span>{t[x]}</span></button>)}
-            </div></div>
-          <div className="um-row"><span>{lang === "hi" ? "आसमान" : "Sky"}</span>
-            <div className="um-seg um-sky" role="group" aria-label={lang === "hi" ? "आसमान" : "Sky"}>
-              {(["auto", "day", "sunset", "night"] as const).map((x) => <button key={x} type="button" aria-pressed={sky === x} onClick={() => pickSky(x)}
-                title={x === "auto" ? (lang === "hi" ? "आपके समय के हिसाब से" : "Follows your local time") : undefined}>
-                {lang === "hi" ? { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }[x] : { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }[x]}</button>)}
             </div></div>
         </div>
 

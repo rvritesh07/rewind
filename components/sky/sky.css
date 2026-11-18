@@ -295,3 +295,15 @@ html.rw-busy main .grid,html.rw-busy main .sky-results{opacity:.45;transition:op
 .sky-browse+.sky-sec{padding-top:clamp(8px,2vw,20px)}
 /* phones: a shorter hero so the search box is on the first screen */
 @media(max-width:640px){.sky-copy{padding-top:18px}.sky-copy h1{font-size:clamp(36px,10.5vw,46px)}.sky-copy>p{margin-top:10px;font-size:14.5px}.sky-window{margin-top:16px}.sky-greet{font-size:21px}}
+/* leaderboard box: compact — less sky above, a lower strip of grass, and on wide screens the button sits beside the text */
+.sky-dusk{padding:clamp(20px,3.2vw,36px) clamp(20px,4vw,44px) clamp(58px,7vw,84px)}
+.sky-dusk .sky-meadow{height:clamp(64px,8vw,100px)}
+.sky-dusk h2{font-size:clamp(28px,3.8vw,44px)}
+.sky-dusk p{margin:8px 0 10px}
+.sky-dusk .sky-lbstat{margin:0 0 14px}
+@media (min-width:860px){
+  .sky-dusk{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:end}
+  .sky-dusk>*:not(.sky-meadow):not(.sky-cta){grid-column:1}
+  .sky-dusk .sky-cta{grid-column:2;grid-row:1 / span 4;align-self:center;margin:0}
+  .sky-dusk .sky-lbstat{margin-bottom:0}
+}
