@@ -1566,7 +1566,7 @@ html.admin-on body { padding-bottom: 0 !important }
 .seg button[aria-selected="true"] em { background: var(--brand); color: var(--brand-ink) }
 .inbox-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .inbox-from { flex: 1 1 240px; max-width: 380px } .inbox-from select { padding-block: 7px; font-size: .9rem }
-.inbox-item { display: grid; gap: 12px; scroll-margin-top: 80px }
+.inbox-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; scroll-margin-top: 80px }
 .ii-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap }
 .ii-title { font-size: 1.02rem }
 .ii-url { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom }
