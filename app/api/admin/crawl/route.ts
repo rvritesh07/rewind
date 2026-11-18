@@ -36,6 +36,11 @@ export async function POST(req: Request) {
       if (body.action === "relay-page") return NextResponse.json(await pdfPage(String(body.path), Number(body.page) || 1, { width: Number(body.width) || undefined, box: Array.isArray(body.box) ? body.box.map(Number) : undefined }));
       if (body.action === "relay-figure") return NextResponse.json(await pdfFigure(rdb, String(body.path), Number(body.page) || 1, Array.isArray(body.box) ? body.box.map(Number) : []));
       if (body.action === "relay-content-paper") return NextResponse.json(await contentToPaper(rdb, { content: body.content, subject_id: String(body.subject_id || ""), year: Number(body.year), variant: String(body.variant || "Main exam"), language: String(body.language || "Hindi + English"), sourceUrl: String(body.sourceUrl || ""), dryRun: !!body.dryRun }));
+      if (body.action === "relay-clean-subjects") {
+        const r = await (await import("@/lib/subjectCleanup")).cleanSubjects(rdb, { apply: !!body.apply, category: body.category ? String(body.category) : undefined });
+        if (r.applied) (await import("next/cache")).revalidateTag("catalog");
+        return NextResponse.json(r);
+      }
       if (body.action === "relay-pdfinfo") return NextResponse.json(await pdfInfo(String(body.path)));
       if (body.action === "relay-ag-list") return NextResponse.json(await aglasemList(String(body.path || "")));
       if (body.action === "relay-ag-doc") return NextResponse.json(await aglasemDoc(String(body.id || "")));

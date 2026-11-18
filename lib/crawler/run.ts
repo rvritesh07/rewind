@@ -46,7 +46,7 @@ export async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
   const pids = programs.map((p) => p.id);
   for (let i = 0; i < pids.length; i += 100) {
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from("subjects").select("id,program_id,name,code").in("program_id", pids.slice(i, i + 100)).order("id").range(from, from + 999);
+      const { data, error } = await sb.from("subjects").select("id,program_id,name,code").eq("active", true).in("program_id", pids.slice(i, i + 100)).order("id").range(from, from + 999);
       if (error) throw new Error(error.message); subjects.push(...((data || []) as SubjectRow[])); if (!data || data.length < 1000) break;
     }
   }
@@ -293,7 +293,7 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
   }
   const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
-  if (multi) {
+  if (multi && !/\bset\b/i.test(g.variant)) {
     // "65-1-1 Accountancy.pdf" → "Set 65-1-1": keep what tells the sets apart, drop the subject name.
     let stem = it.entry.split("/").pop()!.replace(/\.pdf$/i, "").replace(/[_]+/g, " ");
     for (const w of subjName.split(/\s+/).filter((x) => x.length > 2)) stem = stem.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "");

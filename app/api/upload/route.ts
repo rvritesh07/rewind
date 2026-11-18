@@ -1,3 +1,4 @@
+import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
@@ -192,7 +193,11 @@ async function ensureCatalog(sb: ReturnType<typeof adminClient>, id: Identity): 
     if (error) throw new Error(error.message); programId = data.id;
   }
   if (id.subject_id) return id.subject_id;
-  const { data, error } = await sb.from("subjects").upsert({ program_id: programId, name: id.subjectName }, { onConflict: "program_id,name" }).select("id").single();
+  // tidy the name the same way as everywhere else and reuse the subject if this class already has it under any spelling
+  const name = cleanSubjectName(id.subjectName || "") || id.subjectName || "";
+  const { data: have } = await sb.from("subjects").select("id,name").eq("program_id", programId).eq("active", true);
+  const hit = (have || []).find((x) => subjectKey(x.name) === subjectKey(name)); if (hit) return hit.id;
+  const { data, error } = await sb.from("subjects").upsert({ program_id: programId, name }, { onConflict: "program_id,name" }).select("id").single();
   if (error) throw new Error(error.message);
   return data.id;
 }

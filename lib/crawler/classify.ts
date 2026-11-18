@@ -1,4 +1,5 @@
 import type { Link, ProgramRow, Rule, Source, SubjectRow, Suggestion } from "./types";
+import { parseSubjectName, subjectKey, withSet } from "../subjectName";
 
 const GENERIC = /^(download|click here|click|here|view|pdf|zip|link|open|file|question paper|qp|answer key|marking scheme|\d+(\.\d+)?\s*(kb|mb))$/i;
 export const norm = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[_\-–—.,:;()/\\[\]]+/g, " ").replace(/\s+/g, " ").trim();
@@ -117,13 +118,18 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   // pages read with a label column (or a site reader) name each paper exactly: use that name, tidied, instead of guessing
   const labelled = !!(src.label_selector || src.adapter);
   const name = ruleSubject(src, item.link_text || "", program_id, item.url) || (labelled && item.link_text ? tidyLabel(item.link_text) || null : subjectName(item, entry));
+  // file names often carry the paper code and set ("3-2(Mathematics Standard)"): the set goes to the session label and
+  // the subject keeps its proper name, so new uploads land on the existing subject instead of making a new one per set
+  const parsed = name ? parseSubjectName(name) : null;
+  if (parsed?.set) variant = withSet(variant, parsed.set);
+  const name2 = parsed?.name || name;
   let subject_id: string | null = null; let best = 0;
-  if (program_id && name) {
-    const n = norm(name);
+  if (program_id && name2) {
+    const n = norm(name2); const key = subjectKey(name2);
     for (const s of subjects.filter((x) => x.program_id === program_id)) {
       // Exact names only on labelled pages: "General Studies Paper I" and "… Paper II" (or Hindi / Urdu literature) look
       // almost alike to a fuzzy match, but are different papers. Guessed names may still match loosely.
-      const score = norm(s.name) === n || (!labelled && s.code && norm(ctx).includes(norm(s.code))) ? 1 : labelled ? 0 : similarity(s.name, name);
+      const score = norm(s.name) === n || subjectKey(s.name) === key || (!labelled && s.code && norm(ctx).includes(norm(s.code))) ? 1 : labelled ? 0 : similarity(s.name, name2);
       if (score > best) { best = score; subject_id = s.id; }
     }
     if (best < 0.86) subject_id = null;
@@ -131,6 +137,6 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   const reasons: string[] = [];
   if (!program_id) reasons.push("class/course not recognised");
   if (!year) reasons.push("year not found");
-  if (!subject_id && !(src.auto_create_subjects && name)) reasons.push("subject not recognised");
-  return { program_id, subject_id, subject_name: subject_id ? null : name, year, variant, ...(language ? { language } : {}), confident: reasons.length === 0, reason: reasons.join(", ") };
+  if (!subject_id && !(src.auto_create_subjects && name2)) reasons.push("subject not recognised");
+  return { program_id, subject_id, subject_name: subject_id ? null : name2, year, variant, ...(language ? { language } : {}), confident: reasons.length === 0, reason: reasons.join(", ") };
 }
