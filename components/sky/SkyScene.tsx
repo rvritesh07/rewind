@@ -21,7 +21,7 @@ const PROF: Record<string, (u: number) => number> = {
   bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
-export default function SkyScene() {
+export default function SkyScene({ calm = false }: { calm?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const home = root.current?.closest(".sky-home") as HTMLElement | null; if (!home) return;
@@ -33,13 +33,20 @@ export default function SkyScene() {
     top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
-    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; const sky = null as Ctl | null;
+    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; let sky: Ctl | null = null;
     const cleanup: (() => void)[] = [];
+    // live hero: if the moving sky isn't up soon (slow phone or network), show the painted still sky instead
+    const heroBox = home.querySelector(".sky-hero") as HTMLElement;
+    if (!calm) { const late = window.setTimeout(() => { if (!heroBox.classList.contains("live")) heroBox.classList.add("still"); }, 2500); cleanup.push(() => clearTimeout(late)); }
     (async () => {
-      // the hero is drawn with plain HTML/CSS now; only the grass in the boxes further down still uses the script
-      if (!home.querySelector("canvas.sky-meadow")) return;
-      try { await load("/sky/meadow.js"); } catch { return; }
+      // calm hero: drawn with plain HTML/CSS; only the grass in the boxes further down uses a script
+      if (calm) { if (!home.querySelector("canvas.sky-meadow")) return; try { await load("/sky/meadow.js"); } catch { return; } }
+      else { try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { heroBox.classList.add("still"); return; } }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
+      if (!calm) {
+        try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }
+        if (sky) { sky.setMode?.(mode); if (!reduce) sky.start(); requestAnimationFrame(() => hero.classList.add("live")); } else hero.classList.add("still");
+      }
       const reader = home.querySelector(".sky-reader") as HTMLElement | null;
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;
@@ -83,7 +90,24 @@ export default function SkyScene() {
     addEventListener("rw-sky", onPick);
     const tick = window.setInterval(onPick, 5 * 60 * 1000);   // auto mode moves from day to dusk to night while the page is open
     return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on"); html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); boy?.stop(); ctls.forEach((x) => x.c.stop()); };
-  }, []);
+  }, [calm]);
+  if (!calm) return (
+    <div ref={root} className="sky-scene" aria-hidden="true">
+      <canvas className="sky-gl" />
+      <div className="sky-reader">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <picture>
+          <source srcSet="/sky/boy-cut.avif" type="image/avif" />
+          <img className="sky-boy-still" src="/sky/boy-cut.webp" alt="" width={1140} height={590} />
+        </picture>
+        <canvas className="sky-boy" />
+        <canvas className="sky-meadow fringe" />
+      </div>
+      <div className="meadow-still" />
+      <canvas className="sky-meadow hero-meadow" data-profile="hill" />
+      <canvas className="sky-meadow sky-bokeh" data-profile="bokeh" />
+    </div>
+  );
   return (
     <div ref={root} className="sky-scene calm" aria-hidden="true">
       {/* drawn by the page itself, so the scene is complete and already moving from the very first frame */}

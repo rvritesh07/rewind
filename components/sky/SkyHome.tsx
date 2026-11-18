@@ -18,7 +18,7 @@ import "./sky.css";
 const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
-export default async function SkyHome() {
+export default async function SkyHome({ calm = false }: { calm?: boolean }) {
   const lang = getLang(); const hi = lang === "hi";
   const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
   const facets = unpackFacets(packed);
@@ -38,9 +38,10 @@ export default async function SkyHome() {
 
   return (
     <main className="sky-home">
-      <link rel="preload" as="image" href="/sky/boy-cut.avif" type="image/avif" fetchPriority="high" />
+      {calm ? <link rel="preload" as="image" href="/sky/boy-cut.avif" type="image/avif" fetchPriority="high" />
+        : ["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map((h) => <link key={h} rel="preload" as="script" href={h} />)}
       <section className="sky-hero">
-        <SkyScene />
+        <SkyScene calm={calm} />
         <div className="wrap sky-copy">
           <h1>{hi ? <>हर पिछले साल का पेपर,<br /><i>आपके लिए ढूँढा हुआ।</i></> : <>Every previous year paper,<br /><i>found for you.</i></>}</h1>
           <p>{hi ? "बोर्ड परीक्षा, प्रवेश परीक्षा, यूनिवर्सिटी सेमेस्टर और सरकारी नौकरी की परीक्षाओं के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "Board exams, entrance tests, university semesters and government job exams. Search, open and download in seconds."}</p>
