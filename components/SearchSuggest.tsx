@@ -2,7 +2,8 @@
 // Suggestions while typing in a search box, straight from the catalog the finder already loads: "jac 10 maths" →
 // "JAC · Class 10 · Mathematics" (and the year if one was typed). Picking one opens that exact list of papers; Enter
 // without picking still runs a normal text search.
-import { useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCatalog } from "@/lib/useCatalog";
 import type { Facet } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
@@ -28,23 +29,45 @@ export function useSuggestions(q: string, lang: Lang): Sug[] {
       m.set(k, { key: k, hay, n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${f.body_short || f.body} · ${loc(lang, f.program, f.program_hi)}${year ? ` · ${year}` : ""}`,
         href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}${year ? `&year=${year}` : ""}` });
     }
-    const hit = (h: string, t: string) => h.includes(` ${t} `) ? 3 : h.includes(` ${t}`) ? 2 : h.includes(t) ? 1 : 0;
+    // whole word 3, start of a word 2, inside a word 1 — but a short bit like "du" must start a word ("DU", not "eDUcation")
+    const hit = (h: string, t: string) => h.includes(` ${t} `) ? 3 : h.includes(` ${t}`) ? 2 : t.length > 2 && h.includes(t) ? 1 : 0;
     return [...m.values()].map((s) => { let sc = 0; for (const t of terms) { const x = hit(s.hay, t); if (!x) return null; sc += x; } return { ...s, sc }; })
       .filter((x): x is Sug & { hay: string; sc: number } => !!x).sort((a, b) => b.sc - a.sc || b.n - a.n).slice(0, 7);
   }, [facets, q, lang]);
 }
 
-/** The dropdown under a search box. Arrow keys move, Enter opens the highlighted one. */
+/** The suggestions under a search box: a light, see-through "glass" panel. It is drawn on top of the whole page
+ *  (portal, fixed position under the box), so the search card itself stays where it is — tucked behind the grass.
+ *  Arrow keys move, Enter opens the highlighted one. */
 export function SuggestList({ q, lang, open, onPick, active, setActive, list }: { q: string; lang: Lang; open: boolean; onPick: (s: Sug) => void; active: number; setActive: (i: number) => void; list: Sug[] }) {
-  if (!open || !q.trim() || !list.length) return null;
+  const anchor = useRef<HTMLSpanElement>(null);
+  const [box, setBox] = useState<{ left: number; top: number; width: number; max: number } | null>(null);
+  const show = open && !!q.trim() && list.length > 0;
+  useLayoutEffect(() => {
+    if (!show) { setBox(null); return; }
+    let raf = 0;
+    const place = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const f = anchor.current?.parentElement; if (!f) return; const r = f.getBoundingClientRect();
+      setBox({ left: r.left, top: r.bottom + 8, width: r.width, max: Math.max(160, innerHeight - r.bottom - 20) });
+    }); };
+    place(); addEventListener("scroll", place, { passive: true, capture: true }); addEventListener("resize", place);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", place, { capture: true }); removeEventListener("resize", place); };
+  }, [show, list.length]);
+  useEffect(() => { if (active >= 0) document.getElementById(`sugg-${active}`)?.scrollIntoView({ block: "nearest" }); }, [active]);
   const hi = lang === "hi";
   return (
-    <ul className="sugg" role="listbox" aria-label={hi ? "सुझाव" : "Suggestions"}>
-      {list.map((s, i) => (
-        <li key={s.key} role="option" aria-selected={i === active} className={i === active ? "on" : ""} onMouseDown={(e) => { e.preventDefault(); onPick(s); }} onMouseEnter={() => setActive(i)}>
-          <b>{s.label}</b><small>{s.sub} · {hi ? `${s.n} पेपर` : `${s.n} paper${s.n === 1 ? "" : "s"}`}</small>
-        </li>))}
-    </ul>);
+    <>
+      <span ref={anchor} hidden />
+      {show && box && createPortal(
+        <ul className="sugg holo" role="listbox" aria-label={hi ? "सुझाव" : "Suggestions"} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.max }}>
+          {list.map((s, i) => (
+            <li key={s.key} id={`sugg-${i}`} role="option" aria-selected={i === active} className={i === active ? "on" : ""} onMouseDown={(e) => { e.preventDefault(); onPick(s); }} onMouseEnter={() => setActive(i)}>
+              <span className="sg-t"><b>{s.label}</b><small>{s.sub}</small></span>
+              <em className="sg-n">{hi ? `${s.n} पेपर` : `${s.n} paper${s.n === 1 ? "" : "s"}`}</em>
+            </li>))}
+          <li className="sg-foot" aria-hidden="true">{hi ? "↑↓ चुनें · Enter खोलें" : "↑↓ to move · Enter to open"}</li>
+        </ul>, document.body)}
+    </>);
 }
 
 /** Keyboard + state glue for a search form: returns props for the input and the list. */

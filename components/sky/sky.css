@@ -288,7 +288,7 @@ html.rw-busy main .grid,html.rw-busy main .sky-results{opacity:.45;transition:op
 /* finder: board badges, no box-in-a-box scrolling on phones */
 .opt .mono{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;border-radius:14px;background:var(--sk-chip);color:var(--sk-acc);font:700 12.5px/1 Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:899px){.pf-opts{max-height:none;overflow:visible}}
-.sky-copy:has(.sugg){z-index:12}
+
 
 /* homepage spacing: browse and the leaderboard sit close, without a blank band between them */
 .sky-browse{padding-bottom:clamp(28px,4vw,48px)}
