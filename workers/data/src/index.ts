@@ -1,7 +1,7 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
-interface Env { DB: D1Database }
+interface Env { DB: D1Database; SYNC_KEY?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BOOLS = ["memory_based", "has_solutions", "published", "has_content", "verified", "active"];
@@ -65,11 +65,42 @@ const handlers: Record<string, (db: D1Database, a: Row) => Promise<unknown>> = {
   all_ids: (db, a) => rows(db.prepare("SELECT id, created_at FROM papers WHERE published ORDER BY id LIMIT 1000 OFFSET ?").bind(Math.max(Number(a.from) || 0, 0))),
 };
 
+// ---- Mirror: Supabase sends every insert / update / delete here (database trigger), so D1 stays an exact copy.
+// Uses "insert, or update the existing row" — never "replace", which would delete and cascade to child rows.
+const PK: Record<string, string[]> = { categories: ["id"], bodies: ["id"], programs: ["id"], subjects: ["id"], papers: ["id"], exam_notes: ["id"], crawl_sources: ["id"],
+  crawl_items: ["id"], paper_requests: ["id"], saved_papers: ["user_id", "paper_id"], admins: ["user_id"], search_log: ["id"] };
+const val = (v: unknown) => v === null || v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "object" ? JSON.stringify(v) : v;
+// which papers' search text may have changed, as a condition on papers p / subjects s / programs g / bodies b
+const AFFECTS: Record<string, string> = { papers: "p.id = ?", subjects: "s.id = ?", programs: "g.id = ?", bodies: "b.id = ?", categories: "b.category_id = ?" };
+async function sync(db: D1Database, m: { table: string; op: string; row: Row }) {
+  const pk = PK[m.table]; if (!pk || !m.row) throw new Error(`table not mirrored: ${m.table}`);
+  const cols = Object.keys(m.row).filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
+  const stmts: D1PreparedStatement[] = [];
+  if (m.op === "DELETE") stmts.push(db.prepare(`DELETE FROM ${m.table} WHERE ${pk.map((k) => `${k} = ?`).join(" AND ")}`).bind(...pk.map((k) => val(m.row[k]))));
+  else {
+    const upd = cols.filter((c) => !pk.includes(c));
+    stmts.push(db.prepare(`INSERT INTO ${m.table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")}) ON CONFLICT (${pk.join(",")}) DO ${upd.length ? `UPDATE SET ${upd.map((c) => `${c} = excluded.${c}`).join(", ")}` : "NOTHING"}`).bind(...cols.map((c) => val(m.row[c]))));
+  }
+  const cond = AFFECTS[m.table];
+  if (cond) {
+    const key = m.row.id; const from = "FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id";
+    stmts.push(db.prepare(`DELETE FROM paper_fts WHERE id IN (SELECT p.id ${from} WHERE ${cond})`).bind(key));
+    if (m.op === "DELETE" && m.table === "papers") stmts.push(db.prepare("DELETE FROM paper_fts WHERE id = ?").bind(key));
+    else stmts.push(db.prepare(`INSERT INTO paper_fts (id, search) SELECT c.id, c.search FROM paper_catalog c JOIN papers p ON p.id = c.id JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id WHERE c.published AND ${cond}`).bind(key));
+  }
+  await db.batch(stmts);
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
     if (url.pathname === "/health") return json({ ok: true, papers: (await env.DB.prepare("SELECT COUNT(*) AS n FROM papers").first<{ n: number }>())?.n });
+    if (url.pathname === "/sync" && req.method === "POST") {
+      if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
+      try { await sync(env.DB, (await req.json()) as { table: string; op: string; row: Row }); return json({ ok: true }); }
+      catch (e) { console.error("sync failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
+    }
     const m = url.pathname.match(/^\/rpc\/([a-z0-9_]+)$/);
     if (!m || req.method !== "POST") return json({ error: "not found" }, 404);
     const h = handlers[m[1]]; if (!h) return json({ error: `unknown: ${m[1]}` }, 404);

@@ -17,3 +17,11 @@ jobs:
         with: { node-version: 22 }
       - run: npm i -g wrangler@4.164.0 && npm i -D @cloudflare/workers-types@latest --no-save --prefix workers/data >/dev/null 2>&1 || true
       - run: cd workers/data && wrangler deploy
+      - name: Give the service the mirror key (made inside Supabase; never shown)
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          K=$(curl -s -X POST "https://eupclkbqfiwuqregmhfa.supabase.co/rest/v1/rpc/d1_sync_key" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "content-type: application/json" -d '{}' | tr -d '"')
+          echo "::add-mask::$K"
+          [ ${#K} -eq 64 ] || { echo "could not read the key"; exit 1; }
+          cd workers/data && printf '%s' "$K" | wrangler secret put SYNC_KEY
