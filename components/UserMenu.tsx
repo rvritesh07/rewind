@@ -38,7 +38,7 @@ const I = {
 };
 const Ic = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
-export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: string }) {
+export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl: string; me?: { a?: string; i?: string } | null }) {
   const t = T[lang]; const router = useRouter(); const path = usePathname(); const { ids } = useSaved();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -95,12 +95,18 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
   const avatar = user?.user_metadata?.avatar_url as string | undefined;
+  // remember the picture for the next first paint (see lastMe in Header); forget it on sign-out
+  useEffect(() => {
+    if (user === undefined) return;
+    document.cookie = user ? `rw_me=${encodeURIComponent(JSON.stringify({ a: avatar || "", i: initial }))}; path=/; max-age=31536000; samesite=lax` : "rw_me=; path=/; max-age=0; samesite=lax";
+  }, [user, avatar, initial]);
+  const shown = user === undefined && me ? { signed: true, a: me.a, i: me.i || "" } : { signed: !!user, a: avatar, i: initial };
 
   return (
     <div className="um">
-      <button ref={btn} type="button" className={`um-btn${user ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className={`um-btn${shown.signed ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
         <Ic d={I.menu} />
-        <span className="um-av" aria-hidden="true">{user ? (avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial) : <Ic d={I.user} />}</span>
+        <span className="um-av" aria-hidden="true">{shown.signed ? (shown.a ? <img src={shown.a} alt="" referrerPolicy="no-referrer" /> : shown.i) : user === undefined ? null : <Ic d={I.user} />}</span>
       </button>
       {ready && createPortal(<>
       {open && <div className="um-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}

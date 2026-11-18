@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
 import { SuggestList, useSuggestBox } from "../SearchSuggest";
@@ -7,12 +6,12 @@ import { SuggestList, useSuggestBox } from "../SearchSuggest";
 export default function SkySearch({ lang, total, yearsFrom, yearsTo }: { lang: Lang; total: number; yearsFrom?: number; yearsTo?: number }) {
   const router = useRouter(); const hi = lang === "hi";
   const sb = useSuggestBox(lang, (h) => router.push(h)); const q = sb.q;
-  const [greet, setGreet] = useState(hi ? "आज क्या रिवाइज़ कर रहे हैं?" : "What are you revising today?");
-  useEffect(() => {
-    const h = new Date().getHours(); const night = h >= 19 || h < 5;   // the greeting follows the clock, whatever sky is picked
-    setGreet(hi ? (h < 5 ? "देर रात तक पढ़ाई? " : h < 12 ? "सुप्रभात। " : h < 17 ? "नमस्ते। " : "शुभ संध्या। ") + (night ? "आज रात क्या रिवाइज़ कर रहे हैं?" : "आज क्या रिवाइज़ कर रहे हैं?")
-      : (h < 5 ? "Up late? " : h < 12 ? "Good morning. " : h < 17 ? "Good afternoon. " : "Good evening. ") + (night ? "What are you revising tonight?" : "What are you revising today?"));
-  }, [hi]);
+  // the greeting follows the clock. All versions are in the page and the right one is shown before the first paint
+  // (html[data-tod], set by the inline script in app/layout.tsx), so the box never changes size after loading.
+  const G: Record<string, string> = hi
+    ? { today: "आज क्या रिवाइज़ कर रहे हैं?", morning: "सुप्रभात। आज क्या रिवाइज़ कर रहे हैं?", afternoon: "नमस्ते। आज क्या रिवाइज़ कर रहे हैं?", evening: "शुभ संध्या। आज क्या रिवाइज़ कर रहे हैं?", night: "शुभ संध्या। आज रात क्या रिवाइज़ कर रहे हैं?", late: "देर रात तक पढ़ाई? आज रात क्या रिवाइज़ कर रहे हैं?" }
+    : { today: "What are you revising today?", morning: "Good morning. What are you revising today?", afternoon: "Good afternoon. What are you revising today?", evening: "Good evening. What are you revising today?", night: "Good evening. What are you revising tonight?", late: "Up late? What are you revising tonight?" };
+  const greet = Object.entries(G).map(([k, v]) => <span key={k} className="g" data-g={k}>{v}</span>);
   return (
     <>
       <div className="sky-greet">{greet}<small>{hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} papers`}{yearsFrom && yearsTo ? (hi ? ` · ${yearsFrom}–${yearsTo}` : ` across ${yearsTo - yearsFrom + 1} years, ${yearsFrom}–${yearsTo}`) : ""}</small></div>

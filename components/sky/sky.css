@@ -307,3 +307,10 @@ html.rw-busy main .grid,html.rw-busy main .sky-results{opacity:.45;transition:op
   .sky-dusk .sky-cta{grid-column:2;grid-row:1 / span 4;align-self:center;margin:0}
   .sky-dusk .sky-lbstat{margin-bottom:0}
 }
+
+/* greeting: one version per time of day, picked before the first paint */
+.sky-greet .g{display:none}
+html:not([data-tod]) .sky-greet .g[data-g="today"],html[data-tod="morning"] .sky-greet .g[data-g="morning"],html[data-tod="afternoon"] .sky-greet .g[data-g="afternoon"],
+html[data-tod="evening"] .sky-greet .g[data-g="evening"],html[data-tod="night"] .sky-greet .g[data-g="night"],html[data-tod="late"] .sky-greet .g[data-g="late"]{display:inline}
+/* the boy: the moving version fades in over the still one instead of popping */
+.sky-boy{transition:opacity .45s ease}.sky-reader.live .sky-boy-still{visibility:visible;opacity:0;transition:opacity .45s ease .1s}
