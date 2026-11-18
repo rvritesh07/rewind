@@ -5,6 +5,8 @@ name: Copy to Cloudflare D1
 on:
   workflow_dispatch: {}
   push: { branches: [main], paths: [".github/d1-copy-now"] }
+  # weekly safety net for any change the live mirror missed, just after D1's daily write allowance resets (00:00 UTC)
+  schedule: [{ cron: "35 0 * * 0" }, { cron: "35 0 19 11 *" }]
 concurrency: { group: d1-copy, cancel-in-progress: false }
 jobs:
   copy:

@@ -1,0 +1,32 @@
+name: Check D1 matches Supabase
+# Every night: count the rows in each table on both sides. A red cross (and GitHub's email) means the live mirror
+# missed something — run "Copy to Cloudflare D1" to put it right.
+on:
+  workflow_dispatch: {}
+  schedule: [{ cron: "50 23 * * *" }]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g wrangler@4.164.0
+      - run: |
+          node -e '
+            const { execSync } = require("child_process");
+            const H = { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE_KEY, prefer: "count=exact", range: "0-0" };
+            (async () => { let bad = 0;
+              for (const t of ["categories","bodies","programs","subjects","papers","exam_notes","crawl_sources","crawl_items","paper_requests","saved_papers","admins","search_log"]) {
+                const r = await fetch(`https://eupclkbqfiwuqregmhfa.supabase.co/rest/v1/${t}?select=*`, { headers: H });
+                const sup = Number((r.headers.get("content-range") || "/0").split("/")[1]);
+                const d1 = JSON.parse(execSync(`wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --json --command "SELECT COUNT(*) AS n FROM ${t}"`).toString())[0].results[0].n;
+                console.log(`${t.padEnd(16)} Supabase ${String(sup).padStart(6)}   D1 ${String(d1).padStart(6)}   ${sup === d1 ? "OK" : "DIFFERENT"}`); if (sup !== d1) bad++;
+              }
+              if (bad) { console.error(`${bad} table(s) differ`); process.exit(1); } })();
+          '
