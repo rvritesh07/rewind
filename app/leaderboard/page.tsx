@@ -73,7 +73,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
           </div>
         </aside>
       </div>
-      <section className="lb-track" aria-label={hi ? "बैज" : "Badges"}>
+      <div className="wrap lb-track-wrap"><section className="lb-track" aria-label={hi ? "बैज" : "Badges"}>
         <div className="lb-track-head"><h3>{hi ? "बैज" : "Badges"}</h3><p>{hi ? "हर अप्रूव्ड पेपर आपको आगे बढ़ाता है। बैज कुल (ऑल-टाइम) पेपर पर मिलते हैं।" : "Every approved paper moves you along the track. Badges count all-time papers."}</p></div>
         <ol>{BADGES.map((b, i) => (
           <li key={b.at} style={{ ["--i" as string]: i }}>
@@ -82,7 +82,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
             <small>{hi ? `${b.at} पेपर` : `${b.at} paper${b.at > 1 ? "s" : ""}`}</small>
           </li>))}
         </ol>
-      </section>
+      </section></div>
     </main>
   );
 }

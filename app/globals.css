@@ -1476,3 +1476,5 @@ html, body { overflow-x: clip }
 @media (max-width: 760px) { .lb-track { grid-template-columns: minmax(0, 1fr); gap: 14px } .lb-track .disc { width: 40px; height: 40px } .lb-track ol::before { top: 19px } .lb-track b { font-size: .84rem } }
 .lb-how { align-self: stretch }
 @media (max-width: 760px) { .lb-track { margin-top: 14px } }
+.lb-track-wrap { padding-bottom: 56px } .lb-track { margin-top: 0 }
+.lb-body { padding-bottom: 28px }
