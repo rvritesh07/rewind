@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { photoOf } from "@/lib/avatar";
 import { SITE } from "@/lib/site";
 import type { Lang } from "@/lib/i18n";
 import { startSync, readSaved } from "@/lib/savedSync";
@@ -155,7 +156,7 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
 
   const strong = strength(pass);
   const shownName = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
-  const avatar = user?.user_metadata?.avatar_url as string | undefined;
+  const avatar = photoOf(user);
   const since = user?.created_at ? new Date(user.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric" }) : "";
 
   const passField = (label: string, auto: string) => (

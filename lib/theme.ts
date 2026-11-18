@@ -31,6 +31,9 @@ export function setSkyPick(p: SkyPick) {
   applyLook();
 }
 
+/** What the automatic rules would show right now (phone dark mode, or night hours). */
+export const autoDark = () => { const h = new Date().getHours(); return matchMedia("(prefers-color-scheme: dark)").matches || h >= NIGHT_FROM || h < DAY_FROM; };
+
 export function setPick(p: Pick) {
   document.cookie = p ? `theme=${p}; path=/; max-age=31536000; samesite=lax` : "theme=; path=/; max-age=0; samesite=lax";
   applyLook();
