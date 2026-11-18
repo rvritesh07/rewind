@@ -11,7 +11,7 @@ import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
 
 type Key = "category" | "body" | "program" | "session" | "subject" | "year";
-type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; soon?: boolean };
+type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; mono?: string; soon?: boolean; n?: number };
 type Sel = Partial<Record<Key, string>>;
 const ORDER: Key[] = ["category", "body", "program", "session", "subject", "year"];
 const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
@@ -28,8 +28,12 @@ const CHEV = <span className="chev" aria-hidden="true"><svg viewBox="0 0 24 24" 
 function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt) {
   const m = new Map<string, { o: Opt; n: number }>();
   for (const f of rows) { const k = key(f); const c = m.get(k); if (c) c.n += f.n; else m.set(k, { o: label(f), n: f.n }); }
-  return [...m.values()].sort((a, b) => b.n - a.n || a.o.t.localeCompare(b.o.t, undefined, { numeric: true })).map((x) => x.o);
+  return [...m.values()].sort((a, b) => b.n - a.n || a.o.t.localeCompare(b.o.t, undefined, { numeric: true })).map((x) => ({ ...x.o, n: x.n }));
 }
+// "Class 10" before "Class 12", "Semester 2" before "Semester 10": classes and courses read in their natural order
+const natural = (list: Opt[]) => [...list].sort((a, b) => a.t.localeCompare(b.t, undefined, { numeric: true }));
+const count = (n: number | undefined, hi: boolean) => (n ? (hi ? `${n.toLocaleString("en-IN")} पेपर` : `${n.toLocaleString("en-IN")} paper${n === 1 ? "" : "s"}`) : undefined);
+const initials = (s: string) => (s.replace(/[^A-Za-z0-9 ]/g, "").length <= 5 && !/\s/.test(s) ? s : s.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(of|and|the|for)$/i.test(w)).map((w) => w[0]).join("").slice(0, 4)).toUpperCase();
 
 function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
   const facets = useMemo(() => unpackFacets(packed), [packed]);
@@ -63,10 +67,10 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
     session: hi ? "सेमेस्टर" : "Semester", subject: hi ? "विषय" : "Subject", year: hi ? "साल" : "Year" };
   const opts: Record<Key, Opt[]> = {
     category: cats.map((c, i) => ({ id: c.id, t: loc(lang, c.name, c.name_hi), img: SW[i % 3], ic: ICON[CAT_KEY(c.id, c.name)], soon: !withData.has(c.id), sub: withData.has(c.id) ? undefined : (hi ? "जल्द आ रहा है" : "Coming soon") })),
-    body: rank(inCat, (f) => f.body_id, (f) => ({ id: f.body_id, t: f.body_short || bodyLabel(lang, f), sub: bodyLabel(lang, f) })),
-    program: rank(inBody, (f) => f.program_id, (f) => ({ id: f.program_id, t: loc(lang, f.program, f.program_hi) })),
+    body: rank(inCat, (f) => f.body_id, (f) => ({ id: f.body_id, t: f.body_short || bodyLabel(lang, f), sub: bodyLabel(lang, f), mono: initials(f.body_short || f.body) })).map((o) => ({ ...o, sub: [o.sub !== o.t ? o.sub : "", count(o.n, hi)].filter(Boolean).join(" · ") })),
+    program: natural(rank(inBody, (f) => f.program_id, (f) => ({ id: f.program_id, t: loc(lang, f.program, f.program_hi) })).map((o) => ({ ...o, sub: count(o.n, hi) }))),
     session: sems,
-    subject: rank(inSem, (f) => f.subject_id, (f) => ({ id: f.subject_id, t: loc(lang, f.subject, f.subject_hi) })),
+    subject: rank(inSem, (f) => f.subject_id, (f) => ({ id: f.subject_id, t: loc(lang, f.subject, f.subject_hi) })).map((o) => ({ ...o, sub: count(o.n, hi) })),
     year: [...new Set(inSem.filter((f) => !s.subject || f.subject_id === s.subject).map((f) => f.year))].sort((a, b) => b - a).map((y) => ({ id: String(y), t: String(y) })),
   };
   const steps = ORDER.filter((k) => (k === "session" ? sems.length > 0 : k === "year" ? withYear : true));
@@ -104,6 +108,7 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
         {list.map((o, i) => (
           <button key={o.id} type="button" role="option" aria-selected={s[open] === o.id} disabled={o.soon} className={`opt${o.soon ? " soon" : ""}${s[open] === o.id ? " on" : ""}`}
             style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }} onClick={() => choose(open, o.id)}>
+            {!o.img && o.mono && <span className="mono" aria-hidden="true">{o.mono}</span>}
             {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})`, ["--sw2" as string]: `image-set(url(${o.img.replace(/\.webp$/, ".avif")}) type("image/avif"),url(${o.img}) type("image/webp"))` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
             <span className="tx"><b>{o.t}</b>{o.sub && o.sub !== o.t && <small>{o.sub}</small>}</span>
           </button>))}

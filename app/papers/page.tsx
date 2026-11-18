@@ -50,6 +50,17 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   const t = DICT[l.lang];
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];
   const shownNotes = notes.filter((n) => !f.year || n.year === f.year);
+  const hi = l.lang === "hi";
+  // how many papers match (exact for finder picks, from the catalog; for a text search, what this page found)
+  const matching = l.facets.filter((x) => (!f.category || x.category_id === f.category) && (!f.body || x.body_id === f.body) && (!f.program || x.program_id === f.program)
+    && (!f.session || x.variant === f.session) && (!f.subject || x.subject_id === f.subject) && (!f.year || x.year === f.year));
+  const total = f.q ? null : matching.reduce((a, x) => a + x.n, 0);
+  const countText = f.q ? (items.length ? (hi ? `${items.length}${hasMore ? "+" : ""} पेपर मिले` : `${items.length}${hasMore ? "+" : ""} papers found`) : "")
+    : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
+  // nothing picked yet: offer the busiest boards and classes instead of a random newest-first list
+  const nothing = !Object.values(f).some(Boolean) && page === 1;
+  const popular = nothing ? [...l.facets.reduce((m, x) => { const k = `${x.body_id}|${x.program_id}`; const c = m.get(k); if (c) c.n += x.n; else m.set(k, { body: x.body_id, program: x.program_id, label: `${x.body_short || x.body} ${loc(l.lang, x.program, x.program_hi)}`, n: x.n }); return m; }, new Map<string, { body: string; program: string; label: string; n: number }>()).values()]
+    .sort((a, b) => b.n - a.n).slice(0, 10) : [];
   const title = f.q ? `“${f.q}”` : [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
   const order: (keyof Filters)[] = ["category", "body", "program", "session", "subject", "year", "q"];
   const chips = order.filter((k) => f[k]).map((k) => {
@@ -64,7 +75,8 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
       <div className="ptop"><h1>{title ? <>{t.results} {title}</> : t.all}</h1><p className="sub">{t.resSub}</p></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
       <div style={{ marginBottom: 20 }} className="finder-host"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} /></div>
-      <div className="rbar"><div className="fchips">{chips.length ? chips.map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>) : <span>{t.showing}</span>}</div></div>
+      {popular.length > 0 && <div className="popular"><h2>{hi ? "लोकप्रिय" : "Popular"}</h2><div className="pop-chips">{popular.map((x) => <Link key={`${x.body}${x.program}`} className="yc" href={`/papers?body=${x.body}&program=${x.program}`}>{x.label}</Link>)}</div></div>}
+      <div className="rbar"><div className="fchips">{chips.length ? chips.map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>) : <span>{hi ? "हाल ही में जोड़े गए" : "Recently added"}</span>}</div>{countText && <span className="rcount">{countText}</span>}</div>
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
       {items.length ? (
         <>
