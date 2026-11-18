@@ -103,3 +103,45 @@ export async function pdfInfo(path: string, marks = "selfstudys|aglasem|www\\.|\
   doc.destroy?.();
   return { pages, marked: out.filter((p) => p.links.length || p.hits.length).map((p) => p.page), textPages: out.filter((p) => p.chars > 40).length, detail: out.filter((p) => p.links.length || p.hits.length).slice(0, 12) };
 }
+
+/** The text layer of a stored PDF, page by page (typed copies carry their words as text; scans come back empty). */
+export async function pdfText(path: string, from = 1, to?: number) {
+  const bytes = await load(path);
+  const mupdf = await import("mupdf"); const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const pages = doc.countPages(); const a = Math.max(1, from), b = Math.min(pages, to || pages);
+  const out: Array<{ page: number; text: string }> = [];
+  for (let i = a; i <= b; i++) { const pg = doc.loadPage(i - 1); out.push({ page: i, text: pg.toStructuredText("preserve-whitespace").asText() }); pg.destroy?.(); }
+  doc.destroy?.();
+  return { pages, text: out };
+}
+
+/** One region of a stored page (box = [ymin, xmin, ymax, xmax], 0–1000), or the whole page, as a JPEG to look at closely. */
+export async function pdfPage(path: string, page: number, o: { width?: number; box?: number[] } = {}) {
+  const bytes = await load(path);
+  const mupdf = await import("mupdf"); const sharp = (await import("sharp")).default;
+  const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const pg = doc.loadPage(Math.max(1, page) - 1); const [x0, y0, x1] = pg.getBounds();
+  const w = Math.min(2400, Math.max(400, o.width || 1400)); const s = w / Math.max(1, x1 - x0);
+  const pix = pg.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
+  let img = sharp(Buffer.from(pix.asPNG())).flatten({ background: "#ffffff" });
+  if (o.box && o.box.length === 4) {
+    const m = await sharp(Buffer.from(pix.asPNG())).metadata(); const W = m.width || 1, H = m.height || 1;
+    const [b0, b1, b2, b3] = o.box.map((v) => Math.max(0, Math.min(1000, v)));
+    const left = Math.round((b1 / 1000) * W), top = Math.round((b0 / 1000) * H);
+    img = img.extract({ left, top, width: Math.max(8, Math.min(W - left, Math.round(((b3 - b1) / 1000) * W))), height: Math.max(8, Math.min(H - top, Math.round(((b2 - b0) / 1000) * H))) });
+  }
+  const out = await img.jpeg({ quality: 82 }).toBuffer(); pix.destroy?.(); pg.destroy?.(); doc.destroy?.();
+  void y0; return { image: out.toString("base64") };
+}
+
+/** Cut a diagram out of a stored page and keep it in the public figures folder, for a retyped paper to show. */
+export async function pdfFigure(sb: SupabaseClient, path: string, page: number, box: number[]) {
+  if (!Array.isArray(box) || box.length !== 4) throw new Error("box must be [ymin, xmin, ymax, xmax]");
+  const { image } = await pdfPage(path, page, { width: 1600, box });
+  const sharp = (await import("sharp")).default;
+  const { data, info } = await sharp(Buffer.from(image, "base64")).trim({ background: "#ffffff", threshold: 20 }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+  const p = `${new Date().getFullYear()}/${crypto.randomUUID()}.webp`;
+  const up = await sb.storage.from("figures").upload(p, data, { contentType: "image/webp", upsert: false });
+  if (up.error) throw new Error(up.error.message);
+  return { src: sb.storage.from("figures").getPublicUrl(p).data.publicUrl, w: info.width, h: info.height };
+}
