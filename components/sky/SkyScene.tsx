@@ -34,11 +34,15 @@ export default function SkyScene() {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
     let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let boy: Ctl | null = null; let sky: Ctl | null = null;
     const cleanup: (() => void)[] = [];
+    // if the moving sky isn't up soon (slow phone or network), show the painted still sky instead of a bare gradient
+    const heroBox = home.querySelector(".sky-hero") as HTMLElement;
+    const late = window.setTimeout(() => { if (!heroBox.classList.contains("live")) heroBox.classList.add("still"); }, 2500);
+    cleanup.push(() => clearTimeout(late));
     (async () => {
-      try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { return; }
+      try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js"].map(load)); } catch { heroBox.classList.add("still"); return; }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
       try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }
-      if (sky) { sky.setMode?.(mode); hero.classList.add("live"); }
+      if (sky) { sky.setMode?.(mode); if (!reduce) sky.start(); requestAnimationFrame(() => hero.classList.add("live")); } else hero.classList.add("still");
       const reader = home.querySelector(".sky-reader") as HTMLElement | null;
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;

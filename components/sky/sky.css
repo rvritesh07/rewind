@@ -314,3 +314,12 @@ html:not([data-tod]) .sky-greet .g[data-g="today"],html[data-tod="morning"] .sky
 html[data-tod="evening"] .sky-greet .g[data-g="evening"],html[data-tod="night"] .sky-greet .g[data-g="night"],html[data-tod="late"] .sky-greet .g[data-g="late"]{display:inline}
 /* the boy: the moving version fades in over the still one instead of popping */
 .sky-boy{transition:opacity .45s ease}.sky-reader.live .sky-boy-still{visibility:visible;opacity:0;transition:opacity .45s ease .1s}
+/* First paint: a clear sky in the scene's own colours (no still photo that then "comes alive" with different
+   clouds). The moving clouds roll in over it. Only if the live sky can't run (old phone, no WebGL, slow
+   network) does the painted still appear instead. Colours = the cloud shader's sky at the top and horizon. */
+.sky-hero{background:linear-gradient(180deg,#346ACE 0%,#5C93DF 45%,#94C2F2 100%)}
+html[data-sky="sunset"] .sky-hero{background:linear-gradient(180deg,#6A577E 0%,#B5767A 50%,#FF9E6B 100%)}
+html[data-sky="night"] .sky-hero{background:linear-gradient(180deg,#0A1228 0%,#121D3A 50%,#1A294D 100%)}
+.sky-hero.still{background:var(--sk-still) center 30%/cover}
+.sky-gl{transition:opacity 1.4s cubic-bezier(.4,0,.2,1)}
+.sky-hero .sky-meadow{transition:opacity 1.1s ease}
