@@ -31,7 +31,7 @@ const FONTS = "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getLang();
   const tc = cookies().get("theme")?.value;
-  const theme = tc === "dark" ? tc : undefined; // only "always dark" is a choice now; everything else follows the phone and the clock
+  const theme = tc === "dark" || tc === "light" ? tc : undefined; // a look picked with the menu's moon switch; otherwise automatic
   const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
   const share = wa(SITE_SHARE_TEXT);
   return (

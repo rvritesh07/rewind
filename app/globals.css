@@ -1500,3 +1500,7 @@ html, body { overflow-x: clip }
 .um-dark.on svg path { fill: currentColor }
 @media (max-width: 640px) { .um-head:has(.um-me) .um-me { margin-right: 88px } .um-guest { padding-right: 84px } }
 .sky-req + .recent-strip { margin: 18px 0 0 }
+.um-auto { height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); font: 600 .78rem/1 var(--f-body); cursor: pointer }
+.um-auto:hover { color: var(--ink); background: var(--surface-2) }
+.um-head:has(.um-auto):has(.um-me) .um-me { margin-right: 108px }
+@media (max-width: 640px) { .um-head:has(.um-auto):has(.um-me) .um-me { margin-right: 148px } }
