@@ -1,0 +1,22 @@
+name: Backup
+# A complete copy of the Supabase data (all tables, design, accounts, stored files) as a private download on this run's
+# page, kept 90 days. Runs every Sunday, by hand, or by changing .github/backup-now.
+on:
+  workflow_dispatch: {}
+  schedule: [{ cron: "23 21 * * 0" }]
+  push: { branches: [main], paths: [".github/backup-now"] }
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/backup.mjs backup
+      - run: cd backup && zip -qr ../rewind-backup.zip . && cd .. && ls -la rewind-backup.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: "rewind-backup-${{ github.run_number }}", path: rewind-backup.zip, retention-days: 90 }
