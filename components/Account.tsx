@@ -83,6 +83,9 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
   const [recent, setRecent] = useState<Recent[]>([]); const [delText, setDelText] = useState("");
   useEffect(() => { setRecent(readRecent()); }, []);
   useEffect(() => { if (!sb || !user) return; sb.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
+  type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
+  const [reqs, setReqs] = useState<Rq[]>([]);
+  useEffect(() => { if (!sb || !user) return; sb.from("paper_requests").select("id,created_at,body,course,subject,year,status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20).then(({ data }) => setReqs((data || []) as Rq[])); }, [sb, user]);
 
   useEffect(() => {
     if (!sb) { setUser(null); return; } startSync();
@@ -190,6 +193,13 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
           <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
         )}
       </section>
+
+      {reqs.length > 0 && <section className="ac-card ac-sec">
+        <h2>{lang === "hi" ? "आपके अनुरोध" : "Papers you asked for"}</h2>
+        <ul className="ac-list">{reqs.map((r) => <li key={r.id}><div><b>{[r.subject, r.year].filter(Boolean).join(" ")}</b><small>{[r.body, r.course].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}</small></div>
+          <span className={`ac-st ${r.status === "done" ? "on" : ""}`}>{r.status === "done" ? (lang === "hi" ? "जोड़ दिया" : "Added") : r.status === "dismissed" ? (lang === "hi" ? "नहीं मिला" : "Couldn’t find it") : (lang === "hi" ? "ढूँढ रहे हैं" : "Looking for it")}</span></li>)}</ul>
+        {reqs.some((r) => r.status === "done") && <p className="ac-empty"><Link href="/papers">{lang === "hi" ? "पेपर खोजें" : "Find it in papers"} →</Link></p>}
+      </section>}
 
       <section className="ac-card ac-sec">
         <h2>{t.recent}</h2>

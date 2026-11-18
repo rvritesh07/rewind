@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const p = await getPaper(params.id);
-  if (!p) return { title: "Paper not found" };
+  if (!p) notFound(); // here, before the page starts streaming, so a wrong link answers with a real 404 (not "200, not found")
   return { title: `${paperTitle(p)} Question Paper PDF${p.has_solutions ? " with Solutions" : ""}`,
     description: `Download the ${p.body} ${p.program} ${p.subject} ${p.year} (${p.variant}) previous year question paper as a free PDF.`,
     alternates: { canonical: `/paper/${p.id}` } };
@@ -47,10 +47,23 @@ export default async function PaperPage({ params, searchParams }: { params: { id
   const dlBtn = (cls: string) => url
     ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
     : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl /><span>{t.download}</span></>} auto={cls !== "sm" && (searchParams.dl === "1" || searchParams.print === "1")} />;
+  // who the file comes from, said plainly
+  const source = p.has_content ? null : p.origin === "third_party" ? (hi ? "दूसरी वेबसाइट की कॉपी (स्कैन)" : "Copy from another website (scan)") : p.origin === "upload" ? (hi ? "एक स्टूडेंट ने शेयर किया" : "Shared by a student") : (hi ? "आधिकारिक (बोर्ड / यूनिवर्सिटी की वेबसाइट से)" : "Official (from the board / university website)");
+  // for search engines: what this page is
+  const ld = { "@context": "https://schema.org", "@type": "LearningResource", name: `${paperTitle(p)} Question Paper`, learningResourceType: "Question paper",
+    educationalLevel: p.program, about: p.subject, inLanguage: p.language, datePublished: String(p.year), isAccessibleForFree: true,
+    url: `${SITE.url}/paper/${p.id}`, provider: { "@type": "Organization", name: p.body },
+    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url } };
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: p.category, item: `${SITE.url}/papers?category=${p.category_id}` },
+    { "@type": "ListItem", position: 2, name: p.body_short || p.body, item: `${SITE.url}/papers?body=${p.body_id}` },
+    { "@type": "ListItem", position: 3, name: p.program, item: `${SITE.url}/papers?body=${p.body_id}&program=${p.program_id}` },
+    { "@type": "ListItem", position: 4, name: `${p.subject} ${p.year}` }] };
   const wa = `https://wa.me/?text=${encodeURIComponent(`${paperTitle(p)} question paper (free PDF): ${SITE.url}/paper/${p.id}`)}`;
 
   return (
     <main className="wrap">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
         <Link href={`/papers?body=${p.body_id}`}>{bodyLabel(lang, p)}</Link>›
@@ -80,8 +93,10 @@ export default async function PaperPage({ params, searchParams }: { params: { id
             <dt>{t.exam}</dt><dd>{bodyLabel(lang, p)}</dd><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd>
             <dt>{t.subject}</dt><dd>{loc(lang, p.subject, p.subject_hi)}{p.subject_code ? ` (${p.subject_code})` : ""}</dd>
             <dt>{t.year}</dt><dd>{p.year}</dd><dt>{t.session}</dt><dd>{p.variant}</dd><dt>{t.language}</dt><dd>{p.language}</dd>
+            {source && <><dt>{hi ? "स्रोत" : "Source"}</dt><dd>{source}</dd></>}
           </dl>
           {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`}>{r.label}</Link>)}</div></>}
+          <Link className="p-report" href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
           <a className="p-report" href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
         </aside>

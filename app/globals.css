@@ -1478,3 +1478,12 @@ html, body { overflow-x: clip }
 @media (max-width: 760px) { .lb-track { margin-top: 14px } }
 .lb-track-wrap { padding-bottom: 56px } .lb-track { margin-top: 0 }
 .lb-body { padding-bottom: 28px }
+
+/* home: papers opened recently on this device */
+.recent-strip{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.rs-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;font-size:.95rem}
+.rs-head a{font-size:.85rem;color:var(--ink-3);text-decoration:none}
+.recent-strip ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.recent-strip li a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--surface-2);text-decoration:none;color:inherit;min-width:0}
+.recent-strip li b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-strip li small{font-size:.78rem;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

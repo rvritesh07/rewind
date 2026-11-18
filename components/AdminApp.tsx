@@ -6,10 +6,11 @@ import Catalog from "./admin/Catalog";
 import { Inbox, Sources } from "./admin/Crawler";
 import SmartUpload from "./SmartUpload";
 import Requests from "./admin/Requests";
+import Searches from "./admin/Searches";
 import { Turnstile } from "./Turnstile";
 import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections";
 
-const TABS = [["inbox", "Inbox"], ["requests", "Requests"], ["sources", "Auto-fetch"], ["upload", "Upload papers"], ["manage", "Manage papers"], ["catalog", "Catalog"], ["categories", "Categories"], ["import", "Import"], ["notes", "Year notes"]] as const;
+const TABS = [["inbox", "Inbox"], ["requests", "Requests"], ["searches", "Searches"], ["sources", "Auto-fetch"], ["upload", "Upload papers"], ["manage", "Manage papers"], ["catalog", "Catalog"], ["categories", "Categories"], ["import", "Import"], ["notes", "Year notes"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 export default function AdminApp() {
@@ -44,7 +45,7 @@ export default function AdminApp() {
       ) : isAdmin === null ? <p className="hint">Checking access…</p> : (
         <div className="admin-grid">
           <nav className="admin-nav" aria-label="Admin sections">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}>{l}{k === "inbox" && toReview > 0 && <span className="nav-badge" aria-label={`${toReview} papers to review`}>{toReview > 99 ? "99+" : toReview}</span>}</button>)}</nav>
-          <div>{tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "sources" ? <Sources /> : tab === "upload" ? <div style={{ display: "grid", gap: 16 }}><SmartUpload admin /><details className="panel" open><summary style={{ cursor: "pointer" }}><b>Manual upload — no AI</b> <span className="hint">— best for official board papers (CBSE ZIPs etc.): pick board and class once, drop the files, and they go live as they are</span></summary><div style={{ marginTop: 12 }}><Uploader /></div></details></div> : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}</div>
+          <div>{tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "sources" ? <Sources /> : tab === "upload" ? <div style={{ display: "grid", gap: 16 }}><SmartUpload admin /><details className="panel" open><summary style={{ cursor: "pointer" }}><b>Manual upload — no AI</b> <span className="hint">— best for official board papers (CBSE ZIPs etc.): pick board and class once, drop the files, and they go live as they are</span></summary><div style={{ marginTop: 12 }}><Uploader /></div></details></div> : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}</div>
         </div>
       )}
     </main>

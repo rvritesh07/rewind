@@ -20,7 +20,7 @@ export default function Terms() {
         <li>We may edit, re-file or remove any upload.</li>
       </ul>
       <h2>Removal requests</h2>
-      <p>If you own content on Rewind and want it removed, email us and we will act quickly.</p>
+      <p>If you own content on Rewind and want it removed, see our <a href="/removal">removal requests page</a> or email us.</p>
       <h2>Changes</h2>
       <p>We may update these terms; the date above shows the latest version.</p>
       <h2>Contact</h2>

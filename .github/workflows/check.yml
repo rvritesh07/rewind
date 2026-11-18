@@ -1,0 +1,19 @@
+name: Check code
+# Runs on every push: the type check and the small tests. A red cross here means something is broken before students see it.
+on:
+  push: { branches: [main, sky-preview] }
+  workflow_dispatch: {}
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

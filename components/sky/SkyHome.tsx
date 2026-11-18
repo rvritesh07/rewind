@@ -1,3 +1,4 @@
+import { RecentStrip } from "@/components/RecentStrip";
 import Link from "next/link";
 import { getFacetsPacked } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
@@ -51,6 +52,7 @@ export default async function SkyHome() {
       <section className="sky-sec sky-browse"><div className="wrap">
         <div className="sky-head"><div><span className="sky-eye">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
+        <RecentStrip lang={lang} />
         <SkyFinder cats={cats} lang={lang} />
         <div className="sky-req"><RequestPaper lang={lang} /></div>
       </div></section>

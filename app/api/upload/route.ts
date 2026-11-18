@@ -136,8 +136,13 @@ export async function POST(req: Request) {
     id.confident = !miss.length; id.reason = miss.join(", ");
   }
 
+  // the AI reader was busy (daily limit / overloaded) and only the simple reader ran: keep the upload and its file
+  // in the inbox to be read again properly, instead of publishing a rough copy
+  const busy = content.by === "rules" && /quota|rate|429|exhaust|overload|unavailable|503|timeout|timed out/i.test(aiError);
+  if (busy) return review(sb, id, content, fileName, filePath, fileSize, uid, `AI reader busy (${aiError.slice(0, 80)}) — read again when it is free`, { ...summary0(), busy: true });
   const good = id.confident && q.score >= 70 && !q.garbled;
-  const summary = { where: [id.bodyLabel, id.programName, id.subjectName, id.year, id.variant !== "Main exam" ? id.variant : null].filter(Boolean).join(" · "), questions: q.questions, score: q.score, figures: JSON.stringify(content.sections).split('"src":').length - 1 };
+  const summary = summary0();
+  function summary0() { return { where: [id.bodyLabel, id.programName, id.subjectName, id.year, id.variant !== "Main exam" ? id.variant : null].filter(Boolean).join(" · "), questions: q.questions, score: q.score, figures: JSON.stringify(content!.sections).split('"src":').length - 1 }; }
   if (good) {
     try {
       const subject_id = await ensureCatalog(sb, id);

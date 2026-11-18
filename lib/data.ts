@@ -3,6 +3,7 @@ import "server-only";
 import { db as supabase } from "./db";
 import type { Category, Facet, Filters, Note, Paper } from "./types";
 import { UUID } from "./util";
+import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 
@@ -74,12 +75,21 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
     p_program: f.program && UUID.test(f.program) ? f.program : null,
     p_subject: f.subject && UUID.test(f.subject) ? f.subject : null,
     p_year: f.year || null,
-    p_q: f.q || null,
+    p_q: (f.q && (searchWords(f.q) || f.q)) || null,
     p_limit: perPage + 1,
     p_offset: (page - 1) * perPage,
     ...(f.session ? { p_variant: f.session } : {}),
   });
+  if (f.q && page === 1) logSearch(f.q, rows.length > perPage ? perPage + 1 : rows.length);
   return { items: rows.slice(0, perPage), hasMore: rows.length > perPage };
+}
+
+// What students search for, and how often it finds nothing — so missing papers can be added. Only the words typed
+// (no user, no IP). Never slows or breaks the search: fire and forget.
+function logSearch(q: string, results: number) {
+  const sb = supabase(); if (!sb) return;
+  const lang = /[ऀ-ॿ]/.test(q) ? "hi" : "en";
+  void sb.from("search_log").insert({ q: q.slice(0, 80).toLowerCase().trim(), results, lang }).then(({ error }) => { if (error) console.error("search_log", error.message); });
 }
 
 export async function getCategories(): Promise<Category[]> {

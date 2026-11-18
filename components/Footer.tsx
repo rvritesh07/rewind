@@ -30,6 +30,7 @@ export default function Footer({ cats, facets, lang }: { cats: Category[]; facet
         <a href="mailto:rkritesh2580@gmail.com">{lang === "hi" ? "संपर्क" : "Contact"}</a>
         <Link href="/privacy">{lang === "hi" ? "प्राइवेसी" : "Privacy"}</Link>
         <Link href="/terms">{lang === "hi" ? "नियम" : "Terms"}</Link>
+        <Link href="/removal">{lang === "hi" ? "पेपर हटवाएँ" : "Removal requests"}</Link>
       </nav>
       <p className="fnote" style={{ letterSpacing: 0 }}>© {new Date().getFullYear()} {SITE.name} · {t.footer}</p>
     </div></footer>

@@ -146,7 +146,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       const fin = { pct: 100, detail: "", secs, where: String(d.where || "") || undefined, paperId: (d.paperId as string) || null };
       if (d.status === "published") patch(job.key, { ...fin, state: "published", msg: `Published · ${d.questions} questions${note}` });
       else if (d.status === "duplicate") patch(job.key, { ...fin, state: "duplicate", msg: "Already on the site" });
-      else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : "Sent for a quick check" });
+      else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Sent for a quick check" });
     } catch (e) {
       if (stopped.current.has(job.key)) patch(job.key, { state: "cancelled", msg: "Cancelled", detail: "" });
       else patch(job.key, { state: "error", msg: (e as Error).message || "Something went wrong", detail: "" });
