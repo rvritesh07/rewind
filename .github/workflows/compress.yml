@@ -8,7 +8,7 @@ concurrency: { group: shrink, cancel-in-progress: false }
 jobs:
   shrink:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 350
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -18,4 +18,4 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: sudo apt-get install -y -qq ghostscript >/dev/null
-      - run: npx tsx scripts/compress.ts 45
+      - run: npx tsx scripts/compress.ts 330   # stops early once every paper has been tried
