@@ -177,7 +177,7 @@ export async function imagesRetype(sb: SupabaseClient, b: { chunk?: number; stag
 // (robots.txt respected) and keeps the PDF in the browser-run folder for review; nothing is published here.
 export async function selfstudysFetch(page: string) {
   const u = new URL(page);
-  if (u.host !== "www.selfstudys.com" || !/^\/books\/[a-z0-9/_-]+\/\d+$/i.test(u.pathname)) throw new Error("not a SelfStudys paper page");
+  if (u.host !== "www.selfstudys.com" || !/^\/books\/[a-z0-9/_%-]+\/\d+$/i.test(u.pathname)) throw new Error("not a SelfStudys paper page");
   const html = await getText(u.toString());
   const pdf = (html.match(/https:\/\/www\.selfstudys\.com\/sitepdfs\/[A-Za-z0-9_-]+/) || [])[0];
   if (!pdf) return { status: "no pdf on page" };
