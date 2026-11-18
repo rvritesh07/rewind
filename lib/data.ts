@@ -7,7 +7,21 @@ import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 
+// Cloudflare data service (D1 copy, kept current by a Supabase trigger). Used only when DATA_API_URL is set; any
+// error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
+const DATA_API = process.env.DATA_API_URL?.replace(/\/$/, "");
+const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids"]);
+async function fromD1<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | undefined> {
+  if (!DATA_API || !D1_FNS.has(fn)) return undefined;
+  try {
+    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args), signal: AbortSignal.timeout(4000), cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return (await r.json()) as T;
+  } catch (e) { console.error(`d1 ${fn} → using Supabase:`, (e as Error).message); return undefined; }
+}
+
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T[]> {
+  const viaD1 = await fromD1<T[]>(fn, args); if (viaD1) return viaD1;
   const sb = supabase();
   if (!sb) return [];
   const { data, error } = await sb.rpc(fn, args);
@@ -19,6 +33,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 // (thousands), so read it page by page in a fixed order — otherwise counts are a random, shrinking subset.
 const PAGE = 1000;
 async function readFacets(): Promise<Facet[]> {
+  const viaD1 = await fromD1<Facet[]>("catalog_facets_v2"); if (viaD1?.length) return viaD1; // D1 returns the whole catalog at once
   const sb = supabase(); if (!sb) return [];
   const out: Facet[] = [];
   for (let from = 0; from < 200_000; from += PAGE) {
@@ -37,6 +52,7 @@ async function readFacets(): Promise<Facet[]> {
 // therefore show up in the finder within ~10 minutes, while an unchanged catalog is never re-read. A failed read throws,
 // so an empty catalog is never cached.
 const cachedStamp = unstable_cache(async () => {
+  const st = await fromD1<{ n: number; newest: string | null }>("stamp"); if (st) return `${st.n}-${st.newest ?? ""}`;
   const sb = supabase(); if (!sb) return "none";
   const [{ count }, { data }] = await Promise.all([
     sb.from("papers").select("id", { count: "exact", head: true }).eq("published", true),
@@ -63,6 +79,7 @@ export async function getPaper(id: string): Promise<Paper | null> {
 
 export async function getPaperContent(id: string): Promise<PaperContent | null> {
   if (!UUID.test(id)) return null;
+  const viaD1 = await fromD1<PaperContent | null>("get_paper_content", { p_id: id }); if (viaD1 !== undefined) return viaD1;
   const sb = supabase(); if (!sb) return null;
   const { data } = await sb.rpc("get_paper_content", { p_id: id });
   return (data as PaperContent) || null;
@@ -93,6 +110,7 @@ function logSearch(q: string, results: number) {
 }
 
 export async function getCategories(): Promise<Category[]> {
+  const viaD1 = await fromD1<Category[]>("categories"); if (viaD1?.length) return viaD1;
   const sb = supabase();
   if (!sb) return [];
   const { data, error } = await sb.from("categories").select("id,name,name_hi,sort").eq("active", true).order("sort");
@@ -101,6 +119,10 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getAllIds(): Promise<{ id: string; created_at: string }[]> {
+  if (DATA_API) { // D1: same pages of 1,000
+    const out: { id: string; created_at: string }[] = [];
+    for (let from = 0; from < 200_000; from += PAGE) { const page = await fromD1<{ id: string; created_at: string }[]>("all_ids", { from }); if (!page) { out.length = 0; break; } out.push(...page); if (page.length < PAGE) return out; }
+  }
   const sb = supabase();
   if (!sb) return [];
   const out: { id: string; created_at: string }[] = [];
