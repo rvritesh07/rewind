@@ -1622,3 +1622,4 @@ html.admin-on body { padding-bottom: 0 !important }
 .col .col-add .btn { justify-self: start }
 .field .file-btn, label.file-btn { text-transform: none; letter-spacing: normal; font-size: .92rem; font-weight: 600; color: var(--ink); justify-self: start; width: auto }
 .admin .up-keep { align-self: stretch; width: auto }
+.inbox-bar, .inbox-item { min-width: 0 } .seg { min-width: 0 }

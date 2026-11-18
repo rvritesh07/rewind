@@ -362,7 +362,7 @@ export function Inbox() {
   );
 
   return (
-    <div style={{ display: "grid", gap: 12 }}>
+    <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" }}>
       <div className="panel inbox-bar">
         <div className="seg" role="tablist" aria-label="Show">
           {STATUSES.map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] ?? "…"}</em></button>)}
