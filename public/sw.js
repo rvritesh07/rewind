@@ -1,8 +1,8 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v4";
+const V = "rw-v5";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
-const SKY_FILES = ["/sky/clouds.js", "/sky/meadow.js", "/sky/boyrig.js", "/sky/boy-cut.avif", "/sky/rig.png",
+const SKY_FILES = ["/sky/clouds.js", "/sky/meadow.js",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp"];
 const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
