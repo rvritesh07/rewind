@@ -7,5 +7,5 @@ export const dynamic = "force-dynamic"; // cached by the CDN through the header 
 export async function GET() {
   const p = await getFacetsPacked();
   if (!p) return NextResponse.json({ error: "catalog unavailable" }, { status: 503, headers: { "cache-control": "no-store" } });
-  return NextResponse.json(p, { headers: { "cache-control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400" } });
+  return NextResponse.json(p, { headers: { "cache-control": "public, max-age=1800, s-maxage=10800, stale-while-revalidate=86400" } });
 }

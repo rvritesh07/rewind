@@ -31,9 +31,9 @@ async function readFacets(): Promise<Facet[]> {
   return out;
 }
 // Every page needs the catalog (footer, finder). Reading it took 7 database round trips per visit, and pages marked
-// force-dynamic bypass the fetch cache — so keep the packed copy for 10 minutes (packed, it is far under the cache's
+// force-dynamic bypass the fetch cache — so keep the packed copy for 3 hours (each refresh reads ~2 MB from Supabase, whose free plan allows 5 GB a month) (packed, it is far under the cache's
 // 2 MB item limit). A failed read throws, so an empty catalog is never cached.
-const cachedPacked = unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v2-packed"], { revalidate: 600, tags: ["catalog"] });
+const cachedPacked = unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v2-packed"], { revalidate: 10800, tags: ["catalog"] });
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
   try { return await cachedPacked(); } catch (e) { console.error("facets", (e as Error).message); return null; }
 }
