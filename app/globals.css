@@ -1405,8 +1405,8 @@ html, body { overflow-x: clip }
 .ynav a b { color: var(--ink) } .ynav a:hover { border-color: var(--brand); color: var(--brand) }
 .p-report { font-size: .85rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; margin-top: 2px }
 .p-report:hover { color: var(--brand) }
-.dl-list dd { overflow-wrap: anywhere } .dl-list dt { padding-right: 14px; white-space: nowrap }
-.dl-list { grid-template-columns: max-content 1fr }
+.dl-list dd { overflow-wrap: anywhere } .dl-list dt { padding-right: 12px }
+.dl-list { grid-template-columns: minmax(6.5em, 1fr) minmax(0, max-content) }
 .pact { display: none }
 @media (max-width: 980px) {
   .pact { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(14,34,64,.08) }
