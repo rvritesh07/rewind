@@ -1,25 +1,30 @@
 "use client";
-// What students typed into search over the last two weeks. Searches that found nothing come first: those are
-// papers to add (or words the search should understand).
+// What students typed into search. Two views: the most frequent searches, and the ones that found nothing (papers to
+// add, or words the search should understand).
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { fmtDate } from "./shared";
 
 type Row = { q: string; n: number; zero: number; last_at: string };
 export default function Searches() {
   const sb = supabase();
-  const [rows, setRows] = useState<Row[] | null>(null); const [days, setDays] = useState(14); const [only, setOnly] = useState(true);
-  useEffect(() => { sb?.rpc("search_summary", { p_days: days }).then(({ data }) => setRows((data || []) as Row[])); }, [sb, days]);
-  const list = (rows || []).filter((r) => !only || r.zero > 0);
+  const [rows, setRows] = useState<Row[] | null>(null); const [days, setDays] = useState(14); const [view, setView] = useState<"top" | "none">("top");
+  useEffect(() => { setRows(null); sb?.rpc("search_summary", { p_days: days }).then(({ data }) => setRows((data || []) as Row[])); }, [sb, days]);
+  const all = rows || [];
+  const list = view === "none" ? all.filter((r) => r.zero > 0) : [...all].sort((a, b) => b.n - a.n);
+  const total = all.reduce((a, r) => a + r.n, 0), empty = all.reduce((a, r) => a + r.zero, 0);
   return (
-    <section className="panel">
-      <h2 style={{ marginTop: 0 }}>Searches</h2>
-      <p className="hint">Only the words typed are kept — no names or devices. Click one to try it yourself.</p>
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", margin: "10px 0 14px" }}>
-        <select value={days} onChange={(e) => setDays(+e.target.value)}>{[1, 7, 14, 30, 90].map((d) => <option key={d} value={d}>Last {d} day{d > 1 ? "s" : ""}</option>)}</select>
-        <label><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> Only searches that found nothing</label>
+    <div className="panel" style={{ display: "grid", gap: 14 }}>
+      <div className="search-bar">
+        <div className="lang" role="tablist" aria-label="View">
+          <button role="tab" aria-pressed={view === "top"} onClick={() => setView("top")}>Most searched</button>
+          <button role="tab" aria-pressed={view === "none"} onClick={() => setView("none")}>Found nothing{empty ? ` (${all.filter((r) => r.zero > 0).length})` : ""}</button>
+        </div>
+        <div className="select" style={{ minWidth: 160 }}><select aria-label="Period" value={days} onChange={(e) => setDays(+e.target.value)}>{[1, 7, 14, 30, 90].map((d) => <option key={d} value={d}>{d === 1 ? "Today" : `Last ${d} days`}</option>)}</select></div>
       </div>
-      {rows === null ? <p className="hint">Loading…</p> : !list.length ? <p className="hint">{only ? "Every search found something." : "No searches yet."}</p> : (
-        <table className="table"><thead><tr><th>Search</th><th>Times</th><th>Found nothing</th><th>Last</th></tr></thead>
-          <tbody>{list.map((r) => <tr key={r.q}><td><a href={`/papers?q=${encodeURIComponent(r.q)}`} target="_blank" rel="noreferrer">{r.q}</a></td><td>{r.n}</td><td>{r.zero || ""}</td><td>{new Date(r.last_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</td></tr>)}</tbody></table>)}
-    </section>);
+      {rows && <p className="hint" style={{ margin: 0 }}>{total} search{total === 1 ? "" : "es"} · {all.length} different · {empty} found nothing. Only the words typed are kept — no names or devices.</p>}
+      {rows === null ? <p className="hint">Loading…</p> : !list.length ? <p className="hint" style={{ textAlign: "center", padding: 16 }}>{view === "none" ? "Every search found something." : "No searches in this period yet."}</p> : (
+        <div className="table-wrap"><table className="table"><thead><tr><th>Search</th><th>Times</th><th>Found nothing</th><th>Last</th></tr></thead>
+          <tbody>{list.slice(0, 200).map((r) => <tr key={r.q}><td><a href={`/papers?q=${encodeURIComponent(r.q)}`} target="_blank" rel="noreferrer">{r.q}</a></td><td>{r.n}</td><td>{r.zero ? <b style={{ color: "var(--pen)" }}>{r.zero}</b> : "—"}</td><td className="hint">{fmtDate(r.last_at)}</td></tr>)}</tbody></table></div>)}
+    </div>);
 }

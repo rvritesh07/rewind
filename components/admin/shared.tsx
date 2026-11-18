@@ -1,5 +1,6 @@
 "use client";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { useCallback, useRef, useState } from "react";
 
 export type Cat = { id: string; name: string; name_hi: string | null; sort: number; active: boolean };
 export type Body = { id: string; category_id: string; kind: string; name: string; short_name: string | null; name_hi: string | null; conducted_by: string | null; state: string | null; district: string | null; aishe_code: string | null; university_type: string | null; website: string | null; source: string | null; active: boolean };
@@ -9,7 +10,9 @@ export type Subject = { id: string; program_id: string; name: string; code: stri
 export const KINDS = ["board", "university", "exam", "recruiter", "other"];
 export const LEVELS = ["school", "diploma", "ug", "pg", "phd", "entrance", "recruitment", "other"];
 
-export const label = (b: { short_name?: string | null; name: string }) => (b.short_name ? `${b.short_name} — ${b.name}` : b.name);
+// stray punctuation from imported lists (": Children's Research University") never shows
+const tidy = (s: string) => s.replace(/^[\s:;,.\-–—]+/, "").trim();
+export const label = (b: { short_name?: string | null; name: string }) => (b.short_name ? `${tidy(b.short_name)} — ${tidy(b.name)}` : tidy(b.name));
 
 // Fetch every row of a table in pages (Supabase caps responses at 1000 rows).
 export async function fetchAll<T>(sb: SupabaseClient, table: string, select = "*", order = "name"): Promise<T[]> {
@@ -46,4 +49,32 @@ export const nul = (s?: string | null) => (s && s.trim() ? s.trim() : null);
 
 export function Msg({ m }: { m: { ok: boolean; t: string } | null }) {
   return m ? <div className={`msg ${m.ok ? "ok" : "err"}`}>{m.t}</div> : null;
+}
+
+// One date style everywhere in admin: "18 Nov 2026" / "18 Nov 2026, 10:53"
+export const fmtDate = (d: string | number | Date) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+export const fmtDateTime = (d: string | number | Date) => new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+
+// Send the admin to another section (AdminApp listens)
+export const goTab = (t: string) => window.dispatchEvent(new CustomEvent("rw:admin-tab", { detail: t }));
+
+// Paper languages as students see them. A fixed list keeps the labels the same everywhere; "Other…" allows anything.
+export const LANGS = ["English", "Hindi", "Hindi + English", "Urdu", "Sanskrit", "Bengali", "Odia", "Santali", "Khortha", "Punjabi", "Marathi", "Gujarati", "Tamil", "Telugu", "Kannada", "Malayalam"];
+export function LangSelect({ value, onChange, name }: { value?: string; onChange?: (v: string) => void; name?: string }) {
+  const known = !value || LANGS.includes(value);
+  const v = value ?? "English";
+  return known ? (
+    <div className="select"><select name={name} value={v} onChange={(e) => onChange?.(e.target.value === "__other" ? "" : e.target.value)}>
+      {LANGS.map((l) => <option key={l}>{l}</option>)}<option value="__other">Other…</option></select></div>
+  ) : (
+    <div style={{ display: "flex", gap: 6 }}><input className="input" name={name} value={v} autoFocus placeholder="Language" onChange={(e) => onChange?.(e.target.value)} />
+      <button type="button" className="btn btn-sm btn-ghost" onClick={() => onChange?.("English")} title="Back to the list">List</button></div>
+  );
+}
+
+// A one-line "Saved ✓" that fades, for edits that save on their own
+export function useFlash(): [string, (t: string) => void] {
+  const [t, setT] = useState(""); const timer = useRef<number>(0);
+  const flash = useCallback((x: string) => { setT(x); clearTimeout(timer.current); timer.current = window.setTimeout(() => setT(""), 2200); }, []);
+  return [t, flash];
 }

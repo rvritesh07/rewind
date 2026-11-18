@@ -1,15 +1,29 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import readXlsxFile from "read-excel-file";
 import { supabase, BUCKET } from "@/lib/supabase";
 import { uploadPaperFile, removePaperFiles } from "@/lib/clientFiles";
 import { slug, fmtSize } from "@/lib/util";
 import { CURRENT_YEAR, YEARS_BACK } from "@/lib/site";
-import { Msg, chunk, fetchAll, label, nul, parseCSV, type Body, type Cat, type Program, type Subject } from "./shared";
+import { LangSelect, Msg, chunk, fetchAll, fmtDate, goTab, label, nul, parseCSV, type Body, type Cat, type Program, type Subject } from "./shared";
 
 type M = { ok: boolean; t: string } | null;
 
 /* ---------------- Categories ---------------- */
+function CatRow({ c, onSave }: { c: Cat; onSave: (patch: Partial<Cat>) => Promise<boolean> }) {
+  const [name, setName] = useState(c.name); const [hi, setHi] = useState(c.name_hi || ""); const [sort, setSort] = useState(String(c.sort));
+  const [state, setState] = useState<"" | "saving" | "saved">("");
+  const dirty = name.trim() !== c.name || (hi.trim() || null) !== (c.name_hi || null) || Number(sort) !== c.sort;
+  const save = async () => { if (!dirty || !name.trim()) return; setState("saving"); const ok = await onSave({ name: name.trim(), name_hi: nul(hi), sort: Number(sort) || c.sort }); setState(ok ? "saved" : ""); if (ok) setTimeout(() => setState(""), 2000); };
+  return (
+    <tr><td><code>{c.id}</code></td>
+      <td><input className="input" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} aria-label="Name" /></td>
+      <td><input className="input" value={hi} onChange={(e) => setHi(e.target.value)} onKeyDown={(e) => e.key === "Enter" && save()} aria-label="Hindi name" /></td>
+      <td style={{ width: 90 }}><input className="input" type="number" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Order" /></td>
+      <td><button className="toggle" role="switch" aria-checked={c.active} aria-label="Shown to students" onClick={() => onSave({ active: !c.active })} /></td>
+      <td style={{ width: 110, whiteSpace: "nowrap" }}>{dirty ? <button className="btn btn-sm btn-primary" disabled={state === "saving"} onClick={save}>{state === "saving" ? "Saving…" : "Save"}</button> : state === "saved" ? <span className="saved">Saved ✓</span> : null}</td></tr>
+  );
+}
 export function Categories() {
   const sb = supabase()!; const [rows, setRows] = useState<Cat[]>([]); const [msg, setMsg] = useState<M>(null);
   const load = useCallback(() => { fetchAll<Cat>(sb, "categories", "*", "sort").then(setRows).catch((e) => setMsg({ ok: false, t: e.message })); }, [sb]);
@@ -19,24 +33,22 @@ export function Categories() {
     const id = slug(String(f.get("id") || name)); const { error } = await sb.from("categories").insert({ id, name, name_hi: nul(String(f.get("name_hi"))), sort: Number(f.get("sort") || rows.length + 1) });
     setMsg(error ? { ok: false, t: error.message } : { ok: true, t: `Added ${name}` }); if (!error) { (e.target as HTMLFormElement).reset(); load(); }
   };
-  const update = async (c: Cat, patch: Partial<Cat>) => { const { error } = await sb.from("categories").update(patch).eq("id", c.id); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Saved" }); load(); };
+  const update = async (c: Cat, patch: Partial<Cat>) => {
+    const { error } = await sb.from("categories").update(patch).eq("id", c.id);
+    if (error) { setMsg({ ok: false, t: error.message }); return false; }
+    setRows((r) => r.map((x) => (x.id === c.id ? { ...x, ...patch } : x))); if ("active" in patch) setMsg({ ok: true, t: `${c.name} ${patch.active ? "shown to" : "hidden from"} students` }); return true;
+  };
   return (
     <div className="panel" style={{ display: "grid", gap: 14 }}>
-      <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>Categories</h2><p className="hint">The tabs students see, e.g. School Boards, Entrance Exams, University, Govt Jobs.</p></div>
       <Msg m={msg} />
-      <div className="table-wrap"><table className="table"><thead><tr><th>ID</th><th>Name</th><th>Hindi</th><th>Order</th><th>Live</th></tr></thead><tbody>
-        {rows.map((c) => (
-          <tr key={c.id}><td><code>{c.id}</code></td>
-            <td><input className="input" defaultValue={c.name} onBlur={(e) => e.target.value !== c.name && update(c, { name: e.target.value })} /></td>
-            <td><input className="input" defaultValue={c.name_hi || ""} onBlur={(e) => e.target.value !== (c.name_hi || "") && update(c, { name_hi: nul(e.target.value) })} /></td>
-            <td style={{ width: 90 }}><input className="input" type="number" defaultValue={c.sort} onBlur={(e) => Number(e.target.value) !== c.sort && update(c, { sort: Number(e.target.value) })} /></td>
-            <td><button className="toggle" role="switch" aria-checked={c.active} aria-label="Live" onClick={() => update(c, { active: !c.active })} /></td></tr>
-        ))}</tbody></table></div>
-      <form className="form-grid" onSubmit={add}>
-        <div className="field"><label>Name</label><input className="input" name="name" required placeholder="School Boards" /></div>
-        <div className="field"><label>Hindi name</label><input className="input" name="name_hi" placeholder="स्कूल बोर्ड" /></div>
-        <div className="field"><label>ID (optional)</label><input className="input" name="id" placeholder="school" /></div>
-        <div className="field"><label>Order</label><input className="input" name="sort" type="number" /></div>
+      <div className="table-wrap"><table className="table"><thead><tr><th>ID</th><th>Name</th><th>Hindi</th><th>Order</th><th>Shown</th><th></th></tr></thead><tbody>
+        {rows.map((c) => <CatRow key={c.id + c.name + c.sort} c={c} onSave={(p) => update(c, p)} />)}</tbody></table></div>
+      <form className="form-grid add-box" onSubmit={add}>
+        <div className="full"><b>Add a category</b></div>
+        <div className="field"><label>Name</label><input className="input" name="name" required placeholder="e.g. Coaching Exams" /></div>
+        <div className="field"><label>Hindi name</label><input className="input" name="name_hi" placeholder="e.g. कोचिंग परीक्षाएँ" /></div>
+        <div className="field"><label>ID (optional)</label><input className="input" name="id" placeholder="made from the name if empty" /></div>
+        <div className="field"><label>Order</label><input className="input" name="sort" type="number" placeholder={`e.g. ${rows.length + 1}`} /></div>
         <div className="full"><button className="btn btn-primary">Add category</button></div>
       </form>
     </div>
@@ -45,28 +57,41 @@ export function Categories() {
 
 /* ---------------- Exam notes ---------------- */
 export function Notes() {
-  const sb = supabase()!; const [bodies, setBodies] = useState<Body[]>([]); const [rows, setRows] = useState<{ id: string; body_id: string; year: number; note: string; note_hi: string | null }[]>([]); const [msg, setMsg] = useState<M>(null);
-  const load = useCallback(async () => { try { setBodies(await fetchAll<Body>(sb, "bodies")); setRows(await fetchAll(sb, "exam_notes", "*", "year")); } catch (e) { setMsg({ ok: false, t: (e as Error).message }); } }, [sb]);
+  const sb = supabase()!; const [bodies, setBodies] = useState<Body[]>([]); const [cats, setCats] = useState<Cat[]>([]); const [rows, setRows] = useState<{ id: string; body_id: string; year: number; note: string; note_hi: string | null }[]>([]); const [msg, setMsg] = useState<M>(null);
+  const [find, setFind] = useState(""); const [bq, setBq] = useState(""); const [body, setBody] = useState(""); const [confirm, setConfirm] = useState<string | null>(null);
+  const years = Array.from({ length: YEARS_BACK + 6 }, (_, i) => CURRENT_YEAR - i);
+  const load = useCallback(async () => { try { setBodies(await fetchAll<Body>(sb, "bodies")); setCats(await fetchAll<Cat>(sb, "categories", "*", "sort")); setRows(await fetchAll(sb, "exam_notes", "*", "year")); } catch (e) { setMsg({ ok: false, t: (e as Error).message }); } }, [sb]);
   useEffect(() => { load(); }, [load]);
   const add = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget);
-    const { error } = await sb.from("exam_notes").upsert({ body_id: String(f.get("body")), year: Number(f.get("year")), note: String(f.get("note")).trim(), note_hi: nul(String(f.get("note_hi"))) }, { onConflict: "body_id,year" });
-    setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Saved" }); if (!error) { (e.target as HTMLFormElement).reset(); load(); }
+    e.preventDefault(); const f = new FormData(e.currentTarget); if (!body) { setMsg({ ok: false, t: "Pick a board / exam." }); return; }
+    const { error } = await sb.from("exam_notes").upsert({ body_id: body, year: Number(f.get("year")), note: String(f.get("note")).trim(), note_hi: nul(String(f.get("note_hi"))) }, { onConflict: "body_id,year" });
+    setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Note saved — students see it on that year’s results." }); if (!error) { (e.target as HTMLFormElement).reset(); setBody(""); setBq(""); load(); }
   };
-  const del = async (id: string) => { await sb.from("exam_notes").delete().eq("id", id); load(); };
-  const name = (id: string) => { const b = bodies.find((x) => x.id === id); return b ? b.short_name || b.name : "?"; };
+  const del = async (id: string) => { const { error } = await sb.from("exam_notes").delete().eq("id", id); setConfirm(null); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Note deleted" }); load(); };
+  const name = (id: string) => { const b = bodies.find((x) => x.id === id); return b ? label(b) : "?"; };
+  const opts = useMemo(() => { const q = bq.trim().toLowerCase(); return bodies.filter((b) => b.active && (!q || `${b.name} ${b.short_name || ""}`.toLowerCase().includes(q))).sort((a, b) => label(a).localeCompare(label(b))); }, [bodies, bq]);
+  const shown = rows.filter((r) => !find.trim() || `${name(r.body_id)} ${r.year} ${r.note}`.toLowerCase().includes(find.trim().toLowerCase()));
   return (
     <div className="panel" style={{ display: "grid", gap: 14 }}>
-      <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>Year notes</h2><p className="hint">Explain missing years in results, e.g. “Exams cancelled because of COVID-19”.</p></div>
       <Msg m={msg} />
-      <div className="table-wrap"><table className="table"><tbody>{rows.map((r) => <tr key={r.id}><td><b>{name(r.body_id)}</b></td><td>{r.year}</td><td>{r.note}</td><td><button className="btn btn-sm btn-ghost" onClick={() => del(r.id)}>Delete</button></td></tr>)}</tbody></table></div>
-      <form className="form-grid" onSubmit={add}>
-        <div className="field"><label>Board / exam</label><div className="select"><select name="body" required>{bodies.map((b) => <option key={b.id} value={b.id}>{label(b)}</option>)}</select></div></div>
-        <div className="field"><label>Year</label><input className="input" name="year" type="number" required defaultValue={2021} /></div>
-        <div className="field full"><label>Note</label><input className="input" name="note" required /></div>
-        <div className="field full"><label>Hindi note (optional)</label><input className="input" name="note_hi" /></div>
+      <form className="form-grid add-box" onSubmit={add}>
+        <div className="full"><b>Add or change a note</b> <span className="hint">— one note per board and year; saving again replaces it</span></div>
+        <div className="field"><label>Find board / exam</label><input className="input" value={bq} onChange={(e) => setBq(e.target.value)} placeholder="Type to filter, e.g. JAC" /></div>
+        <div className="field"><label>Board / exam</label><div className="select"><select value={body} onChange={(e) => setBody(e.target.value)} required><option value="">{opts.length ? `Choose (${opts.length})…` : "No match"}</option>
+          {cats.map((c) => { const list = opts.filter((b) => b.category_id === c.id).slice(0, 400); return list.length ? <optgroup key={c.id} label={c.name}>{list.map((b) => <option key={b.id} value={b.id}>{label(b)}</option>)}</optgroup> : null; })}</select></div></div>
+        <div className="field"><label>Year</label><div className="select"><select name="year" defaultValue={2021}>{years.map((y) => <option key={y}>{y}</option>)}</select></div></div>
+        <div className="field full"><label>Note</label><input className="input" name="note" required placeholder="e.g. Exams were cancelled because of COVID-19" /></div>
+        <div className="field full"><label>Hindi note (optional)</label><input className="input" name="note_hi" placeholder="e.g. कोविड-19 के कारण परीक्षा रद्द हुई थी" /></div>
         <div className="full"><button className="btn btn-primary">Save note</button></div>
       </form>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <b>Saved notes ({rows.length})</b>
+        {rows.length > 5 && <label className="search" style={{ minWidth: 220 }}><span className="sr">Search notes</span><input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search notes…" /></label>}
+      </div>
+      {!rows.length ? <p className="hint">No notes yet.</p> : (
+        <div className="table-wrap"><table className="table"><thead><tr><th>Board / exam</th><th>Year</th><th>Note</th><th></th></tr></thead><tbody>{shown.map((r) => (
+          <tr key={r.id}><td><b>{name(r.body_id)}</b></td><td>{r.year}</td><td>{r.note}{r.note_hi && <><br /><span className="hint">{r.note_hi}</span></>}</td>
+            <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>{confirm === r.id ? <><button className="btn btn-sm btn-danger" onClick={() => del(r.id)}>Yes, delete</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirm(null)}>Cancel</button></> : <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(r.id)}>Delete</button>}</td></tr>))}</tbody></table></div>)}
     </div>
   );
 }
@@ -77,6 +102,14 @@ const TEMPLATES: Record<string, string> = {
   programs: "body,name,level,name_hi",
   subjects: "body,program,name,code,name_hi",
 };
+// one example row per sheet, so the downloaded sample shows exactly what goes where
+const EXAMPLES: Record<string, string> = {
+  bodies: "school,board,Jharkhand Academic Council,JAC,झारखंड अधिविद्य परिषद,,Jharkhand,https://jac.jharkhand.gov.in",
+  programs: "JAC,Class 10,school,कक्षा 10",
+  subjects: "JAC,Class 10,Mathematics,,गणित",
+};
+const NEEDED: Record<string, string[]> = { bodies: ["category_id", "name"], programs: ["body", "name"], subjects: ["body", "program", "name"] };
+type Pending = { title: string; count: number; head: string[]; sample: string[][]; note?: string; run: () => Promise<void> };
 export function Importer() {
   const sb = supabase()!; const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
   const [cats, setCats] = useState<Cat[]>([]); const [aisheCat, setAisheCat] = useState("");
@@ -88,6 +121,18 @@ export function Importer() {
     return m;
   };
 
+  const [pending, setPending] = useState<Pending | null>(null);
+  // step 1: read the file and show what would be imported; nothing is written until "Import" is pressed
+  const previewCSV = async (kind: string, file: File) => {
+    setMsg(null);
+    try {
+      const rows = parseCSV(await file.text()); if (!rows.length) throw new Error("The file has no rows.");
+      const head = Object.keys(rows[0]); const miss = NEEDED[kind].filter((k) => !head.includes(k));
+      if (miss.length) throw new Error(`Missing column${miss.length > 1 ? "s" : ""}: ${miss.join(", ")}. Download the sample to see the layout.`);
+      setPending({ title: `${file.name} → ${kind === "bodies" ? "boards / exams / universities" : kind === "programs" ? "classes / courses" : "subjects"}`, count: rows.length, head, sample: rows.slice(0, 5).map((r) => head.map((h) => r[h] || "")), run: () => importCSV(kind, file) });
+    } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
+  };
+  const sampleFile = (kind: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`\ufeff${TEMPLATES[kind]}\n${EXAMPLES[kind]}\n`], { type: "text/csv" })); a.download = `rewind-${kind}-sample.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   const importCSV = async (kind: string, file: File) => {
     setBusy(true); setMsg(null);
     try {
@@ -123,6 +168,18 @@ export function Importer() {
       const l = w.toLowerCase(); return i && /^(of|and|the|for|in|at|on|&)$/.test(l) ? l : l.charAt(0).toUpperCase() + l.slice(1);
     }).join(" ");
     return n.replace(/'S\b/g, "'s").replace(/([-.])([a-z])/g, (_m, a: string, b: string) => a + b.toUpperCase());
+  };
+  const previewAISHE = async (file: File) => {
+    setMsg(null);
+    try {
+      const sheet = (await readXlsxFile(file)) as unknown[][];
+      const hi = sheet.findIndex((r) => r.some((c) => /aishe/i.test(String(c ?? ""))));
+      if (hi < 0) throw new Error("Couldn’t find an “AISHE Code” column in this file.");
+      const head = sheet[hi].map((c) => String(c ?? "").trim());
+      const rows = sheet.slice(hi + 1).filter((r) => r.some(Boolean));
+      setPending({ title: `${file.name} → ${cats.find((c) => c.id === aisheCat)?.name || "universities"}`, count: rows.length, head: head.slice(0, 6), sample: rows.slice(0, 5).map((r) => r.slice(0, 6).map((c) => String(c ?? ""))),
+        note: "Universities already on the site are updated (matched by AISHE code or name); new ones are added.", run: () => importAISHE(file) });
+    } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
   };
   const importAISHE = async (file: File) => {
     setBusy(true); setMsg(null);
@@ -162,23 +219,33 @@ export function Importer() {
     setBusy(false);
   };
 
-  const pick = (accept: string, fn: (f: File) => void) => (
-    <input type="file" accept={accept} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) fn(f); e.target.value = ""; }} />
+  const pick = (accept: string, fn: (f: File) => void, text: string) => (
+    <label className={`btn file-btn${busy ? " disabled" : ""}`}><input type="file" accept={accept} disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) fn(f); e.target.value = ""; }} />{text}</label>
   );
+  const commit = async () => { if (!pending) return; const p = pending; setPending(null); await p.run(); };
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <Msg m={msg} />{busy && <p className="hint">Importing…</p>}
+      <Msg m={msg} />{busy && <p className="run-bar" role="status"><span className="rw-spin sm" /> Importing… keep this tab open.</p>}
+      {pending && (
+        <div className="panel preview-box" style={{ display: "grid", gap: 10 }}>
+          <b>Check before importing: {pending.title}</b>
+          <p className="hint" style={{ margin: 0 }}>{pending.count} row{pending.count === 1 ? "" : "s"} found. First {Math.min(5, pending.count)} shown below.{pending.note ? ` ${pending.note}` : " Rows that already exist are updated, not duplicated."}</p>
+          <div className="table-wrap"><table className="table"><thead><tr>{pending.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{pending.sample.map((r, i) => <tr key={i}>{r.map((c, k) => <td key={k}>{c || <span className="hint">—</span>}</td>)}</tr>)}</tbody></table></div>
+          <div style={{ display: "flex", gap: 8 }}><button className="btn btn-primary" onClick={commit}>Import {pending.count} row{pending.count === 1 ? "" : "s"}</button><button className="btn btn-ghost" onClick={() => setPending(null)}>Cancel</button></div>
+        </div>
+      )}
       <div className="panel" style={{ display: "grid", gap: 10 }}>
-        <h2 style={{ fontSize: "1.2rem", margin: 0 }}>Official university list (AISHE)</h2>
-        <p className="hint">Download “All Universities” from the AISHE institution directory (Ministry of Education), then upload the .xlsx here. Re-import every year: existing rows are updated by AISHE code, new ones are added.</p>
+        <h3 className="imp-h">Official university list (AISHE)</h3>
+        <p className="hint" style={{ margin: 0 }}>Download “All Universities” from the AISHE institution directory (Ministry of Education), then upload the .xlsx here. Re-import every year: existing rows are updated by AISHE code, new ones are added.</p>
         <div className="form-grid"><div className="field"><label>Put universities in</label><div className="select"><select value={aisheCat} onChange={(e) => setAisheCat(e.target.value)}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div></div>
-          <div className="field"><label>AISHE file (.xlsx)</label>{pick(".xlsx", importAISHE)}</div></div>
+          <div className="field"><label>AISHE file (.xlsx)</label>{pick(".xlsx", previewAISHE, "Choose .xlsx file…")}</div></div>
       </div>
       {Object.entries(TEMPLATES).map(([k, head]) => (
-        <div className="panel" key={k} style={{ display: "grid", gap: 8 }}>
-          <h2 style={{ fontSize: "1.2rem", margin: 0, textTransform: "capitalize" }}>Import {k === "bodies" ? "boards / exams / universities" : k === "programs" ? "classes / courses" : "subjects"} (CSV)</h2>
-          <p className="hint">Columns: <code>{head}</code>{k !== "bodies" && <> · <code>body</code> matches a short name, full name or AISHE code</>}. Existing rows are updated, not duplicated.</p>
-          {pick(".csv,text/csv", (f) => importCSV(k, f))}
+        <div className="panel" key={k} style={{ display: "grid", gap: 10 }}>
+          <h3 className="imp-h">{k === "bodies" ? "Boards, exams and universities" : k === "programs" ? "Classes and courses" : "Subjects"} <span className="hint">(CSV)</span></h3>
+          <div className="cols">{head.split(",").map((c) => <span key={c} className={NEEDED[k].includes(c) ? "need" : ""}>{c}</span>)}</div>
+          <p className="hint" style={{ margin: 0 }}>Bold columns are required.{k !== "bodies" && <> <b>body</b> can be the short name, full name or AISHE code.</>} Existing rows are updated, not duplicated.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{pick(".csv,text/csv", (f) => previewCSV(k, f), "Choose CSV file…")}<button type="button" className="btn btn-ghost" onClick={() => sampleFile(k)}>Download sample</button></div>
         </div>
       ))}
     </div>
@@ -289,19 +356,19 @@ export function Uploader() {
 
   return (
     <div className="panel" style={{ display: "grid", gap: 16 }}>
-      <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>1. Where do these papers belong?</h2><p className="hint">Missing a board, course or subject? Add it in the Catalog tab first.</p></div>
+      <div><h3 className="imp-h">1. Where do these papers belong?</h3><p className="hint">Missing a board or course? <button type="button" className="link-btn" onClick={() => goTab("catalog")}>Add it in the Catalog →</button> (new subjects are made from the file names).</p></div>
       <div className="form-grid">
         <div className="field"><label>Category</label><div className="select"><select value={cat} onChange={(e) => { setCat(e.target.value); setBody(""); }}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div></div>
         <div className="field"><label>Find board / exam / university</label><input className="input" value={bodyQ} onChange={(e) => setBodyQ(e.target.value)} placeholder="Type to filter…" /></div>
         <div className="field full"><label>Board / exam / university</label><div className="select"><select value={body} onChange={(e) => setBody(e.target.value)}><option value="">Choose…</option>{bodyOpts.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}</select></div></div>
-        <div className="field"><label>Class / course</label><div className="select"><select value={program} onChange={(e) => setProgram(e.target.value)} disabled={!body}><option value="">{body ? (programs.length ? "Choose…" : "None yet: add in Catalog") : "—"}</option>{programs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div></div>
+        <div className="field"><label>Class / course</label><div className="select"><select value={program} onChange={(e) => setProgram(e.target.value)} disabled={!body}><option value="">{body ? (programs.length ? "Choose…" : "None yet — add one in the Catalog") : "Pick a board first"}</option>{programs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div></div>
         <div className="field"><label>Session / shift / term</label><input className="input" value={variant} onChange={(e) => setVariant(e.target.value)} placeholder="Main exam, Session 1, June TEE…" /></div>
-        <div className="field"><label>Language</label><input className="input" value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="English, Hindi, Bilingual…" /></div>
+        <div className="field"><label>Language</label><LangSelect value={language} onChange={setLanguage} /></div>
         <div className="field"><label>Default year</label><div className="select"><select value={defYear} onChange={(e) => setDefYear(e.target.value)}>{years.map((y) => <option key={y}>{y}</option>)}</select></div></div>
         <label className="check"><input type="checkbox" checked={solutions} onChange={(e) => setSolutions(e.target.checked)} /> Includes solutions / answer key</label>
         <label className="check"><input type="checkbox" checked={memory} onChange={(e) => setMemory(e.target.checked)} /> Memory-based (not an official paper)</label>
       </div>
-      <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>2. Add PDFs</h2><p className="hint">If the file name contains the subject and year (e.g. <code>Physics 2023.pdf</code>), they fill in automatically.</p></div>
+      <div><h3 className="imp-h">2. Add PDFs</h3><p className="hint">If the file name contains the subject and year (e.g. <code>Physics 2023.pdf</code>), they fill in automatically.</p></div>
       <label className={`drop ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
         <input type="file" accept="application/pdf,.pdf,.zip,application/zip" multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <b>Tap to choose PDFs or ZIPs, or drop them here</b><span className="hint">No AI used · a ZIP like <code>Mathematics.zip</code> becomes one paper per set · new subjects are created from the names</span>
@@ -327,29 +394,90 @@ export function Uploader() {
 }
 
 /* ---------------- Manage papers ---------------- */
-type Row = { id: string; year: number; variant: string; language: string; downloads: number; published: boolean; file_path: string; body_short: string; program: string; subject: string };
+type Row = { id: string; year: number; variant: string; language: string; published: boolean; file_path: string | null; has_content: boolean; body_id: string; body_short: string; program_id: string; program: string; subject_id: string; subject: string; created_at: string };
+const MPAGE = 50;
 export function Manager() {
-  const sb = supabase()!; const [rows, setRows] = useState<Row[]>([]); const [q, setQ] = useState(""); const [loading, setLoading] = useState(true); const [confirm, setConfirm] = useState<string | null>(null);
+  const sb = supabase()!; const [rows, setRows] = useState<Row[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
+  const [q, setQ] = useState(""); const [body, setBody] = useState(""); const [year, setYear] = useState(""); const [live, setLive] = useState(""); const [sort, setSort] = useState("new"); const [page, setPage] = useState(0);
+  const [bodies, setBodies] = useState<Body[]>([]); const [open, setOpen] = useState<string | null>(null);
+  const years = Array.from({ length: YEARS_BACK + 12 }, (_, i) => CURRENT_YEAR - i);
+  useEffect(() => { fetchAll<Body>(sb, "bodies").then((b) => setBodies(b.filter((x) => x.active))); }, [sb]);
+  useEffect(() => { setPage(0); }, [q, body, year, live, sort]);
   const load = useCallback(async () => {
     setLoading(true);
-    let query = sb.from("paper_catalog").select("id,year,variant,language,downloads,published,file_path,body_short,program,subject").order("created_at", { ascending: false }).limit(100);
+    let query = sb.from("paper_catalog").select("id,year,variant,language,published,file_path,has_content,body_id,body_short,program_id,program,subject_id,subject,created_at", { count: "exact" });
     for (const tk of q.toLowerCase().split(/\s+/).filter(Boolean)) query = query.ilike("search", `%${tk.replace(/[%,()]/g, "")}%`);
-    const { data } = await query; setRows((data || []) as Row[]); setLoading(false);
-  }, [sb, q]);
+    if (body) query = query.eq("body_id", body); if (year) query = query.eq("year", Number(year)); if (live) query = query.eq("published", live === "live");
+    query = sort === "year" ? query.order("year", { ascending: false }).order("subject") : sort === "az" ? query.order("subject").order("year", { ascending: false }) : query.order("created_at", { ascending: false });
+    const { data, count, error } = await query.range(page * MPAGE, page * MPAGE + MPAGE - 1);
+    if (error) setMsg({ ok: false, t: error.message });
+    setRows((data || []) as Row[]); setTotal(count || 0); setLoading(false);
+  }, [sb, q, body, year, live, sort, page]);
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
-  const toggle = async (r: Row) => { const { error } = await sb.from("papers").update({ published: !r.published }).eq("id", r.id); if (!error) setRows((x) => x.map((y) => (y.id === r.id ? { ...y, published: !r.published } : y))); };
-  const remove = async (r: Row) => { await removePaperFiles(sb, [r.file_path]); const { error } = await sb.from("papers").delete().eq("id", r.id); if (!error) setRows((x) => x.filter((y) => y.id !== r.id)); setConfirm(null); };
+  const toggle = async (r: Row) => {
+    setRows((x) => x.map((y) => (y.id === r.id ? { ...y, published: !r.published } : y)));
+    const { error } = await sb.from("papers").update({ published: !r.published }).eq("id", r.id);
+    if (error) { setRows((x) => x.map((y) => (y.id === r.id ? { ...y, published: r.published } : y))); setMsg({ ok: false, t: `Couldn’t change ${r.subject} ${r.year}: ${error.message}` }); }
+    else setMsg({ ok: true, t: `${r.body_short} · ${r.subject} ${r.year} is now ${r.published ? "hidden from students" : "live"}.` });
+  };
+  const pages = Math.max(1, Math.ceil(total / MPAGE));
   return (
-    <div className="panel">
-      <label className="search" style={{ marginBottom: 14 }}><span className="sr">Search</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: cbse 12 physics 2023" /></label>
-      <div className="table-wrap"><table className="table"><thead><tr><th>Paper</th><th>Year</th><th>Downloads</th><th>Live</th><th></th></tr></thead><tbody>
-        {rows.map((r) => (
-          <tr key={r.id}><td><b>{r.body_short} · {r.subject}</b><br /><span className="hint">{r.program} · {r.variant} · {r.language}</span></td><td>{r.year}</td><td>{r.downloads}</td>
-            <td><button className="toggle" role="switch" aria-checked={r.published} aria-label="Published" onClick={() => toggle(r)} /></td>
-            <td style={{ whiteSpace: "nowrap", textAlign: "right" }}><a className="btn btn-sm btn-ghost" href={`/paper/${r.id}`} target="_blank" rel="noopener">Open</a>
-              {confirm === r.id ? <><button className="btn btn-sm btn-danger" onClick={() => remove(r)}>Yes, delete</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirm(null)}>Cancel</button></> : <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(r.id)}>Delete</button>}</td></tr>
-        ))}</tbody></table></div>
-      {!loading && !rows.length && <p className="hint" style={{ textAlign: "center", padding: 20 }}>No papers found.</p>}
+    <div className="panel" style={{ display: "grid", gap: 12 }}>
+      <div className="mgr-filters">
+        <label className="search mgr-q"><span className="sr">Search</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: cbse 12 physics 2023" /></label>
+        <div className="select"><select aria-label="Board" value={body} onChange={(e) => setBody(e.target.value)}><option value="">All boards</option>{bodies.map((b) => <option key={b.id} value={b.id}>{label(b)}</option>)}</select></div>
+        <div className="select"><select aria-label="Year" value={year} onChange={(e) => setYear(e.target.value)}><option value="">All years</option>{years.map((y) => <option key={y}>{y}</option>)}</select></div>
+        <div className="select"><select aria-label="Shown" value={live} onChange={(e) => setLive(e.target.value)}><option value="">Live and hidden</option><option value="live">Live only</option><option value="hidden">Hidden only</option></select></div>
+        <div className="select"><select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}><option value="new">Newest first</option><option value="year">By exam year</option><option value="az">Subject A–Z</option></select></div>
+      </div>
+      <Msg m={msg} />
+      <div className="pager"><span className="hint">{loading ? "Loading…" : total ? `Showing ${page * MPAGE + 1}–${Math.min(total, page * MPAGE + MPAGE)} of ${total.toLocaleString("en-IN")} papers` : "No papers found."}</span>
+        {pages > 1 && <span style={{ display: "flex", gap: 6 }}><button className="btn btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← Previous</button><button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button></span>}</div>
+      <div className="table-wrap"><table className="table mgr-table"><thead><tr><th>Paper</th><th>Year</th><th>Live</th><th></th></tr></thead><tbody>
+        {rows.map((r) => (<Fragment key={r.id}>
+          <tr className={open === r.id ? "open" : ""}><td><b>{r.body_short} · {r.subject}</b><br /><span className="hint">{r.program} · {r.variant} · {r.language}{r.has_content ? " · retyped" : ""} · added {fmtDate(r.created_at)}</span></td><td>{r.year}</td>
+            <td><button className="toggle" role="switch" aria-checked={r.published} aria-label={r.published ? "Live — tap to hide" : "Hidden — tap to make live"} title={r.published ? "Live — tap to hide" : "Hidden — tap to make live"} onClick={() => toggle(r)} /></td>
+            <td style={{ whiteSpace: "nowrap", textAlign: "right" }}><button className="btn btn-sm" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? "Close" : "Edit"}</button><a className="btn btn-sm btn-ghost" href={`/paper/${r.id}`} target="_blank" rel="noopener">Open ↗</a></td></tr>
+          {open === r.id && <tr className="mgr-edit"><td colSpan={4}><PaperEdit r={r} onDone={(t, gone) => { setMsg({ ok: true, t }); setOpen(null); if (gone) setRows((x) => x.filter((y) => y.id !== r.id)); else load(); }} onError={(t) => setMsg({ ok: false, t })} /></td></tr>}
+        </Fragment>))}</tbody></table></div>
+      {pages > 1 && <div className="pager"><span className="hint">Page {page + 1} of {pages}</span><span style={{ display: "flex", gap: 6 }}><button className="btn btn-sm" disabled={page === 0} onClick={() => { setPage(page - 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}>← Previous</button><button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => { setPage(page + 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Next →</button></span></div>}
+    </div>
+  );
+}
+
+// Fix a paper's details in place: subject (within its course), year, session, language. Deleting lives here too,
+// away from the everyday buttons.
+function PaperEdit({ r, onDone, onError }: { r: Row; onDone: (msg: string, gone?: boolean) => void; onError: (msg: string) => void }) {
+  const sb = supabase()!; const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [subject, setSubject] = useState(r.subject_id); const [year, setYear] = useState(String(r.year)); const [variant, setVariant] = useState(r.variant); const [language, setLanguage] = useState(r.language);
+  const [busy, setBusy] = useState(false); const [sure, setSure] = useState(false);
+  useEffect(() => { sb.from("subjects").select("*").eq("program_id", r.program_id).order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, r.program_id]);
+  const years = Array.from({ length: YEARS_BACK + 12 }, (_, i) => CURRENT_YEAR - i);
+  const changed = subject !== r.subject_id || Number(year) !== r.year || variant.trim() !== r.variant || language !== r.language;
+  const save = async () => {
+    setBusy(true);
+    const { error } = await sb.from("papers").update({ subject_id: subject, year: Number(year), variant: variant.trim() || "Main exam", language: language || "English" }).eq("id", r.id);
+    setBusy(false);
+    if (error) onError(error.code === "23505" ? "Another paper already has exactly these details (same subject, year, session and language). Change one of them, or delete the duplicate." : error.message);
+    else onDone(`Saved: ${subjects.find((s) => s.id === subject)?.name || r.subject} ${year}`);
+  };
+  const remove = async () => {
+    setBusy(true);
+    if (r.file_path) await removePaperFiles(sb, [r.file_path]);
+    const { error } = await sb.from("papers").delete().eq("id", r.id); setBusy(false);
+    if (error) onError(error.message); else onDone(`Deleted ${r.body_short} · ${r.subject} ${r.year}`, true);
+  };
+  return (
+    <div className="form-grid paper-edit">
+      <div className="field"><label>Subject <span className="hint">({r.program})</span></label><div className="select"><select value={subject} onChange={(e) => setSubject(e.target.value)}>{!subjects.some((s) => s.id === subject) && <option value={subject}>{r.subject}</option>}{subjects.map((s) => <option key={s.id} value={s.id}>{s.code ? `${s.code} · ` : ""}{s.name}</option>)}</select></div></div>
+      <div className="field"><label>Year</label><div className="select"><select value={year} onChange={(e) => setYear(e.target.value)}>{!years.includes(r.year) && <option>{r.year}</option>}{years.map((y) => <option key={y}>{y}</option>)}</select></div></div>
+      <div className="field"><label>Session</label><input className="input" value={variant} onChange={(e) => setVariant(e.target.value)} placeholder="Main exam, Semester 3, Supplementary…" /></div>
+      <div className="field"><label>Language</label><LangSelect value={language} onChange={setLanguage} /></div>
+      <div className="full pe-act">
+        <span style={{ display: "flex", gap: 8 }}><button className="btn btn-primary btn-sm" disabled={!changed || busy} onClick={save}>{busy ? "Saving…" : "Save changes"}</button></span>
+        <span className="pe-danger">{sure ? <><span className="hint">Delete for good? This can’t be undone.</span><button className="btn btn-sm btn-danger" disabled={busy} onClick={remove}>Yes, delete</button><button className="btn btn-sm btn-ghost" onClick={() => setSure(false)}>Cancel</button></>
+          : <button className="btn btn-sm btn-ghost btn-danger" onClick={() => setSure(true)}>Delete paper…</button>}</span>
+      </div>
     </div>
   );
 }

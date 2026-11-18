@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, isConfigured } from "@/lib/supabase";
 import Catalog from "./admin/Catalog";
@@ -10,45 +10,104 @@ import Searches from "./admin/Searches";
 import { Turnstile } from "./Turnstile";
 import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections";
 
-const TABS = [["inbox", "Inbox"], ["requests", "Requests"], ["searches", "Searches"], ["sources", "Auto-fetch"], ["upload", "Upload papers"], ["manage", "Manage papers"], ["catalog", "Catalog"], ["categories", "Categories"], ["import", "Import"], ["notes", "Year notes"]] as const;
-type Tab = (typeof TABS)[number][0];
+// The admin sections, grouped the way the work happens: what needs you now, the papers themselves, the structure of
+// the site, and what students look for. Each tab has its own address (/admin?tab=…) so refresh and Back work.
+const GROUPS = [
+  { name: "Needs you", tabs: [["inbox", "Inbox", "Papers that couldn’t be filed on their own. Check the details, then approve or reject."], ["requests", "Requests", "Papers students asked for with the “Can’t find your paper?” form."]] },
+  { name: "Papers", tabs: [["upload", "Upload papers", "Add new papers — let the AI read them, or upload official PDFs as they are."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites the site checks every day for new papers."]] },
+  { name: "Site structure", tabs: [["catalog", "Catalog", "Boards, universities and exams → their classes and courses → subjects."], ["categories", "Categories", "The main groups students browse by, like School Boards or Govt Jobs."], ["notes", "Year notes", "Explain a missing year to students, e.g. “Exam cancelled because of COVID-19”."], ["import", "Import", "Add many boards, courses or subjects at once from a spreadsheet."]] },
+  { name: "Insights", tabs: [["searches", "Searches", "What students type into search — and what found nothing."]] },
+] as const;
+type Tab = (typeof GROUPS)[number]["tabs"][number][0];
+const ALL = (GROUPS as unknown as { tabs: [Tab, string, string][] }[]).flatMap((g) => g.tabs);
+const isTab = (t: string | null): t is Tab => ALL.some(([k]) => k === t);
 
 export default function AdminApp() {
   const sb = supabase();
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<Tab>("inbox");
+  const [tab, setTabState] = useState<Tab>("inbox");
+  // the tab lives in the address: refresh keeps it, Back goes to the previous tab
+  useEffect(() => {
+    const read = () => { const t = new URLSearchParams(location.search).get("tab"); setTabState(isTab(t) ? t : "inbox"); };
+    read(); addEventListener("popstate", read); return () => removeEventListener("popstate", read);
+  }, []);
+  const setTab = useCallback((t: Tab) => {
+    setTabState(t);
+    const u = new URL(location.href); u.search = t === "inbox" ? "" : `?tab=${t}`;
+    if (u.href !== location.href) history.pushState(null, "", u);
+    window.scrollTo({ top: 0 });
+  }, []);
+  // admin is a work screen: the student site's menus, footer and bottom bar step aside (see .admin-on in CSS)
+  useEffect(() => { document.documentElement.classList.add("admin-on"); return () => document.documentElement.classList.remove("admin-on"); }, []);
+  // other parts of admin can send you to a tab ("Add it in the Catalog")
+  useEffect(() => { const go = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (isTab(t)) setTab(t); }; addEventListener("rw:admin-tab", go); return () => removeEventListener("rw:admin-tab", go); }, [setTab]);
   useEffect(() => {
     if (!sb) return;
     sb.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, [sb]);
-  const [toReview, setToReview] = useState(0);
+  const [counts, setCounts] = useState<{ inbox: number; requests: number }>({ inbox: 0, requests: 0 });
   useEffect(() => {
     if (!sb || !isAdmin) return;
-    const count = () => sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review").then(({ count: c }) => setToReview(c || 0));
+    const count = async () => {
+      const [a, b] = await Promise.all([
+        sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
+        sb.from("paper_requests").select("id", { count: "exact", head: true }).eq("status", "open"),
+      ]);
+      setCounts({ inbox: a.count || 0, requests: b.count || 0 });
+    };
     count(); const t = setInterval(count, 30_000);
-    window.addEventListener("focus", count); window.addEventListener("rw:inbox", count);
-    return () => { clearInterval(t); window.removeEventListener("focus", count); window.removeEventListener("rw:inbox", count); };
+    addEventListener("focus", count); addEventListener("rw:inbox", count);
+    return () => { clearInterval(t); removeEventListener("focus", count); removeEventListener("rw:inbox", count); };
   }, [sb, isAdmin, tab]);
   useEffect(() => { if (!sb || !session) { setIsAdmin(null); return; } sb.rpc("is_admin").then(({ data }) => setIsAdmin(Boolean(data))); }, [sb, session]);
 
   if (!isConfigured || !sb) return <main className="wrap admin"><div className="panel"><h1 style={{ fontSize: "1.6rem" }}>Connect Supabase first</h1><p className="hint">Add the environment variables from the README, then reload.</p></div></main>;
   if (!session) return <Login />;
+  const current = ALL.find(([k]) => k === tab)!;
+  const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
   return (
     <main className="wrap admin">
-      <div className="sec-head"><h1 style={{ fontSize: "clamp(1.6rem,4vw,2.2rem)" }}>Admin</h1>
-        <span className="hint" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>{session.user.email}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
+      <div className="admin-top"><h1>Admin</h1>
+        <span className="hint admin-who">{session.user.email}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
       {isAdmin === false ? (
         <div className="panel"><div className="msg err">This account doesn’t have admin access.</div><p className="hint">Admin rights are granted in the database (see the README). Student accounts can only sync saved papers.</p></div>
       ) : isAdmin === null ? <p className="hint">Checking access…</p> : (
         <div className="admin-grid">
-          <nav className="admin-nav" aria-label="Admin sections">{TABS.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}>{l}{k === "inbox" && toReview > 0 && <span className="nav-badge" aria-label={`${toReview} papers to review`}>{toReview > 99 ? "99+" : toReview}</span>}</button>)}</nav>
-          <div>{tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "sources" ? <Sources /> : tab === "upload" ? <div style={{ display: "grid", gap: 16 }}><SmartUpload admin /><details className="panel" open><summary style={{ cursor: "pointer" }}><b>Manual upload — no AI</b> <span className="hint">— best for official board papers (CBSE ZIPs etc.): pick board and class once, drop the files, and they go live as they are</span></summary><div style={{ marginTop: 12 }}><Uploader /></div></details></div> : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}</div>
+          <nav className="admin-nav" aria-label="Admin sections">
+            {GROUPS.map((g) => <div key={g.name} className="an-group"><span className="an-head">{g.name}</span>
+              {g.tabs.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}><span>{l}</span>{badge(k)}</button>)}</div>)}
+          </nav>
+          {/* phones: one tidy menu instead of a sideways strip of tabs */}
+          <div className="admin-pick select"><select aria-label="Admin section" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
+            {GROUPS.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
+          </select></div>
+          <section className="admin-main" aria-labelledby="admin-title">
+            <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
+            {tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
+              : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}
+          </section>
         </div>
       )}
     </main>
+  );
+}
+
+// Two ways to add papers, one at a time so it's clear which to use.
+function UploadTab() {
+  const [mode, setMode] = useState<"smart" | "bulk">("smart");
+  useEffect(() => { try { const m = localStorage.getItem("rw-admin-upload"); if (m === "bulk" || m === "smart") setMode(m); } catch { /* private mode */ } }, []);
+  const pick = (m: "smart" | "bulk") => { setMode(m); try { localStorage.setItem("rw-admin-upload", m); } catch { /* ignore */ } };
+  return (
+    <div style={{ display: "grid", gap: 14 }}>
+      <div className="up-modes" role="tablist" aria-label="Upload method">
+        <button role="tab" aria-selected={mode === "smart"} onClick={() => pick("smart")}><b>Smart upload</b><span>The AI reads each paper and files it — for scans, photos and papers from other sites.</span></button>
+        <button role="tab" aria-selected={mode === "bulk"} onClick={() => pick("bulk")}><b>Official PDFs (no AI)</b><span>Pick the board and class once, drop many PDFs or ZIPs, and they go live as they are.</span></button>
+      </div>
+      {mode === "smart" ? <div className="panel"><SmartUpload admin /></div> : <Uploader />}
+    </div>
   );
 }
 

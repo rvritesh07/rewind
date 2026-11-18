@@ -38,5 +38,5 @@ if(/(?:^|; )(sky|theme)=/.test(c)){document.cookie="sky=; path=/; max-age=0";doc
 var auto=!L;if(auto)L=(matchMedia("(prefers-color-scheme: dark)").matches||h>=${NIGHT_FROM}||h<${DAY_FROM})?"night":h>=${DUSK_FROM}?"sunset":"day";
 d.dataset.theme=L==="night"?"dark":"light";if(auto)d.dataset.auto="1";d.dataset.sky=L;
 d.dataset.tod=h<5?"late":h<12?"morning":h<${DUSK_FROM}?"afternoon":h<${NIGHT_FROM}?"evening":"night";
-var home=location.pathname==="/";if(home&&scrollY<60){d.classList.add("sky-home-on","sky-top");d.style.setProperty("--hdr","0")}
+if(location.pathname.indexOf("/admin")===0)d.classList.add("admin-on");var home=location.pathname==="/";if(home&&scrollY<60){d.classList.add("sky-home-on","sky-top");d.style.setProperty("--hdr","0")}
 if(home){var l=document.createElement("link");l.rel="preload";l.as="image";l.href="/sky/sky-"+L+".avif";l.setAttribute("fetchpriority","high");document.head.appendChild(l)}}catch(e){}})();`;

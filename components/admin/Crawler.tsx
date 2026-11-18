@@ -7,7 +7,7 @@ import type { PaperContent } from "@/lib/rebuild/types";
 import type { Paper } from "@/lib/types";
 import PaperDoc from "../PaperDoc";
 import { ScanDoc } from "../PaperViews";
-import { Msg, fetchAll, label, type Body, type Program, type Subject } from "./shared";
+import { Msg, fetchAll, fmtDate, fmtDateTime, label, LangSelect, type Body, type Program, type Subject } from "./shared";
 
 // Admin preview of a stored PDF (crawler finds aren't public, so they open through a short admin-only link).
 async function previewFile(path: string) {
@@ -74,7 +74,7 @@ export function Sources() {
     const { error } = id ? await sb.from("crawl_sources").update(row).eq("id", id) : await sb.from("crawl_sources").insert(row);
     setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Source saved" }); if (!error) { setEdit(null); load(); }
   };
-  const del = async (id: string) => { const { error } = await sb.from("crawl_sources").delete().eq("id", id); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Source deleted" }); setEdit(null); load(); };
+  const del = async (id: string) => { if (!window.confirm("Delete this source? Papers already on the site stay; the daily check of this page stops.")) return; const { error } = await sb.from("crawl_sources").delete().eq("id", id); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Source deleted" }); setEdit(null); load(); };
   // Keeps running rounds (each ~1 minute on the server) until the queue is empty or "Stop" is pressed.
   const stop = useRef(false);
   const go = async (id?: string) => {
@@ -125,24 +125,28 @@ export function Sources() {
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <div className="panel" style={{ display: "grid", gap: 10 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>Official sources</h2><p className="hint">Pages the crawler reads every day. Add official sites only (boards, NTA, UPSC, IITs, universities).</p></div>
-          <div style={{ display: "flex", gap: 8 }}>{busy ? <button className="btn" onClick={() => { stop.current = true; }}>Stop after this round</button> : <button className="btn" onClick={() => go()}>Run all now</button>}<button className="btn btn-primary" onClick={() => setEdit({ ...BLANK })}>Add source</button></div>
+      <div className="panel" style={{ display: "grid", gap: 12 }}>
+        <div className="src-bar">
+          <p className="hint" style={{ margin: 0 }}>Add official sites only (boards, NTA, UPSC, IITs, universities). Each source is read once a day; “Run” reads it now.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {busy ? <button className="btn" onClick={() => { stop.current = true; }}>Stop after this round</button> : <button className="btn" onClick={() => go()} title="Read every switched-on source now">Run all now</button>}
+            <button className="btn btn-primary" onClick={() => { setEdit({ ...BLANK }); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>+ Add source</button></div>
         </div>
+        {busy && <div className="run-bar" role="status"><span className="rw-spin sm" /> Running… this can take a few minutes — keep this tab open.</div>}
         <Msg m={msg} />
-        <div className="table-wrap"><table className="table"><thead><tr><th>Source</th><th>Board / exam</th><th>Published</th><th>Review</th><th>Queued</th><th>Last run</th><th></th></tr></thead><tbody>
+        <div className="table-wrap"><table className="table src-table"><thead><tr><th>Source</th><th>On</th><th title="Papers live on the site">Live</th><th title="Waiting in the Inbox">Inbox</th><th title="Links found, not read yet">Queued</th><th>Last run</th></tr></thead><tbody>
           {rows.map((s) => (
-            <tr key={s.id}><td><b>{s.name}</b>{!s.enabled && <span className="hint"> (off)</span>}<br /><a className="hint" href={s.url} target="_blank" rel="noopener">{s.url.replace(/^https?:\/\//, "").slice(0, 50)}</a></td>
-              <td>{bodyName(s.body_id)}</td><td>{counts[s.id!]?.published ?? "…"}</td><td>{counts[s.id!]?.review ?? "…"}</td><td>{counts[s.id!]?.new ?? "…"}</td>
-              <td className="hint">{s.last_run_at ? new Date(s.last_run_at).toLocaleString() : "Never"}<br />{s.last_status}{s.ignore_robots && <><br /><b title={s.permission_note || ""}>✓ Owner permission on record</b></>}</td>
-              <td style={{ whiteSpace: "nowrap" }}><button className="btn btn-sm" disabled={busy} onClick={() => go(s.id)}>Run</button><button className="btn btn-sm btn-ghost" onClick={() => setEdit(s)}>Edit</button></td></tr>
+            <tr key={s.id} className={s.enabled ? "" : "off"}><td><b>{s.name}</b> <span className="hint">· {bodyName(s.body_id)}</span><br /><a className="hint" href={s.url} target="_blank" rel="noopener">{s.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)}</a>
+                <div className="src-act"><button className="btn btn-sm" disabled={busy || !s.enabled} onClick={() => go(s.id)}>Run</button><button className="btn btn-sm btn-ghost" onClick={() => { setEdit(s); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>Edit</button></div></td>
+              <td><button className="toggle" role="switch" aria-checked={s.enabled} aria-label={`${s.name} on`} onClick={async () => { const { error } = await sb.from("crawl_sources").update({ enabled: !s.enabled }).eq("id", s.id!); if (error) setMsg({ ok: false, t: error.message }); else { setRows((x) => x.map((y) => (y.id === s.id ? { ...y, enabled: !s.enabled } : y))); setMsg({ ok: true, t: `${s.name} switched ${s.enabled ? "off" : "on"}` }); } }} /></td>
+              <td>{counts[s.id!]?.published ?? "…"}</td><td>{counts[s.id!]?.review ? <b>{counts[s.id!].review}</b> : counts[s.id!] ? 0 : "…"}</td><td>{counts[s.id!]?.new ?? "…"}</td>
+              <td className="hint src-last">{s.last_run_at ? fmtDateTime(s.last_run_at) : "Never"}{s.last_status && <><br /><span title={s.last_status}>{s.last_status}</span></>}{s.ignore_robots && <><br /><b title={s.permission_note || ""}>✓ Owner permission on record</b></>}</td></tr>
           ))}</tbody></table></div>
         {!rows.length && <p className="hint">No sources yet. Add one, or run <code>supabase/starter.sql</code> to load CBSE, UPSC and GATE.</p>}
       </div>
 
       {edit && (
-        <div className="panel form-grid">
+        <div className="panel form-grid" id="src-edit">
           <div className="full"><h2 style={{ fontSize: "1.2rem", margin: 0 }}>{edit.id ? `Edit ${edit.name}` : "New source"}</h2></div>
           <div className="field"><label>Name</label><input className="input" value={edit.name} onChange={(e) => set({ name: e.target.value })} placeholder="CBSE question papers" /></div>
           <div className="field"><label>Page URL</label><input className="input" value={edit.url} onChange={(e) => set({ url: e.target.value })} placeholder="https://www.cbse.gov.in/cbsenew/question-paper.html" /></div>
@@ -152,7 +156,7 @@ export function Sources() {
           {rulesEditor("variant_rules")}
           {rulesEditor("subject_rules")}
           <div className="field"><label>Default session</label><input className="input" value={edit.default_variant} onChange={(e) => set({ default_variant: e.target.value })} /></div>
-          <div className="field"><label>Language</label><input className="input" value={edit.default_language} onChange={(e) => set({ default_language: e.target.value })} /></div>
+          <div className="field"><label>Language</label><LangSelect value={edit.default_language} onChange={(v) => set({ default_language: v })} /></div>
           <div className="field"><label>Ignore papers before (year)</label><input className="input" type="number" value={edit.min_year ?? ""} onChange={(e) => set({ min_year: e.target.value ? Number(e.target.value) : null })} /></div>
           <div className="field"><label>Pages to read (follow pagination)</label><input className="input" type="number" min={1} max={50} value={edit.max_pages} onChange={(e) => set({ max_pages: Number(e.target.value) || 1 })} /></div>
           <div className="field full"><label>What this source is</label><div className="select"><select value={edit.mode || "file"} onChange={(e) => set({ mode: e.target.value as Source["mode"] })}>
@@ -185,12 +189,45 @@ type NewBody = { category_id: string; kind: string; name: string; short_name: st
 type Sugg = { body_id?: string | null; new_body?: NewBody | null; program_id?: string | null; program_name?: string | null; program_level?: string; subject_id?: string | null; subject_name?: string | null; year?: number | null; variant?: string; language?: string };
 type Item = { id: string; source_id: string | null; url: string; entry: string; link_text: string | null; row_text: string | null; heading: string | null; status: string; reason: string | null; suggested: Sugg; file_path: string | null; file_size: number | null; paper_id: string | null; created_at: string; content?: PaperContent | null; uploaded_by?: string | null };
 type Draft = { body_id: string; program_id: string; newProgram: string; subject: string; newName: string; year: string; variant: string };
+const STATUSES = [["review", "To review"], ["error", "Errors"], ["skipped", "Skipped"], ["published", "Published"], ["rejected", "Rejected"]] as const;
+const PAGE = 10;
+
+// "UG-7-SEM-HINDI-MN-4-2025.pdf" → "UG 7 SEM Hindi MN 4 2025"
+const prettyTitle = (raw: string) => {
+  let t = raw.replace(/\.pdf$/i, "").trim();
+  if (/[-_]/.test(t) && t === t.toUpperCase()) t = t.replace(/[-_]+/g, " ").toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase())
+    .replace(/\b(Ug|Pg|Mn|Mj|Mi|Sem|Ge|Sec|Aec|Vac|Dse|Cbse|Jac|Ncert|Bsc|Ba|Bcom|Ma|Msc)\b/g, (m) => m.toUpperCase());
+  return t;
+};
+// "https://www.kalindicollege.in/wp-content/uploads/2025/10/B.Voc-2.pdf" → "kalindicollege.in/…/B.Voc-2.pdf"
+const shortUrl = (u: string) => { try { const x = new URL(u); const parts = x.pathname.split("/").filter(Boolean); return `${x.hostname.replace(/^www\./, "")}${parts.length > 1 ? "/…" : ""}/${decodeURIComponent(parts.pop() || "")}`; } catch { return u; } };
+// a session the crawler left as "Main exam" when the paper clearly says which semester
+const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8" };
+const guessSession = (it: Item) => {
+  const v = it.suggested.variant || "Main exam"; if (v !== "Main exam") return v;
+  const text = [it.link_text, it.entry, it.row_text, it.heading, it.url.split("/").pop()].filter(Boolean).join(" ");
+  const m = text.match(/\b([1-8])(?:st|nd|rd|th)?[\s_-]*sem(?:ester)?\b/i) || text.match(/\bsem(?:ester)?[\s._-]*([1-8]|i{1,3}|iv|vi{0,3}|v)\b(?![,\d])/i);
+  if (!m) return v; const n = ROMAN[m[1].toLowerCase()] || m[1]; return `Semester ${n}`;
+};
+// "Sanskrit – B.A.(H)/ B.A.(P)/GE/SEC" → "Sanskrit": the part after the dash only lists which courses take the paper
+const tidySubject = (n: string) => {
+  const m = n.match(/^(.+?)\s+[–—-]\s+(.+)$/);
+  return m && /\b(B\.?\s?A|B\.?\s?Sc|B\.?\s?Com|GE|SEC|DSE|AEC|VAC|Hons|\(H\)|\(P\)|Prog)\b/i.test(m[2]) ? m[1].trim() : n;
+};
+
 export function Inbox() {
   const sb = supabase()!;
-  const [status, setStatus] = useState("review"); const [items, setItems] = useState<Item[]>([]); const [msg, setMsg] = useState<M>(null);
+  const [status, setStatusS] = useState("review"); const [from, setFrom] = useState(""); const [page, setPage] = useState(0);
+  const [items, setItems] = useState<Item[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
+  const [counts, setCounts] = useState<Record<string, number>>({});
   const [sources, setSources] = useState<{ id: string; name: string; body_id: string; default_language: string }[]>([]);
   const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]); const [subjects, setSubjects] = useState<Subject[]>([]);
   const [draft, setDraft] = useState<Record<string, Draft>>({});
+  const listTop = useRef<HTMLDivElement>(null);
+  const setStatus = (s: string) => { setStatusS(s); setPage(0); };
+  // limit a query to the picked source ("" = all, "__upload" = uploads)
+  type Filt = { eq: (c: string, v: string) => unknown; is: (c: string, v: null) => unknown };
+  const scoped = useCallback(<Q,>(q: Q): Q => { const f = q as unknown as Filt; return (from === "__upload" ? f.is("source_id", null) : from ? f.eq("source_id", from) : q) as Q; }, [from]);
   const loadBodies = useCallback(async (ids: string[]) => {
     const need = ids.filter(Boolean); if (!need.length) return;
     const { data: ps } = await sb.from("programs").select("*").in("body_id", need).order("name");
@@ -199,28 +236,46 @@ export function Inbox() {
     setPrograms((o) => [...o.filter((x) => !need.includes(x.body_id)), ...((ps || []) as Program[])]);
     setSubjects((o) => [...o.filter((x) => !pids.includes(x.program_id)), ...((ss || []) as Subject[])]);
   }, [sb]);
+  const loadCounts = useCallback(async () => {
+    const r = await Promise.all(STATUSES.map(([st]) => scoped(sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", st))));
+    setCounts(Object.fromEntries(STATUSES.map(([st], i) => [st, r[i].count || 0])));
+    window.dispatchEvent(new Event("rw:inbox")); // keep the Inbox number in the menu current
+  }, [sb, scoped]);
   const load = useCallback(async () => {
-    const { data } = await sb.from("crawl_items").select("*").eq("status", status).order("created_at", { ascending: false }).limit(60);
-    const its = (data || []) as Item[]; setItems(its);
-    const src = await fetchAll<{ id: string; name: string; body_id: string; default_language: string }>(sb, "crawl_sources", "id,name,body_id,default_language", "name"); setSources(src);
-    setBodies(await fetchAll<Body>(sb, "bodies"));
+    setLoading(true);
+    const { data, count } = await scoped(sb.from("crawl_items").select("*", { count: "exact" }).eq("status", status)).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
+    const its = (data || []) as Item[]; setItems(its); setTotal(count || 0);
+    const src = sources.length ? sources : await fetchAll<{ id: string; name: string; body_id: string; default_language: string }>(sb, "crawl_sources", "id,name,body_id,default_language", "name");
+    if (!sources.length) setSources(src);
+    if (!bodies.length) setBodies(await fetchAll<Body>(sb, "bodies"));
     const bodyOf = (i: Item) => (i.source_id ? src.find((s) => s.id === i.source_id)?.body_id : i.suggested.body_id) || "";
-    await loadBodies([...new Set([...src.map((s) => s.body_id), ...its.map(bodyOf)])]);
-    setDraft(Object.fromEntries(its.map((i) => [i.id, {
+    await loadBodies([...new Set(its.map(bodyOf))]);
+    setDraft(Object.fromEntries(its.map((i) => { const name = i.suggested.subject_name ? tidySubject(i.suggested.subject_name) : ""; return [i.id, {
       body_id: bodyOf(i) || (i.suggested.new_body ? "__new" : ""),
       program_id: i.suggested.program_id || (i.suggested.program_name ? "__new" : ""), newProgram: i.suggested.program_name || "",
-      subject: i.suggested.subject_id || (i.suggested.subject_name ? "__new" : ""), newName: i.suggested.subject_name || "",
-      year: String(i.suggested.year || ""), variant: i.suggested.variant || "Main exam" }])));
-  }, [sb, status, loadBodies]);
+      subject: i.suggested.subject_id || (name ? "__new" : ""), newName: name,
+      year: String(i.suggested.year || ""), variant: guessSession(i) }]; })));
+    setLoading(false);
+  }, [sb, status, page, scoped, loadBodies]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { window.dispatchEvent(new Event("rw:inbox")); }, [items]); // keep the Inbox count in the menu current
+  useEffect(() => { loadCounts(); }, [loadCounts]);
+  useEffect(() => { setPage(0); }, [from]);
   const src = (id: string | null) => sources.find((s) => s.id === id);
   const set = (id: string, p: Partial<Draft>) => setDraft((d) => ({ ...d, [id]: { ...d[id], ...p } }));
+  const titleOf = (it: Item) => prettyTitle(it.row_text?.split(" · ")[0] || it.link_text || it.entry || it.url.split("/").pop() || "Untitled");
 
-  const approve = async (it: Item) => {
+  // after an item is handled: say what happened, update the numbers, and move to the next item
+  const done = (it: Item, what: string) => {
+    const idx = items.findIndex((x) => x.id === it.id); const left = items.filter((x) => x.id !== it.id);
+    setItems(left); setTotal((t) => Math.max(0, t - 1)); setMsg({ ok: true, t: `${what}: ${titleOf(it)}` }); loadCounts();
+    if (!left.length) { load(); return; }
+    const next = left[Math.min(idx, left.length - 1)];
+    requestAnimationFrame(() => document.getElementById(`inbox-${next.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const approve = async (it: Item, quiet = false) => {
     const d = draft[it.id];
-    if (!d?.body_id || !d.program_id || !d.year || !(d.subject && (d.subject !== "__new" || d.newName.trim())) || (d.program_id === "__new" && !d.newProgram.trim())) { setMsg({ ok: false, t: "Pick board, class/course, subject and year first." }); return false; }
-    if (!it.file_path && !it.content) { setMsg({ ok: false, t: "This item has no downloaded file. Use Retry." }); return false; }
+    if (!d?.body_id || !d.program_id || !d.year || !(d.subject && (d.subject !== "__new" || d.newName.trim())) || (d.program_id === "__new" && !d.newProgram.trim())) { if (!quiet) setMsg({ ok: false, t: "Pick board, class/course, subject and year first." }); return false; }
+    if (!it.file_path && !it.content) { if (!quiet) setMsg({ ok: false, t: "This item has no downloaded file. Use Retry." }); return false; }
     let body_id = d.body_id;
     if (body_id === "__new") {
       const nb = it.suggested.new_body; if (!nb) { setMsg({ ok: false, t: "Pick a board / university." }); return false; }
@@ -250,37 +305,42 @@ export function Inbox() {
     }
     if (error || !p) { setMsg({ ok: false, t: error?.message || "Could not save the paper." }); return false; }
     await sb.from("crawl_items").update({ status: "published", paper_id: p.id, updated_at: new Date().toISOString() }).eq("id", it.id);
-    setItems((x) => x.filter((y) => y.id !== it.id)); return true;
+    if (!quiet) done(it, "Published"); return true;
   };
   const reject = async (it: Item) => {
     if (it.file_path) await removePaperFiles(sb, [it.file_path]);
     await sb.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).eq("id", it.id);
-    setItems((x) => x.filter((y) => y.id !== it.id));
+    done(it, status === "error" ? "Dismissed" : "Rejected");
   };
-  const retry = async (it: Item) => { await sb.from("crawl_items").update({ status: "new", reason: null }).eq("id", it.id); setItems((x) => x.filter((y) => y.id !== it.id)); setMsg({ ok: true, t: "Queued again for the next run." }); };
+  const retry = async (it: Item) => { await sb.from("crawl_items").update({ status: "new", reason: null }).eq("id", it.id); done(it, "Queued again for the next run"); };
   const complete = (d?: Draft) => Boolean(d?.body_id && d.program_id && d.year && d.subject && (d.subject !== "__new" || d.newName) && (d.program_id !== "__new" || d.newProgram));
-  // Rejects every item with this status (not just the ones on screen), removing any stored files.
+  const scopeName = from === "__upload" ? "uploads" : from ? `“${src(from)?.name || "this source"}”` : "";
+  // Rejects every item with this status (and source, if one is picked) — not just the ones on screen — removing stored files.
   const rejectAll = async () => {
-    const { count } = await sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", status);
+    const { count } = await scoped(sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", status));
     if (!count) return;
-    if (!window.confirm(`${status === "error" ? "Dismiss" : "Reject"} all ${count} item${count > 1 ? "s" : ""} in “${status}”? This can’t be undone.`)) return;
+    const verb = status === "error" ? "Dismiss" : "Reject";
+    if (!window.confirm(`${verb} all ${count} item${count > 1 ? "s" : ""} in “${STATUSES.find(([k]) => k === status)?.[1]}”${scopeName ? ` from ${scopeName}` : ""}?\n\nTheir downloaded files are deleted. This can’t be undone.`)) return;
     setMsg({ ok: true, t: `Working… 0 of ${count}` });
-    let done = 0;
+    let n = 0;
     for (;;) {
-      const { data, error } = await sb.from("crawl_items").select("id,file_path").eq("status", status).limit(200);
+      const { data, error } = await scoped(sb.from("crawl_items").select("id,file_path").eq("status", status)).limit(200);
       if (error) { setMsg({ ok: false, t: error.message }); return; }
       if (!data?.length) break;
       const files = data.map((x) => x.file_path).filter(Boolean) as string[];
       await removePaperFiles(sb, files);
       const { error: e2 } = await sb.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).in("id", data.map((x) => x.id));
       if (e2) { setMsg({ ok: false, t: e2.message }); return; }
-      done += data.length; setMsg({ ok: true, t: `Working… ${done} of ${count}` });
+      n += data.length; setMsg({ ok: true, t: `Working… ${n} of ${count}` });
     }
-    setItems([]); setMsg({ ok: true, t: `${status === "error" ? "Dismissed" : "Rejected"} ${done} item${done === 1 ? "" : "s"}.` });
+    setMsg({ ok: true, t: `${verb === "Dismiss" ? "Dismissed" : "Rejected"} ${n} item${n === 1 ? "" : "s"}.` }); setPage(0); load(); loadCounts();
   };
-  const approveAll = async () => { let n = 0; for (const it of items) if (complete(draft[it.id]) && (await approve(it))) n++; setMsg({ ok: true, t: `Approved ${n} paper(s).` }); };
+  const ready = items.filter((it) => complete(draft[it.id])).length;
+  const approveAll = async () => {
+    let n = 0; for (const it of items) if (complete(draft[it.id]) && (await approve(it, true))) n++;
+    setMsg({ ok: true, t: `Approved ${n} paper${n === 1 ? "" : "s"}.${ready > n ? ` ${ready - n} couldn’t be saved — see the message on each.` : ""}` }); load(); loadCounts();
+  };
   const bodyName = (it: Item, d?: Draft) => { const b = bodies.find((x) => x.id === d?.body_id); return b ? b.short_name || b.name : it.suggested.new_body?.short_name || it.suggested.new_body?.name || src(it.source_id)?.name || "Board"; };
-  const counts = useMemo(() => items.length, [items]);
   const [rechecking, setRechecking] = useState(false);
   const recheck = async () => {
     setRechecking(true); setMsg(null);
@@ -289,40 +349,52 @@ export function Inbox() {
       const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ action: "recheck" }) });
       const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
       if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
-      setMsg({ ok: true, t: `Re-checked ${j.checked}: ${j.published} filed and live, ${j.still} still need you.${j.figures ? ` Diagrams: ${j.figures.fixed} fixed${j.figures.pulled ? `, ${j.figures.pulled} live paper(s) taken offline until checked` : ""}.` : ""}` }); load();
+      setMsg({ ok: true, t: `Re-checked ${j.checked}: ${j.published} filed and live, ${j.still} still need you.${j.figures ? ` Diagrams: ${j.figures.fixed} fixed${j.figures.pulled ? `, ${j.figures.pulled} live paper(s) taken offline until checked` : ""}.` : ""}` }); load(); loadCounts();
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
     setRechecking(false);
   };
+  const pages = Math.max(1, Math.ceil(total / PAGE));
+  const goPage = (p: number) => { setPage(p); listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const pager = total > PAGE && (
+    <div className="pager"><button className="btn btn-sm" disabled={page === 0} onClick={() => goPage(page - 1)}>← Previous</button>
+      <span className="hint">{page * PAGE + 1}–{Math.min(total, page * PAGE + PAGE)} of {total}</span>
+      <button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => goPage(page + 1)}>Next →</button></div>
+  );
 
   return (
-    <div className="panel" style={{ display: "grid", gap: 12 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-        <div><h2 style={{ fontSize: "1.25rem", margin: 0 }}>Inbox</h2><p className="hint">Papers from Auto-fetch and uploads that couldn’t be filed with confidence. Check, fix, approve.</p></div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {status === "review" && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort the papers below again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
-          {["review", "error", "skipped", "published", "rejected"].map((s) => <button key={s} className={`btn btn-sm ${status === s ? "btn-primary" : ""}`} onClick={() => setStatus(s)}>{s}</button>)}
+    <div style={{ display: "grid", gap: 12 }}>
+      <div className="panel inbox-bar">
+        <div className="seg" role="tablist" aria-label="Show">
+          {STATUSES.map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] ?? "…"}</em></button>)}
+        </div>
+        <div className="inbox-tools">
+          <div className="select inbox-from"><select aria-label="From" value={from} onChange={(e) => setFrom(e.target.value)}>
+            <option value="">From every source</option><option value="__upload">Uploads by students &amp; admins</option>
+            {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
+          {status === "review" && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort these papers again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
+          {status === "review" && ready > 1 && <button className="btn btn-sm btn-primary" onClick={approveAll}>Approve {ready} complete on this page</button>}
         </div>
       </div>
       <Msg m={msg} />
-      {(status === "review" || status === "error") && counts > 0 && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {status === "review" && counts > 1 && <button className="btn" onClick={approveAll}>Approve all with complete details</button>}
-        <button className="btn btn-ghost btn-danger" onClick={rejectAll}>{status === "error" ? "Dismiss all" : "Reject all"}</button>
-      </div>}
-      {!items.length && <p className="hint" style={{ textAlign: "center", padding: 20 }}>Nothing here.</p>}
+      <div ref={listTop} />
+      {pager}
+      {loading && !items.length ? <p className="hint" style={{ textAlign: "center", padding: 20 }}>Loading…</p>
+        : !items.length && <div className="panel"><p className="hint" style={{ textAlign: "center", padding: 12 }}>{status === "review" ? "All clear — nothing waiting for you." : "Nothing here."}</p></div>}
       {items.map((it) => { const d = draft[it.id]; const upload = !it.source_id; const subs = subjects.filter((s) => s.program_id === d?.program_id); const progs = programs.filter((p) => p.body_id === d?.body_id); return (
-        <div key={it.id} style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 14, display: "grid", gap: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-            <div style={{ minWidth: 0 }}><b>{it.row_text?.split(" · ")[0] || it.link_text || it.entry || "Untitled"}</b>{it.entry && <span className="hint"> · {it.entry}</span>}
-              <div className="hint">{upload ? `Uploaded ${new Date(it.created_at).toLocaleDateString()}` : `${src(it.source_id)?.name} · ${it.heading}`}</div>
-              {!upload && <div className="hint" style={{ overflowWrap: "anywhere" }}><a href={it.url} target="_blank" rel="noopener">{it.url}</a></div>}
-              {it.reason && <div className="hint" style={{ color: "var(--pen)" }}>{it.reason}</div>}</div>
-            <div style={{ display: "flex", gap: 6, alignItems: "start" }}>
-              {it.file_path && <button type="button" className="btn btn-sm" onClick={() => previewFile(it.file_path!)}>Preview PDF</button>}{it.content && !upload && <a className="btn btn-sm" href={it.url} target="_blank" rel="noopener noreferrer">Original ↗</a>}
+        <div key={it.id} id={`inbox-${it.id}`} className="panel inbox-item">
+          <div className="ii-top">
+            <div style={{ minWidth: 0 }}><b className="ii-title">{titleOf(it)}</b>
+              <div className="hint">{upload ? `Uploaded ${fmtDate(it.created_at)}` : `${src(it.source_id)?.name || "Auto-fetch"}${it.heading ? ` · ${it.heading}` : ""}`}</div>
+              {!upload && <a className="hint ii-url" href={it.url} target="_blank" rel="noopener" title={it.url}>{shortUrl(it.url)}</a>}
+              {it.reason && <div className="ii-reason">{it.reason}</div>}</div>
+            <div className="ii-links">
+              {it.file_path && <button type="button" className="btn btn-sm" onClick={() => previewFile(it.file_path!)}>View PDF</button>}
+              {!upload && <a className="btn btn-sm btn-ghost" href={it.url} target="_blank" rel="noopener noreferrer">Original ↗</a>}
               {it.paper_id && <a className="btn btn-sm" href={`/paper/${it.paper_id}`} target="_blank" rel="noopener">Open on site</a>}
             </div>
           </div>
           {it.content && (
-            <details style={{ marginTop: 10 }}>
+            <details>
               <summary className="hint" style={{ cursor: "pointer" }}>Rebuilt preview · {it.content.quality?.questions ?? 0} questions · quality {it.content.quality?.score ?? 0}/100{it.content.quality?.notes?.length ? ` · ${it.content.quality.notes.join("; ")}` : ""}</summary>
               <div className="viewer has-doc" style={{ marginTop: 8 }}>
                 <PaperDoc c={it.content} p={{ body: bodyName(it, d), body_short: bodyName(it, d), program: "", variant: d?.variant || "", year: Number(d?.year) || 0, subject: d?.newName || it.suggested?.subject_name || "Paper", verified: false } as unknown as Paper} />
@@ -339,14 +411,20 @@ export function Inbox() {
               {d.program_id === "__new" && <div className="field"><label>New course name</label><input className="input" value={d.newProgram} onChange={(e) => set(it.id, { newProgram: e.target.value })} placeholder="Class 10, B.A., CGL Tier-I…" /></div>}
               <div className="field"><label>Subject</label><div className="select"><select value={d.subject} onChange={(e) => set(it.id, { subject: e.target.value })}><option value="">Choose…</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}<option value="__new">+ New subject…</option></select></div></div>
               {d.subject === "__new" && <div className="field"><label>New subject name</label><input className="input" value={d.newName} onChange={(e) => set(it.id, { newName: e.target.value })} /></div>}
-              <div className="field"><label>Year</label><input className="input" type="number" value={d.year} onChange={(e) => set(it.id, { year: e.target.value })} /></div>
-              <div className="field"><label>Session</label><input className="input" value={d.variant} onChange={(e) => set(it.id, { variant: e.target.value })} /></div>
-              <div className="full" style={{ display: "flex", gap: 8 }}><button className="btn btn-primary" onClick={async () => { if (await approve(it)) setMsg({ ok: true, t: "Published." }); }}>Approve & publish</button><button className="btn btn-ghost btn-danger" onClick={() => reject(it)}>Reject</button></div>
+              <div className="field"><label>Year</label><input className="input" type="number" inputMode="numeric" value={d.year} onChange={(e) => set(it.id, { year: e.target.value })} /></div>
+              <div className="field"><label>Session</label><input className="input" value={d.variant} onChange={(e) => set(it.id, { variant: e.target.value })} placeholder="Main exam, Semester 3, Supplementary…" /></div>
+              <div className="full ii-act"><button className="btn btn-primary" onClick={() => approve(it)}>Approve & publish</button><button className="btn btn-ghost btn-danger" onClick={() => reject(it)}>Reject</button>
+                {!complete(d) && <span className="hint">Still needed: {[!d.program_id && "class / course", !(d.subject && (d.subject !== "__new" || d.newName)) && "subject", !d.year && "year"].filter(Boolean).join(", ")}</span>}</div>
             </div>
           )}
-          {(status === "error" || status === "skipped") && !upload && <div style={{ display: "flex", gap: 8 }}><button className="btn btn-sm" onClick={() => retry(it)}>Retry</button>{status === "error" && <button className="btn btn-sm btn-ghost" onClick={() => reject(it)}>Dismiss</button>}</div>}
+          {(status === "error" || status === "skipped") && !upload && <div className="ii-act"><button className="btn btn-sm" onClick={() => retry(it)}>Retry</button>{status === "error" && <button className="btn btn-sm btn-ghost" onClick={() => reject(it)}>Dismiss</button>}</div>}
         </div>
       ); })}
+      {pager}
+      {(status === "review" || status === "error") && total > 0 && (
+        <div className="danger-zone"><span className="hint">Clear the whole list{scopeName ? ` from ${scopeName}` : ""} at once — every page, not just this one.</span>
+          <button className="btn btn-sm btn-ghost btn-danger" onClick={rejectAll}>{status === "error" ? "Dismiss" : "Reject"} all {counts[status] ?? total}…</button></div>
+      )}
     </div>
   );
 }

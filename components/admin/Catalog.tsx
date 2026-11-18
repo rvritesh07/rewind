@@ -76,31 +76,34 @@ export default function Catalog() {
       <Msg m={msg} />
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         <div className="select" style={{ minWidth: 200 }}><select value={cat} onChange={(e) => { setCat(e.target.value); setBodyId(""); }} aria-label="Category">{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-        <label className="search" style={{ flex: 1, minWidth: 200 }}><span className="sr">Filter</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Filter ${shown.length} of ${bodies.filter((b) => b.category_id === cat).length}…`} /></label>
+        <label className="search" style={{ flex: 1, minWidth: 200 }}><span className="sr">Filter</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${bodies.filter((b) => b.category_id === cat).length} in ${cats.find((c) => c.id === cat)?.name || "this category"}…`} /></label>
       </div>
       {!cats.length && <p className="hint">Add a category first (Categories tab), e.g. “School Boards”.</p>}
       <div className="tree">
         <div className="col"><h3>Boards / universities / exams</h3>
           <div className="list">{shown.map((b) => (
-            <div key={b.id} className={`item${b.active ? "" : " off"}`} aria-selected={b.id === bodyId} onClick={() => setBodyId(b.id)}><span className="grow">{label(b)}</span><small>{b.kind}</small></div>
-          ))}</div>
-          <form onSubmit={addBody} style={{ flexWrap: "wrap" }}><input className="input" name="name" placeholder="Full name" required style={{ flex: "1 1 100%" }} /><input className="input" name="short" placeholder="Short (CBSE)" style={{ flex: 1, minWidth: 0 }} />
-            <select className="input" name="kind" style={{ width: 92 }} defaultValue="board">{KINDS.map((k) => <option key={k}>{k}</option>)}</select><button className="btn btn-sm btn-primary">Add</button></form>
+            <button type="button" key={b.id} className={`item${b.active ? "" : " off"}`} aria-selected={b.id === bodyId} onClick={() => setBodyId(b.id)}><span className="grow">{b.short_name ? <><b>{b.short_name}</b><small className="full">{b.name}</small></> : b.name}</span><small>{b.kind}</small></button>
+          ))}{!shown.length && <p className="hint col-empty">{q ? "Nothing matches." : "None yet — add one below."}</p>}</div>
+          <form onSubmit={addBody} className="col-add"><b>Add to {cats.find((c) => c.id === cat)?.name || "this category"}</b>
+            <input className="input" name="name" placeholder="Full name, e.g. Jharkhand Academic Council" required />
+            <div className="col-add-row"><input className="input" name="short" placeholder="Short name, e.g. JAC" aria-label="Short name" />
+              <div className="select"><select name="kind" defaultValue={cat === "universities" ? "university" : cat === "govt-jobs" ? "recruiter" : cat === "entrance" ? "exam" : "board"} aria-label="Type">{KINDS.map((k) => <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)}</option>)}</select></div></div>
+            <button className="btn btn-sm btn-primary">Add</button></form>
         </div>
         <div className="col"><h3>{body ? `Classes / courses in ${body.short_name || body.name}` : "Classes / courses"}</h3>
           <div className="list">{programs.map((p) => (
-            <div key={p.id} className={`item${p.active ? "" : " off"}`} aria-selected={p.id === progId} onClick={() => setProgId(p.id)}><span className="grow">{p.name}</span><small>{p.level || ""}</small></div>
-          ))}{body && !programs.length && <p className="hint" style={{ padding: "0 14px" }}>No classes or courses yet.</p>}</div>
-          {body && <form onSubmit={addProgram} style={{ flexWrap: "wrap" }}><input className="input" name="name" placeholder="e.g. Class 12, BCA, Prelims" required style={{ flex: "1 1 100%" }} />
-            <select className="input" name="level" style={{ flex: 1 }} defaultValue="">{["", ...LEVELS].map((k) => <option key={k} value={k}>{k || "level"}</option>)}</select><button className="btn btn-sm btn-primary">Add</button></form>}
+            <button type="button" key={p.id} className={`item${p.active ? "" : " off"}`} aria-selected={p.id === progId} onClick={() => setProgId(p.id)}><span className="grow">{p.name}</span><small>{p.level || ""}</small></button>
+          ))}{!body ? <p className="hint col-empty">← Pick a board, university or exam to see its classes and courses.</p> : !programs.length && <p className="hint col-empty">No classes or courses yet — add one below.</p>}</div>
+          {body && <form onSubmit={addProgram} className="col-add"><b>Add a class / course</b><input className="input" name="name" placeholder="e.g. Class 12, BCA, Prelims" required />
+            <div className="col-add-row"><div className="select"><select name="level" defaultValue="" aria-label="Level">{["", ...LEVELS].map((k) => <option key={k} value={k}>{k ? k.toUpperCase() : "Level (optional)"}</option>)}</select></div><button className="btn btn-sm btn-primary">Add</button></div></form>}
         </div>
         <div className="col"><h3>{prog ? `Subjects in ${prog.name}` : "Subjects"}</h3>
           <div className="list">{subjects.map((s) => (
             <div key={s.id} className={`item${s.active ? "" : " off"}`}><span className="grow">{s.code ? `${s.code} · ` : ""}{s.name}</span>
               <button className="btn btn-sm btn-ghost" type="button" onClick={() => toggle("subjects", s.id, s.active, () => setSubjects((x) => x.map((y) => (y.id === s.id ? { ...y, active: !y.active } : y))))}>{s.active ? "Hide" : "Show"}</button>
               <Del table="subjects" id={s.id} after={() => setSubjects((x) => x.filter((y) => y.id !== s.id))} /></div>
-          ))}{prog && !subjects.length && <p className="hint" style={{ padding: "0 14px" }}>No subjects yet.</p>}</div>
-          {prog && <form onSubmit={addSubject}><textarea className="input" name="name" rows={2} placeholder="Physics; Chemistry; Maths" style={{ flex: 1, resize: "vertical", minWidth: 0 }} /><button className="btn btn-sm btn-primary">Add</button></form>}
+          ))}{!prog ? <p className="hint col-empty">← Pick a class or course to see its subjects.</p> : !subjects.length && <p className="hint col-empty">No subjects yet — add some below.</p>}</div>
+          {prog && <form onSubmit={addSubject} className="col-add"><b>Add subjects</b><textarea className="input" name="name" rows={2} placeholder="One per line, or separated by ; e.g. Physics; Chemistry; Mathematics" style={{ resize: "vertical" }} /><button className="btn btn-sm btn-primary">Add</button></form>}
         </div>
       </div>
 
