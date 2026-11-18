@@ -1,6 +1,10 @@
 name: Shrink PDFs
 on:
   workflow_dispatch: {}   # run by hand from the Actions tab; the daily "Fetch papers" job also shrinks new uploads
+  push:                   # or start it by changing .github/shrink-now (any text)
+    branches: [main]
+    paths: [".github/shrink-now"]
+concurrency: { group: shrink, cancel-in-progress: false }
 jobs:
   shrink:
     runs-on: ubuntu-latest
