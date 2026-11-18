@@ -11,13 +11,12 @@ import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn } from "@/lib/site";
-import { photoOf, removePhoto, setPhoto } from "@/lib/avatar";
 import { autoDark, isDark, picked, pickedSky, setPick, setSkyPick, type Pick, type SkyPick } from "@/lib/theme";
 
 
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", darkSw: "Dark theme", darkOn: "Dark look — tap for the light look", darkOff: "Light look — tap for the dark look", photo: "Profile photo", photoAdd: "Add a photo", photoChange: "Change photo", photoRemove: "Remove photo", out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", darkSw: "डार्क थीम", darkOn: "डार्क लुक — लाइट के लिए टैप करें", darkOff: "लाइट लुक — डार्क के लिए टैप करें", photo: "प्रोफ़ाइल फ़ोटो", photoAdd: "फ़ोटो लगाएँ", photoChange: "फ़ोटो बदलें", photoRemove: "फ़ोटो हटाएँ", out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", darkSw: "Dark theme", darkOn: "Dark look — tap for the light look", darkOff: "Light look — tap for the dark look", out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", darkSw: "डार्क थीम", darkOn: "डार्क लुक — लाइट के लिए टैप करें", darkOff: "लाइट लुक — डार्क के लिए टैप करें", out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -92,21 +91,10 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
   // flipping back to what the automatic rules would show anyway quietly returns to automatic
   const flipDark = () => { const want = !dark; const p: Pick = want === autoDark() ? null : want ? "dark" : "light"; setPick(p); setPickS(p); setDark(isDark()); };
-  // profile photo (tap the picture in the menu)
-  const file = useRef<HTMLInputElement>(null); const [photoBox, setPhotoBox] = useState(false); const [photoBusy, setPhotoBusy] = useState(""); const [photoErr, setPhotoErr] = useState("");
-  const onPhoto = async (f?: File) => {
-    const sb = supabase(); if (!f || !sb || !user) return; setPhotoBox(false); setPhotoErr(""); setPhotoBusy("up");
-    try { setUser(await setPhoto(sb, user, f)); } catch (e) { setPhotoErr((e as Error).message); } finally { setPhotoBusy(""); if (file.current) file.current.value = ""; }
-  };
-  const dropPhoto = async () => {
-    const sb = supabase(); if (!sb || !user) return; setPhotoBox(false); setPhotoErr(""); setPhotoBusy("rm");
-    try { setUser(await removePhoto(sb, user)); } catch (e) { setPhotoErr((e as Error).message); } finally { setPhotoBusy(""); }
-  };
-  useEffect(() => { if (!open) { setPhotoBox(false); setPhotoErr(""); } }, [open]);
   const signOut = async () => { await supabase()?.auth.signOut(); setOpen(false); };
   const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
-  const avatar = photoOf(user); const ownPhoto = Boolean(user?.user_metadata?.photo_url);
+  const avatar = user?.user_metadata?.avatar_url as string | undefined;
 
   return (
     <div className="um">
@@ -119,22 +107,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
       <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
         <span className="um-grip" aria-hidden="true" />
         <div className="um-head">
-          {user ? (<>
-            <div className="um-me">
-              <button type="button" className={`um-av lg um-pic${photoBusy ? " busy" : ""}`} onClick={() => setPhotoBox((x) => !x)} aria-expanded={photoBox} aria-label={t.photo}>
-                {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}
-                <i className="um-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg></i>
-                {photoBusy && <span className="rw-spin" />}
-              </button>
-              <Link href="/account" className="um-who"><b>{name}</b><small>{user.email}</small></Link>
-              {photoBox && <div className="um-photo" role="menu">
-                <button type="button" role="menuitem" onClick={() => file.current?.click()}>{ownPhoto || avatar ? t.photoChange : t.photoAdd}</button>
-                {ownPhoto && <button type="button" role="menuitem" className="rm" onClick={dropPhoto}>{t.photoRemove}</button>}
-              </div>}
-              <input ref={file} type="file" accept="image/*" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
-            </div>
-            {photoErr && <p className="um-perr" role="alert">{photoErr}</p>}
-          </>) : (
+          {user ? (
+            <Link href="/account" className="um-me">
+              <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+              <span className="um-who"><b>{name}</b><small>{user.email}</small></span>
+            </Link>
+          ) : (
             <div className="um-guest">
               <span className="um-av lg ghost"><Ic d={I.user} /></span>
               <div><b>{t.hi}</b><p>{t.guest}</p></div>
