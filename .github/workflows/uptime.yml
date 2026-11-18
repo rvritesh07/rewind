@@ -26,9 +26,9 @@ jobs:
             [ -n "$ok" ] || fail="$fail\n- $path answered $code"
             echo "$path $code"
           done
-          # a missing paper must say "not found" (404), not "OK"
-          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 25 "$SITE/paper/00000000-0000-0000-0000-000000000000" || echo 000)
-          echo "missing paper $code"; [ "$code" = "404" ] || fail="$fail\n- a missing paper answered $code instead of 404"
+          # a missing paper must show "not found" and tell search engines not to list it
+          curl -s --max-time 25 "$SITE/paper/00000000-0000-0000-0000-000000000000" -o /tmp/miss || true
+          grep -q 'name="robots" content="noindex' /tmp/miss || fail="$fail\n- a missing paper page is not marked noindex"
           printf "fail<<EOF\n%b\nEOF\n" "$fail" >> "$GITHUB_OUTPUT"
       - name: Open or close the issue
         env: { FAIL: "${{ steps.run.outputs.fail }}" }

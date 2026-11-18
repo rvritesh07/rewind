@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const p = await getPaper(params.id);
-  if (!p) notFound(); // here, before the page starts streaming, so a wrong link answers with a real 404 (not "200, not found")
+  if (!p) notFound(); // a wrong link shows "not found" and is marked noindex (the status stays 200 because pages stream)
   return { title: `${paperTitle(p)} Question Paper PDF${p.has_solutions ? " with Solutions" : ""}`,
     description: `Download the ${p.body} ${p.program} ${p.subject} ${p.year} (${p.variant}) previous year question paper as a free PDF.`,
     alternates: { canonical: `/paper/${p.id}` } };
