@@ -1398,3 +1398,26 @@ html, body { overflow-x: clip }
 .sk-cover { aspect-ratio: 1.6 / 1; border-radius: 10px }
 .sk-card .sk-b { height: 14px }
 @media (prefers-reduced-motion: reduce) { .sk-b, .sk-head, .sk-bar, .sk-btn, .sk-cover { animation: none } }
+
+/* paper page: older / newer year, report link, phone action bar */
+.ynav { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 2px }
+.ynav a { display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: .9rem; text-decoration: none; font-weight: 600 }
+.ynav a b { color: var(--ink) } .ynav a:hover { border-color: var(--brand); color: var(--brand) }
+.p-report { font-size: .85rem; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; margin-top: 2px }
+.p-report:hover { color: var(--brand) }
+.dl-list dd { overflow-wrap: anywhere } .dl-list dt { padding-right: 14px; white-space: nowrap }
+.dl-list { grid-template-columns: max-content 1fr }
+.pact { display: none }
+@media (max-width: 980px) {
+  .pact { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(14,34,64,.08) }
+  .pact .btn { height: 44px; padding: 0 14px; font-size: .95rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap }
+  .pact .btn.dl { background: var(--brand); color: var(--brand-ink); border-color: var(--brand) }
+  .pact .btn.wa { color: var(--wa); background: var(--surface) }
+  .pact .btn.icon { width: 44px; padding: 0 }
+  main.wrap:has(.pact) { padding-bottom: 76px }
+}
+@media (max-width: 640px) {
+  .pact { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: 8px; border-radius: 16px 16px 0 0 }
+  .pact .btn.wa span { display: none } .pact .btn.wa { width: 44px; padding: 0 }
+  main.wrap:has(.pact) { padding-bottom: 140px }
+}

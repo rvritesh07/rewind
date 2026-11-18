@@ -6,7 +6,7 @@ import { SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl, IWa } from "@/components/Icons";
-import { getPaper, getPaperContent, getRelated, getUploader } from "@/lib/data";
+import { getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
 import PdfPages from "@/components/PdfPages";
 import DownloadPdf from "@/components/DownloadPdf";
@@ -29,7 +29,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
   const p = await getPaper(params.id);
   if (!p) notFound();
   const lang = getLang(); const t = DICT[lang];
-  const [related, uploader] = await Promise.all([getRelated(p.id), getUploader(p.id)]);
+  const [related, uploader, sameYear] = await Promise.all([getRelated(p.id, 40), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
   const content = p.has_content ? await getPaperContent(p.id) : null;
   const url = p.file_path ? fileUrl(p.file_path) : null;
   // every other paper of this subject, newest first; when a year has more than one paper (MCQ booklet, written paper,
@@ -37,6 +37,16 @@ export default async function PaperPage({ params, searchParams }: { params: { id
   const short = (v: string) => v.replace(/^Main exam\s*/i, "").replace(/^\((.*)\)$/, "$1").replace(/^Objective \(Booklet A\)$/i, "MCQ").replace(/^Subjective$/i, "Written").replace(/^Compartmental exam$/i, "Compartment").replace(/^Practical exam$/i, "Practical").trim();
   const perYear = related.reduce((m, r) => m.set(r.year, (m.get(r.year) || 0) + 1), new Map<number, number>());
   const years = [...related].sort((a, b) => b.year - a.year || a.variant.localeCompare(b.variant)).map((r) => ({ id: r.id, label: perYear.get(r.year)! > 1 || r.year === p.year ? `${r.year}${short(r.variant) ? ` · ${short(r.variant)}` : ""}` : String(r.year) }));
+  // one step back / forward in time: the nearest older and newer year of this subject
+  const older = [...related].filter((r) => r.year < p.year).sort((a, b) => b.year - a.year)[0];
+  const newer = [...related].filter((r) => r.year > p.year).sort((a, b) => a.year - b.year)[0];
+  // below the paper: the other subjects of the same class and year (other years are already in the chips above)
+  const seen = new Set([p.subject_id]); const others = sameYear.items.filter((r) => r.id !== p.id && !seen.has(r.subject_id) && seen.add(r.subject_id)).slice(0, 8);
+  const hi = lang === "hi";
+  const report = `mailto:${SITE.email}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
+  const dlBtn = (cls: string) => url
+    ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
+    : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl /><span>{t.download}</span></>} auto={cls !== "sm" && (searchParams.dl === "1" || searchParams.print === "1")} />;
   const wa = `https://wa.me/?text=${encodeURIComponent(`${paperTitle(p)} question paper (free PDF): ${SITE.url}/paper/${p.id}`)}`;
 
   return (
@@ -46,9 +56,13 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         <Link href={`/papers?body=${p.body_id}`}>{bodyLabel(lang, p)}</Link>›
         <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
       </nav>
-      <div className="phead"><div><h1>{loc(lang, p.subject, p.subject_hi)} {p.year}</h1><p>{bodyProgram(p.body, loc(lang, p.program, p.program_hi))} · {p.variant}</p>
+      <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)} {p.year}</h1><p>{bodyProgram(p.body, loc(lang, p.program, p.program_hi))} · {p.variant}</p>
         {uploader && <p className="upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} />
+      {(older || newer) && <nav className="ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
+        {older ? <Link href={`/paper/${older.id}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link> : <span />}
+        {newer ? <Link href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link> : <span />}
+      </nav>}
       <div className="pbody">
         {content ? (
           <div className="viewer has-doc"><PaperViews p={p} c={content} /></div>
@@ -58,11 +72,9 @@ export default async function PaperPage({ params, searchParams }: { params: { id
           </div>
         ) : null}
         <aside className="aside">
-          {url ? <a className="btn dl" href={`/api/download/${p.id}`} rel="nofollow"><IDl />{t.download}{p.file_size ? ` · ${fmtSize(p.file_size)}` : ""}</a>
-            : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl />{t.download}</>} auto={searchParams.dl === "1" || searchParams.print === "1"} />}
+          {dlBtn("")}
           <a className="btn wa" href={wa} target="_blank" rel="noopener"><IWa />{t.waB}</a>
           <SaveButton id={p.id} lang={lang} big />
-          {donateOn() && <Link className="sp-nudge" href="/support">{lang === "hi" ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
           <h3>{t.details}</h3>
           <dl className="dl-list">
             <dt>{t.exam}</dt><dd>{bodyLabel(lang, p)}</dd><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd>
@@ -70,10 +82,18 @@ export default async function PaperPage({ params, searchParams }: { params: { id
             <dt>{t.year}</dt><dd>{p.year}</dd><dt>{t.session}</dt><dd>{p.variant}</dd><dt>{t.language}</dt><dd>{p.language}</dd>
           </dl>
           {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`}>{r.label}</Link>)}</div></>}
+          <a className="p-report" href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
+          {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
         </aside>
       </div>
-      {related.length > 0 && <section className="section"><div className="sec-head"><div><h2>{t.more}</h2></div></div>
-        <div className="grid">{related.slice(0, 8).map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} />)}</div></section>}
+      {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
+        <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
+        <div className="grid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} />)}</div></section>}
+      <div className="pact" role="toolbar" aria-label={hi ? "पेपर" : "Paper actions"}>
+        {dlBtn("sm")}
+        <a className="btn wa sm" href={wa} target="_blank" rel="noopener" aria-label={t.waB}><IWa /><span>WhatsApp</span></a>
+        <SaveButton id={p.id} lang={lang} />
+      </div>
     </main>
   );
 }
