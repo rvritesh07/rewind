@@ -4,7 +4,7 @@ import { adminClient } from "@/lib/supabaseAdmin";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
-import { pdfSheet, pdfSplit } from "@/lib/crawler/pdfsplit";
+import { pdfInfo, pdfSheet, pdfSplit } from "@/lib/crawler/pdfsplit";
 import { aglasemDoc, aglasemList, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,8 @@ export async function POST(req: Request) {
       if (body.action === "relay-pending") return NextResponse.json(await relayPending(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined, limit: Number(body.limit) || 50 }));
       if (body.action === "relay-preview") return NextResponse.json(await relayPreview(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined }));
       if (body.action === "relay-sheet") return NextResponse.json(await pdfSheet(String(body.path), { from: Number(body.from) || 1, to: Number(body.to) || undefined, cols: Number(body.cols) || undefined, width: Number(body.width) || undefined, crop: Number(body.crop) || undefined }));
-      if (body.action === "relay-split") return NextResponse.json(await pdfSplit(rdb, { path: String(body.path), sourceUrl: String(body.sourceUrl || ""), parts: Array.isArray(body.parts) ? body.parts : [] }));
+      if (body.action === "relay-split") return NextResponse.json(await pdfSplit(rdb, { path: String(body.path), sourceUrl: String(body.sourceUrl || ""), parts: Array.isArray(body.parts) ? body.parts : [], thirdParty: !!body.thirdParty }));
+      if (body.action === "relay-pdfinfo") return NextResponse.json(await pdfInfo(String(body.path)));
       if (body.action === "relay-ag-list") return NextResponse.json(await aglasemList(String(body.path || "")));
       if (body.action === "relay-ag-doc") return NextResponse.json(await aglasemDoc(String(body.id || "")));
       if (body.action === "relay-imgsheet") return NextResponse.json(await imageSheet(Array.isArray(body.urls) ? body.urls.map(String) : [], { cols: Number(body.cols) || undefined, width: Number(body.width) || undefined, strip: body.strip || undefined }));

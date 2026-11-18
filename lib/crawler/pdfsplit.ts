@@ -53,7 +53,7 @@ export async function sheetFromBytes(bytes: Uint8Array, o: SheetOpts = {}) {
 type Part = { from: number; to: number; subject_id: string; year: number; variant: string; language: string; name?: string };
 
 /** Cut the stored official file into parts and file each as an official paper. */
-export async function pdfSplit(sb: SupabaseClient, b: { path: string; sourceUrl: string; parts: Part[] }) {
+export async function pdfSplit(sb: SupabaseClient, b: { path: string; sourceUrl: string; parts: Part[]; thirdParty?: boolean }) {
   if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
   if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > 60) throw new Error("1–60 parts");
   const bytes = await load(b.path);
@@ -68,7 +68,7 @@ export async function pdfSplit(sb: SupabaseClient, b: { path: string; sourceUrl:
     const data = await partFromBytes(bytes, p.from, p.to);
     const file_path = `r2/${dir}/${slug(name)}-p${p.from}-${p.to}-${Math.random().toString(36).slice(2, 8)}.pdf`;
     await r2Put(file_path, data);
-    const { data: paper, error } = await sb.from("papers").insert({ subject_id: p.subject_id, year: p.year, variant: p.variant, language: p.language, file_path, file_size: data.byteLength, source_url: b.sourceUrl, origin: "official", verified: true, published: true }).select("id").single();
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id: p.subject_id, year: p.year, variant: p.variant, language: p.language, file_path, file_size: data.byteLength, source_url: b.sourceUrl, origin: b.thirdParty ? "third_party" : "official", verified: !b.thirdParty, published: true }).select("id").single();
     if (error) { await r2Delete(file_path).catch(() => {}); out.push({ name, pages: `${p.from}–${p.to}`, status: error.code === "23505" ? "already on the site" : error.message }); continue; }
     out.push({ name, pages: `${p.from}–${p.to}`, status: "published", paper_id: paper.id, size: data.byteLength });
   }
@@ -83,4 +83,23 @@ export async function partFromBytes(bytes: Uint8Array, from: number, to: number)
   part.rearrangePages(Array.from({ length: to - from + 1 }, (_x, i) => from - 1 + i));
   const data = part.saveToBuffer("garbage=compact,compress").asUint8Array(); part.destroy?.();
   return new Uint8Array(data);
+}
+
+/** What a stored PDF carries besides its scanned pages: per page, any web links and any text naming a website (a
+ *  site's watermark or footer is usually real text). Scans with no text layer come back empty — then the contact sheet
+ *  is what a person checks. */
+export async function pdfInfo(path: string, marks = "selfstudys|aglasem|www\\.|\\.com|\\.in\\b|https?:") {
+  const bytes = await load(path);
+  const mupdf = await import("mupdf"); const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const re = new RegExp(marks, "i"); const pages = doc.countPages(); const out: Array<{ page: number; chars: number; links: string[]; hits: string[] }> = [];
+  for (let i = 0; i < pages; i++) {
+    const pg = doc.loadPage(i);
+    const text = pg.toStructuredText("preserve-whitespace").asText();
+    const links = (pg.getLinks() || []).map((l: { getURI: () => string }) => l.getURI()).filter((u: string) => /^https?:|^www\./i.test(u || ""));
+    const hits = text.split(/\n/).filter((l) => re.test(l)).map((l) => l.trim().slice(0, 120)).slice(0, 4);
+    out.push({ page: i + 1, chars: text.replace(/\s/g, "").length, links: [...new Set(links)].slice(0, 4), hits });
+    pg.destroy?.();
+  }
+  doc.destroy?.();
+  return { pages, marked: out.filter((p) => p.links.length || p.hits.length).map((p) => p.page), textPages: out.filter((p) => p.chars > 40).length, detail: out.filter((p) => p.links.length || p.hits.length).slice(0, 12) };
 }
