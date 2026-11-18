@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { DICT, type Lang } from "@/lib/i18n";
-import { IBook, IHome, ISearch, IShare } from "./Icons";
+import { IBook, IHome, ISearch, IUpload } from "./Icons";
 import { readSaved, writeSaved, startSync, toggleSaved } from "@/lib/savedSync";
 
 export { readSaved, writeSaved };
@@ -38,14 +38,14 @@ export function LangToggle({ lang }: { lang: Lang }) {
   );
 }
 
-export function BottomNav({ lang, shareUrl }: { lang: Lang; shareUrl: string }) {
+export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   const path = usePathname(); const t = DICT[lang]; const { ids } = useSaved();
   return (
     <nav className="bnav" aria-label="App">
       <Link href="/" className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
       <Link href="/papers" className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
       <Link href="/saved" className={path === "/saved" ? "on" : ""}><IBook />{t.saved}{ids.length > 0 && <span className="cnt">{ids.length}</span>}</Link>
-      <a href={shareUrl} target="_blank" rel="noopener"><IShare />{t.share}</a>
+      <Link href="/upload" className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
     </nav>
   );
 }

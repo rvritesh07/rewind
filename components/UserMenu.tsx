@@ -136,18 +136,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
         </div>
 
-        {!installed && <div className="um-app">
-          <img src="/icons/icon-192.png" alt="" width="44" height="44" />
-          <div><b>{t.install}</b><small>{t.instSub}</small></div>
-          <button type="button" className="um-app-btn" onClick={install} aria-expanded={tip ? true : undefined}>{t.instBtn}</button>
-          {tip && <p className="um-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
-        </div>}
 
         <nav className="um-list" aria-label={t.menu}>
           {user && <Link href="/account"><Ic d={I.user} /><span>{t.account}</span><i><Ic d={I.chev} /></i></Link>}
-          <Link href="/saved"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
-          <Link href="/upload"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
-          <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><em className="new">{t.lbNew}</em><i><Ic d={I.chev} /></i></Link>
+          <Link href="/saved" className="um-dup"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
+          <Link href="/upload" className="um-dup"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
+          <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><i><Ic d={I.chev} /></i></Link>
           <a href={shareUrl} target="_blank" rel="noopener"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></a>
           {donateOn() && <Link href="/support" className="um-heart"><Ic d={I.heart} /><span>{t.support}</span><i><Ic d={I.chev} /></i></Link>}
         </nav>
@@ -171,6 +165,12 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
             </div></div>
         </div>
 
+        {!installed && <div className="um-app sm">
+          <img src="/icons/icon-192.png" alt="" width="44" height="44" />
+          <div><b>{t.install}</b><small>{t.instSub}</small></div>
+          <button type="button" className="um-app-btn" onClick={install} aria-expanded={tip ? true : undefined}>{t.instBtn}</button>
+          {tip && <p className="um-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
+        </div>}
         {user && <button type="button" className="um-out" onClick={signOut}><Ic d={I.out} />{t.out}</button>}
       </div></>, document.body)}
     </div>
