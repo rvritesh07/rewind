@@ -118,7 +118,7 @@ export default function UserMenu({ lang, shareUrl }: { lang: Lang; shareUrl: str
           )}
           <div className="um-tools">
             <button type="button" className={`um-dark${dark ? " on" : ""}`} role="switch" aria-checked={dark} onClick={flipDark}
-              aria-label={t.darkSw} title={dark ? t.darkOn : t.darkOff}><Ic d={dark ? I.moon : I.sun} /></button>
+              aria-label={t.darkSw} title={dark ? t.darkOn : t.darkOff}><Ic d={I.moon} /></button>
             <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
           </div>
         </div>

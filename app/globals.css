@@ -1496,6 +1496,7 @@ html, body { overflow-x: clip }
 .um-tools .um-x { position: static }
 .um-dark { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s, border-color .2s }
 .um-dark:hover { color: var(--ink) }
-.um-dark.on { background: #1b2742; border-color: #33496A; color: #FFD43B }
+.um-dark.on { background: #FFD43B; border-color: #E0B400; color: #16181D }
+.um-dark.on svg path { fill: currentColor }
 @media (max-width: 640px) { .um-head:has(.um-me) .um-me { margin-right: 88px } .um-guest { padding-right: 84px } }
 .sky-req + .recent-strip { margin: 18px 0 0 }
