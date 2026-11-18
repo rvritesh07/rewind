@@ -1,6 +1,6 @@
 "use client";
-// Live sky (WebGL clouds), wind-driven meadow and the reading student. The heavy scripts live in /public/sky and
-// load after first paint; until then (or without WebGL / with reduced motion) the painted still of the same sky shows.
+// Home hero scene: the painted sky drifting slowly (CSS only, so it is there and moving from the first frame) and the
+// wind-driven meadow, whose script loads after first paint and takes over from the identical painted grass.
 import { useEffect, useRef } from "react";
 
 type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
@@ -32,20 +32,13 @@ export default function SkyScene() {
     top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
-    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; let sky: Ctl | null = null;
+    let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; const sky = null as Ctl | null;
     const cleanup: (() => void)[] = [];
-    // The scene (sky and grass) stays hidden until all of it is drawn, then appears in one soft fade — never piece
-    // by piece. If that takes too long (slow phone or network), the painted stills of the same scene appear instead.
-    const heroBox = home.querySelector(".sky-hero") as HTMLElement;
-    const reveal = () => heroBox.classList.add("ready");
-    { const late = window.setTimeout(() => { if (!heroBox.classList.contains("ready")) { if (!heroBox.classList.contains("live")) heroBox.classList.add("still"); reveal(); } }, 1600); cleanup.push(() => clearTimeout(late)); }
+    // The scene is there from the first frame: the painted sky (slowly drifting, pure CSS) and the painted grass.
+    // Only the grass has a live version, and it looks the same as the painting, so it simply takes over softly.
     (async () => {
-      try { await Promise.all(["/sky/clouds.js", "/sky/meadow.js"].map(load)); } catch { heroBox.classList.add("still"); reveal(); return; }
+      try { await load("/sky/meadow.js"); } catch { return; }
       if (gone) return; const w = window as W; const hero = home.querySelector(".sky-hero") as HTMLElement;
-      {
-        try { sky = w.RewindSky?.(home.querySelector(".sky-gl") as HTMLCanvasElement, { scale: small ? 0.32 : 0.45, speed: 0.3 }) || null; } catch { sky = null; }
-        if (sky) { sky.setMode?.(mode); hero.classList.add("live"); } else hero.classList.add("still");
-      }
       home.querySelectorAll<HTMLCanvasElement>("canvas.sky-meadow").forEach((c) => {
         if (c.clientWidth < 2) return;
         const fringe = c.classList.contains("fringe"), bokeh = c.classList.contains("sky-bokeh");
@@ -56,7 +49,6 @@ export default function SkyScene() {
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
       if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) hero.classList.add("grass-live");   // only when the live grass really drew; else the painted grass stays
-      if (!gone) requestAnimationFrame(() => requestAnimationFrame(reveal));
       if (reduce) return;
       const check = () => {
         ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
@@ -76,7 +68,7 @@ export default function SkyScene() {
   }, []);
   return (
     <div ref={root} className="sky-scene" aria-hidden="true">
-      <canvas className="sky-gl" />
+      <div className="sky-pan" />
       <div className="meadow-still" />
       <canvas className="sky-meadow hero-meadow" data-profile="hill" />
       <canvas className="sky-meadow sky-bokeh" data-profile="bokeh" />

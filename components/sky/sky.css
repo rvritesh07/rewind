@@ -324,11 +324,15 @@ html[data-sky="night"] .sky-hero{background:linear-gradient(180deg,#0A1228 0%,#1
 .sky-hero .sky-meadow{transition:opacity 1.1s ease}
 
 
-/* one smooth reveal: the sky, grass and boy wait (hidden) until every part is drawn, then fade in together.
-   Before that only the sky colours, the heading and the search box show — nothing appears piece by piece. */
-.sky-hero .sky-scene{opacity:0;transition:opacity .55s cubic-bezier(.4,0,.2,1)}
-.sky-hero.ready .sky-scene{opacity:1}
-.sky-hero:not(.ready) .sky-scene *{transition:none!important}
-.sky-hero.still .sky-scene{background:var(--sk-still) center 30%/cover}
+/* the sky: the painted still, wider than the screen, drifting slowly sideways so the clouds move from the very first
+   frame. Picked by html[data-sky] (set before paint) so the right one starts loading at once. */
+.sky-pan{position:absolute;top:0;bottom:0;left:0;width:140%;z-index:0;will-change:transform;animation:skyPan 90s ease-in-out infinite alternate;
+  background:url(/sky/sky-day.webp) center 30%/cover;background-image:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
+html[data-sky="sunset"] .sky-pan{background-image:url(/sky/sky-sunset.webp);background-image:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
+html[data-sky="night"] .sky-pan{background-image:url(/sky/sky-night.webp);background-image:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
+@keyframes skyPan{from{transform:translateX(0)}to{transform:translateX(-28.5%)}}
+html[data-sky="sunset"] .sky-home .meadow-still{background-image:url(/sky/meadow-sunset.webp)}
+html[data-sky="night"] .sky-home .meadow-still{background-image:url(/sky/meadow-night.webp)}
+@media (prefers-reduced-motion:reduce){.sky-pan{animation:none}}
 /* no reading student in the hero any more: the search card only needs to reach down into the grass */
 .sky-home{--wp:calc(var(--mz) * .9 - var(--mz-gap) + 22px)}
