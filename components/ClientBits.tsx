@@ -24,7 +24,7 @@ export function SaveButton({ id, lang, big = false }: { id: string; lang: Lang; 
 
 export function SavedCount({ lang }: { lang: Lang }) {
   const { ids } = useSaved();
-  return <Link href="/saved" className="saved-btn"><IBook />{DICT[lang].saved} <span className="cnt">{ids.length}</span></Link>;
+  return <Link href="/saved" className="saved-btn"><IBook />{DICT[lang].saved}{ids.length > 0 && <> <span className="cnt">{ids.length}</span></>}</Link>;
 }
 
 export function LangToggle({ lang }: { lang: Lang }) {

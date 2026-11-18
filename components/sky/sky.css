@@ -289,3 +289,9 @@ html.rw-busy main .grid,html.rw-busy main .sky-results{opacity:.45;transition:op
 .opt .mono{flex:none;display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;border-radius:14px;background:var(--sk-chip);color:var(--sk-acc);font:700 12.5px/1 Inter,sans-serif;letter-spacing:.02em}
 @media(max-width:899px){.pf-opts{max-height:none;overflow:visible}}
 .sky-copy:has(.sugg){z-index:12}
+
+/* homepage spacing: browse and the leaderboard sit close, without a blank band between them */
+.sky-browse{padding-bottom:clamp(28px,4vw,48px)}
+.sky-browse+.sky-sec{padding-top:clamp(8px,2vw,20px)}
+/* phones: a shorter hero so the search box is on the first screen */
+@media(max-width:640px){.sky-copy{padding-top:18px}.sky-copy h1{font-size:clamp(36px,10.5vw,46px)}.sky-copy>p{margin-top:10px;font-size:14.5px}.sky-window{margin-top:16px}.sky-greet{font-size:21px}}

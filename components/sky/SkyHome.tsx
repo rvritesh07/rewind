@@ -22,11 +22,11 @@ export default async function SkyHome() {
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
   // most-used subjects (body + class + subject) for the quick picks
-  const subj = new Map<string, { n: number; label: string; href: string }>();
+  const subj = new Map<string, { n: number; label: string; sub: string; href: string }>();
   for (const f of facets) {
     const k = `${f.body_id}|${f.program_id}|${f.subject_id}`; const cur = subj.get(k);
     if (cur) cur.n += f.n;
-    else subj.set(k, { n: f.n, label: `${f.body_short} ${f.program.replace(/^Class\s*/i, "")} ${loc(lang, f.subject, f.subject_hi)}`, href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}` });
+    else subj.set(k, { n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${f.body_short} ${f.program}`, href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}` });
   }
   const quick = [...subj.values()].sort((a, b) => b.n - a.n).slice(0, 4);
   const byYear = new Map<number, number>(); for (const f of facets) byYear.set(f.year, (byYear.get(f.year) || 0) + f.n);
@@ -62,13 +62,13 @@ export default async function SkyHome() {
         <p>{lead ? (hi ? `${lead.papers} पेपर इस हफ़्ते शेयर किए। आपके एक पेपर से भी जूनियर्स की मदद होती है।` : `${lead.papers} paper${lead.papers > 1 ? "s" : ""} shared this week. Every paper you add helps your juniors — get your name on the board.`)
           : (hi ? "हर अप्रूव्ड पेपर एक पॉइंट है। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper you upload is one point. The weekly board starts fresh every Monday, so anyone can reach the top.")}</p>
         {lbs.students > 0 && <p className="sky-lbstat">{hi ? <>अब तक <b>{lbs.students}</b> स्टूडेंट्स ने <b>{lbs.papers}</b> पेपर शेयर किए</> : <>So far, <b>{lbs.students}</b> {lbs.students === 1 ? "student has" : "students have"} shared <b>{lbs.papers}</b> papers</>}</p>}
-        <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><Link className="sky-btn ghost" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
+        <div className="sky-cta"><Link className="sky-btn w" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
       </div></div></section>
 
       <section className="wrap sky-why">
         <div className="sky-head"><div><span className="sky-eye">{hi ? "स्टूडेंट्स Rewind क्यों इस्तेमाल करते हैं" : "Why students use Rewind"}</span><h2>{hi ? <>रिवीज़न वीक के लिए सब कुछ, <i>बिना रुकावट</i></> : <>Everything for revision week, <i>nothing in the way</i></>}</h2></div></div>
         <div className="sky-bento">
-          <div className="bx"><div className="vis">{[["2026", true], ["2025", false], ["2024", false]].map(([y, on]) => <div className="yrow" key={String(y)}><span className={`y${on ? " on" : ""}`}>{y}</span><span><b>{quick[0] ? quick[0].label : "Chemistry"}</b><small>{hi ? "सभी सेट" : "Every set"}</small></span><em>↓</em></div>)}</div>
+          <div className="bx"><div className="vis">{[["2026", true], ["2025", false], ["2024", false]].map(([y, on]) => <div className="yrow" key={String(y)}><span className={`y${on ? " on" : ""}`}>{y}</span><span><b>{quick[0] ? quick[0].label : "Chemistry"}</b><small>{quick[0] ? quick[0].sub : ""}{hi ? " · सभी सेट" : " · every set"}</small></span><em>↓</em></div>)}</div>
             <h3>{hi ? "हर साल, एक साथ" : "Every year, side by side"}</h3><p>{hi ? "विषय चुनें, हमारे पास जितने साल हैं सब एक साथ देखें।" : "Pick a subject, see every year we have at once."}</p></div>
           <div className="bx"><div className="vis"><div className="phone"><div className="bar" /><b>CHEMISTRY</b><i>Class XII · Set 56/1/1</i><div className="ln" /><div className="ln s" /><div className="ln" /><div className="ln s" /><span className="tap">{hi ? "एक टैप में खुला" : "Opened in 1 tap"}</span></div></div>
             <h3>{hi ? "एक टैप में खुलता है" : "Opens in a tap"}</h3><p>{hi ? "फ़ोन पर पढ़ें, न ऐप न अकाउंट।" : "Read on your phone, no app or account needed."}</p></div>
