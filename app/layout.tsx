@@ -30,8 +30,8 @@ const FONTS = "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getLang();
-  const tc = cookies().get("theme")?.value;
-  const theme = tc === "dark" || tc === "light" ? tc : undefined; // a look picked with the menu's moon switch; otherwise automatic
+  const lc = cookies().get("look")?.value;
+  const theme = lc === "night" ? "dark" : lc === "day" || lc === "sunset" ? "light" : undefined; // Menu → Look; otherwise set before paint by LOOK_SCRIPT
   const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
   const share = wa(SITE_SHARE_TEXT);
   return (

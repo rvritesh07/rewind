@@ -1501,3 +1501,15 @@ html, body { overflow-x: clip }
 @media (max-width: 640px) { .um-head:has(.um-me) .um-me { margin-right: 88px } .um-guest { padding-right: 84px } }
 .sky-req + .recent-strip { margin: 18px 0 0 }
 
+
+/* Menu → Look: one choice for the whole app (sky + light/dark). A small swatch shows each look. */
+.um-head:has(.um-me) .um-me { margin-right: 0 } .um-guest { padding-right: 0 }
+@media (max-width: 640px) { .um-head:has(.um-me) .um-me { margin-right: 44px } .um-guest { padding-right: 40px } }
+.um-look-row { align-items: center }
+.um-seg.um-look button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 9px; font-size: .8rem }
+.um-look .lk { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12) }
+.um-look .lk-day { background: linear-gradient(180deg,#3d7be0,#9cc8f5) }
+.um-look .lk-sunset { background: linear-gradient(180deg,#6a577e,#ff9e6b) }
+.um-look .lk-night { background: radial-gradient(circle at 68% 32%,#f3efe2 0 2px,transparent 2.5px),linear-gradient(180deg,#0a1228,#1a294d) }
+.um-look .lk-auto { background: conic-gradient(#9cc8f5 0 33%,#ff9e6b 0 66%,#1a294d 0) }
+.um-look-note { margin: -2px 2px 2px; font-size: .78rem; line-height: 1.35; color: var(--ink-3) }

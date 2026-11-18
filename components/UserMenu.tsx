@@ -11,12 +11,12 @@ import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn } from "@/lib/site";
-import { autoDark, isDark, picked, pickedSky, setPick, setSkyPick, type Pick, type SkyPick } from "@/lib/theme";
+import { pickedLook, setLook, type LookPick } from "@/lib/theme";
 
 
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", darkSw: "Dark theme", darkOn: "Dark look — tap for the light look", darkOff: "Light look — tap for the dark look", out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", darkSw: "डार्क थीम", darkOn: "डार्क लुक — लाइट के लिए टैप करें", darkOff: "लाइट लुक — डार्क के लिए टैप करें", out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "New here? Create a free account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", look: "Look", lookName: { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }, lookTip: { auto: "Changes with the time of day — and goes dark when your phone is in dark mode.", day: "Always the bright day sky and light pages.", sunset: "Always the evening sky and light pages.", night: "Always the night sky and dark pages — easy on the eyes." }, out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "नए हैं? मुफ़्त अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", look: "लुक", lookName: { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }, lookTip: { auto: "दिन के समय के साथ बदलता है — और फ़ोन डार्क मोड में हो तो डार्क रहता है।", day: "हमेशा दिन का आसमान और लाइट पेज।", sunset: "हमेशा शाम का आसमान और लाइट पेज।", night: "हमेशा रात का आसमान और डार्क पेज — आँखों के लिए आरामदायक।" }, out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -43,10 +43,9 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
   // the moon switch shows what is on screen now and flips it; "Auto" goes back to the phone + clock
-  const [dark, setDark] = useState(false); const [pick, setPickS] = useState<Pick>(null);
-  const [sky, setSky] = useState<SkyPick>(null);
-  useEffect(() => { setDark(isDark()); setPickS(picked()); setSky(pickedSky()); }, [open]);
-  const chooseSky = (x: SkyPick) => { setSky(x); setSkyPick(x); };
+  const [look, setLookS] = useState<LookPick>(null);
+  useEffect(() => { setLookS(pickedLook()); }, [open]);
+  const chooseLook = (x: LookPick) => { setLookS(x); setLook(x); };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -89,8 +88,6 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
   }, [open]);
 
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
-  // flipping back to what the automatic rules would show anyway quietly returns to automatic
-  const flipDark = () => { const want = !dark; const p: Pick = want === autoDark() ? null : want ? "dark" : "light"; setPick(p); setPickS(p); setDark(isDark()); };
   const signOut = async () => { await supabase()?.auth.signOut(); setOpen(false); };
   const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
@@ -127,8 +124,6 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
             </div>
           )}
           <div className="um-tools">
-            <button type="button" className={`um-dark${dark ? " on" : ""}`} role="switch" aria-checked={dark} onClick={flipDark}
-              aria-label={t.darkSw} title={dark ? t.darkOn : t.darkOff}><Ic d={I.moon} /></button>
             <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
           </div>
         </div>
@@ -150,12 +145,12 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
               <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
               <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>हिंदी</button>
             </div></div>
-          <div className="um-row"><span>{lang === "hi" ? "आसमान" : "Sky"}</span>
-            <div className="um-seg um-sky" role="group" aria-label={lang === "hi" ? "आसमान" : "Sky"}>
-              {([null, "day", "sunset", "night"] as SkyPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={sky === x} onClick={() => chooseSky(x)}
-                title={x === null ? (lang === "hi" ? "समय और थीम के हिसाब से" : "Follows the time of day and your theme") : undefined}>
-                {lang === "hi" ? { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }[x || "auto"] : { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }[x || "auto"]}</button>)}
+          <div className="um-row um-look-row"><span>{t.look}</span>
+            <div className="um-seg um-look" role="group" aria-label={t.look}>
+              {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]}>
+                <i className={`lk lk-${x || "auto"}`} aria-hidden="true" />{t.lookName[x || "auto"]}</button>)}
             </div></div>
+          <p className="um-look-note">{t.lookTip[look || "auto"]}</p>
         </div>
 
         {!installed && <div className="um-app sm">
