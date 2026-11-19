@@ -1740,3 +1740,20 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .ac-fold[open] > summary i { transform: rotate(-135deg) translateY(-2px) }
 .ac-fold > :not(summary) { margin: 0 20px 16px }
 
+
+/* leaderboard avatars: Google photo, or two initials on a colour from the name */
+.lb-av { overflow: hidden; letter-spacing: -.02em; font-size: 1.15rem }
+.lb-av.sm { font-size: .82rem }
+.lb-av.pic { background: var(--surface-2) !important; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line) }
+.lb-av img { width: 100%; height: 100%; object-fit: cover; display: block }
+.lb-podium .p1 .lb-av.pic { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #E8A800 }
+.lb-podium .p1 .lb-av { color: #fff; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #E8A800 }
+/* "your standing" placeholder: same shape as the real card; the real one fades in */
+.lb-me.sk { height: auto; border-color: var(--line); background: var(--surface); box-shadow: none }
+.lb-me .skl { display: inline-block; height: .8em; border-radius: 6px; background: var(--surface-2); vertical-align: middle; animation: lbsk 1.2s ease-in-out infinite }
+.lb-me p .skl { display: block; margin-top: 6px }
+.lb-me.sk .lb-me-rank { background: var(--surface-2) }
+@keyframes lbsk { 50% { opacity: .5 } }
+.lb-me:not(.sk) { animation: lbin .25s ease-out }
+@keyframes lbin { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .lb-me .skl, .lb-me:not(.sk) { animation: none } }

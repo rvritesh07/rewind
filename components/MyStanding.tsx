@@ -7,7 +7,8 @@ import { supabase } from "@/lib/supabase";
 import { badgeFor, nextBadge, type MyStats, type Period } from "@/lib/leaderboard";
 import type { Lang } from "@/lib/i18n";
 
-export default function MyStanding({ lang, period }: { lang: Lang; period: Period }) {
+/** signedIn: a hint from the server (the rw_me cookie), so the placeholder has the same shape as the card that replaces it. */
+export default function MyStanding({ lang, period, signedIn = false }: { lang: Lang; period: Period; signedIn?: boolean }) {
   const hi = lang === "hi";
   const [st, setSt] = useState<MyStats | null | undefined>(undefined); // undefined = loading, null = signed out
   useEffect(() => {
@@ -21,7 +22,20 @@ export default function MyStanding({ lang, period }: { lang: Lang; period: Perio
     return () => { live = false; sub.subscription.unsubscribe(); };
   }, []);
 
-  if (st === undefined) return <div className="lb-me sk" aria-hidden="true" />;
+  // while loading: the same card, empty — so nothing jumps when the numbers arrive
+  if (st === undefined) return signedIn ? (
+    <div className="lb-me sk" aria-hidden="true">
+      <div className="lb-me-top"><div className="lb-me-rank"><small>&nbsp;</small><b>&nbsp;</b></div><div className="lb-me-nums"><span><i className="skl" style={{ width: 120 }} /></span><span><i className="skl" style={{ width: 150 }} /></span></div></div>
+      <div className="lb-me-badge"><span><i className="skl" style={{ width: 80 }} /></span><span className="nx"><i className="skl" style={{ width: 110 }} /></span></div>
+      <div className="lb-me-bar"><span style={{ width: "4%" }} /></div>
+      <span className="btn lb-up" style={{ visibility: "hidden" }}>&nbsp;</span>
+    </div>
+  ) : (
+    <div className="lb-me guest sk" aria-hidden="true">
+      <div><b><i className="skl" style={{ width: 190 }} /></b><p><i className="skl" style={{ width: "100%" }} /><i className="skl" style={{ width: "70%" }} /></p></div>
+      <div className="lb-me-cta"><span className="btn" style={{ visibility: "hidden" }}>&nbsp;</span></div>
+    </div>
+  );
   if (st === null) return (
     <div className="lb-me guest">
       <div><b>{hi ? "अपना नाम बोर्ड पर लाएँ" : "Get your name on the board"}</b><p>{hi ? "साइन इन करें और पेपर अपलोड करें। अप्रूव होते ही आपका नाम यहाँ दिखेगा।" : "Sign in and upload a paper. Your name shows here as soon as it's approved."}</p></div>

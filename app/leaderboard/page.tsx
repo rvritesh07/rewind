@@ -1,6 +1,8 @@
 import Link from "next/link";
 import BadgeIcon from "@/components/BadgeIcon";
 import MyStanding from "@/components/MyStanding";
+import { cookies } from "next/headers";
+import type { LbRow } from "@/lib/leaderboard";
 import { getLang } from "@/lib/lang";
 import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderboard";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
@@ -30,7 +32,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
       <div className="wrap lb-body lb2-body">
         <aside className="lb-side">
-          <MyStanding lang={lang} period={period} />
+          <MyStanding lang={lang} period={period} signedIn={!!cookies().get("rw_me")?.value} />
           <div className="lb-how">
             <h3>{hi ? "कैसे चढ़ें" : "How to climb"}</h3>
             <ol><li>{hi ? "पिछले साल के पेपर की फ़ोटो या PDF अपलोड करें।" : "Upload photos or a PDF of a past paper."}</li><li>{hi ? "हम जाँचकर सही जगह रखते हैं।" : "We check it and file it in the right place."}</li><li>{hi ? "अप्रूव होते ही आपकी रैंक बढ़ती है।" : "Once approved, your rank goes up."}</li></ol>
@@ -52,14 +54,14 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
               {order.map((i) => { const r = podium[i]; const b = badgeFor(r.papers); return (
                 <li key={r.rank + r.name} className={`p${r.rank <= 3 ? r.rank : 3}`}>
                   <span className={`lb-medal m${Math.min(r.rank, 3)}`} aria-hidden="true">{r.rank}</span>
-                  <span className="lb-av" aria-hidden="true">{r.name[0]}</span>
+                  <LbAvatar r={r} />
                   <b>{r.name}</b><small>{papers(r.papers)}</small>
                   {b && period === "all" && <i><BadgeIcon k={b.icon} size={14} /> {hi ? b.hi : b.en}</i>}
                   <span className="lb-step">#{r.rank}</span>
                 </li>); })}
             </ol>
             {rest.length > 0 && <ol className="lb-list" start={4}>
-              {rest.map((r) => <li key={r.rank + r.name}><span className="lb-rk">#{r.rank}</span><span className="lb-av sm" aria-hidden="true">{r.name[0]}</span><b>{r.name}</b><span className="lb-n">{papers(r.papers)}</span></li>)}
+              {rest.map((r) => <li key={r.rank + r.name}><span className="lb-rk">#{r.rank}</span><LbAvatar r={r} sm /><b>{r.name}</b><span className="lb-n">{papers(r.papers)}</span></li>)}
             </ol>}
           </>)}
           <p className="lb-note">{hi ? "सिर्फ़ अप्रूव्ड पेपर गिने जाते हैं। नाम में पहला नाम और सरनेम का पहला अक्षर दिखता है — ईमेल कभी नहीं।" : "Only approved papers count. We show your first name and last initial — never your email."}</p>
@@ -77,5 +79,18 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         </ol>
       </section></div>
     </main>
+  );
+}
+
+// The student's Google photo when they signed in with Google; otherwise their two initials on a colour picked from
+// their name (so two "R"s never look the same).
+const TONES = ["#1E4FD8", "#0E8A6A", "#6A44C8", "#C2541A", "#B42E5C", "#2F7FA8"];
+function LbAvatar({ r, sm = false }: { r: LbRow; sm?: boolean }) {
+  const ini = (r.initials || r.name.replace(/[^A-Za-z\u0900-\u097F ]/g, "").split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2) || "R").toUpperCase();
+  let h = 0; for (const ch of r.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return (
+    <span className={`lb-av${sm ? " sm" : ""}${r.avatar ? " pic" : ""}`} aria-hidden="true" style={r.avatar ? undefined : { background: TONES[h % TONES.length] }}>
+      {r.avatar ? <img src={r.avatar} alt="" referrerPolicy="no-referrer" loading="lazy" width={66} height={66} /> : ini}
+    </span>
   );
 }

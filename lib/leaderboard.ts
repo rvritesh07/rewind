@@ -2,7 +2,7 @@
 
 export type Period = "week" | "month" | "all";
 export const PERIODS: Period[] = ["week", "month", "all"];
-export type LbRow = { rank: number; name: string; papers: number; helped: number; first_at: string; is_me: boolean };
+export type LbRow = { rank: number; name: string; initials?: string; avatar?: string | null; papers: number; helped: number; first_at: string; is_me: boolean };
 export type LbSummary = { students: number; papers: number; week_papers: number };
 export type MyStats = { papers_all: number; papers_week: number; papers_month: number; rank_all: number | null; rank_week: number | null; rank_month: number | null; helped: number; pending: number };
 
