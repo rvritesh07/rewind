@@ -166,7 +166,9 @@ export async function splitIfBundle(sb: SupabaseClient, it: Item, s: Source, byt
   const upd = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
   if (!r.done) {
     const checked = Object.keys(r.flags).length;
-    await upd({ status: "new", reason: `Combined PDF? Checked ${checked} of ${r.pages} pages — continuing next run`, suggested: { bundle: { flags: r.flags, ...(storedPath ? { path: storedPath } : {}) } } });
+    // the next run needs this file again: a PDF that came out of a ZIP is kept in storage until the check is finished
+    const keep = storedPath || await savePaperFile(sb, `auto/${body.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}/bundles/${it.id.slice(0, 8)}/whole.pdf`, bytes);
+    await upd({ status: "new", reason: `Combined PDF? Checked ${checked} of ${r.pages} pages — continuing next run`, suggested: { bundle: { flags: r.flags, path: keep } } });
     log(`bundle check: ${checked}/${r.pages} pages`);
     return true;
   }
@@ -178,7 +180,7 @@ export async function splitIfBundle(sb: SupabaseClient, it: Item, s: Source, byt
     const path = await savePaperFile(sb, `auto/${slug(body)}/bundles/${it.id.slice(0, 8)}/p${p.from}-${p.to}-${slug(partTitle(p.head))}.pdf`, piece);
     const title = partTitle(p.head);
     const heading = [it.heading, p.head?.course, p.head?.semester ? `Semester ${p.head.semester}` : "", p.head?.exam].filter(Boolean).join(" · ").slice(0, 400);
-    const { data, error } = await sb.from("crawl_items").upsert({ source_id: it.source_id, url: it.url, entry: `pages ${p.from}-${p.to}`, link_text: title || it.link_text, row_text: it.row_text, heading,
+    const { data, error } = await sb.from("crawl_items").upsert({ source_id: it.source_id, url: it.url, entry: `${it.entry ? `${it.entry.slice(0, 180)} · ` : ""}pages ${p.from}-${p.to}`, link_text: title || it.link_text, row_text: it.row_text, heading,
       suggested: { part: { path, size: piece.length, from: p.from, to: p.to, head: p.head } }, reason: `From a combined PDF (pages ${p.from}–${p.to})` }, { onConflict: "url,entry", ignoreDuplicates: true }).select("id").maybeSingle();
     if (error) { await deletePaperFiles(sb, [path]); throw new Error(error.message); }
     if (!data) await deletePaperFiles(sb, [path]); else made++; // already split earlier

@@ -6,6 +6,8 @@ import { splitIfBundle } from "@/lib/crawler/bundle";
 import { fileOne, loadCatalog, runCrawl, type Item, type RunSummary } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
 import { SITE } from "@/lib/site";
+import JSZip from "jszip";
+import { savePaperFile, deletePaperFiles } from "@/lib/paperFiles";
 
 // Admin: "Combined PDF" upload. One PDF that holds many papers (a whole course's papers for a year) is cut into single
 // papers and each is filed under the chosen board / university — the same way the crawler files them — instead of
@@ -38,7 +40,7 @@ export async function POST(req: Request) {
       const sum = await runCrawl(sb, { sourceId: b.sourceId, discover: false, budgetMs: 240_000, maxItems: 300 });
       return NextResponse.json({ summary: sum });
     }
-    const path = String(b.path || ""); if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(path)) return fail("bad file path");
+    const path = String(b.path || ""); if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.(pdf|zip)$/i.test(path)) return fail("bad file path");
     if (!b.bodyId) return fail("Pick the board / university first");
     const s = await adminSource(sb, b.bodyId);
     const name = String(b.name || "combined.pdf").replace(/[^\w .()\-]+/g, " ").slice(0, 120);
@@ -49,6 +51,30 @@ export async function POST(req: Request) {
     const { data: bodyRow } = await sb.from("bodies").select("name,short_name").eq("id", s.body_id).single();
     const bodyName = bodyRow?.short_name || bodyRow?.name || "body";
     const logs: string[] = [];
+    if (/\.zip$/i.test(path)) {
+      // a ZIP (possibly with ZIPs inside): every PDF is kept in storage as its own item; the crawler then splits each
+      // combined one and files every paper
+      const pdfs: Array<{ name: string; read: () => Promise<Uint8Array> }> = [];
+      const walk = async (z: JSZip, prefix: string, depth: number) => {
+        for (const f of Object.values(z.files)) {
+          if (f.dir || /__macosx/i.test(f.name)) continue;
+          if (/\.pdf$/i.test(f.name)) pdfs.push({ name: prefix + f.name, read: () => f.async("uint8array") });
+          else if (/\.zip$/i.test(f.name) && depth < 2) { try { await walk(await JSZip.loadAsync(await f.async("uint8array")), `${prefix}${f.name}/`, depth + 1); } catch { /* broken inner ZIP */ } }
+        }
+      };
+      await walk(await JSZip.loadAsync(bytes), "", 0);
+      if (!pdfs.length) return fail("This ZIP has no PDFs inside");
+      for (const f of pdfs) {
+        const kept = await savePaperFile(sb, `auto/${bodyName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}/bundles/${it.id.slice(0, 8)}/${f.name.replace(/[^\w.\-]+/g, "-").slice(-90)}`, await f.read());
+        const { error: e2 } = await sb.from("crawl_items").insert({ source_id: s.id, url, entry: f.name.slice(0, 300), link_text: f.name.split("/").pop()!.replace(/\.pdf$/i, ""), heading: it.heading, suggested: { bundle: { path: kept } } });
+        if (e2) { await deletePaperFiles(sb, [kept]); throw new Error(e2.message); }
+      }
+      await deletePaperFiles(sb, [path]);
+      await sb.from("crawl_items").update({ status: "skipped", reason: `ZIP opened: ${pdfs.length} PDF(s), each checked for many papers and filed separately` }).eq("id", it.id);
+      const left = Math.max(20_000, 270_000 - (Date.now() - t0));
+      const sum = await runCrawl(sb, { sourceId: s.id, discover: false, budgetMs: left, maxItems: 500 });
+      return NextResponse.json({ zip: pdfs.length, summary: sum, sourceId: s.id });
+    }
     const split = await splitIfBundle(sb, it, s, bytes, bodyName, t0 + 150_000, (m) => logs.push(m), path);
     if (!split) {
       // just one paper after all: file it like any upload

@@ -265,7 +265,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
 
   // one paper cut out of a combined PDF: its pages are already in storage, with what its header says
   const part = (it.suggested as { part?: { path: string; size: number; head?: Head | null } } | null)?.part;
-  if (/^pages \d+-\d+$/.test(it.entry) && part?.path) {
+  if (/(^| · )pages \d+-\d+$/.test(it.entry) && part?.path) {
     if (s.mode === "rebuild") {
       const bytes = await storedPdf(part.path);
       try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, part.head || undefined); }
@@ -274,15 +274,45 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
     return;
   }
 
+  // a PDF from a ZIP whose combined-PDF check takes several runs: it waits in storage
+  const keptMember = it.entry ? (it.suggested as { bundle?: { path?: string } } | null)?.bundle?.path : undefined;
+  if (keptMember) {
+    const bytes = await storedPdf(keptMember);
+    if (await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, keptMember)) return;
+    if (s.mode === "rebuild") { try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, true, sum, log); } finally { await deletePaperFiles(sb, [keptMember]); } }
+    else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), true, sum, log, { path: keptMember, size: bytes.length });
+    return;
+  }
+
   if (path.endsWith(".zip") && !it.entry) {
     const zip = await JSZip.loadAsync(await getBinary(it.url, MAX_ZIP, { skipRobots: !!s.ignore_robots }));
-    const pdfs = Object.values(zip.files).filter((f) => !f.dir && /\.pdf$/i.test(f.name) && !/__macosx/i.test(f.name));
+    // every PDF inside, also inside ZIPs packed in this ZIP (two levels: "2023.zip/BA Hons.zip/History.pdf")
+    const pdfs: Array<{ name: string; read: () => Promise<Uint8Array> }> = [];
+    const walk = async (z: JSZip, prefix: string, depth: number) => {
+      for (const f of Object.values(z.files)) {
+        if (f.dir || /__macosx/i.test(f.name)) continue;
+        if (/\.pdf$/i.test(f.name)) pdfs.push({ name: prefix + f.name, read: () => f.async("uint8array") });
+        else if (/\.zip$/i.test(f.name) && depth < 2) { try { await walk(await JSZip.loadAsync(await f.async("uint8array")), `${prefix}${f.name}/`, depth + 1); } catch { /* broken inner ZIP */ } }
+      }
+    };
+    await walk(zip, "", 0);
     if (!pdfs.length) { sum.skipped++; await done({ status: "skipped", reason: "ZIP has no PDFs" }); return; }
+    let opened = 0;
     for (const f of pdfs) {
+      // out of time: the ZIP stays queued; next run skips the PDFs already recorded and carries on
+      if (Date.now() > runDeadline - 9000) { await done({ status: "new", reason: `ZIP: ${opened} of ${pdfs.length} PDFs opened — continuing next run` }); return; }
       const { data: child } = await sb.from("crawl_items").upsert({ source_id: s.id, url: it.url, entry: f.name, link_text: it.link_text, row_text: it.row_text, heading: it.heading }, { onConflict: "url,entry", ignoreDuplicates: true }).select("id").maybeSingle();
+      opened++;
       if (!child) continue; // already handled earlier
-      const bytes = await f.async("uint8array");
-      await fileOne(sb, { ...it, id: child.id, entry: f.name }, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log);
+      const bytes = await f.read();
+      const member = { ...it, id: child.id, entry: f.name, suggested: null };
+      try {
+        // a PDF in the ZIP can itself hold many papers: split it like any combined PDF
+        if (looksLikePdf(bytes) && await splitIfBundle(sb, member, s, bytes, body, runDeadline, log)) continue;
+        await fileOne(sb, member, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log);
+      } catch (e) {
+        sum.errors++; await sb.from("crawl_items").update({ status: "error", reason: (e as Error).message.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", child.id);
+      }
     }
     sum.skipped++; await done({ status: "skipped", reason: `ZIP opened: ${pdfs.length} PDF(s) filed separately` });
     return;
@@ -458,7 +488,7 @@ export function slugInfo(url: string) {
   return { course, sem, subject, tag, year };
 }
 async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, content: PaperContent, programs: ProgramRow[], subjects: SubjectRow[]) {
-  const info = /^pages \d/.test(it.entry) ? null : slugInfo(it.url); const meta = content.meta || {}; // a part of a combined PDF: the file name describes the whole bundle
+  const info = /(^| · )pages \d+-\d+$/.test(it.entry) ? null : slugInfo(it.url); const meta = content.meta || {}; // a part of a combined PDF: the file name describes the whole bundle
   const generic = !it.link_text || /^(download\b|click|view|pdf\b)/i.test(it.link_text.trim()) || /\b\w+-\w+-\w+-\w+/.test(it.link_text);
   // course: a known code in the file name, else what the paper says
   // Only real degree names count ("Hist", "Core-III", "GE" are not courses); a paper with none goes by its discipline.
