@@ -1,21 +1,53 @@
 "use client";
-// The floating AI circle on paper pages: opens a panel with the paper's questions; tap one (or "Answer all") for a
-// step-by-step answer. Answers are made once by free open models and saved, so most open instantly.
+// Revi — Rewind's paper buddy. On a paper page it opens that paper's questions; everywhere else it asks for photos or a
+// PDF first. Each question gets "Ask Revi": the answer, the working, and one thing to remember. Answers are made once
+// by free open models and saved, so most open instantly. The look is an answer sheet, not a chat app.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Lang } from "@/lib/i18n";
+import ReviMark from "./revi/ReviMark";
+import "./revi/revi.css";
 
 type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
 type A = { answer: string; steps: string[]; tip: string };
-type St = { a?: A; busy?: boolean; err?: string; open?: boolean; reported?: boolean };
+type St = { a?: A; busy?: boolean; err?: string; open?: boolean; reported?: boolean; copied?: boolean };
 
 const T = {
-  en: { btn: "Ask AI about this paper", btnAny: "Ask AI — answers to any question paper", title: "AI answers", sub: "Step-by-step answers to this paper's questions", all: "Answer all", stop: "Stop", show: "Show answer", hide: "Hide answer", thinking: "Thinking…", steps: "Steps", tip: "Remember", report: "Wrong answer?", reported: "Thanks — we'll look at it", warn: "Made by AI. It can be wrong — check with your book or teacher.", loading: "Reading the paper… the first time can take a minute", scan: "This paper has no file the AI can read.", none: "The AI couldn't find questions in this paper.", retry: "Try again", fig: "Has a diagram", close: "Close", part: (a: number, b: number) => `Reading part ${a} of ${b}`, upT: "Get answers to any question paper", upS: "Take clear photos of each page (up to 10), or choose a PDF. The AI reads the questions, then answers them step by step.", upBtn: "Choose photos or PDF", upCam: "Take a photo", reading: "Reading your paper… this can take a minute", another: "Upload another paper", tooBig: "That PDF is too big — try photos of the pages instead.", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}` },
-  hi: { btn: "इस पेपर के बारे में AI से पूछें", btnAny: "AI से पूछें — किसी भी प्रश्न पत्र के उत्तर", title: "AI उत्तर", sub: "इस पेपर के प्रश्नों के स्टेप-बाय-स्टेप उत्तर", all: "सबके उत्तर", stop: "रोकें", show: "उत्तर देखें", hide: "उत्तर छिपाएँ", thinking: "सोच रहा है…", steps: "स्टेप्स", tip: "याद रखें", report: "उत्तर गलत है?", reported: "धन्यवाद — हम देखेंगे", warn: "AI से बना है। गलत हो सकता है — किताब या टीचर से मिलान करें।", loading: "पेपर पढ़ रहे हैं… पहली बार एक मिनट लग सकता है", scan: "इस पेपर में AI के पढ़ने लायक फ़ाइल नहीं है।", none: "AI को इस पेपर में प्रश्न नहीं मिले।", retry: "फिर कोशिश करें", fig: "चित्र वाला प्रश्न", close: "बंद करें", part: (a: number, b: number) => `भाग ${a} / ${b} पढ़ रहे हैं`, upT: "किसी भी प्रश्न पत्र के उत्तर पाएँ", upS: "हर पेज की साफ़ फ़ोटो लें (10 तक), या PDF चुनें। AI प्रश्न पढ़कर स्टेप-बाय-स्टेप उत्तर देगा।", upBtn: "फ़ोटो या PDF चुनें", upCam: "फ़ोटो खींचें", reading: "आपका पेपर पढ़ रहे हैं… एक मिनट लग सकता है", another: "दूसरा पेपर अपलोड करें", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।", marks: (n: number) => `${n} अंक` },
+  en: {
+    fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — Rewind's paper buddy", who: "Rewind's paper buddy",
+    nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
+    solveAll: "Solve the whole paper", pause: "Pause", answered: (a: number, b: number) => `${a} of ${b} answered`,
+    ask: "Ask Revi", busy: "Rewinding…", hide: "Hide answer", again: "Show answer",
+    ans: "Answer", how: "How to get there", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
+    foot: "Revi can make mistakes. Check important answers with your book or teacher.",
+    readingPaper: "Reading this paper", readingYours: "Reading your paper", firstTime: "The first read takes about a minute. After that it's instant for everyone.",
+    page: (a: number, b: number) => `Part ${a} of ${b}`,
+    scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
+    fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
+    hello: "Hi, I'm Revi.", helloS: "Show me any question paper — photos or a PDF — and I'll work through every question with you, step by step.",
+    cam: "Take photos", pick: "Choose photos or PDF", tips: ["One page per photo", "Good light, flat page", "Up to 10 pages"],
+    another: "Try another paper", tooBig: "That PDF is too big — try photos of the pages instead.",
+  },
+  hi: {
+    fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — Rewind का पेपर साथी", who: "Rewind का पेपर साथी",
+    nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
+    solveAll: "पूरा पेपर हल करें", pause: "रोकें", answered: (a: number, b: number) => `${b} में से ${a} हल`,
+    ask: "Revi से पूछें", busy: "सोच रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
+    ans: "उत्तर", how: "कैसे हल करें", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
+    foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
+    readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं", firstTime: "पहली बार लगभग एक मिनट लगता है। उसके बाद सबके लिए तुरंत खुलेगा।",
+    page: (a: number, b: number) => `भाग ${a} / ${b}`,
+    scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
+    fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
+    hello: "नमस्ते, मैं Revi हूँ।", helloS: "कोई भी प्रश्न पत्र दिखाइए — फ़ोटो या PDF — मैं हर प्रश्न स्टेप-बाय-स्टेप हल करूँगा।",
+    cam: "फ़ोटो खींचें", pick: "फ़ोटो या PDF चुनें", tips: ["हर फ़ोटो में एक पेज", "अच्छी रोशनी, सीधा पेज", "10 पेज तक"],
+    another: "दूसरा पेपर", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
+  },
 };
 
-const Spark = ({ s = 24 }: { s?: number }) => <svg viewBox="0 0 24 24" width={s} height={s} fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 3.9 2.6 6.9 6.6 7.8l2.9.6-2.9.6c-4 .9-6.1 3.9-6.6 7.8-.5-3.9-2.6-6.9-6.6-7.8L2.5 10.9l2.9-.6c4-.9 6.1-3.9 6.6-7.8z" /><path d="M19 15.5c.2 1.6 1.1 2.7 2.7 3-1.6.3-2.5 1.4-2.7 3-.2-1.6-1.1-2.7-2.7-3 1.6-.3 2.5-1.4 2.7-3z" opacity=".7" /></svg>;
 const X = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
+const Cam = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
+const Doc = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 13h6M9 17h4" /></svg>;
 
 // Photos are shrunk in the browser first, so a whole paper fits in one upload.
 async function shrink(f: File): Promise<Blob> {
@@ -27,12 +59,20 @@ async function shrink(f: File): Promise<Blob> {
   } catch { return f; }
 }
 
-/** paperId: answers for that paper. Without it: the student uploads their own paper first. */
+/** paperId: Revi answers that paper. Without it: the student shows Revi their own paper first. */
 export default function AiHelper({ paperId, lang, label }: { paperId?: string; lang: Lang; label: string }) {
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error">("idle"); const [err, setErr] = useState("");
-  const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null); const [running, setRunning] = useState(false); const stop = useRef(false);
+  const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
+  const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
   useEffect(() => setReady(true), []);
+
+  // a one-time hello next to the button on paper pages (once per browser)
+  useEffect(() => {
+    if (!paperId) return; let seen = "1"; try { seen = localStorage.getItem("rv-hello") || ""; } catch { /* private mode */ }
+    if (seen) return; const id = setTimeout(() => setNudge(true), 3500); return () => clearTimeout(id);
+  }, [paperId]);
+  const quiet = () => { setNudge(false); try { localStorage.setItem("rv-hello", "1"); } catch { /* ignore */ } };
 
   // a paper being read for the first time answers {pending, done, total}: each ask reads a little more
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
@@ -55,7 +95,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
     const fs = Array.from(list || []).slice(0, 10); if (!fs.length) return;
     const pdf = fs.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
     if (pdf && pdf.size > 4_200_000) { setErr(t.tooBig); setState("error"); return; }
-    setState("loading"); setErr("");
+    setState("loading"); setErr(""); setProg(null);
     try {
       const fd = new FormData();
       if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
@@ -69,7 +109,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
   const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); };
   const target = paperId ? { paper: paperId } : { upload: up };
 
-  // the page behind stays still while the panel is open; Esc closes
+  // the page behind stays still while the sheet is open; Esc closes
   useEffect(() => {
     if (!open) return;
     const de = document.documentElement; const prev = de.style.overflow; de.style.overflow = "hidden";
@@ -93,58 +133,97 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
     for (const q of qs) { if (stop.current) break; if (st[q.key]?.a) { patch(q.key, { open: true }); continue; } if (!(await solve(q))) break; }
     setRunning(false);
   };
-  const report = async (q: Q) => { patch(q.key, { reported: true }); fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key, report: true }) }).catch(() => {}); };
+  const report = (q: Q) => { patch(q.key, { reported: true }); fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key, report: true }) }).catch(() => {}); };
+  const copy = async (q: Q, a: A) => {
+    const txt = `Q${q.n}. ${q.text}\n\n${a.answer}${a.steps.length ? `\n\n${a.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : ""}${a.tip ? `\n\n${a.tip}` : ""}\n\n— Revi on Rewind`;
+    try { await navigator.clipboard.writeText(txt); patch(q.key, { copied: true }); setTimeout(() => patch(q.key, { copied: false }), 1600); } catch { /* ignore */ }
+  };
+
+  const done = qs ? qs.filter((q) => st[q.key]?.a).length : 0;
+  const anyBusy = Object.values(st).some((s) => s.busy);
+  const pct = prog && prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
 
   return (
     <>
-      <button type="button" className={`ai-fab${paperId ? "" : " any"}${open ? " on" : ""}`} aria-label={paperId ? t.btn : t.btnAny} title={paperId ? t.btn : t.btnAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><Spark /></button>
+      <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}`}>
+        {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
+        <button type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
+          <ReviMark size={58} mode={anyBusy || state === "loading" ? "think" : "idle"} /><span className="rv-fab-tag">Revi</span>
+        </button>
+      </div>
       {ready && open && createPortal(
-        <div className="ai-wrap" onClick={() => setOpen(false)}>
-          <div className="ai-panel" role="dialog" aria-modal="true" aria-labelledby="ai-h" onClick={(e) => e.stopPropagation()}>
-            <header className="ai-top">
-              <span className="ai-badge"><Spark s={18} /></span>
-              <div><b id="ai-h">{t.title}</b><small>{label}</small></div>
-              <button type="button" className="ai-x" aria-label={t.close} onClick={() => setOpen(false)} autoFocus>{X}</button>
+        <div className="rv-wrap" onClick={() => setOpen(false)}>
+          <section className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
+            <span className="rv-grip" aria-hidden="true" />
+            <header className="rv-head">
+              <ReviMark size={44} mode={anyBusy || state === "loading" ? "think" : "idle"} />
+              <div className="rv-id"><h2 id="rv-h">Revi</h2><p>{t.who}{label ? <> · <span>{label}</span></> : null}</p></div>
+              <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)} autoFocus>{X}</button>
             </header>
-            <p className="ai-warn">{t.warn}</p>
-            <div className="ai-body">
-              {state === "loading" && <p className="ai-note"><span className="ai-dots" />{paperId ? t.loading : t.reading}{prog && prog.total > 1 ? <small className="ai-prog">{t.part(Math.min(prog.done + 1, prog.total), prog.total)}</small> : null}</p>}
-              {!paperId && state === "idle" && qs === null && <div className="ai-up">
-                <span className="ai-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0-5 5m5-5 5 5M5 20h14" /></svg></span>
-                <b>{t.upT}</b><p>{t.upS}</p>
-                <button type="button" className="ai-all" onClick={() => fileIn.current?.click()}>{t.upBtn}</button>
-                <button type="button" className="ai-link" onClick={() => camIn.current?.click()}>{t.upCam}</button>
-                <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
-                <input ref={camIn} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+
+            {state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
+              <div className="rv-count"><b>{t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
+              {running ? <button type="button" className="rv-btn ghost" onClick={() => { stop.current = true; }}>{t.pause}</button>
+                : done < qs.length ? <button type="button" className="rv-btn" onClick={all}>{t.solveAll}</button> : null}
+            </div>}
+
+            <div className="rv-main">
+              {state === "loading" && <div className="rv-read">
+                <ReviMark size={88} mode="think" />
+                <b>{paperId ? t.readingPaper : t.readingYours}</b>
+                <div className="rv-tapebar" aria-hidden="true"><i style={{ width: prog?.total ? `${Math.max(6, pct)}%` : undefined }} className={prog?.total ? "" : "loop"} /></div>
+                <small>{prog && prog.total > 1 ? `${t.page(Math.min(prog.done + 1, prog.total), prog.total)} · ` : ""}{t.firstTime}</small>
               </div>}
-              {state === "scan" && <p className="ai-note">{t.scan}</p>}
-              {state === "error" && <div className="ai-note">{err || t.retry}<button type="button" className="ai-link" onClick={paperId ? load : reset}>{t.retry}</button></div>}
-              {state === "idle" && qs && !qs.length && <p className="ai-note">{t.none}</p>}
-              {!paperId && state === "idle" && qs && <button type="button" className="ai-link ai-again" onClick={reset}>{t.another}</button>}
-              {state === "idle" && qs && qs.length > 0 && <>
-                <div className="ai-bar"><span>{t.sub}</span>
-                  {running ? <button type="button" className="ai-all" onClick={() => { stop.current = true; }}>{t.stop}</button>
-                    : <button type="button" className="ai-all" onClick={all}><Spark s={15} />{t.all}</button>}</div>
-                <ol className="ai-qs">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
-                  <li key={q.key}>
-                    {head && q.section && <h3 className="ai-sec">{q.section}</h3>}
-                    <div className="ai-q">
-                      <div className="ai-qh"><span className="ai-n">Q{q.n.replace(/^Q/i, "")}</span>{q.marks ? <small>{t.marks(q.marks)}</small> : null}{q.figure && <small className="ai-fig">{t.fig}</small>}</div>
-                      <p className="ai-qt">{q.text}</p>
-                      {q.options?.length ? <ol className="ai-opts" type="a">{q.options.map((o, k) => <li key={k}>{o}</li>)}</ol> : null}
-                      <button type="button" className={`ai-show${s.a && s.open ? " open" : ""}`} disabled={s.busy} onClick={() => toggle(q)}>{s.busy ? <><span className="ai-dots" />{t.thinking}</> : s.a && s.open ? t.hide : <><Spark s={14} />{t.show}</>}</button>
-                      {s.err && !s.busy && <p className="ai-err">{s.err}</p>}
-                      {s.a && s.open && <div className="ai-ans">
-                        <p className="ai-final">{s.a.answer}</p>
-                        {s.a.steps.length > 0 && <><b className="ai-lbl">{t.steps}</b><ol className="ai-steps">{s.a.steps.map((x, k) => <li key={k}>{x}</li>)}</ol></>}
-                        {s.a.tip && <p className="ai-tip"><b>{t.tip}:</b> {s.a.tip}</p>}
-                        <button type="button" className="ai-rep" disabled={s.reported} onClick={() => report(q)}>{s.reported ? t.reported : t.report}</button>
+
+              {!paperId && state === "idle" && qs === null && <div className="rv-hello">
+                <ReviMark size={96} mode="idle" />
+                <h3>{t.hello}</h3><p>{t.helloS}</p>
+                <div className="rv-pick">
+                  <button type="button" className="rv-btn big" onClick={() => camIn.current?.click()}>{Cam}{t.cam}</button>
+                  <button type="button" className="rv-btn big ghost" onClick={() => fileIn.current?.click()}>{Doc}{t.pick}</button>
+                </div>
+                <ul className="rv-tips">{t.tips.map((x) => <li key={x}>{x}</li>)}</ul>
+                <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+                <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+              </div>}
+
+              {state === "scan" && <div className="rv-note"><ReviMark size={56} />{t.scan}</div>}
+              {state === "error" && <div className="rv-note"><ReviMark size={56} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
+              {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={56} />{t.none}</div>}
+
+              {state === "idle" && qs && qs.length > 0 && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
+                <li key={q.key} className={`rv-q${s.a && s.open ? " open" : ""}`}>
+                  {head && q.section && <h3 className="rv-sec">{q.section}</h3>}
+                  <div className="rv-qrow">
+                    <span className="rv-n">{q.n.replace(/^Q\.?\s*/i, "")}</span>
+                    <div className="rv-qmain">
+                      <p className="rv-qt">{q.text}</p>
+                      {q.options?.length ? <ol className="rv-opts" type="a">{q.options.map((o, k) => <li key={k}>{o}</li>)}</ol> : null}
+                      <div className="rv-qfoot">
+                        {q.marks ? <span className="rv-meta">{t.marks(q.marks)}</span> : null}{q.figure && <span className="rv-meta">{t.fig}</span>}
+                        <button type="button" className={`rv-ask${s.busy ? " busy" : ""}${s.a ? " has" : ""}`} disabled={s.busy} aria-expanded={!!(s.a && s.open)} onClick={() => toggle(q)}>
+                          {s.busy ? <><ReviMark size={20} mode="think" />{t.busy}</> : s.a ? (s.open ? t.hide : t.again) : <><ReviMark size={20} />{t.ask}</>}
+                        </button>
+                      </div>
+                      {s.err && !s.busy && <p className="rv-err">{s.err}</p>}
+                      {s.a && s.open && <div className="rv-ans">
+                        <span className="rv-lbl">{t.ans}</span>
+                        <p className="rv-final"><mark>{s.a.answer}</mark></p>
+                        {s.a.steps.length > 0 && <><span className="rv-lbl">{t.how}</span><ol className="rv-steps">{s.a.steps.map((x, k) => <li key={k}><span>{x}</span></li>)}</ol></>}
+                        {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b>{s.a.tip}</aside>}
+                        <div className="rv-acts">
+                          <button type="button" onClick={() => copy(q, s.a!)}>{s.copied ? t.copied : t.copy}</button>
+                          <button type="button" disabled={s.reported} onClick={() => report(q)}>{s.reported ? t.reported : t.report}</button>
+                        </div>
                       </div>}
                     </div>
-                  </li>); })}</ol>
-              </>}
+                  </div>
+                </li>); })}</ol>}
+
+              {!paperId && state === "idle" && qs && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
             </div>
-          </div>
+            <footer className="rv-foot">{t.foot}</footer>
+          </section>
         </div>, document.body)}
     </>
   );
