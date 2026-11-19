@@ -156,7 +156,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
           <section className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
             <span className="rv-grip" aria-hidden="true" />
             <header className="rv-head">
-              <ReviMark size={42} mode={anyBusy || state === "loading" ? "think" : "still"} />
+              <ReviMark size={42} />
               <div className="rv-id"><h2 id="rv-h">Revi</h2><p>{t.who}{label ? <> · <span>{label}</span></> : null}</p></div>
               <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)} autoFocus>{X}</button>
             </header>

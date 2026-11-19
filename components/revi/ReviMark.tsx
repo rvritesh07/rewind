@@ -1,7 +1,7 @@
 "use client";
 // Revi's mark, drawn in Illustrator (rewind/revi/revi.ai, design/revi/revi-icon-comets.jsx): five soft comets swirling
 // backwards — a rewind — each fading into its tail, in Rewind's sky blues, brand blue and sun yellow. While Revi works,
-// the swirl turns backwards.
+// each comet glows in turn, round the swirl backwards (a soft rewind), instead of anything spinning.
 import { useId } from "react";
 
 type G = [x1: number, y1: number, x2: number, y2: number, tf: string, light: string, col: string];
@@ -28,7 +28,7 @@ export default function ReviMark({ size = 40, mode = "still", tile = true, title
           </linearGradient>
         ))}
       </defs>
-      {tile && <rect className="rv-tile" x="1" y="1" width="38" height="38" rx="11" />}
+      {tile && <rect className="rv-tile" x="1.5" y="1.5" width="37" height="37" rx="10.5" />}
       <g className="rv-swirl">
         {EL.map(([cx, cy, rx, ry, r], i) => <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} transform={r ? `rotate(${r} ${cx} ${cy})` : undefined} fill={`url(#${id}c${i})`} />)}
       </g>
