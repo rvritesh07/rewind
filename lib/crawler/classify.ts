@@ -95,7 +95,8 @@ export function classify(item: Link, entry: string, src: Source, programs: Progr
   let program_id: string | null = null;
   for (const r of src.program_rules as Rule[]) if (r.program_id && test(r.match, ctx)) { program_id = r.program_id; break; }
   if (!program_id) program_id = src.default_program_id;
-  if (!program_id) { const n = norm(ctx); const hit = programs.filter((p) => n.includes(norm(p.name))).sort((a, b) => b.name.length - a.name.length)[0]; program_id = hit?.id || null; }
+  // whole words only: a course called "GE" must not match "pages" or "college"
+  if (!program_id) { const n = ` ${norm(ctx)} `; const hit = programs.filter((p) => norm(p.name).length > 1 && n.includes(` ${norm(p.name)} `)).sort((a, b) => b.name.length - a.name.length)[0]; program_id = hit?.id || null; }
   // Variant: rules → default, plus the file name when a ZIP holds several sets.
   let variant = src.default_variant || "Main exam";
   const groups = (re: string) => { try { return new RegExp(re, "i").exec(ctx); } catch { return null; } };

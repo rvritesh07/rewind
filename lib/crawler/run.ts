@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { extractLinks } from "./extract";
 import { ADAPTERS } from "./adapters";
-import { classify, norm } from "./classify";
+import { classify, norm, tidyLabel } from "./classify";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
 import { getBinary, getText } from "./fetcher";
@@ -13,7 +13,7 @@ import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
-import { splitIfBundle, type Head } from "./bundle";
+import { firstHead, splitIfBundle, type Head } from "./bundle";
 import { storedPdf } from "../aiServer";
 let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
@@ -280,8 +280,9 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   if (keptMember) {
     const bytes = await storedPdf(keptMember);
     if (await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, keptMember)) return;
-    if (s.mode === "rebuild") { try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, true, sum, log); } finally { await deletePaperFiles(sb, [keptMember]); } }
-    else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), true, sum, log, { path: keptMember, size: bytes.length });
+    const head = await firstHead(bytes, runDeadline);
+    if (s.mode === "rebuild") { try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, true, sum, log, undefined, head); } finally { await deletePaperFiles(sb, [keptMember]); } }
+    else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), true, sum, log, { path: keptMember, size: bytes.length }, head);
     return;
   }
 
@@ -310,7 +311,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
       try {
         // a PDF in the ZIP can itself hold many papers: split it like any combined PDF
         if (looksLikePdf(bytes) && await splitIfBundle(sb, member, s, bytes, body, runDeadline, log)) continue;
-        await fileOne(sb, member, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log);
+        await fileOne(sb, member, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log, undefined, looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined);
       } catch (e) {
         sum.errors++; await sb.from("crawl_items").update({ status: "error", reason: (e as Error).message.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", child.id);
       }
@@ -326,7 +327,9 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   const bytes = kept ? await storedPdf(kept) : await getBinary(it.url, MAX_PDF, { skipRobots: !!s.ignore_robots });
   // many papers in one file: cut it into single papers, each filed as its own item
   if (!it.entry && looksLikePdf(bytes) && await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept)) return;
-  await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log);
+  // admin uploads have no page around them to say what they are: the paper's own header does
+  const head = s.link_pattern === "^$" && looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined;
+  await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, head);
 }
 
 // stored: the PDF is already in storage (brought in through the admin's own browser for sites that refuse our server);
@@ -340,7 +343,7 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
     sum.skipped++; await done({ status: "skipped", reason: "Not a PDF" }); return;
   }
   const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
-  if (hint) applyHint(g, hint, s, programs, subjects);
+  if (hint) await applyHint(sb, g, hint, s, programs, subjects, it.entry);
   // two exam sessions in one year (Nov–Dec and May–June 2020): the session goes in the name so both papers can be filed
   const session = sessionOf([hint?.exam, it.entry, safeDecode(it.url), it.heading, it.link_text]);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
@@ -349,7 +352,9 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
     let stem = it.entry.split("/").pop()!.replace(/\.pdf$/i, "").replace(/[_]+/g, " ");
     for (const w of subjName.split(/\s+/).filter((x) => x.length > 2)) stem = stem.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "");
     stem = stem.replace(/\s{2,}/g, " ").replace(/^[\s\-–·.]+|[\s\-–·.]+$/g, "").slice(0, 40);
-    g.variant = `${g.variant} · ${stem ? (/^[\d\-\/.]+$/.test(stem) ? `Set ${stem}` : stem) : "Set"}`;
+    // only real set codes ("65-1-1", "Set B") tell papers apart; anything else in a file name is not a session label
+    if (/^[\d\-\/.\s]+$/.test(stem) && /\d/.test(stem)) g.variant = `${g.variant} · Set ${stem}`;
+    else if (/^set\s*[-–]?\s*[a-z0-9]{1,3}$/i.test(stem)) g.variant = `${g.variant} · ${stem.replace(/^set\s*[-–]?\s*/i, "Set ")}`;
   }
   if (s.mode === "rebuild") { if (stored) throw new Error("third-party sources are retyped, not stored"); await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done, session); return; }
   withSession(g, session);
@@ -572,19 +577,43 @@ export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs
 }
 
 // A part of a combined PDF: what its own header says (course, semester, year) fills in what the link could not.
-function applyHint(g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[]) {
+// A paper's own header (and, for files from a ZIP, the folder it was in) say what it is better than any file name:
+//  course  — the folder ("2020 NOV-DEC/B.Com Hons.zip/…" → B.Com (Hons.)), else what the header prints
+//  subject — the header's subject title, without unique paper codes ("Financial Management — 22411503" → Financial Management)
+//  semester, year — from the header
+// A missing course is created under the board / university when the source may create subjects.
+const progKey = (x: string) => x.toLowerCase().replace(/\bhonours\b|\bhons\b/g, "hons").replace(/\bprogramme\b|\bprogram\b|\bprog\b/g, "prog").replace(/[^a-z]/g, "");
+const SESSIONISH = /^(\d{4}|.*\b(19|20)\d{2}\b.*|.*\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b.*|papers?|question.?papers?|combined?|all)$/i;
+export function folderCourse(entry: string): string {
+  const parts = entry.replace(/ · pages \d+-\d+$/, "").split("/").slice(0, -1).map((x) => x.replace(/\.zip$/i, "").replace(/[_]+/g, " ").trim()).filter(Boolean);
+  for (let i = parts.length - 1; i >= 0; i--) if (!SESSIONISH.test(parts[i])) return parts[i];
+  return "";
+}
+const tidyCourse = (x: string) => x.replace(/\s+/g, " ").trim().replace(/^BA\b\.?/i, "B.A.").replace(/^BSc\b\.?/i, "B.Sc.").replace(/^MA\b\.?/i, "M.A.").replace(/^MSc\b\.?/i, "M.Sc.")
+  .replace(/\bB\.?\s?Com\b\.?/i, "B.Com").replace(/\(?\bhons?\b\.?\)?|\(?\bhonours\b\)?/i, "(Hons.)").replace(/\s+/g, " ").trim().slice(0, 80);
+export const headSubject = (x: string) => tidyLabel(x.replace(/\s*[—–-]\s*\d{5,}\w*\s*$/, "").replace(/\b\d{6,}\w*\b/g, "").replace(/[_]+(nc|locf)\b/gi, " ($1)").replace(/\s+/g, " ").trim()).slice(0, 120);
+async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[], entry: string) {
   const semRaw = String(h.semester || "").toLowerCase().replace(/sem(ester)?|[^ivx\d]/g, "");
   const sem = /^\d+$/.test(semRaw) ? Number(semRaw) : ROMAN[semRaw];
-  if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam"))) g.variant = `Semester ${sem}`;
+  if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam") || /^Main exam · /.test(g.variant))) g.variant = `Semester ${sem}`;
   if (!g.year && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
-  if (h.course && !s.default_program_id) {
-    const k = courseKey(h.course); const p = programs.find((x) => x.body_id === s.body_id && (courseKey(x.name) === k || (k.length > 2 && norm(h.course!).includes(norm(x.name)))));
-    if (p && p.id !== g.program_id) {
-      const name = (g.subject_id ? subjects.find((x) => x.id === g.subject_id)?.name : g.subject_name) || h.subject || "";
-      g.program_id = p.id; const same = name ? subjects.find((x) => x.program_id === p.id && norm(x.name) === norm(name)) : undefined;
-      g.subject_id = same?.id || null; g.subject_name = same ? null : name || null;
+  // course
+  const want = folderCourse(entry) || h.course || "";
+  if (want && !s.default_program_id) {
+    const k = progKey(want);
+    let p = programs.find((x) => x.body_id === s.body_id && progKey(x.name) === k);
+    if (!p && s.auto_create_subjects && k.length >= 2) {
+      const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: tidyCourse(want) }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
+      if (data) { p = data as ProgramRow; programs.push(p); }
     }
+    if (p) g.program_id = p.id;
   }
+  // subject: the header's title decides (file names inside these bundles are codes like "BCH-VI-GSTCL")
+  const name = h.subject ? headSubject(h.subject) : "";
+  if (name.length >= 3) {
+    const same = g.program_id ? subjects.find((x) => x.program_id === g.program_id && norm(x.name) === norm(name)) : undefined;
+    g.subject_id = same?.id || null; g.subject_name = same ? null : name;
+  } else { g.subject_id = null; g.subject_name = null; } // no readable title: a person names it in the Inbox
   const miss: string[] = [];
   if (!g.program_id) miss.push("class/course not recognised");
   if (!g.year) miss.push("year not found");

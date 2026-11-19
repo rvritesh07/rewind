@@ -127,6 +127,32 @@ export async function findPapers(bytes: Uint8Array, o: { deadline: number; flags
   } finally { doc.destroy?.(); }
 }
 
+/** What a single paper's first page says about it (course, semester, subject, year) — for files whose names are codes. */
+export async function firstHead(bytes: Uint8Array, deadline: number): Promise<Head | undefined> {
+  if (Date.now() > deadline - 15_000) return undefined;
+  try {
+    const mupdf = await import("mupdf");
+    const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+    try {
+      if (!doc.countPages()) return undefined;
+      const pg = doc.loadPage(0); const text = pageText(pg as never);
+      if (text.replace(/\s/g, "").length > 150) {
+        pg.destroy?.();
+        const top = text.split(/\n/).filter((l) => l.trim()).slice(0, 25).join("\n");
+        const r = await withTimeout(svc<{ head: Head }>("head", { text: top }), 15_000);
+        return { ...clean(r.head), new_paper: true, guess: false } as Head;
+      }
+      const [x0, y0, x1, y1] = pg.getBounds(); const sc = 1000 / Math.max(1, x1 - x0);
+      const pix = pg.toPixmap(mupdf.Matrix.scale(sc, sc), mupdf.ColorSpace.DeviceGray, false, true);
+      const png = Buffer.from(pix.asPNG()); pix.destroy?.(); pg.destroy?.();
+      const sharp = (await import("sharp")).default;
+      const jpg = (await sharp(png).extract({ left: 0, top: 0, width: Math.round((x1 - x0) * sc), height: Math.round((y1 - y0) * sc * 0.4) }).jpeg({ quality: 70 }).toBuffer()).toString("base64");
+      const r = await withTimeout(svc<{ head: Head }>("head", { image: jpg }), 20_000);
+      return { ...clean(r.head), new_paper: true, guess: false } as Head;
+    } finally { doc.destroy?.(); }
+  } catch { return undefined; } // no header read: the file is filed from its name, as before
+}
+
 const clean = (h: Head): Head => {
   const s = (x: unknown) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, 120) : "");
   const y = Number(h?.year); return { board: s(h?.board), course: s(h?.course), semester: s(h?.semester), subject: s(h?.subject), paper_code: s(h?.paper_code), exam: s(h?.exam), year: y >= 1950 && y <= 2100 ? y : null };
