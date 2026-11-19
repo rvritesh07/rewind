@@ -224,3 +224,34 @@ async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: 
   }
   throw new Error(`no vision model answered: ${errs.join("; ")}`);
 }
+
+// ---- Combined PDFs (many papers in one file): read the top of one page and say whether a new paper starts there, and
+// what it is. Used by the website's crawler to cut a bundle into single papers and file each one.
+const HEAD = `You are looking at the top of one page from a PDF that may contain MANY exam question papers one after another
+(for example every subject and semester of a degree course for one year). Decide whether a NEW question paper starts on
+this page (it has its own header: university/board name, exam name, subject or paper title, time, full marks) or whether
+the page just continues the previous paper's questions. Reply with ONLY a JSON object:
+{"new_paper": true, "board": "", "course": "", "semester": "", "subject": "", "paper_code": "", "year": 2023, "exam": ""}
+- Fill the other fields only when new_paper is true, copying what the header prints (empty string if not printed).
+- "course" is the degree or class (B.A. Honours, B.Sc., B.Com., M.A., Class 12…); "semester" like "III" or "3";
+  "subject" is the subject or paper title without codes; "paper_code" like "CC-5", "MJ-3", "GE-1", "Paper IV".
+- year: the exam year as a number, or null.`;
+
+export async function head(env: AiEnv, a: { text?: string; image?: string }) {
+  if (a.image) {
+    if (!env.AI) throw new Error("no AI binding");
+    const errs: string[] = [];
+    for (const m of VISION) {
+      try {
+        const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: HEAD }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${a.image}`, detail: "high" } }] }], max_completion_tokens: 400, temperature: 0, chat_template_kwargs: { enable_thinking: false } });
+        const d = parse(cfText(r)); if (d && typeof d.new_paper === "boolean") return { head: d, model: m.split("/").pop() || m };
+        errs.push(`${m} bad json`);
+      } catch (e) { errs.push(`${m} ${(e as Error).message.slice(0, 80)}`); }
+    }
+    throw new Error(`no vision model answered: ${errs.join("; ")}`);
+  }
+  const text = String(a.text || "").slice(0, 2500);
+  if (!text.trim()) return { head: { new_paper: false } };
+  const { data, model } = await ask(env, [{ role: "system", content: HEAD.replace("You are looking at the top of one page", "You are given the text at the top of one page") }, { role: "user", content: text }], 800);
+  return { head: data, model };
+}

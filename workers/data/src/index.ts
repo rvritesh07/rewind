@@ -1,7 +1,7 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
-import { questions as aiQuestions, report as aiReport, solve as aiSolve, type AiEnv } from "./ai";
+import { head as aiHead, questions as aiQuestions, report as aiReport, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv { SYNC_KEY?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -103,11 +103,12 @@ export default {
       catch (e) { console.error("sync failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
     }
     // "Solve with AI" — only the website calls these (same key as the mirror)
-    const ai = url.pathname.match(/^\/ai\/(questions|solve|report)$/);
+    const ai = url.pathname.match(/^\/ai\/(questions|solve|report|head)$/);
     if (ai && req.method === "POST") {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
       try {
         const a = (await req.json()) as Row & { paper_id: string };
+        if (ai[1] === "head") return json(await aiHead(env, a as never));
         if (!UUID.test(String(a.paper_id))) return json({ error: "bad paper" }, 400);
         return json(ai[1] === "questions" ? await aiQuestions(env, a as never) : ai[1] === "solve" ? await aiSolve(env, a as never) : await aiReport(env, a as never));
       } catch (e) { console.error("ai failed", (e as Error).message); return json({ error: (e as Error).message }, 502); }

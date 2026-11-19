@@ -13,6 +13,8 @@ import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
+import { splitIfBundle, type Head } from "./bundle";
+import { storedPdf } from "../aiServer";
 let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
 
@@ -21,7 +23,7 @@ const MAX_PDF = 60 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024; // some official s
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const rand = () => Math.random().toString(36).slice(2, 10);
 
-export type Item = { id: string; source_id: string; url: string; entry: string; link_text: string | null; row_text: string | null; heading: string | null; reason?: string | null };
+export type Item = { id: string; source_id: string; url: string; entry: string; link_text: string | null; row_text: string | null; heading: string | null; reason?: string | null; suggested?: Record<string, unknown> | null };
 export type RunOptions = { sourceId?: string; budgetMs?: number; maxItems?: number; discover?: boolean; log?: (s: string) => void };
 export type RunSummary = { discovered: number; published: number; review: number; skipped: number; errors: number; remaining: number; notes: string[] };
 
@@ -116,7 +118,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   const minReserve = 8000;
   const PARALLEL = 3; // papers read at the same time (downloads still wait their turn per site)
   while (Date.now() < deadline - minReserve && n < maxItems) {
-    let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason").eq("status", "new").order("created_at").limit(PARALLEL * 2);
+    let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").eq("status", "new").order("created_at").limit(PARALLEL * 2);
     // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset.
     if (aiOut) iq = iq.or('reason.is.null,reason.not.like."Waiting: AI*"');
     if (opts.sourceId) iq = iq.eq("source_id", opts.sourceId);
@@ -261,6 +263,17 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   const path = new URL(it.url).pathname.toLowerCase();
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
 
+  // one paper cut out of a combined PDF: its pages are already in storage, with what its header says
+  const part = (it.suggested as { part?: { path: string; size: number; head?: Head | null } } | null)?.part;
+  if (/^pages \d+-\d+$/.test(it.entry) && part?.path) {
+    if (s.mode === "rebuild") {
+      const bytes = await storedPdf(part.path);
+      try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, part.head || undefined); }
+      finally { await deletePaperFiles(sb, [part.path]); } // third-party sources keep only the retyped version
+    } else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), false, sum, log, { path: part.path, size: part.size }, part.head || undefined);
+    return;
+  }
+
   if (path.endsWith(".zip") && !it.entry) {
     const zip = await JSZip.loadAsync(await getBinary(it.url, MAX_ZIP, { skipRobots: !!s.ignore_robots }));
     const pdfs = Object.values(zip.files).filter((f) => !f.dir && /\.pdf$/i.test(f.name) && !/__macosx/i.test(f.name));
@@ -277,13 +290,17 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   if (!path.endsWith(".pdf") && !it.entry) {
     sum.skipped++; await done({ status: "skipped", reason: `Unsupported file type (${path.split(".").pop()})` }); return;
   }
-  const bytes = await getBinary(it.url, MAX_PDF, { skipRobots: !!s.ignore_robots });
+  // a combined PDF being checked over several runs may already be in our storage (browser runs)
+  const kept = (it.suggested as { bundle?: { path?: string } } | null)?.bundle?.path;
+  const bytes = kept ? await storedPdf(kept) : await getBinary(it.url, MAX_PDF, { skipRobots: !!s.ignore_robots });
+  // many papers in one file: cut it into single papers, each filed as its own item
+  if (!it.entry && looksLikePdf(bytes) && await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept)) return;
   await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log);
 }
 
 // stored: the PDF is already in storage (brought in through the admin's own browser for sites that refuse our server);
 // it was checked to be a PDF there, and is filed exactly like a downloaded one.
-export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void, stored?: { path: string; size: number }) {
+export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void, stored?: { path: string; size: number }, hint?: Head) {
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
   if (!stored && !looksLikePdf(bytes)) {
     // form-based sites (JPSC) answer "too many requests" with their web page instead of the file: try again later, 3 times
@@ -292,6 +309,7 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
     sum.skipped++; await done({ status: "skipped", reason: "Not a PDF" }); return;
   }
   const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
+  if (hint) applyHint(g, hint, s, programs, subjects);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
   if (multi && !/\bset\b/i.test(g.variant)) {
     // "65-1-1 Accountancy.pdf" → "Set 65-1-1": keep what tells the sets apart, drop the subject name.
@@ -440,7 +458,7 @@ export function slugInfo(url: string) {
   return { course, sem, subject, tag, year };
 }
 async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, content: PaperContent, programs: ProgramRow[], subjects: SubjectRow[]) {
-  const info = slugInfo(it.url); const meta = content.meta || {};
+  const info = /^pages \d/.test(it.entry) ? null : slugInfo(it.url); const meta = content.meta || {}; // a part of a combined PDF: the file name describes the whole bundle
   const generic = !it.link_text || /^(download\b|click|view|pdf\b)/i.test(it.link_text.trim()) || /\b\w+-\w+-\w+-\w+/.test(it.link_text);
   // course: a known code in the file name, else what the paper says
   // Only real degree names count ("Hist", "Core-III", "GE" are not courses); a paper with none goes by its discipline.
@@ -516,4 +534,25 @@ export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs
     catch (e) { out.download = `${links[0].url}: ${(e as Error).message}`; }
   }
   return out;
+}
+
+// A part of a combined PDF: what its own header says (course, semester, year) fills in what the link could not.
+function applyHint(g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[]) {
+  const semRaw = String(h.semester || "").toLowerCase().replace(/sem(ester)?|[^ivx\d]/g, "");
+  const sem = /^\d+$/.test(semRaw) ? Number(semRaw) : ROMAN[semRaw];
+  if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam"))) g.variant = `Semester ${sem}`;
+  if (!g.year && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
+  if (h.course && !s.default_program_id) {
+    const k = courseKey(h.course); const p = programs.find((x) => x.body_id === s.body_id && (courseKey(x.name) === k || (k.length > 2 && norm(h.course!).includes(norm(x.name)))));
+    if (p && p.id !== g.program_id) {
+      const name = (g.subject_id ? subjects.find((x) => x.id === g.subject_id)?.name : g.subject_name) || h.subject || "";
+      g.program_id = p.id; const same = name ? subjects.find((x) => x.program_id === p.id && norm(x.name) === norm(name)) : undefined;
+      g.subject_id = same?.id || null; g.subject_name = same ? null : name || null;
+    }
+  }
+  const miss: string[] = [];
+  if (!g.program_id) miss.push("class/course not recognised");
+  if (!g.year) miss.push("year not found");
+  if (!g.subject_id && !(s.auto_create_subjects && g.subject_name)) miss.push("subject not recognised");
+  g.confident = !miss.length; g.reason = miss.join(", ");
 }

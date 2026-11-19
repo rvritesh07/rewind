@@ -4,6 +4,8 @@ import { classify } from "./classify";
 import { fileOne, loadCatalog, type Item, type RunSummary } from "./run";
 import type { Link, Source } from "./types";
 import { r2Head, r2Signed } from "../r2";
+import { splitIfBundle } from "./bundle";
+import { storedPdf } from "../aiServer";
 
 // "Through my browser": for official sites that refuse our server (UPSC answers it with 403) but whose robots.txt allows
 // crawling. The signed-in admin's own browser reads the pages and downloads the PDFs at a polite pace; the server does
@@ -77,6 +79,11 @@ export async function relayFile(sb: SupabaseClient, b: { itemId: string; path: s
   const link: Link = { url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" };
   const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
   const logs: string[] = [];
+  // many papers in one file: cut into single papers (filed by the next crawler runs) instead of one Inbox entry
+  if (size <= 60 * 1024 * 1024) {
+    const split = await splitIfBundle(sb, { ...it, suggested: null }, s, await storedPdf(b.path), bodyRow?.short_name || bodyRow?.name || "body", Date.now() + 35_000, (m) => logs.push(m), b.path);
+    if (split) return { status: "split", note: logs.join("; ") || "combined PDF: split into separate papers" };
+  }
   await fileOne(sb, it, link, s, programs, subjects, bodyRow?.short_name || bodyRow?.name || "body", new Uint8Array(0), false, sum, (m) => logs.push(m), { path: b.path, size });
   const { data: after } = await sb.from("crawl_items").select("status,reason,suggested").eq("id", raw.id).single();
   return { status: after?.status, reason: after?.reason || null, note: logs.join("; "), suggested: after?.suggested };

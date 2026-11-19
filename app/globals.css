@@ -1757,3 +1757,5 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .lb-me:not(.sk) { animation: lbin .25s ease-out }
 @keyframes lbin { from { opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .lb-me .skl, .lb-me:not(.sk) { animation: none } }
+.up-modes { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+@media (max-width: 760px) { .up-modes { grid-template-columns: minmax(0, 1fr) } }

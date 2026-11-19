@@ -1,0 +1,68 @@
+import { NextResponse } from "next/server";
+import { adminClient } from "@/lib/supabaseAdmin";
+import { isAdminRequest } from "@/lib/storageAuth";
+import { storedPdf } from "@/lib/aiServer";
+import { splitIfBundle } from "@/lib/crawler/bundle";
+import { fileOne, loadCatalog, runCrawl, type Item, type RunSummary } from "@/lib/crawler/run";
+import type { Source } from "@/lib/crawler/types";
+import { SITE } from "@/lib/site";
+
+// Admin: "Combined PDF" upload. One PDF that holds many papers (a whole course's papers for a year) is cut into single
+// papers and each is filed under the chosen board / university — the same way the crawler files them — instead of
+// landing in the Inbox as one lump. The admin's browser has already put the file in storage (presigned upload).
+export const dynamic = "force-dynamic";
+export const maxDuration = 300;
+
+const fail = (m: string, status = 400) => NextResponse.json({ error: m }, { status });
+
+// one quiet source per board / university holds these uploads (no pages of its own to read: max_pages 0)
+async function adminSource(sb: ReturnType<typeof adminClient>, bodyId: string): Promise<Source> {
+  const { data: body } = await sb.from("bodies").select("id,name,short_name").eq("id", bodyId).single();
+  if (!body) throw new Error("board / university not found");
+  const name = `Admin uploads · ${body.short_name || body.name}`;
+  const { data: have } = await sb.from("crawl_sources").select("*").eq("body_id", bodyId).eq("name", name).maybeSingle();
+  if (have) return have as Source;
+  const { data, error } = await sb.from("crawl_sources").insert({ name, url: `${SITE.url}/admin`, body_id: bodyId, link_pattern: "^$", max_pages: 0, auto_publish: true, auto_create_subjects: true, mode: "file", enabled: true, min_year: 1990,
+    permission_note: "Combined PDFs uploaded by an admin; each paper inside is filed separately." }).select("*").single();
+  if (error) throw new Error(error.message);
+  return data as Source;
+}
+
+export async function POST(req: Request) {
+  if (!(await isAdminRequest(req))) return fail("Not allowed", 403);
+  const b = (await req.json().catch(() => ({}))) as { action?: string; path?: string; bodyId?: string; name?: string; sourceId?: string };
+  const sb = adminClient(); const t0 = Date.now();
+  try {
+    if (b.action === "continue") {
+      if (!b.sourceId) return fail("missing source");
+      const sum = await runCrawl(sb, { sourceId: b.sourceId, discover: false, budgetMs: 240_000, maxItems: 300 });
+      return NextResponse.json({ summary: sum });
+    }
+    const path = String(b.path || ""); if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(path)) return fail("bad file path");
+    if (!b.bodyId) return fail("Pick the board / university first");
+    const s = await adminSource(sb, b.bodyId);
+    const name = String(b.name || "combined.pdf").replace(/[^\w .()\-]+/g, " ").slice(0, 120);
+    const url = `${SITE.url}/admin-upload/${Date.now()}/${encodeURIComponent(name)}`;
+    const { data: row, error } = await sb.from("crawl_items").insert({ source_id: s.id, url, entry: "", link_text: name.replace(/\.pdf$/i, ""), heading: name.replace(/\.pdf$/i, "") }).select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").single();
+    if (error || !row) throw new Error(error?.message || "could not record the upload");
+    const it = row as Item; const bytes = await storedPdf(path);
+    const { data: bodyRow } = await sb.from("bodies").select("name,short_name").eq("id", s.body_id).single();
+    const bodyName = bodyRow?.short_name || bodyRow?.name || "body";
+    const logs: string[] = [];
+    const split = await splitIfBundle(sb, it, s, bytes, bodyName, t0 + 150_000, (m) => logs.push(m), path);
+    if (!split) {
+      // just one paper after all: file it like any upload
+      const { programs, subjects } = await loadCatalog(sb, [s.body_id]);
+      const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
+      await fileOne(sb, it, { url, link_text: it.link_text || "", row_text: "", heading: it.heading || "" }, s, programs, subjects, bodyName, new Uint8Array(0), false, sum, (m) => logs.push(m), { path, size: bytes.length });
+      return NextResponse.json({ single: true, summary: sum, sourceId: s.id, notes: logs });
+    }
+    const { data: after } = await sb.from("crawl_items").select("status,reason,suggested").eq("id", it.id).single();
+    const parts = ((after?.suggested as { bundle?: { parts?: unknown[] } } | null)?.bundle?.parts || []) as Array<{ from: number; to: number; title: string }>;
+    if (after?.status === "new") return NextResponse.json({ checking: true, note: after.reason, sourceId: s.id }); // long scan: continues on the next runs
+    // file the parts now with the time that is left (the scheduled crawler finishes any the request runs out of time for)
+    const left = Math.max(20_000, 270_000 - (Date.now() - t0));
+    const sum = await runCrawl(sb, { sourceId: s.id, discover: false, budgetMs: left, maxItems: 300 });
+    return NextResponse.json({ parts, summary: sum, sourceId: s.id, notes: logs });
+  } catch (e) { return fail((e as Error).message, 500); }
+}

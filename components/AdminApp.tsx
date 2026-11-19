@@ -5,6 +5,7 @@ import { supabase, isConfigured } from "@/lib/supabase";
 import Catalog from "./admin/Catalog";
 import { Inbox, Sources } from "./admin/Crawler";
 import SmartUpload from "./SmartUpload";
+import CombinedUpload from "./admin/CombinedUpload";
 import Requests from "./admin/Requests";
 import Searches from "./admin/Searches";
 import { Turnstile } from "./Turnstile";
@@ -97,16 +98,17 @@ export default function AdminApp() {
 
 // Two ways to add papers, one at a time so it's clear which to use.
 function UploadTab() {
-  const [mode, setMode] = useState<"smart" | "bulk">("smart");
-  useEffect(() => { try { const m = localStorage.getItem("rw-admin-upload"); if (m === "bulk" || m === "smart") setMode(m); } catch { /* private mode */ } }, []);
-  const pick = (m: "smart" | "bulk") => { setMode(m); try { localStorage.setItem("rw-admin-upload", m); } catch { /* ignore */ } };
+  const [mode, setMode] = useState<"smart" | "bulk" | "combined">("smart");
+  useEffect(() => { try { const m = localStorage.getItem("rw-admin-upload"); if (m === "bulk" || m === "smart" || m === "combined") setMode(m); } catch { /* private mode */ } }, []);
+  const pick = (m: "smart" | "bulk" | "combined") => { setMode(m); try { localStorage.setItem("rw-admin-upload", m); } catch { /* ignore */ } };
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <div className="up-modes" role="tablist" aria-label="Upload method">
         <button role="tab" aria-selected={mode === "smart"} onClick={() => pick("smart")}><b>Smart upload</b><span>The AI reads each paper and files it — for scans, photos and papers from other sites.</span></button>
         <button role="tab" aria-selected={mode === "bulk"} onClick={() => pick("bulk")}><b>Official PDFs (no AI)</b><span>Pick the board and class once, drop many PDFs or ZIPs, and they go live as they are.</span></button>
+        <button role="tab" aria-selected={mode === "combined"} onClick={() => pick("combined")}><b>Combined PDF</b><span>One file with many papers inside (all subjects / semesters). Each paper is cut out and filed on its own.</span></button>
       </div>
-      {mode === "smart" ? <div className="panel"><SmartUpload admin /></div> : <Uploader />}
+      {mode === "smart" ? <div className="panel"><SmartUpload admin /></div> : mode === "combined" ? <CombinedUpload /> : <Uploader />}
     </div>
   );
 }
