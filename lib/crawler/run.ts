@@ -67,6 +67,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   // 1) Discover
   if (opts.discover !== false) for (const s of sources) {
     if (Date.now() > deadline) break;
+    if (s.link_pattern === "^$") continue; // admin "Combined PDF" uploads: nothing to read on the web
     try {
       const reader = s.adapter ? ADAPTERS[s.adapter] : null;
       if (s.adapter && !reader) throw new Error(`unknown site reader "${s.adapter}"`);

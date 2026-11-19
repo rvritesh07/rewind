@@ -17,14 +17,14 @@ export const maxDuration = 300;
 
 const fail = (m: string, status = 400) => NextResponse.json({ error: m }, { status });
 
-// one quiet source per board / university holds these uploads (no pages of its own to read: max_pages 0)
+// one quiet source per board / university holds these uploads (link_pattern "^$": the crawler never reads any pages for it)
 async function adminSource(sb: ReturnType<typeof adminClient>, bodyId: string): Promise<Source> {
   const { data: body } = await sb.from("bodies").select("id,name,short_name").eq("id", bodyId).single();
   if (!body) throw new Error("board / university not found");
   const name = `Admin uploads · ${body.short_name || body.name}`;
   const { data: have } = await sb.from("crawl_sources").select("*").eq("body_id", bodyId).eq("name", name).maybeSingle();
   if (have) return have as Source;
-  const { data, error } = await sb.from("crawl_sources").insert({ name, url: `${SITE.url}/admin`, body_id: bodyId, link_pattern: "^$", max_pages: 0, auto_publish: true, auto_create_subjects: true, mode: "file", enabled: true, min_year: 1990,
+  const { data, error } = await sb.from("crawl_sources").insert({ name, url: `${SITE.url}/admin`, body_id: bodyId, link_pattern: "^$", max_pages: 1, auto_publish: true, auto_create_subjects: true, mode: "file", enabled: true, min_year: 1990,
     permission_note: "Combined PDFs uploaded by an admin; each paper inside is filed separately." }).select("*").single();
   if (error) throw new Error(error.message);
   return data as Source;
