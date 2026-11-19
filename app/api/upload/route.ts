@@ -1,5 +1,6 @@
 import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
 import { NextResponse } from "next/server";
+import { waitUntil } from "@vercel/functions";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { deletePaperFiles } from "@/lib/paperFiles";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   const { data: isAdmin } = await user.rpc("is_admin");
   const sb = adminClient();
 
-  const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number } | null;
+  const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string } | null;
   if (!body || (!Array.isArray(body.lines) && !Array.isArray(body.images))) return err(400, "Nothing to read.");
   const lines = (body.lines || []).slice(0, 20000).filter((l) => l && typeof l.text === "string").map((l) => ({ text: String(l.text).slice(0, 2000), page: Number(l.page) || 1, size: Number(l.size) || 10, ...(Number.isFinite(l.rightNum) ? { rightNum: Number(l.rightNum) } : {}) }));
   const images = (body.images || []).slice(0, 16).filter((i) => typeof i?.data === "string" && /^image\/(jpeg|png|webp)$/.test(i.mime || "")).map((i) => ({ mime: i.mime!, data: i.data! }));
@@ -46,17 +47,24 @@ export async function POST(req: Request) {
   const filePath = isAdmin && body.filePath ? String(body.filePath) : null; // only admins may keep the original file
 
   const uid = u.user.id, fileSize = body.fileSize;
+  // the university / board the student picked: college papers often don't print it, and without it the paper can't be filed
+  const hintBodyId = typeof body.bodyId === "string" && /^[0-9a-f-]{36}$/.test(body.bodyId) ? body.bodyId : null;
   // From here on the answer is streamed (one JSON object per line) so the uploader can show live progress.
   const enc = new TextEncoder();
-  let gone = false; // the uploader cancelled or closed the page: read nothing into the site
+  let gone = false; // the uploader closed the page: stop sending progress (the work itself goes on)
   const stream = new ReadableStream({
     cancel() { gone = true; },
     async start(ctl) {
       const emit = (o: object) => { if (gone) return; try { ctl.enqueue(enc.encode(JSON.stringify(o) + "\n")); } catch { gone = true; } };
       const ping = setInterval(() => emit({ t: "ping" }), 5000);
-      try { const r = await work(emit); emit({ t: "done", http: r.http, ...r.body }); }
-      catch (e) { emit({ t: "done", http: 500, error: (e as Error).message || "Something went wrong" }); }
-      finally { clearInterval(ping); try { ctl.close(); } catch { /* already closed */ } }
+      emit({ t: "received" });
+      // the paper is ours once it has arrived: the work carries on even if the student closes the page
+      const job = (async () => {
+        try { const r = await work(emit); emit({ t: "done", http: r.http, ...r.body }); }
+        catch (e) { emit({ t: "done", http: 500, error: (e as Error).message || "Something went wrong" }); }
+        finally { clearInterval(ping); try { ctl.close(); } catch { /* already closed */ } }
+      })();
+      waitUntil(job);
     },
   });
   return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
@@ -107,7 +115,6 @@ export async function POST(req: Request) {
     if (lines.length < 12) return E(422, "We couldn’t read enough text. Try clearer photos: flat page, good light, whole page in the frame.");
     content = parsePaper(lines, pages); content.by = "rules";
   }
-  if (gone || req.signal?.aborted) return E(499, "Cancelled");
   emit({ t: "stage", stage: "filing" });
   const q = content.quality!;
 
@@ -115,9 +122,11 @@ export async function POST(req: Request) {
   const m = content.meta || {};
   const idLines = [m.board, m.university, content.title, [m.course, m.semester ? `Semester ${m.semester}` : ""].filter(Boolean).join(" "), m.subject ? `Subject: ${m.subject}` : "", m.year ? `Examination ${m.year}` : "", m.examName]
     .filter(Boolean).map((text) => ({ text: String(text), page: 1, size: 10 }));
-  const idIn = content.by === "ai" ? [...idLines, ...lines.slice(0, 30)] : lines;
+  const idIn = content.by === "ai" ? [...idLines, ...lines.slice(0, 30)] : [...lines];
   const bodies = (await sb.from("bodies").select("id,category_id,name,short_name,name_hi").eq("active", true)).data as CatBody[] || [];
   let id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] });
+  const hint = hintBodyId ? bodies.find((b) => b.id === hintBodyId) : undefined;
+  if (hint && !id.body_id && !id.newBody) { idIn.unshift({ text: hint.name, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] }); }
   if (id.body_id) {
     const programs = (await sb.from("programs").select("id,body_id,name").eq("body_id", id.body_id)).data as CatProgram[] || [];
     const subjects = programs.length ? ((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data as CatSubject[] || []) : [];
@@ -125,7 +134,8 @@ export async function POST(req: Request) {
   }
   if (content.by === "ai") { // what the paper states about itself beats guesses from the layout
     if (!id.subject_id && m.subject) id.subjectName = m.subject.replace(/\s*\(?\b\d{3,}\b\)?\s*$/, "").trim();
-    if (!id.program_id && !id.programName && m.course) id.programName = m.course.trim();
+    if (!id.program_id && !id.programName && m.course) id.programName = m.course.replace(/\s*[(\[]?\s*sem(ester)?[\s.-]*([ivx]+|\d+)\s*[)\]]?/i, "").trim() || m.course.trim(); // "BCA (Sem-IV)" → "BCA"
+    if (!m.semester && m.course) { const sm = m.course.match(/sem(?:ester)?[\s.-]*([ivx]+|\d+)/i); if (sm) m.semester = sm[1]; }
     if (m.year && m.year >= 1990 && m.year <= new Date().getFullYear()) id.year = m.year;
     if (m.semester && id.variant === "Main exam") { const sn = m.semester.match(/\d+/)?.[0] || ({ i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8" } as Record<string, string>)[m.semester.toLowerCase().replace(/[^ivx]/g, "")]; if (sn) id.variant = `Semester ${sn}`; }
     const miss: string[] = [];
@@ -208,3 +218,9 @@ async function ensureCatalog(sb: ReturnType<typeof adminClient>, id: Identity): 
 }
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status });
+
+// The universities and boards a student can pick from on the upload page.
+export async function GET() {
+  const { data } = await adminClient().from("bodies").select("id,name,short_name,category_id").eq("active", true).order("name");
+  return NextResponse.json({ bodies: data || [] }, { headers: { "cache-control": "public, max-age=600, s-maxage=600" } });
+}

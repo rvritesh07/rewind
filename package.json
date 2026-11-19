@@ -17,6 +17,7 @@
     "@fontsource/geist-sans": "^5.2.5",
     "@supabase/supabase-js": "2.117.3",
     "@types/qrcode": "^1.5.5",
+    "@vercel/functions": "^1.5.2",
     "aws4fetch": "1.0.20",
     "cheerio": "^1.0.0",
     "html2canvas": "^1.4.1",

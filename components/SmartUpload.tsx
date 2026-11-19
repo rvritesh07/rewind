@@ -15,7 +15,10 @@ type Job = {
   key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>;
   state: State; msg: string; where?: string; paperId?: string | null;
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
+  received?: boolean; // the server has the paper: it finishes it even if the student leaves
 };
+type Body = { id: string; name: string; short_name: string | null; category_id: string };
+const label = (b: Body) => (b.short_name && b.short_name !== b.name ? `${b.name} (${b.short_name})` : b.name);
 type Ev = { t: string; stage?: string; chars?: number; q?: number; http?: number; [k: string]: unknown };
 
 const MAX = 40 * 1024 * 1024;
@@ -62,6 +65,19 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
   const running = useRef(new Set<string>()); const stopped = useRef(new Set<string>()); const xhrs = useRef(new Map<string, XMLHttpRequest>()); const keepRef = useRef(keep); keepRef.current = keep;
   const LIMIT = admin ? 3 : 1;
+  // which university / board the papers are from — college papers often don't print it. Remembered for next time.
+  const [bodies, setBodies] = useState<Body[]>([]); const [pick, setPick] = useState<{ id: string; name: string } | null>(null); const [q, setQ] = useState("");
+  const pickRef = useRef(pick); pickRef.current = pick;
+  useEffect(() => {
+    if (admin) return;
+    try { const v = JSON.parse(localStorage.getItem("rw-up-body") || "null"); if (v?.id) { setPick(v); setQ(v.name); } } catch { /* none saved */ }
+    fetch("/api/upload").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {});
+  }, [admin]);
+  const choose = (txt: string) => {
+    setQ(txt); const b = bodies.find((x) => label(x) === txt || x.name === txt);
+    const v = b ? { id: b.id, name: label(b) } : null; setPick(v);
+    try { if (v) localStorage.setItem("rw-up-body", JSON.stringify(v)); else if (!txt) localStorage.removeItem("rw-up-body"); } catch { /* private mode */ }
+  };
   useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
   const patch = useCallback((k: string, p: Partial<Job>) => setJobs((j) => j.map((x) => (x.key === k ? { ...x, ...p } : x))), []);
@@ -117,7 +133,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       }
       const send = (payload: object) => {
         stop();
-        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...payload });
+        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, bodyId: pickRef.current?.id, ...payload });
         const t = Date.now(); let total = body.length;
         show({ step: "upload", pct: 10, msg: "Uploading", detail: `0 KB of ${mb(total)}` });
         return post(token, body, {
@@ -125,6 +141,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
           sent: () => { const s = Math.max(0.1, (Date.now() - t) / 1000); aiAt = aiAt || Date.now(); show({ step: "ai", pct: 32, msg: "Reading", sent: `↑ ${mb(total)} in ${s.toFixed(1)} s · ${mb(total / s)}/s`, detail: "Handing the pages to the AI" }); },
           xhr: (x) => xhrs.current.set(job.key, x),
           ev: (e) => {
+            if (e.t === "received") show({ received: true });
             if (e.t === "ai") { gotText = true; const f = Math.min(0.97, (e.chars || 0) / expect); if (f > 0.85) expect *= 1.25;
               show({ step: "ai", pct: 52 + 40 * f, detail: e.q ? `${e.q} question${e.q === 1 ? "" : "s"} typed so far` : "Typing out the paper" }); }
             if (e.t === "stage" && e.stage === "figures") show({ step: "ai", pct: 93, detail: "Cutting out the diagrams" });
@@ -146,7 +163,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       const fin = { pct: 100, detail: "", secs, where: String(d.where || "") || undefined, paperId: (d.paperId as string) || null };
       if (d.status === "published") patch(job.key, { ...fin, state: "published", msg: `Published · ${d.questions} questions${note}` });
       else if (d.status === "duplicate") patch(job.key, { ...fin, state: "duplicate", msg: "Already on the site" });
-      else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Sent for a quick check" });
+      else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Received — we’ll file it after a quick check" });
     } catch (e) {
       if (stopped.current.has(job.key)) patch(job.key, { state: "cancelled", msg: "Cancelled", detail: "" });
       else patch(job.key, { state: "error", msg: (e as Error).message || "Something went wrong", detail: "" });
@@ -163,8 +180,8 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
   }, [jobs, session, run, LIMIT]);
 
   const sum = useMemo(() => {
-    const c = { all: jobs.length, done: 0, published: 0, review: 0, duplicate: 0, error: 0, cancelled: 0 };
-    for (const j of jobs) { if (j.state !== "wait" && j.state !== "busy") c.done++; if (j.state in c) (c as Record<string, number>)[j.state]++; }
+    const c = { all: jobs.length, done: 0, published: 0, review: 0, duplicate: 0, error: 0, cancelled: 0, received: 0 };
+    for (const j of jobs) { if (j.state !== "wait" && j.state !== "busy") c.done++; else if (j.received) c.received++; if (j.state in c) (c as Record<string, number>)[j.state]++; }
     return c;
   }, [jobs]);
 
@@ -176,6 +193,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
     </div>
   );
   const busy = sum.done < sum.all;
+  const handedOver = !admin && sum.all > 0 && sum.done + sum.received === sum.all && sum.received > 0; // all with us: no need to wait
   return (
     <div className="up">
       <label className={`up-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
@@ -184,6 +202,14 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
         <b>{unzipping || (over ? "Drop to upload" : "Upload a question paper")}</b>
         <span className="up-muted">{admin ? "PDFs, photos or a ZIP of PDFs" : "PDF or photos of the pages"}</span>
       </label>
+      {!admin && (
+        <label className="up-from">
+          <span>Which university or board are these papers from?</span>
+          <input list="up-bodies" value={q} placeholder="Search — e.g. Sido Kanhu Murmu University" onChange={(e) => choose(e.target.value)} autoComplete="off" />
+          <datalist id="up-bodies">{bodies.map((b) => <option key={b.id} value={label(b)} />)}</datalist>
+          <small>{pick ? "✓ We'll file your papers under this one." : "Optional — but it lets us publish your paper straight away."}</small>
+        </label>
+      )}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
 
       {sum.all > 1 && (
@@ -198,6 +224,12 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
         </div>
       )}
 
+      {handedOver && (
+        <div className="up-out ok">
+          <div><b>{sum.received === 1 ? "Thank you! We've got your paper." : `Thank you! We've got your ${sum.received} papers.`}</b>
+            <p>We're typing it out now — it'll be live in a minute or two and credited to you. You can close this page.</p>
+            <Link className="up-link" href="/leaderboard">See the leaderboard →</Link></div></div>
+      )}
       {!busy && jobs.length > 0 && (sum.published + sum.review > 0 ? (
         <div className="up-out ok">
           <div><b>{sum.published + sum.review === 1 ? "Thank you! Your paper is in." : `Thank you! ${sum.published + sum.review} papers are in.`}</b>
@@ -219,19 +251,20 @@ function Row({ j, admin, onRemove, onRetry, onCancel }: { j: Job; admin: boolean
   const done = j.state === "published" || j.state === "duplicate" || j.state === "review";
   const ci = STEPS.findIndex((s) => s[0] === j.step);
   const pct = Math.round(done ? 100 : j.pct);
-  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
+  const handed = !admin && j.state === "busy" && j.received;
+  const badge = { wait: ["Waiting", ""], busy: handed ? ["Received ✓", "ok"] : [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
   return (
     <li className={`up-row s-${j.state}`}>
       <div className="up-row-top">
         <span className="up-file" aria-hidden>{j.kind === "images" ? "IMG" : "PDF"}</span>
         <div className="up-name"><b title={j.name}>{j.name}</b>{j.where && <span>{j.where}</span>}</div>
         <span className={`up-badge ${badge[1]}`}>{badge[0]}</span>
-        {(j.state === "busy" || j.state === "wait") && <button className="up-x" aria-label="Cancel" title="Cancel" onClick={onCancel}>✕</button>}
+        {(j.state === "wait" || (j.state === "busy" && !j.received)) && <button className="up-x" aria-label="Cancel" title="Cancel" onClick={onCancel}>✕</button>}
       </div>
       {j.state === "busy" && (<>
         <div className="up-steps">{STEPS.map(([k, label], i) => <span key={k} className={i < ci ? "ok" : i === ci ? "on" : ""}>{label}</span>)}</div>
         <div className="up-bar busy" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></div>
-        <div className="up-meta"><span>{j.detail || " "}</span>{j.sent && <span className="up-sent">{j.sent}</span>}</div>
+        <div className="up-meta"><span>{handed ? `Typing it out — you can close this page${j.detail ? ` · ${j.detail}` : ""}` : j.detail || "\u00a0"}</span>{j.sent && admin && <span className="up-sent">{j.sent}</span>}</div>
       </>)}
       {(done || j.state === "error" || j.state === "cancelled") && (
         <div className="up-end">
