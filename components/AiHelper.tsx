@@ -1,7 +1,7 @@
 "use client";
 // Revi — Rewind's paper buddy. On a paper page it opens that paper's questions; everywhere else it asks for photos or a
 // PDF first. Each question gets "Ask Revi": the answer, the working, and one thing to remember. Answers are made once
-// by free open models and saved, so most open instantly. The look is an answer sheet, not a chat app.
+// by free open models and saved, so most open instantly. Styled like the rest of Rewind: sky tint, soft cards.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Lang } from "@/lib/i18n";
@@ -17,7 +17,7 @@ const T = {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — Rewind's paper buddy", who: "Rewind's paper buddy",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
     solveAll: "Solve the whole paper", pause: "Pause", answered: (a: number, b: number) => `${a} of ${b} answered`,
-    ask: "Ask Revi", busy: "Rewinding…", hide: "Hide answer", again: "Show answer",
+    ask: "Ask Revi", busy: "Working it out…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     readingPaper: "Reading this paper", readingYours: "Reading your paper", firstTime: "The first read takes about a minute. After that it's instant for everyone.",
@@ -148,7 +148,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
       <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}`}>
         {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
         <button type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
-          <ReviMark size={58} mode={anyBusy || state === "loading" ? "think" : "idle"} /><span className="rv-fab-tag">Revi</span>
+          <ReviMark size={56} mode={anyBusy || state === "loading" ? "think" : "still"} /><span className="rv-fab-tag">Revi</span>
         </button>
       </div>
       {ready && open && createPortal(
@@ -156,7 +156,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
           <section className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
             <span className="rv-grip" aria-hidden="true" />
             <header className="rv-head">
-              <ReviMark size={44} mode={anyBusy || state === "loading" ? "think" : "idle"} />
+              <ReviMark size={42} mode={anyBusy || state === "loading" ? "think" : "still"} />
               <div className="rv-id"><h2 id="rv-h">Revi</h2><p>{t.who}{label ? <> · <span>{label}</span></> : null}</p></div>
               <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)} autoFocus>{X}</button>
             </header>
@@ -176,7 +176,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
               </div>}
 
               {!paperId && state === "idle" && qs === null && <div className="rv-hello">
-                <ReviMark size={96} mode="idle" />
+                <ReviMark size={92} />
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
                 <div className="rv-pick">
                   <button type="button" className="rv-btn big" onClick={() => camIn.current?.click()}>{Cam}{t.cam}</button>
@@ -195,14 +195,14 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
                 <li key={q.key} className={`rv-q${s.a && s.open ? " open" : ""}`}>
                   {head && q.section && <h3 className="rv-sec">{q.section}</h3>}
                   <div className="rv-qrow">
-                    <span className="rv-n">{q.n.replace(/^Q\.?\s*/i, "")}</span>
+                    <span className="rv-n">Q{q.n.replace(/^Q\.?\s*/i, "")}</span>
                     <div className="rv-qmain">
                       <p className="rv-qt">{q.text}</p>
                       {q.options?.length ? <ol className="rv-opts" type="a">{q.options.map((o, k) => <li key={k}>{o}</li>)}</ol> : null}
                       <div className="rv-qfoot">
                         {q.marks ? <span className="rv-meta">{t.marks(q.marks)}</span> : null}{q.figure && <span className="rv-meta">{t.fig}</span>}
                         <button type="button" className={`rv-ask${s.busy ? " busy" : ""}${s.a ? " has" : ""}`} disabled={s.busy} aria-expanded={!!(s.a && s.open)} onClick={() => toggle(q)}>
-                          {s.busy ? <><ReviMark size={20} mode="think" />{t.busy}</> : s.a ? (s.open ? t.hide : t.again) : <><ReviMark size={20} />{t.ask}</>}
+                          {s.busy ? <><ReviMark size={18} tile={false} mode="think" />{t.busy}</> : s.a ? (s.open ? t.hide : t.again) : <><ReviMark size={18} tile={false} />{t.ask}</>}
                         </button>
                       </div>
                       {s.err && !s.busy && <p className="rv-err">{s.err}</p>}

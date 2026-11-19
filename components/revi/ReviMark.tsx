@@ -1,21 +1,37 @@
-// Revi's mark, drawn in Illustrator (rewind/revi/revi.ai): a speech bubble shaped like a cassette — the two tape reels
-// are its eyes, the tape between them its smile. "think" spins the reels; "idle" makes it blink now and then.
-export default function ReviMark({ size = 40, mode = "still", title }: { size?: number; mode?: "still" | "idle" | "think"; title?: string }) {
-  const reel = (cx: number, side: string) => (
-    <g className={`rv-reel rv-${side}`}>
-      <circle cx={cx} cy="27.5" r="9.5" fill="#ffd43b" />
-      <rect x={cx - 1.15} y="21.8" width="2.3" height="2.8" rx=".8" fill="#16181d" />
-      <rect x={cx - 1.15} y="21.8" width="2.3" height="2.8" rx=".8" fill="#16181d" transform={`rotate(120 ${cx} 27.5)`} />
-      <rect x={cx - 1.15} y="21.8" width="2.3" height="2.8" rx=".8" fill="#16181d" transform={`rotate(240 ${cx} 27.5)`} />
-      <circle cx={cx} cy="27.5" r="3.6" fill="#16181d" />
-      <circle cx={cx} cy="27.5" r="1.3" fill="#ffd43b" />
-    </g>
-  );
+"use client";
+// Revi's mark, drawn in Illustrator (rewind/revi/revi.ai, design/revi/revi-icon-comets.jsx): five soft comets swirling
+// backwards — a rewind — each fading into its tail, in Rewind's sky blues, brand blue and sun yellow. While Revi works,
+// the swirl turns backwards.
+import { useId } from "react";
+
+type G = [x1: number, y1: number, x2: number, y2: number, tf: string, light: string, col: string];
+const GR: G[] = [
+  [14.4, 12.6, 25.6, 12.6, "", "#d4eaff", "#9fd0ff"],
+  [7.36, 17.71, 18.56, 17.71, "", "#b7d2ff", "#5e9bff"],
+  [10.05, 25.99, 21.25, 25.99, "translate(-10.34 41.64) rotate(-90)", "#a1bcf6", "#2f6bea"],
+  [18.75, 25.99, 29.95, 25.99, "translate(48.7 51.97) rotate(-180)", "#9ab0ed", "#1e4fd8"],
+  [21.44, 17.71, 32.64, 17.71, "translate(44.75 -9.32) rotate(90)", "#ffe79e", "#ffc928"],
+];
+// cx, cy, rx, ry, rotation about its own centre
+const EL: [number, number, number, number, number][] = [
+  [20, 12.6, 5.6, 2.5, 0], [12.96, 17.71, 5.6, 2.5, -72], [15.65, 25.99, 2.5, 5.6, -54], [24.35, 25.99, 5.6, 2.5, -36], [27.04, 17.71, 2.5, 5.6, -18],
+];
+
+export default function ReviMark({ size = 40, mode = "still", tile = true, title }: { size?: number; mode?: "still" | "think"; tile?: boolean; title?: string }) {
+  const id = useId().replace(/:/g, "");
   return (
-    <svg className={`rv-mark rv-${mode}`} viewBox="0 0 64 64" width={size} height={size} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      <path className="rv-body" d="M47,7h-30c-7.15,0-13,5.85-13,13v17c0,4.81,2.66,9.03,6.57,11.28l-1.07,10.72,16.58-9h20.92c7.15,0,13-5.85,13-13v-17C60,12.85,54.15,7,47,7Z" fill="#16181d" />
-      {reel(22, "l")}{reel(42, "r")}
-      <path className="rv-tape" d="M20,40.5c6,5,18,5,24,0" fill="none" stroke="#ffd43b" strokeLinecap="round" strokeWidth="2.5" />
+    <svg className={`rv-mark${mode === "think" ? " rv-think" : ""}`} viewBox={tile ? "0 0 40 40" : "6.5 6.5 27 27"} width={size} height={size} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+      <defs>
+        {GR.map(([x1, y1, x2, y2, tf, a, b], i) => (
+          <linearGradient key={i} id={`${id}c${i}`} x1={x1} y1={y1} x2={x2} y2={y2} gradientTransform={tf || undefined} gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor={a} stopOpacity="0" /><stop offset=".82" stopColor={b} />
+          </linearGradient>
+        ))}
+      </defs>
+      {tile && <rect className="rv-tile" x="1" y="1" width="38" height="38" rx="11" />}
+      <g className="rv-swirl">
+        {EL.map(([cx, cy, rx, ry, r], i) => <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} transform={r ? `rotate(${r} ${cx} ${cy})` : undefined} fill={`url(#${id}c${i})`} />)}
+      </g>
     </svg>
   );
 }
