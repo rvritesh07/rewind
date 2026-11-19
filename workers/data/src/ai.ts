@@ -15,6 +15,8 @@ async function ensure(db: D1Database) {
     db.prepare("CREATE TABLE IF NOT EXISTS ai_questions (paper_id TEXT PRIMARY KEY, questions TEXT NOT NULL, model TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
     db.prepare("CREATE TABLE IF NOT EXISTS ai_answers (paper_id TEXT NOT NULL, qkey TEXT NOT NULL, v INTEGER NOT NULL, answer TEXT NOT NULL, model TEXT, reports INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (paper_id, qkey))"),
     db.prepare("CREATE TABLE IF NOT EXISTS ai_daily (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS ai_jobs (paper_id TEXT PRIMARY KEY, kind TEXT NOT NULL, total INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS ai_parts (paper_id TEXT NOT NULL, idx INTEGER NOT NULL, data TEXT NOT NULL, result TEXT, model TEXT, tries INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (paper_id, idx))"),
   ]);
   ready = true;
 }
@@ -91,31 +93,71 @@ List every question in it, in order. Reply with ONLY a JSON object:
 export type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
 
 /** The paper's questions, from its retyped content (sent by the site) or, for PDF-only papers, split by the model once. */
-export async function questions(env: AiEnv, a: { paper_id: string; text?: string }) {
+/** The paper's questions. Reading a long paper or many page pictures takes minutes, so it is done a few pieces at a
+ *  time: each call reads the next pieces (kept in D1 meanwhile) and says how far it got; the website keeps asking
+ *  until the list is ready. If a student leaves halfway, the next one carries on from there. */
+export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
   await ensure(env.DB);
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v2:%'").bind(a.paper_id).first<{ questions: string }>(); // v2 = read in pieces
+  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v2:%'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
-  if (!a.text) return { need_text: true };
-  // long papers are read in overlapping pieces, so no question is cut off; repeats (same number) keep the fuller text
-  const text = a.text.slice(0, 40000); const SIZE = 7000, OVER = 900; const parts: string[] = [];
-  for (let i = 0; i < text.length; i += SIZE - OVER) { parts.push(text.slice(i, i + SIZE)); if (i + SIZE >= text.length) break; }
-  const byN = new Map<string, Row>(); let model = "";
-  for (const [k, part] of parts.entries()) {
-    const hint = parts.length > 1 ? `\n\n(This is piece ${k + 1} of ${parts.length} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have.)` : "";
-    const r = await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: part + hint }], 6000); model = r.model;
-    for (const q of (r.data.questions as Row[]) || []) {
-      if (typeof q?.text !== "string" || q.text.trim().length <= 3) continue;
-      const n = String(q.n ?? "").trim() || `#${byN.size + 1}`; const cur = byN.get(n);
-      if (!cur || String(cur.text).length < q.text.length) byN.set(n, cur ? { ...q, n } : { ...q, n });
-    }
+  let job = await env.DB.prepare("SELECT kind, total FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).first<{ kind: string; total: number }>();
+  if (!job) {
+    const imgs = (a.images || []).filter((x) => typeof x === "string" && x.length > 1000).slice(0, 12);
+    const parts = a.text ? pieces(a.text) : imgs;
+    if (!parts.length) return { need_text: true };
+    job = { kind: a.text ? "text" : "img", total: parts.length };
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO ai_jobs (paper_id, kind, total) VALUES (?, ?, ?)").bind(a.paper_id, job.kind, job.total),
+      ...parts.map((d, i) => env.DB.prepare("INSERT OR IGNORE INTO ai_parts (paper_id, idx, data) VALUES (?, ?, ?)").bind(a.paper_id, i, d)),
+    ]);
   }
-  const list = [...byN.values()].slice(0, 150)
-    .map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000), ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}) }));
-  if (!list.length) return { questions: [] };
-  await env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model").bind(a.paper_id, JSON.stringify(list), `v2:${model}`).run();
+  // read the next pieces: page pictures four at a time (in parallel), text pieces one at a time
+  const todo = (await env.DB.prepare("SELECT idx, data, tries FROM ai_parts WHERE paper_id = ? AND result IS NULL ORDER BY idx LIMIT ?").bind(a.paper_id, job.kind === "img" ? 4 : 1).all<{ idx: number; data: string; tries: number }>()).results || [];
+  const done = await Promise.all(todo.map(async (p) => {
+    try {
+      const r = job!.kind === "img" ? await readPage(env, p.data)
+        : await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: p.data + (job!.total > 1 ? `\n\n(This is piece ${p.idx + 1} of ${job!.total} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have.)` : "") }], 6000)
+          .then((x) => ({ rows: (x.data.questions as Row[]) || [], model: x.model }));
+      return env.DB.prepare("UPDATE ai_parts SET result = ?, model = ? WHERE paper_id = ? AND idx = ?").bind(JSON.stringify(r.rows), r.model, a.paper_id, p.idx);
+    } catch (e) {
+      console.error("piece failed", (e as Error).message);
+      // try each piece three times, then move on without it
+      return p.tries >= 2 ? env.DB.prepare("UPDATE ai_parts SET result = '[]', tries = tries + 1 WHERE paper_id = ? AND idx = ?").bind(a.paper_id, p.idx)
+        : env.DB.prepare("UPDATE ai_parts SET tries = tries + 1 WHERE paper_id = ? AND idx = ?").bind(a.paper_id, p.idx);
+    }
+  }));
+  if (done.length) await env.DB.batch(done);
+  const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_parts WHERE paper_id = ? AND result IS NULL").bind(a.paper_id).first<{ n: number }>();
+  if ((left?.n || 0) > 0) return { pending: true, done: job.total - (left?.n || 0), total: job.total };
+  // all pieces read: merge, save, tidy up the working rows
+  const all = (await env.DB.prepare("SELECT result, model FROM ai_parts WHERE paper_id = ? ORDER BY idx").bind(a.paper_id).all<{ result: string; model: string | null }>()).results || [];
+  const list = toList(merge(all.map((r) => { try { return JSON.parse(r.result) as Row[]; } catch { return []; } })));
+  const model = all.find((r) => r.model)?.model || "none";
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v2:${model}`),
+    env.DB.prepare("DELETE FROM ai_parts WHERE paper_id = ?").bind(a.paper_id),
+    env.DB.prepare("DELETE FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id),
+  ]);
   return { questions: list };
 }
+function pieces(raw: string) {
+  const text = raw.slice(0, 40000); const SIZE = 7000, OVER = 900; const out: string[] = [];
+  for (let i = 0; i < text.length; i += SIZE - OVER) { out.push(text.slice(i, i + SIZE)); if (i + SIZE >= text.length) break; }
+  return out;
+}
 
+const toList = (rows: Row[]) => rows.slice(0, 150).map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000),
+  ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}) }));
+/** Merge questions found in pieces/pages: the same number again keeps the fuller text. */
+function merge(lists: Row[][]) {
+  const byN = new Map<string, Row>();
+  for (const l of lists) for (const q of l || []) {
+    if (typeof q?.text !== "string" || q.text.trim().length <= 3) continue;
+    const n = String(q.n ?? "").trim() || `#${byN.size + 1}`; const cur = byN.get(n);
+    if (!cur || String(cur.text).length < q.text.length) byN.set(n, { ...q, n });
+  }
+  return [...byN.values()];
+}
 /** A saved answer, or (when allowed) a new one. */
 export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: string; level?: string; make?: boolean }) {
   await ensure(env.DB);
@@ -169,40 +211,11 @@ async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: 
   if (!env.AI) throw new Error("no AI binding");
   for (const m of VISION) {
     try {
-      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: READ }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}` } }] }], max_tokens: 4000, temperature: 0.1 });
+      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: READ }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}` } }] }], max_tokens: 3000, temperature: 0.1 });
       const data = parse(cfText(r));
       if (data && Array.isArray(data.questions)) return { rows: data.questions as Row[], model: m.split("/").pop() || m };
       errs.push(`${m} bad json`);
     } catch (e) { errs.push(`${m} ${(e as Error).message.slice(0, 80)}`); }
   }
   throw new Error(`no vision model answered: ${errs.join("; ")}`);
-}
-
-/** Page images (base64 JPEG) → the paper's questions, saved like any other paper's. */
-export async function read(env: AiEnv, a: { paper_id: string; images?: string[] }) {
-  await ensure(env.DB);
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v2:%'").bind(a.paper_id).first<{ questions: string }>();
-  if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
-  const imgs = (a.images || []).filter((x) => typeof x === "string" && x.length > 1000).slice(0, 12);
-  if (!imgs.length) return { questions: [] };
-  // three pages at a time; pages keep their order
-  const pages: { rows: Row[]; model: string }[] = new Array(imgs.length);
-  for (let i = 0; i < imgs.length; i += 3) {
-    const got = await Promise.all(imgs.slice(i, i + 3).map((img) => readPage(env, img).catch(() => ({ rows: [] as Row[], model: "" }))));
-    got.forEach((g, k) => { pages[i + k] = g; });
-  }
-  const byN = new Map<string, Row>(); let model = "";
-  for (const p of pages) {
-    if (p.model) model = p.model;
-    for (const q of p.rows) {
-      if (typeof q?.text !== "string" || q.text.trim().length <= 3) continue;
-      const n = String(q.n ?? "").trim() || `#${byN.size + 1}`; const cur = byN.get(n);
-      // the same number on a later page is usually the rest of a question that ran over
-      byN.set(n, cur ? (String(cur.text).length >= q.text.length ? cur : { ...q, n }) : { ...q, n });
-    }
-  }
-  const list = [...byN.values()].slice(0, 150).map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000),
-    ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}) }));
-  if (list.length) await env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model").bind(a.paper_id, JSON.stringify(list), `v2:${model}`).run();
-  return { questions: list };
 }

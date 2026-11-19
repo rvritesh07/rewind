@@ -10,8 +10,8 @@ type A = { answer: string; steps: string[]; tip: string };
 type St = { a?: A; busy?: boolean; err?: string; open?: boolean; reported?: boolean };
 
 const T = {
-  en: { btn: "Ask AI about this paper", btnAny: "Ask AI — answers to any question paper", title: "AI answers", sub: "Step-by-step answers to this paper's questions", all: "Answer all", stop: "Stop", show: "Show answer", hide: "Hide answer", thinking: "Thinking…", steps: "Steps", tip: "Remember", report: "Wrong answer?", reported: "Thanks — we'll look at it", warn: "Made by AI. It can be wrong — check with your book or teacher.", loading: "Reading the paper… the first time can take a minute", scan: "This paper has no file the AI can read.", none: "The AI couldn't find questions in this paper.", retry: "Try again", fig: "Has a diagram", close: "Close", upT: "Get answers to any question paper", upS: "Take clear photos of each page (up to 10), or choose a PDF. The AI reads the questions, then answers them step by step.", upBtn: "Choose photos or PDF", upCam: "Take a photo", reading: "Reading your paper… this can take a minute", another: "Upload another paper", tooBig: "That PDF is too big — try photos of the pages instead.", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}` },
-  hi: { btn: "इस पेपर के बारे में AI से पूछें", btnAny: "AI से पूछें — किसी भी प्रश्न पत्र के उत्तर", title: "AI उत्तर", sub: "इस पेपर के प्रश्नों के स्टेप-बाय-स्टेप उत्तर", all: "सबके उत्तर", stop: "रोकें", show: "उत्तर देखें", hide: "उत्तर छिपाएँ", thinking: "सोच रहा है…", steps: "स्टेप्स", tip: "याद रखें", report: "उत्तर गलत है?", reported: "धन्यवाद — हम देखेंगे", warn: "AI से बना है। गलत हो सकता है — किताब या टीचर से मिलान करें।", loading: "पेपर पढ़ रहे हैं… पहली बार एक मिनट लग सकता है", scan: "इस पेपर में AI के पढ़ने लायक फ़ाइल नहीं है।", none: "AI को इस पेपर में प्रश्न नहीं मिले।", retry: "फिर कोशिश करें", fig: "चित्र वाला प्रश्न", close: "बंद करें", upT: "किसी भी प्रश्न पत्र के उत्तर पाएँ", upS: "हर पेज की साफ़ फ़ोटो लें (10 तक), या PDF चुनें। AI प्रश्न पढ़कर स्टेप-बाय-स्टेप उत्तर देगा।", upBtn: "फ़ोटो या PDF चुनें", upCam: "फ़ोटो खींचें", reading: "आपका पेपर पढ़ रहे हैं… एक मिनट लग सकता है", another: "दूसरा पेपर अपलोड करें", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।", marks: (n: number) => `${n} अंक` },
+  en: { btn: "Ask AI about this paper", btnAny: "Ask AI — answers to any question paper", title: "AI answers", sub: "Step-by-step answers to this paper's questions", all: "Answer all", stop: "Stop", show: "Show answer", hide: "Hide answer", thinking: "Thinking…", steps: "Steps", tip: "Remember", report: "Wrong answer?", reported: "Thanks — we'll look at it", warn: "Made by AI. It can be wrong — check with your book or teacher.", loading: "Reading the paper… the first time can take a minute", scan: "This paper has no file the AI can read.", none: "The AI couldn't find questions in this paper.", retry: "Try again", fig: "Has a diagram", close: "Close", part: (a: number, b: number) => `Reading part ${a} of ${b}`, upT: "Get answers to any question paper", upS: "Take clear photos of each page (up to 10), or choose a PDF. The AI reads the questions, then answers them step by step.", upBtn: "Choose photos or PDF", upCam: "Take a photo", reading: "Reading your paper… this can take a minute", another: "Upload another paper", tooBig: "That PDF is too big — try photos of the pages instead.", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}` },
+  hi: { btn: "इस पेपर के बारे में AI से पूछें", btnAny: "AI से पूछें — किसी भी प्रश्न पत्र के उत्तर", title: "AI उत्तर", sub: "इस पेपर के प्रश्नों के स्टेप-बाय-स्टेप उत्तर", all: "सबके उत्तर", stop: "रोकें", show: "उत्तर देखें", hide: "उत्तर छिपाएँ", thinking: "सोच रहा है…", steps: "स्टेप्स", tip: "याद रखें", report: "उत्तर गलत है?", reported: "धन्यवाद — हम देखेंगे", warn: "AI से बना है। गलत हो सकता है — किताब या टीचर से मिलान करें।", loading: "पेपर पढ़ रहे हैं… पहली बार एक मिनट लग सकता है", scan: "इस पेपर में AI के पढ़ने लायक फ़ाइल नहीं है।", none: "AI को इस पेपर में प्रश्न नहीं मिले।", retry: "फिर कोशिश करें", fig: "चित्र वाला प्रश्न", close: "बंद करें", part: (a: number, b: number) => `भाग ${a} / ${b} पढ़ रहे हैं`, upT: "किसी भी प्रश्न पत्र के उत्तर पाएँ", upS: "हर पेज की साफ़ फ़ोटो लें (10 तक), या PDF चुनें। AI प्रश्न पढ़कर स्टेप-बाय-स्टेप उत्तर देगा।", upBtn: "फ़ोटो या PDF चुनें", upCam: "फ़ोटो खींचें", reading: "आपका पेपर पढ़ रहे हैं… एक मिनट लग सकता है", another: "दूसरा पेपर अपलोड करें", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।", marks: (n: number) => `${n} अंक` },
 };
 
 const Spark = ({ s = 24 }: { s?: number }) => <svg viewBox="0 0 24 24" width={s} height={s} fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 3.9 2.6 6.9 6.6 7.8l2.9.6-2.9.6c-4 .9-6.1 3.9-6.6 7.8-.5-3.9-2.6-6.9-6.6-7.8L2.5 10.9l2.9-.6c4-.9 6.1-3.9 6.6-7.8z" /><path d="M19 15.5c.2 1.6 1.1 2.7 2.7 3-1.6.3-2.5 1.4-2.7 3-.2-1.6-1.1-2.7-2.7-3 1.6-.3 2.5-1.4 2.7-3z" opacity=".7" /></svg>;
@@ -34,15 +34,22 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null); const [running, setRunning] = useState(false); const stop = useRef(false);
   useEffect(() => setReady(true), []);
 
-  const load = useCallback(async () => {
-    setState("loading"); setErr("");
-    try {
-      const r = await fetch(`/api/ai?paper=${paperId}`); const j = await r.json();
+  // a paper being read for the first time answers {pending, done, total}: each ask reads a little more
+  const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
+  const poll = useCallback(async (url: string) => {
+    for (let i = 0; i < 80; i++) {
+      const r = await fetch(url); const j = await r.json();
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
       if (j.scan) { setState("scan"); return; }
-      setQs(j.questions || []); setState("idle");
-    } catch { setState("error"); }
-  }, [paperId]);
+      if (!j.pending) { setProg(null); setQs(j.questions || []); setState("idle"); return; }
+      setProg({ done: j.done || 0, total: j.total || 0 }); await new Promise((res) => setTimeout(res, 700));
+    }
+    setState("error");
+  }, []);
+  const load = useCallback(async () => {
+    setState("loading"); setErr(""); setProg(null);
+    try { await poll(`/api/ai?paper=${paperId}`); } catch { setState("error"); }
+  }, [paperId, poll]);
   useEffect(() => { if (paperId && open && qs === null && state === "idle") load(); }, [paperId, open, qs, state, load]);
   const upload = async (list: FileList | null) => {
     const fs = Array.from(list || []).slice(0, 10); if (!fs.length) return;
@@ -54,7 +61,9 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
       if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
       const r = await fetch("/api/ai/upload", { method: "POST", body: fd }); const j = await r.json();
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
-      setUp(j.id); setSt({}); setQs(j.questions || []); setState("idle");
+      setUp(j.id); setSt({});
+      if (j.pending) { setProg({ done: j.done || 0, total: j.total || 0 }); await poll(`/api/ai?upload=${j.id}`); return; }
+      setQs(j.questions || []); setState("idle");
     } catch { setState("error"); }
   };
   const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); };
@@ -99,7 +108,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
             </header>
             <p className="ai-warn">{t.warn}</p>
             <div className="ai-body">
-              {state === "loading" && <p className="ai-note"><span className="ai-dots" />{paperId ? t.loading : t.reading}</p>}
+              {state === "loading" && <p className="ai-note"><span className="ai-dots" />{paperId ? t.loading : t.reading}{prog && prog.total > 1 ? <small className="ai-prog">{t.part(Math.min(prog.done + 1, prog.total), prog.total)}</small> : null}</p>}
               {!paperId && state === "idle" && qs === null && <div className="ai-up">
                 <span className="ai-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0-5 5m5-5 5 5M5 20h14" /></svg></span>
                 <b>{t.upT}</b><p>{t.upS}</p>

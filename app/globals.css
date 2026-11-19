@@ -1793,3 +1793,4 @@ html.admin-on .ai-fab { display: none }
 .ai-up b { font-size: 1.1rem } .ai-up p { margin: 0; color: var(--ink-2); font-size: .92rem; line-height: 1.5; max-width: 34ch }
 .ai-up .ai-all { height: 44px; padding: 0 20px; font-size: .95rem; margin-top: 6px } .ai-up .ai-link { margin-top: 0 }
 .ai-again { margin: 14px auto 0 }
+.ai-prog { display: block; margin-top: 6px; font-size: .8rem; color: var(--ink-3) }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPaper, getPaperContent } from "@/lib/data";
-import { allowNew, hasText, pdfImages, pdfText, storedPdf, svc, type Q } from "@/lib/aiServer";
+import { allowNew, startPdf, storedPdf, svc, type Q, type Read } from "@/lib/aiServer";
 import type { PaperContent, Part } from "@/lib/rebuild/types";
 
 // "Solve with AI". The browser only names a paper and a question; the question text always comes from our own copy
@@ -24,32 +24,34 @@ function fromContent(c: PaperContent): Q[] {
   return out;
 }
 
-async function questionsOf(id: string, req: Request | null): Promise<{ questions?: Q[]; scan?: boolean; limited?: boolean; paper?: Awaited<ReturnType<typeof getPaper>> }> {
+type Got = Read & { scan?: boolean; limited?: boolean; paper?: Awaited<ReturnType<typeof getPaper>> };
+async function questionsOf(id: string, req: Request | null): Promise<Got> {
   const paper = await getPaper(id); if (!paper) return {};
   const content = await getPaperContent(id);
   if (content?.sections?.length) { const qs = fromContent(content); if (qs.length) return { questions: qs, paper }; }
-  const first = await svc<{ questions?: Q[]; need_text?: boolean }>("questions", { paper_id: id });
-  if (first.questions) return { questions: first.questions, paper };
-  if (!req) return { paper };
+  const r = await svc<Read>("questions", { paper_id: id }); // gives the list, or reads the next pieces of a paper being read
+  if (!r.need_text || !req) return { ...r, paper };
   if (!paper.file_path) return { scan: true, paper };
-  const bytes = await storedPdf(paper.file_path); const text = await pdfText(bytes);
   if (!(await allowNew(req, "read"))) return { limited: true, paper };
-  if (hasText(text)) { const made = await svc<{ questions?: Q[] }>("questions", { paper_id: id, text }); return { questions: made.questions || [], paper }; }
-  // a scan with no text layer: a vision model reads the page pictures
-  const read = await svc<{ questions?: Q[] }>("read", { paper_id: id, images: await pdfImages(bytes) });
-  return { questions: read.questions || [], paper };
+  return { ...(await startPdf(id, await storedPdf(paper.file_path))), paper };
 }
 
 const fail = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status, headers: { "cache-control": "no-store" } });
 
+const out = (r: Read) => r.questions ? { questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) }
+  : { pending: true, done: r.done || 0, total: r.total || 0 };
+
+// GET ?paper=… (a paper on Rewind) or ?upload=… (a student's own, see /api/ai/upload). While a paper is being read this
+// answers {pending, done, total}; the panel asks again until the questions are ready.
 export async function GET(req: Request) {
-  const id = new URL(req.url).searchParams.get("paper") || "";
+  const sp = new URL(req.url).searchParams; const id = sp.get("paper") || ""; const up = sp.get("upload") || "";
   try {
+    if (up) { const r = await svc<Read>("questions", { paper_id: up }); return r.need_text ? fail("Please upload the paper again.", 410) : NextResponse.json(out(r), { headers: { "cache-control": "no-store" } }); }
     const r = await questionsOf(id, req);
     if (!r.paper) return fail("Paper not found", 404);
     if (r.scan) return NextResponse.json({ scan: true });
     if (r.limited) return fail("You've used today's AI limit. Please try again tomorrow.", 429);
-    return NextResponse.json({ questions: (r.questions || []).map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) }, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json(out(r), { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai questions", (e as Error).message); return fail("The AI is busy right now. Please try again in a minute.", 503); }
 }
 

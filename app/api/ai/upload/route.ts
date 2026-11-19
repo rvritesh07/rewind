@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { allowNew, hasText, pdfImages, pdfText, photoImage, svc, uploadId, type Q } from "@/lib/aiServer";
+import { allowNew, photoImage, startPdf, svc, uploadId, type Read } from "@/lib/aiServer";
 
 // A student's own question paper (photos or a PDF) for "Ask AI": read into questions, which the AI panel then answers.
 // Nothing is published or kept as a file — only the questions read from it (so the same paper isn't read twice).
@@ -20,18 +20,12 @@ export async function POST(req: Request) {
   try {
     const bytes = await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer())));
     const id = uploadId(bytes);
-    const seen = await svc<{ questions?: Q[] }>("questions", { paper_id: id });
-    let qs = seen.questions;
-    if (!qs) {
+    let r = await svc<Read>("questions", { paper_id: id });
+    if (r.need_text) {
       if (!(await allowNew(req, "read"))) return fail("You've read a lot of papers today. Please try again tomorrow.", 429);
-      if (isPdf(files[0])) {
-        const text = await pdfText(bytes[0]);
-        qs = hasText(text) ? (await svc<{ questions?: Q[] }>("questions", { paper_id: id, text })).questions
-          : (await svc<{ questions?: Q[] }>("read", { paper_id: id, images: await pdfImages(bytes[0]) })).questions;
-      } else {
-        qs = (await svc<{ questions?: Q[] }>("read", { paper_id: id, images: await Promise.all(bytes.map(photoImage)) })).questions;
-      }
+      r = isPdf(files[0]) ? await startPdf(id, bytes[0]) : await svc<Read>("questions", { paper_id: id, images: await Promise.all(bytes.map(photoImage)) });
     }
-    return NextResponse.json({ id, questions: (qs || []).map(({ key, n, text, marks, options, figure }) => ({ key, n, text, marks, options, figure })) }, { headers: { "cache-control": "no-store" } });
+    const body = r.questions ? { id, questions: r.questions.map(({ key, n, text, marks, options, figure }) => ({ key, n, text, marks, options, figure })) } : { id, pending: true, done: r.done || 0, total: r.total || 0 };
+    return NextResponse.json(body, { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai upload", (e as Error).message); return fail("The AI couldn't read this right now. Please try again in a minute.", 503); }
 }

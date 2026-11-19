@@ -56,9 +56,9 @@ export async function pdfImages(bytes: Uint8Array, maxPages = 12) {
   const doc = mupdf.Document.openDocument(bytes, "application/pdf"); const out: string[] = [];
   const n = Math.min(doc.countPages(), maxPages);
   for (let i = 0; i < n; i++) {
-    const pg = doc.loadPage(i); const [x0, , x1] = pg.getBounds(); const s = 1400 / Math.max(1, x1 - x0);
+    const pg = doc.loadPage(i); const [x0, , x1] = pg.getBounds(); const s = 1200 / Math.max(1, x1 - x0);
     const pix = pg.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
-    out.push((await sharp(Buffer.from(pix.asPNG())).grayscale().jpeg({ quality: 72 }).toBuffer()).toString("base64"));
+    out.push((await sharp(Buffer.from(pix.asPNG())).grayscale().jpeg({ quality: 65 }).toBuffer()).toString("base64"));
     pix.destroy?.(); pg.destroy?.();
   }
   doc.destroy?.();
@@ -66,7 +66,7 @@ export async function pdfImages(bytes: Uint8Array, maxPages = 12) {
 }
 export async function photoImage(bytes: Uint8Array) {
   const sharp = (await import("sharp")).default;
-  return (await sharp(Buffer.from(bytes)).rotate().resize({ width: 1400, height: 2000, fit: "inside", withoutEnlargement: true }).grayscale().jpeg({ quality: 72 }).toBuffer()).toString("base64");
+  return (await sharp(Buffer.from(bytes)).rotate().resize({ width: 1200, height: 1800, fit: "inside", withoutEnlargement: true }).grayscale().jpeg({ quality: 65 }).toBuffer()).toString("base64");
 }
 
 /** The same files always get the same id, so a paper two students photograph identically is read once. */
@@ -75,3 +75,10 @@ export function uploadId(files: Uint8Array[]) {
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-4${x.slice(13, 16)}-a${x.slice(17, 20)}-${x.slice(20, 32)}`;
 }
 export const UPLOAD_PREFIX = "ai-upload";
+
+export type Read = { questions?: Q[]; pending?: boolean; done?: number; total?: number; need_text?: boolean };
+/** Start (or continue) reading a PDF into questions: its text if it has one, otherwise pictures of its pages. */
+export async function startPdf(id: string, bytes: Uint8Array) {
+  const text = await pdfText(bytes);
+  return hasText(text) ? svc<Read>("questions", { paper_id: id, text }) : svc<Read>("questions", { paper_id: id, images: await pdfImages(bytes) });
+}
