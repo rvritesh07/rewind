@@ -93,14 +93,26 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
 /** The paper's questions, from its retyped content (sent by the site) or, for PDF-only papers, split by the model once. */
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string }) {
   await ensure(env.DB);
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ?").bind(a.paper_id).first<{ questions: string }>();
+  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v2:%'").bind(a.paper_id).first<{ questions: string }>(); // v2 = read in pieces
   if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
   if (!a.text) return { need_text: true };
-  const { data, model } = await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: a.text.slice(0, 14000) }], 6000);
-  const list = ((data.questions as Row[]) || []).filter((q) => typeof q?.text === "string" && (q.text as string).trim().length > 3).slice(0, 120)
-    .map((q, i): Q => ({ key: `t${i}`, n: String(q.n ?? i + 1).slice(0, 8), text: String(q.text).slice(0, 4000), ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}) }));
+  // long papers are read in overlapping pieces, so no question is cut off; repeats (same number) keep the fuller text
+  const text = a.text.slice(0, 40000); const SIZE = 7000, OVER = 900; const parts: string[] = [];
+  for (let i = 0; i < text.length; i += SIZE - OVER) { parts.push(text.slice(i, i + SIZE)); if (i + SIZE >= text.length) break; }
+  const byN = new Map<string, Row>(); let model = "";
+  for (const [k, part] of parts.entries()) {
+    const hint = parts.length > 1 ? `\n\n(This is piece ${k + 1} of ${parts.length} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have.)` : "";
+    const r = await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: part + hint }], 6000); model = r.model;
+    for (const q of (r.data.questions as Row[]) || []) {
+      if (typeof q?.text !== "string" || q.text.trim().length <= 3) continue;
+      const n = String(q.n ?? "").trim() || `#${byN.size + 1}`; const cur = byN.get(n);
+      if (!cur || String(cur.text).length < q.text.length) byN.set(n, cur ? { ...q, n } : { ...q, n });
+    }
+  }
+  const list = [...byN.values()].slice(0, 150)
+    .map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000), ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}) }));
   if (!list.length) return { questions: [] };
-  await env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model").bind(a.paper_id, JSON.stringify(list), model).run();
+  await env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model").bind(a.paper_id, JSON.stringify(list), `v2:${model}`).run();
   return { questions: list };
 }
 

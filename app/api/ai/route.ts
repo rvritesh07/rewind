@@ -9,7 +9,7 @@ import type { PaperContent, Part } from "@/lib/rebuild/types";
 // of the paper, so this can't be used as a free general-purpose chatbot. Saved answers are free and unlimited; making
 // a new answer counts against a small per-visitor daily limit. The models run on Rewind's Cloudflare service.
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 300; // the first read of a long PDF-only paper can take a minute or two
 
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
@@ -60,7 +60,7 @@ async function pdfTextOf(path: string) {
   const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error("could not open the PDF");
   const bytes = new Uint8Array(await r.arrayBuffer());
   const mupdf = await import("mupdf"); const doc = mupdf.Document.openDocument(bytes, "application/pdf");
-  const n = Math.min(doc.countPages(), 16); let text = "";
+  const n = Math.min(doc.countPages(), 30); let text = "";
   for (let i = 0; i < n; i++) { const pg = doc.loadPage(i); text += `${pg.toStructuredText("preserve-whitespace").asText()}\n`; pg.destroy?.(); }
   doc.destroy?.();
   return text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
