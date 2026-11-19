@@ -117,14 +117,14 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const done = await Promise.all(todo.map(async (p) => {
     try {
       const r = job!.kind === "img" ? await readPage(env, p.data)
-        : await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: p.data + (job!.total > 1 ? `\n\n(This is piece ${p.idx + 1} of ${job!.total} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have.)` : "") }], 6000)
+        : await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: p.data + (job!.total > 1 ? `\n\n(This is piece ${p.idx + 1} of ${job!.total} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have.)` : "") }], 4000)
           .then((x) => ({ rows: (x.data.questions as Row[]) || [], model: x.model }));
       return env.DB.prepare("UPDATE ai_parts SET result = ?, model = ? WHERE paper_id = ? AND idx = ?").bind(JSON.stringify(r.rows), r.model, a.paper_id, p.idx);
     } catch (e) {
-      console.error("piece failed", (e as Error).message);
+      const msg = (e as Error).message.slice(0, 300); console.error("piece failed", msg);
       // try each piece three times, then move on without it
-      return p.tries >= 2 ? env.DB.prepare("UPDATE ai_parts SET result = '[]', tries = tries + 1 WHERE paper_id = ? AND idx = ?").bind(a.paper_id, p.idx)
-        : env.DB.prepare("UPDATE ai_parts SET tries = tries + 1 WHERE paper_id = ? AND idx = ?").bind(a.paper_id, p.idx);
+      return p.tries >= 2 ? env.DB.prepare("UPDATE ai_parts SET result = '[]', tries = tries + 1, model = ? WHERE paper_id = ? AND idx = ?").bind(`err: ${msg}`, a.paper_id, p.idx)
+        : env.DB.prepare("UPDATE ai_parts SET tries = tries + 1, model = ? WHERE paper_id = ? AND idx = ?").bind(`err: ${msg}`, a.paper_id, p.idx);
     }
   }));
   if (done.length) await env.DB.batch(done);
@@ -133,16 +133,18 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   // all pieces read: merge, save, tidy up the working rows
   const all = (await env.DB.prepare("SELECT result, model FROM ai_parts WHERE paper_id = ? ORDER BY idx").bind(a.paper_id).all<{ result: string; model: string | null }>()).results || [];
   const list = toList(merge(all.map((r) => { try { return JSON.parse(r.result) as Row[]; } catch { return []; } })));
-  const model = all.find((r) => r.model)?.model || "none";
+  const model = all.find((r) => r.model && !r.model.startsWith("err"))?.model || "none";
+  const info = { kind: job.kind, parts: all.length, model, found: all.map((r) => { try { return (JSON.parse(r.result) as Row[]).length; } catch { return -1; } }), errors: all.filter((r) => r.model?.startsWith("err")).map((r) => r.model) };
+  // nothing found: don't save an empty list (it may have been a bad moment for the models); the next student tries again
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v3:${model}`),
+    ...(list.length ? [env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v3:${model}`)] : []),
     env.DB.prepare("DELETE FROM ai_parts WHERE paper_id = ?").bind(a.paper_id),
     env.DB.prepare("DELETE FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id),
   ]);
-  return { questions: list };
+  return { questions: list, info };
 }
 function pieces(raw: string) {
-  const text = raw.slice(0, 40000); const SIZE = 7000, OVER = 900; const out: string[] = [];
+  const text = raw.slice(0, 40000); const SIZE = 5000, OVER = 700; const out: string[] = [];
   for (let i = 0; i < text.length; i += SIZE - OVER) { out.push(text.slice(i, i + SIZE)); if (i + SIZE >= text.length) break; }
   return out;
 }

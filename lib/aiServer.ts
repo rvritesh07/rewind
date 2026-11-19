@@ -16,7 +16,8 @@ async function serviceKey() {
 }
 export async function svc<T>(path: string, body: unknown): Promise<T> {
   const r = await fetch(`${API}/ai/${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await serviceKey() }, body: JSON.stringify(body), cache: "no-store" });
-  const j = (await r.json().catch(() => ({}))) as T & { error?: string };
+  const j = (await r.json().catch(() => ({}))) as T & { error?: string; info?: unknown };
+  if (j.info) console.log("ai read", path, JSON.stringify(j.info)); // how a paper's reading went (pieces, model, errors)
   if (!r.ok) throw new Error(j.error || `service ${r.status}`);
   return j;
 }
@@ -76,7 +77,7 @@ export function uploadId(files: Uint8Array[]) {
 }
 export const UPLOAD_PREFIX = "ai-upload";
 
-export type Read = { questions?: Q[]; pending?: boolean; done?: number; total?: number; need_text?: boolean };
+export type Read = { questions?: Q[]; pending?: boolean; done?: number; total?: number; need_text?: boolean; info?: unknown };
 /** Start (or continue) reading a PDF into questions: its text if it has one, otherwise pictures of its pages. */
 export async function startPdf(id: string, bytes: Uint8Array) {
   const text = await pdfText(bytes);
