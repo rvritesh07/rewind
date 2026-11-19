@@ -125,3 +125,4 @@ html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 400 2.1rem/1.05 "Instrument 
   .rv-qrow { padding: 14px 14px 12px; border-radius: 18px }
   .rv-qfoot .rv-ask { margin-left: 0 }
 }
+a.rv-btn { text-decoration: none }

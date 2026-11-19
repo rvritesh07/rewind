@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Lang } from "@/lib/i18n";
 import ReviMark from "./revi/ReviMark";
+import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
 
 type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
@@ -26,7 +27,7 @@ const T = {
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "Hi, I'm Revi.", helloS: "Show me any question paper — photos or a PDF — and I'll work through every question with you, step by step.",
     cam: "Take photos", pick: "Choose photos or PDF", tips: ["One page per photo", "Good light, flat page", "Up to 10 pages"],
-    another: "Try another paper", tooBig: "That PDF is too big — try photos of the pages instead.",
+    another: "Try another paper", signT: "Sign in to use Revi", signS: "Revi is free for every Rewind student. Sign in once and it works on any paper — your own photos too.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — Rewind का पेपर साथी", who: "Rewind का पेपर साथी",
@@ -41,7 +42,7 @@ const T = {
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "नमस्ते, मैं Revi हूँ।", helloS: "कोई भी प्रश्न पत्र दिखाइए — फ़ोटो या PDF — मैं हर प्रश्न स्टेप-बाय-स्टेप हल करूँगा।",
     cam: "फ़ोटो खींचें", pick: "फ़ोटो या PDF चुनें", tips: ["हर फ़ोटो में एक पेज", "अच्छी रोशनी, सीधा पेज", "10 पेज तक"],
-    another: "दूसरा पेपर", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
+    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें — हर पेपर पर, आपकी अपनी फ़ोटो पर भी।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
 
@@ -66,6 +67,17 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
   useEffect(() => setReady(true), []);
+  // Revi needs a free account: limits are per student, not per Wi-Fi network
+  const [me, setMe] = useState<boolean | null>(null);
+  useEffect(() => {
+    const sb = supabase(); if (!sb) { setMe(false); return; }
+    sb.auth.getSession().then(({ data }) => setMe(!!data.session));
+    const { data: sub } = sb.auth.onAuthStateChange((_e, ses) => setMe(!!ses)); return () => sub.subscription.unsubscribe();
+  }, []);
+  const api = useCallback(async (url: string, init: RequestInit = {}) => {
+    const tok = (await supabase()?.auth.getSession())?.data.session?.access_token;
+    return fetch(url, { ...init, headers: { ...(init.headers || {}), ...(tok ? { authorization: `Bearer ${tok}` } : {}) } });
+  }, []);
 
   // a one-time hello next to the button on paper pages (once per browser)
   useEffect(() => {
@@ -78,19 +90,20 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
   const poll = useCallback(async (url: string) => {
     for (let i = 0; i < 80; i++) {
-      const r = await fetch(url); const j = await r.json();
+      const r = await api(url); const j = await r.json();
+      if (r.status === 401) { setMe(false); setState("idle"); return; }
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
       if (j.scan) { setState("scan"); return; }
       if (!j.pending) { setProg(null); setQs(j.questions || []); setState("idle"); return; }
       setProg({ done: j.done || 0, total: j.total || 0 }); await new Promise((res) => setTimeout(res, 700));
     }
     setState("error");
-  }, []);
+  }, [api]);
   const load = useCallback(async () => {
     setState("loading"); setErr(""); setProg(null);
     try { await poll(`/api/ai?paper=${paperId}`); } catch { setState("error"); }
   }, [paperId, poll]);
-  useEffect(() => { if (paperId && open && qs === null && state === "idle") load(); }, [paperId, open, qs, state, load]);
+  useEffect(() => { if (me && paperId && open && qs === null && state === "idle") load(); }, [me, paperId, open, qs, state, load]);
   const upload = async (list: FileList | null) => {
     const fs = Array.from(list || []).slice(0, 10); if (!fs.length) return;
     const pdf = fs.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
@@ -99,7 +112,8 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
     try {
       const fd = new FormData();
       if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
-      const r = await fetch("/api/ai/upload", { method: "POST", body: fd }); const j = await r.json();
+      const r = await api("/api/ai/upload", { method: "POST", body: fd }); const j = await r.json();
+      if (r.status === 401) { setMe(false); setState("idle"); return; }
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
       setUp(j.id); setSt({});
       if (j.pending) { setProg({ done: j.done || 0, total: j.total || 0 }); await poll(`/api/ai?upload=${j.id}`); return; }
@@ -121,7 +135,8 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
   const solve = async (q: Q): Promise<boolean> => {
     patch(q.key, { busy: true, err: "", open: true });
     try {
-      const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key }) });
+      const r = await api("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key }) });
+      if (r.status === 401) { setMe(false); patch(q.key, { busy: false }); return false; }
       const j = await r.json();
       if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status !== 429 && r.status !== 503; }
       patch(q.key, { busy: false, a: j.answer as A }); return true;
@@ -133,7 +148,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
     for (const q of qs) { if (stop.current) break; if (st[q.key]?.a) { patch(q.key, { open: true }); continue; } if (!(await solve(q))) break; }
     setRunning(false);
   };
-  const report = (q: Q) => { patch(q.key, { reported: true }); fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key, report: true }) }).catch(() => {}); };
+  const report = (q: Q) => { patch(q.key, { reported: true }); api("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key, report: true }) }).catch(() => {}); };
   const copy = async (q: Q, a: A) => {
     const txt = `Q${q.n}. ${q.text}\n\n${a.answer}${a.steps.length ? `\n\n${a.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : ""}${a.tip ? `\n\n${a.tip}` : ""}\n\n— Revi on Rewind`;
     try { await navigator.clipboard.writeText(txt); patch(q.key, { copied: true }); setTimeout(() => patch(q.key, { copied: false }), 1600); } catch { /* ignore */ }
@@ -161,13 +176,22 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
               <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)} autoFocus>{X}</button>
             </header>
 
-            {state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
+            {me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
               {running ? <button type="button" className="rv-btn ghost" onClick={() => { stop.current = true; }}>{t.pause}</button>
                 : done < qs.length ? <button type="button" className="rv-btn" onClick={all}>{t.solveAll}</button> : null}
             </div>}
 
             <div className="rv-main">
+              {me === false && <div className="rv-hello">
+                <ReviMark size={92} />
+                <h3>{t.signT}</h3><p>{t.signS}</p>
+                <div className="rv-pick">
+                  <a className="rv-btn big" href={`/account?mode=signin&next=${encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/")}`}>{t.signIn}</a>
+                  <a className="rv-btn big ghost" href={`/account?mode=signup&next=${encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/")}`}>{t.signUp}</a>
+                </div>
+              </div>}
+              {me !== false && <>
               {state === "loading" && <div className="rv-read">
                 <ReviMark size={88} mode="think" />
                 <b>{paperId ? t.readingPaper : t.readingYours}</b>
@@ -175,7 +199,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
                 <small>{prog && prog.total > 1 ? `${t.page(Math.min(prog.done + 1, prog.total), prog.total)} · ` : ""}{t.firstTime}</small>
               </div>}
 
-              {!paperId && state === "idle" && qs === null && <div className="rv-hello">
+              {!paperId && me && state === "idle" && qs === null && <div className="rv-hello">
                 <ReviMark size={92} />
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
                 <div className="rv-pick">
@@ -221,6 +245,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
                 </li>); })}</ol>}
 
               {!paperId && state === "idle" && qs && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
+              </>}
             </div>
             <footer className="rv-foot">{t.foot}</footer>
           </section>

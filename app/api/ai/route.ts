@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPaper, getPaperContent } from "@/lib/data";
-import { allowNew, startPdf, storedPdf, svc, type Q, type Read } from "@/lib/aiServer";
+import { allowNew, startPdf, storedPdf, svc, userOf, type Q, type Read } from "@/lib/aiServer";
 import type { PaperContent, Part } from "@/lib/rebuild/types";
 
 // "Solve with AI". The browser only names a paper and a question; the question text always comes from our own copy
@@ -25,14 +25,14 @@ function fromContent(c: PaperContent): Q[] {
 }
 
 type Got = Read & { scan?: boolean; limited?: boolean; paper?: Awaited<ReturnType<typeof getPaper>> };
-async function questionsOf(id: string, req: Request | null): Promise<Got> {
+async function questionsOf(id: string, req: Request | null, uid = ""): Promise<Got> {
   const paper = await getPaper(id); if (!paper) return {};
   const content = await getPaperContent(id);
   if (content?.sections?.length) { const qs = fromContent(content); if (qs.length) return { questions: qs, paper }; }
   const r = await svc<Read>("questions", { paper_id: id }); // gives the list, or reads the next pieces of a paper being read
   if (!r.need_text || !req) return { ...r, paper };
   if (!paper.file_path) return { scan: true, paper };
-  if (!(await allowNew(req, "read"))) return { limited: true, paper };
+  if (!(await allowNew(req, "read", uid))) return { limited: true, paper };
   return { ...(await startPdf(id, await storedPdf(paper.file_path))), paper };
 }
 
@@ -45,12 +45,13 @@ const out = (r: Read) => r.questions ? { questions: r.questions.map(({ key, n, t
 // answers {pending, done, total}; the panel asks again until the questions are ready.
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams; const id = sp.get("paper") || ""; const up = sp.get("upload") || "";
+  const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in to use Revi — it's free.", signin: true }, { status: 401 });
   try {
     if (up) { const r = await svc<Read>("questions", { paper_id: up }); return r.need_text ? fail("Please upload the paper again.", 410) : NextResponse.json(out(r), { headers: { "cache-control": "no-store" } }); }
-    const r = await questionsOf(id, req);
+    const r = await questionsOf(id, req, uid);
     if (!r.paper) return fail("Paper not found", 404);
     if (r.scan) return NextResponse.json({ scan: true });
-    if (r.limited) return fail("You've used today's AI limit. Please try again tomorrow.", 429);
+    if (r.limited) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
     return NextResponse.json(out(r), { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai questions", (e as Error).message); return fail("The AI is busy right now. Please try again in a minute.", 503); }
 }
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as { paper?: string; upload?: string; key?: string; report?: boolean };
   const id = String(b.paper || b.upload || ""), qkey = String(b.key || "");
   if (!/^[a-z0-9]{1,12}$/.test(qkey)) return fail("Bad question");
+  const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in to use Revi — it's free.", signin: true }, { status: 401 });
   try {
     if (b.report) { await svc("report", { paper_id: id, qkey }); return NextResponse.json({ ok: true }); }
     // a student's own upload: its questions were read and saved by /api/ai/upload
@@ -67,7 +69,7 @@ export async function POST(req: Request) {
     const ctx = { paper_id: id, q, subject: r.paper?.subject, level: r.paper ? [r.paper.body_short || r.paper.body, r.paper.program, r.paper.year].filter(Boolean).join(" ") : undefined };
     const saved = await svc<{ answer?: unknown; missing?: boolean }>("solve", ctx);
     if (saved.answer) return NextResponse.json(saved);
-    if (!(await allowNew(req))) return fail("You've used today's AI limit. Saved answers still open — try new ones tomorrow.", 429);
+    if (!(await allowNew(req, "answer", uid))) return fail("You've used today's AI limit. Saved answers still open — try new ones tomorrow.", 429);
     const made = await svc<{ answer?: unknown; busy?: boolean }>("solve", { ...ctx, make: true });
     if (made.busy) return fail("Lots of students are using the AI today. Please try again tomorrow.", 503);
     return NextResponse.json(made);

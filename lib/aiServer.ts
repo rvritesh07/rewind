@@ -23,15 +23,28 @@ export async function svc<T>(path: string, body: unknown): Promise<T> {
 }
 
 const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-/** true = allowed. kind "answer": 12 per 10 minutes, 60 a day; kind "read" (a new paper or photo set): 4 per 10 minutes, 12 a day. */
-export async function allowNew(req: Request, kind: "answer" | "read" = "answer") {
-  const ip = ipOf(req); const rules = kind === "answer" ? [[600, 12], [86400, 60]] : [[600, 4], [86400, 12]];
+
+/** The signed-in student making the request (the browser sends its Supabase session token), or null. */
+export async function userOf(req: Request): Promise<string | null> {
+  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return null;
+  try { const { data } = await adminClient().auth.getUser(tok); return data.user?.id || null; } catch { return null; }
+}
+
+// Limits on NEW AI work, per signed-in student (saved answers and papers already read are always free):
+//   answers: 40 per 10 minutes, 200 a day · new papers or photo sets: 10 per 10 minutes, 40 a day.
+// A loose per-network cap only stops scripted abuse — a whole class on one Wi-Fi never reaches it.
+const RULES = {
+  answer: { user: [[600, 40], [86400, 200]], ip: [[86400, 3000]] },
+  read: { user: [[600, 10], [86400, 40]], ip: [[86400, 600]] },
+} as const;
+/** true = allowed. Fails open if the counter is down. */
+export async function allowNew(req: Request, kind: "answer" | "read", uid: string) {
+  const ip = ipOf(req);
   try {
     const sb = adminClient();
-    for (const [win, max] of rules) {
-      const { data } = await sb.rpc("rate_hit", { p_keys: [`ai:${kind}:${ip}`], p_window_s: win, p_max: max });
-      if (data === false) return false;
-    }
+    for (const [win, max] of RULES[kind].user) { const { data } = await sb.rpc("rate_hit", { p_keys: [`ai:${kind}:u:${uid}`], p_window_s: win, p_max: max }); if (data === false) return false; }
+    for (const [win, max] of RULES[kind].ip) { const { data } = await sb.rpc("rate_hit", { p_keys: [`ai:${kind}:ip:${ip}`], p_window_s: win, p_max: max }); if (data === false) return false; }
   } catch { /* fail open */ }
   return true;
 }

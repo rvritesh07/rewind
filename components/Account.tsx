@@ -93,7 +93,17 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
     return () => { sub.subscription.unsubscribe(); };
   }, [sb]);
 
+  // ?next=/paper/… : after signing in, go back to where the student was (e.g. Revi on a paper page)
+  // (kept for this tab in sessionStorage, so it also survives Google sign-in and email links opened here)
+  const nextPath = () => {
+    if (typeof window === "undefined") return "";
+    let n = new URLSearchParams(window.location.search).get("next") || "";
+    try { if (n) sessionStorage.setItem("rw-next", n); else n = sessionStorage.getItem("rw-next") || ""; } catch { /* private mode */ }
+    return /^\/(?![\/\\])/.test(n) ? n : "";
+  };
   const here = () => `${typeof window !== "undefined" ? window.location.origin : SITE.url}/account`;
+  useEffect(() => { nextPath(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user && mode !== "reset") { const n = nextPath(); if (n) { try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;
