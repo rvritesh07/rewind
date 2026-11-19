@@ -71,7 +71,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
   useEffect(() => {
     if (admin) return;
     try { const v = JSON.parse(localStorage.getItem("rw-up-body") || "null"); if (v?.id) { setPick(v); setQ(v.name); } } catch { /* none saved */ }
-    fetch("/api/upload").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {});
+    fetch("/api/catalog/bodies").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {});
   }, [admin]);
   const choose = (txt: string) => {
     setQ(txt); const b = bodies.find((x) => label(x) === txt || x.name === txt);

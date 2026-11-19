@@ -219,8 +219,3 @@ async function ensureCatalog(sb: ReturnType<typeof adminClient>, id: Identity): 
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status });
 
-// The universities and boards a student can pick from on the upload page.
-export async function GET() {
-  const { data } = await adminClient().from("bodies").select("id,name,short_name,category_id").eq("active", true).order("name");
-  return NextResponse.json({ bodies: data || [] }, { headers: { "cache-control": "public, max-age=600, s-maxage=600" } });
-}
