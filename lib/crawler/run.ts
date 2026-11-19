@@ -341,6 +341,8 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
   }
   const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
   if (hint) applyHint(g, hint, s, programs, subjects);
+  // two exam sessions in one year (Nov–Dec and May–June 2020): the session goes in the name so both papers can be filed
+  const session = sessionOf([hint?.exam, it.entry, safeDecode(it.url), it.heading, it.link_text]);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
   if (multi && !/\bset\b/i.test(g.variant)) {
     // "65-1-1 Accountancy.pdf" → "Set 65-1-1": keep what tells the sets apart, drop the subject name.
@@ -349,7 +351,8 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
     stem = stem.replace(/\s{2,}/g, " ").replace(/^[\s\-–·.]+|[\s\-–·.]+$/g, "").slice(0, 40);
     g.variant = `${g.variant} · ${stem ? (/^[\d\-\/.]+$/.test(stem) ? `Set ${stem}` : stem) : "Set"}`;
   }
-  if (s.mode === "rebuild") { if (stored) throw new Error("third-party sources are retyped, not stored"); await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done); return; }
+  if (s.mode === "rebuild") { if (stored) throw new Error("third-party sources are retyped, not stored"); await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done, session); return; }
+  withSession(g, session);
   const file_path = stored ? stored.path : await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
   const fileSize = stored ? stored.size : bytes.length;
 
@@ -377,7 +380,7 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
 // Third-party sources: read the questions out of the PDF and store our own retyped version.
 // The source file itself is never stored or republished.
 const REBUILD_MIN_SCORE = 70;
-async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, subjName: string, programs: ProgramRow[], subjects: SubjectRow[], bytes: Uint8Array, sum: RunSummary, log: (s: string) => void, done: (patch: Record<string, unknown>) => PromiseLike<unknown>) {
+async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, subjName: string, programs: ProgramRow[], subjects: SubjectRow[], bytes: Uint8Array, sum: RunSummary, log: (s: string) => void, done: (patch: Record<string, unknown>) => PromiseLike<unknown>, session = "") {
   let content: PaperContent | undefined; let lines: Awaited<ReturnType<typeof pdfLines>>["lines"] = []; let pages = 1;
   try { ({ lines, pages } = await pdfLines(bytes)); } catch { /* scanned or odd PDF: the AI reader can still see it */ }
   // Free first: when the PDF has a text layer and the rule reader gets a clean result, no AI call is spent.
@@ -417,6 +420,7 @@ async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType
     scoreContent(content);
   }
   await nameFromPaper(sb, it, s, g, content, programs, subjects);
+  withSession(g, session || sessionOf([content.meta?.examName]));
   const q = content.quality!;
   const good = g.confident && q.score >= REBUILD_MIN_SCORE && !q.garbled && q.questions >= 3; // long-answer papers can have only 3–4 questions
   if (good && s.auto_publish) {
@@ -586,4 +590,26 @@ function applyHint(g: ReturnType<typeof classify>, h: Head, s: Source, programs:
   if (!g.year) miss.push("year not found");
   if (!g.subject_id && !(s.auto_create_subjects && g.subject_name)) miss.push("subject not recognised");
   g.confident = !miss.length; g.reason = miss.join(", ");
+}
+
+// Exam sessions: "Nov-Dec", "NOV–DEC 2020", "May/June", "Winter", "Supplementary". Only clear wording counts: two months
+// together, or one month right next to "exam"/"session"/"term" — a stray date ("updated 12 Dec") is not a session.
+const MON: Record<string, string> = { jan: "Jan", feb: "Feb", mar: "Mar", apr: "Apr", may: "May", jun: "June", jul: "July", aug: "Aug", sep: "Sept", oct: "Oct", nov: "Nov", dec: "Dec" };
+const M = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+const safeDecode = (u: string) => { try { return decodeURIComponent(u); } catch { return u; } };
+export function sessionOf(texts: Array<string | null | undefined>): string {
+  for (const raw of texts) {
+    const t = ` ${String(raw || "").replace(/[_+]/g, " ")} `;
+    const two = new RegExp(`(?<![a-z])${M}\\.?\\s*(?:[-–—/&,]|to|and)\\s*${M}(?![a-z])`, "i").exec(t);
+    if (two) { const a = MON[two[1].slice(0, 3).toLowerCase()], b = MON[two[2].slice(0, 3).toLowerCase()]; if (a && b && a !== b) return `${a}–${b}`; }
+    const one = new RegExp(`(?:(?<![a-z])${M}(?![a-z])[^a-z0-9]{0,3}(?:(?:19|20)\\d{2}[^a-z0-9]{0,3})?(?:exam|examination|session|term)\\b|\\b(?:exam|examination|session|term)[^a-z0-9]{0,3}(?:of\\s+)?${M}(?![a-z]))`, "i").exec(t);
+    if (one) { const k = (one[1] || one[2] || "").slice(0, 3).toLowerCase(); if (MON[k]) return MON[k]; }
+    const w = /\b(winter|summer|supplementary|special|back\s*paper)\s*(exam|examination|session|term)?\b/i.exec(t);
+    if (w && /exam|session|term|supplementary|back/i.test(w[0])) return w[1].replace(/\s+/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+  }
+  return "";
+}
+function withSession(g: ReturnType<typeof classify>, session: string) {
+  if (!session || g.variant.toLowerCase().includes(session.toLowerCase())) return;
+  g.variant = !g.variant || g.variant === "Main exam" ? `${session} exam` : `${g.variant} · ${session}`;
 }
