@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { pushSupported, subscribe } from "@/lib/push";
 import "./notices.css";
 
 // What happened to the papers a student uploaded — shown as a pop-up wherever they are on Rewind.
@@ -31,9 +32,13 @@ export default function UploadNotices() {
     }
   }, [sb, uid]);
 
-  useEffect(() => { // who is signed in
+  useEffect(() => { // who is signed in; a phone that already allowed notifications is kept linked to them (once a day)
     if (!sb) return;
-    sb.auth.getSession().then(({ data }) => setUid(data.session?.user.id || null));
+    sb.auth.getSession().then(({ data }) => {
+      setUid(data.session?.user.id || null);
+      const t = data.session?.access_token; if (!t || !pushSupported() || Notification.permission !== "granted") return;
+      try { const k = `rw-push-ok-${data.session!.user.id}`; if (Date.now() - Number(localStorage.getItem(k) || 0) < 86_400_000) return; subscribe(t).then((ok) => { if (ok) localStorage.setItem(k, String(Date.now())); }).catch(() => {}); } catch { /* private mode */ }
+    });
     const { data: s } = sb.auth.onAuthStateChange((_e, x) => setUid(x?.user.id || null));
     return () => s.subscription.unsubscribe();
   }, [sb]);

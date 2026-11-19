@@ -67,3 +67,9 @@
 .up-from input { width: 100%; padding: 11px 14px; border: 1px solid var(--line, #dfe3ec); border-radius: 12px; font: inherit; color: var(--ink); background: var(--bg-card, #fff) }
 .up-from input:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: transparent }
 .up-from small { font-size: .8rem; color: var(--ink-3, #6b7280) }
+
+.up-ask { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface, #fff) }
+.up-ask-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--brand-soft); color: var(--brand); margin-bottom: 2px }
+.up-ask b { font-size: 1rem } .up-ask p { margin: 0 0 6px; color: var(--ink-2); font-size: .9rem }
+.up-ask .btn { width: 100%; max-width: 320px; height: 44px; justify-content: center }
+.up-ask-on { color: var(--ok); font-weight: 600 }

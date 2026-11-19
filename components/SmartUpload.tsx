@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { uploadPaperFile } from "@/lib/clientFiles";
 import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/readPaper";
 import type { Line } from "@/lib/rebuild/extract";
+import { askAndSubscribe, shouldAsk } from "@/lib/push";
 import "./upload.css";
 
 type Step = "prepare" | "upload" | "ai" | "file";
@@ -68,6 +69,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
   // which university / board the papers are from — college papers often don't print it. Remembered for next time.
   const [bodies, setBodies] = useState<Body[]>([]); const [pick, setPick] = useState<{ id: string; name: string } | null>(null); const [q, setQ] = useState("");
   const pickRef = useRef(pick); pickRef.current = pick;
+  const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card
   useEffect(() => {
     if (admin) return;
     try { const v = JSON.parse(localStorage.getItem("rw-up-body") || "null"); if (v?.id) { setPick(v); setQ(v.name); } } catch { /* none saved */ }
@@ -142,7 +144,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
           xhr: (x) => xhrs.current.set(job.key, x),
           ev: (e) => {
             if (e.t === "received") {
-              show({ received: true });
+              show({ received: true }); if (!admin && shouldAsk()) setAsk((a) => (a === "no" ? "show" : a));
               // the result comes back as a pop-up anywhere on Rewind (components/UploadNotices), even after leaving this page
               if (!admin) { try { localStorage.setItem("rw-up-pending", String(Date.now())); } catch { /* private mode */ } window.dispatchEvent(new Event("rw-upload-sent")); }
             }
@@ -234,7 +236,18 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       {!admin && got > 0 && !sending && (
         <div className="up-out ok">
           <div><b>{got === 1 ? "Thank you! We've got your paper." : `Thank you! We've got your ${got} papers.`}</b>
-            <p>We&apos;re checking {got === 1 ? "it" : "them"} now. If it&apos;s new to Rewind, we&apos;ll publish it and add it to your score — and let you know right here on Rewind when it&apos;s done. Feel free to keep browsing or close the page.</p></div></div>
+            <p>We&apos;re checking {got === 1 ? "it" : "them"} now. If it&apos;s new to Rewind, we&apos;ll publish it and add it to your score — we&apos;ll let you know.</p></div></div>
+      )}
+      {!admin && got > 0 && !sending && ask !== "no" && (
+        <div className="up-ask">
+          {ask === "show" ? (<>
+            <span className="up-ask-ico" aria-hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg></span>
+            <b>Get notified when it&apos;s live?</b>
+            <p>We&apos;ll tell you on your phone.</p>
+            <button className="btn btn-primary" onClick={async () => { const ok = session ? await askAndSubscribe(session.access_token).catch(() => false) : false; setAsk(ok ? "on" : "no"); }}>Turn on notifications</button>
+            <button className="up-link" onClick={() => { import("@/lib/push").then((m) => m.markAsked()); setAsk("no"); }}>Not now</button>
+          </>) : <b className="up-ask-on">✓ Notifications on</b>}
+        </div>
       )}
       {!admin && !sending && shown.some((j) => j.state === "error") && (
         <div className="up-out bad">
