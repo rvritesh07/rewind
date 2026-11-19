@@ -47,3 +47,70 @@ export async function sendNotice(id: string) {
   }));
   return { sent };
 }
+
+type Sub = { endpoint: string; p256dh: string; auth: string; user_id: string };
+/** Sends one message to many phones, 25 at a time. Phones that turned notifications off are forgotten. */
+async function blast(subs: Sub[], data: string) {
+  const sb = adminClient(); const k = await pushKeys();
+  webpush.setVapidDetails(`${k.site_url}/about`, k.public_key, k.private_key);
+  let ok = 0; const gone: string[] = []; const okUsers = new Set<string>();
+  for (let i = 0; i < subs.length; i += 25) {
+    await Promise.all(subs.slice(i, i + 25).map(async (s) => {
+      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 2 * 86400, urgency: "normal" }); ok++; okUsers.add(s.user_id); }
+      catch (e) { const c = (e as { statusCode?: number }).statusCode; if (c === 404 || c === 410) gone.push(s.endpoint); }
+    }));
+  }
+  if (gone.length) await sb.from("push_subs").delete().in("endpoint", gone);
+  return { ok, okUsers };
+}
+
+export type Audience = { type: "all" | "body" | "program" | "me"; id?: string };
+export async function audienceUsers(aud: Audience, me?: string): Promise<string[]> {
+  const { data } = await adminClient().rpc("announcement_users", { aud, me: me || null });
+  return ((data || []) as { user_id: string }[]).map((r) => r.user_id);
+}
+
+const DAY = 20 * 3600_000; // "one a day": nobody gets two announcements within 20 hours
+
+/** Sends a saved announcement now. Tests ("me") skip the daily limit and leave no trace in the stats. */
+export async function sendAnnouncement(id: string) {
+  const sb = adminClient();
+  // claim it, so two runs never send the same one
+  const { data: a } = await sb.from("announcements").update({ status: "sending" }).eq("id", id).in("status", ["scheduled"]).select("*").maybeSingle();
+  if (!a) return { error: "Not waiting to be sent" };
+  try {
+    const users = await audienceUsers(a.audience as Audience, a.created_by);
+    const test = (a.audience as Audience).type === "me";
+    let allowed = users;
+    if (!test && users.length) {
+      const since = new Date(Date.now() - DAY).toISOString(); const recent = new Set<string>();
+      for (let i = 0; i < users.length; i += 500) {
+        const { data } = await sb.from("announcement_log").select("user_id").in("user_id", users.slice(i, i + 500)).gte("sent_at", since);
+        (data || []).forEach((r) => recent.add(r.user_id));
+      }
+      allowed = users.filter((u) => !recent.has(u));
+    }
+    const subs: Sub[] = [];
+    for (let i = 0; i < allowed.length; i += 500) {
+      const { data } = await sb.from("push_subs").select("endpoint,p256dh,auth,user_id").in("user_id", allowed.slice(i, i + 500));
+      subs.push(...((data || []) as Sub[]));
+    }
+    const data = JSON.stringify({ title: a.title, body: a.body, url: a.url, tag: `announce-${a.id}`, aid: test ? null : a.id });
+    const { ok, okUsers } = await blast(subs, data);
+    if (!test && okUsers.size) {
+      const rows = [...okUsers].map((u) => ({ announcement_id: a.id, user_id: u }));
+      for (let i = 0; i < rows.length; i += 500) await sb.from("announcement_log").insert(rows.slice(i, i + 500));
+    }
+    await sb.from("announcements").update({ status: "sent", sent_at: new Date().toISOString(), reached: okUsers.size, delivered: ok, skipped: users.length - allowed.length }).eq("id", a.id);
+    return { reached: okUsers.size, delivered: ok, skipped: users.length - allowed.length };
+  } catch (e) {
+    await sb.from("announcements").update({ status: "failed" }).eq("id", a.id);
+    throw e;
+  }
+}
+
+export async function sendDue() {
+  const { data } = await adminClient().from("announcements").select("id").eq("status", "scheduled").lte("send_at", new Date().toISOString()).order("send_at").limit(5);
+  const out = []; for (const r of data || []) out.push(await sendAnnouncement(r.id).catch((e) => ({ error: (e as Error).message })));
+  return out;
+}

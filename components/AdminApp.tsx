@@ -8,6 +8,7 @@ import SmartUpload from "./SmartUpload";
 import CombinedUpload from "./admin/CombinedUpload";
 import Requests from "./admin/Requests";
 import Searches from "./admin/Searches";
+import Notify from "./admin/Notify";
 import { Turnstile } from "./Turnstile";
 import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections";
 
@@ -17,6 +18,7 @@ const GROUPS = [
   { name: "Needs you", tabs: [["inbox", "Inbox", "Papers that couldn’t be filed on their own. Check the details, then approve or reject."], ["requests", "Requests", "Papers students asked for with the “Can’t find your paper?” form."]] },
   { name: "Papers", tabs: [["upload", "Upload papers", "Add new papers — let the AI read them, or upload official PDFs as they are."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites the site checks every day for new papers."]] },
   { name: "Site structure", tabs: [["catalog", "Catalog", "Boards, universities and exams → their classes and courses → subjects."], ["categories", "Categories", "The main groups students browse by, like School Boards or Govt Jobs."], ["notes", "Year notes", "Explain a missing year to students, e.g. “Exam cancelled because of COVID-19”."], ["import", "Import", "Add many boards, courses or subjects at once from a spreadsheet."]] },
+  { name: "Students", tabs: [["notify", "Notifications", "Send a short announcement to students' phones — everyone, or one university or course."]] },
   { name: "Insights", tabs: [["searches", "Searches", "What students type into search — and what found nothing."]] },
 ] as const;
 type Tab = (typeof GROUPS)[number]["tabs"][number][0];
@@ -87,7 +89,7 @@ export default function AdminApp() {
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
             <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
-            {tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
+            {tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
               : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}
           </section>
         </div>

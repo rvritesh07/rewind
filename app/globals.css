@@ -1759,3 +1759,30 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 @media (prefers-reduced-motion: reduce) { .lb-me .skl, .lb-me:not(.sk) { animation: none } }
 .up-modes { grid-template-columns: repeat(3, minmax(0, 1fr)) }
 @media (max-width: 760px) { .up-modes { grid-template-columns: minmax(0, 1fr) } }
+
+/* Admin → Notifications */
+.nf { display: grid; gap: 14px }
+.nf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; align-items: start }
+.nf-form { display: grid; gap: 12px }
+.nf-who { flex-wrap: wrap }
+.nf-count { margin: -4px 0 0 }
+.nf-n { float: right; font-weight: 500; color: var(--ink-3); font-size: .8rem }
+.nf-warn { color: #a15c00; margin: 6px 0 0 }
+.nf-note { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: .9rem }
+.nf-note.ok { background: var(--ok-soft); color: var(--ok) } .nf-note.bad { background: var(--danger-soft); color: var(--danger) }
+.nf-acts { display: flex; gap: 8px; flex-wrap: wrap } .nf-acts .btn { flex: 1 1 200px; justify-content: center }
+.nf-prev { position: sticky; top: 90px; display: grid; gap: 8px }
+.nf-phone { background: linear-gradient(180deg, #1b2233, #2b3448); border-radius: 22px; padding: 22px 12px 60px }
+.nf-card { display: flex; gap: 12px; background: #f3f5fa; color: #1c2333; border-radius: 18px; padding: 12px 14px }
+.nf-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center }
+.nf-card > div { min-width: 0 }
+.nf-h { display: flex; gap: 8px; align-items: baseline; justify-content: space-between }
+.nf-h b { font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.nf-h span { flex: none; font-size: .72rem; color: #5b6478 }
+.nf-card p { margin: 2px 0 0; font-size: .85rem; line-height: 1.35; color: #3d4659; overflow-wrap: anywhere }
+.nf-hist-h { margin: 8px 0 0; font-size: 1rem }
+.nf-hist { display: grid; gap: 8px }
+.nf-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px }
+.nf-row-main { display: grid; gap: 2px; min-width: 0 } .nf-row-main > span:not(.hint) { color: var(--ink-2); font-size: .9rem }
+.nf-stats { display: flex; gap: 14px; flex: none } .nf-stats span { display: grid; text-align: center; font-size: .75rem; color: var(--ink-3) } .nf-stats b { font-size: 1.05rem; color: var(--ink) }
+@media (max-width: 760px) { .nf-grid { grid-template-columns: 1fr } .nf-prev { position: static; order: -1 } .nf-row { flex-wrap: wrap } }

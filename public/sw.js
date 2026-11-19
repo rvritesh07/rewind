@@ -1,5 +1,5 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v9";
+const V = "rw-v10";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=3",
@@ -68,7 +68,7 @@ self.addEventListener("push", (e) => {
   const actions = d.lb ? [{ action: "lb", title: "Check leaderboard" }, ...(d.paper ? [{ action: "paper", title: "View paper" }] : [])] : [];
   e.waitUntil(self.registration.showNotification(d.title || "Rewind", {
     body: d.body || "", tag: d.tag, badge: "/icons/badge-96.png", // no large icon: the phone already shows Rewind's icon on the left
-    data: { url: d.url || "/", paper: d.paper || null }, actions,
+    data: { url: d.url || "/", paper: d.paper || null, aid: d.aid || null }, actions,
   }));
 });
 self.addEventListener("notificationclick", (e) => {
@@ -76,6 +76,7 @@ self.addEventListener("notificationclick", (e) => {
   const d = e.notification.data || {};
   const path = e.action === "lb" ? "/leaderboard" : e.action === "paper" && d.paper ? `/paper/${d.paper}` : d.url || "/";
   const url = new URL(path, self.location.origin).href;
+  if (d.aid) fetch("/api/push/click", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ aid: d.aid }), keepalive: true }).catch(() => {});
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
     const open = cs.find((c) => new URL(c.url).origin === self.location.origin);
     if (open) return open.focus().then(() => open.navigate(url)).catch(() => self.clients.openWindow(url));
