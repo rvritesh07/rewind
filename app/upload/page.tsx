@@ -9,10 +9,11 @@ export default async function UploadPage() {
   const lang = getLang(); const [top, sum] = await Promise.all([getLeaderboard("week", 1), getLbSummary()]);
   return (
     <main className="wrap up-page">
-      <UploadHero lang={lang} />
+      <h1 className="sr">{lang === "hi" ? "प्रश्न पत्र अपलोड करें" : "Upload a question paper"}</h1>
       <div className="up6-grid"><div className="up-box"><SmartUpload /></div>
         <aside className="up6-help"><h3>{lang === "hi" ? "धुंधला भी चलेगा" : "Blurry is fine"}</h3><p>{lang === "hi" ? "स्कैन या फ़ोटो वाले पेपर साफ़ करके दोबारा टाइप किए जाते हैं, ताकि हर फ़ोन पर पढ़ सकें।" : "Scanned or photographed papers are cleaned and retyped so they read well on any phone."}</p></aside></div>
-      <div className="lb-up-wrap"><LeaderBanner lang={lang} top={top} sum={sum} compact /></div>
+      <UploadHero lang={lang} />
+      <div className="lb-up-wrap"><LeaderBanner lang={lang} top={top} sum={sum} compact noUpload /></div>
     </main>
   );
 }

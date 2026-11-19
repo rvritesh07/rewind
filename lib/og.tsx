@@ -18,7 +18,6 @@ export const fonts = () => [
 ];
 export const SKY = img(A.skyDay, "image/jpeg");
 export const MEADOW = img(A.meadowDay, "image/png");
-export const BOY = img(A.boy, "image/png");
 
 /** The yellow "rewind." mark, same drawing as the site header. */
 export function Brand({ size = 44, color = "#FFFFFF" }: { size?: number; color?: string }) {
@@ -42,13 +41,12 @@ export async function jpeg(node: React.ReactElement) {
 }
 
 /** Shared backdrop: sky, a soft shade on the left so white text reads, grass along the bottom. */
-export function Backdrop({ children, boy = false }: { children: React.ReactNode; boy?: boolean }) {
+export function Backdrop({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", fontFamily: "Sans", color: "#FFFFFF", background: "#5B93E6" }}>
       <img src={SKY} width={1200} height={630} style={{ position: "absolute", left: 0, top: 0 }} />
       <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: "linear-gradient(90deg, rgba(10,32,84,0.62) 0%, rgba(10,32,84,0.30) 48%, rgba(10,32,84,0) 75%)" }} />
       <img src={MEADOW} width={1200} height={280} style={{ position: "absolute", left: 0, bottom: -70 }} />
-      {boy && <img src={BOY} width={436} height={226} style={{ position: "absolute", right: 46, bottom: 70 }} />}
       {children}
     </div>
   );

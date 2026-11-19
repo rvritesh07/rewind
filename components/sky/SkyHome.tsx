@@ -1,4 +1,5 @@
-import { SITE_SHARE_TEXT, wa } from "@/lib/share";
+import { SITE_SHARE } from "@/lib/share";
+import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
 import Link from "next/link";
 import { getFacetsPacked } from "@/lib/data";
@@ -9,12 +10,12 @@ import { loc } from "@/lib/util";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
 import RequestPaper from "@/components/RequestPaper";
-import { IWa } from "@/components/Icons";
 import SkyScene from "./SkyScene";
 import SkySearch from "./SkySearch";
 import SkyFinder from "./SkyFinder";
 import "./sky.css";
 
+const SHARE_SVG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
 const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
@@ -31,9 +32,6 @@ export default async function SkyHome() {
     else subj.set(k, { n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${f.body_short} ${f.program}`, href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}` });
   }
   const quick = [...subj.values()].sort((a, b) => b.n - a.n).slice(0, 4);
-  const byYear = new Map<number, number>(); for (const f of facets) byYear.set(f.year, (byYear.get(f.year) || 0) + f.n);
-  const years = [...byYear.entries()].sort((a, b) => a[0] - b[0]);
-  const share = wa(SITE_SHARE_TEXT);
   const lead = top[0];
 
   return (
@@ -45,7 +43,7 @@ export default async function SkyHome() {
           <h1>{hi ? <>हर पिछले साल का पेपर,<br /><i>आपके लिए ढूँढा हुआ।</i></> : <>Every previous year paper,<br /><i>found for you.</i></>}</h1>
           <p>{hi ? "बोर्ड परीक्षा, प्रवेश परीक्षा, यूनिवर्सिटी सेमेस्टर और सरकारी नौकरी की परीक्षाओं के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "Board exams, entrance tests, university semesters and government job exams. Search, open and download in seconds."}</p>
           <div className="sky-window">
-            <SkySearch lang={lang} total={total} yearsFrom={years[0]?.[0]} yearsTo={years[years.length - 1]?.[0]} />
+            <SkySearch lang={lang} />
           </div>
         </div>
       </section>
@@ -86,7 +84,7 @@ export default async function SkyHome() {
         <span className="sky-eye">{hi ? "योगदान" : "Contribute"}</span>
         <h2>{hi ? <>पिछले साल का पेपर जूनियर्स तक <i>उड़ा दें</i>।</> : <>Send last year&apos;s paper <i>flying</i> to your juniors.</>}</h2>
         <p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम साफ़ करके सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, any phone works. We clean it up and file it under the right board, subject and year — credited to you."}</p>
-        <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><a className="sky-btn wa" href={share} target="_blank" rel="noopener"><IWa />{hi ? "WhatsApp पर शेयर करें" : "Share on WhatsApp"}</a></div>
+        <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="sky-btn ghost">{SHARE_SVG}{hi ? "दोस्तों के साथ शेयर करें" : "Share with friends"}</ShareButton></div>
         <div className="sky-bigplane">{PLANE_SVG}</div>
       </div></section>
     </main>

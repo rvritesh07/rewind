@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/i18n";
 import type { LbRow, LbSummary } from "@/lib/leaderboard";
 
 // Banner that cheers on students who share papers. Shows this week's real leader, or invites the first one.
-export default function LeaderBanner({ lang, top, sum, compact = false }: { lang: Lang; top: LbRow[]; sum: LbSummary; compact?: boolean }) {
+export default function LeaderBanner({ lang, top, sum, compact = false, noUpload = false }: { lang: Lang; top: LbRow[]; sum: LbSummary; compact?: boolean; noUpload?: boolean }) {
   const hi = lang === "hi"; const lead = top[0];
   const title = lead
     ? (hi ? <>इस हफ़्ते के पेपर हीरो: <em>{lead.name}</em></> : <>This week&apos;s Paper Hero: <em>{lead.name}</em></>)
@@ -19,7 +19,7 @@ export default function LeaderBanner({ lang, top, sum, compact = false }: { lang
         <p>{sub}</p>
         {sum.students > 0 && <div className="lb-b-stats"><span>{hi ? <>अब तक <b>{sum.students}</b> स्टूडेंट्स ने <b>{sum.papers}</b> पेपर शेयर किए</> : <>So far, <b>{sum.students}</b> {sum.students === 1 ? "student has" : "students have"} shared <b>{sum.papers}</b> papers</>}</span></div>}
         <div className="lb-b-cta">
-          <Link className="btn lb-up" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
+          {!noUpload && <Link className="btn lb-up" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>}
           <Link className="btn lb-see" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link>
         </div>
       </div>

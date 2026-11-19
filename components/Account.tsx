@@ -9,8 +9,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { SITE } from "@/lib/site";
 import type { Lang } from "@/lib/i18n";
-import { startSync, readSaved } from "@/lib/savedSync";
-import { readRecent, type Recent } from "@/lib/recent";
+import { startSync } from "@/lib/savedSync";
 
 type Mode = "signup" | "signin" | "forgot" | "reset" | "check";
 const T = {
@@ -75,13 +74,12 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
   const [cap, setCap] = useState(""); const [capKey, setCapKey] = useState(0); // Turnstile token (single-use)
   const capOpt = cap ? { captchaToken: cap } : {};
   const [msg, setMsg] = useState<{ kind: "err" | "ok"; text: string } | null>(null);
-  const [busy, setBusy] = useState(false); const [n, setN] = useState(0);
+  const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false); const [newName, setNewName] = useState("");
   const [sentTo, setSentTo] = useState(""); const [sentKind, setSentKind] = useState<"signup" | "magic" | "reset">("signup");
   type Up = { id: string; subject: string; body: string; program: string; year: number; variant: string; published: boolean };
   const [ups, setUps] = useState<Up[] | null>(null);
-  const [recent, setRecent] = useState<Recent[]>([]); const [delText, setDelText] = useState("");
-  useEffect(() => { setRecent(readRecent()); }, []);
+  const [delText, setDelText] = useState("");
   useEffect(() => { if (!sb || !user) return; sb.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
   const [reqs, setReqs] = useState<Rq[]>([]);
@@ -91,9 +89,8 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
     if (!sb) { setUser(null); return; } startSync();
     sb.auth.getUser().then(({ data }) => setUser(data.user ?? null));
     const { data: sub } = sb.auth.onAuthStateChange((e, s) => { setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
-    const f = () => setN(readSaved().length); f(); window.addEventListener("rw-saved", f);
     if (/type=recovery/.test(window.location.hash)) setMode("reset");
-    return () => { sub.subscription.unsubscribe(); window.removeEventListener("rw-saved", f); };
+    return () => { sub.subscription.unsubscribe(); };
   }, [sb]);
 
   const here = () => `${typeof window !== "undefined" ? window.location.origin : SITE.url}/account`;
@@ -169,44 +166,41 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
   if (user === undefined) return <main className="wrap acct2"><div className="ac-card"><p className="hint">…</p></div></main>;
 
   if (user && mode !== "reset") return (
-    <main className="wrap acct2">
-      <div className="ac-card ac-me">
-        <div className="ac-hero"><span className="ac-av">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span></div>
-        {editing ? (
-          <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} autoFocus maxLength={60} />
-            <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
-        ) : (
-          <h1>{t.hi}, <span className="ac-name">{shownName}</span> <button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
-        )}
-        <p className="ac-mail">{user.email}</p>
-        {since && <p className="ac-since">{t.member(since)}</p>}
-        <div className="ac-acts">
-          <Link className="btn btn-primary" href="/saved">{t.view}{n > 0 && <span className="ac-n">{t.papers(n)}</span>}</Link>
-          <button className="btn" type="button" onClick={() => sb?.auth.signOut()}>{t.out}</button>
+    <main className="wrap acct2 ac-in">
+      <div className="ac-card ac-me2">
+        <div className="ac-me-row">
+          <span className="ac-av">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
+          <div className="ac-id">
+            {editing ? (
+              <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
+                <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
+            ) : (
+              <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
+            )}
+            <p className="ac-mail">{user.email}</p>
+            {since && <p className="ac-since">{t.member(since)}</p>}
+          </div>
+          <button type="button" className="ac-out" aria-label={t.out} title={t.out} onClick={() => sb?.auth.signOut()}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>
+          </button>
         </div>
         {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
       </div>
 
-      <section className="ac-card ac-sec">
-        <h2>{t.ups}{ups && ups.length > 0 && <span className="ac-count">{ups.length}</span>}</h2>
+      {/* folded by default so the page stays short; tap to open */}
+      <details className="ac-card ac-sec ac-fold">
+        <summary><h2>{t.ups}</h2>{ups && ups.length > 0 && <span className="ac-count">{ups.length}</span>}<i aria-hidden="true" /></summary>
         {ups === null ? <p className="hint">…</p> : !ups.length ? <p className="ac-empty">{t.upsNone} <Link href="/upload">{t.upNow}</Link></p> : (
           <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
         )}
-      </section>
+      </details>
 
-      {reqs.length > 0 && <section className="ac-card ac-sec">
-        <h2>{lang === "hi" ? "आपके अनुरोध" : "Papers you asked for"}</h2>
+      {reqs.length > 0 && <details className="ac-card ac-sec ac-fold">
+        <summary><h2>{lang === "hi" ? "आपके अनुरोध" : "Papers you asked for"}</h2><span className="ac-count">{reqs.length}</span><i aria-hidden="true" /></summary>
         <ul className="ac-list">{reqs.map((r) => <li key={r.id}><div><b>{[r.subject, r.year].filter(Boolean).join(" ")}</b><small>{[r.body, r.course].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}</small></div>
           <span className={`ac-st ${r.status === "done" ? "on" : ""}`}>{r.status === "done" ? (lang === "hi" ? "जोड़ दिया" : "Added") : r.status === "dismissed" ? (lang === "hi" ? "नहीं मिला" : "Couldn’t find it") : (lang === "hi" ? "ढूँढ रहे हैं" : "Looking for it")}</span></li>)}</ul>
         {reqs.some((r) => r.status === "done") && <p className="ac-empty"><Link href="/papers">{lang === "hi" ? "पेपर खोजें" : "Find it in papers"} →</Link></p>}
-      </section>}
-
-      <section className="ac-card ac-sec">
-        <h2>{t.recent}</h2>
-        {!recent.length ? <p className="ac-empty">{t.recentNone}</p> : (
-          <ul className="ac-list">{recent.map((r) => <li key={r.id}><Link href={`/paper/${r.id}`}><b>{r.title}</b><small>{r.sub}</small></Link></li>)}</ul>
-        )}
-      </section>
+      </details>}
 
       <details className="ac-card ac-sec ac-danger">
         <summary>{t.danger}</summary>

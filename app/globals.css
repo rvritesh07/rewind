@@ -1654,3 +1654,88 @@ html.admin-on body { padding-bottom: 0 !important }
 .sugg.holo li { flex-direction: row; text-align: left }
 .sugg.holo { text-align: left; scrollbar-width: thin; background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(238,247,255,.72)), repeating-linear-gradient(0deg, rgba(120,170,255,.045) 0 1px, transparent 1px 4px) }
 :root[data-theme="dark"] .sugg.holo { background: linear-gradient(180deg, rgba(20,30,56,.84), rgba(14,22,44,.78)), repeating-linear-gradient(0deg, rgba(120,190,255,.05) 0 1px, transparent 1px 4px) }
+
+/* ===== share sheet (when the device has no share sheet of its own) ===== */
+.shs-wrap { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(8,14,32,.45); animation: shsfade .18s ease-out }
+@keyframes shsfade { from { opacity: 0 } }
+.shs { width: min(420px, 100%); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: 0 30px 70px -30px rgba(8,14,32,.6) }
+.shs-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px } .shs-top b { font-size: 1.05rem }
+.shs-x { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); cursor: pointer }
+.shs-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px }
+.shs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 14px; text-decoration: none; color: var(--ink); font-size: .82rem; font-weight: 600 }
+.shs-app:hover, .shs-app:focus-visible { background: var(--surface-2) }
+.shs-app > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); color: var(--ink) }
+.shs-wa > span { background: #25D366; color: #fff } .shs-tg > span { background: #229ED9; color: #fff } .shs-fb > span { background: #1877F2; color: #fff } .shs-x > span { background: #111; color: #fff }
+.shs-copy { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2) }
+.shs-copy span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; color: var(--ink-2) }
+.shs-copy button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--surface); font-weight: 700; font-size: .85rem; cursor: pointer; white-space: nowrap }
+.shs-copy button svg { width: 16px; height: 16px }
+@media (max-width: 640px) { .shs-wrap { place-items: end stretch; padding: 0 } .shs { width: 100%; border-radius: 22px 22px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) } }
+/* the menu's Share row is a button but looks like the other rows */
+.um-list .um-share { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; color: var(--ink); font-weight: 600; font-size: .95rem; cursor: pointer }
+.um-list .um-share > svg { color: var(--ink-2) } .um-list .um-share span { flex: 1 } .um-list .um-share:hover, .um-list .um-share:focus-visible { background: var(--surface-2) }
+@media (max-width: 640px) { .um-list .um-share { padding: 13px 12px; font-size: 1rem } }
+.um-panel { overscroll-behavior: contain }
+button.sky-btn { border: 0; cursor: pointer }
+.btn.shr { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer }
+.aside .btn.shr { width: 100% }
+@media (max-width: 980px) { .pact .btn.shr { background: var(--surface) } }
+@media (max-width: 640px) { .pact .btn.shr span { display: none } .pact .btn.shr { width: 44px; padding: 0 } }
+
+/* upload page: the box comes first; "what happens next" is a short card under it */
+.upm { padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface) }
+.upm h2 { font-size: clamp(1.3rem, 2.6vw, 1.6rem); line-height: 1.2 } .upm h2 em { font-style: italic; color: var(--brand) }
+.upm-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.upm-steps li { display: flex; align-items: flex-start; gap: 10px }
+.upm-steps li > span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #16181D; font-weight: 700; font-size: .8rem }
+.upm-steps b { display: block; font-size: .92rem; font-weight: 700 } .upm-steps small { display: block; font-size: .8rem; color: var(--ink-3); margin-top: 1px }
+@media (max-width: 640px) { .upm { padding: 16px } .upm-steps { grid-template-columns: minmax(0, 1fr); gap: 8px } }
+/* leaderboard banner: no stray light circle in the corner */
+.lb-banner::after { display: none !important }
+
+/* leaderboard: a slim title, then your own standing first (left on laptops, top on phones), then the board */
+.lb2-head { padding-top: 26px; padding-bottom: 4px }
+.lb2-head h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.1 } .lb2-head h1 em { font-style: italic; color: var(--brand) }
+.lb2-head p { margin-top: 6px; color: var(--ink-2); font-size: .95rem }
+.lb2-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: .88rem; color: var(--ink-2) } .lb2-stats b { color: var(--ink) }
+.lb2-stats span + span::before { content: "·"; margin-right: 14px; color: var(--ink-3) }
+.lb2-body { padding-top: 18px }
+@media (min-width: 901px) { .lb2-body { grid-template-columns: 340px minmax(0, 1fr) } .lb2-body .lb-side { position: sticky; top: 84px } }
+@media (max-width: 640px) { .lb2-head { padding-top: 18px } .lb2-head p { font-size: .9rem } .lb2-body { padding-top: 12px } }
+
+/* support page: one plain heading, the donation card, one line of small print */
+.sp2 { max-width: 620px; padding-top: 28px; padding-bottom: 64px; display: grid; gap: 16px }
+.sp2-head h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.1 }
+.sp2-head p { margin-top: 8px; color: var(--ink-2); line-height: 1.55 }
+.sp2-fine { font-size: .85rem; color: var(--ink-3); line-height: 1.5 } .sp2-fine a { color: var(--brand); font-weight: 600 }
+.sp2 .dn-card { gap: 12px; border-width: 1px } .sp2 .dn-card h2 { font-size: 1.2rem }
+.sp2 .dn-alt .dn-amts button { height: 40px; min-width: 56px }
+.sp2 .dn-qr img, .sp2 .dn-qr-sk { width: 180px; height: 180px }
+.dn-how { font-size: .92rem; color: var(--ink-2) }
+.sp2 .dn-id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-weight: 600; color: var(--ink) }
+.sp2 .dn-id span { flex-basis: 100%; font-weight: 400; font-size: .8rem; color: var(--ink-3) }
+@media (max-width: 640px) { .sp2 { padding-top: 18px } .sp2 .dn-amts button { min-width: 0; flex: 1 1 60px } }
+
+/* account (signed in): plain page — your details on the left, a red sign-out icon on the right, sections folded */
+html[data-ui="sky"] .acct2.ac-in { padding-top: 24px !important }
+html[data-ui="sky"] .acct2.ac-in::before { display: none }
+.ac-in { display: grid; gap: 14px; align-content: start }
+.ac-me2 { padding: 18px 18px 18px 20px }
+.ac-me-row { display: flex; align-items: flex-start; gap: 14px }
+.ac-me2 .ac-av { width: 58px; height: 58px; flex: none; font-size: 1.5rem; box-shadow: 0 0 0 4px var(--brand-soft) }
+.ac-id { flex: 1; min-width: 0; text-align: left }
+.ac-id h1 { display: flex; align-items: center; gap: 6px; font-size: clamp(1.35rem, 3.6vw, 1.7rem); line-height: 1.2 }
+.ac-id .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ac-id .ac-mail { margin-top: 2px; font-size: .9rem; overflow-wrap: anywhere }
+.ac-id .ac-since { margin-top: 2px }
+.ac-id .ac-edit { display: flex; flex-wrap: wrap; gap: 6px } .ac-id .ac-edit input { flex: 1 1 140px; min-width: 0 }
+.ac-out { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid color-mix(in srgb, #C0392B 30%, var(--line)); background: color-mix(in srgb, #C0392B 7%, var(--surface)); color: #C0392B; cursor: pointer }
+.ac-out:hover, .ac-out:focus-visible { background: color-mix(in srgb, #C0392B 14%, var(--surface)) }
+:root[data-theme="dark"] .ac-out { color: #FF8A80 }
+.ac-fold { padding: 0 }
+.ac-fold > summary { display: flex; align-items: center; gap: 8px; padding: 16px 20px; cursor: pointer; list-style: none }
+.ac-fold > summary::-webkit-details-marker { display: none }
+.ac-fold > summary h2 { font-size: 1.1rem; margin: 0 }
+.ac-fold > summary i { margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg) translateY(-3px); transition: transform .2s }
+.ac-fold[open] > summary i { transform: rotate(-135deg) translateY(-2px) }
+.ac-fold > :not(summary) { margin: 0 20px 16px }

@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
 import { SuggestList, useSuggestBox } from "../SearchSuggest";
 
-export default function SkySearch({ lang, total, yearsFrom, yearsTo }: { lang: Lang; total: number; yearsFrom?: number; yearsTo?: number }) {
+export default function SkySearch({ lang }: { lang: Lang }) {
   const router = useRouter(); const hi = lang === "hi";
   const sb = useSuggestBox(lang, (h) => router.push(h)); const q = sb.q;
   // the greeting follows the clock. All versions are in the page and the right one is shown before the first paint
@@ -14,7 +14,7 @@ export default function SkySearch({ lang, total, yearsFrom, yearsTo }: { lang: L
   const greet = Object.entries(G).map(([k, v]) => <span key={k} className="g" data-g={k}>{v}</span>);
   return (
     <>
-      <div className="sky-greet">{greet}<small>{hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} papers`}{yearsFrom && yearsTo ? (hi ? ` · ${yearsFrom}–${yearsTo}` : ` across ${yearsTo - yearsFrom + 1} years, ${yearsFrom}–${yearsTo}`) : ""}</small></div>
+      <div className="sky-greet">{greet}</div>
       <form className="sky-ask" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/papers?q=${encodeURIComponent(q.trim())}`); }}>
         <label className="sr" htmlFor="sky-q">{hi ? "पेपर खोजें" : "Search papers"}</label>
         <input id="sky-q" type="search" value={q} onChange={(e) => sb.setQ(e.target.value)} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" enterKeyHint="search" placeholder={hi ? "जैसे Physics 2025" : "e.g. Physics 2025"} />

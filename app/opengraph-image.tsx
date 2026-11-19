@@ -7,7 +7,7 @@ export const alt = "Rewind — every previous year paper, found for you. Free.";
 
 export default async function Image() {
   return jpeg(
-    <Backdrop boy>
+    <Backdrop>
       <div style={{ display: "flex", flexDirection: "column", padding: "60px 72px", width: "100%" }}>
         <Brand size={46} />
         <div style={{ display: "flex", flexDirection: "column", marginTop: 46, fontFamily: "Serif", fontSize: 92, lineHeight: 1, letterSpacing: -1, textShadow: "0 3px 18px rgba(8,30,80,0.45)" }}>

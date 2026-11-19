@@ -1,4 +1,5 @@
-import { paperShareText, wa as waLink } from "@/lib/share";
+import { paperShare } from "@/lib/share";
+import ShareButton from "@/components/ShareButton";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import PaperCard from "@/components/PaperCard";
 import { SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
-import { IDl, IWa } from "@/components/Icons";
+import { IDl } from "@/components/Icons";
 import { getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
 import PdfPages from "@/components/PdfPages";
@@ -60,7 +61,8 @@ export default async function PaperPage({ params, searchParams }: { params: { id
     { "@type": "ListItem", position: 2, name: p.body_short || p.body, item: `${SITE.url}/papers?body=${p.body_id}` },
     { "@type": "ListItem", position: 3, name: p.program, item: `${SITE.url}/papers?body=${p.body_id}&program=${p.program_id}` },
     { "@type": "ListItem", position: 4, name: `${p.subject} ${p.year}` }] };
-  const wa = waLink(paperShareText(paperTitle(p), `${SITE.url}/paper/${p.id}`));
+  const share = paperShare(paperTitle(p), `${SITE.url}/paper/${p.id}`);
+  const SHR = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
 
   return (
     <main className="wrap">
@@ -87,7 +89,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         ) : null}
         <aside className="aside">
           {dlBtn("")}
-          <a className="btn wa" href={wa} target="_blank" rel="noopener"><IWa />{t.waB}</a>
+          <ShareButton data={share} hi={hi} className="btn shr">{SHR}{hi ? "क्लास के साथ शेयर करें" : "Share with your class"}</ShareButton>
           <SaveButton id={p.id} lang={lang} big />
           <h3>{t.details}</h3>
           <dl className="dl-list">
@@ -107,7 +109,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         <div className="grid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} />)}</div></section>}
       <div className="pact" role="toolbar" aria-label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}
-        <a className="btn wa sm" href={wa} target="_blank" rel="noopener" aria-label={t.waB}><IWa /><span>WhatsApp</span></a>
+        <ShareButton data={share} hi={hi} className="btn shr sm" label={hi ? "शेयर करें" : "Share"}>{SHR}<span>{hi ? "शेयर" : "Share"}</span></ShareButton>
         <SaveButton id={p.id} lang={lang} />
       </div>
     </main>

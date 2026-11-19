@@ -19,19 +19,16 @@ export default function UploadBanner({ lang }: { lang: Lang; total?: number }) {
   );
 }
 
-// Upload page header: same look as the homepage banner, with the three steps instead of a button.
+// Upload page: a small card under the upload box — what happens to the paper, in three short steps.
 export function UploadHero({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   const steps = hi
-    ? [["फ़ोटो या PDF डालें", "साफ़ फ़ोटो, हर पेज की एक"], ["हम साफ़ करके फ़ाइल करते हैं", "बोर्ड या यूनिवर्सिटी, क्लास, विषय, साल"], ["सबके लिए मुफ़्त", "आपके जूनियर्स ढूँढ लेंगे"]]
-    : [["Drop a photo or PDF", "One clear photo per page"], ["We clean it up and file it", "Board or university, class, subject, year"], ["Free for everyone", "Your juniors will find it"]];
+    ? [["फ़ोटो या PDF डालें", "हर पेज की एक साफ़ फ़ोटो"], ["हम साफ़ करके फ़ाइल करते हैं", "सही बोर्ड, क्लास, विषय और साल में"], ["सबके लिए मुफ़्त", "जूनियर्स को मिल जाएगा"]]
+    : [["Drop a photo or PDF", "One clear photo per page"], ["We clean it up and file it", "Right board, class, subject and year"], ["Free for everyone", "Your juniors will find it"]];
   return (
-    <section className="upb upb-page" aria-labelledby="upb-h">
-      <div className="upb-copy">
-        <span className="upb-kicker">{hi ? "पेपर शेयर करें" : "Share a paper"}</span>
-        <h1 id="upb-h">{hi ? <>आपका पुराना पेपर, किसी का <em>पास</em> होना।</> : <>Your old paper could be someone's <em>pass</em>.</>}</h1>
-        <ol className="upb-steps">{steps.map(([a, b], i) => <li key={i}><span>{i + 1}</span><div><b>{a}</b><small>{b}</small></div></li>)}</ol>
-      </div>
+    <section className="upm" aria-labelledby="upm-h">
+      <h2 id="upm-h">{hi ? <>आपका पुराना पेपर, किसी का <em>पास</em> होना।</> : <>Your old paper could be someone&apos;s <em>pass</em>.</>}</h2>
+      <ol className="upm-steps">{steps.map(([a, b], i) => <li key={i}><span>{i + 1}</span><div><b>{a}</b><small>{b}</small></div></li>)}</ol>
     </section>
   );
 }

@@ -1,4 +1,3 @@
-import { SITE_SHARE_TEXT, wa } from "@/lib/share";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./sky-skin.css";
@@ -33,7 +32,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lc = cookies().get("look")?.value;
   const theme = lc === "night" ? "dark" : lc === "day" || lc === "sunset" ? "light" : undefined; // Menu → Look; otherwise set before paint by LOOK_SCRIPT
   const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
-  const share = wa(SITE_SHARE_TEXT);
   return (
     <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} data-ui="sky" suppressHydrationWarning>
       <head>
@@ -55,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Header cats={cats} lang={lang} />
             {children}
             <Footer cats={cats} facets={facets} lang={lang} />
-            <BottomNav lang={lang} shareUrl={share} />
+            <BottomNav lang={lang} />
             <AppShell /><HumanGate />
           </>
         ) : (

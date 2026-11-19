@@ -21,21 +21,21 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   const papers = (n: number) => (hi ? `${n} पेपर` : `${n} paper${n === 1 ? "" : "s"}`);
 
   return (
-    <main className="v6 lb">
-      <section className="lb-hero"><div className="wrap">
-        <div className="lb-hero-t">
-          <span className="eyebrow">{hi ? "पेपर हीरो" : "Paper Heroes"}</span>
-          <h1>{hi ? <>जो पेपर शेयर करते हैं, <em>वो यहाँ हैं।</em></> : <>The students who share, <em>right here.</em></>}</h1>
-          <p className="sub">{hi ? "हर अप्रूव्ड पेपर = लीडरबोर्ड पर एक पॉइंट। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है, इसलिए कोई भी टॉप पर आ सकता है।" : "Every approved paper you upload is one point. The weekly board starts fresh every Monday, so anyone can reach the top."}</p>
-          <div className="lb-stat">
-            <span><b>{sum.students}</b>{hi ? "स्टूडेंट्स" : sum.students === 1 ? "student" : "students"}</span>
-            <span><b>{sum.papers}</b>{hi ? "पेपर शेयर हुए" : "papers shared"}</span>
-            <span><b>{sum.week_papers}</b>{hi ? "इस हफ़्ते" : "this week"}</span>
-          </div>
-        </div>
-      </div></section>
+    <main className="v6 lb lb2">
+      <header className="wrap lb2-head">
+        <h1>{hi ? <>पेपर हीरो <em>लीडरबोर्ड</em></> : <>Paper Hero <em>leaderboard</em></>}</h1>
+        <p>{hi ? "हर अप्रूव्ड पेपर = एक पॉइंट। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper is one point. The weekly board starts fresh every Monday."}</p>
+        <div className="lb2-stats"><span><b>{sum.students}</b> {hi ? "स्टूडेंट्स" : sum.students === 1 ? "student" : "students"}</span><span><b>{sum.papers}</b> {hi ? "पेपर शेयर हुए" : "papers shared"}</span><span><b>{sum.week_papers}</b> {hi ? "इस हफ़्ते" : "this week"}</span></div>
+      </header>
 
-      <div className="wrap lb-body">
+      <div className="wrap lb-body lb2-body">
+        <aside className="lb-side">
+          <MyStanding lang={lang} period={period} />
+          <div className="lb-how">
+            <h3>{hi ? "कैसे चढ़ें" : "How to climb"}</h3>
+            <ol><li>{hi ? "पिछले साल के पेपर की फ़ोटो या PDF अपलोड करें।" : "Upload photos or a PDF of a past paper."}</li><li>{hi ? "हम जाँचकर सही जगह रखते हैं।" : "We check it and file it in the right place."}</li><li>{hi ? "अप्रूव होते ही आपकी रैंक बढ़ती है।" : "Once approved, your rank goes up."}</li></ol>
+          </div>
+        </aside>
         <div className="lb-main">
           <nav className="lb-tabs" aria-label={hi ? "समय" : "Period"}>
             {PERIODS.map((p) => <Link key={p} href={`/leaderboard?p=${p}`} aria-current={p === period ? "page" : undefined}>{label[p]}</Link>)}
@@ -65,13 +65,6 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
           <p className="lb-note">{hi ? "सिर्फ़ अप्रूव्ड पेपर गिने जाते हैं। नाम में पहला नाम और सरनेम का पहला अक्षर दिखता है — ईमेल कभी नहीं।" : "Only approved papers count. We show your first name and last initial — never your email."}</p>
         </div>
 
-        <aside className="lb-side">
-          <MyStanding lang={lang} period={period} />
-          <div className="lb-how">
-            <h3>{hi ? "कैसे चढ़ें" : "How to climb"}</h3>
-            <ol><li>{hi ? "पिछले साल के पेपर की फ़ोटो या PDF अपलोड करें।" : "Upload photos or a PDF of a past paper."}</li><li>{hi ? "हम जाँचकर सही जगह रखते हैं।" : "We check it and file it in the right place."}</li><li>{hi ? "अप्रूव होते ही आपकी रैंक बढ़ती है।" : "Once approved, your rank goes up."}</li></ol>
-          </div>
-        </aside>
       </div>
       <div className="wrap lb-track-wrap"><section className="lb-track" aria-label={hi ? "बैज" : "Badges"}>
         <div className="lb-track-head"><h3>{hi ? "बैज" : "Badges"}</h3><p>{hi ? "हर अप्रूव्ड पेपर आपको आगे बढ़ाता है। बैज कुल (ऑल-टाइम) पेपर पर मिलते हैं।" : "Every approved paper moves you along the track. Badges count all-time papers."}</p></div>

@@ -12,6 +12,8 @@ import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn } from "@/lib/site";
 import { pickedLook, setLook, type LookPick } from "@/lib/theme";
+import ShareButton from "./ShareButton";
+import { SITE_SHARE } from "@/lib/share";
 
 
 const T = {
@@ -38,7 +40,7 @@ const I = {
 };
 const Ic = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
-export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl: string; me?: { a?: string; i?: string } | null }) {
+export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; i?: string } | null }) {
   const t = T[lang]; const router = useRouter(); const path = usePathname(); const { ids } = useSaved();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -82,9 +84,11 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
     const down = (e: MouseEvent) => { const n = e.target as Node; if (!panel.current?.contains(n) && !btn.current?.contains(n)) setOpen(false); };
     document.addEventListener("keydown", key); document.addEventListener("mousedown", down);
-    const small = window.matchMedia("(max-width: 640px)").matches; if (small) document.body.style.overflow = "hidden";
+    // the page behind stays put while you scroll inside the menu
+    const de = document.documentElement; const y = window.scrollY; const prev = [de.style.overflow, document.body.style.overflow];
+    de.style.overflow = "hidden"; document.body.style.overflow = "hidden";
     setTimeout(() => panel.current?.querySelector<HTMLElement>("a,button")?.focus(), 30);
-    return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); document.body.style.overflow = ""; };
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); de.style.overflow = prev[0]; document.body.style.overflow = prev[1]; if (window.scrollY !== y) window.scrollTo(0, y); };
   }, [open]);
 
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
@@ -134,7 +138,7 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
           <Link href="/saved" className="um-dup"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
           <Link href="/upload" className="um-dup"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
           <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><i><Ic d={I.chev} /></i></Link>
-          <a href={shareUrl} target="_blank" rel="noopener"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></a>
+          <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="um-share"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></ShareButton>
           {donateOn() && <Link href="/support" className="um-heart"><Ic d={I.heart} /><span>{t.support}</span><i><Ic d={I.chev} /></i></Link>}
         </nav>
 
@@ -150,7 +154,6 @@ export default function UserMenu({ lang, shareUrl, me }: { lang: Lang; shareUrl:
               {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]}>
                 <i className={`lk lk-${x || "auto"}`} aria-hidden="true" />{t.lookName[x || "auto"]}</button>)}
             </div></div>
-          <p className="um-look-note">{t.lookTip[look || "auto"]}</p>
         </div>
 
         {!installed && <div className="um-app sm">
