@@ -1,5 +1,5 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v8";
+const V = "rw-v9";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=3",
@@ -67,7 +67,7 @@ self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { title: "Rewind", body: e.data ? e.data.text() : "" }; }
   const actions = d.lb ? [{ action: "lb", title: "Check leaderboard" }, ...(d.paper ? [{ action: "paper", title: "View paper" }] : [])] : [];
   e.waitUntil(self.registration.showNotification(d.title || "Rewind", {
-    body: d.body || "", tag: d.tag, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png",
+    body: d.body || "", tag: d.tag, badge: "/icons/badge-96.png", // no large icon: the phone already shows Rewind's icon on the left
     data: { url: d.url || "/", paper: d.paper || null }, actions,
   }));
 });
