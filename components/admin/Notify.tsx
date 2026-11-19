@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fmtDate } from "./shared";
+import { askAndSubscribe, pushSupported, subscribe } from "@/lib/push";
 
 type Body = { id: string; name: string; short_name: string | null };
 type Prog = { id: string; name: string };
@@ -24,8 +25,15 @@ export default function Notify() {
   const [when, setWhen] = useState<"now" | "later">("now"); const [at, setAt] = useState(() => { const d = new Date(Date.now() + 3600_000); d.setMinutes(0, 0, 0); return localInput(d); });
   const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [hist, setHist] = useState<Ann[] | null>(null);
+  const [mine, setMine] = useState<"unknown" | "on" | "off" | "blocked" | "unsupported">("unknown"); // this device
 
   const body = useMemo(() => bodies.find((b) => bodyLabel(b) === bq || b.name === bq) || null, [bodies, bq]);
+  useEffect(() => { // is this device getting notifications? (needed for tests)
+    if (!token) return;
+    if (!pushSupported()) { setMine("unsupported"); return; }
+    if (Notification.permission === "denied") { setMine("blocked"); return; }
+    if (Notification.permission === "granted") subscribe(token).then((ok) => setMine(ok ? "on" : "off")).catch(() => setMine("off")); else setMine("off");
+  }, [token]);
   useEffect(() => { sb?.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); fetch("/api/catalog/bodies").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {}); }, [sb]);
   useEffect(() => { setProg(""); setProgs([]); if (body && sb) sb.from("programs").select("id,name").eq("body_id", body.id).eq("active", true).order("name").then(({ data }) => setProgs((data || []) as Prog[])); }, [body, sb]);
 
@@ -54,7 +62,7 @@ export default function Notify() {
     setBusy(action); setNote(null);
     try {
       const d = await call({ action, audience, label: audLabel, title, body: msg, url, at: action === "schedule" ? new Date(at).toISOString() : undefined });
-      if (action === "test") setNote({ ok: d.delivered > 0, text: d.delivered > 0 ? "Sent to your phone. Check how it looks." : "Your phone isn't set up for notifications yet. On your phone, upload a paper and tap “Turn on notifications” first." });
+      if (action === "test") setNote({ ok: d.delivered > 0, text: d.delivered > 0 ? "Sent to your phone. Check how it looks." : "None of your devices get notifications yet. Open this page on your phone and tap “Turn on for this device”." });
       else if (action === "schedule") setNote({ ok: true, text: `Scheduled for ${new Date(d.scheduled).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}.` });
       else setNote({ ok: true, text: `Sent to ${d.reached} student${d.reached === 1 ? "" : "s"}${d.skipped ? ` · ${d.skipped} skipped (already got one today)` : ""}.` });
       if (action !== "test") { setTitle(""); setMsg(""); loadHist(); }
@@ -66,6 +74,12 @@ export default function Notify() {
 
   return (
     <div className="panel nf">
+      {mine !== "on" && mine !== "unknown" && (
+        <p className="nf-note bad" style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <span>{mine === "off" ? "This device doesn't get notifications yet, so tests can't reach it." : mine === "blocked" ? "Notifications are blocked for Rewind on this device — allow them in the browser's site settings to get tests." : "This browser can't receive notifications (on iPhone, add Rewind to the Home Screen first)."}</span>
+          {mine === "off" && <button className="btn btn-sm" onClick={async () => setMine((await askAndSubscribe(token).catch(() => false)) ? "on" : Notification.permission === "denied" ? "blocked" : "off")}>Turn on for this device</button>}
+        </p>
+      )}
       <div className="nf-grid">
         <div className="nf-form">
           <div className="field"><label>Who gets it</label>
