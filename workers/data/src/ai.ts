@@ -99,7 +99,7 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
  *  until the list is ready. If a student leaves halfway, the next one carries on from there. */
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
   await ensure(env.DB);
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%'").bind(a.paper_id).first<{ questions: string }>();
+  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
   let job = await env.DB.prepare("SELECT kind, total FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).first<{ kind: string; total: number }>();
   if (!job) {
