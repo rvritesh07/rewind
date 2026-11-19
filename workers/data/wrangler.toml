@@ -1,5 +1,5 @@
 # Rewind's data service on Cloudflare: answers the site's read requests from the D1 copy of the database.
-# Deployed by .github/workflows/data-worker.yml. Read-only for now — nothing here can change data.
+# Deployed by .github/workflows/data-worker.yml. Reads from D1; the only writes are its own AI answer tables (ai_*).
 name = "rewind-data"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
@@ -8,5 +8,8 @@ workers_dev = true
 binding = "DB"
 database_name = "rewind-db"
 database_id = "24cc7b81-02f4-4693-9fc9-60c19760531e"
+# free open models for "Solve with AI" (10,000 free neurons a day)
+[ai]
+binding = "AI"
 [observability]
 enabled = true

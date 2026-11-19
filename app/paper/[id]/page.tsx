@@ -1,5 +1,6 @@
 import { paperShare } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
+import AiHelper from "@/components/AiHelper";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -107,6 +108,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
       {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
         <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
         <div className="grid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} />)}</div></section>}
+      <AiHelper paperId={p.id} lang={lang} label={`${paperTitle(p)}`} />
       <div className="pact" role="toolbar" aria-label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}
         <ShareButton data={share} hi={hi} className="btn shr sm" label={hi ? "शेयर करें" : "Share"}>{SHR}<span>{hi ? "शेयर" : "Share"}</span></ShareButton>

@@ -25,3 +25,8 @@ jobs:
           echo "::add-mask::$K"
           [ ${#K} -eq 64 ] || { echo "could not read the key"; exit 1; }
           cd workers/data && printf '%s' "$K" | wrangler secret put SYNC_KEY
+      - name: Give the service the Groq key for "Solve with AI" (only if it has been added to GitHub)
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if [ -n "$GROQ_API_KEY" ]; then cd workers/data && printf '%s' "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY; else echo "No GROQ_API_KEY yet: answers come from Cloudflare's free models only"; fi
