@@ -141,7 +141,11 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
           sent: () => { const s = Math.max(0.1, (Date.now() - t) / 1000); aiAt = aiAt || Date.now(); show({ step: "ai", pct: 32, msg: "Reading", sent: `↑ ${mb(total)} in ${s.toFixed(1)} s · ${mb(total / s)}/s`, detail: "Handing the pages to the AI" }); },
           xhr: (x) => xhrs.current.set(job.key, x),
           ev: (e) => {
-            if (e.t === "received") show({ received: true });
+            if (e.t === "received") {
+              show({ received: true });
+              // the result comes back as a pop-up anywhere on Rewind (components/UploadNotices), even after leaving this page
+              if (!admin) { try { localStorage.setItem("rw-up-pending", String(Date.now())); } catch { /* private mode */ } window.dispatchEvent(new Event("rw-upload-sent")); }
+            }
             if (e.t === "ai") { gotText = true; const f = Math.min(0.97, (e.chars || 0) / expect); if (f > 0.85) expect *= 1.25;
               show({ step: "ai", pct: 52 + 40 * f, detail: e.q ? `${e.q} question${e.q === 1 ? "" : "s"} typed so far` : "Typing out the paper" }); }
             if (e.t === "stage" && e.stage === "figures") show({ step: "ai", pct: 93, detail: "Cutting out the diagrams" });
@@ -193,7 +197,10 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
     </div>
   );
   const busy = sum.done < sum.all;
-  const handedOver = !admin && sum.all > 0 && sum.done + sum.received === sum.all && sum.received > 0; // all with us: no need to wait
+  // a student's paper leaves this page once it reaches us: what happens to it next is told in a pop-up, not here
+  const shown = admin ? jobs : jobs.filter((j) => !j.received);
+  const got = admin ? 0 : jobs.filter((j) => j.received).length;
+  const sending = shown.some((j) => j.state === "wait" || j.state === "busy");
   return (
     <div className="up">
       <label className={`up-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
@@ -212,7 +219,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
       )}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
 
-      {sum.all > 1 && (
+      {admin && sum.all > 1 && (
         <div className="up-sum">
           <div className="up-sum-top"><b>{sum.done} of {sum.all} done</b>
             <span className="up-tags">{sum.published > 0 && <i className="ok">{sum.published} published</i>}{sum.review > 0 && <i className="rv">{sum.review} {admin ? "in Inbox" : "in review"}</i>}{sum.duplicate > 0 && <i>{sum.duplicate} already here</i>}{sum.error > 0 && <i className="er">{sum.error} failed</i>}{sum.cancelled > 0 && <i>{sum.cancelled} cancelled</i>}</span></div>
@@ -224,13 +231,16 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
         </div>
       )}
 
-      {handedOver && (
+      {!admin && got > 0 && !sending && (
         <div className="up-out ok">
-          <div><b>{sum.received === 1 ? "Thank you! We've got your paper." : `Thank you! We've got your ${sum.received} papers.`}</b>
-            <p>We're typing it out now — it'll be live in a minute or two and credited to you. You can close this page.</p>
-            <Link className="up-link" href="/leaderboard">See the leaderboard →</Link></div></div>
+          <div><b>{got === 1 ? "Thank you! We've got your paper." : `Thank you! We've got your ${got} papers.`}</b>
+            <p>We&apos;re checking {got === 1 ? "it" : "them"} now. If it&apos;s new to Rewind, we&apos;ll publish it and add it to your score — and let you know right here on Rewind when it&apos;s done. Feel free to keep browsing or close the page.</p></div></div>
       )}
-      {!busy && jobs.length > 0 && (sum.published + sum.review > 0 ? (
+      {!admin && !sending && shown.some((j) => j.state === "error") && (
+        <div className="up-out bad">
+          <div><b>That didn&apos;t upload.</b><p>Check the reason under the file below, then tap Retry. A clearer photo or a smaller PDF usually fixes it.</p></div></div>
+      )}
+      {admin && !busy && jobs.length > 0 && (sum.published + sum.review > 0 ? (
         <div className="up-out ok">
           <div><b>{sum.published + sum.review === 1 ? "Thank you! Your paper is in." : `Thank you! ${sum.published + sum.review} papers are in.`}</b>
             <p>{sum.review > 0 && !admin ? "We'll give it a quick check and file it under the right board, subject and year. It will be credited to you." : "It's live for every student now."}</p>
@@ -240,7 +250,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
           <div><b>That didn&apos;t upload.</b><p>Check the reason under the file below, then tap Retry. A clearer photo or a smaller PDF usually fixes it.</p></div></div>
       ) : null)}
 
-      {jobs.length > 0 && <ul className="up-list">{jobs.map((j) => <Row key={j.key} j={j} admin={admin} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
+      {shown.length > 0 && <ul className="up-list">{shown.map((j) => <Row key={j.key} j={j} admin={admin} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
 
       {!admin && <p className="up-muted up-foot">Question papers only — no notes or solutions.</p>}
     </div>
@@ -251,8 +261,7 @@ function Row({ j, admin, onRemove, onRetry, onCancel }: { j: Job; admin: boolean
   const done = j.state === "published" || j.state === "duplicate" || j.state === "review";
   const ci = STEPS.findIndex((s) => s[0] === j.step);
   const pct = Math.round(done ? 100 : j.pct);
-  const handed = !admin && j.state === "busy" && j.received;
-  const badge = { wait: ["Waiting", ""], busy: handed ? ["Received ✓", "ok"] : [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
+  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
   return (
     <li className={`up-row s-${j.state}`}>
       <div className="up-row-top">
@@ -264,7 +273,7 @@ function Row({ j, admin, onRemove, onRetry, onCancel }: { j: Job; admin: boolean
       {j.state === "busy" && (<>
         <div className="up-steps">{STEPS.map(([k, label], i) => <span key={k} className={i < ci ? "ok" : i === ci ? "on" : ""}>{label}</span>)}</div>
         <div className="up-bar busy" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: `${pct}%` }} /></div>
-        <div className="up-meta"><span>{handed ? `Typing it out — you can close this page${j.detail ? ` · ${j.detail}` : ""}` : j.detail || "\u00a0"}</span>{j.sent && admin && <span className="up-sent">{j.sent}</span>}</div>
+        <div className="up-meta"><span>{j.detail || "\u00a0"}</span>{j.sent && admin && <span className="up-sent">{j.sent}</span>}</div>
       </>)}
       {(done || j.state === "error" || j.state === "cancelled") && (
         <div className="up-end">

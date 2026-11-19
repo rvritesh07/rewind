@@ -60,14 +60,27 @@ export async function POST(req: Request) {
       emit({ t: "received" });
       // the paper is ours once it has arrived: the work carries on even if the student closes the page
       const job = (async () => {
-        try { const r = await work(emit); emit({ t: "done", http: r.http, ...r.body }); }
-        catch (e) { emit({ t: "done", http: 500, error: (e as Error).message || "Something went wrong" }); }
-        finally { clearInterval(ping); try { ctl.close(); } catch { /* already closed */ } }
+        let r: Res;
+        try { r = await work(emit); } catch (e) { r = E(500, (e as Error).message || "Something went wrong"); }
+        emit({ t: "done", http: r.http, ...r.body });
+        clearInterval(ping); try { ctl.close(); } catch { /* already closed */ }
+        if (!isAdmin) await tell(r).catch(() => {}); // the student may have left: the result reaches them as a pop-up
       })();
       waitUntil(job);
     },
   });
   return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+
+  // Outcomes a student hears about later. "Published" is told by the database itself when the paper goes live
+  // (here, or after an admin's check); "review" says nothing until an admin decides.
+  async function tell(r: Res) {
+    const b = r.body as { status?: string; paperId?: string | null; where?: string; replaced?: boolean; error?: string };
+    const row = b.status === "duplicate" ? { kind: "duplicate", paper_id: b.paperId || null, title: b.where || fileName, detail: null }
+      : b.status === "published" && b.replaced ? { kind: "improved", paper_id: b.paperId || null, title: b.where || fileName, detail: null }
+      : r.http >= 400 && r.http !== 499 ? { kind: "rejected", paper_id: null, title: fileName, detail: r.http >= 500 ? "Something went wrong on our side while reading it. Please upload it again." : b.error || null }
+      : null;
+    if (row) await sb.from("upload_notices").insert({ user_id: uid, ...row });
+  }
 
   async function work(emit: (o: object) => void): Promise<Res> {
   // 1) Read: the AI reader when it's set up (page images, or the PDF's text), otherwise the rule-based reader.

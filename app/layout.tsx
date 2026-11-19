@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import AiFab from "@/components/AiFab";
+import UploadNotices from "@/components/UploadNotices";
 import "./globals.css";
 import "./sky-skin.css";
 import Header from "@/components/Header";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Footer cats={cats} facets={facets} lang={lang} />
             <BottomNav lang={lang} />
             <AiFab lang={lang} />
+            <UploadNotices />
             <AppShell /><HumanGate />
           </>
         ) : (
