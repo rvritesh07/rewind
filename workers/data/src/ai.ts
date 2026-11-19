@@ -88,7 +88,8 @@ List every question in it, in order. Reply with ONLY a JSON object:
 {"questions": [{"n": "1", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
 - Keep each question's full wording. Put sub-questions (a), (b), (i), (ii) inside the same question's text.
 - "options" only for multiple-choice questions; "marks" only if printed.
-- Leave out instructions, headers, page numbers and answer keys.`;
+- Leave out instructions, headers, page numbers and answer keys.
+- If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.`;
 
 export type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
 
@@ -98,7 +99,7 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
  *  until the list is ready. If a student leaves halfway, the next one carries on from there. */
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
   await ensure(env.DB);
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v2:%'").bind(a.paper_id).first<{ questions: string }>();
+  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
   let job = await env.DB.prepare("SELECT kind, total FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).first<{ kind: string; total: number }>();
   if (!job) {
@@ -134,7 +135,7 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const list = toList(merge(all.map((r) => { try { return JSON.parse(r.result) as Row[]; } catch { return []; } })));
   const model = all.find((r) => r.model)?.model || "none";
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v2:${model}`),
+    env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v3:${model}`),
     env.DB.prepare("DELETE FROM ai_parts WHERE paper_id = ?").bind(a.paper_id),
     env.DB.prepare("DELETE FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id),
   ]);
@@ -204,7 +205,8 @@ Reply with ONLY a JSON object:
 - Copy each question's wording exactly as printed, with its sub-parts (a), (b), (i), (ii) inside the same text.
 - "options" only for multiple-choice questions; "marks" only if printed.
 - Write maths with ordinary characters (x², √2, π). If the page has a diagram, add "[diagram]" where it appears.
-- Leave out instructions, headers and page numbers. If the page has no questions, reply {"questions": []}.`;
+- Leave out instructions, headers and page numbers. If the page has no questions, reply {"questions": []}.
+- If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.`;
 
 async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: string }> {
   const errs: string[] = [];
