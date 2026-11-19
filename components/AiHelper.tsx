@@ -10,17 +10,28 @@ type A = { answer: string; steps: string[]; tip: string };
 type St = { a?: A; busy?: boolean; err?: string; open?: boolean; reported?: boolean };
 
 const T = {
-  en: { btn: "Ask AI about this paper", title: "AI answers", sub: "Step-by-step answers to this paper's questions", all: "Answer all", stop: "Stop", show: "Show answer", hide: "Hide answer", thinking: "Thinking…", steps: "Steps", tip: "Remember", report: "Wrong answer?", reported: "Thanks — we'll look at it", warn: "Made by AI. It can be wrong — check with your book or teacher.", loading: "Reading the paper…", scan: "This paper is a scanned image, so the AI can't read its questions yet. Reading scanned papers is coming soon.", none: "The AI couldn't find questions in this paper.", retry: "Try again", fig: "Has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}` },
-  hi: { btn: "इस पेपर के बारे में AI से पूछें", title: "AI उत्तर", sub: "इस पेपर के प्रश्नों के स्टेप-बाय-स्टेप उत्तर", all: "सबके उत्तर", stop: "रोकें", show: "उत्तर देखें", hide: "उत्तर छिपाएँ", thinking: "सोच रहा है…", steps: "स्टेप्स", tip: "याद रखें", report: "उत्तर गलत है?", reported: "धन्यवाद — हम देखेंगे", warn: "AI से बना है। गलत हो सकता है — किताब या टीचर से मिलान करें।", loading: "पेपर पढ़ रहे हैं…", scan: "यह पेपर स्कैन की हुई फ़ोटो है, इसलिए AI अभी इसके प्रश्न नहीं पढ़ सकता। जल्द आएगा।", none: "AI को इस पेपर में प्रश्न नहीं मिले।", retry: "फिर कोशिश करें", fig: "चित्र वाला प्रश्न", close: "बंद करें", marks: (n: number) => `${n} अंक` },
+  en: { btn: "Ask AI about this paper", btnAny: "Ask AI — answers to any question paper", title: "AI answers", sub: "Step-by-step answers to this paper's questions", all: "Answer all", stop: "Stop", show: "Show answer", hide: "Hide answer", thinking: "Thinking…", steps: "Steps", tip: "Remember", report: "Wrong answer?", reported: "Thanks — we'll look at it", warn: "Made by AI. It can be wrong — check with your book or teacher.", loading: "Reading the paper… the first time can take a minute", scan: "This paper has no file the AI can read.", none: "The AI couldn't find questions in this paper.", retry: "Try again", fig: "Has a diagram", close: "Close", upT: "Get answers to any question paper", upS: "Take clear photos of each page (up to 10), or choose a PDF. The AI reads the questions, then answers them step by step.", upBtn: "Choose photos or PDF", upCam: "Take a photo", reading: "Reading your paper… this can take a minute", another: "Upload another paper", tooBig: "That PDF is too big — try photos of the pages instead.", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}` },
+  hi: { btn: "इस पेपर के बारे में AI से पूछें", btnAny: "AI से पूछें — किसी भी प्रश्न पत्र के उत्तर", title: "AI उत्तर", sub: "इस पेपर के प्रश्नों के स्टेप-बाय-स्टेप उत्तर", all: "सबके उत्तर", stop: "रोकें", show: "उत्तर देखें", hide: "उत्तर छिपाएँ", thinking: "सोच रहा है…", steps: "स्टेप्स", tip: "याद रखें", report: "उत्तर गलत है?", reported: "धन्यवाद — हम देखेंगे", warn: "AI से बना है। गलत हो सकता है — किताब या टीचर से मिलान करें।", loading: "पेपर पढ़ रहे हैं… पहली बार एक मिनट लग सकता है", scan: "इस पेपर में AI के पढ़ने लायक फ़ाइल नहीं है।", none: "AI को इस पेपर में प्रश्न नहीं मिले।", retry: "फिर कोशिश करें", fig: "चित्र वाला प्रश्न", close: "बंद करें", upT: "किसी भी प्रश्न पत्र के उत्तर पाएँ", upS: "हर पेज की साफ़ फ़ोटो लें (10 तक), या PDF चुनें। AI प्रश्न पढ़कर स्टेप-बाय-स्टेप उत्तर देगा।", upBtn: "फ़ोटो या PDF चुनें", upCam: "फ़ोटो खींचें", reading: "आपका पेपर पढ़ रहे हैं… एक मिनट लग सकता है", another: "दूसरा पेपर अपलोड करें", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।", marks: (n: number) => `${n} अंक` },
 };
 
 const Spark = ({ s = 24 }: { s?: number }) => <svg viewBox="0 0 24 24" width={s} height={s} fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 3.9 2.6 6.9 6.6 7.8l2.9.6-2.9.6c-4 .9-6.1 3.9-6.6 7.8-.5-3.9-2.6-6.9-6.6-7.8L2.5 10.9l2.9-.6c4-.9 6.1-3.9 6.6-7.8z" /><path d="M19 15.5c.2 1.6 1.1 2.7 2.7 3-1.6.3-2.5 1.4-2.7 3-.2-1.6-1.1-2.7-2.7-3 1.6-.3 2.5-1.4 2.7-3z" opacity=".7" /></svg>;
 const X = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
 
-export default function AiHelper({ paperId, lang, label }: { paperId: string; lang: Lang; label: string }) {
+// Photos are shrunk in the browser first, so a whole paper fits in one upload.
+async function shrink(f: File): Promise<Blob> {
+  try {
+    const bmp = await createImageBitmap(f); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise<Blob>((res) => c.toBlob((b) => res(b || f), "image/jpeg", 0.8));
+  } catch { return f; }
+}
+
+/** paperId: answers for that paper. Without it: the student uploads their own paper first. */
+export default function AiHelper({ paperId, lang, label }: { paperId?: string; lang: Lang; label: string }) {
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error">("idle"); const [err, setErr] = useState("");
-  const [st, setSt] = useState<Record<string, St>>({}); const [running, setRunning] = useState(false); const stop = useRef(false);
+  const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null); const [running, setRunning] = useState(false); const stop = useRef(false);
   useEffect(() => setReady(true), []);
 
   const load = useCallback(async () => {
@@ -32,7 +43,22 @@ export default function AiHelper({ paperId, lang, label }: { paperId: string; la
       setQs(j.questions || []); setState("idle");
     } catch { setState("error"); }
   }, [paperId]);
-  useEffect(() => { if (open && qs === null && state === "idle") load(); }, [open, qs, state, load]);
+  useEffect(() => { if (paperId && open && qs === null && state === "idle") load(); }, [paperId, open, qs, state, load]);
+  const upload = async (list: FileList | null) => {
+    const fs = Array.from(list || []).slice(0, 10); if (!fs.length) return;
+    const pdf = fs.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+    if (pdf && pdf.size > 4_200_000) { setErr(t.tooBig); setState("error"); return; }
+    setState("loading"); setErr("");
+    try {
+      const fd = new FormData();
+      if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
+      const r = await fetch("/api/ai/upload", { method: "POST", body: fd }); const j = await r.json();
+      if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
+      setUp(j.id); setSt({}); setQs(j.questions || []); setState("idle");
+    } catch { setState("error"); }
+  };
+  const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); };
+  const target = paperId ? { paper: paperId } : { upload: up };
 
   // the page behind stays still while the panel is open; Esc closes
   useEffect(() => {
@@ -46,7 +72,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId: string; la
   const solve = async (q: Q): Promise<boolean> => {
     patch(q.key, { busy: true, err: "", open: true });
     try {
-      const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ paper: paperId, key: q.key }) });
+      const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key }) });
       const j = await r.json();
       if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status !== 429 && r.status !== 503; }
       patch(q.key, { busy: false, a: j.answer as A }); return true;
@@ -58,11 +84,11 @@ export default function AiHelper({ paperId, lang, label }: { paperId: string; la
     for (const q of qs) { if (stop.current) break; if (st[q.key]?.a) { patch(q.key, { open: true }); continue; } if (!(await solve(q))) break; }
     setRunning(false);
   };
-  const report = async (q: Q) => { patch(q.key, { reported: true }); fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ paper: paperId, key: q.key, report: true }) }).catch(() => {}); };
+  const report = async (q: Q) => { patch(q.key, { reported: true }); fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key, report: true }) }).catch(() => {}); };
 
   return (
     <>
-      <button type="button" className={`ai-fab${open ? " on" : ""}`} aria-label={t.btn} title={t.btn} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><Spark /></button>
+      <button type="button" className={`ai-fab${paperId ? "" : " any"}${open ? " on" : ""}`} aria-label={paperId ? t.btn : t.btnAny} title={paperId ? t.btn : t.btnAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><Spark /></button>
       {ready && open && createPortal(
         <div className="ai-wrap" onClick={() => setOpen(false)}>
           <div className="ai-panel" role="dialog" aria-modal="true" aria-labelledby="ai-h" onClick={(e) => e.stopPropagation()}>
@@ -73,10 +99,19 @@ export default function AiHelper({ paperId, lang, label }: { paperId: string; la
             </header>
             <p className="ai-warn">{t.warn}</p>
             <div className="ai-body">
-              {state === "loading" && <p className="ai-note"><span className="ai-dots" />{t.loading}</p>}
+              {state === "loading" && <p className="ai-note"><span className="ai-dots" />{paperId ? t.loading : t.reading}</p>}
+              {!paperId && state === "idle" && qs === null && <div className="ai-up">
+                <span className="ai-up-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4m0 0-5 5m5-5 5 5M5 20h14" /></svg></span>
+                <b>{t.upT}</b><p>{t.upS}</p>
+                <button type="button" className="ai-all" onClick={() => fileIn.current?.click()}>{t.upBtn}</button>
+                <button type="button" className="ai-link" onClick={() => camIn.current?.click()}>{t.upCam}</button>
+                <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+                <input ref={camIn} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+              </div>}
               {state === "scan" && <p className="ai-note">{t.scan}</p>}
-              {state === "error" && <div className="ai-note">{err || t.retry}<button type="button" className="ai-link" onClick={load}>{t.retry}</button></div>}
+              {state === "error" && <div className="ai-note">{err || t.retry}<button type="button" className="ai-link" onClick={paperId ? load : reset}>{t.retry}</button></div>}
               {state === "idle" && qs && !qs.length && <p className="ai-note">{t.none}</p>}
+              {!paperId && state === "idle" && qs && <button type="button" className="ai-link ai-again" onClick={reset}>{t.another}</button>}
               {state === "idle" && qs && qs.length > 0 && <>
                 <div className="ai-bar"><span>{t.sub}</span>
                   {running ? <button type="button" className="ai-all" onClick={() => { stop.current = true; }}>{t.stop}</button>

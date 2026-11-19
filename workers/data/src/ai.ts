@@ -153,3 +153,56 @@ export async function report(env: AiEnv, a: { paper_id: string; qkey: string }) 
   await env.DB.prepare("UPDATE ai_answers SET reports = reports + 1 WHERE paper_id = ? AND qkey = ?").bind(a.paper_id, String(a.qkey)).run();
   return { ok: true };
 }
+
+// ---- Scanned papers and students' own photos: a free vision model reads each page image into questions.
+const VISION = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"];
+const READ = `This image is one page of an exam question paper (a photo or a scan). Read every question on this page.
+Reply with ONLY a JSON object:
+{"questions": [{"n": "1", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
+- Copy each question's wording exactly as printed, with its sub-parts (a), (b), (i), (ii) inside the same text.
+- "options" only for multiple-choice questions; "marks" only if printed.
+- Write maths with ordinary characters (x², √2, π). If the page has a diagram, add "[diagram]" where it appears.
+- Leave out instructions, headers and page numbers. If the page has no questions, reply {"questions": []}.`;
+
+async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: string }> {
+  const errs: string[] = [];
+  if (!env.AI) throw new Error("no AI binding");
+  for (const m of VISION) {
+    try {
+      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: READ }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}` } }] }], max_tokens: 4000, temperature: 0.1 });
+      const data = parse(cfText(r));
+      if (data && Array.isArray(data.questions)) return { rows: data.questions as Row[], model: m.split("/").pop() || m };
+      errs.push(`${m} bad json`);
+    } catch (e) { errs.push(`${m} ${(e as Error).message.slice(0, 80)}`); }
+  }
+  throw new Error(`no vision model answered: ${errs.join("; ")}`);
+}
+
+/** Page images (base64 JPEG) → the paper's questions, saved like any other paper's. */
+export async function read(env: AiEnv, a: { paper_id: string; images?: string[] }) {
+  await ensure(env.DB);
+  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v2:%'").bind(a.paper_id).first<{ questions: string }>();
+  if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
+  const imgs = (a.images || []).filter((x) => typeof x === "string" && x.length > 1000).slice(0, 12);
+  if (!imgs.length) return { questions: [] };
+  // three pages at a time; pages keep their order
+  const pages: { rows: Row[]; model: string }[] = new Array(imgs.length);
+  for (let i = 0; i < imgs.length; i += 3) {
+    const got = await Promise.all(imgs.slice(i, i + 3).map((img) => readPage(env, img).catch(() => ({ rows: [] as Row[], model: "" }))));
+    got.forEach((g, k) => { pages[i + k] = g; });
+  }
+  const byN = new Map<string, Row>(); let model = "";
+  for (const p of pages) {
+    if (p.model) model = p.model;
+    for (const q of p.rows) {
+      if (typeof q?.text !== "string" || q.text.trim().length <= 3) continue;
+      const n = String(q.n ?? "").trim() || `#${byN.size + 1}`; const cur = byN.get(n);
+      // the same number on a later page is usually the rest of a question that ran over
+      byN.set(n, cur ? (String(cur.text).length >= q.text.length ? cur : { ...q, n }) : { ...q, n });
+    }
+  }
+  const list = [...byN.values()].slice(0, 150).map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000),
+    ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}) }));
+  if (list.length) await env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model").bind(a.paper_id, JSON.stringify(list), `v2:${model}`).run();
+  return { questions: list };
+}

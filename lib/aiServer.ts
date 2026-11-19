@@ -1,0 +1,77 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { adminClient } from "./supabaseAdmin";
+import { isR2, r2Signed } from "./r2";
+import { fileUrl } from "./supabase";
+
+// Shared by /api/ai and /api/ai/upload: talks to Rewind's Cloudflare AI service, limits new AI work per visitor,
+// and turns PDFs and photos into what the AI reads (text, or page pictures).
+const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
+export type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
+
+let key = ""; // the service key lives in the database; read once per server instance, never sent to browsers
+async function serviceKey() {
+  if (!key) { const { data } = await adminClient().rpc("d1_sync_key"); key = typeof data === "string" ? data : ""; }
+  return key;
+}
+export async function svc<T>(path: string, body: unknown): Promise<T> {
+  const r = await fetch(`${API}/ai/${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await serviceKey() }, body: JSON.stringify(body), cache: "no-store" });
+  const j = (await r.json().catch(() => ({}))) as T & { error?: string };
+  if (!r.ok) throw new Error(j.error || `service ${r.status}`);
+  return j;
+}
+
+const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+/** true = allowed. kind "answer": 12 per 10 minutes, 60 a day; kind "read" (a new paper or photo set): 4 per 10 minutes, 12 a day. */
+export async function allowNew(req: Request, kind: "answer" | "read" = "answer") {
+  const ip = ipOf(req); const rules = kind === "answer" ? [[600, 12], [86400, 60]] : [[600, 4], [86400, 12]];
+  try {
+    const sb = adminClient();
+    for (const [win, max] of rules) {
+      const { data } = await sb.rpc("rate_hit", { p_keys: [`ai:${kind}:${ip}`], p_window_s: win, p_max: max });
+      if (data === false) return false;
+    }
+  } catch { /* fail open */ }
+  return true;
+}
+
+export async function storedPdf(path: string) {
+  const url = isR2(path) ? await r2Signed(path, { expires: 300 }) : fileUrl(path);
+  const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error("could not open the PDF");
+  return new Uint8Array(await r.arrayBuffer());
+}
+
+export async function pdfText(bytes: Uint8Array, maxPages = 30) {
+  const mupdf = await import("mupdf"); const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const n = Math.min(doc.countPages(), maxPages); let text = "";
+  for (let i = 0; i < n; i++) { const pg = doc.loadPage(i); text += `${pg.toStructuredText("preserve-whitespace").asText()}\n`; pg.destroy?.(); }
+  doc.destroy?.();
+  return text.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+}
+export const hasText = (t: string) => t.replace(/\s/g, "").length >= 300;
+
+/** Each page as a JPEG (base64), sized for reading. */
+export async function pdfImages(bytes: Uint8Array, maxPages = 12) {
+  const mupdf = await import("mupdf"); const sharp = (await import("sharp")).default;
+  const doc = mupdf.Document.openDocument(bytes, "application/pdf"); const out: string[] = [];
+  const n = Math.min(doc.countPages(), maxPages);
+  for (let i = 0; i < n; i++) {
+    const pg = doc.loadPage(i); const [x0, , x1] = pg.getBounds(); const s = 1400 / Math.max(1, x1 - x0);
+    const pix = pg.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
+    out.push((await sharp(Buffer.from(pix.asPNG())).grayscale().jpeg({ quality: 72 }).toBuffer()).toString("base64"));
+    pix.destroy?.(); pg.destroy?.();
+  }
+  doc.destroy?.();
+  return out;
+}
+export async function photoImage(bytes: Uint8Array) {
+  const sharp = (await import("sharp")).default;
+  return (await sharp(Buffer.from(bytes)).rotate().resize({ width: 1400, height: 2000, fit: "inside", withoutEnlargement: true }).grayscale().jpeg({ quality: 72 }).toBuffer()).toString("base64");
+}
+
+/** The same files always get the same id, so a paper two students photograph identically is read once. */
+export function uploadId(files: Uint8Array[]) {
+  const h = createHash("sha256"); for (const f of files) h.update(f); const x = h.digest("hex");
+  return `${x.slice(0, 8)}-${x.slice(8, 12)}-4${x.slice(13, 16)}-a${x.slice(17, 20)}-${x.slice(20, 32)}`;
+}
+export const UPLOAD_PREFIX = "ai-upload";
