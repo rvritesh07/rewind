@@ -210,7 +210,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
                         <span className="rv-lbl">{t.ans}</span>
                         <p className="rv-final"><mark>{s.a.answer}</mark></p>
                         {s.a.steps.length > 0 && <><span className="rv-lbl">{t.how}</span><ol className="rv-steps">{s.a.steps.map((x, k) => <li key={k}><span>{x}</span></li>)}</ol></>}
-                        {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b>{s.a.tip}</aside>}
+                        {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b>{s.a.tip.replace(/^\s*(remember|tip|note|याद रखें)\s*[:\-–—]\s*/i, "")}</aside>}
                         <div className="rv-acts">
                           <button type="button" onClick={() => copy(q, s.a!)}>{s.copied ? t.copied : t.copy}</button>
                           <button type="button" disabled={s.reported} onClick={() => report(q)}>{s.reported ? t.reported : t.report}</button>
