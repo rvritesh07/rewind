@@ -101,7 +101,8 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   await ensure(env.DB);
   const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
-  let job = await env.DB.prepare("SELECT kind, total FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).first<{ kind: string; total: number }>();
+  let job = await env.DB.prepare("SELECT kind, total, (SELECT COUNT(*) FROM ai_parts p WHERE p.paper_id = ai_jobs.paper_id) AS n FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).first<{ kind: string; total: number; n?: number }>();
+  if (job && !job.n) { await env.DB.prepare("DELETE FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).run(); job = null; } // a broken start: begin again
   if (!job) {
     const imgs = (a.images || []).filter((x) => typeof x === "string" && x.length > 1000).slice(0, 12);
     const parts = a.text ? pieces(a.text) : imgs;
@@ -200,7 +201,7 @@ export async function report(env: AiEnv, a: { paper_id: string; qkey: string }) 
 }
 
 // ---- Scanned papers and students' own photos: a free vision model reads each page image into questions.
-const VISION = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"];
+const VISION = ["@cf/google/gemma-4-26b-a4b-it"]; // the free Workers AI model that takes pictures (image_url)
 const READ = `This image is one page of an exam question paper (a photo or a scan). Read every question on this page.
 Reply with ONLY a JSON object:
 {"questions": [{"n": "1", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
@@ -215,7 +216,7 @@ async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: 
   if (!env.AI) throw new Error("no AI binding");
   for (const m of VISION) {
     try {
-      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: READ }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}` } }] }], max_tokens: 3000, temperature: 0.1 });
+      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: READ }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}`, detail: "high" } }] }], max_completion_tokens: 4000, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
       const data = parse(cfText(r));
       if (data && Array.isArray(data.questions)) return { rows: data.questions as Row[], model: m.split("/").pop() || m };
       errs.push(`${m} bad json`);
