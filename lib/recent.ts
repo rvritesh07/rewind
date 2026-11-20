@@ -6,4 +6,5 @@ export function readRecent(): Recent[] { try { const v = JSON.parse(localStorage
 export function pushRecent(r: Omit<Recent, "at">) {
   try { const list = [{ ...r, at: Date.now() }, ...readRecent().filter((x) => x.id !== r.id)].slice(0, 12); localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
 }
+export function writeRecent(list: Recent[]) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12))); } catch {} }
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch {} }

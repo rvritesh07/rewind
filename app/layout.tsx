@@ -39,6 +39,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        {/* the finder's catalog: start fetching it with the page, not after the scripts have started */}
+        <link rel="preload" href="/api/catalog" as="fetch" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* Fonts load without holding up the first paint: text shows at once in a fallback face and swaps when the font

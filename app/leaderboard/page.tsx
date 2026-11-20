@@ -89,8 +89,9 @@ function LbAvatar({ r, sm = false }: { r: LbRow; sm?: boolean }) {
   const ini = (r.initials || r.name.replace(/[^A-Za-z\u0900-\u097F ]/g, "").split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2) || "R").toUpperCase();
   let h = 0; for (const ch of r.name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return (
-    <span className={`lb-av${sm ? " sm" : ""}${r.avatar ? " pic" : ""}`} aria-hidden="true" style={r.avatar ? undefined : { background: TONES[h % TONES.length] }}>
-      {r.avatar ? <img src={r.avatar} alt="" referrerPolicy="no-referrer" loading="lazy" width={66} height={66} /> : ini}
+    // initials are always there underneath, so the circle is never empty while a photo loads (or if it fails)
+    <span className={`lb-av${sm ? " sm" : ""}${r.avatar ? " pic" : ""}`} aria-hidden="true" style={{ background: TONES[h % TONES.length] }}>
+      {ini}{r.avatar && <img src={r.avatar} alt="" referrerPolicy="no-referrer" width={66} height={66} />}
     </span>
   );
 }

@@ -23,23 +23,19 @@ export default function MyStanding({ lang, period, signedIn = false }: { lang: L
   }, []);
 
   // while loading: the same card, empty — so nothing jumps when the numbers arrive
-  if (st === undefined) return signedIn ? (
+  if (st === undefined && signedIn) return (
     <div className="lb-me sk" aria-hidden="true">
       <div className="lb-me-top"><div className="lb-me-rank"><small>&nbsp;</small><b>&nbsp;</b></div><div className="lb-me-nums"><span><i className="skl" style={{ width: 120 }} /></span><span><i className="skl" style={{ width: 150 }} /></span></div></div>
       <div className="lb-me-badge"><span><i className="skl" style={{ width: 80 }} /></span><span className="nx"><i className="skl" style={{ width: 110 }} /></span></div>
       <div className="lb-me-bar"><span style={{ width: "4%" }} /></div>
       <span className="btn lb-up" style={{ visibility: "hidden" }}>&nbsp;</span>
     </div>
-  ) : (
-    <div className="lb-me guest sk" aria-hidden="true">
-      <div><b><i className="skl" style={{ width: 190 }} /></b><p><i className="skl" style={{ width: "100%" }} /><i className="skl" style={{ width: "70%" }} /></p></div>
-      <div className="lb-me-cta"><span className="btn" style={{ visibility: "hidden" }}>&nbsp;</span></div>
-    </div>
   );
-  if (st === null) return (
+  // signed out (the server's hint says so, or the check found no session): the real card straight away — no grey placeholder first
+  if (!st) return (
     <div className="lb-me guest">
       <div><b>{hi ? "अपना नाम बोर्ड पर लाएँ" : "Get your name on the board"}</b><p>{hi ? "साइन इन करें और पेपर अपलोड करें। अप्रूव होते ही आपका नाम यहाँ दिखेगा।" : "Sign in and upload a paper. Your name shows here as soon as it's approved."}</p></div>
-      <div className="lb-me-cta"><Link className="btn" href="/account?mode=signin">{hi ? "साइन इन" : "Sign in"}</Link><Link className="btn lb-up" href="/upload">{hi ? "अपलोड करें" : "Upload"}</Link></div>
+      <div className="lb-me-cta"><Link className="btn" href="/account?mode=signin&next=/leaderboard">{hi ? "साइन इन" : "Sign in"}</Link><Link className="btn lb-up" href="/upload">{hi ? "अपलोड करें" : "Upload"}</Link></div>
     </div>
   );
   const rank = period === "week" ? st.rank_week : period === "month" ? st.rank_month : st.rank_all;

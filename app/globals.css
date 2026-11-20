@@ -1744,8 +1744,9 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 /* leaderboard avatars: Google photo, or two initials on a colour from the name */
 .lb-av { overflow: hidden; letter-spacing: -.02em; font-size: 1.15rem }
 .lb-av.sm { font-size: .82rem }
-.lb-av.pic { background: var(--surface-2) !important; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line) }
-.lb-av img { width: 100%; height: 100%; object-fit: cover; display: block }
+.lb-av.pic { position: relative; color: #fff; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line) }
+.lb-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50% }
+.lb-av { position: relative }
 .lb-podium .p1 .lb-av.pic { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #E8A800 }
 .lb-podium .p1 .lb-av { color: #fff; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #E8A800 }
 /* "your standing" placeholder: same shape as the real card; the real one fades in */
@@ -1806,3 +1807,7 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .tm-log li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: .9rem }
 .tm-when { color: var(--ink-3); font-size: .82rem }
 @media (max-width: 600px) { .tm-add-row { grid-template-columns: 1fr } .tm-log li { grid-template-columns: 1fr; gap: 2px } }
+
+/* "Sign in to sync" on the Saved page header (sits on the sky) */
+.ptop .sync-link { display: inline-flex; align-items: center; margin-top: 12px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #13325e; font-weight: 600; font-size: .88rem; text-decoration: none; box-shadow: 0 2px 10px rgba(10, 30, 70, .15) }
+.ptop .sync-link:hover { background: #fff }

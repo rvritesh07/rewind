@@ -320,3 +320,11 @@ html:not(.rw-grass) .sky-hero .hero-meadow{visibility:hidden}
 .sky-hero .sky-copy>p{margin-bottom:clamp(18px,3vw,34px)}
 .sky-hero .sky-copy>.sky-window{margin-top:auto!important}
 @media(max-width:640px){.sky-hero{min-height:calc(100vh - 66px - env(safe-area-inset-bottom,0px));min-height:calc(100svh - 66px - env(safe-area-inset-bottom,0px))}}
+
+/* finder placeholder while the catalog loads */
+.pf-wait{display:grid;gap:12px}
+.pf-sk.fld{height:56px;border-radius:16px;background:var(--sk-card);border:1px solid var(--sk-line)}
+.pf-sk-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.pf-sk-rows i{height:62px;border-radius:16px;background:linear-gradient(90deg,var(--sk-card) 0,rgba(255,255,255,.55) 50%,var(--sk-card) 100%) 0 0/200% 100%;border:1px solid var(--sk-line);animation:pfShimmer 1.2s linear infinite}
+@keyframes pfShimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.pf-sk-rows i{animation:none}}

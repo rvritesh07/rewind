@@ -142,6 +142,9 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
 // so its first state is worked out from the real data. Until then a same-size placeholder keeps the layout still.
 export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | null; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
   const facets = useCatalog(props.facets);
-  if (!facets) return <div className="pf pf-wait" aria-busy="true" style={{ minHeight: 92 }} />;
+  if (!facets) return ( // the same shape as the finder, so nothing jumps when it arrives
+    <div className="pf pf-wait" aria-busy="true" aria-label="Loading">
+      <div className="pf-sk fld" /><div className="pf-sk-rows"><i /><i /><i /><i /></div>
+    </div>);
   return <SkyFinderInner {...props} facets={facets} />;
 }

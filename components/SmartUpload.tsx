@@ -195,7 +195,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
   if (!session) return (
     <div className="up-card up-signin">
       <b>Sign in to upload</b>
-      <Link className="btn btn-primary" href="/account">Sign in</Link>
+      <Link className="btn btn-primary" href="/account?mode=signin&next=/upload">Sign in</Link>
     </div>
   );
   const busy = sum.done < sum.all;
