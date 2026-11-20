@@ -5,7 +5,7 @@
 type Row = Record<string, unknown>;
 export interface AiEnv { DB: D1Database; AI?: { run(model: string, input: unknown): Promise<unknown> }; GROQ_API_KEY?: string }
 
-const V = 1; // bump when the prompt changes enough that saved answers should be made again
+const V = 2; // bump when the prompt changes enough that saved answers should be made again
 const DAILY_CAP = 4000; // new answers per day for the whole site — a safety net for the free allowances
 
 let ready = false;
@@ -75,10 +75,12 @@ function parse(t: string): Row | null {
 const SOLVE = `You are a patient, accurate teacher helping an Indian student revise from a previous year exam paper.
 Answer the question you are given. Reply with ONLY a JSON object:
 {"answer": "...", "steps": ["...", "..."], "tip": "..."}
-- "answer": the final answer, complete enough to write in the exam. For a multiple-choice question start with the option, e.g. "(b) 4.5 N". For theory questions write the answer the way a good student would, at the length the marks deserve (about 30 words per mark).
-- "steps": the working or the key points, in order, one short step per item. Empty list if not needed.
+- "answer": the answer the way a top student writes it in the exam, at the length the marks deserve (about 30 words per mark). Multiple choice: start with the option in bold, e.g. "**(b) 4.5 N**", then one line on why. A question with parts (a), (b)...: give each part a bold line of its own, e.g. "**(a) Define a function**", then its answer below. End a numerical answer with the result in bold.
+- "steps": for numericals and derivations only — the working, in order, one step per item. Empty list for theory.
 - "tip": one short line — a formula to remember or a common mistake. Empty string if nothing useful.
-- Plain text only. No LaTeX, no Markdown, no HTML. Write maths with ordinary characters: x², √2, π, ≤, ×, ÷, a/b, sin θ.
+- Format with light Markdown: **bold** for key terms and results, "- " bullet points for features/points, "1. " for sequences, a small table (| a | b |) for differences/comparisons. Separate paragraphs with a blank line. No # headings, no HTML, no code blocks.
+- Write ALL maths in LaTeX: inline as $...$ (e.g. $\\frac{dy}{dx} = 3x^2$, $P_t = 7.80$), an important equation on its own line as $$...$$. Use \\times, \\sqrt{}, ^, _ — never "x²" or "√". Money stays as text: Rs. 50.
+- This is JSON: every backslash must be written twice (\\\\frac, \\\\times).
 - Answer in the same language as the question (Hindi questions in Hindi).
 - If the question depends on a diagram or data you cannot see, solve what you can and say plainly what you assumed.
 - Be correct above all. If you are unsure, say so in the tip instead of guessing confidently.`;
@@ -181,9 +183,9 @@ export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: s
   ].filter(Boolean).join("\n");
   const { data, model } = await ask(env, [{ role: "system", content: SOLVE }, { role: "user", content: body }], 3000);
   const answer = {
-    answer: String(data.answer || "").slice(0, 6000),
-    steps: Array.isArray(data.steps) ? (data.steps as unknown[]).map(String).filter(Boolean).slice(0, 20) : [],
-    tip: typeof data.tip === "string" ? data.tip.slice(0, 400) : "",
+    answer: fixTex(String(data.answer || "")).slice(0, 8000),
+    steps: Array.isArray(data.steps) ? (data.steps as unknown[]).map((x) => fixTex(String(x))).filter(Boolean).slice(0, 20) : [],
+    tip: typeof data.tip === "string" ? fixTex(data.tip).slice(0, 400) : "",
   };
   if (!answer.answer) throw new Error("empty answer");
   await env.DB.batch([
@@ -191,6 +193,11 @@ export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: s
     env.DB.prepare("INSERT INTO ai_daily (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day),
   ]);
   return { answer, model, saved: false };
+}
+
+/** A model that forgets to double a backslash turns \\frac into a form-feed + "rac", \\times into a tab + "imes" …: put them back. */
+function fixTex(s: string) {
+  return s.replace(/\f(?=[a-z])/g, "\\f").replace(/\x08(?=[a-z])/g, "\\b").replace(/\t(?=[a-z])/g, "\\t").replace(/\r(?=[a-z])/g, "\\r").replace(/\x0b(?=[a-z])/g, "\\v");
 }
 
 /** "This answer is wrong": after three reports the answer is made again next time someone asks. */

@@ -4,14 +4,17 @@
 // by free open models and saved, so most open instantly. Styled like the rest of Rewind: sky tint, soft cards.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
 import ReviMark from "./revi/ReviMark";
 import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
+// the typesetter (Markdown + maths) loads only when an answer is shown
+const Md = dynamic(() => import("./revi/Md"), { ssr: false, loading: () => <p className="rv-mdwait" aria-hidden="true"><i /><i /><i /></p> });
 
 type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
 type A = { answer: string; steps: string[]; tip: string };
-type St = { a?: A; busy?: boolean; err?: string; open?: boolean; reported?: boolean; copied?: boolean };
+type St = { a?: A; fresh?: boolean; busy?: boolean; err?: string; open?: boolean; reported?: boolean; copied?: boolean };
 
 const T = {
   en: {
@@ -61,7 +64,7 @@ async function shrink(f: File): Promise<Blob> {
 }
 
 /** paperId: Revi answers that paper. Without it: the student shows Revi their own paper first. */
-export default function AiHelper({ paperId, lang, label }: { paperId?: string; lang: Lang; label: string }) {
+export default function AiHelper({ paperId, lang }: { paperId?: string; lang: Lang; label?: string }) {
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error">("idle"); const [err, setErr] = useState("");
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
@@ -143,6 +146,15 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
     return () => { de.style.overflow = prev; removeEventListener("keydown", k); };
   }, [open]);
 
+  // pull-down to close (phones)
+  const pull = useRef<{ y: number; el: HTMLElement } | null>(null);
+  const pullStart = (e: React.PointerEvent<HTMLDivElement>) => { const el = e.currentTarget.parentElement as HTMLElement; pull.current = { y: e.clientY, el }; e.currentTarget.setPointerCapture(e.pointerId); el.style.transition = "none"; };
+  const pullMove = (e: React.PointerEvent) => { const p = pull.current; if (!p) return; const d = Math.max(0, e.clientY - p.y); p.el.style.transform = `translateY(${d}px)`; };
+  const pullEnd = (e: React.PointerEvent) => {
+    const p = pull.current; if (!p) return; pull.current = null; const d = e.clientY - p.y;
+    p.el.style.transition = "transform .22s ease"; p.el.style.transform = d > 110 ? "translateY(100%)" : "";
+    if (d > 110) setTimeout(() => setOpen(false), 200);
+  };
   const patch = (k: string, v: St) => setSt((s) => ({ ...s, [k]: { ...s[k], ...v } }));
   const solve = async (q: Q): Promise<boolean> => {
     patch(q.key, { busy: true, err: "", open: true });
@@ -151,10 +163,10 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
       if (r.status === 401) { setMe(false); patch(q.key, { busy: false }); return false; }
       const j = await r.json();
       if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status !== 429 && r.status !== 503; }
-      patch(q.key, { busy: false, a: j.answer as A }); return true;
+      patch(q.key, { busy: false, a: j.answer as A, fresh: true }); return true;
     } catch { patch(q.key, { busy: false, err: t.retry }); return false; }
   };
-  const toggle = (q: Q) => { const s = st[q.key]; if (s?.a) patch(q.key, { open: !s.open }); else if (!s?.busy) solve(q); };
+  const toggle = (q: Q) => { const s = st[q.key]; if (s?.a) patch(q.key, { open: !s.open, fresh: false }); else if (!s?.busy) solve(q); };
   const all = async () => {
     if (!qs) return; stop.current = false; setRunning(true);
     for (const q of qs) { if (stop.current) break; if (st[q.key]?.a) { patch(q.key, { open: true }); continue; } if (!(await solve(q))) break; }
@@ -181,12 +193,10 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
       {ready && open && createPortal(
         <div className="rv-wrap" onClick={() => setOpen(false)}>
           <section className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
-            <span className="rv-grip" aria-hidden="true" />
-            <header className="rv-head">
-              <ReviMark size={42} />
-              <div className="rv-id"><h2 id="rv-h">Revi</h2><p>{t.who}{label ? <> · <span>{label}</span></> : null}</p></div>
-              <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)} autoFocus>{X}</button>
-            </header>
+            {/* phones: pull the sheet down to close; computers: a small close button */}
+            <div className="rv-pull" aria-hidden="true" onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd}><span className="rv-grip" /></div>
+            <button type="button" className="rv-x rv-xfloat" aria-label={t.close} onClick={() => setOpen(false)}>{X}</button>
+            <h2 id="rv-h" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Revi</h2>
 
             {me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
@@ -243,10 +253,9 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
                       </div>
                       {s.err && !s.busy && <p className="rv-err">{s.err}</p>}
                       {s.a && s.open && <div className="rv-ans">
-                        <span className="rv-lbl">{t.ans}</span>
-                        <p className="rv-final"><mark>{s.a.answer}</mark></p>
-                        {s.a.steps.length > 0 && <><span className="rv-lbl">{t.how}</span><ol className="rv-steps">{s.a.steps.map((x, k) => <li key={k}><span>{x}</span></li>)}</ol></>}
-                        {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b>{s.a.tip.replace(/^\s*(remember|tip|note|याद रखें)\s*[:\-–—]\s*/i, "")}</aside>}
+                        <Md text={s.a.answer} reveal={s.fresh} />
+                        {s.a.steps.length > 0 && <div className="rv-work"><span className="rv-lbl">{t.how}</span><ol className="rv-steps">{s.a.steps.map((x, k) => <li key={k}><Md text={x} reveal={s.fresh} from={4 + k} /></li>)}</ol></div>}
+                        {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b><Md text={s.a.tip.replace(/^\s*(remember|tip|note|याद रखें)\s*[:\-–—]\s*/i, "")} /></aside>}
                         <div className="rv-acts">
                           <button type="button" onClick={() => copy(q, s.a!)}>{s.copied ? t.copied : t.copy}</button>
                           <button type="button" disabled={s.reported} onClick={() => report(q)}>{s.reported ? t.reported : t.report}</button>

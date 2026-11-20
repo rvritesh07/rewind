@@ -20,8 +20,6 @@ type Job = {
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
   received?: boolean; // the server has the paper: it finishes it even if the student leaves
 };
-type Body = { id: string; name: string; short_name: string | null; category_id: string };
-const label = (b: Body) => (b.short_name && b.short_name !== b.name ? `${b.name} (${b.short_name})` : b.name);
 type Ev = { t: string; stage?: string; chars?: number; q?: number; http?: number; [k: string]: unknown };
 
 const MAX = 40 * 1024 * 1024;
@@ -69,21 +67,9 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
   const running = useRef(new Set<string>()); const stopped = useRef(new Set<string>()); const xhrs = useRef(new Map<string, XMLHttpRequest>()); const keepRef = useRef(keep); keepRef.current = keep;
   const LIMIT = admin ? 3 : 1;
-  // which university / board the papers are from — college papers often don't print it. Remembered for next time.
-  const [bodies, setBodies] = useState<Body[]>([]); const [pick, setPick] = useState<{ id: string; name: string } | null>(null); const [q, setQ] = useState("");
-  const pickRef = useRef(pick); pickRef.current = pick;
   const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card
   const [scanning, setScanning] = useState(false);
-  useEffect(() => {
-    if (admin) return;
-    try { const v = JSON.parse(localStorage.getItem("rw-up-body") || "null"); if (v?.id) { setPick(v); setQ(v.name); } } catch { /* none saved */ }
-    fetch("/api/catalog/bodies").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {});
-  }, [admin]);
-  const choose = (txt: string) => {
-    setQ(txt); const b = bodies.find((x) => label(x) === txt || x.name === txt);
-    const v = b ? { id: b.id, name: label(b) } : null; setPick(v);
-    try { if (v) localStorage.setItem("rw-up-body", JSON.stringify(v)); else if (!txt) localStorage.removeItem("rw-up-body"); } catch { /* private mode */ }
-  };
+  useEffect(() => { try { localStorage.removeItem("rw-up-body"); } catch { /* private mode */ } }, []); // the old "which university" choice, no longer asked
   useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
   const patch = useCallback((k: string, p: Partial<Job>) => setJobs((j) => j.map((x) => (x.key === k ? { ...x, ...p } : x))), []);
@@ -139,7 +125,7 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
       }
       const send = (payload: object) => {
         stop();
-        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, bodyId: pickRef.current?.id, ...payload });
+        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...payload });
         const t = Date.now(); let total = body.length;
         show({ step: "upload", pct: 10, msg: "Uploading", detail: `0 KB of ${mb(total)}` });
         return post(token, body, {
@@ -229,14 +215,6 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
         setScanning(false);
         setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files })]);
       }} />}
-      {!admin && (
-        <label className="up-from">
-          <span>Which university or board are these papers from?</span>
-          <input list="up-bodies" value={q} placeholder="Search — e.g. Sido Kanhu Murmu University" onChange={(e) => choose(e.target.value)} autoComplete="off" />
-          <datalist id="up-bodies">{bodies.map((b) => <option key={b.id} value={label(b)} />)}</datalist>
-          <small>{pick ? "✓ We'll file your papers under this one." : "Optional — but it lets us publish your paper straight away."}</small>
-        </label>
-      )}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
 
       {admin && sum.all > 1 && (
