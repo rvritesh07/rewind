@@ -1,9 +1,12 @@
 name: Check D1 matches Supabase
-# Every night: count the rows in each table on both sides. A red cross (and GitHub's email) means the live mirror
-# missed something — run "Copy to Cloudflare D1" to put it right.
+# Every night: count the rows in each table on both sides. If the live mirror missed something, this starts
+# "Copy to Cloudflare D1" on its own to put it right (the red cross and GitHub's email still say it happened).
 on:
   workflow_dispatch: {}
   schedule: [{ cron: "50 23 * * *" }]
+permissions:
+  contents: read
+  actions: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -30,3 +33,7 @@ jobs:
               }
               if (bad) { console.error(`${bad} table(s) differ`); process.exit(1); } })();
           '
+      - name: Repair — copy everything to D1 again
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run d1-copy.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
