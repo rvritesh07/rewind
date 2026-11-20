@@ -17,10 +17,6 @@
 :root[data-sky="night"] .si-meadow { background-image: url(/sky/meadow-night.webp) }
 .si-grass { display: block; opacity: 0; transition: opacity .6s }
 .si-grass.on { opacity: 1 } .si-grass.on ~ .si-meadow, .si-art:has(.si-grass.on) .si-meadow { opacity: 0 }
-.si-art-in { position: relative; z-index: 1; display: grid; gap: 14px; padding: 32px 32px 0 }
-.si-art-t { margin: 0; max-width: 13em; font-family: var(--f-head); font-size: 1.7rem; line-height: 1.18; font-weight: 700; color: #102040; text-shadow: 0 1px 12px rgba(255, 255, 255, .55) }
-:root[data-sky="sunset"] .si-art-t { color: #2a1530 }
-:root[data-sky="night"] .si-art-t { color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .45) }
 @media (prefers-reduced-motion: reduce) { .si-pan { animation: none } }
 
 /* right: the form */

@@ -14,7 +14,7 @@ const load = () => new Promise<void>((ok, bad) => {
 });
 const PROFILE = (u: number) => 0.34 - 0.10 * Math.sin(u * Math.PI * 1.1 + 0.4) - 0.04 * Math.sin(u * 5.7 + 1.1);
 
-export default function AuthSky({ lang }: { lang: string }) {
+export default function AuthSky() {
   const grass = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = grass.current; if (!c || !matchMedia("(min-width: 860px)").matches) return; // phones never load it
@@ -37,10 +37,6 @@ export default function AuthSky({ lang }: { lang: string }) {
       <span className="si-pan" />
       <span className="si-meadow" />
       <canvas ref={grass} className="si-grass" />
-      <div className="si-art-in">
-        <span className="si-logo"><svg viewBox="0 0 40 40" width="40" height="40"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-        <p className="si-art-t">{lang === "hi" ? "पिछले सालों के पेपर — मुफ़्त, हमेशा।" : "Past papers. Free, forever."}</p>
-      </div>
     </aside>
   );
 }
