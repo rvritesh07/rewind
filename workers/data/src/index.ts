@@ -62,7 +62,9 @@ const handlers: Record<string, (db: D1Database, a: Row) => Promise<unknown>> = {
   body_notes: (db, a) => UUID.test(String(a.p_body)) ? rows(db.prepare("SELECT * FROM exam_notes WHERE body_id = ? ORDER BY year DESC").bind(a.p_body)) : Promise.resolve([]),
   // plain table reads the site also does
   categories: (db) => rows(db.prepare("SELECT id, name, name_hi, sort FROM categories WHERE active ORDER BY sort")),
-  stamp: async (db) => db.prepare("SELECT COUNT(*) AS n, MAX(created_at) AS newest FROM papers WHERE published").first(),
+  // what the finder's cached catalog depends on: new papers, and renamed / hidden boards, courses and subjects
+  stamp: async (db) => db.prepare(`SELECT (SELECT COUNT(*) FROM papers WHERE published) AS n, (SELECT MAX(created_at) FROM papers WHERE published) AS newest,
+    (SELECT COALESCE(SUM(LENGTH(name) + active), 0) FROM subjects) + (SELECT COALESCE(SUM(LENGTH(name) + active), 0) FROM programs) + (SELECT COALESCE(SUM(LENGTH(name) + active), 0) FROM bodies) AS cat`).first(),
   all_ids: (db, a) => rows(db.prepare("SELECT id, created_at FROM papers WHERE published ORDER BY id LIMIT 1000 OFFSET ?").bind(Math.max(Number(a.from) || 0, 0))),
 };
 

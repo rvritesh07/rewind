@@ -56,7 +56,7 @@ async function readFacets(): Promise<Facet[]> {
 // therefore show up in the finder within ~10 minutes, while an unchanged catalog is never re-read. A failed read throws,
 // so an empty catalog is never cached.
 const cachedStamp = unstable_cache(async () => {
-  const st = await fromD1<{ n: number; newest: string | null }>("stamp"); if (st) return `${st.n}-${st.newest ?? ""}`;
+  const st = await fromD1<{ n: number; newest: string | null; cat?: number }>("stamp"); if (st) return `${st.n}-${st.newest ?? ""}-${st.cat ?? ""}`;
   const sb = supabase(); if (!sb) return "none";
   const [{ count }, { data }] = await Promise.all([
     sb.from("papers").select("id", { count: "exact", head: true }).eq("published", true),
@@ -67,7 +67,7 @@ const cachedStamp = unstable_cache(async () => {
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
   try {
     const stamp = await cachedStamp().catch(() => "fallback");
-    return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v2-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
+    return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v3-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
   } catch (e) { console.error("facets", (e as Error).message); return null; }
 }
 export async function getFacets(): Promise<Facet[]> { return unpackFacets(await getFacetsPacked()); }

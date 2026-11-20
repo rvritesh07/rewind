@@ -17,7 +17,7 @@ export default function LeaderBanner({ lang, top, sum, compact = false, noUpload
         <span className="lb-b-eye">{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</span>
         <h2>{title}</h2>
         <p>{sub}</p>
-        {sum.students > 0 && <div className="lb-b-stats"><span>{hi ? <>अब तक <b>{sum.students}</b> स्टूडेंट्स ने <b>{sum.papers}</b> पेपर शेयर किए</> : <>So far, <b>{sum.students}</b> {sum.students === 1 ? "student has" : "students have"} shared <b>{sum.papers}</b> papers</>}</span></div>}
+        {sum.students >= 10 && <div className="lb-b-stats"><span>{hi ? <>अब तक <b>{sum.students}</b> स्टूडेंट्स ने <b>{sum.papers}</b> पेपर शेयर किए</> : <>So far, <b>{sum.students}</b> {sum.students === 1 ? "student has" : "students have"} shared <b>{sum.papers}</b> papers</>}</span></div>}
         <div className="lb-b-cta">
           {!noUpload && <Link className="btn lb-up" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>}
           <Link className="btn lb-see" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link>
