@@ -73,3 +73,6 @@
 .up-ask b { font-size: 1rem } .up-ask p { margin: 0 0 6px; color: var(--ink-2); font-size: .9rem }
 .up-ask .btn { width: 100%; max-width: 320px; height: 44px; justify-content: center }
 .up-ask-on { color: var(--ok); font-weight: 600 }
+
+.up-scan { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: .98rem; cursor: pointer }
+.up-scan:hover { border-color: var(--brand); color: var(--brand) }

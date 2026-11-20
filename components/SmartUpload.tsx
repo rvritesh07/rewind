@@ -9,6 +9,8 @@ import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/r
 import type { Line } from "@/lib/rebuild/extract";
 import { askAndSubscribe, shouldAsk } from "@/lib/push";
 import "./upload.css";
+import dynamic from "next/dynamic";
+const Scanner = dynamic(() => import("./scan/Scanner"), { ssr: false });
 
 type Step = "prepare" | "upload" | "ai" | "file";
 type State = "wait" | "busy" | "published" | "duplicate" | "review" | "error" | "cancelled";
@@ -70,6 +72,7 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
   const [bodies, setBodies] = useState<Body[]>([]); const [pick, setPick] = useState<{ id: string; name: string } | null>(null); const [q, setQ] = useState("");
   const pickRef = useRef(pick); pickRef.current = pick;
   const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card
+  const [scanning, setScanning] = useState(false);
   useEffect(() => {
     if (admin) return;
     try { const v = JSON.parse(localStorage.getItem("rw-up-body") || "null"); if (v?.id) { setPick(v); setQ(v.name); } } catch { /* none saved */ }
@@ -211,6 +214,14 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
         <b>{unzipping || (over ? "Drop to upload" : "Upload a question paper")}</b>
         <span className="up-muted">{admin ? "PDFs, photos or a ZIP of PDFs" : "PDF or photos of the pages"}</span>
       </label>
+      <button type="button" className="up-scan" onClick={() => setScanning(true)}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M8 12h8" /></svg>
+        {admin ? "Scan pages with the camera" : "Scan with camera"}
+      </button>
+      {scanning && <Scanner onClose={() => setScanning(false)} onDone={(files) => {
+        setScanning(false);
+        setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files })]);
+      }} />}
       {!admin && (
         <label className="up-from">
           <span>Which university or board are these papers from?</span>
