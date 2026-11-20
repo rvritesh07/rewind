@@ -4,19 +4,21 @@
 .si.si-admin { width: min(440px, 100%) }
 @media (min-width: 860px) { .si:not(.si-admin) { grid-template-columns: 0.95fr 1fr } }
 
-/* left: the brand side */
-.si-art { position: relative; display: block; background: radial-gradient(120% 90% at 0% 0%, #fff6cf 0%, #ffe680 38%, #ffd43b 100%); color: #16181d; overflow: hidden }
-.si-art::after { content: ""; position: absolute; inset: auto -20% -30% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .35); filter: blur(10px) }
-.si-art-in { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 34px 32px }
-.si-art-t { margin: 0; font-family: var(--f-head); font-size: 1.55rem; line-height: 1.2; font-weight: 700; max-width: 14em }
-.si-cards { position: relative; min-height: 270px }
-.si-pc { position: absolute; display: grid; gap: 3px; width: 220px; padding: 14px 16px 14px 46px; background: #fff; border: 2px solid #16181d; border-radius: 14px; box-shadow: 4px 4px 0 #16181d; font-size: .85rem; animation: si-float 6s ease-in-out infinite }
-.si-pc::before { content: ""; position: absolute; left: 14px; top: 14px; width: 20px; height: 26px; border-radius: 4px; background: linear-gradient(#16181d 0 0) 4px 7px / 12px 2px no-repeat, linear-gradient(#16181d 0 0) 4px 12px / 12px 2px no-repeat, linear-gradient(#16181d 0 0) 4px 17px / 8px 2px no-repeat, #eaf1ff; border: 1.5px solid #16181d }
-.si-pc b { font-size: .98rem } .si-pc span { color: #4a5164 }
-.si-pc.c1 { left: 4%; top: 6%; transform: rotate(-4deg) }
-.si-pc.c2 { right: 2%; top: 38%; transform: rotate(3deg); animation-delay: -2s }
-.si-pc.c3 { left: 10%; bottom: 2%; transform: rotate(-1.5deg); animation-delay: -4s }
-@keyframes si-float { 50% { translate: 0 -8px } }
+/* left: Rewind's sky — the same scene as the home page, following the time of day (day / sunset / night) */
+.si-art { position: relative; display: none; overflow: hidden; min-height: 540px; background: #9fd0ff }
+@media (min-width: 860px) { .si-art { display: block } }
+.si-sky { position: absolute; inset: 0; background: url(/sky/sky-day.webp) center / cover no-repeat }
+:root[data-sky="sunset"] .si-sky { background-image: url(/sky/sky-sunset.webp) }
+:root[data-sky="night"] .si-sky { background-image: url(/sky/sky-night.webp) }
+.si-meadow { position: absolute; left: -30%; right: -30%; bottom: 0; height: 30%; background: url(/sky/meadow-day.webp) center bottom / cover no-repeat }
+:root[data-sky="sunset"] .si-meadow { background-image: url(/sky/meadow-sunset.webp) }
+:root[data-sky="night"] .si-meadow { background-image: url(/sky/meadow-night.webp) }
+.si-boy { position: absolute; left: 50%; bottom: 13%; width: 78%; height: auto; transform: translateX(-52%) scaleX(-1); filter: saturate(.92) contrast(.94); -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 9%); mask-image: linear-gradient(0deg, transparent 0, #000 9%) }
+:root[data-sky="sunset"] .si-boy { filter: sepia(.28) saturate(1.05) brightness(.93) }
+:root[data-sky="night"] .si-boy { filter: brightness(.55) saturate(.7) hue-rotate(-8deg) }
+.si-art-in { position: relative; z-index: 1; display: grid; gap: 14px; padding: 32px 32px 0 }
+.si-art-t { margin: 0; max-width: 13em; font-family: var(--f-head); font-size: 1.7rem; line-height: 1.18; font-weight: 700; color: #102040; text-shadow: 0 1px 12px rgba(255, 255, 255, .55) }
+:root[data-sky="night"] .si-art-t { color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .45) }
 
 /* right: the form */
 .si-card { position: relative; padding: 34px clamp(20px, 5vw, 44px) 28px; display: grid; align-content: center; min-height: 540px }
@@ -83,22 +85,18 @@
 .si-letter { position: absolute; left: 22px; right: 22px; top: 0; height: 56px; border-radius: 8px; background: #fff; border: 2px solid var(--ink); box-shadow: 0 6px 0 -3px #ffd43b inset; animation: si-letter 1.6s cubic-bezier(.3, .7, .2, 1) .2s both }
 @keyframes si-letter { from { transform: translateY(-26px); opacity: 0 } 60% { opacity: 1 } to { transform: translateY(14px) } }
 
-/* phones and tablets: the brand side becomes a short banner of paper cards above the form */
-@media (max-width: 859px) {
-  .si-art-in { padding: 12px 16px 0; grid-template-rows: 1fr; height: 150px }
-  .si-art .si-logo, .si-art-t { display: none }
-  .si-cards { min-height: 0; height: 138px; max-width: 420px; margin: 0 auto; width: 100% }
-  .si-pc { width: auto; max-width: 62%; padding: 8px 12px 8px 42px; font-size: .72rem; box-shadow: 3px 3px 0 #16181d; white-space: nowrap }
-  .si-pc b, .si-pc span { overflow: hidden; text-overflow: ellipsis }
-  .si-pc::before { left: 10px; top: 50%; margin-top: -11px; width: 17px; height: 22px }
-  .si-pc b { font-size: .86rem }
-  .si-pc.c1 { left: 0; top: 6px } .si-pc.c2 { right: 0; top: 44px } .si-pc.c3 { left: 12%; top: 80px; bottom: auto }
-  .si-card { min-height: 0; align-content: start }
-}
+@media (max-width: 859px) { .si-card { min-height: 0; align-content: start } }
 @media (max-width: 560px) {
   .si-page { padding: 0 0 90px; place-items: start stretch }
   .si { border-radius: 0; border: 0; box-shadow: none; background: transparent }
-  .si-art { border-radius: 0 0 26px 26px }
   .si-card { padding: 22px 18px }
 }
-@media (prefers-reduced-motion: reduce) { .si-step, .si-pc, .si-letter, .si-err { animation: none } }
+@media (prefers-reduced-motion: reduce) { .si-step, .si-letter, .si-err { animation: none } }
+
+/* an answer that's wrong: the field itself says so */
+.si-field input.bad { border-color: var(--danger); background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface)) }
+.si-field input.bad:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent) }
+.si-field input.bad + .si-label { color: var(--danger) !important }
+.si-ferr { display: flex; gap: 6px; align-items: flex-start; margin: 7px 2px 0; color: var(--danger); font-size: .86rem; line-height: 1.35; animation: si-drop .2s ease-out }
+.si-ferr::before { content: "!"; flex: none; width: 16px; height: 16px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--danger); color: #fff; font-size: .7rem; font-weight: 800 }
+@keyframes si-drop { from { opacity: 0; transform: translateY(-4px) } }

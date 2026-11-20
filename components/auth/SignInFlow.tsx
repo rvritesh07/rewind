@@ -56,7 +56,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const [err, setErr] = useState<string>(onEdgeMsg || ""); const [ok, setOk] = useState(""); const [shake, setShake] = useState(0);
   const [cap, setCap] = useState(""); const [capKey, setCapKey] = useState(0);
   const [sentKind, setSentKind] = useState<"signup" | "magic" | "reset">("magic"); const [wait, setWait] = useState(0);
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLInputElement | null>(null); const passRef = useRef<HTMLInputElement | null>(null);
+  type At = "email" | "pass" | "name" | "";
+  const [at, setAt] = useState<At>(""); // which field the error belongs to: it shows right under that field
 
   useEffect(() => { if (reset) setStep("reset"); }, [reset]);
   useEffect(() => { const id = setTimeout(() => field.current?.focus({ preventScroll: true }), 220); return () => clearTimeout(id); }, [step]);
@@ -64,8 +66,18 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
-  const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setOk(""); setStep(s); };
-  const fail = (m: string) => { setErr(m); setShake((n) => n + 1); };
+  const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
+  // a wrong answer: the field itself turns red and shakes, the phone buzzes briefly (Android), and the message sits under it
+  const fail = (m: string, where?: At) => {
+    const w: At = where ?? (m === t.err.creds || m === t.err.short ? "pass" : m === t.err.email ? "email" : m === t.err.name ? "name" : "");
+    setErr(m); setAt(w); setShake((n) => n + 1);
+    try { navigator.vibrate?.([35, 45, 35]); } catch { /* not supported */ }
+    const el = w === "pass" ? (passRef.current || field.current) : w ? field.current : null;
+    el?.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-6px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 380, easing: "ease-out" });
+    if (w) el?.focus({ preventScroll: true });
+  };
+  const clear = () => { if (err) { setErr(""); setAt(""); } };
+  const fieldErr = (w: At) => (at === w && err ? <span className="si-ferr" role="alert">{err}</span> : null);
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;
@@ -118,13 +130,14 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   );
   const passInput = (label: string, auto: string, meter: boolean) => (
     <label className="si-field">
-      <input ref={field} type={showPass ? "text" : "password"} required minLength={meter ? 8 : undefined} autoComplete={auto} value={pass} onChange={(e) => { setPass(e.target.value); setErr(""); }} placeholder=" " aria-invalid={!!err} />
+      <input ref={(el) => { field.current = el; passRef.current = el; }} className={at === "pass" ? "bad" : ""} type={showPass ? "text" : "password"} required minLength={meter ? 8 : undefined} autoComplete={auto} value={pass} onChange={(e) => { setPass(e.target.value); clear(); }} placeholder=" " aria-invalid={at === "pass"} />
       <span className="si-label">{label}</span>
       <button type="button" className="si-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t.hide : t.show}>
         {showPass ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.7 9.7 0 0 1 12 5c5 0 9 5 9 7a10 10 0 0 1-2.6 3.6M6.6 6.6C4.4 8 3 10.3 3 12c0 2 4 7 9 7a9 9 0 0 0 4.2-1" /></svg>
           : <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z" /><circle cx="12" cy="12" r="2.6" /></svg>}
       </button>
       {meter && <span className={`si-meter s${s}`} aria-live="polite"><i /><i /><i /><small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small></span>}
+      {fieldErr("pass")}
     </label>
   );
   const primary = (label: string) => <button className="si-btn" disabled={busy} type="submit">{busy ? <span className="si-spin" aria-label="…" /> : label}</button>;
@@ -138,8 +151,8 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     {google && <div className="si-or"><span>{t.or}</span></div>}
     <form onSubmit={submitEmail} className="si-form" noValidate>
       <label className="si-field">
-        <input ref={field} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }} placeholder=" " aria-invalid={!!err} />
-        <span className="si-label">{t.email}</span>
+        <input ref={field} className={at === "email" ? "bad" : ""} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => { setEmail(e.target.value); clear(); }} placeholder=" " aria-invalid={at === "email"} />
+        <span className="si-label">{t.email}</span>{fieldErr("email")}
       </label>
       {primary(t.cont)}
     </form>
@@ -159,12 +172,13 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     {backBtn("start")}<h1>{t.newT}</h1><p className="si-sub">{t.newS}</p>{chip}
     <form onSubmit={signUp} className="si-form">
       <input type="email" autoComplete="username" value={email} readOnly hidden />
-      <label className="si-field"><input ref={field} required autoComplete="name" maxLength={60} value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder=" " /><span className="si-label">{t.name}</span></label>
+      <label className="si-field"><input ref={field} className={at === "name" ? "bad" : ""} required autoComplete="name" maxLength={60} value={name} onChange={(e) => { setName(e.target.value); clear(); }} placeholder=" " /><span className="si-label">{t.name}</span>{fieldErr("name")}</label>
       <label className="si-field">
-        <input type={showPass ? "text" : "password"} required minLength={8} autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); setErr(""); }} placeholder=" " />
+        <input ref={passRef} className={at === "pass" ? "bad" : ""} type={showPass ? "text" : "password"} required minLength={8} autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); clear(); }} placeholder=" " />
         <span className="si-label">{t.newPass}</span>
         <button type="button" className="si-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t.hide : t.show}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z" /><circle cx="12" cy="12" r="2.6" /></svg></button>
         <span className={`si-meter s${s}`} aria-live="polite"><i /><i /><i /><small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small></span>
+        {fieldErr("pass")}
       </label>
       {primary(t.create)}
     </form>
@@ -195,20 +209,18 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   return (
     <div className={`si ${admin ? "si-admin" : ""}`}>
       {!admin && <aside className="si-art" aria-hidden>
+        <span className="si-sky" />
+        <span className="si-meadow" />
+        <img className="si-boy" src="/sky/boy-cut.webp" alt="" width={1140} height={590} decoding="async" />
         <div className="si-art-in">
-          <span className="si-logo"><svg viewBox="0 0 40 40" width="44" height="44"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          <div className="si-cards">
-            <div className="si-pc c1"><b>Physics</b><span>JAC · Class 12 · 2024</span></div>
-            <div className="si-pc c2"><b>Database Management</b><span>SKMU · BCA · 2025</span></div>
-            <div className="si-pc c3"><b>Mathematics</b><span>CBSE · Class 10 · 2023</span></div>
-          </div>
+          <span className="si-logo"><svg viewBox="0 0 40 40" width="40" height="40"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
           <p className="si-art-t">{lang === "hi" ? "पिछले सालों के पेपर — मुफ़्त, हमेशा।" : "Past papers. Free, forever."}</p>
         </div>
       </aside>}
       <section className="si-card">
         {admin && <span className="si-logo sm"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
         <div key={step} className={`si-step ${dir}`}>{body}</div>
-        {err && <p key={shake} className="si-err" role="alert">{err}</p>}
+        {err && !at && <p key={shake} className="si-err" role="alert">{err}</p>}
         {ok && <p className="si-ok" role="status">{ok}</p>}
         {step !== "reset" && <Turnstile action="auth" appearance="interaction-only" onToken={setCap} resetKey={capKey} className="si-ts" />}
       </section>
