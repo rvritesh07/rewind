@@ -7,36 +7,39 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
+import AuthSky from "./AuthSky";
 
 type Step = "start" | "password" | "create" | "google" | "forgot" | "check" | "reset";
 type Lang = "en" | "hi";
 const T = {
   en: {
-    startT: "Every past paper, one tap away", startS: "Sign in to save papers, upload yours and climb the leaderboard.",
+    startT: "Sign in", startS: "to continue to Rewind", upT: "Create your account", upS: "Free, and only takes a moment.",
+    newHere: "New to Rewind?", haveAcc: "Already have an account?", toUp: "Create account", toIn: "Sign in",
     adminT: "Sign in to Rewind admin", adminS: "Use the account the owner added to the team.",
     google: "Continue with Google", or: "or", email: "Email address", cont: "Continue",
-    pwT: "Welcome back", pwS: "Enter your password to sign in.", pass: "Password", show: "Show", hide: "Hide", forgot: "Forgot password?", signin: "Sign in", link: "Email me a sign-in link instead",
-    newT: "Create your account", newS: "It's free — takes 10 seconds.", name: "Your name", newPass: "Create a password", create: "Create account",
+    pwT: "Welcome back", pwS: "Enter your password.", pass: "Password", show: "Show", hide: "Hide", forgot: "Forgot password?", signin: "Sign in", link: "Email me a sign-in link instead",
+    newT: "Create your account", newS: "Just your name and a password.", name: "Your name", newPass: "Create a password", create: "Create account",
     gT: "This account uses Google", gS: "You signed up with Google — continue with it to get in.", orPw: "Set a password instead",
     fgT: "Reset your password", fgS: "We'll email you a link to choose a new one.", send: "Send reset link",
     chkT: "Check your email", chkS: (e: string) => `We sent a link to ${e}. Open it on this device to continue.`, openMail: (p: string) => `Open ${p}`, resend: "Resend", resendIn: (s: number) => `Resend in ${s}s`, resent: "Sent again.", spam: "Not there? Check spam or promotions.",
     rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in",
     change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
-    fine: "Free forever. We never share your email.",
+    fine: "We never share your email.",
     err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", cap: "Just a second — finishing a quick security check. Tap again." },
   },
   hi: {
-    startT: "हर पुराना पेपर, बस एक टैप पर", startS: "पेपर सेव करने, अपने पेपर अपलोड करने और लीडरबोर्ड पर चढ़ने के लिए साइन इन करें।",
+    startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "अपना अकाउंट बनाएँ", upS: "मुफ़्त, बस कुछ ही पल में।",
+    newHere: "Rewind पर नए हैं?", haveAcc: "पहले से अकाउंट है?", toUp: "अकाउंट बनाएँ", toIn: "साइन इन",
     adminT: "Rewind एडमिन में साइन इन", adminS: "वही अकाउंट इस्तेमाल करें जो ओनर ने टीम में जोड़ा है।",
     google: "Google से जारी रखें", or: "या", email: "ईमेल पता", cont: "आगे बढ़ें",
     pwT: "फिर से स्वागत है", pwS: "साइन इन के लिए पासवर्ड डालें।", pass: "पासवर्ड", show: "दिखाएँ", hide: "छिपाएँ", forgot: "पासवर्ड भूल गए?", signin: "साइन इन", link: "इसकी जगह साइन-इन लिंक ईमेल करें",
-    newT: "अपना अकाउंट बनाएँ", newS: "मुफ़्त है — 10 सेकंड लगते हैं।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
+    newT: "अपना अकाउंट बनाएँ", newS: "बस आपका नाम और एक पासवर्ड।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
     gT: "यह अकाउंट Google से है", gS: "आपने Google से साइन अप किया था — उसी से जारी रखें।", orPw: "इसकी जगह पासवर्ड बनाएँ",
     fgT: "पासवर्ड रीसेट करें", fgS: "नया पासवर्ड चुनने का लिंक हम ईमेल करेंगे।", send: "रीसेट लिंक भेजें",
     chkT: "अपना ईमेल देखें", chkS: (e: string) => `हमने ${e} पर लिंक भेजा है। आगे बढ़ने के लिए इसी डिवाइस पर खोलें।`, openMail: (p: string) => `${p} खोलें`, resend: "फिर से भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "फिर से भेज दिया।", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
     rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें",
     change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
-    fine: "हमेशा मुफ़्त। आपका ईमेल किसी से शेयर नहीं होता।",
+    fine: "आपका ईमेल किसी से शेयर नहीं होता।",
     err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
   },
 };
@@ -44,11 +47,12 @@ const T = {
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 const MAIL: Array<[RegExp, string, string]> = [[/@(gmail|googlemail)\.com$/i, "Gmail", "https://mail.google.com/mail/u/0/#search/rewind"], [/@(outlook|hotmail|live)\./i, "Outlook", "https://outlook.live.com/mail/"], [/@yahoo\./i, "Yahoo Mail", "https://mail.yahoo.com/"]];
 
-export default function SignInFlow({ sb, lang = "en", google = true, redirect = "/account", admin = false, reset = false, onEdgeMsg, onDone }: {
-  sb: SupabaseClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; onEdgeMsg?: string; onDone?: () => void;
+export default function SignInFlow({ sb, lang = "en", google = true, redirect = "/account", admin = false, reset = false, intent: startIntent = "signin", onEdgeMsg, onDone }: {
+  sb: SupabaseClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; intent?: "signin" | "signup"; onEdgeMsg?: string; onDone?: () => void;
 }) {
   const t = T[lang] || T.en;
   const [step, setStep] = useState<Step>(reset ? "reset" : "start");
+  const [intent, setIntent] = useState<"signin" | "signup">(admin ? "signin" : startIntent); // only changes the wording: the email decides the path
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
   const [email, setEmail] = useState(""); const [name, setName] = useState(""); const [pass, setPass] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -122,6 +126,13 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   });
 
   const s = strength(pass);
+  // one slim line that fills as the password gets stronger, with a single word beside it
+  const meterEl = (
+    <span className={`si-meter lv${pass ? s : 0}`} aria-live="polite">
+      <span className="si-track"><i /></span>
+      <small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small>
+    </span>
+  );
   const mail = MAIL.find(([re]) => re.test(email));
   const chip = (
     <button type="button" className="si-chip" onClick={() => { setPass(""); go("start", true); }} aria-label={`${email} — ${t.change}`}>
@@ -136,7 +147,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
         {showPass ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.7 9.7 0 0 1 12 5c5 0 9 5 9 7a10 10 0 0 1-2.6 3.6M6.6 6.6C4.4 8 3 10.3 3 12c0 2 4 7 9 7a9 9 0 0 0 4.2-1" /></svg>
           : <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z" /><circle cx="12" cy="12" r="2.6" /></svg>}
       </button>
-      {meter && <span className={`si-meter s${s}`} aria-live="polite"><i /><i /><i /><small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small></span>}
+      {meter && meterEl}
       {fieldErr("pass")}
     </label>
   );
@@ -145,7 +156,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
 
   let body: React.ReactNode;
   if (step === "start") body = (<>
-    <h1>{admin ? t.adminT : t.startT}</h1><p className="si-sub">{admin ? t.adminS : t.startS}</p>
+    <h1>{admin ? t.adminT : intent === "signup" ? t.upT : t.startT}</h1><p className="si-sub">{admin ? t.adminS : intent === "signup" ? t.upS : t.startS}</p>
     {google && <div className="si-google"><GoogleSignIn sb={sb} lang={lang} onError={(m) => fail(friendly(m))}
       fallback={<button className="si-btn si-btn-g" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })}>{G}{t.google}</button>} /></div>}
     {google && <div className="si-or"><span>{t.or}</span></div>}
@@ -156,7 +167,8 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
       </label>
       {primary(t.cont)}
     </form>
-    {!admin && <p className="si-fine">{t.fine}</p>}
+    {!admin && <p className="si-switch">{intent === "signup" ? t.haveAcc : t.newHere}{" "}
+      <button type="button" className="si-link" onClick={() => { setIntent(intent === "signup" ? "signin" : "signup"); setErr(""); setAt(""); }}>{intent === "signup" ? t.toIn : t.toUp}</button></p>}
   </>);
   else if (step === "password") body = (<>
     {backBtn("start")}<h1>{t.pwT}</h1><p className="si-sub">{t.pwS}</p>{chip}
@@ -177,7 +189,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
         <input ref={passRef} className={at === "pass" ? "bad" : ""} type={showPass ? "text" : "password"} required minLength={8} autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); clear(); }} placeholder=" " />
         <span className="si-label">{t.newPass}</span>
         <button type="button" className="si-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t.hide : t.show}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z" /><circle cx="12" cy="12" r="2.6" /></svg></button>
-        <span className={`si-meter s${s}`} aria-live="polite"><i /><i /><i /><small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small></span>
+        {meterEl}
         {fieldErr("pass")}
       </label>
       {primary(t.create)}
@@ -208,15 +220,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
 
   return (
     <div className={`si ${admin ? "si-admin" : ""}`}>
-      {!admin && <aside className="si-art" aria-hidden>
-        <span className="si-sky" />
-        <span className="si-meadow" />
-        <img className="si-boy" src="/sky/boy-cut.webp" alt="" width={1140} height={590} decoding="async" />
-        <div className="si-art-in">
-          <span className="si-logo"><svg viewBox="0 0 40 40" width="40" height="40"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-          <p className="si-art-t">{lang === "hi" ? "पिछले सालों के पेपर — मुफ़्त, हमेशा।" : "Past papers. Free, forever."}</p>
-        </div>
-      </aside>}
+      {!admin && <AuthSky lang={lang} />}
       <section className="si-card">
         {admin && <span className="si-logo sm"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
         <div key={step} className={`si-step ${dir}`}>{body}</div>

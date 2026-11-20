@@ -225,7 +225,7 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
   if (!sb) return null;
   return (
     <main className="si-page">
-      <SignInFlow sb={sb} lang={lang === "hi" ? "hi" : "en"} google={google} reset={mode === "reset"} redirect="/account" onEdgeMsg={msg?.kind === "err" ? msg.text : undefined} onDone={() => setMode("signin")} />
+      <SignInFlow sb={sb} lang={lang === "hi" ? "hi" : "en"} google={google} intent={start === "signup" ? "signup" : "signin"} reset={mode === "reset"} redirect="/account" onEdgeMsg={msg?.kind === "err" ? msg.text : undefined} onDone={() => setMode("signin")} />
     </main>
   );
 }

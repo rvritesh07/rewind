@@ -4,8 +4,7 @@
 import { useEffect, useRef } from "react";
 
 type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
-type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null;
-  RewindReader?: (c: HTMLCanvasElement, img: string, rig: string, wind: () => number, mirror: boolean) => Ctl | null };
+type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null };
 
 const load = (src: string) => new Promise<void>((ok, bad) => {
   if (document.querySelector(`script[data-sky="${src}"]`)) return ok();

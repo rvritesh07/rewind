@@ -4,21 +4,24 @@
 .si.si-admin { width: min(440px, 100%) }
 @media (min-width: 860px) { .si:not(.si-admin) { grid-template-columns: 0.95fr 1fr } }
 
-/* left: Rewind's sky — the same scene as the home page, following the time of day (day / sunset / night) */
-.si-art { position: relative; display: none; overflow: hidden; min-height: 540px; background: #9fd0ff }
+/* left: Rewind's sky, alive — the same scene as the home page, following the time of day (day / sunset / night) */
+.si-art { position: relative; display: none; overflow: hidden; min-height: 560px; background: #9fd0ff }
 @media (min-width: 860px) { .si-art { display: block } }
-.si-sky { position: absolute; inset: 0; background: url(/sky/sky-day.webp) center / cover no-repeat }
-:root[data-sky="sunset"] .si-sky { background-image: url(/sky/sky-sunset.webp) }
-:root[data-sky="night"] .si-sky { background-image: url(/sky/sky-night.webp) }
-.si-meadow { position: absolute; left: -30%; right: -30%; bottom: 0; height: 30%; background: url(/sky/meadow-day.webp) center bottom / cover no-repeat }
+.si-pan { position: absolute; top: 0; bottom: 0; left: 0; width: 160%; background: url(/sky/sky-day.webp) left center / cover no-repeat; animation: si-pan 80s ease-in-out infinite alternate; will-change: transform }
+:root[data-sky="sunset"] .si-pan { background-image: url(/sky/sky-sunset.webp) }
+:root[data-sky="night"] .si-pan { background-image: url(/sky/sky-night.webp) }
+@keyframes si-pan { to { transform: translateX(-37.5%) } }
+.si-meadow, .si-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; width: 100% }
+.si-meadow { left: -40%; right: -40%; width: auto; background: url(/sky/meadow-day.webp) center bottom / cover no-repeat; transition: opacity .6s }
 :root[data-sky="sunset"] .si-meadow { background-image: url(/sky/meadow-sunset.webp) }
 :root[data-sky="night"] .si-meadow { background-image: url(/sky/meadow-night.webp) }
-.si-boy { position: absolute; left: 50%; bottom: 13%; width: 78%; height: auto; transform: translateX(-52%) scaleX(-1); filter: saturate(.92) contrast(.94); -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 9%); mask-image: linear-gradient(0deg, transparent 0, #000 9%) }
-:root[data-sky="sunset"] .si-boy { filter: sepia(.28) saturate(1.05) brightness(.93) }
-:root[data-sky="night"] .si-boy { filter: brightness(.55) saturate(.7) hue-rotate(-8deg) }
+.si-grass { display: block; opacity: 0; transition: opacity .6s }
+.si-grass.on { opacity: 1 } .si-grass.on ~ .si-meadow, .si-art:has(.si-grass.on) .si-meadow { opacity: 0 }
 .si-art-in { position: relative; z-index: 1; display: grid; gap: 14px; padding: 32px 32px 0 }
 .si-art-t { margin: 0; max-width: 13em; font-family: var(--f-head); font-size: 1.7rem; line-height: 1.18; font-weight: 700; color: #102040; text-shadow: 0 1px 12px rgba(255, 255, 255, .55) }
+:root[data-sky="sunset"] .si-art-t { color: #2a1530 }
 :root[data-sky="night"] .si-art-t { color: #fff; text-shadow: 0 2px 14px rgba(0, 0, 0, .45) }
+@media (prefers-reduced-motion: reduce) { .si-pan { animation: none } }
 
 /* right: the form */
 .si-card { position: relative; padding: 34px clamp(20px, 5vw, 44px) 28px; display: grid; align-content: center; min-height: 540px }
@@ -49,9 +52,14 @@
 .si-field:has(.si-eye) input { padding-right: 52px }
 .si-eye { position: absolute; right: 8px; top: 9px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3); cursor: pointer }
 .si-eye:hover { color: var(--ink); background: var(--surface-2) }
-.si-meter { display: flex; align-items: center; gap: 5px; margin-top: 8px } .si-meter i { flex: 0 0 34px; height: 4px; border-radius: 4px; background: var(--line) }
-.si-meter small { margin-left: 6px; font-size: .8rem; color: var(--ink-3) }
-.si-meter.s1 i:nth-child(1) { background: var(--danger) } .si-meter.s2 i:nth-child(-n+2) { background: #f0a020 } .si-meter.s3 i { background: var(--ok) }
+.si-meter { display: flex; align-items: center; gap: 12px; margin-top: 10px }
+.si-track { flex: 1; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden }
+.si-track i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--ink-3); transition: width .35s cubic-bezier(.2, .8, .2, 1), background-color .35s }
+.si-meter small { flex: none; min-width: 9ch; text-align: right; font-size: .78rem; font-weight: 600; color: var(--ink-3); transition: color .35s }
+.si-meter.lv1 .si-track i { width: 30%; background: var(--danger) } .si-meter.lv1 small { color: var(--danger) }
+.si-meter.lv2 .si-track i { width: 65%; background: #d98a00 } .si-meter.lv2 small { color: #b87400 }
+.si-meter.lv3 .si-track i { width: 100%; background: var(--ok) } .si-meter.lv3 small { color: var(--ok) }
+.si-meter.lv0 small { font-weight: 500 }
 
 /* buttons */
 .si-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; transition: transform .12s, filter .15s, box-shadow .15s; box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 30%, transparent) }
@@ -100,3 +108,6 @@
 .si-ferr { display: flex; gap: 6px; align-items: flex-start; margin: 7px 2px 0; color: var(--danger); font-size: .86rem; line-height: 1.35; animation: si-drop .2s ease-out }
 .si-ferr::before { content: "!"; flex: none; width: 16px; height: 16px; margin-top: 1px; display: grid; place-items: center; border-radius: 50%; background: var(--danger); color: #fff; font-size: .7rem; font-weight: 800 }
 @keyframes si-drop { from { opacity: 0; transform: translateY(-4px) } }
+
+.si-switch { margin: 6px 0 0; text-align: center; color: var(--ink-2); font-size: .92rem }
+.si-switch .si-link { padding: 4px 2px }
