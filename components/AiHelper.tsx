@@ -66,6 +66,18 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error">("idle"); const [err, setErr] = useState("");
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
+  // the button steps aside while you scroll down through content, and comes back when you scroll up or stop
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = scrollY, idle = 0;
+    const on = () => {
+      const y = scrollY, d = y - last; last = y; clearTimeout(idle);
+      if (d > 6 && y > 160) setAway(true); else if (d < -6) setAway(false);
+      idle = window.setTimeout(() => setAway(false), 1400);
+    };
+    addEventListener("scroll", on, { passive: true });
+    return () => { removeEventListener("scroll", on); clearTimeout(idle); };
+  }, []);
   useEffect(() => setReady(true), []);
   // Revi needs a free account: limits are per student, not per Wi-Fi network
   const [me, setMe] = useState<boolean | null>(null);
@@ -160,7 +172,7 @@ export default function AiHelper({ paperId, lang, label }: { paperId?: string; l
 
   return (
     <>
-      <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}`}>
+      <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}${away && !nudge ? " away" : ""}`}>
         {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
         <button type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
           <ReviMark size={56} mode={anyBusy || state === "loading" ? "think" : "still"} /><span className="rv-fab-tag">Revi</span>

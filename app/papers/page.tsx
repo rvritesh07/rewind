@@ -80,7 +80,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
       {items.length ? (
         <>
-          <div className="grid">{items.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={l.lang} />)}</div>
+          <div className="grid">{items.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />)}</div>
           {(page > 1 || hasMore) && <nav className="pager" aria-label="Pages">
             {page > 1 && <Link className="btn" href={href(f, page - 1)}>← {t.prev}</Link>}
             {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}

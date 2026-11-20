@@ -70,7 +70,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
-        <Link href={`/papers?body=${p.body_id}`}>{bodyLabel(lang, p)}</Link>›
+        <Link href={`/papers?body=${p.body_id}`}>{p.body_short || bodyLabel(lang, p)}</Link>›
         <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
       </nav>
       <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)} {p.year}</h1><p>{bodyProgram(p.body, loc(lang, p.program, p.program_hi))} · {p.variant}</p>
@@ -107,7 +107,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
       </div>
       {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
         <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
-        <div className="grid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} />)}</div></section>}
+        <div className="grid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
       <AiHelper paperId={p.id} lang={lang} label={`${paperTitle(p)}`} />
       <div className="pact" role="toolbar" aria-label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}

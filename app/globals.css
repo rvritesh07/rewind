@@ -1417,9 +1417,11 @@ html, body { overflow-x: clip }
   main.wrap:has(.pact) { padding-bottom: 76px }
 }
 @media (max-width: 640px) {
-  .pact { bottom: calc(58px + env(safe-area-inset-bottom, 0px)); padding-bottom: 8px; border-radius: 16px 16px 0 0 }
+  /* one bar at the bottom of a paper, not two: the paper's actions replace the app's tab bar here */
+  body:has(.pact) .bnav { display: none }
+  .pact { border-radius: 16px 16px 0 0 }
   .pact .btn.wa span { display: none } .pact .btn.wa { width: 44px; padding: 0 }
-  main.wrap:has(.pact) { padding-bottom: 140px }
+  main.wrap:has(.pact) { padding-bottom: 84px }
 }
 
 /* paper cards (v2): subject colour, big year, readable labels, "Open paper" first */
@@ -1811,3 +1813,27 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 /* "Sign in to sync" on the Saved page header (sits on the sky) */
 .ptop .sync-link { display: inline-flex; align-items: center; margin-top: 12px; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #13325e; font-weight: 600; font-size: .88rem; text-decoration: none; box-shadow: 0 2px 10px rgba(10, 30, 70, .15) }
 .ptop .sync-link:hover { background: #fff }
+
+/* breadcrumb on phones: one tidy line that scrolls sideways instead of wrapping */
+@media (max-width: 640px) {
+  .crumb { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; align-items: center; margin-inline: -16px; padding-inline: 16px; -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent) }
+  .crumb::-webkit-scrollbar { display: none }
+  .crumb a { flex: none }
+}
+
+/* menu, signed out: two clear buttons */
+.um-guest .um-create { grid-column: 1 / -1; justify-self: stretch; display: grid; place-items: center; height: 44px; margin-top: 0; border: 1.5px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); font-size: .95rem; font-weight: 700 }
+.um-guest .um-create:hover { text-decoration: none; border-color: var(--brand); color: var(--brand) }
+@media (max-width: 640px) { .um-guest .um-create { margin-right: -84px } }
+
+/* footer on phones: no separator dots (they ended up starting a line), and links big enough for a thumb */
+@media (max-width: 760px) {
+  .flinks { gap: 0 4px }
+  .flinks a { padding: 12px 10px }
+  .flinks a + a::before { content: none }
+}
+/* short pages: the footer sits at the bottom of the screen, not halfway up */
+body { display: flex; flex-direction: column; min-height: 100svh }
+body > main { flex: 1 0 auto; width: 100% }
+/* small links get a thumb-sized tap area without looking bigger */
+.sky-link, .sec-head .more, .recent-strip .rs-head a { display: inline-flex; align-items: center; min-height: 44px }

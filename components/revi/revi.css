@@ -126,3 +126,12 @@ html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 400 2.1rem/1.05 "Instrument 
   .rv-qfoot .rv-ask { margin-left: 0 }
 }
 a.rv-btn { text-decoration: none }
+
+/* out of the way while reading: slides off while scrolling down, back on scroll up or a pause */
+.rv-dock { transition: transform .28s cubic-bezier(.2, .8, .2, 1), opacity .2s }
+.rv-dock.away { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none }
+.rv-dock.away > * { pointer-events: none }
+@media (max-width: 640px) { .rv-fab .rv-mark { width: 48px; height: 48px } }
+@media (prefers-reduced-motion: reduce) { .rv-dock { transition: none } }
+/* paper page on phones: the app's tab bar steps aside, so the paper's own bar sits at the bottom */
+@media (max-width: 640px) { body:has(.pact) .rv-dock:not(.any) { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) } }
