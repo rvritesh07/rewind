@@ -1,0 +1,104 @@
+/* Sign in / create account (components/auth/SignInFlow) */
+.si-page { min-height: calc(100svh - 64px); display: grid; place-items: center; padding: 24px 16px 96px }
+.si { width: min(980px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 28px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(16, 24, 48, .12) }
+.si.si-admin { width: min(440px, 100%) }
+@media (min-width: 860px) { .si:not(.si-admin) { grid-template-columns: 0.95fr 1fr } }
+
+/* left: the brand side */
+.si-art { position: relative; display: block; background: radial-gradient(120% 90% at 0% 0%, #fff6cf 0%, #ffe680 38%, #ffd43b 100%); color: #16181d; overflow: hidden }
+.si-art::after { content: ""; position: absolute; inset: auto -20% -30% auto; width: 70%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .35); filter: blur(10px) }
+.si-art-in { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 34px 32px }
+.si-art-t { margin: 0; font-family: var(--f-head); font-size: 1.55rem; line-height: 1.2; font-weight: 700; max-width: 14em }
+.si-cards { position: relative; min-height: 270px }
+.si-pc { position: absolute; display: grid; gap: 3px; width: 220px; padding: 14px 16px 14px 46px; background: #fff; border: 2px solid #16181d; border-radius: 14px; box-shadow: 4px 4px 0 #16181d; font-size: .85rem; animation: si-float 6s ease-in-out infinite }
+.si-pc::before { content: ""; position: absolute; left: 14px; top: 14px; width: 20px; height: 26px; border-radius: 4px; background: linear-gradient(#16181d 0 0) 4px 7px / 12px 2px no-repeat, linear-gradient(#16181d 0 0) 4px 12px / 12px 2px no-repeat, linear-gradient(#16181d 0 0) 4px 17px / 8px 2px no-repeat, #eaf1ff; border: 1.5px solid #16181d }
+.si-pc b { font-size: .98rem } .si-pc span { color: #4a5164 }
+.si-pc.c1 { left: 4%; top: 6%; transform: rotate(-4deg) }
+.si-pc.c2 { right: 2%; top: 38%; transform: rotate(3deg); animation-delay: -2s }
+.si-pc.c3 { left: 10%; bottom: 2%; transform: rotate(-1.5deg); animation-delay: -4s }
+@keyframes si-float { 50% { translate: 0 -8px } }
+
+/* right: the form */
+.si-card { position: relative; padding: 34px clamp(20px, 5vw, 44px) 28px; display: grid; align-content: center; min-height: 540px }
+.si-admin .si-card { min-height: 0 }
+.si-logo { display: inline-flex; margin-bottom: 4px } .si-logo.sm { margin-bottom: 14px }
+.si-step { display: grid; gap: 14px; animation: si-in .32s cubic-bezier(.2, .8, .2, 1) both }
+.si-step.back { animation-name: si-in-back }
+@keyframes si-in { from { opacity: 0; transform: translateX(22px) } }
+@keyframes si-in-back { from { opacity: 0; transform: translateX(-22px) } }
+.si-step h1 { margin: 0; font-family: var(--f-head); font-size: clamp(1.6rem, 4.4vw, 2.05rem); line-height: 1.12; letter-spacing: -.015em; color: var(--ink) }
+.si-sub { margin: -6px 0 6px; color: var(--ink-2); font-size: .98rem; line-height: 1.5 }
+.si-back { justify-self: start; width: 40px; height: 40px; margin: -8px 0 -2px -8px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--ink-2); cursor: pointer }
+.si-back:hover { background: var(--surface-2); color: var(--ink) }
+.si-google { display: grid; justify-items: center; min-height: 44px }
+.si-google .ac-gsi { width: 100% }
+.si-or { display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: .85rem } .si-or::before, .si-or::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.si-form { display: grid; gap: 12px }
+
+/* floating-label fields */
+.si-field { position: relative; display: block }
+.si-field input { width: 100%; height: 58px; padding: 22px 16px 6px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; transition: border-color .15s, box-shadow .15s; -webkit-appearance: none }
+.si-field input:hover { border-color: var(--line-2, #c9d0dc) }
+.si-field input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft) }
+.si-field input[aria-invalid="true"] { border-color: var(--danger) }
+.si-label { position: absolute; left: 17px; top: 18px; color: var(--ink-3); font-size: 1rem; pointer-events: none; transform-origin: left top; transition: transform .15s, color .15s }
+.si-field input:focus + .si-label, .si-field input:not(:placeholder-shown) + .si-label { transform: translateY(-10px) scale(.76); color: var(--ink-2) }
+.si-field input:focus + .si-label { color: var(--brand) }
+.si-field:has(.si-eye) input { padding-right: 52px }
+.si-eye { position: absolute; right: 8px; top: 9px; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3); cursor: pointer }
+.si-eye:hover { color: var(--ink); background: var(--surface-2) }
+.si-meter { display: flex; align-items: center; gap: 5px; margin-top: 8px } .si-meter i { flex: 0 0 34px; height: 4px; border-radius: 4px; background: var(--line) }
+.si-meter small { margin-left: 6px; font-size: .8rem; color: var(--ink-3) }
+.si-meter.s1 i:nth-child(1) { background: var(--danger) } .si-meter.s2 i:nth-child(-n+2) { background: #f0a020 } .si-meter.s3 i { background: var(--ok) }
+
+/* buttons */
+.si-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; transition: transform .12s, filter .15s, box-shadow .15s; box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 30%, transparent) }
+.si-btn:hover { filter: brightness(1.06) } .si-btn:active { transform: scale(.98) } .si-btn:disabled { opacity: .7; cursor: default; transform: none }
+.si-btn-g { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); box-shadow: none }
+.si-ghost { width: 100%; height: 48px; border: 1.5px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer }
+.si-ghost:hover { background: var(--surface-2) } .si-ghost:disabled { color: var(--ink-3); cursor: default }
+.si-link { justify-self: center; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; padding: 6px }
+.si-right { justify-self: end; margin: -6px 0 -4px }
+.si-spin { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: si-rot .7s linear infinite }
+@keyframes si-rot { to { transform: rotate(1turn) } }
+
+/* the email you're using: tap to change */
+.si-chip { justify-self: start; max-width: 100%; display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .9rem; cursor: pointer }
+.si-chip:hover { border-color: var(--brand) }
+.si-chip-av { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #ffd43b; color: #16181d; font-weight: 800; font-size: .8rem }
+.si-chip-mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.si-chip-x { flex: none; color: var(--brand); font-weight: 600; font-size: .82rem }
+
+.si-fine { margin: 2px 0 0; text-align: center; color: var(--ink-3); font-size: .82rem }
+.si-err, .si-ok { margin: 14px 0 0; padding: 11px 14px; border-radius: 12px; font-size: .9rem; line-height: 1.4 }
+.si-err { background: var(--danger-soft); color: var(--danger); animation: si-shake .35s }
+.si-ok { background: var(--ok-soft); color: var(--ok) }
+@keyframes si-shake { 20%, 60% { transform: translateX(-5px) } 40%, 80% { transform: translateX(5px) } }
+.si-ts { margin-top: 12px } .si-ts:empty { display: none }
+
+/* "check your email": a letter sliding into its envelope */
+.si-mail { position: relative; justify-self: center; width: 112px; height: 84px; margin: 6px 0 4px }
+.si-env { position: absolute; inset: 22px 0 0; border-radius: 12px; background: var(--brand-soft); border: 2px solid var(--brand) }
+.si-env-flap { position: absolute; left: 2px; right: 2px; top: 24px; height: 40px; background: linear-gradient(to bottom right, transparent 49%, var(--brand) 50%, transparent 52%) left / 50% 100% no-repeat, linear-gradient(to bottom left, transparent 49%, var(--brand) 50%, transparent 52%) right / 50% 100% no-repeat }
+.si-letter { position: absolute; left: 22px; right: 22px; top: 0; height: 56px; border-radius: 8px; background: #fff; border: 2px solid var(--ink); box-shadow: 0 6px 0 -3px #ffd43b inset; animation: si-letter 1.6s cubic-bezier(.3, .7, .2, 1) .2s both }
+@keyframes si-letter { from { transform: translateY(-26px); opacity: 0 } 60% { opacity: 1 } to { transform: translateY(14px) } }
+
+/* phones and tablets: the brand side becomes a short banner of paper cards above the form */
+@media (max-width: 859px) {
+  .si-art-in { padding: 12px 16px 0; grid-template-rows: 1fr; height: 150px }
+  .si-art .si-logo, .si-art-t { display: none }
+  .si-cards { min-height: 0; height: 138px; max-width: 420px; margin: 0 auto; width: 100% }
+  .si-pc { width: auto; max-width: 62%; padding: 8px 12px 8px 42px; font-size: .72rem; box-shadow: 3px 3px 0 #16181d; white-space: nowrap }
+  .si-pc b, .si-pc span { overflow: hidden; text-overflow: ellipsis }
+  .si-pc::before { left: 10px; top: 50%; margin-top: -11px; width: 17px; height: 22px }
+  .si-pc b { font-size: .86rem }
+  .si-pc.c1 { left: 0; top: 6px } .si-pc.c2 { right: 0; top: 44px } .si-pc.c3 { left: 12%; top: 80px; bottom: auto }
+  .si-card { min-height: 0; align-content: start }
+}
+@media (max-width: 560px) {
+  .si-page { padding: 0 0 90px; place-items: start stretch }
+  .si { border-radius: 0; border: 0; box-shadow: none; background: transparent }
+  .si-art { border-radius: 0 0 26px 26px }
+  .si-card { padding: 22px 18px }
+}
+@media (prefers-reduced-motion: reduce) { .si-step, .si-pc, .si-letter, .si-err { animation: none } }

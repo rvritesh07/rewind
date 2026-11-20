@@ -1,0 +1,219 @@
+"use client";
+// Sign in / create account, one step at a time (like Google or Duolingo): Google first, or an email → then exactly the
+// next thing that email needs — its password, "use Google", or a name + password for a new account. Email links,
+// password reset and "set a new password" live here too. Used on /account and on /admin.
+import { useEffect, useRef, useState } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import GoogleSignIn from "../GoogleSignIn";
+import { SITE_KEY, Turnstile } from "../Turnstile";
+import "./auth.css";
+
+type Step = "start" | "password" | "create" | "google" | "forgot" | "check" | "reset";
+type Lang = "en" | "hi";
+const T = {
+  en: {
+    startT: "Every past paper, one tap away", startS: "Sign in to save papers, upload yours and climb the leaderboard.",
+    adminT: "Sign in to Rewind admin", adminS: "Use the account the owner added to the team.",
+    google: "Continue with Google", or: "or", email: "Email address", cont: "Continue",
+    pwT: "Welcome back", pwS: "Enter your password to sign in.", pass: "Password", show: "Show", hide: "Hide", forgot: "Forgot password?", signin: "Sign in", link: "Email me a sign-in link instead",
+    newT: "Create your account", newS: "It's free — takes 10 seconds.", name: "Your name", newPass: "Create a password", create: "Create account",
+    gT: "This account uses Google", gS: "You signed up with Google — continue with it to get in.", orPw: "Set a password instead",
+    fgT: "Reset your password", fgS: "We'll email you a link to choose a new one.", send: "Send reset link",
+    chkT: "Check your email", chkS: (e: string) => `We sent a link to ${e}. Open it on this device to continue.`, openMail: (p: string) => `Open ${p}`, resend: "Resend", resendIn: (s: number) => `Resend in ${s}s`, resent: "Sent again.", spam: "Not there? Check spam or promotions.",
+    rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in",
+    change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
+    fine: "Free forever. We never share your email.",
+    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", cap: "Just a second — finishing a quick security check. Tap again." },
+  },
+  hi: {
+    startT: "हर पुराना पेपर, बस एक टैप पर", startS: "पेपर सेव करने, अपने पेपर अपलोड करने और लीडरबोर्ड पर चढ़ने के लिए साइन इन करें।",
+    adminT: "Rewind एडमिन में साइन इन", adminS: "वही अकाउंट इस्तेमाल करें जो ओनर ने टीम में जोड़ा है।",
+    google: "Google से जारी रखें", or: "या", email: "ईमेल पता", cont: "आगे बढ़ें",
+    pwT: "फिर से स्वागत है", pwS: "साइन इन के लिए पासवर्ड डालें।", pass: "पासवर्ड", show: "दिखाएँ", hide: "छिपाएँ", forgot: "पासवर्ड भूल गए?", signin: "साइन इन", link: "इसकी जगह साइन-इन लिंक ईमेल करें",
+    newT: "अपना अकाउंट बनाएँ", newS: "मुफ़्त है — 10 सेकंड लगते हैं।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
+    gT: "यह अकाउंट Google से है", gS: "आपने Google से साइन अप किया था — उसी से जारी रखें।", orPw: "इसकी जगह पासवर्ड बनाएँ",
+    fgT: "पासवर्ड रीसेट करें", fgS: "नया पासवर्ड चुनने का लिंक हम ईमेल करेंगे।", send: "रीसेट लिंक भेजें",
+    chkT: "अपना ईमेल देखें", chkS: (e: string) => `हमने ${e} पर लिंक भेजा है। आगे बढ़ने के लिए इसी डिवाइस पर खोलें।`, openMail: (p: string) => `${p} खोलें`, resend: "फिर से भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "फिर से भेज दिया।", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
+    rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें",
+    change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
+    fine: "हमेशा मुफ़्त। आपका ईमेल किसी से शेयर नहीं होता।",
+    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
+  },
+};
+
+function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
+const MAIL: Array<[RegExp, string, string]> = [[/@(gmail|googlemail)\.com$/i, "Gmail", "https://mail.google.com/mail/u/0/#search/rewind"], [/@(outlook|hotmail|live)\./i, "Outlook", "https://outlook.live.com/mail/"], [/@yahoo\./i, "Yahoo Mail", "https://mail.yahoo.com/"]];
+
+export default function SignInFlow({ sb, lang = "en", google = true, redirect = "/account", admin = false, reset = false, onEdgeMsg, onDone }: {
+  sb: SupabaseClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; onEdgeMsg?: string; onDone?: () => void;
+}) {
+  const t = T[lang] || T.en;
+  const [step, setStep] = useState<Step>(reset ? "reset" : "start");
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [email, setEmail] = useState(""); const [name, setName] = useState(""); const [pass, setPass] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string>(onEdgeMsg || ""); const [ok, setOk] = useState(""); const [shake, setShake] = useState(0);
+  const [cap, setCap] = useState(""); const [capKey, setCapKey] = useState(0);
+  const [sentKind, setSentKind] = useState<"signup" | "magic" | "reset">("magic"); const [wait, setWait] = useState(0);
+  const field = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { if (reset) setStep("reset"); }, [reset]);
+  useEffect(() => { const id = setTimeout(() => field.current?.focus({ preventScroll: true }), 220); return () => clearTimeout(id); }, [step]);
+  useEffect(() => { if (wait <= 0) return; const id = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(id); }, [wait]);
+
+  const here = () => `${window.location.origin}${redirect}`;
+  const capOpt = cap ? { captchaToken: cap } : {};
+  const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setOk(""); setStep(s); };
+  const fail = (m: string) => { setErr(m); setShake((n) => n + 1); };
+  const friendly = (m: string) => {
+    const s = m.toLowerCase();
+    if (s.includes("invalid login")) return t.err.creds;
+    if (s.includes("already registered") || s.includes("already exists")) return t.err.exists;
+    if (s.includes("not confirmed")) return t.err.confirm;
+    if (s.includes("at least") || s.includes("password should")) return t.err.short;
+    if (s.includes("rate") || s.includes("too many") || s.includes("seconds")) return t.err.rate;
+    if (s.includes("captcha")) return t.err.cap;
+    if (s.includes("invalid") && s.includes("email")) return t.err.email;
+    return m || t.err.generic;
+  };
+  const run = async (fn: () => Promise<void>, needsCap = true) => {
+    if (busy) return;
+    if (needsCap && SITE_KEY && !cap) return fail(t.err.cap);
+    setBusy(true); setErr(""); setOk("");
+    try { await fn(); } catch (e) { fail(friendly((e as Error).message)); }
+    setBusy(false); if (needsCap) setCapKey((k) => k + 1);
+  };
+
+  const submitEmail = (e: React.FormEvent) => { e.preventDefault(); const em = email.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return fail(t.err.email); run(async () => {
+    const r = await fetch("/api/account/lookup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: em }) });
+    if (r.status === 429) throw new Error("rate");
+    const d = (await r.json().catch(() => ({}))) as { exists?: boolean; password?: boolean; google?: boolean };
+    if (!r.ok) { go("password"); return; } // can't tell: ask for the password; "email me a link" still works
+    go(!d.exists ? (admin ? "password" : "create") : d.password ? "password" : d.google ? "google" : "password");
+  }, false); };
+  const signIn = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: capOpt }); if (error) throw error; }); };
+  const signUp = (e: React.FormEvent) => { e.preventDefault(); if (!name.trim()) return fail(t.err.name); if (pass.length < 8) return fail(t.err.short); run(async () => {
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { full_name: name.trim() }, emailRedirectTo: here(), ...capOpt } });
+    if (error) throw error;
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("already registered");
+    if (!data.session) { setSentKind("signup"); setWait(30); go("check"); }
+  }); };
+  const magic = () => run(async () => { const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } }); if (error) throw error; setSentKind("magic"); setWait(30); go("check"); });
+  const forgot = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt }); if (error) throw error; setSentKind("reset"); setWait(30); go("check"); }); };
+  const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); onDone?.(); }, false); };
+  const resend = () => run(async () => {
+    const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: here(), ...capOpt } })
+      : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt })
+      : await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } });
+    if (r.error) throw r.error; setOk(t.resent); setWait(30);
+  });
+
+  const s = strength(pass);
+  const mail = MAIL.find(([re]) => re.test(email));
+  const chip = (
+    <button type="button" className="si-chip" onClick={() => { setPass(""); go("start", true); }} aria-label={`${email} — ${t.change}`}>
+      <span className="si-chip-av" aria-hidden>{(email[0] || "?").toUpperCase()}</span><span className="si-chip-mail">{email}</span><span className="si-chip-x">{t.change}</span>
+    </button>
+  );
+  const passInput = (label: string, auto: string, meter: boolean) => (
+    <label className="si-field">
+      <input ref={field} type={showPass ? "text" : "password"} required minLength={meter ? 8 : undefined} autoComplete={auto} value={pass} onChange={(e) => { setPass(e.target.value); setErr(""); }} placeholder=" " aria-invalid={!!err} />
+      <span className="si-label">{label}</span>
+      <button type="button" className="si-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t.hide : t.show}>
+        {showPass ? <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.7 9.7 0 0 1 12 5c5 0 9 5 9 7a10 10 0 0 1-2.6 3.6M6.6 6.6C4.4 8 3 10.3 3 12c0 2 4 7 9 7a9 9 0 0 0 4.2-1" /></svg>
+          : <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z" /><circle cx="12" cy="12" r="2.6" /></svg>}
+      </button>
+      {meter && <span className={`si-meter s${s}`} aria-live="polite"><i /><i /><i /><small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small></span>}
+    </label>
+  );
+  const primary = (label: string) => <button className="si-btn" disabled={busy} type="submit">{busy ? <span className="si-spin" aria-label="…" /> : label}</button>;
+  const backBtn = (to: Step) => <button type="button" className="si-back" onClick={() => go(to, true)} aria-label={t.back}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>;
+
+  let body: React.ReactNode;
+  if (step === "start") body = (<>
+    <h1>{admin ? t.adminT : t.startT}</h1><p className="si-sub">{admin ? t.adminS : t.startS}</p>
+    {google && <div className="si-google"><GoogleSignIn sb={sb} lang={lang} onError={(m) => fail(friendly(m))}
+      fallback={<button className="si-btn si-btn-g" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })}>{G}{t.google}</button>} /></div>}
+    {google && <div className="si-or"><span>{t.or}</span></div>}
+    <form onSubmit={submitEmail} className="si-form" noValidate>
+      <label className="si-field">
+        <input ref={field} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }} placeholder=" " aria-invalid={!!err} />
+        <span className="si-label">{t.email}</span>
+      </label>
+      {primary(t.cont)}
+    </form>
+    {!admin && <p className="si-fine">{t.fine}</p>}
+  </>);
+  else if (step === "password") body = (<>
+    {backBtn("start")}<h1>{t.pwT}</h1><p className="si-sub">{t.pwS}</p>{chip}
+    <form onSubmit={signIn} className="si-form">
+      <input type="email" autoComplete="username" value={email} readOnly hidden />
+      {passInput(t.pass, "current-password", false)}
+      <button type="button" className="si-link si-right" onClick={() => go("forgot")}>{t.forgot}</button>
+      {primary(t.signin)}
+    </form>
+    <button type="button" className="si-ghost" disabled={busy} onClick={magic}>{t.link}</button>
+  </>);
+  else if (step === "create") body = (<>
+    {backBtn("start")}<h1>{t.newT}</h1><p className="si-sub">{t.newS}</p>{chip}
+    <form onSubmit={signUp} className="si-form">
+      <input type="email" autoComplete="username" value={email} readOnly hidden />
+      <label className="si-field"><input ref={field} required autoComplete="name" maxLength={60} value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder=" " /><span className="si-label">{t.name}</span></label>
+      <label className="si-field">
+        <input type={showPass ? "text" : "password"} required minLength={8} autoComplete="new-password" value={pass} onChange={(e) => { setPass(e.target.value); setErr(""); }} placeholder=" " />
+        <span className="si-label">{t.newPass}</span>
+        <button type="button" className="si-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? t.hide : t.show}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12c0-2 4-7 9-7s9 5 9 7-4 7-9 7-9-5-9-7z" /><circle cx="12" cy="12" r="2.6" /></svg></button>
+        <span className={`si-meter s${s}`} aria-live="polite"><i /><i /><i /><small>{pass ? [t.weak, t.weak, t.okay, t.strong][s] : t.hint8}</small></span>
+      </label>
+      {primary(t.create)}
+    </form>
+    <p className="si-fine">{t.fine}</p>
+  </>);
+  else if (step === "google") body = (<>
+    {backBtn("start")}<h1>{t.gT}</h1><p className="si-sub">{t.gS}</p>{chip}
+    <div className="si-google"><GoogleSignIn sb={sb} lang={lang} onError={(m) => fail(friendly(m))} fallback={<button className="si-btn si-btn-g" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })}>{G}{t.google}</button>} /></div>
+    <button type="button" className="si-ghost" onClick={() => go("forgot")}>{t.orPw}</button>
+  </>);
+  else if (step === "forgot") body = (<>
+    {backBtn("password")}<h1>{t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
+    <form onSubmit={forgot} className="si-form">{primary(t.send)}</form>
+  </>);
+  else if (step === "check") body = (<>
+    <div className="si-mail" aria-hidden><span className="si-env" /><span className="si-letter" /><span className="si-env-flap" /></div>
+    <h1>{t.chkT}</h1><p className="si-sub">{t.chkS(email)}</p>
+    {mail && <a className="si-btn" href={mail[2]} target="_blank" rel="noopener">{t.openMail(mail[1])}</a>}
+    <button type="button" className={mail ? "si-ghost" : "si-btn"} disabled={busy || wait > 0} onClick={resend}>{wait > 0 ? t.resendIn(wait) : t.resend}</button>
+    <p className="si-fine">{t.spam}</p>
+    <button type="button" className="si-link" onClick={() => go("start", true)}>{t.change} {t.email.toLowerCase()}</button>
+  </>);
+  else body = (<>
+    <h1>{t.rsT}</h1><p className="si-sub">{t.rsS}</p>
+    <form onSubmit={setNew} className="si-form">{passInput(t.newPass, "new-password", true)}{primary(t.save)}</form>
+  </>);
+
+  return (
+    <div className={`si ${admin ? "si-admin" : ""}`}>
+      {!admin && <aside className="si-art" aria-hidden>
+        <div className="si-art-in">
+          <span className="si-logo"><svg viewBox="0 0 40 40" width="44" height="44"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+          <div className="si-cards">
+            <div className="si-pc c1"><b>Physics</b><span>JAC · Class 12 · 2024</span></div>
+            <div className="si-pc c2"><b>Database Management</b><span>SKMU · BCA · 2025</span></div>
+            <div className="si-pc c3"><b>Mathematics</b><span>CBSE · Class 10 · 2023</span></div>
+          </div>
+          <p className="si-art-t">{lang === "hi" ? "पिछले सालों के पेपर — मुफ़्त, हमेशा।" : "Past papers. Free, forever."}</p>
+        </div>
+      </aside>}
+      <section className="si-card">
+        {admin && <span className="si-logo sm"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+        <div key={step} className={`si-step ${dir}`}>{body}</div>
+        {err && <p key={shake} className="si-err" role="alert">{err}</p>}
+        {ok && <p className="si-ok" role="status">{ok}</p>}
+        {step !== "reset" && <Turnstile action="auth" appearance="interaction-only" onToken={setCap} resetKey={capKey} className="si-ts" />}
+      </section>
+    </div>
+  );
+}
+
+const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z" /><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z" /><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 9.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>;

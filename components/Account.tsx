@@ -1,5 +1,5 @@
 "use client";
-import GoogleSignIn from "./GoogleSignIn";
+import SignInFlow from "./auth/SignInFlow";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
 // Email + password for everyone; Google and one-time email links when they are switched on.
 import { useEffect, useState } from "react";
@@ -222,65 +222,10 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
     </main>
   );
 
-  const head = { signup: [t.upT, t.upS], signin: [t.inT, t.inS], forgot: [t.fgT, t.fgS], reset: [t.rsT, t.rsS], check: [t.checkT, t.checkS(sentTo)] }[mode];
+  if (!sb) return null;
   return (
-    <main className="wrap acct2" data-g={google ? 1 : 0} data-ac={autoconfirm ? 1 : 0}>
-      <div className="ac-card">
-        {(mode === "signup" || mode === "signin") && (
-          <div className="ac-tabs" role="tablist">
-            <button role="tab" aria-selected={mode === "signup"} onClick={() => go("signup")}>{t.tabUp}</button>
-            <button role="tab" aria-selected={mode === "signin"} onClick={() => go("signin")}>{t.tabIn}</button>
-          </div>
-        )}
-        {mode === "check" && <div className="ac-mailart" aria-hidden="true"><span className="ac-env" /><span className="ac-letter" /></div>}
-        <h1>{head[0]}</h1>
-        <p className="ac-sub">{head[1]}</p>
-
-        {(mode === "signup" || mode === "signin") && google && <>
-          <GoogleSignIn sb={sb!} lang={lang} onError={(m) => setMsg({ kind: "err", text: friendly(m) })} fallback={<button className="btn ac-google" type="button" disabled={busy} onClick={withGoogle}>{G}{t.google}</button>} />
-          <div className="ac-or"><span>{t.or}</span></div>
-        </>}
-
-        {mode === "signup" && (
-          <form className="ac-form" onSubmit={signUp}>
-            <label className="af"><span>{t.name}</span><input required autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label className="af"><span>{t.email}</span><input type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-            {passField(t.pass, "new-password")}
-            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.create}</button>
-            <p className="ac-fine">{t.terms}</p>
-          </form>
-        )}
-        {mode === "signin" && (
-          <form className="ac-form" onSubmit={signIn}>
-            <label className="af"><span>{t.email}</span><input type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-            {passField(t.pass, "current-password")}
-            <button type="button" className="ac-link right" onClick={() => go("forgot")}>{t.forgot}</button>
-            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.signin}</button>
-            <button type="button" className="ac-link" onClick={magic}>{t.link}</button>
-          </form>
-        )}
-        {mode === "forgot" && (
-          <form className="ac-form" onSubmit={forgot}>
-            <label className="af"><span>{t.email}</span><input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.send}</button>
-            <button type="button" className="ac-link" onClick={() => go("signin")}>{t.back}</button>
-          </form>
-        )}
-        {mode === "reset" && (
-          <form className="ac-form" onSubmit={reset}>
-            {passField(t.newPass, "new-password")}
-            <button className="btn btn-primary ac-go" disabled={busy} type="submit">{busy ? "…" : t.save}</button>
-          </form>
-        )}
-        {mode === "check" && (
-          <div className="ac-form">
-            <button type="button" className="btn ac-go" disabled={busy} onClick={resend}>{t.resend}</button>
-            <button type="button" className="ac-link" onClick={() => go("signin")}>{t.back}</button>
-          </div>
-        )}
-        {mode !== "reset" && <Turnstile action="auth" onToken={setCap} resetKey={capKey} className="ac-ts" />}
-        {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
-      </div>
+    <main className="si-page">
+      <SignInFlow sb={sb} lang={lang === "hi" ? "hi" : "en"} google={google} reset={mode === "reset"} redirect="/account" onEdgeMsg={msg?.kind === "err" ? msg.text : undefined} onDone={() => setMode("signin")} />
     </main>
   );
 }
