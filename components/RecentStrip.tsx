@@ -10,6 +10,7 @@ export function RecentStrip({ lang }: { lang: Lang }) {
   const [list, setList] = useState<Recent[]>([]);
   useEffect(() => {
     const all = readRecent(); if (!all.length) return;
+    setList(all.slice(0, 4)); // show what's on the phone at once (no late pop-in), then bring it up to date in place
     let live = true;
     fetch(`/api/papers/brief?ids=${all.map((r) => r.id).join(",")}`).then((r) => (r.ok ? r.json() : null)).then((d: { papers: { id: string; title: string; sub: string }[] } | null) => {
       if (!d || !live) return;

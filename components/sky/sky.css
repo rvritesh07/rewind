@@ -6,7 +6,7 @@
 .sky-home[data-sky="night"]{--sk-still:url(/sky/sky-night.webp);--sk-bg:#dfe6f2}
 :root[data-theme="dark"] .sky-home{--sk-bg:#0b1222;--sk-card:#141e33;--sk-glass:rgba(20,30,52,.74);--sk-ink:#e9eef8;--sk-ink2:#9fadc4;--sk-line:rgba(233,238,248,.1);--sk-acc:#8fb4ff;--sk-chip:#1b2742;--sk-shadow:0 30px 70px -36px rgba(0,0,0,.9)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home{--sk-bg:#0b1222;--sk-card:#141e33;--sk-glass:rgba(20,30,52,.74);--sk-ink:#e9eef8;--sk-ink2:#9fadc4;--sk-line:rgba(233,238,248,.1);--sk-acc:#8fb4ff;--sk-chip:#1b2742;--sk-shadow:0 30px 70px -36px rgba(0,0,0,.9)}}
-.sky-home h1,.sky-home h2{font-family:"Instrument Serif","Source Serif 4",Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+.sky-home h1,.sky-home h2{font-family:var(--nf-instrument),var(--nf-source-serif),Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
 .sky-home h2 i,.sky-home h1 i{font-style:italic}
 .sky-eye{display:block;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sk-acc);margin-bottom:10px}
 /* hero */
@@ -27,7 +27,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home .sky-window{background:linear-gradient(180deg,rgba(24,34,58,.96),rgba(16,24,44,.94));border-color:rgba(255,255,255,.08);color:#e9eef8}}
 @keyframes skyRise{from{transform:translateY(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.sky-window{animation:none}}
-.sky-greet{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
+.sky-greet{font-family:var(--nf-instrument),Georgia,serif;font-size:clamp(22px,2.6vw,30px);line-height:1.15}
 .sky-greet small{display:block;font:500 13px Inter,sans-serif;color:var(--sk-ink2);margin-top:4px}
 .sky-ask{margin-top:16px;border:1px solid var(--sk-line);border-radius:16px;background:var(--sk-card);padding:8px 8px 8px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .sky-ask input{min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--sk-ink);padding:8px 0}
@@ -92,7 +92,7 @@
 .sky-log{position:relative;overflow:hidden;border-radius:28px;padding:clamp(20px,4vw,36px);color:#fff;background:linear-gradient(180deg,rgba(6,24,70,.55),rgba(6,24,70,.1) 55%,rgba(255,255,255,0)),var(--sk-still) center 75%/cover;box-shadow:var(--sk-shadow)}
 .sky-log .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .sky-log .sky-eye{color:#d8e6ff}
-.sky-log .top b{display:block;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1.05;text-shadow:0 2px 20px rgba(0,20,60,.4)}
+.sky-log .top b{display:block;font-family:var(--nf-instrument),Georgia,serif;font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1.05;text-shadow:0 2px 20px rgba(0,20,60,.4)}
 .sky-log .go{color:#0e1a2c;background:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 14px;border-radius:999px}
 .sky-log .alt{display:grid;gap:clamp(3px,.7vw,8px);align-items:end;height:230px;margin-top:22px}
 .sky-log .alt button{all:unset;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
@@ -171,7 +171,7 @@
 .sky-req .rq-cta i{flex:none;font-size:0;padding:10px 16px;border-radius:10px;background:var(--sk-ink);color:var(--sk-card)}
 .sky-req .rq-cta i::before{content:"Request";font:600 14px Inter,sans-serif}
 .sky-req .rq-form{padding:18px 18px 20px}
-.sky-req .rq-head b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:26px}
+.sky-req .rq-head b{font-family:var(--nf-instrument),Georgia,serif;font-weight:400;font-size:26px}
 .sky-req .af span{font-size:12px;font-weight:600;color:var(--sk-ink2)}
 .sky-req .af input,.sky-req .rq-form textarea{background:var(--sk-card);border:1px solid var(--sk-line);border-radius:12px;color:var(--sk-ink);font-size:16px}
 .sky-req .af input:focus,.sky-req .rq-form textarea:focus{outline:0;border-color:var(--sk-acc)}

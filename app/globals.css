@@ -4,7 +4,7 @@
   --bg: #F4F6FB; --surface: #FFFFFF; --surface-2: #EEF1F8; --ink: #141B34; --ink-2: #566079; --ink-3: #8E96AA; --line: #E2E7F0;
   --brand: #2B3A9B; --brand-ink: #FFFFFF; --brand-soft: #E8EBFA; --sun: #FFD43B; --wa: #1EA65A; --ok: #138A4B; --ok-soft: #E3F5EA; --mem: #8A5A00; --mem-soft: #FFF3D1;
   --t-school: #2B3A9B; --t-entrance: #0E8A6A; --t-university: #7B3FC4; --t-govt: #C2541A;
-  --f-head: "Baloo 2", "Mukta", system-ui, sans-serif; --f-body: "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-head: "Baloo 2", var(--nf-mukta), system-ui, sans-serif; --f-body: var(--nf-mukta), system-ui, -apple-system, "Segoe UI", sans-serif;
   --r: 14px; --sh: 0 1px 2px rgba(20,27,52,.05), 0 6px 18px -8px rgba(20,27,52,.14);
 }
 * { box-sizing: border-box }
@@ -22,7 +22,7 @@ button, input, select { font: inherit; color: inherit }
 /* Header */
 .header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--surface); border-bottom: 1px solid var(--line) }
 .header .wrap { display: flex; align-items: center; gap: 22px; height: 64px }
-.logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-family: "Bricolage Grotesque", var(--f-head); font-weight: 800; font-size: 1.4rem; letter-spacing: -.035em }
+.logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-family: var(--nf-bricolage), var(--f-head); font-weight: 800; font-size: 1.4rem; letter-spacing: -.035em }
 .logo .dot { color: #F2685B }
 .nav { display: flex; gap: 4px; margin-left: 8px }
 .nav a { text-decoration: none; padding: 6px 12px; border-radius: 99px; font-weight: 600; font-size: .95rem; color: var(--ink-2) }
@@ -227,7 +227,7 @@ button, input, select { font: inherit; color: inherit }
   --brand: #1E4FD8; --brand-2: #163FB3; --brand-ink: #FFFFFF; --brand-soft: #E3EBFF; --sun: #FFD43B; --pen: #E0412F; --wa: #1FA855;
   --ok: #1E7F45; --ok-soft: #E5F4EA; --mem: #8A5A00; --mem-soft: #FFF2CC;
   --t-school: #1E4FD8; --t-entrance: #12866A; --t-university: #6A44C8; --t-govt: #C2541A;
-  --f-head: "Source Serif 4", "Mukta", Georgia, serif; --f-body: "Geist", "Mukta", system-ui, -apple-system, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, monospace;
+  --f-head: var(--nf-source-serif), var(--nf-mukta), Georgia, serif; --f-body: "Geist", var(--nf-mukta), system-ui, -apple-system, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, monospace;
   --r: 16px; --sh: 0 1px 2px rgba(14,26,58,.05), 0 12px 30px -16px rgba(14,26,58,.22); color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -548,8 +548,8 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } a.s
   padding: clamp(18px, 4.5vw, 56px) clamp(16px, 5vw, 60px) clamp(18px, 4vw, 40px);
   background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Ctext x='150' y='118' text-anchor='middle' transform='rotate(-30 150 110)' font-family='Georgia,serif' font-size='38' font-weight='700' letter-spacing='8' fill='%231E3A8A' fill-opacity='0.055'%3EREWIND%3C/text%3E%3C/svg%3E") repeat center top; -webkit-print-color-adjust: exact; print-color-adjust: exact;
   border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 12px 32px -14px rgba(0,0,0,.35);
-  font-family: "Tinos", "Times New Roman", "Noto Serif Devanagari", "Mukta", serif; font-size: 16px; line-height: 1.5; text-align: left; hyphens: auto }
-.pdoc[lang="hi"] { font-family: "Noto Serif Devanagari", "Tinos", "Mukta", serif; line-height: 1.65 }
+  font-family: var(--nf-tinos), "Times New Roman", var(--nf-noto-deva), var(--nf-mukta), serif; font-size: 16px; line-height: 1.5; text-align: left; hyphens: auto }
+.pdoc[lang="hi"] { font-family: var(--nf-noto-deva), var(--nf-tinos), var(--nf-mukta), serif; line-height: 1.65 }
 .pdoc p { margin: 0 }
 .pd-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .82rem; margin-bottom: 14px }
 .pd-roll { display: flex; align-items: center; gap: 8px; font-weight: 700 }
@@ -557,7 +557,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } a.s
 .pd-codebox { border: 1.5px solid var(--pd-line); padding: 3px 10px; font-weight: 700 } .pd-codebox b { font-family: var(--f-mono); letter-spacing: .04em }
 .pd-head { text-align: center; display: grid; gap: 1px; padding-bottom: 10px }
 .pd-board { font-weight: 700; letter-spacing: .06em; font-size: 1.12rem }
-.pd-board-hi { font-family: "Noto Serif Devanagari", serif; font-weight: 700; font-size: .98rem }
+.pd-board-hi { font-family: var(--nf-noto-deva), serif; font-weight: 700; font-size: .98rem }
 .pd-prog { font-weight: 700; font-size: .92rem; text-transform: uppercase; letter-spacing: .05em; margin-top: 2px !important }
 .pdoc h2 { font-family: inherit; font-size: 1.5rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin: 8px 0 0; color: var(--pd-ink) }
 .pd-sub { font-style: italic; font-size: .95rem; color: var(--pd-mute) }
@@ -969,7 +969,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } a.s
   --brand: #2B3A9B; --brand-2: #22307F; --brand-ink: #FFFFFF; --brand-soft: #E8EBFA; --sun: #FFD43B; --sun-soft: #FFF4C7; --pen: #D9452F; --wa: #1E8A4C;
   --c-school: #2B3A9B; --tint-school: #E8EBFA; --c-entrance: #0E8A6A; --tint-entrance: #DDF3EC; --c-university: #7B3FC4; --tint-university: #EFE6FB; --c-govt: #C2541A; --tint-govt: #FBE9DD;
   --t-school: #2B3A9B; --t-entrance: #0E8A6A; --t-university: #7B3FC4; --t-govt: #C2541A;
-  --f-head: "Newsreader", "Noto Serif Devanagari", Georgia, serif; --f-body: "IBM Plex Sans", "Mukta", system-ui, -apple-system, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --f-head: "Newsreader", var(--nf-noto-deva), Georgia, serif; --f-body: "IBM Plex Sans", var(--nf-mukta), system-ui, -apple-system, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
   --r: 14px; --sh: 0 1px 2px rgba(20,28,51,.05), 0 6px 16px -6px rgba(20,28,51,.10); --sh-2: 0 2px 4px rgba(20,28,51,.06), 0 14px 30px -10px rgba(20,28,51,.14);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -1100,7 +1100,7 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 500; letter-spacing: -.02e
 :root {
   --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F2F7FD; --raised: #F7FAFE; --ink: #0E2240; --ink-2: #44556F; --ink-3: #8A9AB2; --line: #E1E9F3; --line-2: #C7D5E6;
   --brand: #1F6FD6; --brand-2: #1659A8; --brand-ink: #FFFFFF; --brand-soft: #E6F0FC; --sun: #FFD43B; --sun-soft: #FFF7D6; --pen: #E5484D; --wa: #1FA855;
-  --f-head: "Source Serif 4", "Noto Serif Devanagari", Georgia, serif; --f-body: "Inter", "Mukta", system-ui, -apple-system, sans-serif; --f-mono: ui-monospace, "SF Mono", monospace;
+  --f-head: var(--nf-source-serif), var(--nf-noto-deva), Georgia, serif; --f-body: var(--nf-inter), var(--nf-mukta), system-ui, -apple-system, sans-serif; --f-mono: ui-monospace, "SF Mono", monospace;
   --r: 16px; --sh: 0 1px 3px rgba(14,34,64,.08), 0 1px 2px rgba(14,34,64,.04); --sh-2: 0 12px 16px -4px rgba(14,34,64,.08), 0 4px 6px -2px rgba(14,34,64,.03);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0B1626; --surface: #112033; --surface-2: #16273D; --raised: #142438; --ink: #E8F0FA; --ink-2: #A6B6CC; --ink-3: #6E809A; --line: #22354D; --line-2: #33496A; --brand: #5AA2FF; --brand-2: #8BBEFF; --brand-ink: #0B1626; --brand-soft: #16304F } }

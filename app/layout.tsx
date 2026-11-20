@@ -15,6 +15,7 @@ import { isConfigured } from "@/lib/supabase";
 import { getCategories, getFacets } from "@/lib/data";
 import { getLang } from "@/lib/lang";
 import { cookies } from "next/headers";
+import { fontVars } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -27,7 +28,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover",
   themeColor: [{ media: "(prefers-color-scheme: light)", color: "#EAF4FE" }, { media: "(prefers-color-scheme: dark)", color: "#0D1224" }] };
 
-const FONTS = "https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,600&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Mukta:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Tinos:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@400;700&display=swap";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = getLang();
@@ -35,20 +35,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = lc === "night" ? "dark" : lc === "day" || lc === "sunset" ? "light" : undefined; // Menu → Look; otherwise set before paint by LOOK_SCRIPT
   const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
   return (
-    <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} data-ui="sky" suppressHydrationWarning>
+    <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} data-ui="sky" className={fontVars} suppressHydrationWarning>
       <head>
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         {/* the finder's catalog: start fetching it with the page, not after the scripts have started */}
         <link rel="preload" href="/api/catalog" as="fetch" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* Fonts load without holding up the first paint: text shows at once in a fallback face and swaps when the font
-            arrives (display=swap). Source Serif 4 is asked for once (it was listed twice). */}
-        <link rel="preload" as="style" href={FONTS} />
-        <script dangerouslySetInnerHTML={{ __html: `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(FONTS)};document.head.appendChild(l)})();` }} />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <noscript><link rel="stylesheet" href={FONTS} /></noscript>
       </head>
       <body>
         <LookKeeper />
