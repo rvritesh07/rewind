@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 import { isR2, r2Delete } from "@/lib/r2";
-import { isAdminRequest } from "@/lib/storageAuth";
+import { isFull, requestRole } from "@/lib/storageAuth";
 import { adminClient } from "@/lib/supabaseAdmin";
 
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
-  if (!(await isAdminRequest(req))) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
+  const role = await requestRole(req);
+  if (!role) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   const b = (await req.json().catch(() => ({}))) as { paths?: string[]; orphans?: string[] };
-  const paths = (b.paths || []).filter(isR2).slice(0, 500);
+  let paths = (b.paths || []).filter(isR2).slice(0, 500);
+  // uploaders and reviewers may only clear away files no paper uses (e.g. a rejected Inbox item's copy)
+  if (!isFull(role)) {
+    if (paths.length) { const { data } = await adminClient().from("papers").select("file_path").in("file_path", paths); const used = new Set((data || []).map((r) => r.file_path)); paths = paths.filter((p) => !used.has(p)); }
+    b.orphans = [];
+  }
   for (const p of paths) await r2Delete(p).catch(() => {});
   // Leftover files in Supabase's own "papers" bucket (crawler copies that were never filed). Only files under auto/ and
   // only when no paper and no crawl item points at them — anything still in use is refused, not deleted.

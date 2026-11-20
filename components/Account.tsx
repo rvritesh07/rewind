@@ -1,4 +1,5 @@
 "use client";
+import GoogleSignIn from "./GoogleSignIn";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
 // Email + password for everyone; Google and one-time email links when they are switched on.
 import { useEffect, useState } from "react";
@@ -236,7 +237,7 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
         <p className="ac-sub">{head[1]}</p>
 
         {(mode === "signup" || mode === "signin") && google && <>
-          <button className="btn ac-google" type="button" disabled={busy} onClick={withGoogle}>{G}{t.google}</button>
+          <GoogleSignIn sb={sb!} lang={lang} onError={(m) => setMsg({ kind: "err", text: friendly(m) })} fallback={<button className="btn ac-google" type="button" disabled={busy} onClick={withGoogle}>{G}{t.google}</button>} />
           <div className="ac-or"><span>{t.or}</span></div>
         </>}
 

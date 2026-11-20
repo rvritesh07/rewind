@@ -9,6 +9,8 @@ import CombinedUpload from "./admin/CombinedUpload";
 import Requests from "./admin/Requests";
 import Searches from "./admin/Searches";
 import Notify from "./admin/Notify";
+import Team from "./admin/Team";
+import GoogleSignIn from "./GoogleSignIn";
 import { Turnstile } from "./Turnstile";
 import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections";
 
@@ -20,15 +22,20 @@ const GROUPS = [
   { name: "Site structure", tabs: [["catalog", "Catalog", "Boards, universities and exams → their classes and courses → subjects."], ["categories", "Categories", "The main groups students browse by, like School Boards or Govt Jobs."], ["notes", "Year notes", "Explain a missing year to students, e.g. “Exam cancelled because of COVID-19”."], ["import", "Import", "Add many boards, courses or subjects at once from a spreadsheet."]] },
   { name: "Students", tabs: [["notify", "Notifications", "Send a short announcement to students' phones — everyone, or one university or course."]] },
   { name: "Insights", tabs: [["searches", "Searches", "What students type into search — and what found nothing."]] },
+  { name: "Team", tabs: [["team", "Team", "Who else can work here, with what role — and what everyone did."]] },
 ] as const;
 type Tab = (typeof GROUPS)[number]["tabs"][number][0];
 const ALL = (GROUPS as unknown as { tabs: [Tab, string, string][] }[]).flatMap((g) => g.tabs);
 const isTab = (t: string | null): t is Tab => ALL.some(([k]) => k === t);
+// what each team role sees (owner and admin see everything)
+const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "requests", "upload"], reviewer: ["inbox", "requests"] };
+const allowed = (role: string | null, t: Tab) => !!role && (!LIMITED[role] || LIMITED[role].includes(t));
 
 export default function AdminApp() {
   const sb = supabase();
   const [session, setSession] = useState<Session | null>(null);
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [role, setRole] = useState<string | null | undefined>(undefined); // undefined = checking
+  const isAdmin = role === undefined ? null : !!role;
   const [tab, setTabState] = useState<Tab>("inbox");
   // the tab lives in the address: refresh keeps it, Back goes to the previous tab
   useEffect(() => {
@@ -65,31 +72,33 @@ export default function AdminApp() {
     addEventListener("focus", count); addEventListener("rw:inbox", count);
     return () => { clearInterval(t); removeEventListener("focus", count); removeEventListener("rw:inbox", count); };
   }, [sb, isAdmin, tab]);
-  useEffect(() => { if (!sb || !session) { setIsAdmin(null); return; } sb.rpc("is_admin").then(({ data }) => setIsAdmin(Boolean(data))); }, [sb, session]);
+  useEffect(() => { if (!sb || !session) { setRole(undefined); return; } sb.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
+  useEffect(() => { if (role && !allowed(role, tab)) setTab("inbox"); }, [role, tab, setTab]);
 
   if (!isConfigured || !sb) return <main className="wrap admin"><div className="panel"><h1 style={{ fontSize: "1.6rem" }}>Connect Supabase first</h1><p className="hint">Add the environment variables from the README, then reload.</p></div></main>;
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;
+  const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
   const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
   return (
     <main className="wrap admin">
       <div className="admin-top"><h1>Admin</h1>
-        <span className="hint admin-who">{session.user.email}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
+        <span className="hint admin-who">{session.user.email}{role && role !== "owner" ? ` · ${role[0].toUpperCase()}${role.slice(1)}` : ""}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
       {isAdmin === false ? (
-        <div className="panel"><div className="msg err">This account doesn’t have admin access.</div><p className="hint">Admin rights are granted in the database (see the README). Student accounts can only sync saved papers.</p></div>
+        <div className="panel"><div className="msg err">This account isn’t on the Rewind team.</div><p className="hint">If you were added, make sure you signed in with the same email the owner added. Otherwise, ask the owner to add you on the Team page.</p></div>
       ) : isAdmin === null ? <p className="hint">Checking access…</p> : (
         <div className="admin-grid">
           <nav className="admin-nav" aria-label="Admin sections">
-            {GROUPS.map((g) => <div key={g.name} className="an-group"><span className="an-head">{g.name}</span>
+            {groups.map((g) => <div key={g.name} className="an-group"><span className="an-head">{g.name}</span>
               {g.tabs.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}><span>{l}</span>{badge(k)}</button>)}</div>)}
           </nav>
           {/* phones: one tidy menu instead of a sideways strip of tabs */}
           <div className="admin-pick select"><select aria-label="Admin section" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
-            {GROUPS.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
+            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
             <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
-            {tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
+            {tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
               : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}
           </section>
         </div>
@@ -124,6 +133,8 @@ function Login() {
       <form className="panel" style={{ display: "grid", gap: 14 }} onSubmit={async (e) => { e.preventDefault(); setBusy(true); setErr(""); const { error } = await sb.auth.signInWithPassword({ email, password: pw, options: cap ? { captchaToken: cap } : {} }); setCapKey((k) => k + 1); if (error) setErr(error.message === "Invalid login credentials" ? "Wrong email or password." : error.message); setBusy(false); }}>
         <h1 style={{ fontSize: "1.6rem" }}>Admin sign in</h1>
         {err && <div className="msg err" style={{ margin: 0 }}>{err}</div>}
+        <GoogleSignIn sb={sb} lang="en" onError={setErr} fallback={<button className="btn" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/admin` } })}>Continue with Google</button>} />
+        <div className="ac-or"><span>or</span></div>
         <div className="field"><label htmlFor="a-email">Email</label><input id="a-email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
         <div className="field"><label htmlFor="a-pw">Password</label><input id="a-pw" className="input" type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" /></div>
         <Turnstile action="admin" onToken={setCap} resetKey={capKey} />

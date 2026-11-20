@@ -19,9 +19,10 @@ export async function POST(req: Request) {
     global: { headers: { Authorization: `Bearer ${token}` }, fetch: (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" }) },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: ok } = await userClient.rpc("is_admin");
-  if (!ok) return new NextResponse("Forbidden", { status: 403 });
+  const { data: role } = await userClient.rpc("my_role");
   const body = await req.json().catch(() => ({}));
+  // uploaders and reviewers: only "check the Inbox again"; everything else here is for admins
+  if (!(role === "owner" || role === "admin" || (role && body.action === "recheck"))) return new NextResponse("Forbidden", { status: 403 });
   const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
   // browser runs: the admin's browser reads the site and brings the PDFs into storage; the server files them
   if (typeof body.action === "string" && body.action.startsWith("relay-")) {

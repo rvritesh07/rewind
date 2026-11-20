@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabaseAdmin";
-import { isAdminRequest } from "@/lib/storageAuth";
+import { isStaffRequest } from "@/lib/storageAuth";
 import { storedPdf } from "@/lib/aiServer";
 import { splitIfBundle } from "@/lib/crawler/bundle";
 import { fileOne, loadCatalog, runCrawl, type Item, type RunSummary } from "@/lib/crawler/run";
@@ -31,7 +31,7 @@ async function adminSource(sb: ReturnType<typeof adminClient>, bodyId: string): 
 }
 
 export async function POST(req: Request) {
-  if (!(await isAdminRequest(req))) return fail("Not allowed", 403);
+  if (!(await isStaffRequest(req))) return fail("Not allowed", 403);
   const b = (await req.json().catch(() => ({}))) as { action?: string; path?: string; bodyId?: string; name?: string; sourceId?: string };
   const sb = adminClient(); const t0 = Date.now();
   try {

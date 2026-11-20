@@ -1786,3 +1786,23 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .nf-row-main { display: grid; gap: 2px; min-width: 0 } .nf-row-main > span:not(.hint) { color: var(--ink-2); font-size: .9rem }
 .nf-stats { display: flex; gap: 14px; flex: none } .nf-stats span { display: grid; text-align: center; font-size: .75rem; color: var(--ink-3) } .nf-stats b { font-size: 1.05rem; color: var(--ink) }
 @media (max-width: 760px) { .nf-grid { grid-template-columns: 1fr } .nf-prev { position: static; order: -1 } .nf-row { flex-wrap: wrap } }
+
+.ac-gsi { display: flex; justify-content: center; min-height: 44px }
+
+/* Admin → Team */
+.tm { display: grid; gap: 16px }
+.tm-list { display: grid; gap: 8px }
+.tm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; flex-wrap: wrap }
+.tm-who { display: grid; gap: 2px; min-width: 0 } .tm-who b { overflow-wrap: anywhere }
+.tm-role { font-size: .82rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2) }
+.tm-role.owner { background: var(--brand-soft); color: var(--brand) }
+.tm-acts { display: flex; gap: 8px; align-items: center } .tm-acts .input { height: 36px; padding-block: 0 }
+.tm-x { color: var(--danger) }
+.tm-add { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: var(--surface-2) } .tm-add h3, .tm-log-head h3 { margin: 0; font-size: 1rem }
+.tm-add-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px }
+.tm-roles summary { cursor: pointer; font-weight: 600; font-size: .92rem } .tm-roles ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; color: var(--ink-2) }
+.tm-log-head { display: flex; align-items: center; justify-content: space-between; gap: 10px } .tm-log-head .input { height: 36px; padding-block: 0 }
+.tm-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
+.tm-log li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); font-size: .9rem }
+.tm-when { color: var(--ink-3); font-size: .82rem }
+@media (max-width: 600px) { .tm-add-row { grid-template-columns: 1fr } .tm-log li { grid-template-columns: 1fr; gap: 2px } }

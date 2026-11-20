@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const user = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { headers: { Authorization: `Bearer ${token}` }, fetch: noStore }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: u } = await user.auth.getUser(token);
   if (!u?.user) return err(401, "Please sign in again.");
-  const { data: isAdmin } = await user.rpc("is_admin");
+  const { data: role } = await user.rpc("my_role"); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
   const sb = adminClient();
 
   const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string } | null;
