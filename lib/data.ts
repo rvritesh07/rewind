@@ -20,8 +20,12 @@ async function fromD1<T>(fn: string, args: Record<string, unknown> = {}): Promis
   } catch (e) { console.error(`d1 ${fn} → using Supabase:`, (e as Error).message); return undefined; }
 }
 
+// A paper asked for by id must exist: if the copy doesn't have it yet (the mirror is a moment behind, or missed it),
+// ask Supabase rather than show "not found".
+const MUST_FIND = new Set(["get_paper", "papers_by_ids"]);
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T[]> {
-  const viaD1 = await fromD1<T[]>(fn, args); if (viaD1) return viaD1;
+  const viaD1 = await fromD1<T[]>(fn, args);
+  if (viaD1 && !(MUST_FIND.has(fn) && viaD1.length < (Array.isArray(args.p_ids) ? args.p_ids.length : 1))) return viaD1;
   const sb = supabase();
   if (!sb) return [];
   const { data, error } = await sb.rpc(fn, args);
@@ -79,7 +83,7 @@ export async function getPaper(id: string): Promise<Paper | null> {
 
 export async function getPaperContent(id: string): Promise<PaperContent | null> {
   if (!UUID.test(id)) return null;
-  const viaD1 = await fromD1<PaperContent | null>("get_paper_content", { p_id: id }); if (viaD1 !== undefined) return viaD1;
+  const viaD1 = await fromD1<PaperContent | null>("get_paper_content", { p_id: id }); if (viaD1) return viaD1; // none there: Supabase may have it
   const sb = supabase(); if (!sb) return null;
   const { data } = await sb.rpc("get_paper_content", { p_id: id });
   return (data as PaperContent) || null;
