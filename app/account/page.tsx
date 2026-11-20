@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Account from "@/components/Account";
 import { getLang } from "@/lib/lang";
 export const dynamic = "force-dynamic";
@@ -17,5 +18,5 @@ async function authSettings(): Promise<{ google: boolean; autoconfirm: boolean }
 export default async function AccountPage({ searchParams }: { searchParams: { mode?: string } }) {
   const s = await authSettings();
   const mode = searchParams.mode === "signin" ? "signin" : "signup";
-  return <Account lang={getLang()} google={s.google} autoconfirm={s.autoconfirm} mode={mode} />;
+  return <Account lang={getLang()} google={s.google} autoconfirm={s.autoconfirm} mode={mode} signedIn={!!cookies().get("rw_me")?.value} />;
 }

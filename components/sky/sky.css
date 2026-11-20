@@ -329,3 +329,5 @@ html:not(.rw-grass) .sky-hero .hero-meadow{visibility:hidden}
 .pf-sk-rows i{height:62px;border-radius:16px;background:linear-gradient(90deg,var(--sk-card) 0,rgba(255,255,255,.55) 50%,var(--sk-card) 100%) 0 0/200% 100%;border:1px solid var(--sk-line);animation:pfShimmer 1.2s linear infinite}
 @keyframes pfShimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.pf-sk-rows i{animation:none}}
+.pf-sk-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+@media(max-width:899px){.pf-wait.done .pf-sk-fields{grid-template-columns:1fr}.pf-wait.done .pf-sk-fields .fld:not(:first-child){display:none}}

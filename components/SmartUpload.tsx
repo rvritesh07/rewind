@@ -62,7 +62,8 @@ async function post(token: string, body: string, on: { up: (sent: number, total:
 
 // Drop papers in — we read them, retype them, work out board / course / subject / year and file them.
 // Admins can drop many PDFs or a ZIP of them; those run three at a time.
-export default function SmartUpload({ admin = false }: { admin?: boolean }) {
+/** signedIn: the server's hint (rw_me cookie), so the first paint already has the right shape — no jump when the session is read. */
+export default function SmartUpload({ admin = false, signedIn }: { admin?: boolean; signedIn?: boolean }) {
   const sb = supabase();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
@@ -194,8 +195,14 @@ export default function SmartUpload({ admin = false }: { admin?: boolean }) {
     return c;
   }, [jobs]);
 
-  if (session === undefined) return <div className="up-card"><span className="rw-spin" /></div>;
-  if (!session) return (
+  const guess = session === undefined ? (signedIn ?? admin) : !!session;
+  if (session === undefined && !guess) return (
+    <div className="up-card up-signin">
+      <b>Sign in to upload</b>
+      <Link className="btn btn-primary" href="/account?mode=signin&next=/upload">Sign in</Link>
+    </div>
+  );
+  if (session === null) return (
     <div className="up-card up-signin">
       <b>Sign in to upload</b>
       <Link className="btn btn-primary" href="/account?mode=signin&next=/upload">Sign in</Link>

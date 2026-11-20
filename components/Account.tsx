@@ -66,7 +66,7 @@ const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><pa
 
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 
-export default function Account({ lang, google, autoconfirm, mode: start }: { lang: Lang; google: boolean; autoconfirm: boolean; mode: "signup" | "signin" }) {
+export default function Account({ lang, google, autoconfirm, mode: start, signedIn = false }: { lang: Lang; google: boolean; autoconfirm: boolean; mode: "signup" | "signin"; signedIn?: boolean }) {
   const t = T[lang]; const sb = supabase(); const router = useRouter();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [mode, setMode] = useState<Mode>(start);
@@ -174,7 +174,8 @@ export default function Account({ lang, google, autoconfirm, mode: start }: { la
     </label>
   );
 
-  if (user === undefined) return <main className="wrap acct2"><div className="ac-card"><p className="hint">…</p></div></main>;
+  // still checking: a signed-out visitor (the server's hint) sees the sign-in form straight away instead of a blank card
+  if (user === undefined && (signedIn || !sb)) return <main className="wrap acct2"><div className="ac-card ac-wait" aria-busy="true" /></main>;
 
   if (user && mode !== "reset") return (
     <main className="wrap acct2 ac-in">

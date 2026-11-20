@@ -1837,3 +1837,9 @@ body { display: flex; flex-direction: column; min-height: 100svh }
 body > main { flex: 1 0 auto; width: 100% }
 /* small links get a thumb-sized tap area without looking bigger */
 .sky-link, .sec-head .more, .recent-strip .rs-head a { display: inline-flex; align-items: center; min-height: 44px }
+
+.ac-card.ac-wait { min-height: 180px }
+
+/* Support: phone block on touch screens, QR on computers — chosen before first paint */
+.dn-onphone { display: none } .dn-oncomputer { display: flex }
+@media (pointer: coarse) { .dn-onphone { display: block } .dn-oncomputer { display: none } }
