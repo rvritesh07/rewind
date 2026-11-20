@@ -107,3 +107,6 @@
 
 .si-switch { margin: 6px 0 0; text-align: center; color: var(--ink-2); font-size: .92rem }
 .si-switch .si-link { padding: 4px 2px }
+/* Google's button draws itself a moment later: its space is fixed so nothing below it moves */
+.si-google { height: 44px; min-height: 0; overflow: hidden; align-content: center }
+.si-google .ac-gsi { min-height: 0; height: 44px }
