@@ -12,13 +12,14 @@ import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn } from "@/lib/site";
 import { pickedLook, setLook, type LookPick } from "@/lib/theme";
+import { openNotify, pushOn, pushSupported, turnOff } from "@/lib/push";
 import ShareButton from "./ShareButton";
 import { SITE_SHARE } from "@/lib/share";
 
 
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "Create account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", look: "Look", lookName: { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }, lookTip: { auto: "Changes with the time of day — and goes dark when your phone is in dark mode.", day: "Always the bright day sky and light pages.", sunset: "Always the evening sky and light pages.", night: "Always the night sky and dark pages — easy on the eyes." }, out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", look: "लुक", lookName: { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }, lookTip: { auto: "दिन के समय के साथ बदलता है — और फ़ोन डार्क मोड में हो तो डार्क रहता है।", day: "हमेशा दिन का आसमान और लाइट पेज।", sunset: "हमेशा शाम का आसमान और लाइट पेज।", night: "हमेशा रात का आसमान और डार्क पेज — आँखों के लिए आरामदायक।" }, out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "Create account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", look: "Look", lookName: { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }, notif: "Notifications", nOn: "On", nOff: "Off", lookTip: { auto: "Day sky by day, evening sky after 5 pm.", day: "Always the bright day sky and light pages.", sunset: "Always the evening sky and light pages.", night: "Always the night sky and dark pages — easy on the eyes." }, out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", look: "लुक", lookName: { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }, notif: "नोटिफ़िकेशन", nOn: "चालू", nOff: "बंद", lookTip: { auto: "दिन में दिन का आसमान, शाम 5 बजे के बाद शाम का।", day: "हमेशा दिन का आसमान और लाइट पेज।", sunset: "हमेशा शाम का आसमान और लाइट पेज।", night: "हमेशा रात का आसमान और डार्क पेज — आँखों के लिए आरामदायक।" }, out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -48,6 +49,10 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
   const [look, setLookS] = useState<LookPick>(null);
   useEffect(() => { setLookS(pickedLook()); }, [open]);
   const chooseLook = (x: LookPick) => { setLookS(x); setLook(x); };
+  // notifications for this phone: on/off (switching on runs the app-wide flow — the phone's Allow box, or how to allow)
+  const [notif, setNotif] = useState<boolean | null>(null);
+  useEffect(() => { setNotif(pushSupported() ? pushOn() : null); }, [open]);
+  const chooseNotif = (on: boolean) => { if (on) { setOpen(false); openNotify(); } else { setNotif(false); void turnOff(); } };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -154,6 +159,11 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
               {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]}>
                 <i className={`lk lk-${x || "auto"}`} aria-hidden="true" />{t.lookName[x || "auto"]}</button>)}
             </div></div>
+          {notif !== null && <div className="um-row"><span>{t.notif}</span>
+            <div className="um-seg" role="group" aria-label={t.notif}>
+              <button type="button" aria-pressed={notif} onClick={() => chooseNotif(true)}>{t.nOn}</button>
+              <button type="button" aria-pressed={!notif} onClick={() => chooseNotif(false)}>{t.nOff}</button>
+            </div></div>}
         </div>
 
         {!installed && <div className="um-app sm">

@@ -1,0 +1,16 @@
+/* components/PushPrompt — the notifications card, floating above the bottom bar */
+.pp { position: fixed; z-index: 90; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(420px, calc(100% - 24px));
+  display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; align-items: start; padding: 14px 14px 12px; border-radius: 20px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: 0 18px 50px -18px rgba(10, 20, 50, .45); animation: pp-in .32s cubic-bezier(.2, .8, .2, 1) }
+@keyframes pp-in { from { opacity: 0; transform: translate(-50%, 16px) } }
+@media (max-width: 640px) { .pp { bottom: calc(78px + env(safe-area-inset-bottom, 0px)) } }
+.pp-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand) }
+.pp-done { grid-template-columns: 40px 1fr; align-items: center } .pp-done .pp-ic { background: color-mix(in srgb, #2fbf71 16%, var(--surface)); color: #1f9a5a }
+.pp-txt { display: grid; gap: 2px; min-width: 0 } .pp-txt > span { font-size: .88rem; color: var(--ink-2); line-height: 1.4 }
+.pp-t { font-size: .98rem; font-weight: 650 }
+.pp-acts { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px }
+.pp-acts button { height: 40px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-weight: 650; font-size: .9rem; cursor: pointer }
+.pp-no { background: transparent; color: var(--ink-2) } .pp-on { background: var(--brand); color: var(--brand-ink, #fff) }
+.pp-steps { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: .88rem; color: var(--ink) } .pp-steps li::marker { color: var(--ink-3); font-weight: 650 }
+.pp-still { margin-top: 6px; color: var(--danger, #c2410c) !important; font-size: .84rem !important }
+@media (prefers-reduced-motion: reduce) { .pp { animation: none } }

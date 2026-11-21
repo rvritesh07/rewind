@@ -15,3 +15,11 @@ export async function POST(req: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }
+
+// This phone switched notifications off (Menu): forget its address. Only the endpoint is needed — it is the secret.
+export async function DELETE(req: Request) {
+  const b = (await req.json().catch(() => ({}))) as { endpoint?: string };
+  const ep = String(b.endpoint || ""); if (!/^https:\/\//.test(ep) || ep.length > 1000) return NextResponse.json({ error: "Bad request" }, { status: 400 });
+  await adminClient().from("push_subs").delete().eq("endpoint", ep);
+  return NextResponse.json({ ok: true });
+}

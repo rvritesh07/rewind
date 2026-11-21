@@ -1,7 +1,8 @@
 // Rewind has ONE look setting (Menu → Look): Auto, Day, Dusk or Night. Each look is the whole app — the sky on the
 // home page AND the light/dark colours everywhere — so the two can never disagree.
 //   Day   → day sky, light app        Dusk → evening sky, light app        Night → night sky, dark app
-//   Auto  → phone in dark mode: Night. Otherwise by the clock: Day until 5 pm, Dusk until 7 pm, Night until 5 am.
+//   Auto  → by the clock, always a light app: Day from 5 am, Dusk from 5 pm. The phone's dark mode is NOT followed —
+//           Night (the dark app) is only ever a student's own choice in Menu → Look.
 // The same rules run before the first paint (LOOK_SCRIPT, inlined in app/layout.tsx), so nothing flashes.
 export const NIGHT_FROM = 19, DUSK_FROM = 17, DAY_FROM = 5;
 export type Look = "day" | "sunset" | "night";
@@ -10,8 +11,7 @@ export const pickedLook = (): LookPick => (document.cookie.match(/(?:^|; )look=(
 
 export function autoLook(): Look {
   const h = new Date().getHours();
-  if (matchMedia("(prefers-color-scheme: dark)").matches || h >= NIGHT_FROM || h < DAY_FROM) return "night";
-  return h >= DUSK_FROM ? "sunset" : "day";
+  return h >= DUSK_FROM || h < DAY_FROM ? "sunset" : "day";
 }
 
 export function applyLook() {
@@ -35,7 +35,7 @@ if(!L){var os=c.match(/(?:^|; )sky=(day|sunset|night)/),ot=c.match(/(?:^|; )them
  if(os)L=os[1];else if(ot)L=ot[1]==="dark"?"night":(h>=${DUSK_FROM}||h<${DAY_FROM}?"sunset":"day");
  if(L)document.cookie="look="+L+Y}
 if(/(?:^|; )(sky|theme)=/.test(c)){document.cookie="sky=; path=/; max-age=0";document.cookie="theme=; path=/; max-age=0"}
-var auto=!L;if(auto)L=(matchMedia("(prefers-color-scheme: dark)").matches||h>=${NIGHT_FROM}||h<${DAY_FROM})?"night":h>=${DUSK_FROM}?"sunset":"day";
+var auto=!L;if(auto)L=(h>=${DUSK_FROM}||h<${DAY_FROM})?"sunset":"day";
 d.dataset.theme=L==="night"?"dark":"light";if(auto)d.dataset.auto="1";d.dataset.sky=L;
 d.dataset.tod=h<5?"late":h<12?"morning":h<${DUSK_FROM}?"afternoon":h<${NIGHT_FROM}?"evening":"night";
 if(location.pathname.indexOf("/admin")===0)d.classList.add("admin-on");var home=location.pathname==="/";if(home&&scrollY<60){d.classList.add("sky-home-on","sky-top");d.style.setProperty("--hdr","0")}

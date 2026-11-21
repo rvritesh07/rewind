@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import AiFab from "@/components/AiFab";
 import UploadNotices from "@/components/UploadNotices";
+import PushPrompt from "@/components/PushPrompt";
 import "./globals.css";
 import "./sky-skin.css";
 import Header from "@/components/Header";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#EAF4FE" }, { media: "(prefers-color-scheme: dark)", color: "#0D1224" }] };
+  themeColor: "#EAF4FE" }; // the app follows Menu → Look, not the phone's dark mode (the script below updates it)
 
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <BottomNav lang={lang} />
             <AiFab lang={lang} />
             <UploadNotices />
+            <PushPrompt lang={lang} />
             <AppShell /><HumanGate />
           </>
         ) : (

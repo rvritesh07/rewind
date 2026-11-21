@@ -582,15 +582,29 @@ export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs
 //  subject — the header's subject title, without unique paper codes ("Financial Management — 22411503" → Financial Management)
 //  semester, year — from the header
 // A missing course is created under the board / university when the source may create subjects.
-const progKey = (x: string) => x.toLowerCase().replace(/\bhonours\b|\bhons\b/g, "hons").replace(/\bprogramme\b|\bprogram\b|\bprog\b/g, "prog").replace(/[^a-z]/g, "");
+const progKey = (x: string) => { // word order doesn't matter for "Hons": "B.A. (Hons.) Economics" = "BA Economics Hons"
+  const t = x.toLowerCase().replace(/\(h\)/g, " hons ").replace(/\bhonours\b|\bhons\b/g, " hons ").replace(/\bprogramme\b|\bprogram\b|\bprog\b/g, "prog");
+  return t.replace(/\bhons\b/g, "").replace(/[^a-z]/g, "") + (/\bhons\b/.test(t) ? "+hons" : "");
+};
 const SESSIONISH = /^(\d{4}|.*\b(19|20)\d{2}\b.*|.*\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b.*|papers?|question.?papers?|combined?|all)$/i;
+// folders that say nothing about the course: Google Drive / phone download names, "New folder", hashes
+const JUNKDIR = /^(drive-download\b.*|new folder.*|downloads?|untitled.*|archive|files?|documents?|scans?|whatsapp.*|[0-9a-f-]{8,}|\d+)$/i;
+// paper groups shared by many courses (Delhi University style): filed as their own group, named in full
+const GROUPS: [RegExp, string][] = [
+  [/^(ge|generic electives?)( papers?)?$/i, "Generic Electives (GE)"],
+  [/^(sec|skill enhancement( courses?)?)( papers?)?$/i, "Skill Enhancement Courses (SEC)"],
+  [/^(dse|discipline specific electives?)( papers?)?$/i, "Discipline Specific Electives (DSE)"],
+  [/^(evs|aecc|evs aecc|environmental studies|ability enhancement( courses?)?)( papers?)?$/i, "Environmental Studies (AECC)"],
+  [/^(vac|value added courses?)( papers?)?$/i, "Value Addition Courses (VAC)"],
+];
 export function folderCourse(entry: string): string {
   const parts = entry.replace(/ · pages \d+-\d+$/, "").split("/").slice(0, -1).map((x) => x.replace(/\.zip$/i, "").replace(/[_]+/g, " ").trim()).filter(Boolean);
-  for (let i = parts.length - 1; i >= 0; i--) if (!SESSIONISH.test(parts[i])) return parts[i];
+  for (let i = parts.length - 1; i >= 0; i--) if (!SESSIONISH.test(parts[i]) && !JUNKDIR.test(parts[i])) return GROUPS.find(([r]) => r.test(parts[i]))?.[1] || parts[i];
   return "";
 }
-const tidyCourse = (x: string) => x.replace(/\s+/g, " ").trim().replace(/^BA\b\.?/i, "B.A.").replace(/^BSc\b\.?/i, "B.Sc.").replace(/^MA\b\.?/i, "M.A.").replace(/^MSc\b\.?/i, "M.Sc.")
-  .replace(/\bB\.?\s?Com\b\.?/i, "B.Com").replace(/\(?\bhons?\b\.?\)?|\(?\bhonours\b\)?/i, "(Hons.)").replace(/\s+/g, " ").trim().slice(0, 80);
+const tidyCourse = (x: string) => GROUPS.some(([, n]) => n === x) ? x : x.replace(/\s+/g, " ").trim().replace(/^BA\b\.?/i, "B.A.").replace(/^BSc\b\.?/i, "B.Sc.").replace(/^MA\b\.?/i, "M.A.").replace(/^MSc\b\.?/i, "M.Sc.")
+  .replace(/\bB\.?\s?Com\b\.?/i, "B.Com").replace(/\(?\bhons?\b\.?\)?|\(?\bhonours\b\)?|\(H\)/i, "(Hons.)").replace(/^(B\.A\.|B\.Sc\.|M\.A\.|M\.Sc\.)\s+(.+?)\s+\(Hons\.\)$/, "$1 (Hons.) $2")
+  .replace(/\s*[—–-]+\s*(cbcs|locf|nep|fyup|ugcf)\b.*$/i, "").replace(/\s+/g, " ").trim().slice(0, 80);
 export const headSubject = (x: string) => tidyLabel(x.replace(/\s*[—–-]\s*\d{5,}\w*\s*$/, "").replace(/\b\d{6,}\w*\b/g, "").replace(/[_]+(nc|locf)\b/gi, " ($1)").replace(/\s+/g, " ").trim()).slice(0, 120);
 async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[], entry: string) {
   const semRaw = String(h.semester || "").toLowerCase().replace(/sem(ester)?|[^ivx\d]/g, "");
@@ -598,7 +612,10 @@ async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: 
   if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam") || /^Main exam · /.test(g.variant))) g.variant = `Semester ${sem}`;
   if (!g.year && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
   // course
-  const want = folderCourse(entry) || h.course || "";
+  // the folder names the course; the paper's own header may say more ("BA Economics" folder, header "B.A. (H) Economics")
+  const folder = folderCourse(entry), head = h.course || "";
+  const bare = (x: string) => progKey(x).replace("+hons", "");
+  const want = folder && head && !progKey(folder).endsWith("+hons") && /\bhons?\b|honours|\(h\)/i.test(head) && bare(folder) === bare(head) ? `${folder} (Hons.)` : folder || head;
   if (want && !s.default_program_id) {
     const k = progKey(want);
     let p = programs.find((x) => x.body_id === s.body_id && progKey(x.name) === k);

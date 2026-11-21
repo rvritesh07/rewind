@@ -1824,7 +1824,7 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 /* menu, signed out: two clear buttons */
 .um-guest .um-create { grid-column: 1 / -1; justify-self: stretch; display: grid; place-items: center; height: 44px; margin-top: 0; border: 1.5px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); font-size: .95rem; font-weight: 700 }
 .um-guest .um-create:hover { text-decoration: none; border-color: var(--brand); color: var(--brand) }
-@media (max-width: 640px) { .um-guest .um-create { margin-right: -84px } }
+@media (max-width: 640px) { .um-guest .um-create { margin-right: -34px } } /* line up with Sign in, which also reaches under the close button */
 
 /* footer on phones: no separator dots (they ended up starting a line), and links big enough for a thumb */
 @media (max-width: 760px) {

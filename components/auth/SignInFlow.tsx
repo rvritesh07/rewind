@@ -65,7 +65,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const [at, setAt] = useState<At>(""); // which field the error belongs to: it shows right under that field
 
   useEffect(() => { if (reset) setStep("reset"); }, [reset]);
-  useEffect(() => { const id = setTimeout(() => field.current?.focus({ preventScroll: true }), 220); return () => clearTimeout(id); }, [step]);
+  // computers only: the next field is ready to type in. On phones the keyboard opens only when the student taps a field.
+  const finePointer = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches;
+  useEffect(() => { if (!finePointer()) return; const id = setTimeout(() => field.current?.focus({ preventScroll: true }), 220); return () => clearTimeout(id); }, [step]);
   useEffect(() => { if (wait <= 0) return; const id = setTimeout(() => setWait((w) => w - 1), 1000); return () => clearTimeout(id); }, [wait]);
 
   const here = () => `${window.location.origin}${redirect}`;
@@ -78,7 +80,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     try { navigator.vibrate?.([35, 45, 35]); } catch { /* not supported */ }
     const el = w === "pass" ? (passRef.current || field.current) : w ? field.current : null;
     el?.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-6px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 380, easing: "ease-out" });
-    if (w) el?.focus({ preventScroll: true });
+    if (w && finePointer()) el?.focus({ preventScroll: true });
   };
   const clear = () => { if (err) { setErr(""); setAt(""); } };
   const fieldErr = (w: At) => (at === w && err ? <span className="si-ferr" role="alert">{err}</span> : null);
