@@ -25,10 +25,10 @@ export function weekStart() {
   return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() - d) - 5.5 * 3600_000).toISOString();
 }
 
-/** A new pop-up for a student (and a phone notification if they allowed them). */
-export async function addNotice(n: { user_id: string; kind: string; paper_id?: string | null; title?: string | null; detail?: string | null }) {
+/** A phone notification for a student (if they allowed them), and an in-app pop-up unless popup is false. */
+export async function addNotice(n: { user_id: string; kind: string; paper_id?: string | null; title?: string | null; detail?: string | null }, popup = true) {
   const id = uuid();
-  await d1Run("INSERT INTO upload_notices (id, user_id, kind, paper_id, title, detail) VALUES (?, ?, ?, ?, ?, ?)", [id, n.user_id, n.kind, n.paper_id || null, n.title || null, n.detail || null]);
+  await d1Run("INSERT INTO upload_notices (id, user_id, kind, paper_id, title, detail, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [id, n.user_id, n.kind, n.paper_id || null, n.title || null, n.detail || null, popup ? null : new Date().toISOString()]);
   await sendNotice(id).catch((e) => console.error("push notice", (e as Error).message));
   return id;
 }
