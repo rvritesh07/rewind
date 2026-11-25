@@ -4,7 +4,7 @@ name: Check D1 matches Supabase
 on:
   workflow_dispatch: {}
   push: { branches: [main], paths: [".github/d1-check-now"] } # or start it by changing that file
-  schedule: [{ cron: "50 23 * * *" }]
+  # no schedule any more: everything is written on D1 directly now (Supabase is being retired)
 permissions:
   contents: read
 jobs:

@@ -6,8 +6,7 @@ export type StaffRole = "service" | "owner" | "admin" | "uploader" | "reviewer";
 export async function requestRole(req: Request): Promise<StaffRole | null> {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
-  const svc = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (svc && token === svc) return "service";
+  for (const svc of [process.env.DATA_SYNC_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]) if (svc && token === svc) return "service";
   return (await roleOf(await personOf(req))) as StaffRole | null;
 }
 const FULL: StaffRole[] = ["service", "owner", "admin"];

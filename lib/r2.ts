@@ -43,3 +43,14 @@ export async function r2Signed(path: string, o: { method?: "GET" | "PUT"; expire
   const s = await client().sign(new Request(u.toString(), { method: o.method || "GET" }), { aws: { signQuery: true } });
   return s.url;
 }
+
+// Diagrams and clean scans shown inside retyped papers: kept on R2 under figures/, shown through /fig/<path>
+// (public — they are part of published papers). Older ones were in Supabase's public "figures" folder and were moved.
+export const FIG_PREFIX = "r2/figures/";
+export async function saveFigure(path: string, data: Uint8Array | Buffer, type: string) {
+  await r2Put(FIG_PREFIX + path, new Uint8Array(data), type);
+  return `/fig/${path}`;
+}
+export async function r2Get(path: string): Promise<Response> {
+  return client().fetch(objUrl(keyOf(path)), { method: "GET" });
+}

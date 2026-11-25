@@ -1,0 +1,18 @@
+name: Move figures to R2
+# Copies the diagrams of retyped papers from the old Supabase folder to R2 and points the papers at them. Run by hand;
+# safe to re-run.
+on: { workflow_dispatch: {} }
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/move-figures.ts

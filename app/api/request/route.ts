@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { rateHit } from "@/lib/limits";
 import { claimsOf } from "@/lib/auth";
-import { adminClient } from "@/lib/supabaseAdmin";
-import { createClient } from "@supabase/supabase-js";
 import { d1Run, uuid } from "@/lib/d1";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +13,8 @@ export async function POST(req: Request) {
   if (b.company) return NextResponse.json({ ok: true }); // honeypot filled in: a bot. Pretend it worked.
   const body = s(b.body, 120), subject = s(b.subject, 120);
   if (!body || !subject) return NextResponse.json({ error: "Missing board or subject" }, { status: 400 });
-  const sb = adminClient();
-  const { data: allowed } = await sb.rpc("rate_hit", { p_keys: [`rq:ip:${ipOf(req)}`], p_window_s: 3600, p_max: 10 });
-  if (allowed === false) return NextResponse.json({ error: "Too many requests. Try again later." }, { status: 429 });
+  const allowed = await rateHit([`rq:ip:${ipOf(req)}`], 3600, 10).catch(() => true);
+  if (!allowed) return NextResponse.json({ error: "Too many requests. Try again later." }, { status: 429 });
   let user_id: string | null = null; // link the request to the student when signed in
   user_id = (await claimsOf(req))?.sub || null;
   // kept on Cloudflare D1

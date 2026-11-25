@@ -10,6 +10,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       NEXT_PUBLIC_SITE_URL: https://rewind-pyq.vercel.app
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Check secrets

@@ -12,8 +12,8 @@ export async function middleware(req: NextRequest) {
   if (AI_BOTS.test(ua)) return new NextResponse("Automated access is not allowed on Rewind.", { status: 403, headers: { "x-robots-tag": NOAI } });
 
   // Our own GitHub jobs and admin tools call with the service key: not a visitor, no check.
-  const svc = process.env.SUPABASE_SERVICE_ROLE_KEY; const auth = req.headers.get("authorization") || "";
-  if (svc && auth === `Bearer ${svc}`) return NextResponse.next();
+  const auth = req.headers.get("authorization") || "";
+  for (const svc of [process.env.DATA_SYNC_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]) if (svc && auth === `Bearer ${svc}`) return NextResponse.next();
 
   if (GATED.test(pathname)) {
     if (!ua || TOOLS.test(ua)) return new NextResponse("Please open Rewind in a browser.", { status: 403 });

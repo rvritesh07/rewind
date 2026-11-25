@@ -1,7 +1,8 @@
 import "server-only";
 import { claimsOf } from "@/lib/auth";
 import { createHash } from "node:crypto";
-import { adminClient } from "./supabaseAdmin";
+import { syncKey } from "./d1";
+import { rateHit } from "./limits";
 import { isR2, r2Signed } from "./r2";
 import { fileUrl } from "./supabase";
 
@@ -10,13 +11,9 @@ import { fileUrl } from "./supabase";
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 export type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
 
-let key = ""; // the service key lives in the database; read once per server instance, never sent to browsers
-async function serviceKey() {
-  if (!key) { const { data } = await adminClient().rpc("d1_sync_key"); key = typeof data === "string" ? data : ""; }
-  return key;
-}
+// the data service's key: DATA_SYNC_KEY (never sent to browsers)
 export async function svc<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(`${API}/ai/${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await serviceKey() }, body: JSON.stringify(body), cache: "no-store" });
+  const r = await fetch(`${API}/ai/${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() }, body: JSON.stringify(body), cache: "no-store" });
   const j = (await r.json().catch(() => ({}))) as T & { error?: string; info?: unknown };
   if (j.info) console.log("ai read", path, JSON.stringify(j.info)); // how a paper's reading went (pieces, model, errors)
   if (!r.ok) throw new Error(j.error || `service ${r.status}`);
@@ -41,9 +38,8 @@ const RULES = {
 export async function allowNew(req: Request, kind: "answer" | "read", uid: string) {
   const ip = ipOf(req);
   try {
-    const sb = adminClient();
-    for (const [win, max] of RULES[kind].user) { const { data } = await sb.rpc("rate_hit", { p_keys: [`ai:${kind}:u:${uid}`], p_window_s: win, p_max: max }); if (data === false) return false; }
-    for (const [win, max] of RULES[kind].ip) { const { data } = await sb.rpc("rate_hit", { p_keys: [`ai:${kind}:ip:${ip}`], p_window_s: win, p_max: max }); if (data === false) return false; }
+    for (const [win, max] of RULES[kind].user) if (!(await rateHit([`ai:${kind}:u:${uid}`], win, max))) return false;
+    for (const [win, max] of RULES[kind].ip) if (!(await rateHit([`ai:${kind}:ip:${ip}`], win, max))) return false;
   } catch { /* fail open */ }
   return true;
 }

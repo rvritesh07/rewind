@@ -4,6 +4,7 @@ import "server-only";
 // so the exact printed diagrams are always one tap away.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ScanPage } from "./types";
+import { saveFigure } from "../r2";
 
 type Sharp = typeof import("sharp");
 
@@ -72,15 +73,12 @@ export async function cleanPage(buf: Buffer): Promise<{ data: Buffer; w: number;
 }
 
 export async function makeScan(sb: SupabaseClient, images: Array<{ data: string }>): Promise<ScanPage[]> {
-  const { data: bk } = await sb.storage.getBucket("figures");
-  if (!bk) await sb.storage.createBucket("figures", { public: true, fileSizeLimit: 5 * 1024 * 1024, allowedMimeTypes: ["image/webp", "image/jpeg", "image/png"] });
+  void sb;
   const year = new Date().getFullYear(); const id = crypto.randomUUID();
   const pages = await Promise.all(images.map(async (im, i) => {
     const c = await cleanPage(Buffer.from(im.data, "base64"));
     const path = `scans/${year}/${id}-${i + 1}.jpg`;
-    const up = await sb.storage.from("figures").upload(path, c.data, { contentType: "image/jpeg", upsert: true });
-    if (up.error) throw new Error(up.error.message);
-    return { src: sb.storage.from("figures").getPublicUrl(path).data.publicUrl, w: c.w, h: c.h, kb: Math.round(c.data.length / 1024) };
+    return { src: await saveFigure(path, c.data, "image/jpeg"), w: c.w, h: c.h, kb: Math.round(c.data.length / 1024) };
   }));
   return pages;
 }

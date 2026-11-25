@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { r2Delete, r2Put, r2Signed } from "../r2";
+import { r2Delete, r2Put, r2Signed, saveFigure } from "../r2";
 
 // Official files that bundle many papers in one PDF (e.g. JAC's model question papers: every subject of a class in one
 // scanned file). The admin's browser brings the whole official file into storage (browser run); here the server
@@ -141,7 +141,5 @@ export async function pdfFigure(sb: SupabaseClient, path: string, page: number, 
   const sharp = (await import("sharp")).default;
   const { data, info } = await sharp(Buffer.from(image, "base64")).trim({ background: "#ffffff", threshold: 20 }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
   const p = `${new Date().getFullYear()}/${crypto.randomUUID()}.webp`;
-  const up = await sb.storage.from("figures").upload(p, data, { contentType: "image/webp", upsert: false });
-  if (up.error) throw new Error(up.error.message);
-  return { src: sb.storage.from("figures").getPublicUrl(p).data.publicUrl, w: info.width, h: info.height };
+  void sb; return { src: await saveFigure(p, data, "image/webp"), w: info.width, h: info.height };
 }

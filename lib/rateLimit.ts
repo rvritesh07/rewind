@@ -1,5 +1,5 @@
 import "server-only";
-import { adminClient } from "./supabaseAdmin";
+import { rateHit } from "./limits";
 import { HUMAN_COOKIE } from "./human";
 
 // Limits for opening/downloading paper files. A student revising opens a few papers an hour; a bulk downloader needs hundreds.
@@ -15,15 +15,11 @@ const passId = (req: Request) => (req.headers.get("cookie") || "").match(new Reg
 
 /** Returns a 429 response when this visitor is downloading too fast, otherwise null. Never blocks on a database hiccup. */
 export async function downloadLimit(req: Request): Promise<Response | null> {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const ip = ipOf(req); const pid = passId(req);
   try {
-    const sb = adminClient();
     for (const r of RULES) {
-      const calls = [sb.rpc("rate_hit", { p_keys: [`dl:ip:${ip}`], p_window_s: r.win, p_max: r.ip })];
-      if (pid) calls.push(sb.rpc("rate_hit", { p_keys: [`dl:b:${pid}`], p_window_s: r.win, p_max: r.browser }));
-      const res = await Promise.all(calls);
-      if (res.some((x) => x.data === false)) return tooMany(r.win);
+      const res = await Promise.all([rateHit([`dl:ip:${ip}`], r.win, r.ip), ...(pid ? [rateHit([`dl:b:${pid}`], r.win, r.browser)] : [])]);
+      if (res.includes(false)) return tooMany(r.win);
     }
   } catch { /* fail open: a slow counter must not stop real students */ }
   return null;

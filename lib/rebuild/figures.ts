@@ -2,16 +2,8 @@ import "server-only";
 // Cuts the figures the AI located out of the page images and stores them, so the retyped paper shows the real diagrams.
 import type { Figure, PaperContent } from "./types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { saveFigure } from "../r2";
 
-const BUCKET = "figures";
-let ready: Promise<void> | null = null;
-function ensureBucket(sb: SupabaseClient) {
-  if (!ready) ready = (async () => {
-    const { data } = await sb.storage.getBucket(BUCKET);
-    if (!data) await sb.storage.createBucket(BUCKET, { public: true, fileSizeLimit: 5 * 1024 * 1024, allowedMimeTypes: ["image/webp", "image/jpeg", "image/png"] });
-  })().catch((e) => { ready = null; throw e; });
-  return ready;
-}
 
 // Every figure list in the paper (questions, parts, OR-alternatives and their parts).
 function allFigureLists(c: PaperContent): Figure[][] {
@@ -30,7 +22,7 @@ export const missingFigures = (c: PaperContent | null | undefined) =>
 export async function cropFigures(sb: SupabaseClient, c: PaperContent, images: Array<{ mime: string; data: string }>): Promise<number> {
   const lists = allFigureLists(c); if (!lists.length || !images.length) return 0;
   const sharp = (await import("sharp")).default;
-  await ensureBucket(sb);
+  void sb;
   const pages = new Map<number, { buf: Buffer; w: number; h: number }>();
   const page = async (n: number) => {
     if (!pages.has(n)) { const buf = Buffer.from(images[n - 1].data, "base64"); const m = await sharp(buf).metadata(); pages.set(n, { buf, w: m.width || 0, h: m.height || 0 }); }
@@ -54,9 +46,7 @@ export async function cropFigures(sb: SupabaseClient, c: PaperContent, images: A
         const { data, info } = await sharp(pg.buf).extract({ left, top, width: Math.min(width, pg.w - left), height: Math.min(height, pg.h - top) })
           .flatten({ background: "#ffffff" }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
         const path = `${year}/${crypto.randomUUID()}.webp`;
-        const up = await sb.storage.from(BUCKET).upload(path, data, { contentType: "image/webp", upsert: false });
-        if (up.error) throw new Error(up.error.message);
-        list[i] = { src: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl, w: info.width, h: info.height, ...(f.caption ? { caption: f.caption } : {}) };
+        list[i] = { src: await saveFigure(path, data, "image/webp"), w: info.width, h: info.height, ...(f.caption ? { caption: f.caption } : {}) };
         saved++;
       } catch (e) { console.error("figure crop failed:", (e as Error).message); errors.push((e as Error).message); } // kept: a retry may succeed
     }
