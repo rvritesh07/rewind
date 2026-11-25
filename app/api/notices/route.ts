@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
+import { claimsOf } from "@/lib/auth";
 import { createClient } from "@supabase/supabase-js";
 import { d1All, d1Run, marks } from "@/lib/d1";
 
 // A signed-in student's unseen upload pop-ups (kept on Cloudflare D1), and marking them seen.
 export const dynamic = "force-dynamic";
 async function who(req: Request) {
-  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!token) return null;
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data } = await sb.auth.getUser(token); return data.user?.id || null;
+  return (await claimsOf(req))?.sub || null;
 }
 const H = { "cache-control": "no-store" };
 export async function GET(req: Request) {

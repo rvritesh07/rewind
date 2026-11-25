@@ -1,26 +1,22 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
-import { adminClient } from "@/lib/supabaseAdmin";
+import { claimsOf, findById } from "@/lib/auth";
 import { d1All, d1Run } from "@/lib/d1";
 
 // Team roles, kept on Cloudflare D1: the owner is in `admins`; everyone else is in `team` by email and gets their
-// role once that email has signed in (confirmed). Only sign-in itself still asks Supabase who a token belongs to.
+// role once that email has signed in (confirmed). Who a request comes from = Rewind's own sign-in token (lib/auth).
 export type Role = "owner" | "admin" | "uploader" | "reviewer";
 type Person = { id: string; email: string | null; confirmed: boolean };
 
 /** The signed-in person behind a request (from their sign-in token). */
 export async function personOf(req: Request): Promise<Person | null> {
-  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); if (!token) return null;
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data } = await sb.auth.getUser(token); const u = data.user; if (!u) return null;
-  return { id: u.id, email: u.email?.toLowerCase() || null, confirmed: !!u.email_confirmed_at };
+  const c = await claimsOf(req); if (!c) return null;
+  return { id: c.sub, email: c.email?.toLowerCase() || null, confirmed: !!c.ec };
 }
 const people = new Map<string, { at: number; p: Person | null }>();
 /** A person by id (for logging work done on someone's behalf); cached for 5 minutes. */
 export async function personById(id: string): Promise<Person | null> {
   const c = people.get(id); if (c && Date.now() - c.at < 300_000) return c.p;
-  const { data } = await adminClient().auth.admin.getUserById(id).catch(() => ({ data: { user: null } }));
-  const u = data.user; const p = u ? { id: u.id, email: u.email?.toLowerCase() || null, confirmed: !!u.email_confirmed_at } : null;
+  const u = await findById(id).catch(() => null); const p = u ? { id: u.id, email: u.email, confirmed: !!u.email_confirmed_at } : null;
   people.set(id, { at: Date.now(), p }); return p;
 }
 export async function roleOf(p: Person | null): Promise<Role | null> {

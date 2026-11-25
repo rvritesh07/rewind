@@ -1,4 +1,5 @@
 import "server-only";
+import { claimsOf } from "@/lib/auth";
 import { createHash } from "node:crypto";
 import { adminClient } from "./supabaseAdmin";
 import { isR2, r2Signed } from "./r2";
@@ -26,9 +27,7 @@ const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("
 
 /** The signed-in student making the request (the browser sends its Supabase session token), or null. */
 export async function userOf(req: Request): Promise<string | null> {
-  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!tok) return null;
-  try { const { data } = await adminClient().auth.getUser(tok); return data.user?.id || null; } catch { return null; }
+  return (await claimsOf(req))?.sub || null;
 }
 
 // Limits on NEW AI work, per signed-in student (saved answers and papers already read are always free):

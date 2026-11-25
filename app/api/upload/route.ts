@@ -1,4 +1,5 @@
 import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
+import { claimsOf } from "@/lib/auth";
 import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
@@ -26,10 +27,9 @@ const noStore = (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init
 export async function POST(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return err(401, "Please sign in to upload.");
-  const user = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { headers: { Authorization: `Bearer ${token}` }, fetch: noStore }, auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: u } = await user.auth.getUser(token);
-  if (!u?.user) return err(401, "Please sign in again.");
-  const role = await roleOf({ id: u.user.id, email: u.user.email?.toLowerCase() || null, confirmed: !!u.user.email_confirmed_at }); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
+  const c = await claimsOf(req); const u = c ? { user: { id: c.sub } } : null;
+  if (!u?.user || !c) return err(401, "Please sign in again.");
+  const role = await roleOf({ id: c.sub, email: c.email, confirmed: !!c.ec }); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
   const sb = coreClient(u.user.id);
 
   const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string } | null;

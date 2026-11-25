@@ -1,13 +1,12 @@
 import { NextResponse } from "next/server";
+import { claimsOf } from "@/lib/auth";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { d1Run } from "@/lib/d1";
 
 // A signed-in student's phone / browser allowed notifications: remember where to send them.
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
-  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  const sb = adminClient();
-  const { data: u } = token ? await sb.auth.getUser(token) : { data: null };
+  const c = await claimsOf(req); const u = c ? { user: { id: c.sub } } : null;
   if (!u?.user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const b = (await req.json().catch(() => ({}))) as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
   const ep = String(b.endpoint || ""), p256dh = String(b.keys?.p256dh || ""), auth = String(b.keys?.auth || "");

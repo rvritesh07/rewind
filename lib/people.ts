@@ -1,22 +1,14 @@
 import "server-only";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { d1All } from "@/lib/d1";
 
-// What only sign-in (Supabase Auth, for now) knows: who is on the team, and students' names / Google pictures.
+// What sign-in knows (accounts on D1): who is on the team, and students' names / Google pictures.
 // Counts and papers come from Cloudflare D1. Cached for a minute — the team and names rarely change.
 type U = { id: string; email: string | null; name: string; pic: string | null; confirmed: boolean };
 let users: { at: number; list: U[] } | null = null;
 export async function allUsers(): Promise<U[]> {
   if (users && Date.now() - users.at < 60_000) return users.list;
-  const sb = adminClient(); const list: U[] = [];
-  for (let page = 1; page < 200; page++) {
-    const { data, error } = await sb.auth.admin.listUsers({ page, perPage: 1000 }); if (error) throw new Error(error.message);
-    for (const u of data.users) {
-      const m = (u.user_metadata || {}) as Record<string, string>;
-      list.push({ id: u.id, email: u.email?.toLowerCase() || null, name: String(m.full_name || m.name || "").trim(), pic: m.avatar_url || m.picture || null, confirmed: !!u.email_confirmed_at });
-    }
-    if (data.users.length < 1000) break;
-  }
+  const list: U[] = (await d1All<{ id: string; email: string; full_name: string | null; avatar_url: string | null; email_confirmed_at: string | null }>("SELECT id, email, full_name, avatar_url, email_confirmed_at FROM users"))
+    .map((u) => ({ id: u.id, email: u.email, name: String(u.full_name || "").trim(), pic: u.avatar_url, confirmed: !!u.email_confirmed_at }));
   users = { at: Date.now(), list }; return list;
 }
 
