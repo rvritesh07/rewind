@@ -1,12 +1,13 @@
 name: Copy to Cloudflare D1
 # Makes Cloudflare D1 an exact copy of the Supabase data (Supabase is only read, never changed), then checks that
 # every table has the same number of rows on both sides. Run by hand, or by changing .github/d1-copy-now.
-# Note: each full copy writes ~15,000 rows — fine for D1's free daily limit (100,000), so don't run it many times a day.
+# Note: each full copy writes ~20,000 rows plus the search index — only run it by hand or weekly; the nightly check
+# (d1-check.yml) fixes differences row by row.
 on:
   workflow_dispatch: {}
   push: { branches: [main], paths: [".github/d1-copy-now"] }
   # weekly safety net for any change the live mirror missed, just after D1's daily write allowance resets (00:00 UTC)
-  schedule: [{ cron: "35 0 * * 0" }, { cron: "35 0 19 11 *" }]
+  schedule: [{ cron: "35 0 * * 0" }]
 concurrency: { group: d1-copy, cancel-in-progress: false }
 jobs:
   copy:
@@ -33,16 +34,5 @@ jobs:
           for f in d1-load/*.sql; do echo "== $f"; wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --file "$f" -y > /dev/null || { echo "failed on $f"; exit 1; }; done
       - name: Rebuild the search index
         run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml -y --command "DELETE FROM paper_fts; INSERT INTO paper_fts (id, search) SELECT id, search FROM paper_catalog WHERE published;"
-      - name: Check nothing is missing
-        run: |
-          node -e '
-            const { execSync } = require("child_process");
-            const want = require("./d1-load/counts.json"); let bad = 0;
-            for (const [t, n] of Object.entries(want)) {
-              const out = execSync(`wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --json --command "SELECT COUNT(*) AS n FROM ${t}"`).toString();
-              const got = JSON.parse(out)[0].results[0].n;
-              console.log(`${t.padEnd(16)} Supabase ${String(n).padStart(6)}   D1 ${String(got).padStart(6)}   ${got >= n ? "OK" : "MISSING ROWS"}`);
-              if (got < n) bad++;
-            }
-            if (bad) { console.error(`${bad} table(s) are short`); process.exit(1); }
-          '
+      - name: Remove rows Supabase no longer has, then check every table matches
+        run: node scripts/d1-repair.mjs
