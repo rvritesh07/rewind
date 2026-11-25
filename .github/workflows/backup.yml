@@ -21,7 +21,12 @@ jobs:
         with: { node-version: 22 }
       - run: node scripts/backup.mjs backup
       - name: Cloudflare D1 (whole database as SQL)
-        run: npm i -g wrangler@4.164.0 && wrangler d1 export rewind-db --remote --config d1/wrangler.toml --output backup/d1-rewind-db.sql && ls -la backup/d1-rewind-db.sql
+        continue-on-error: true # the Supabase part above is still saved if this fails
+        # table by table: D1 can't export a database that has a search (virtual) table in one go
+        run: |
+          npm i -g wrangler@4.164.0
+          T=""; for t in categories bodies programs subjects papers exam_notes crawl_sources crawl_items paper_requests saved_papers admins search_log upload_notices push_subs announcements announcement_log ai_questions ai_answers; do T="$T --table $t"; done
+          wrangler d1 export rewind-db --remote --config d1/wrangler.toml $T --output backup/d1-rewind-db.sql && ls -la backup/d1-rewind-db.sql
       - run: cd backup && zip -qr ../rewind-backup.zip . && cd .. && ls -la rewind-backup.zip
       - uses: actions/upload-artifact@v4
         with: { name: "rewind-backup-${{ github.run_number }}", path: rewind-backup.zip, retention-days: 90 }
