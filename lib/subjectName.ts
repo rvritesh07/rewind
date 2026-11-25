@@ -75,7 +75,11 @@ export function parseSubjectName(raw: string): CleanSubject {
   s = s.replace(/^\(([^()]*)\)$/, "$1").replace(/^\(([^()]+)\)\s+/, "$1 ");
   if (/\bfor vi$/i.test(s)) s = s.replace(/\bfor vi$/i, "for VI Candidates");
   for (const [re, to] of SHORT) if (re.test(s)) { s = s.replace(re, to); break; }
-  s = tidyCodes(titleCase(s));
+  { // course codes ("BCS-011", "MAHI-506") keep their capitals
+    const keep: string[] = [];
+    s = s.replace(/\b(?!(?:PAPER|PART|SET|UNIT|CLASS|SEM|SECTION|GROUP|TERM|SHIFT)\b)[A-Z]{2,8}(?:\s?-\s?|\()?\d{1,4}[A-Z]?\)?(?=[\s,.;:/)]|$)/g, (x) => { keep.push(x); return `\u0000${keep.length - 1}\u0000`; });
+    s = tidyCodes(titleCase(s).replace(/\u0000(\d+)\u0000/g, (_x, i: string) => keep[Number(i)]));
+  }
   const a = ALIAS_N.get(norm(s)) || ALIAS_N.get(norm(s.replace(/\s+for vi$/i, ""))); if (a) s = a;
   if (vi && !/\bVI\b/.test(s)) s = s ? `${s} for VI Candidates` : "";
   if (set) { const series = SERIES[s.toLowerCase().replace(/ for vi candidates$/, "")]; if (series && set.split("/").length === 2) set = `${series}/${set}`; }
