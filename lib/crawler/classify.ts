@@ -66,7 +66,7 @@ export function tidyLabel(raw: string) {
   let t = raw.replace(/\.pdf$/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
   // course codes ("BCS-011", "MAHI-506", "EC-03") stay as printed: set aside while the case is tidied
   const codes: string[] = [];
-  t = t.replace(/\b(?!(?:PAPER|PART|SET|UNIT|CLASS|SEM|SECTION|GROUP|TERM|SHIFT)\b)[A-Z]{2,8}(?:\s?-\s?|\()?\d{1,4}[A-Z]?\)?(?=[\s,.;:/)]|$)/g, (m) => { codes.push(m); return `\u0000${codes.length - 1}\u0000`; });
+  t = t.replace(/\b(?!(?:PAPER|PART|SET|UNIT|CLASS|SEM|SECTION|GROUP|TERM|SHIFT)\b)[A-Z]{2,8}(?:\s?-\s?|\()?\d{1,5}(?:[A-Z]\d?)?\)?(?=[\s,.;:/)_]|$)/g, (m) => { codes.push(m); return `\u0000${codes.length - 1}\u0000`; });
   // shouted names ("CIVIL ENGINEERING PAPER-2-SUBJECTIVE") in normal case; Roman numerals stay
   const letters = t.replace(/[^A-Za-z]/g, ""); const upper = t.replace(/[^A-Z]/g, "").length;
   if (letters.length && upper / letters.length > 0.7) t = t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|In|The|For|With|To)\b/g, (m) => m.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix)\b/g, (m) => m.toUpperCase());

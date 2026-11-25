@@ -77,7 +77,7 @@ export function parseSubjectName(raw: string): CleanSubject {
   for (const [re, to] of SHORT) if (re.test(s)) { s = s.replace(re, to); break; }
   { // course codes ("BCS-011", "MAHI-506") keep their capitals
     const keep: string[] = [];
-    s = s.replace(/\b(?!(?:PAPER|PART|SET|UNIT|CLASS|SEM|SECTION|GROUP|TERM|SHIFT)\b)[A-Z]{2,8}(?:\s?-\s?|\()?\d{1,4}[A-Z]?\)?(?=[\s,.;:/)]|$)/g, (x) => { keep.push(x); return `\u0000${keep.length - 1}\u0000`; });
+    s = s.replace(/\b(?!(?:PAPER|PART|SET|UNIT|CLASS|SEM|SECTION|GROUP|TERM|SHIFT)\b)[A-Z]{2,8}(?:\s?-\s?|\()?\d{1,5}(?:[A-Z]\d?)?\)?(?=[\s,.;:/)_]|$)/g, (x) => { keep.push(x); return `\u0000${keep.length - 1}\u0000`; });
     s = tidyCodes(titleCase(s).replace(/\u0000(\d+)\u0000/g, (_x, i: string) => keep[Number(i)]));
   }
   const a = ALIAS_N.get(norm(s)) || ALIAS_N.get(norm(s.replace(/\s+for vi$/i, ""))); if (a) s = a;

@@ -263,7 +263,8 @@ export async function fixMissingFigures(sb: SupabaseClient, opts: { limit?: numb
 
 async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, sum: RunSummary, log: (s: string) => void) {
   const link: Link = { url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" };
-  const path = new URL(it.url).pathname.toLowerCase();
+  // the file's type: from its address, or from the query when the address is a download script ("…/download?file=x/BA-101.pdf")
+  const u0 = new URL(it.url); const path = (/\.[a-z0-9]{2,4}$/i.test(u0.pathname) ? u0.pathname : u0.pathname + decodeURIComponent(u0.search)).toLowerCase();
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
 
   // one paper cut out of a combined PDF: its pages are already in storage, with what its header says

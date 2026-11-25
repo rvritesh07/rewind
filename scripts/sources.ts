@@ -114,6 +114,72 @@ export const SOURCES: Def[] = [
     variant_rules: [{ match: "Second_Board_X", variant: "Second board exam" }, { match: "-COMPTT/", variant: "Compartment" }],
     auto_publish: true, enabled: false,
   },
+  {
+    body: "Birla Institute of Technology, Ranchi",
+    name: "BIT Mesra question paper archive (bitmesra.ac.in) — all departments, mid and end semester",
+    url: "https://bitmesra.ac.in/Other-Department-Pages/content/1/258/361",
+    follow_pattern: "bitmesra\\.ac\\.in/Other-Department-Pages/content/1/258/(37[5-9]|380|43[89]|44[5-9]|45[0-5]|61[6-9]|620|77[45])$",
+    link_pattern: "/UploadedDocuments/adminexam/files/(MO|SP)20(2[2-9])%20QP/[^/]+\\.pdf$",
+    exclude_pattern: EXCLUDE, max_pages: 30, min_year: 2022,
+    programs: [
+      { name: "Computer Science & Engineering", level: "ug", match: "QP/(CS|IT|AI)\\s?\\d" },
+      { name: "Electronics & Communication Engineering", level: "ug", match: "QP/EC\\s?\\d" },
+      { name: "Electrical & Electronics Engineering", level: "ug", match: "QP/EE\\s?\\d" },
+      { name: "Mechanical Engineering", level: "ug", match: "QP/ME\\s?\\d" },
+      { name: "Civil & Environmental Engineering", level: "ug", match: "QP/CE\\s?\\d" },
+      { name: "Production Engineering", level: "ug", match: "QP/PE\\s?\\d" },
+      { name: "Management (BBA / MBA)", level: "pg", match: "QP/MT\\s?\\d" },
+      { name: "BCA / MCA", level: "ug", match: "QP/CA\\s?\\d" },
+      { name: "Mathematics", level: "ug", match: "QP/MA\\s?\\d" },
+      { name: "Architecture", level: "ug", match: "QP/AR\\s?\\d" },
+      { name: "Bio-Engineering", level: "ug", match: "QP/BE\\s?\\d" },
+    ],
+    variant_rules: [
+      { match: "/MO20\\d\\d QP/.*_MID", variant: "Monsoon mid-semester" }, { match: "/MO20\\d\\d QP/", variant: "Monsoon end-semester" },
+      { match: "/SP20\\d\\d QP/.*_MID", variant: "Spring mid-semester" }, { match: "/SP20\\d\\d QP/", variant: "Spring end-semester" },
+    ],
+    row_selector: "tr", label_selector: "&",
+    auto_publish: true, enabled: false,
+  },
+  {
+    body: "North Bengal University, Darjeeling",
+    name: "University of North Bengal old question papers (exam.nbu.ac.in) — ZIP sets",
+    url: "https://exam.nbu.ac.in/PreviousYearQuestions.aspx",
+    link_pattern: "ipForward\\.aspx\\?APP_ID=19/nbuexam/questionpaper/20\\d\\d/(UG|PG|MCA|LLB)_20\\d\\d\\.zip$",
+    exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2020,
+    programs: [{ name: "Undergraduate (UG)", level: "ug", match: "/UG_20" }, { name: "Postgraduate (PG)", level: "pg", match: "/PG_20" }, { name: "MCA", level: "pg", match: "/MCA_20" }, { name: "LLB", level: "ug", match: "/LLB_20" }],
+    auto_publish: false, enabled: false, // sets of many files; names inside vary — Inbox first
+  },
+  {
+    body: "Mahatma Gandhi University, Kottayam",
+    name: "MG University Kerala previous question papers (mgu.ac.in) — CBCSS UG",
+    url: "https://www.mgu.ac.in/examinations/previous-question-papers-2/",
+    follow_pattern: "mgu\\.ac\\.in/examinations/previous-question-papers-2/(cbcss|cbcss-private|other-u-g-semester-wise-courses)/$",
+    link_pattern: "/uploads/20\\d\\d/\\d\\d/\\d{3,6}-[^/]+\\.pdf$",
+    exclude_pattern: EXCLUDE + "|Institutional|approval|Refund|Public-Services",
+    max_pages: 4,
+    programs: [
+      { name: "B.Com", level: "ug", match: "/\\d+-B\\.?COM\\b" }, { name: "BBA", level: "ug", match: "/\\d+-BBA\\b" },
+      { name: "BSW", level: "ug", match: "/\\d+-BSW\\b" }, { name: "BA / B.Sc", level: "ug", match: "/\\d+-B(A|SC)\\b" },
+    ],
+    variant_rules: [{ match: ".", year: 0 }], // the address only says when it was uploaded: the year is read from the paper, in the Inbox
+    auto_publish: false, enabled: false,
+  },
+  {
+    body: "Tamil Nadu Open University, Chennai",
+    name: "TNOU previous year question papers (tnou.ac.in) — programme sets",
+    url: "https://www.tnou.ac.in/previousyearquestion.php",
+    follow_pattern: "tnou\\.ac\\.in/(previousyearquestion[a-z]*20\\d\\d|pqp[a-z]{3}2\\d)\\.php$",
+    link_pattern: "/Documents/.*TEE.*\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 8, min_year: 2021,
+    programs: [
+      { name: "MBA", level: "pg", match: "\\bMBA\\b" }, { name: "MCA", level: "pg", match: "\\bMCA\\b" }, { name: "M.Com", level: "pg", match: "\\bM\\.?\\s?COM\\b" },
+      { name: "M.Sc", level: "pg", match: "\\bM\\.?\\s?SC\\b" }, { name: "MA", level: "pg", match: "\\bM\\.?A\\.?\\s" }, { name: "B.Ed", level: "pg", match: "\\bB\\.?\\s?ED\\b" },
+      { name: "BBA", level: "ug", match: "\\bBBA\\b" }, { name: "BCA", level: "ug", match: "\\bBCA\\b" }, { name: "B.Com", level: "ug", match: "\\bB\\.?\\s?COM\\b" },
+      { name: "B.Sc", level: "ug", match: "\\bB\\.?\\s?SC\\b" }, { name: "BA", level: "ug", match: "\\bB\\.?A\\.?\\s" },
+    ],
+    variant_rules: [{ match: "TEE\\s*(FEB|FEBRUARY|JAN)", variant: "February TEE" }, { match: "TEE\\s*(JUL|JULY|JUN|JUNE)", variant: "July TEE" }, { match: "TEE\\s*DEC", variant: "December TEE" }],
+    auto_publish: false, enabled: false, // one file per programme: split into papers, checked in the Inbox
+  },
 ];
 
 // ---- save them
