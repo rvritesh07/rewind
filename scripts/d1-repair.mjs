@@ -5,12 +5,12 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { ORDER, pkOf, q, upsert } from "./d1-sql.mjs";
+import { D1_HOME, ORDER, pkOf, q, upsert } from "./d1-sql.mjs";
 
 const SUP = "https://eupclkbqfiwuqregmhfa.supabase.co", KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!KEY) throw new Error("missing SUPABASE_SERVICE_ROLE_KEY");
 const H = { apikey: KEY, authorization: `Bearer ${KEY}` };
-const TABLES = ORDER.filter((t) => t !== "rate_hits"); // short-lived counters: not worth mirroring
+const TABLES = ORDER.filter((t) => t !== "rate_hits" && !D1_HOME.has(t)); // counters aren't worth mirroring; D1-home tables are the original
 const dir = mkdtempSync(`${tmpdir()}/d1r-`); let n = 0;
 const d1 = (sql) => JSON.parse(execFileSync("wrangler", ["d1", "execute", "rewind-db", "--remote", "--config", "d1/wrangler.toml", "--json", "--command", sql], { maxBuffer: 1 << 28 }).toString())[0].results;
 const d1file = (stmts) => { if (!stmts.length) return; const f = `${dir}/${n++}.sql`; writeFileSync(f, stmts.join("\n") + "\n"); execFileSync("wrangler", ["d1", "execute", "rewind-db", "--remote", "--config", "d1/wrangler.toml", "--file", f, "-y"], { stdio: "ignore" }); };

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { createClient } from "@supabase/supabase-js";
+import { d1Run, uuid } from "@/lib/d1";
 
 export const dynamic = "force-dynamic";
 const s = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
@@ -18,7 +19,9 @@ export async function POST(req: Request) {
   let user_id: string | null = null; // link the request to the student when signed in
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (token) { const u = await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } }).auth.getUser(token); user_id = u.data.user?.id || null; }
-  const { error } = await sb.from("paper_requests").insert({ body, subject, course: s(b.course, 80), semester: s(b.semester, 40), year: s(b.year, 20), note: s(b.note, 500), status: "open", ...(user_id ? { user_id } : {}) });
-  if (error) return NextResponse.json({ error: "Could not save" }, { status: 500 });
+  // kept on Cloudflare D1
+  try { await d1Run("INSERT INTO paper_requests (id, user_id, body, course, semester, subject, year, note, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open')", [uuid(), user_id, body, s(b.course, 80), s(b.semester, 40), subject, s(b.year, 20), s(b.note, 500)]); }
+  catch { return NextResponse.json({ error: "Could not save" }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }
+

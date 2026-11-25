@@ -3,7 +3,6 @@
 // source of truth: device saves are merged in ONCE, at the moment of signing in on that device. After that the
 // device only mirrors the account, so a paper removed on the phone stays removed on the laptop too (before, every
 // page load re-uploaded the device list and brought removed papers back).
-import { db } from "@/lib/db/client";
 import { supabase, isConfigured } from "./supabase";
 
 const KEY = "rw.saved";
@@ -14,6 +13,14 @@ const getOwner = () => { try { return localStorage.getItem(OWNER); } catch { ret
 const setOwner = (v: string | null) => { try { v ? localStorage.setItem(OWNER, v) : localStorage.removeItem(OWNER); } catch {} };
 
 let userId: string | null = null;
+// the account's list lives on our server (Cloudflare D1): app/api/saved
+async function api(body: object): Promise<{ ids?: string[]; error?: string } | null> {
+  try {
+    const tok = (await supabase()?.auth.getSession())?.data.session?.access_token; if (!tok) return null;
+    const r = await fetch("/api/saved", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch { return null; }
+}
 let started = false;
 let edits = 0; // bumps on every save/remove so a slower server read never overwrites a newer tap
 let lastPull = 0;
@@ -22,10 +29,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function pull(merge: boolean) {
   const sb = supabase(); if (!sb || !userId) return;
   const uid = userId; const at = edits; lastPull = Date.now();
-  const { data, error } = await db.rpc("merge_saved", { p_ids: merge ? readSaved().filter((x) => UUID.test(x)) : [] });
-  if (error || !Array.isArray(data) || uid !== userId || at !== edits) return;
+  const r = await api({ merge: merge ? readSaved().filter((x) => UUID.test(x)) : [] });
+  if (!r || !Array.isArray(r.ids) || uid !== userId || at !== edits) return;
   setOwner(uid);
-  writeSaved(data.map((r: string | { merge_saved: string }) => (typeof r === "string" ? r : r.merge_saved)));
+  writeSaved(r.ids as string[]);
 }
 
 export function startSync() {
@@ -54,8 +61,6 @@ export async function toggleSaved(id: string) {
   const cur = readSaved(); const on = cur.includes(id); edits++;
   writeSaved(on ? cur.filter((x) => x !== id) : [id, ...cur]);
   const sb = supabase(); if (!sb || !userId) return;
-  const res = on
-    ? await db.from("saved_papers").delete().eq("user_id", userId).eq("paper_id", id)
-    : await db.from("saved_papers").upsert({ user_id: userId, paper_id: id }, { onConflict: "user_id,paper_id", ignoreDuplicates: true });
-  if (res.error) { edits++; const now = readSaved(); writeSaved(on ? [id, ...now] : now.filter((x) => x !== id)); } // undo just this tap
+  const res = await api({ id, on: !on });
+  if (!res || res.error) { edits++; const now = readSaved(); writeSaved(on ? [id, ...now] : now.filter((x) => x !== id)); } // undo just this tap
 }

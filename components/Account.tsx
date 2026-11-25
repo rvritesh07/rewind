@@ -85,7 +85,7 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
   useEffect(() => { if (!sb || !user) return; db.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
   const [reqs, setReqs] = useState<Rq[]>([]);
-  useEffect(() => { if (!sb || !user) return; db.from("paper_requests").select("id,created_at,body,course,subject,year,status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20).then(({ data }) => setReqs((data || []) as Rq[])); }, [sb, user]);
+  useEffect(() => { if (!sb || !user) return; sb.auth.getSession().then(({ data: s }) => fetch("/api/requests", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).then((d) => setReqs((d.list || []) as Rq[])).catch(() => {}); }, [sb, user]);
 
   useEffect(() => {
     if (!sb) { setUser(null); return; } startSync();

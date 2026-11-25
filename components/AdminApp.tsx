@@ -64,9 +64,9 @@ export default function AdminApp() {
     const count = async () => {
       const [a, b] = await Promise.all([
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
-        db.from("paper_requests").select("id", { count: "exact", head: true }).eq("status", "open"),
+        sb.auth.getSession().then(({ data: s }) => fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).catch(() => ({})),
       ]);
-      setCounts({ inbox: a.count || 0, requests: b.count || 0 });
+      setCounts({ inbox: a.count || 0, requests: (b as { count?: number }).count || 0 });
     };
     count(); const t = setInterval(count, 30_000);
     addEventListener("focus", count); addEventListener("rw:inbox", count);

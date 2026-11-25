@@ -10,9 +10,10 @@ const key = (r: Req) => [r.body, r.course, r.semester, r.subject, r.year].map((x
 export default function Requests() {
   const sb = supabase();
   const [rows, setRows] = useState<Req[] | null>(null); const [show, setShow] = useState<"open" | "all">("open");
-  const load = () => { sb?.from("paper_requests").select("*").order("created_at", { ascending: false }).limit(500).then(({ data }) => setRows((data || []) as Req[])); };
+  const call = async (init: RequestInit = {}, q = "?all=1") => { const tok = (await sb?.auth.getSession())?.data.session?.access_token; return fetch(`/api/requests${q}`, { ...init, cache: "no-store", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) } }).then((r) => r.json()); };
+  const load = () => { call().then((d) => setRows((d.list || []) as Req[])).catch(() => setRows([])); };
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const mark = async (ids: string[], status: string) => { await sb?.from("paper_requests").update({ status }).in("id", ids); load(); window.dispatchEvent(new Event("rw:inbox")); };
+  const mark = async (ids: string[], status: string) => { await call({ method: "PATCH", body: JSON.stringify({ ids, status }) }, ""); load(); window.dispatchEvent(new Event("rw:inbox")); };
   if (!rows) return <div className="panel"><p className="hint">Loading…</p></div>;
   const list = rows.filter((r) => show === "all" || r.status === "open");
   const groups = [...list.reduce((m, r) => { const k = key(r); const g = m.get(k); g ? g.push(r) : m.set(k, [r]); return m; }, new Map<string, Req[]>()).values()].sort((a, b) => b.length - a.length);
