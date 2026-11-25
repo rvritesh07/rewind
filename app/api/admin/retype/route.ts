@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRole, who } from "@/lib/whoServer";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { coreClient } from "@/lib/coreDb";
@@ -14,7 +15,7 @@ export async function POST(req: Request) {
   const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false },
   });
-  const [{ data: ok }, { data: me }] = await Promise.all([userClient.rpc("is_admin"), userClient.auth.getUser(token)]);
+  const w = await who(req, true); const ok = isAdminRole(w); const me = { user: w ? { id: w.uid } : null };
   if (!ok) return new NextResponse("Forbidden", { status: 403 });
   const b = await req.json().catch(() => ({}));
   const db = coreClient(me.user?.id || null);

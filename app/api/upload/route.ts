@@ -1,4 +1,5 @@
 import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
+import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   const user = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { headers: { Authorization: `Bearer ${token}` }, fetch: noStore }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: u } = await user.auth.getUser(token);
   if (!u?.user) return err(401, "Please sign in again.");
-  const { data: role } = await user.rpc("my_role"); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
+  const role = await roleOf({ id: u.user.id, email: u.user.email?.toLowerCase() || null, confirmed: !!u.user.email_confirmed_at }); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
   const sb = coreClient(u.user.id);
 
   const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string } | null;

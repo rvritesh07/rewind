@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminUser } from "@/lib/people";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { d1Batch } from "@/lib/d1";
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   const { data, error } = await anon.auth.getUser(token);
   if (error || !data.user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   const admin = adminClient();
-  const { data: isAdmin } = await admin.from("admins").select("user_id").eq("user_id", data.user.id).maybeSingle();
+  const isAdmin = await isAdminUser(data.user.id);
   if (isAdmin) return NextResponse.json({ error: "Admin accounts can't be deleted from here." }, { status: 403 });
   const del = await admin.auth.admin.deleteUser(data.user.id);
   if (!del.error) await d1Batch([...["upload_notices", "push_subs", "announcement_log", "saved_papers"].map((t) => ({ sql: `DELETE FROM ${t} WHERE user_id = ?`, params: [data.user.id] })),

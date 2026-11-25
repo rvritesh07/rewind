@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { who } from "@/lib/whoServer";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { coreClient } from "@/lib/coreDb";
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     global: { headers: { Authorization: `Bearer ${token}` }, fetch: (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" }) },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const [{ data: role }, { data: me }] = await Promise.all([userClient.rpc("my_role"), userClient.auth.getUser(token)]);
+  const w = await who(req, true); const role = w?.role || null; const me = { user: w ? { id: w.uid } : null };
   const actor = me.user?.id || null;
   const body = await req.json().catch(() => ({}));
   // uploaders and reviewers: only "check the Inbox again"; everything else here is for admins

@@ -1,5 +1,5 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { personOf, roleOf } from "@/lib/roles";
 
 export type StaffRole = "service" | "owner" | "admin" | "uploader" | "reviewer";
 /** The team role behind a request: a server job holding the service key, or a signed-in team member. Null = nobody. */
@@ -8,9 +8,7 @@ export async function requestRole(req: Request): Promise<StaffRole | null> {
   if (!token) return null;
   const svc = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (svc && token === svc) return "service";
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
-  const { data: u } = await sb.auth.getUser(token); if (!u?.user) return null;
-  const { data } = await sb.rpc("my_role"); return (data as StaffRole | null) || null;
+  return (await roleOf(await personOf(req))) as StaffRole | null;
 }
 const FULL: StaffRole[] = ["service", "owner", "admin"];
 /** Full admin (owner, admin) or a server job. */

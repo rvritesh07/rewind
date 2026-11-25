@@ -16,8 +16,8 @@ export type Hooks = { wantsBefore?: (table: string) => boolean; after?: (e: Writ
 const BOOLS = new Set(["memory_based", "has_solutions", "published", "has_content", "verified", "active", "auto_publish", "auto_create_subjects", "enabled", "ignore_robots"]);
 const JSONS = new Set(["suggested", "content", "program_rules", "variant_rules", "subject_rules", "adapter_state", "audience"]);
 // primary keys; a missing text id is made here (Postgres made it with gen_random_uuid)
-const PK: Record<string, string[]> = { saved_papers: ["user_id", "paper_id"], admins: ["user_id"], rate_hits: ["key", "bucket"] };
-const NO_UUID = new Set(["saved_papers", "admins", "rate_hits", "search_log", "categories"]);
+const PK: Record<string, string[]> = { saved_papers: ["user_id", "paper_id"], admins: ["user_id"], rate_hits: ["key", "bucket"], team: ["email"] };
+const NO_UUID = new Set(["saved_papers", "admins", "rate_hits", "search_log", "categories", "team", "team_log"]);
 // rows of these tables feed the search index
 const INDEXED = new Set(["papers", "subjects", "programs", "bodies", "categories"]);
 const COL = /^[a-z_][a-z0-9_]*$/;

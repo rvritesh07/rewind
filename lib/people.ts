@@ -24,14 +24,14 @@ let roles: { at: number; map: Map<string, string> } | null = null;
 /** user id → owner / admin / uploader / reviewer, for everyone on the team (the database's role_of). */
 export async function staffRoles(): Promise<Map<string, string>> {
   if (roles && Date.now() - roles.at < 60_000) return roles.map;
-  const sb = adminClient(); const map = new Map<string, string>();
-  const [{ data: admins }, { data: team }, us] = await Promise.all([sb.from("admins").select("user_id"), sb.from("team").select("email,role"), allUsers()]);
+  const map = new Map<string, string>();
+  const [admins, team, us] = await Promise.all([d1All<{ user_id: string }>("SELECT user_id FROM admins"), d1All<{ email: string; role: string }>("SELECT email, role FROM team"), allUsers()]);
   const byEmail = new Map((team || []).map((t: { email: string; role: string }) => [t.email.toLowerCase(), t.role]));
   for (const u of us) if (u.confirmed && u.email && byEmail.has(u.email)) map.set(u.id, byEmail.get(u.email)!);
   for (const a of admins || []) map.set((a as { user_id: string }).user_id, "owner");
   roles = { at: Date.now(), map }; return map;
 }
-export async function isAdminUser(uid: string) { const { data } = await adminClient().from("admins").select("user_id").eq("user_id", uid).maybeSingle(); return !!data; }
+export async function isAdminUser(uid: string) { return (await d1All("SELECT 1 FROM admins WHERE user_id = ?", [uid])).length > 0; }
 
 const words = (n: string) => n.split(/\s+/).filter(Boolean);
 const cap = (w: string) => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : "";

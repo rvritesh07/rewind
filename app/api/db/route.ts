@@ -38,6 +38,13 @@ export async function POST(req: Request) {
       for (const o of s.order || []) if (!COL.test(o.col)) return bad("Bad column");
       const w = await who(req, true); const act = s.action || "select";
       const deny = () => out({ data: null, error: { message: "permission denied", code: "42501" } });
+      // the team list and its log: owner / admin may look; only the owner changes the team; nobody edits the log or owners
+      if (s.table === "admins") return deny();
+      if (s.table === "team" || s.table === "team_log") {
+        if (act === "select") { if (!isAdminRole(w)) return out({ data: [], error: null, count: 0 }); }
+        else if (!(s.table === "team" && w?.role === "owner")) return deny();
+        return out(await apply(d1For(w?.uid || null).from(s.table), s));
+      }
       if (act === "select") {
         if (!isStaff(w)) {
           if (!(s.table in PUBLIC_READ)) return out({ data: [], error: null, count: 0 });

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAdminRole, who } from "@/lib/whoServer";
 import { createClient } from "@supabase/supabase-js";
 import { d1All, d1Run, uuid } from "@/lib/d1";
 import { audienceUsers, sendAnnouncement, type Audience } from "@/lib/pushServer";
@@ -11,9 +12,7 @@ const bad = (m: string, s = 400) => NextResponse.json({ error: m }, { status: s 
 async function admin(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
-  const uc = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
-  const [{ data: u }, { data: ok }] = await Promise.all([uc.auth.getUser(token), uc.rpc("is_admin")]);
-  return u?.user && ok ? u.user.id : null;
+  const w = await who(req, true); return isAdminRole(w) ? w!.uid : null;
 }
 
 // the history list

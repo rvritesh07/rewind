@@ -1,15 +1,16 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
-import { d1Batch, d1One } from "@/lib/d1";
+import { d1All, d1Batch, d1One } from "@/lib/d1";
 import { d1Client, type WriteEvent } from "@/lib/d1db";
-import { isAdminUser, leaderboard, leaderboardSummary, myUploadStats, myUploads, searchSummary, staffRoles, topContributors, uploaderFirstName } from "@/lib/people";
+import { logStaff, roleOfId } from "@/lib/roles";
+import { allUsers, isAdminUser, leaderboard, leaderboardSummary, myUploadStats, myUploads, searchSummary, staffRoles, topContributors, uploaderFirstName } from "@/lib/people";
 
 // Where Rewind's catalogue and papers are saved. CORE_ON = true: Cloudflare D1 is the home of these tables (written
 // there directly, with the activity log and notifications done here instead of by Supabase triggers). Supabase keeps
 // sign-in, the team list and the activity log until those move too.
 export const CORE_ON = true;
-export const CORE_TABLES = new Set(["categories", "bodies", "programs", "subjects", "papers", "exam_notes", "crawl_sources", "crawl_items", "search_log", "paper_catalog"]);
+export const CORE_TABLES = new Set(["categories", "bodies", "programs", "subjects", "papers", "exam_notes", "crawl_sources", "crawl_items", "search_log", "paper_catalog", "team", "team_log", "admins"]);
 
 // ---- what Supabase triggers used to do (log_papers, log_inbox, notify_published, notify_rejected)
 async function paperWhat(p: Record<string, unknown>) {
@@ -17,8 +18,7 @@ async function paperWhat(p: Record<string, unknown>) {
   return [r?.s, r ? `${r.g} · ${r.b}` : null, p.year, p.variant !== "Main exam" ? p.variant : null].filter(Boolean).join(" · ") || "a paper";
 }
 async function log(uid: unknown, act: string, what: string, ref: unknown) {
-  if (!uid) return; // the database only logged team members; log_staff_action checks the role the same way
-  await adminClient().rpc("log_staff_action", { uid, act, what: what.slice(0, 300), ref: ref || null }).then(() => {}, () => {});
+  await logStaff(uid ? String(uid) : null, act, what, ref ? String(ref) : null); // only team members are logged
 }
 async function label(p: Record<string, unknown>) {
   const r = await d1One<{ title: string; detail: string }>(`SELECT s.name title, g.name || ' · ' || COALESCE(b.short_name, b.name) || ' · ' || p.year || CASE WHEN p.variant <> 'Main exam' THEN ' · ' || p.variant ELSE '' END detail
@@ -48,6 +48,11 @@ function afterWrite(actor: string | null) {
         if (wentLive && p.uploaded_by && p.origin === "upload" && !staff.has(String(p.uploaded_by))) await notify({ user_id: String(p.uploaded_by), kind: "published", paper_id: String(p.id), ...await label(p) });
       }
     }
+    if (e.table === "team") { // the team list (owner only): who was added, removed or given a new role
+      if (e.act === "delete") for (const m of e.rows) await log(actor, "removed from team", String(m.email), null);
+      else if (e.act === "update") { const old = new Map(e.before.map((r) => [r.email, r])); for (const m of e.rows) await log(actor, "changed role", `${m.email}: ${old.get(m.email)?.role} → ${m.role}`, null); }
+      else for (const m of e.rows) await log(actor, "added to team", `${m.email} as ${m.role}`, null);
+    }
     if (e.table === "crawl_items" && e.act === "update") {
       const before = new Map(e.before.map((r) => [r.id, r]));
       for (const it of e.rows) {
@@ -60,7 +65,7 @@ function afterWrite(actor: string | null) {
     }
   };
 }
-const wantsBefore = (t: string) => t === "papers" || t === "crawl_items";
+const wantsBefore = (t: string) => t === "papers" || t === "crawl_items" || t === "team";
 
 /** The D1 query client, acting for `actor` (the signed-in team member, for the activity log). */
 export function d1For(actor: string | null = null) {
@@ -79,6 +84,13 @@ const RPC: Record<string, (a: Args, actor: string | null) => Promise<unknown>> =
   search_summary: (a) => searchSummary(Number(a.p_days) || 14),
   my_upload_stats: async (_a, me) => (me ? [await myUploadStats(me)] : []),
   my_uploads: async (_a, me) => (me ? myUploads(me) : []),
+  my_role: (_a, me) => roleOfId(me),
+  is_admin: async (_a, me) => { const r = await roleOfId(me); return r === "owner" || r === "admin"; },
+  team_joined: async (_a, me) => {
+    const r = await roleOfId(me); if (r !== "owner" && r !== "admin") return [];
+    const [team, us] = await Promise.all([d1All<{ email: string }>("SELECT email FROM team"), allUsers()]);
+    const ok = new Set(us.filter((u) => u.confirmed && u.email).map((u) => u.email)); return team.map((t) => ({ email: t.email, joined: ok.has(t.email) }));
+  },
 };
 export const hasCoreRpc = (name: string) => CORE_ON && name in RPC;
 export async function coreRpc(name: string, args: Args, actor: string | null) {

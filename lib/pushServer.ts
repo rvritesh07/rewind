@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { logStaff } from "@/lib/roles";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { SITE } from "@/lib/site";
 import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
@@ -126,7 +127,7 @@ export async function sendAnnouncement(id: string) {
       for (let i = 0; i < us.length; i += 40) await d1Run(`INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES ${us.slice(i, i + 40).map(() => "(?, ?)").join(",")}`, us.slice(i, i + 40).flatMap((u) => [a.id, u]));
     }
     await d1Run("UPDATE announcements SET status = 'sent', sent_at = ?, reached = ?, delivered = ?, skipped = ? WHERE id = ?", [now(), okUsers.size, ok, users.length - allowed.length, a.id]);
-    if (!test && a.created_by) await adminClient().rpc("log_staff_action", { uid: a.created_by, act: "sent notification", what: `${a.title} → ${a.audience_label || "Everyone"}`, ref: a.id }).then(() => {}, () => {});
+    if (!test && a.created_by) await logStaff(a.created_by, "sent notification", `${a.title} → ${a.audience_label || "Everyone"}`, a.id);
     return { reached: okUsers.size, delivered: ok, skipped: users.length - allowed.length };
   } catch (e) {
     await d1Run("UPDATE announcements SET status = 'failed' WHERE id = ?", [a.id]).catch(() => {});
