@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { isR2, r2On, r2Signed } from "@/lib/r2";
 import { downloadLimit } from "@/lib/rateLimit";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { coreClient } from "@/lib/coreDb";
 
 export const dynamic = "force-dynamic";

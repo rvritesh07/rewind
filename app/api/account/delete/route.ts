@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
 import { isAdminUser } from "@/lib/people";
-import { createClient } from "@supabase/supabase-js";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { d1Batch } from "@/lib/d1";
 
 // Deletes the signed-in student's account (their saved list goes with it; papers they shared stay, without their name).

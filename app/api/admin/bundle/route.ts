@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { coreClient } from "@/lib/coreDb";
 import { isStaffRequest } from "@/lib/storageAuth";
 import { who } from "@/lib/whoServer";

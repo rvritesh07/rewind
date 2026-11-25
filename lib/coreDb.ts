@@ -1,6 +1,5 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { d1All, d1Batch, d1One } from "@/lib/d1";
 import { d1Client, type WriteEvent } from "@/lib/d1db";
 import { logStaff, roleOfId } from "@/lib/roles";
@@ -98,11 +97,13 @@ export async function coreRpc(name: string, args: Args, actor: string | null) {
   catch (e) { return { data: null, error: { message: (e as Error).message } }; }
 }
 
+// Everything Rewind keeps is on D1 now; asking for anything else is a mistake in the code, so it fails loudly.
+const NOWHERE = new Proxy({}, { get: (_t, p) => (p === "then" ? undefined : () => { throw new Error(`not on Cloudflare: ${String(p)}`); }) }) as unknown as SupabaseClient;
 /**
- * A drop-in for the Supabase service client: catalogue / paper tables and the functions above go to D1, everything
- * else (sign-in, storage, team, rate limits) still to Supabase. `actor` = who is doing it, for the activity log.
+ * A drop-in for the old Supabase service client: the tables and functions above, all on D1.
+ * `actor` = who is doing it, for the activity log. (Jobs may still pass their own `base` for anything else.)
  */
-export function coreClient(actor: string | null = null, base: SupabaseClient = adminClient()): SupabaseClient {
+export function coreClient(actor: string | null = null, base: SupabaseClient = NOWHERE): SupabaseClient {
   if (!CORE_ON) return base;
   const d1 = d1For(actor);
   return new Proxy(base, {

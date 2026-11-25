@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { isAdminRole, who } from "@/lib/whoServer";
-import { createClient } from "@supabase/supabase-js";
 import { d1All, d1Run, uuid } from "@/lib/d1";
 import { audienceUsers, sendAnnouncement, type Audience } from "@/lib/pushServer";
 

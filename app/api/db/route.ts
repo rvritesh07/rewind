@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { getPapersByIds } from "@/lib/data";
 import { RPCS, TABLES, type Spec } from "@/lib/db/spec";
 import { CORE_ON, CORE_TABLES, coreRpc, d1For, hasCoreRpc } from "@/lib/coreDb";
 import { isAdminRole, isStaff, who } from "@/lib/whoServer";
@@ -18,13 +18,9 @@ export const dynamic = "force-dynamic";
 const COL = /^[a-z_][a-z0-9_]*$/;
 
 export async function POST(req: Request) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return NextResponse.json({ data: null, error: { message: "Not configured" } }, { status: 503 });
   const s = (await req.json().catch(() => null)) as Spec | null;
   const bad = (m: string) => NextResponse.json({ data: null, error: { message: m } }, { status: 400 });
   if (!s) return bad("Bad request");
-  const auth = req.headers.get("authorization");
-  const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: auth ? { Authorization: auth } : {}, fetch: (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" }) } });
   try {
     if (s.rpc && hasCoreRpc(s.rpc)) {
       if (!RPCS.has(s.rpc)) return bad("Unknown function");
@@ -56,15 +52,9 @@ export async function POST(req: Request) {
       }
       return out(await apply(d1For(w?.uid || null).from(s.table), s));
     }
-    if (s.rpc) {
-      if (!RPCS.has(s.rpc)) return bad("Unknown function");
-      const r = await sb.rpc(s.rpc, s.args || {});
-      return out(r);
-    }
-    if (!s.table || !TABLES.has(s.table)) return bad("Unknown table");
-    for (const f of s.filters || []) if (!COL.test(f.col)) return bad("Bad column");
-    for (const o of s.order || []) if (!COL.test(o.col)) return bad("Bad column");
-    return out(await apply(sb.from(s.table), s));
+    // saved papers list: published papers by id, from the same D1 reader the pages use
+    if (s.rpc === "papers_by_ids") return out({ data: await getPapersByIds(Array.isArray(s.args?.p_ids) ? (s.args!.p_ids as unknown[]).map(String).slice(0, 500) : []), error: null });
+    return bad(s.rpc ? "Unknown function" : "Unknown table");
   } catch (e) {
     return NextResponse.json({ data: null, error: { message: (e as Error).message } }, { status: 500 });
   }

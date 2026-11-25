@@ -1,6 +1,5 @@
 import webpush from "web-push";
 import { logStaff } from "@/lib/roles";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { SITE } from "@/lib/site";
 import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
 

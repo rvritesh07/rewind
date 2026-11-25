@@ -2,14 +2,13 @@
 // What students typed into search. Two views: the most frequent searches, and the ones that found nothing (papers to
 // add, or words the search should understand).
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/db/client";
 import { fmtDate } from "./shared";
 
 type Row = { q: string; n: number; zero: number; last_at: string };
 export default function Searches() {
-  const sb = supabase();
   const [rows, setRows] = useState<Row[] | null>(null); const [days, setDays] = useState(14); const [view, setView] = useState<"top" | "none">("top");
-  useEffect(() => { setRows(null); sb?.rpc("search_summary", { p_days: days }).then(({ data }) => setRows((data || []) as Row[])); }, [sb, days]);
+  useEffect(() => { setRows(null); db.rpc("search_summary", { p_days: days }).then(({ data }) => setRows((data || []) as Row[])); }, [days]);
   const all = rows || [];
   const list = view === "none" ? all.filter((r) => r.zero > 0) : [...all].sort((a, b) => b.n - a.n);
   const total = all.reduce((a, r) => a + r.n, 0), empty = all.reduce((a, r) => a + r.zero, 0);

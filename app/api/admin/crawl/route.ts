@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { who } from "@/lib/whoServer";
-import { createClient } from "@supabase/supabase-js";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { coreClient } from "@/lib/coreDb";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
@@ -17,10 +15,6 @@ export const maxDuration = 60;
 export async function POST(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return new NextResponse("Unauthorized", { status: 401 });
-  const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    global: { headers: { Authorization: `Bearer ${token}` }, fetch: (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" }) },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
   const w = await who(req, true); const role = w?.role || null; const me = { user: w ? { id: w.uid } : null };
   const actor = me.user?.id || null;
   const body = await req.json().catch(() => ({}));
@@ -67,7 +61,7 @@ export async function POST(req: Request) {
 }
 
 // Dry run of a source: a saved one (sourceId) or the settings being edited (source). Reads pages, writes nothing.
-async function test(db: ReturnType<typeof adminClient>, body: { sourceId?: string; source?: Partial<Source>; download?: boolean }) {
+async function test(db: ReturnType<typeof coreClient>, body: { sourceId?: string; source?: Partial<Source>; download?: boolean }) {
   try {
     let s = body.source as Source | undefined;
     if (body.sourceId) { const { data, error } = await db.from("crawl_sources").select("*").eq("id", body.sourceId).single(); if (error) throw new Error(error.message); s = { ...(data as Source), ...(body.source || {}) }; }

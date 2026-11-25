@@ -1,13 +1,12 @@
 import "server-only";
-import { adminClient } from "@/lib/supabaseAdmin";
 
 // The website's own tables on Cloudflare D1 (notifications, announcements, push keys…), through the data service's
 // /q endpoint. Server only: the key never reaches a browser.
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 let key = process.env.DATA_SYNC_KEY || "";
 export async function syncKey() {
-  if (!key) { const { data } = await adminClient().rpc("d1_sync_key"); key = typeof data === "string" ? data : ""; }
-  if (!key) throw new Error("data service key unavailable");
+  if (!key) key = process.env.DATA_SYNC_KEY || "";
+  if (!key) throw new Error("DATA_SYNC_KEY is not set");
   return key;
 }
 export const isSyncKey = async (k: string | null) => !!k && k === (await syncKey().catch(() => ""));

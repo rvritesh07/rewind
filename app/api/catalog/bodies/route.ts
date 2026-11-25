@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { coreClient } from "@/lib/coreDb";
 
 // The universities and boards a student can pick from on the upload page (public names only).

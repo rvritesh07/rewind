@@ -4,8 +4,7 @@ import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
-import { createClient } from "@supabase/supabase-js";
-import { adminClient } from "@/lib/supabaseAdmin";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { coreClient } from "@/lib/coreDb";
 import { deletePaperFiles } from "@/lib/paperFiles";
 import { parsePaper, scoreContent } from "@/lib/rebuild/parse";
@@ -199,7 +198,7 @@ type Res = { http: number; body: Record<string, unknown> };
 const J = (body: object): Res => ({ http: 200, body: body as Record<string, unknown> });
 const E = (http: number, error: string): Res => ({ http, body: { error } });
 
-async function review(sb: ReturnType<typeof adminClient>, id: Identity, content: unknown, fileName: string, filePath: string | null, fileSize: number | undefined, uid: string, reason: string, summary: object): Promise<Res> {
+async function review(sb: SupabaseClient, id: Identity, content: unknown, fileName: string, filePath: string | null, fileSize: number | undefined, uid: string, reason: string, summary: object): Promise<Res> {
   const { error } = await sb.from("crawl_items").insert({
     source_id: null, url: `upload:${crypto.randomUUID()}`, entry: "", link_text: fileName, status: "review", reason, content, uploaded_by: uid,
     file_path: filePath, file_size: filePath ? fileSize || null : null,
@@ -210,7 +209,7 @@ async function review(sb: ReturnType<typeof adminClient>, id: Identity, content:
 }
 
 // Creates the body / course / subject when they are not in the catalogue yet. Returns the subject id.
-async function ensureCatalog(sb: ReturnType<typeof adminClient>, id: Identity): Promise<string> {
+async function ensureCatalog(sb: SupabaseClient, id: Identity): Promise<string> {
   let bodyId = id.body_id;
   if (!bodyId && id.newBody) {
     if (id.newBody.category_id === "universities") await sb.from("categories").upsert({ id: "universities", name: "Universities", name_hi: "विश्वविद्यालय", sort: 3 }, { onConflict: "id", ignoreDuplicates: true });

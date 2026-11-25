@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
-import { adminClient } from "@/lib/supabaseAdmin";
 import { d1Run } from "@/lib/d1";
 
 // A signed-in student's phone / browser allowed notifications: remember where to send them.

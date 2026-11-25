@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
-import { createClient } from "@supabase/supabase-js";
 import { d1All, d1Run, marks } from "@/lib/d1";
 
 // A signed-in student's unseen upload pop-ups (kept on Cloudflare D1), and marking them seen.
