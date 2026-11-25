@@ -6,7 +6,6 @@ import { getFacetsPacked } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
 import { SITE } from "@/lib/site";
-import { loc } from "@/lib/util";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
 import RequestPaper from "@/components/RequestPaper";
@@ -24,14 +23,6 @@ export default async function SkyHome() {
   const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
-  // most-used subjects (body + class + subject) for the quick picks
-  const subj = new Map<string, { n: number; label: string; sub: string; href: string }>();
-  for (const f of facets) {
-    const k = `${f.body_id}|${f.program_id}|${f.subject_id}`; const cur = subj.get(k);
-    if (cur) cur.n += f.n;
-    else subj.set(k, { n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${f.body_short} ${f.program}`, href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}` });
-  }
-  const quick = [...subj.values()].sort((a, b) => b.n - a.n).slice(0, 4);
   const lead = top[0];
 
   return (
@@ -65,20 +56,6 @@ export default async function SkyHome() {
         {lbs.students >= 10 && <p className="sky-lbstat">{hi ? <>अब तक <b>{lbs.students}</b> स्टूडेंट्स ने <b>{lbs.papers}</b> पेपर शेयर किए</> : <>So far, <b>{lbs.students}</b> {lbs.students === 1 ? "student has" : "students have"} shared <b>{lbs.papers}</b> papers</>}</p>}
         <div className="sky-cta"><Link className="sky-btn w" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
       </div></div></section>
-
-      <section className="wrap sky-why">
-        <div className="sky-head"><div><span className="sky-eye">{hi ? "स्टूडेंट्स Rewind क्यों इस्तेमाल करते हैं" : "Why students use Rewind"}</span><h2>{hi ? <>रिवीज़न वीक के लिए सब कुछ, <i>बिना रुकावट</i></> : <>Everything for revision week, <i>nothing in the way</i></>}</h2></div></div>
-        <div className="sky-bento">
-          <div className="bx"><div className="vis">{[["2026", true], ["2025", false], ["2024", false]].map(([y, on]) => <div className="yrow" key={String(y)}><span className={`y${on ? " on" : ""}`}>{y}</span><span><b>{quick[0] ? quick[0].label : "Chemistry"}</b><small>{quick[0] ? quick[0].sub : ""}{hi ? " · सभी सेट" : " · every set"}</small></span><em>↓</em></div>)}</div>
-            <h3>{hi ? "हर साल, एक साथ" : "Every year, side by side"}</h3><p>{hi ? "विषय चुनें, हमारे पास जितने साल हैं सब एक साथ देखें।" : "Pick a subject, see every year we have at once."}</p></div>
-          <div className="bx"><div className="vis"><div className="phone"><div className="bar" /><b>CHEMISTRY</b><i>Class XII · Set 56/1/1</i><div className="ln" /><div className="ln s" /><div className="ln" /><div className="ln s" /><span className="tap">{hi ? "एक टैप में खुला" : "Opened in 1 tap"}</span></div></div>
-            <h3>{hi ? "एक टैप में खुलता है" : "Opens in a tap"}</h3><p>{hi ? "फ़ोन पर पढ़ें, न ऐप न अकाउंट।" : "Read on your phone, no app or account needed."}</p></div>
-          <div className="bx"><div className="vis"><div className="chat"><div className="b in">{hi ? "भाई CBSE 12 केमिस्ट्री के पेपर हैं?" : "anyone has CBSE 12 chem papers?"}</div><div className="b out"><span className="lp"><span className="th" /><span><b>Chemistry · CBSE Class 12</b><small>rewind · free PDF</small></span></span>{hi ? "सारे साल यहाँ" : "all years here"}</div></div></div>
-            <h3>{hi ? "क्लास के साथ शेयर करें" : "Share with your class"}</h3><p>{hi ? "WhatsApp ग्रुप में एक लिंक, हर साल अंदर।" : "One link to your WhatsApp group, every year inside."}</p></div>
-          <div className="bx"><div className="vis"><div className="upl"><div className="thumbs"><i /><i /><i /><i className="add">+</i></div><div className="prog"><span /></div><small>{hi ? "फ़ोटो पढ़ रहे हैं…" : "Reading your photos…"}</small></div></div>
-            <h3>{hi ? "एक पेपर लौटाएँ" : "Give back a paper"}</h3><p>{hi ? "पिछले साल का पेपर फ़ोटो लें, बाकी हम करेंगे।" : "Snap last year's paper. We clean and file it for you."}</p></div>
-        </div>
-      </section>
 
       <section className="wrap"><div className="sky-takeoff">
         <span className="sky-eye">{hi ? "योगदान" : "Contribute"}</span>

@@ -30,7 +30,7 @@ const T = {
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "Hi, I'm Revi.", helloS: "Show me any question paper — photos or a PDF — and I'll work through every question with you, step by step.",
     cam: "Take photos", pick: "Choose photos or PDF", tips: ["One page per photo", "Good light, flat page", "Up to 10 pages"],
-    another: "Try another paper", signT: "Sign in to use Revi", signS: "Revi is free for every Rewind student. Sign in once and it works on any paper — your own photos too.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
+    another: "Try another paper", signT: "Sign in to use Revi", signS: "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — Rewind का पेपर साथी", who: "Rewind का पेपर साथी",
@@ -45,7 +45,7 @@ const T = {
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "नमस्ते, मैं Revi हूँ।", helloS: "कोई भी प्रश्न पत्र दिखाइए — फ़ोटो या PDF — मैं हर प्रश्न स्टेप-बाय-स्टेप हल करूँगा।",
     cam: "फ़ोटो खींचें", pick: "फ़ोटो या PDF चुनें", tips: ["हर फ़ोटो में एक पेज", "अच्छी रोशनी, सीधा पेज", "10 पेज तक"],
-    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें — हर पेपर पर, आपकी अपनी फ़ोटो पर भी।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
+    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
 
@@ -206,7 +206,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
 
             <div className="rv-main">
               {me === false && <div className="rv-hello">
-                <ReviMark size={92} />
+                <ReviMark size={70} tile={false} />
                 <h3>{t.signT}</h3><p>{t.signS}</p>
                 <div className="rv-pick">
                   <a className="rv-btn big" href={`/account?mode=signin&next=${encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/")}`}>{t.signIn}</a>
@@ -215,14 +215,14 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
               </div>}
               {me !== false && <>
               {state === "loading" && <div className="rv-read">
-                <ReviMark size={88} mode="think" />
+                <ReviMark size={66} mode="think" tile={false} />
                 <b>{paperId ? t.readingPaper : t.readingYours}</b>
                 <div className="rv-tapebar" aria-hidden="true"><i style={{ width: prog?.total ? `${Math.max(6, pct)}%` : undefined }} className={prog?.total ? "" : "loop"} /></div>
                 <small>{prog && prog.total > 1 ? `${t.page(Math.min(prog.done + 1, prog.total), prog.total)} · ` : ""}{t.firstTime}</small>
               </div>}
 
               {!paperId && me && state === "idle" && qs === null && <div className="rv-hello">
-                <ReviMark size={92} />
+                <ReviMark size={70} tile={false} />
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
                 <div className="rv-pick">
                   <button type="button" className="rv-btn big" onClick={() => camIn.current?.click()}>{Cam}{t.cam}</button>
@@ -233,9 +233,9 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>}
 
-              {state === "scan" && <div className="rv-note"><ReviMark size={56} />{t.scan}</div>}
-              {state === "error" && <div className="rv-note"><ReviMark size={56} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
-              {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={56} />{t.none}</div>}
+              {state === "scan" && <div className="rv-note"><ReviMark size={44} tile={false} />{t.scan}</div>}
+              {state === "error" && <div className="rv-note"><ReviMark size={44} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
+              {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={44} tile={false} />{t.none}</div>}
 
               {state === "idle" && qs && qs.length > 0 && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
                 <li key={q.key} className={`rv-q${s.a && s.open ? " open" : ""}`}>

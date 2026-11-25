@@ -3,7 +3,7 @@ import { db } from "@/lib/db/client";
 import SignInFlow from "./auth/SignInFlow";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
 // Email + password for everyone; Google and one-time email links when they are switched on.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SITE_KEY, Turnstile } from "./Turnstile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -82,6 +82,7 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
   type Up = { id: string; subject: string; body: string; program: string; year: number; variant: string; published: boolean };
   const [ups, setUps] = useState<Up[] | null>(null);
   const [delText, setDelText] = useState("");
+  const fresh = useRef(false); // a sign-in happened on this page
   useEffect(() => { if (!sb || !user) return; db.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
   const [reqs, setReqs] = useState<Rq[]>([]);
@@ -90,7 +91,7 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
   useEffect(() => {
     if (!sb) { setUser(null); return; } startSync();
     sb.auth.getUser().then(({ data }) => setUser(data.user ?? null));
-    const { data: sub } = sb.auth.onAuthStateChange((e, s) => { setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
+    const { data: sub } = sb.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_IN") fresh.current = true; setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
     if (/type=recovery/.test(window.location.hash)) setMode("reset");
     return () => { sub.subscription.unsubscribe(); };
   }, [sb]);
@@ -105,7 +106,9 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
   };
   const here = () => `${typeof window !== "undefined" ? window.location.origin : SITE.url}/account`;
   useEffect(() => { nextPath(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (user && mode !== "reset") { const n = nextPath(); if (n) { try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
+  // just signed in (password, Google, or an email link): straight to where they were going, else the home page.
+  // Opening this page while already signed in still shows the account.
+  useEffect(() => { if (user && mode !== "reset") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;

@@ -97,7 +97,6 @@ html.admin-on .rv-dock { display: none }
 
 /* hello (upload), reading and notes */
 .rv-hello, .rv-read, .rv-note { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 34px 12px 16px }
-.rv-hello .rv-mark, .rv-read .rv-mark { filter: drop-shadow(0 8px 16px rgba(30,79,216,.22)) drop-shadow(0 1px 2px rgba(14,26,58,.14)) }
 html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 400 2.1rem/1.05 var(--nf-instrument), var(--nf-source-serif), Georgia, serif; color: var(--ink) }
 .rv-hello p { margin: 0; max-width: 34ch; color: var(--ink-2); line-height: 1.55 }
 .rv-pick { display: grid; gap: 10px; width: min(330px, 100%); margin-top: 12px }
@@ -117,7 +116,7 @@ html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 400 2.1rem/1.05 var(--nf-ins
   @keyframes rvup { from { transform: translateY(40px); opacity: 0 } }
   .rv-pull { display: block; position: absolute; top: 0; left: 0; right: 0; height: 30px; z-index: 2; touch-action: none; cursor: grab }
   .rv-grip { display: block; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line) }
-  .rv-xfloat { display: none }
+  .rv-xfloat { top: 10px; right: 10px; z-index: 3 }
   .rv-sheet { padding-top: 20px }
     .rv-bar { margin: 10px 12px 2px } .rv-main { padding: 8px 12px 24px }
   .rv-qrow { padding: 14px 14px 12px; border-radius: 18px }
