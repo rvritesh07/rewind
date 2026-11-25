@@ -19,7 +19,8 @@ let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
 
 const BUCKET = "papers";
-const MAX_PDF = 60 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024; // some official scans (UPSC) are 40–55 MB
+const MAX_PDF = 60 * 1024 * 1024, MAX_ZIP = 80 * 1024 * 1024;
+const isRar = (b: Uint8Array) => b[0] === 0x52 && b[1] === 0x61 && b[2] === 0x72 && b[3] === 0x21; // "Rar!"
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const rand = () => Math.random().toString(36).slice(2, 10);
 
@@ -292,8 +293,8 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
     return;
   }
 
-  if (path.endsWith(".zip") && !it.entry) {
-    const zip = await JSZip.loadAsync(await getBinary(it.url, MAX_ZIP, { skipRobots: !!s.ignore_robots }));
+  if ((path.endsWith(".zip") || path.endsWith(".rar")) && !it.entry) {
+    const raw = await getBinary(it.url, MAX_ZIP, { skipRobots: !!s.ignore_robots });
     // every PDF inside, also inside ZIPs packed in this ZIP (two levels: "2023.zip/BA Hons.zip/History.pdf")
     const pdfs: Array<{ name: string; read: () => Promise<Uint8Array> }> = [];
     const walk = async (z: JSZip, prefix: string, depth: number) => {
@@ -303,8 +304,16 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
         else if (/\.zip$/i.test(f.name) && depth < 2) { try { await walk(await JSZip.loadAsync(await f.async("uint8array")), `${prefix}${f.name}/`, depth + 1); } catch { /* broken inner ZIP */ } }
       }
     };
-    await walk(zip, "", 0);
-    if (!pdfs.length) { sum.skipped++; await done({ status: "skipped", reason: "ZIP has no PDFs" }); return; }
+    if (isRar(raw)) { // RAR sets (some universities pack a year's papers this way)
+      const { createExtractorFromData } = await import("node-unrar-js");
+      const ex = await createExtractorFromData({ data: raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer });
+      for (const f of ex.extract({ files: (h) => !h.flags.directory && /\.(pdf|zip)$/i.test(h.name) }).files) {
+        const bytes = f.extraction; if (!bytes) continue; const name = f.fileHeader.name.replace(/\\/g, "/");
+        if (/\.pdf$/i.test(name)) pdfs.push({ name, read: async () => bytes });
+        else { try { await walk(await JSZip.loadAsync(bytes), `${name}/`, 1); } catch { /* broken inner ZIP */ } }
+      }
+    } else await walk(await JSZip.loadAsync(raw), "", 0);
+    if (!pdfs.length) { sum.skipped++; await done({ status: "skipped", reason: "Archive has no PDFs" }); return; }
     let opened = 0;
     for (const f of pdfs) {
       // out of time: the ZIP stays queued; next run skips the PDFs already recorded and carries on
@@ -322,7 +331,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
         sum.errors++; await sb.from("crawl_items").update({ status: "error", reason: (e as Error).message.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", child.id);
       }
     }
-    sum.skipped++; await done({ status: "skipped", reason: `ZIP opened: ${pdfs.length} PDF(s) filed separately` });
+    sum.skipped++; await done({ status: "skipped", reason: `Archive opened: ${pdfs.length} PDF(s) filed separately` });
     return;
   }
   if (!path.endsWith(".pdf") && !it.entry) {
