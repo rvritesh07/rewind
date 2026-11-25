@@ -1,0 +1,118 @@
+// Crawler sources set up from code: official question-paper pages of universities and exam bodies that are in Rewind's
+// catalogue. Running this file adds the courses each source needs and saves the source (matched by its address), then
+// marks it "Try" so the dry-run job (scripts/try-sources.ts) reads it next. Nothing is published by this file.
+//   DATA_SYNC_KEY=… node --conditions=react-server --import tsx scripts/sources.ts
+// Rules for adding a site: official pages only (the university / board itself), robots.txt is respected (the crawler checks it
+// on every page), and only real exam papers (syllabus, answer keys, notices are excluded).
+import { coreClient } from "../lib/coreDb";
+
+type Prog = { name: string; level?: string; match: string };
+export type Def = {
+  body: string;                 // the university / exam body, by its exact name in the catalogue
+  name: string; url: string;
+  link_pattern: string; follow_pattern?: string; exclude_pattern?: string; include_pattern?: string; max_pages?: number;
+  programs?: Prog[];            // created when missing; "match" (tested on address + text) files a paper under it
+  default_program?: string;     // name of one of programs
+  variant_rules?: { match: string; variant?: string; year?: number | string; language?: string }[];
+  subject_rules?: { match: string; subject: string; on?: "url"; program?: string }[];
+  default_variant?: string; default_language?: string; min_year?: number;
+  row_selector?: string; label_selector?: string; heading_selector?: string;
+  auto_publish?: boolean; enabled?: boolean;
+};
+
+const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|scheme|brochure|poster|notice|circular|date[ _-]?sheet|time[ _-]?table|result|admit|prospectus|mock)";
+
+export const SOURCES: Def[] = [
+  {
+    body: "Indira Gandhi National Open University",
+    name: "IGNOU term-end papers (webservices.ignou.ac.in) — BCA, MCA, BA/B.Com/B.Sc, B.Com, MBA",
+    url: "https://webservices.ignou.ac.in/Pre-Question/",
+    // session pages since June 2022, and the school pages inside them
+    follow_pattern: "webservices\\.ignou\\.ac\\.in/Pre-Question/Question%20Papers?%20(June|Jun|December|Dec)%20(202[2-9])/[^?]*\\.htm$",
+    link_pattern: "/(BCA|MCA_NEW|BAG-BCOMG-BSCG|B\\.COM|MBA-MBF)/[^/]+\\.pdf$",
+    exclude_pattern: EXCLUDE, max_pages: 260, min_year: 2022,
+    programs: [
+      { name: "BCA", level: "ug", match: "/BCA/" },
+      { name: "MCA", level: "pg", match: "/MCA_NEW/" },
+      { name: "BA / B.Com / B.Sc (CBCS)", level: "ug", match: "/BAG-BCOMG-BSCG/" },
+      { name: "B.Com", level: "ug", match: "/B\\.COM/" },
+      { name: "MBA", level: "pg", match: "/MBA-MBF/" },
+    ],
+    variant_rules: [{ match: "(June|Jun)(%20| )20\\d\\d", variant: "June TEE" }, { match: "(December|Dec)(%20| )20\\d\\d", variant: "December TEE" }],
+    // "3. BCS-11 Computer Basics and PC Software Jun 23" → "BCS-11 Computer Basics and PC Software"
+    subject_rules: [{ match: "^\\s*\\d+\\s*\\.?\\s*([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(.+?)\\s+(Jun|June|Dec|December)\\w*\\W*\\d{2,4}\\s*$", subject: "$1 $2" },
+      { match: "^\\s*\\d+\\s*\\.?\\s*([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(.+?)\\s*$", subject: "$1 $2" }],
+    row_selector: "tr", label_selector: "&",
+    auto_publish: true,
+  },
+  {
+    body: "Vardhman Mahaveer Open University, Kota",
+    name: "VMOU Kota question bank (online.vmou.ac.in)",
+    url: "https://online.vmou.ac.in/QB.aspx",
+    link_pattern: "/QuestionBank/[^/]+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1,
+    programs: [
+      { name: "BA", level: "ug", match: "\\bBA-(I|II|III)\\b" }, { name: "B.Com", level: "ug", match: "\\bB\\.?COM\\b" },
+      { name: "B.Sc", level: "ug", match: "\\bB\\.?SC\\b" }, { name: "MA", level: "pg", match: "\\bMA\\b" },
+    ],
+    default_variant: "Question bank",
+    row_selector: "tr", label_selector: "td:nth-of-type(3)", heading_selector: "td:nth-of-type(2)",
+    auto_publish: false, // no year on the page: these wait in the Inbox
+  },
+  {
+    body: "Smt. Nathibai Damodar Thackersey Women's University, Mumbai",
+    name: "SNDT old question papers (sndt.ac.in)",
+    url: "https://sndt.ac.in/node/674",
+    link_pattern: "/old-question-papers/.+\\.(pdf|zip)$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2018,
+    programs: [
+      { name: "BA", level: "ug", match: "\\b(b\\.?a|ba)\\b[- ]+(i|ii|iii|1|2|3)\\b|\\bba-" }, { name: "B.Com", level: "ug", match: "\\bb\\.?com\\b" },
+      { name: "MA", level: "pg", match: "\\bm\\.?a\\b|\\bma-" }, { name: "M.Com", level: "pg", match: "\\bm\\.?com\\b" },
+      { name: "PG Diploma", level: "pg", match: "pg[- ]?diploma" }, { name: "Certificate course", level: "ug", match: "certificate" },
+    ],
+    auto_publish: false,
+  },
+  {
+    body: "University of Kerala, Thiruvananthapuram",
+    name: "University of Kerala previous question papers (keralauniversity.ac.in)",
+    url: "https://www.keralauniversity.ac.in/previous-qp",
+    link_pattern: "/downloads/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|model", max_pages: 1, min_year: 2018,
+    programs: [
+      { name: "B.Ed", level: "pg", match: "\\bB\\.?Ed\\b" }, { name: "B.Tech", level: "ug", match: "\\bB\\.?Tech\\b" },
+      { name: "M.Sc", level: "pg", match: "\\bM\\.?\\s?Sc\\b" }, { name: "MA", level: "pg", match: "\\bM\\.A\\b|\\bMA\\b" },
+      { name: "Ph.D entrance", level: "pg", match: "Ph\\.?D" },
+    ],
+    auto_publish: false,
+  },
+];
+
+// ---- save them
+const sb = coreClient(null);
+const one = async <T>(q: PromiseLike<{ data: T | null; error: { message: string } | null }>) => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data; };
+async function main() {
+  const only = process.argv.slice(2);
+  for (const d of SOURCES.filter((x) => !only.length || only.some((o) => x.url.includes(o)))) {
+    const body = await one(sb.from("bodies").select("id,name").eq("name", d.body).maybeSingle()) as { id: string } | null;
+    if (!body) { console.log(`SKIP ${d.name}: no body named "${d.body}"`); continue; }
+    const progIds = new Map<string, string>();
+    for (const [i, p] of (d.programs || []).entries()) {
+      let row = await one(sb.from("programs").select("id").eq("body_id", body.id).eq("name", p.name).maybeSingle()) as { id: string } | null;
+      if (!row) row = (await one(sb.from("programs").insert({ body_id: body.id, name: p.name, level: p.level || null, sort: i + 1, active: true }).select("id").single())) as { id: string };
+      progIds.set(p.name, row.id);
+    }
+    const src = {
+      name: d.name, url: d.url, body_id: body.id, default_program_id: d.default_program ? progIds.get(d.default_program) || null : null,
+      link_pattern: d.link_pattern, follow_pattern: d.follow_pattern || null, exclude_pattern: d.exclude_pattern || null, include_pattern: d.include_pattern || null,
+      max_pages: d.max_pages || 1,
+      program_rules: (d.programs || []).map((p) => ({ match: p.match, program_id: progIds.get(p.name) })),
+      variant_rules: d.variant_rules || [], subject_rules: (d.subject_rules || []).map((r) => ({ match: r.match, subject: r.subject, ...(r.on ? { on: r.on } : {}), ...(r.program ? { program_id: progIds.get(r.program) } : {}) })),
+      default_variant: d.default_variant || "Main exam", default_language: d.default_language || "English",
+      auto_publish: d.auto_publish ?? false, auto_create_subjects: true, min_year: d.min_year ?? null, mode: "file",
+      row_selector: d.row_selector || null, label_selector: d.label_selector || null, heading_selector: d.heading_selector || null,
+      enabled: d.enabled ?? false, last_status: "Try: new source",
+    };
+    const have = await one(sb.from("crawl_sources").select("id,enabled").eq("url", d.url).eq("body_id", body.id).maybeSingle()) as { id: string; enabled: boolean } | null;
+    if (have) await one(sb.from("crawl_sources").update({ ...src, enabled: d.enabled ?? have.enabled }).eq("id", have.id).select("id"));
+    else await one(sb.from("crawl_sources").insert(src).select("id"));
+    console.log(`${have ? "updated" : "added"} ${d.name} (${progIds.size} courses)`);
+  }
+}
+main().catch((e) => { console.error(e); process.exit(1); });

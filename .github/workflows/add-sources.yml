@@ -1,0 +1,19 @@
+name: Add crawler sources
+# Saves the sources listed in scripts/sources.ts (official question-paper pages), then dry-runs the new ones.
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: [scripts/sources.ts, .github/workflows/add-sources.yml] }
+concurrency: { group: try-sources, cancel-in-progress: false }
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/sources.ts
+      - run: node --conditions=react-server --import tsx scripts/try-sources.ts
