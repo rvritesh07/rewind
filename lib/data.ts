@@ -4,8 +4,10 @@ import { db as supabaseRead } from "./db";
 import { CORE_ON } from "./coreDb";
 import { topContributors, uploaderFirstName } from "./people";
 import { d1Run } from "./d1";
-// papers now live on Cloudflare D1: no reading the old Supabase copy (it would be out of date)
-const supabase = () => (CORE_ON ? null : supabaseRead());
+// papers live on Cloudflare D1. Only when D1 can't answer (e.g. its free daily limit is used up) are they read from the
+// old Supabase copy, which may be a few days behind — better than an empty site. Goes away with Supabase.
+const supabase = () => supabaseRead();
+void CORE_ON;
 import type { Category, Facet, Filters, Note, Paper } from "./types";
 import { UUID } from "./util";
 import { searchWords } from "./searchWords";

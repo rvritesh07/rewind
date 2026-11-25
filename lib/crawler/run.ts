@@ -121,7 +121,8 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   const minReserve = 8000;
   const PARALLEL = 3; // papers read at the same time (downloads still wait their turn per site)
   while (Date.now() < deadline - minReserve && n < maxItems) {
-    let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").eq("status", "new").order("created_at").limit(PARALLEL * 2);
+    // only items of the sources being run: an item of a switched-off source would be fetched again and again
+    let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").eq("status", "new").in("source_id", [...byId.keys()]).order("created_at").limit(PARALLEL * 2);
     // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset.
     if (aiOut) iq = iq.or('reason.is.null,reason.not.like."Waiting: AI*"');
     if (opts.sourceId) iq = iq.eq("source_id", opts.sourceId);
@@ -139,7 +140,9 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
         }
       }
     };
+    const before = n;
     await Promise.all(Array.from({ length: PARALLEL }, worker));
+    if (n === before) break; // nothing could be started (out of time for these): don't ask the database again and again
   }
   let rq = sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "new");
   if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
