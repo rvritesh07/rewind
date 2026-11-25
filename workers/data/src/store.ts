@@ -15,6 +15,11 @@ export async function ensureStore(db: D1Database) {
     db.prepare("CREATE TABLE IF NOT EXISTS team (email TEXT PRIMARY KEY, role TEXT NOT NULL, added_by TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))"),
     db.prepare("CREATE TABLE IF NOT EXISTS team_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), user_id TEXT, email TEXT, role TEXT, action TEXT NOT NULL, what TEXT, ref TEXT)"),
     db.prepare("CREATE INDEX IF NOT EXISTS team_log_at ON team_log (at)"),
+    // sign-in (moved off Supabase Auth): accounts keep their ids and bcrypt password hashes
+    db.prepare("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT, email_confirmed_at TEXT, full_name TEXT, avatar_url TEXT, google_sub TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), last_sign_in_at TEXT)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS auth_keys (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS auth_links (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS auth_rate (k TEXT NOT NULL, bucket TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, bucket))"),
     db.prepare("CREATE TABLE IF NOT EXISTS push_keys (id INTEGER PRIMARY KEY, public_key TEXT NOT NULL, private_key TEXT NOT NULL, hook_key TEXT NOT NULL, site_url TEXT NOT NULL)"),
   ]);
   // the same "no duplicates" rules Supabase had, now that the site writes these tables here (ON CONFLICT needs them).
