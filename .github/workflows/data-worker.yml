@@ -17,13 +17,14 @@ jobs:
         with: { node-version: 22 }
       - run: npm i -g wrangler@4.164.0 && npm i -D @cloudflare/workers-types@latest --no-save --prefix workers/data >/dev/null 2>&1 || true
       - run: cd workers/data && wrangler deploy
-      - name: Give the service the mirror key (made inside Supabase; never shown)
+      - name: Give the service its key (DATA_SYNC_KEY; the service keeps it between deploys, so this is only a refresh)
         env:
+          DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          K=$(curl -s -X POST "https://eupclkbqfiwuqregmhfa.supabase.co/rest/v1/rpc/d1_sync_key" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "content-type: application/json" -d '{}' | tr -d '"')
+          if [ -n "$DATA_SYNC_KEY" ]; then K="$DATA_SYNC_KEY"; else K=$(curl -s -X POST "https://eupclkbqfiwuqregmhfa.supabase.co/rest/v1/rpc/d1_sync_key" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "content-type: application/json" -d '{}' | tr -d '"' || true); fi
           echo "::add-mask::$K"
-          [ ${#K} -eq 64 ] || { echo "could not read the key"; exit 1; }
+          [ ${#K} -eq 64 ] || { echo "No key to refresh — the service keeps the one it has."; exit 0; }
           cd workers/data && printf '%s' "$K" | wrangler secret put SYNC_KEY
       - name: Give the service the Groq key for "Solve with AI" (only if it has been added to GitHub)
         env:

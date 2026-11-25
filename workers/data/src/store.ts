@@ -20,6 +20,7 @@ export async function ensureStore(db: D1Database) {
     db.prepare("CREATE TABLE IF NOT EXISTS auth_keys (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS auth_links (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, expires_at TEXT NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS auth_rate (k TEXT NOT NULL, bucket TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (k, bucket))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS hit_counts (k TEXT NOT NULL, bucket INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, exp INTEGER NOT NULL, PRIMARY KEY (k, bucket))"),
     db.prepare("CREATE TABLE IF NOT EXISTS push_keys (id INTEGER PRIMARY KEY, public_key TEXT NOT NULL, private_key TEXT NOT NULL, hook_key TEXT NOT NULL, site_url TEXT NOT NULL)"),
   ]);
   // the same "no duplicates" rules Supabase had, now that the site writes these tables here (ON CONFLICT needs them).
@@ -38,6 +39,16 @@ export async function runStmts(db: D1Database, stmts: Stmt[]) {
   return res.map((r) => r.results || []);
 }
 /** Every 5 minutes: if an announcement is due, ask the website to send it (it holds the push keys' sending code). */
+/** Once an hour: forget finished rate-limit counters and used-up sign-in links (small tables, cheap to sweep). */
+export async function sweep(db: D1Database) {
+  await ensureStore(db);
+  const now = Math.floor(Date.now() / 1000), iso = new Date().toISOString(), day = new Date(Date.now() - 86400_000).toISOString().slice(0, 13);
+  await db.batch([
+    db.prepare("DELETE FROM hit_counts WHERE exp < ?").bind(now),
+    db.prepare("DELETE FROM auth_rate WHERE bucket < ?").bind(day),
+    db.prepare("DELETE FROM auth_links WHERE expires_at < ?").bind(iso),
+  ]);
+}
 export async function announceDue(db: D1Database, site: string, key: string) {
   await ensureStore(db);
   const due = await db.prepare("SELECT 1 FROM announcements WHERE status = 'scheduled' AND datetime(send_at) <= datetime('now') LIMIT 1").first();

@@ -1,7 +1,7 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
-import { announceDue, runStmts } from "./store";
+import { announceDue, runStmts, sweep } from "./store";
 import { head as aiHead, questions as aiQuestions, report as aiReport, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
@@ -150,5 +150,6 @@ export default {
   // every 5 minutes (wrangler.toml): scheduled announcements that are due
   async scheduled(_c: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
     if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
+    if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
   },
 };
