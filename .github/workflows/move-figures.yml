@@ -1,7 +1,9 @@
 name: Move figures to R2
 # Copies the diagrams of retyped papers from the old Supabase folder to R2 and points the papers at them. Run by hand;
 # safe to re-run.
-on: { workflow_dispatch: {} }
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: [".github/move-figures-now"] } # or start it by changing that file
 jobs:
   move:
     runs-on: ubuntu-latest
