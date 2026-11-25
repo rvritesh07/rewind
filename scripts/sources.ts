@@ -180,6 +180,16 @@ export const SOURCES: Def[] = [
     variant_rules: [{ match: "TEE\\s*(FEB|FEBRUARY|JAN)", variant: "February TEE" }, { match: "TEE\\s*(JUL|JULY|JUN|JUNE)", variant: "July TEE" }, { match: "TEE\\s*DEC", variant: "December TEE" }],
     auto_publish: false, enabled: false, // one file per programme: split into papers, checked in the Inbox
   },
+  {
+    body: "Aliah University, Kolkata",
+    name: "Aliah University admission test papers (aliah.ac.in)",
+    url: "https://aliah.ac.in/previous-years-question-papers",
+    link_pattern: "/(auat20\\d\\d_Q|upload/media)/[^/]+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2022,
+    programs: [{ name: "Admission Test (AUAT)", level: "entrance", match: "." }],
+    default_program: "Admission Test (AUAT)",
+    row_selector: "tr", label_selector: "td:nth-of-type(2)",
+    auto_publish: true, enabled: false,
+  },
 ];
 
 // ---- save them
