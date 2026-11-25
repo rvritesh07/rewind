@@ -1,0 +1,18 @@
+name: Try crawler sources
+# Dry run of new crawler sources (status "Try…"): reads their pages and writes what it found into the status line.
+on:
+  workflow_dispatch: {}
+  push: { branches: [main], paths: [".github/try-sources-now"] } # or start it by changing that file
+concurrency: { group: try-sources, cancel-in-progress: false }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/try-sources.ts

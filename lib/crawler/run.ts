@@ -62,7 +62,9 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   let q = sb.from("crawl_sources").select("*").eq("enabled", true);
   if (opts.sourceId) q = q.eq("id", opts.sourceId);
   const { data: srcs, error } = await q; if (error) throw new Error(error.message);
-  const sources = (srcs || []) as Source[]; if (!sources.length) { sum.notes.push("No enabled sources."); return sum; }
+  // longest-unread first, so with many sources each run reaches different ones and none is starved
+  const sources = ((srcs || []) as Source[]).sort((a, b) => String((a as { last_run_at?: string }).last_run_at || "").localeCompare(String((b as { last_run_at?: string }).last_run_at || "")));
+  if (!sources.length) { sum.notes.push("No enabled sources."); return sum; }
 
   // 1) Discover
   if (opts.discover !== false) for (const s of sources) {
