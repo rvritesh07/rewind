@@ -15,7 +15,7 @@ import type { Source } from "./types";
 //  • Scanned PDFs: the top of every page is shown to a free vision model (Cloudflare) which answers the same question.
 //    Long scans are checked a few dozen pages per run; the progress is kept on the crawl item and continued next run.
 
-export type Head = { new_paper?: boolean; guess?: boolean; board?: string; course?: string; semester?: string; subject?: string; paper_code?: string; year?: number | null; exam?: string };
+export type Head = { subject_only?: boolean; new_paper?: boolean; guess?: boolean; board?: string; course?: string; semester?: string; subject?: string; paper_code?: string; year?: number | null; exam?: string };
 export type Part = { from: number; to: number; head: Head | null };
 type Flags = Record<number, Head | false>; // page → its header (a paper starts there) or false (continues)
 

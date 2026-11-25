@@ -141,4 +141,56 @@ export async function bpscDiscover(s: Source, until: number, log: (m: string) =>
   return { links, state, note: `BPSC: ${links.length} paper(s) listed${stopped ? `; paused — ${stopped}` : left}` };
 }
 
-export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover };
+
+// "tree": a folder browser (a page per folder, or folders loaded by the site's own call) whose depth is too much to read in
+// one run. The walk carries on from where it stopped (state.queue) and is done again every few days to catch new papers.
+// Folders: links matching follow_pattern, and — when adapter_state.cfg.attr is set — elements carrying that attribute
+// (e.g. data-path), opened at cfg.url with "{v}" replaced by the attribute. Files: links matching link_pattern.
+// Each paper's heading is the folder trail ("2025 > MARCH APRIL 2025 > ARTS > B.A > SEM-4"), so course, year and session
+// rules can read it. Folders for years before min_year are not opened.
+type TreeNode = { url: string; trail: string[] };
+type TreeState = { cfg?: { attr?: string; url?: string; rewalkDays?: number }; queue: TreeNode[]; seen: string[]; walkedAt: number | null };
+export async function treeDiscover(s: Source, until: number, log: (m: string) => void = () => {}): Promise<Discovered> {
+  const opt = { skipRobots: !!s.ignore_robots };
+  const prev = (s.adapter_state || {}) as Partial<TreeState>;
+  const cfg = prev.cfg || {};
+  const state: TreeState = { cfg, queue: Array.isArray(prev.queue) ? prev.queue : [], seen: Array.isArray(prev.seen) ? prev.seen : [], walkedAt: prev.walkedAt || null };
+  const rewalk = (cfg.rewalkDays ?? 7) * 86400_000;
+  if (!state.queue.length) {
+    if (state.walkedAt && Date.now() - state.walkedAt < rewalk) return { links: [], state, note: `Folders read ${Math.floor((Date.now() - state.walkedAt) / 86400_000)} day(s) ago; read again after ${cfg.rewalkDays ?? 7}` };
+    state.queue = [{ url: s.url, trail: [] }]; state.seen = [];
+  }
+  const linkRe = new RegExp(s.link_pattern, "i"); const followRe = s.follow_pattern ? new RegExp(s.follow_pattern, "i") : null;
+  const skipRe = s.exclude_pattern ? new RegExp(s.exclude_pattern, "i") : null; const keepRe = s.include_pattern ? new RegExp(s.include_pattern, "i") : null;
+  const seen = new Set(state.seen); const old = (t: string) => { const ys = [...t.matchAll(/(?<!\d)(19|20)\d{2}(?!\d)/g)].map((m) => Number(m[0])); return !!s.min_year && ys.length > 0 && Math.max(...ys) < s.min_year; };
+  const links: Link[] = []; let pages = 0; let stopped = "";
+  try {
+    while (state.queue.length && Date.now() < until - 3000) {
+      const n = state.queue.shift()!; if (seen.has(n.url)) continue; seen.add(n.url); pages++;
+      const $ = cheerio.load(await getText(n.url, opt)); const kids: TreeNode[] = [];
+      const add = (url: string, name: string) => { const t = [...n.trail, name]; if (!seen.has(url) && !old(name) && !kids.some((k) => k.url === url)) kids.push({ url, trail: t }); };
+      $("a[href]").each((_, a) => {
+        let u: URL; try { u = new URL(($(a).attr("href") || "").trim(), n.url); } catch { return; }
+        if (!/^https?:$/.test(u.protocol)) return; u.hash = ""; const url = u.toString(); const name = clean($(a).text());
+        if (linkRe.test(u.pathname + u.search)) {
+          const file = name || decodeURIComponent(u.pathname.split("/").pop() || "");
+          const heading = n.trail.join(" > "); const all = `${decodeURIComponent(url)} ${file} ${heading}`;
+          if ((skipRe && skipRe.test(all)) || (keepRe && !keepRe.test(all)) || old(heading)) return;
+          if (!links.some((l) => l.url === url)) links.push({ url, link_text: file.replace(/\.pdf$/i, "").slice(0, 300), row_text: `${file} · ${heading}`.slice(0, 300), heading: heading.slice(0, 300) });
+        } else if (followRe && u.host === new URL(s.url).host && followRe.test(url)) add(url, name || decodeURIComponent(u.searchParams.get("path")?.split("/").pop() || u.pathname.split("/").pop() || ""));
+      });
+      if (cfg.attr && cfg.url) $(`[${cfg.attr}]`).each((_, el) => {
+        const v = $(el).attr(cfg.attr!) || ""; if (!v) return;
+        const url = new URL(cfg.url!.replace("{v}", encodeURIComponent(v)), s.url).toString();
+        add(url, clean($(el).text()) || v.split("/").pop() || v);
+      });
+      state.queue.unshift(...kids); // depth first: one branch is finished before the next starts
+    }
+  } catch (e) { stopped = (e as Error).message; }
+  state.seen = [...seen].slice(-5000);
+  if (!state.queue.length && !stopped) state.walkedAt = Date.now();
+  log(`${s.name}: ${pages} folder page(s), ${links.length} paper(s)${stopped ? `; stopped: ${stopped}` : ""}`);
+  return { links, state, note: `Folders: ${pages} read, ${links.length} paper link(s)${stopped ? `; paused — ${stopped.slice(0, 80)}` : state.queue.length ? `; ${state.queue.length} folder(s) left for the next run` : "; whole tree read"}` };
+}
+
+export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover, tree: treeDiscover };

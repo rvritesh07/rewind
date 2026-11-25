@@ -18,6 +18,7 @@ export type Def = {
   default_variant?: string; default_language?: string; min_year?: number;
   row_selector?: string; label_selector?: string; heading_selector?: string;
   auto_publish?: boolean; enabled?: boolean;
+  adapter?: string; adapter_cfg?: Record<string, unknown>; // a site reader (lib/crawler/adapters.ts) and its settings
 };
 
 const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|scheme|brochure|poster|notice|circular|date[ _-]?sheet|time[ _-]?table|result|admit|prospectus|mock)";
@@ -190,6 +191,45 @@ export const SOURCES: Def[] = [
     row_selector: "tr", label_selector: "td:nth-of-type(2)",
     auto_publish: true, enabled: false,
   },
+  {
+    body: "Bhakta Kavi Narsinh Mehta University",
+    name: "BKNMU Junagadh old question papers (bknmu.edu.in) — folder archive",
+    url: "https://bknmu.edu.in/DirectoryBrowserOLDQuestionPaper.aspx",
+    adapter: "tree",
+    follow_pattern: "bknmu\\.edu\\.in/DirectoryBrowserOLDQuestionPaper\\.aspx\\?path=",
+    link_pattern: "/BulkUpload/OLDQuestionPaper/.+\\.pdf$", exclude_pattern: EXCLUDE, min_year: 2022,
+    programs: [
+      { name: "B.A.", level: "ug", match: "(^|[>/ ])B\\.?A\\.?(\\s|-|$|/|SEM)" }, { name: "B.Com", level: "ug", match: "B\\.?\\s?COM" },
+      { name: "B.Sc", level: "ug", match: "B\\.?\\s?SC" }, { name: "BBA", level: "ug", match: "\\bBBA\\b" }, { name: "BCA", level: "ug", match: "\\bBCA\\b" },
+      { name: "M.A.", level: "pg", match: "(^|[>/ ])M\\.?A\\.?(\\s|-|$|/)" }, { name: "M.Com", level: "pg", match: "M\\.?\\s?COM" },
+      { name: "M.Sc", level: "pg", match: "M\\.?\\s?SC" }, { name: "B.Ed", level: "pg", match: "B\\.?\\s?ED\\b" }, { name: "LLB", level: "ug", match: "\\bLL\\.?B\\b" },
+    ],
+    variant_rules: [{ match: "MARCH|APRIL|MAY", variant: "March-April exam" }, { match: "OCT|NOV|DEC", variant: "October-November exam" }, { match: "JAN|FEB", variant: "January exam" }],
+    auto_publish: true, enabled: false,
+  },
+  {
+    body: "Veer Narmad South Gujarat University, Surat",
+    name: "VNSGU Surat old question papers (vnsgu.ac.in) — folder archive",
+    url: "https://vnsgu.ac.in/Home/DocumentBrowser?type=oldquestionpapers",
+    adapter: "tree", adapter_cfg: { attr: "data-path", url: "/Home/GetFolderItems?type=oldquestionpapers&path={v}" },
+    link_pattern: "/uploads/oldquestionpapers/.+\\.pdf$", exclude_pattern: EXCLUDE, min_year: 2022,
+    programs: [
+      { name: "B.A.", level: "ug", match: "> B\\.?A\\b(?!\\.?\\s?LL)" }, { name: "B.Com", level: "ug", match: "> B\\.?\\s?COM" },
+      { name: "B.Sc", level: "ug", match: "> B\\.?\\s?SC" }, { name: "BBA", level: "ug", match: "> BBA" }, { name: "BCA", level: "ug", match: "> BCA" },
+      { name: "M.A.", level: "pg", match: "> M\\.?A\\b" }, { name: "M.Com", level: "pg", match: "> M\\.?\\s?COM" }, { name: "M.Sc", level: "pg", match: "> M\\.?\\s?SC" },
+    ],
+    variant_rules: [{ match: "MARCH|APRIL", variant: "March-April exam" }, { match: "OCTOBER|NOVEMBER", variant: "October-November exam" }],
+    auto_publish: false, enabled: false, // files are named by number: their header names the subject; checked in the Inbox first
+  },
+  {
+    body: "Utkal University, Bhubaneswar",
+    name: "Utkal University question bank (utkaluniversity.ac.in)",
+    url: "https://utkaluniversity.ac.in/question-bank-2/",
+    link_pattern: "/wp-content/uploads/20\\d\\d/\\d\\d/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|Book-notice|IT-Policy", max_pages: 1, min_year: 2018,
+    programs: [{ name: "M.Tech (CSE)", level: "pg", match: "M\\.?Tech" }, { name: "M.A.", level: "pg", match: "\\bMA[- ]|M\\.A\\." }, { name: "UG (Honours)", level: "ug", match: "DSE|Semester Examination" }],
+    row_selector: "tr", label_selector: "td:nth-of-type(2)",
+    auto_publish: false, enabled: false,
+  },
 ];
 
 // ---- save them
@@ -215,11 +255,14 @@ async function main() {
       default_variant: d.default_variant || "Main exam", default_language: d.default_language || "English",
       auto_publish: d.auto_publish ?? false, auto_create_subjects: true, min_year: d.min_year ?? null, mode: "file",
       row_selector: d.row_selector || null, label_selector: d.label_selector || null, heading_selector: d.heading_selector || null,
-      enabled: d.enabled ?? false, last_status: "Try: new source",
+      enabled: d.enabled ?? false, last_status: "Try: new source", adapter: d.adapter || null,
     };
     const have = await one(sb.from("crawl_sources").select("id,enabled").eq("url", d.url).eq("body_id", body.id).maybeSingle()) as { id: string; enabled: boolean } | null;
-    if (have) await one(sb.from("crawl_sources").update({ ...src, enabled: d.enabled ?? have.enabled }).eq("id", have.id).select("id"));
-    else await one(sb.from("crawl_sources").insert(src).select("id"));
+    if (have) {
+      // keep a reader's progress (where its walk stopped); only its settings are replaced
+      const st = ((await one(sb.from("crawl_sources").select("adapter_state").eq("id", have.id).single())) as { adapter_state: Record<string, unknown> | null }).adapter_state || {};
+      await one(sb.from("crawl_sources").update({ ...src, enabled: d.enabled ?? have.enabled, ...(d.adapter_cfg ? { adapter_state: { ...st, cfg: d.adapter_cfg } } : {}) }).eq("id", have.id).select("id"));
+    } else await one(sb.from("crawl_sources").insert({ ...src, ...(d.adapter_cfg ? { adapter_state: { cfg: d.adapter_cfg } } : {}) }).select("id"));
     console.log(`${have ? "updated" : "added"} ${d.name} (${progIds.size} courses)`);
   }
 }

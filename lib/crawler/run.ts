@@ -76,7 +76,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
       if (s.adapter && !reader) throw new Error(`unknown site reader "${s.adapter}"`);
       if (reader) {
         // a form-based site: its reader finds the paper addresses (with a share of this run's time), then they are recorded as usual
-        const r = await reader(s, Math.min(deadline - 15_000, Date.now() + 30_000), log);
+        const r = await reader(s, Math.min(deadline - 15_000, Date.now() + (s.adapter === "tree" ? 150_000 : 30_000)), log);
         let found = 0;
         for (let i = 0; i < r.links.length; i += 300) {
           const rows = r.links.slice(i, i + 300).map((l) => ({ source_id: s.id, url: l.url, entry: "", link_text: l.link_text, row_text: l.row_text, heading: l.heading }));
@@ -343,7 +343,11 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   // many papers in one file: cut it into single papers, each filed as its own item
   if (!it.entry && looksLikePdf(bytes) && await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept)) return;
   // admin uploads have no page around them to say what they are: the paper's own header does
-  const head = s.link_pattern === "^$" && looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined;
+  // a file named only by its code ("BAHI-302", "[2501001204010005]"): the paper's header gives the subject's name
+  const named = (link.link_text || decodeURIComponent(new URL(it.url).pathname.split("/").pop() || "")).replace(/\.pdf$/i, "");
+  const codeOnly = named.replace(/\b[A-Z]{1,8}\s?[-(]?\s?[A-Z]?\d[\dA-Z()\-]*\b|[\d\[\]()\-_.\s]+/g, " ").replace(/[^A-Za-z]/g, "").length < 3;
+  let head = s.link_pattern === "^$" && looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined;
+  if (!head && codeOnly && looksLikePdf(bytes)) { const h = await firstHead(bytes, runDeadline); if (h?.subject) head = { ...h, subject_only: true }; }
   await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, head);
 }
 
@@ -622,6 +626,15 @@ const tidyCourse = (x: string) => GROUPS.some(([, n]) => n === x) ? x : x.replac
   .replace(/\s*[—–-]+\s*(cbcs|locf|nep|fyup|ugcf)\b.*$/i, "").replace(/\s+/g, " ").trim().slice(0, 80);
 export const headSubject = (x: string) => tidyLabel(x.replace(/\s*[—–-]\s*\d{5,}\w*\s*$/, "").replace(/\b\d{6,}\w*\b/g, "").replace(/[_]+(nc|locf)\b/gi, " ($1)").replace(/\s+/g, " ").trim()).slice(0, 120);
 async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[], entry: string) {
+  if (h.subject_only) { // only the name: "BAHI-302" + header "History of Uttarakhand" → "BAHI-302 History of Uttarakhand"
+    const title = headSubject(h.subject || ""); if (title.length < 3 || g.subject_id) return;
+    const code = (g.subject_name || "").replace(/^\[|\]$/g, "").trim(); const name = /^\d{6,}$/.test(code) || !code ? title : `${code} ${title}`;
+    const same = g.program_id ? subjects.find((x) => x.program_id === g.program_id && norm(x.name) === norm(name)) : undefined;
+    g.subject_id = same?.id || null; g.subject_name = same ? null : name;
+    if (!g.year && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
+    const miss: string[] = []; if (!g.program_id) miss.push("class/course not recognised"); if (!g.year) miss.push("year not found");
+    g.confident = !miss.length; g.reason = miss.join(", "); return;
+  }
   const semRaw = String(h.semester || "").toLowerCase().replace(/sem(ester)?|[^ivx\d]/g, "");
   const sem = /^\d+$/.test(semRaw) ? Number(semRaw) : ROMAN[semRaw];
   if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam") || /^Main exam · /.test(g.variant))) g.variant = `Semester ${sem}`;
