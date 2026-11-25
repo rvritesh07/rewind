@@ -104,6 +104,16 @@ export const SOURCES: Def[] = [
     row_selector: "tr", label_selector: ".fr-file-name a",
     auto_publish: true, enabled: true,
   },
+  {
+    body: "Central Board of Secondary Education",
+    name: "CBSE compartment / second board papers (cbse.gov.in) — main exams are already in",
+    url: "https://www.cbse.gov.in/cbsenew/question-paper.html",
+    link_pattern: "/question-paper/20\\d\\d-COMPTT/(XII|X|Second_Board_X)/[^/]+\\.zip$",
+    exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2022,
+    programs: [{ name: "Class 12", level: "school", match: "/XII/" }, { name: "Class 10", level: "school", match: "/(X|Second_Board_X)/" }],
+    variant_rules: [{ match: "Second_Board_X", variant: "Second board exam" }, { match: "-COMPTT/", variant: "Compartment" }],
+    auto_publish: true, enabled: false,
+  },
 ];
 
 // ---- save them
