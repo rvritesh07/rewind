@@ -1,5 +1,6 @@
 name: Backup
-# A complete copy of the Supabase data (all tables, design, accounts, stored files) as a private download on this run's
+# A complete copy of the Supabase data (all tables, design, accounts, stored files) AND the whole Cloudflare D1 database
+# (saved papers, requests, notifications, announcements live only there now) as a private download on this run's
 # page, kept 90 days. Runs every Sunday, by hand, or by changing .github/backup-now.
 on:
   workflow_dispatch: {}
@@ -12,11 +13,15 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/backup.mjs backup
+      - name: Cloudflare D1 (whole database as SQL)
+        run: npm i -g wrangler@4.164.0 && wrangler d1 export rewind-db --remote --config d1/wrangler.toml --output backup/d1-rewind-db.sql && ls -la backup/d1-rewind-db.sql
       - run: cd backup && zip -qr ../rewind-backup.zip . && cd .. && ls -la rewind-backup.zip
       - uses: actions/upload-artifact@v4
         with: { name: "rewind-backup-${{ github.run_number }}", path: rewind-backup.zip, retention-days: 90 }
