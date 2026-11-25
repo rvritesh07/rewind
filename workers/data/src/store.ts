@@ -14,6 +14,12 @@ export async function ensureStore(db: D1Database) {
     db.prepare("CREATE INDEX IF NOT EXISTS announcement_log_user ON announcement_log (user_id, sent_at)"),
     db.prepare("CREATE TABLE IF NOT EXISTS push_keys (id INTEGER PRIMARY KEY, public_key TEXT NOT NULL, private_key TEXT NOT NULL, hook_key TEXT NOT NULL, site_url TEXT NOT NULL)"),
   ]);
+  // the same "no duplicates" rules Supabase had, now that the site writes these tables here (ON CONFLICT needs them).
+  // One at a time and never fatal: a rule that can't be added is logged, everything else keeps working.
+  for (const sql of ["CREATE UNIQUE INDEX IF NOT EXISTS crawl_items_url_entry_key ON crawl_items (url, entry)", "CREATE UNIQUE INDEX IF NOT EXISTS papers_file_path_key ON papers (file_path)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS crawl_sources_url_key ON crawl_sources (url)", "CREATE UNIQUE INDEX IF NOT EXISTS bodies_aishe_code_key ON bodies (aishe_code)"]) {
+    try { await db.prepare(sql).run(); } catch (e) { console.error("unique rule", sql.split(" ON ")[0], (e as Error).message); }
+  }
   ready = true;
 }
 /** Runs statements in one batch (all or nothing); returns each one's rows. */
