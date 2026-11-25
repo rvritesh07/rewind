@@ -1,6 +1,11 @@
 import type { PaperContent } from "./rebuild/types";
 import "server-only";
-import { db as supabase } from "./db";
+import { db as supabaseRead } from "./db";
+import { CORE_ON } from "./coreDb";
+import { topContributors, uploaderFirstName } from "./people";
+import { d1Run } from "./d1";
+// papers now live on Cloudflare D1: no reading the old Supabase copy (it would be out of date)
+const supabase = () => (CORE_ON ? null : supabaseRead());
 import type { Category, Facet, Filters, Note, Paper } from "./types";
 import { UUID } from "./util";
 import { searchWords } from "./searchWords";
@@ -108,8 +113,9 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
 // What students search for, and how often it finds nothing — so missing papers can be added. Only the words typed
 // (no user, no IP). Never slows or breaks the search: fire and forget.
 function logSearch(q: string, results: number) {
-  const sb = supabase(); if (!sb) return;
   const lang = /[ऀ-ॿ]/.test(q) ? "hi" : "en";
+  if (CORE_ON) { void d1Run("INSERT INTO search_log (q, results, lang) VALUES (?, ?, ?)", [q.slice(0, 80).toLowerCase().trim(), results, lang]).catch((e) => console.error("search_log", (e as Error).message)); return; }
+  const sb = supabase(); if (!sb) return;
   void sb.from("search_log").insert({ q: q.slice(0, 80).toLowerCase().trim(), results, lang }).then(({ error }) => { if (error) console.error("search_log", error.message); });
 }
 
@@ -141,7 +147,9 @@ export async function getAllIds(): Promise<{ id: string; created_at: string }[]>
 
 // Credit for students who share papers (first name only), and the leaderboard.
 export async function getUploader(id: string): Promise<string | null> {
-  if (!UUID.test(id)) return null; const sb = supabase(); if (!sb) return null;
+  if (!UUID.test(id)) return null;
+  if (CORE_ON) return uploaderFirstName(id).catch(() => null);
+  const sb = supabase(); if (!sb) return null;
   const { data } = await sb.rpc("paper_uploader", { p_id: id }); return (data as string) || null;
 }
-export const getTopContributors = (n = 8) => rpc<{ name: string; papers: number }>("top_contributors", { p_limit: n });
+export const getTopContributors = (n = 8) => (CORE_ON ? topContributors(n).catch(() => []) : rpc<{ name: string; papers: number }>("top_contributors", { p_limit: n }));

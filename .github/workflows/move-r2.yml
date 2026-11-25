@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: npx tsx scripts/migrate-r2.ts 45
+      - run: node --conditions=react-server --import tsx scripts/migrate-r2.ts 45

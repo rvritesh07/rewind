@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabaseAdmin";
+import { coreClient } from "@/lib/coreDb";
 import { isStaffRequest } from "@/lib/storageAuth";
+import { who } from "@/lib/whoServer";
+const actorOf = async (req: Request) => (await who(req))?.uid || null;
 import { storedPdf } from "@/lib/aiServer";
 import { splitIfBundle } from "@/lib/crawler/bundle";
 import { fileOne, loadCatalog, runCrawl, type Item, type RunSummary } from "@/lib/crawler/run";
@@ -18,7 +21,7 @@ export const maxDuration = 300;
 const fail = (m: string, status = 400) => NextResponse.json({ error: m }, { status });
 
 // one quiet source per board / university holds these uploads (link_pattern "^$": the crawler never reads any pages for it)
-async function adminSource(sb: ReturnType<typeof adminClient>, bodyId: string): Promise<Source> {
+async function adminSource(sb: ReturnType<typeof coreClient>, bodyId: string): Promise<Source> {
   const { data: body } = await sb.from("bodies").select("id,name,short_name").eq("id", bodyId).single();
   if (!body) throw new Error("board / university not found");
   const name = `Admin uploads · ${body.short_name || body.name}`;
@@ -33,7 +36,7 @@ async function adminSource(sb: ReturnType<typeof adminClient>, bodyId: string): 
 export async function POST(req: Request) {
   if (!(await isStaffRequest(req))) return fail("Not allowed", 403);
   const b = (await req.json().catch(() => ({}))) as { action?: string; path?: string; bodyId?: string; name?: string; sourceId?: string };
-  const sb = adminClient(); const t0 = Date.now();
+  const sb = coreClient(await actorOf(req)); const t0 = Date.now();
   try {
     if (b.action === "continue") {
       if (!b.sourceId) return fail("missing source");

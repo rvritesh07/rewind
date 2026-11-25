@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isR2, r2Delete } from "@/lib/r2";
 import { isFull, requestRole } from "@/lib/storageAuth";
 import { adminClient } from "@/lib/supabaseAdmin";
+import { coreClient } from "@/lib/coreDb";
 
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   let paths = (b.paths || []).filter(isR2).slice(0, 500);
   // uploaders and reviewers may only clear away files no paper uses (e.g. a rejected Inbox item's copy)
   if (!isFull(role)) {
-    if (paths.length) { const { data } = await adminClient().from("papers").select("file_path").in("file_path", paths); const used = new Set((data || []).map((r) => r.file_path)); paths = paths.filter((p) => !used.has(p)); }
+    if (paths.length) { const { data } = await coreClient().from("papers").select("file_path").in("file_path", paths); const used = new Set((data || []).map((r) => r.file_path)); paths = paths.filter((p) => !used.has(p)); }
     b.orphans = [];
   }
   for (const p of paths) await r2Delete(p).catch(() => {});
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   let orphansDeleted = 0; const kept: string[] = [];
   const orphans = (b.orphans || []).filter((p) => typeof p === "string" && /^auto\/[a-z0-9/_\-.]+\.pdf$/i.test(p)).slice(0, 200);
   if (orphans.length) {
-    const sb = adminClient(); const free: string[] = [];
+    const sb = coreClient(); const free: string[] = [];
     for (const p of orphans) {
       const [{ count: a }, { count: c }] = await Promise.all([
         sb.from("papers").select("id", { count: "exact", head: true }).eq("file_path", p),

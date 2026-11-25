@@ -14,8 +14,8 @@ export const isSyncKey = async (k: string | null) => !!k && k === (await syncKey
 
 type Stmt = { sql: string; params?: unknown[] };
 /** Runs statements together (all or nothing) and returns the rows of each. */
-export async function d1Batch(stmts: Stmt[]): Promise<Record<string, unknown>[][]> {
-  const r = await fetch(`${API}/q`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() }, body: JSON.stringify({ stmts }), cache: "no-store", signal: AbortSignal.timeout(15_000) });
+export async function d1Batch(stmts: Stmt[], touch?: { table: string; id: string; op?: string }[]): Promise<Record<string, unknown>[][]> {
+  const r = await fetch(`${API}/q`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() }, body: JSON.stringify({ stmts, ...(touch?.length ? { touch } : {}) }), cache: "no-store", signal: AbortSignal.timeout(25_000) });
   const j = (await r.json().catch(() => ({}))) as { results?: Record<string, unknown>[][]; error?: string };
   if (!r.ok || !j.results) throw new Error(j.error || `data service ${r.status}`);
   return j.results;

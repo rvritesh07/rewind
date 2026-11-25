@@ -28,8 +28,8 @@ jobs:
         run: sudo apt-get install -y -qq ghostscript >/dev/null
       - if: steps.ok.outputs.go
         name: Shrink stored PDFs (saves free storage)
-        run: npx tsx scripts/compress.ts 10
+        run: node --conditions=react-server --import tsx scripts/compress.ts 10
       - if: steps.ok.outputs.go
         name: Move new PDFs to R2 (10 GB free)
         continue-on-error: true
-        run: npx tsx scripts/migrate-r2.ts 8
+        run: node --conditions=react-server --import tsx scripts/migrate-r2.ts 8

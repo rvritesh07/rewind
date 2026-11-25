@@ -8,6 +8,10 @@
 export type DbResult<T = any> = { data: T | null; error: { message: string; code?: string } | null; count?: number | null }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Stmt = { sql: string; params?: unknown[] };
 export type Runner = (stmts: Stmt[], touch?: { table: string; id: string }[]) => Promise<Record<string, unknown>[][]>;
+/** After a write: what changed (rows as now; before = the same rows before an update / delete). Used for the
+ *  activity log and notifications that database triggers used to do. */
+export type WriteEvent = { table: string; act: "insert" | "update" | "upsert" | "delete"; rows: Record<string, unknown>[]; before: Record<string, unknown>[] };
+export type Hooks = { wantsBefore?: (table: string) => boolean; after?: (e: WriteEvent) => Promise<void> };
 
 const BOOLS = new Set(["memory_based", "has_solutions", "published", "has_content", "verified", "active", "auto_publish", "auto_create_subjects", "enabled", "ignore_robots"]);
 const JSONS = new Set(["suggested", "content", "program_rules", "variant_rules", "subject_rules", "adapter_state", "audience"]);
@@ -78,7 +82,7 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
   private cols = "*"; private ret = false; private cnt = false; private head = false;
   private vals: Record<string, unknown>[] = []; private onConf?: string; private ignore = false;
   private where: Cond[] = []; private ord: string[] = []; private lim?: number; private off?: number; private one?: "single" | "maybe";
-  constructor(private table: string, private run: Runner) { if (!COL.test(table)) throw new Error("bad table"); }
+  constructor(private table: string, private run: Runner, private hooks: Hooks = {}) { if (!COL.test(table)) throw new Error("bad table"); }
 
   select(columns = "*", o?: { count?: "exact" | "planned" | "estimated"; head?: boolean }) {
     if (!/^\s*\*\s*$|^[a-z0-9_,\s]+$/i.test(columns)) throw new Error(`unsupported select: ${columns}`);
@@ -124,6 +128,9 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
   private async exec(): Promise<DbResult<T>> {
     try {
       const t = this.table; let rows: Record<string, unknown>[] = []; let count: number | null = null;
+      let full: Record<string, unknown>[] = [], before: Record<string, unknown>[] = [];
+      const wantBefore = (this.act === "update" || this.act === "delete") && (this.hooks.wantsBefore?.(t) ?? false);
+      if (wantBefore) before = ((await this.run([{ sql: `SELECT * FROM ${t}${this.whereSql()}`, params: this.whereParams() }]))[0] || []).map((x) => fromDb({ ...x }));
       const cols = this.cols.trim() === "*" ? "*" : this.cols.split(",").map((c) => c.trim()).filter(Boolean).map((c) => { if (!COL.test(c)) throw new Error(`bad column: ${c}`); return c; }).join(", ");
       const touch: { table: string; id: string }[] = [];
       if (this.act === "select") {
@@ -145,7 +152,7 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
             const upd = ks.filter((k) => !on.includes(k) && !(made && k === "id")); // a new id we made never replaces an existing row's id
             sql += ` ON CONFLICT (${on.join(", ")}) DO ${this.ignore || !upd.length ? "NOTHING" : `UPDATE SET ${upd.map((k) => `${k} = excluded.${k}`).join(", ")}`}`;
           }
-          sql += ` RETURNING ${this.ret ? cols : pk.join(", ")}${this.ret && cols !== "*" && !pk.every((k) => cols.split(", ").includes(k)) ? `, ${pk.join(", ")}` : ""}`;
+          sql += ` RETURNING ${this.hooks.after || !this.ret ? "*" : cols}`;
           stmts.push({ sql, params: ks.map((k) => toDb(v[k])) });
         }
         const res: Record<string, unknown>[][] = [];
@@ -154,15 +161,15 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
           // rows of indexed tables: refresh their search entries (ids known up front, or from what was returned)
           res.push(...await this.run(part));
         }
-        rows = res.flat();
+        rows = res.flat(); full = rows.map((x) => fromDb({ ...x }));
         if (INDEXED.has(t) && pk[0] === "id") { const ids = rows.map((r) => String(r.id)); if (ids.length) await this.run([{ sql: "SELECT 1" }], ids.map((id) => ({ table: t, id }))); }
         count = rows.length;
       } else if (this.act === "update") {
         const v = this.vals[0] || {}; const ks = Object.keys(v).filter((k) => v[k] !== undefined); if (!ks.length) return { data: [] as T, error: null };
         ks.forEach((k) => { if (!COL.test(k)) throw new Error(`bad column: ${k}`); });
         const pk = this.pk();
-        const res = await this.run([{ sql: `UPDATE ${t} SET ${ks.map((k) => `${k} = ?`).join(", ")}${this.whereSql()} RETURNING ${this.ret ? cols : pk.join(", ")}${this.ret && cols !== "*" ? `, ${pk.join(", ")}` : ""}`, params: [...ks.map((k) => toDb(v[k])), ...this.whereParams()] }]);
-        rows = res[0] || []; count = rows.length;
+        const res = await this.run([{ sql: `UPDATE ${t} SET ${ks.map((k) => `${k} = ?`).join(", ")}${this.whereSql()} RETURNING ${this.hooks.after || !this.ret ? "*" : cols}`, params: [...ks.map((k) => toDb(v[k])), ...this.whereParams()] }]);
+        rows = res[0] || []; count = rows.length; full = rows.map((x) => fromDb({ ...x }));
         if (INDEXED.has(t) && pk[0] === "id" && rows.length) touch.push(...rows.map((r) => ({ table: t, id: String(r.id) })));
         if (touch.length) await this.run([{ sql: "SELECT 1" }], touch);
       } else {
@@ -172,10 +179,15 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
           const gone = (await this.run([{ sql: `SELECT id FROM ${t}${this.whereSql()}`, params: this.whereParams() }]))[0] || [];
           if (gone.length) await this.run([{ sql: "SELECT 1" }], gone.map((r) => ({ table: t, id: String(r.id), op: "DELETE" })) as never);
         }
-        const res = await this.run([{ sql: `DELETE FROM ${t}${this.whereSql()} RETURNING ${this.ret ? cols : pk.join(", ")}`, params: this.whereParams() }]);
-        rows = res[0] || []; count = rows.length;
+        const res = await this.run([{ sql: `DELETE FROM ${t}${this.whereSql()} RETURNING ${this.hooks.after || !this.ret ? "*" : cols}`, params: this.whereParams() }]);
+        rows = res[0] || []; count = rows.length; full = rows.map((x) => fromDb({ ...x }));
+      }
+      if (this.act !== "select" && this.hooks.after && full.length) {
+        try { await this.hooks.after({ table: t, act: this.act, rows: full, before }); } catch (e) { console.error("after write", t, (e as Error).message); }
       }
       rows = rows.map(fromDb);
+      // only the columns asked for (writes return whole rows for the hooks)
+      if (this.act !== "select" && this.ret && cols !== "*") { const want = cols.split(", "); rows = rows.map((x) => Object.fromEntries(want.map((k) => [k, x[k]]))); }
       if (this.one) {
         if (rows.length > 1 || (this.one === "single" && rows.length === 0)) return { data: null, error: { message: rows.length ? "multiple rows returned" : "no rows returned", code: "PGRST116" }, count };
         return { data: (rows[0] ?? null) as T, error: null, count };
@@ -188,6 +200,6 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
   }
 }
 
-export function d1Client(run: Runner) {
-  return { from<T = any>(table: string) { return new Q<T[]>(table, run); } }; // eslint-disable-line @typescript-eslint/no-explicit-any
+export function d1Client(run: Runner, hooks: Hooks = {}) {
+  return { from<T = any>(table: string) { return new Q<T[]>(table, run, hooks); } }; // eslint-disable-line @typescript-eslint/no-explicit-any
 }

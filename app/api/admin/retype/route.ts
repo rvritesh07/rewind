@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
+import { coreClient } from "@/lib/coreDb";
 import { imagesRetype } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
@@ -13,10 +14,10 @@ export async function POST(req: Request) {
   const userClient = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: ok } = await userClient.rpc("is_admin");
+  const [{ data: ok }, { data: me }] = await Promise.all([userClient.rpc("is_admin"), userClient.auth.getUser(token)]);
   if (!ok) return new NextResponse("Forbidden", { status: 403 });
   const b = await req.json().catch(() => ({}));
-  const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
+  const db = coreClient(me.user?.id || null);
   try {
     return NextResponse.json(await imagesRetype(db, { chunk: Number(b.chunk) || undefined, staged: { job: String(b.staged?.job || ""), count: Number(b.staged?.count) }, subject_id: String(b.subject_id || ""), year: Number(b.year), variant: String(b.variant || "Main exam"), sourceUrl: String(b.sourceUrl || ""), sourceName: String(b.sourceName || "") }));
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }); }

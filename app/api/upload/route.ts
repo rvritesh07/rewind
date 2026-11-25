@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
+import { coreClient } from "@/lib/coreDb";
 import { deletePaperFiles } from "@/lib/paperFiles";
 import { parsePaper, scoreContent } from "@/lib/rebuild/parse";
 import { aiEnabled, findFigures, readWithAI } from "@/lib/rebuild/ai";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   const { data: u } = await user.auth.getUser(token);
   if (!u?.user) return err(401, "Please sign in again.");
   const { data: role } = await user.rpc("my_role"); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
-  const sb = adminClient();
+  const sb = coreClient(u.user.id);
 
   const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string } | null;
   if (!body || (!Array.isArray(body.lines) && !Array.isArray(body.images))) return err(400, "Nothing to read.");

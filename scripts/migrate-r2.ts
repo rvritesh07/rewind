@@ -2,11 +2,13 @@
 //   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npx tsx scripts/migrate-r2.ts [minutes]
 // Each file: copy to R2 → read it back and compare bytes → point the database at the copy → remove the Supabase original.
 import { createClient } from "@supabase/supabase-js";
+import { coreClient } from "../lib/coreDb";
 import { readFile, presign, putSigned } from "./siteFiles";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) { console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY"); process.exit(1); }
-const sb = createClient(url, key, { auth: { persistSession: false } });
+// catalogue and paper tables are on Cloudflare D1 now (lib/coreDb); files, sign-in and the rest still via Supabase
+const sb = coreClient(null, createClient(url, key, { auth: { persistSession: false } }));
 const deadline = Date.now() + Number(process.argv[2] || 30) * 60_000;
 const mb = (n: number) => `${(n / 1048576).toFixed(1)} MB`;
 const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, i) => x === b[i]);

@@ -16,7 +16,8 @@ export async function POST(req: Request) {
   if (isAdmin) return NextResponse.json({ error: "Admin accounts can't be deleted from here." }, { status: 403 });
   const del = await admin.auth.admin.deleteUser(data.user.id);
   if (!del.error) await d1Batch([...["upload_notices", "push_subs", "announcement_log", "saved_papers"].map((t) => ({ sql: `DELETE FROM ${t} WHERE user_id = ?`, params: [data.user.id] })),
-    { sql: "UPDATE paper_requests SET user_id = NULL WHERE user_id = ?", params: [data.user.id] }]).catch(() => {}); // what D1 keeps for them
+    { sql: "UPDATE paper_requests SET user_id = NULL WHERE user_id = ?", params: [data.user.id] },
+    { sql: "UPDATE papers SET uploaded_by = NULL WHERE uploaded_by = ?", params: [data.user.id] }, { sql: "UPDATE crawl_items SET uploaded_by = NULL WHERE uploaded_by = ?", params: [data.user.id] }]).catch(() => {}); // what D1 keeps for them
   if (del.error) return NextResponse.json({ error: del.error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

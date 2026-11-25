@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/supabaseAdmin";
+import { coreClient } from "@/lib/coreDb";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
@@ -19,14 +20,15 @@ export async function POST(req: Request) {
     global: { headers: { Authorization: `Bearer ${token}` }, fetch: (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" }) },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: role } = await userClient.rpc("my_role");
+  const [{ data: role }, { data: me }] = await Promise.all([userClient.rpc("my_role"), userClient.auth.getUser(token)]);
+  const actor = me.user?.id || null;
   const body = await req.json().catch(() => ({}));
   // uploaders and reviewers: only "check the Inbox again"; everything else here is for admins
   if (!(role === "owner" || role === "admin" || (role && body.action === "recheck"))) return new NextResponse("Forbidden", { status: 403 });
-  const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
+  const db = coreClient(actor);
   // browser runs: the admin's browser reads the site and brings the PDFs into storage; the server files them
   if (typeof body.action === "string" && body.action.startsWith("relay-")) {
-    const rdb = process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient;
+    const rdb = coreClient(actor);
     try {
       if (body.action === "relay-pages") return NextResponse.json(await relayPages(rdb, String(body.sourceId), Array.isArray(body.pages) ? body.pages : []));
       if (body.action === "relay-pending") return NextResponse.json(await relayPending(rdb, String(body.sourceId), { match: body.match ? String(body.match) : undefined, limit: Number(body.limit) || 50 }));
@@ -54,12 +56,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "unknown action" }, { status: 400 });
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
-  if (body.action === "test") return test(process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient, body);
+  if (body.action === "test") return test(coreClient(actor), body);
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
     return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
-  try { return NextResponse.json(await runCrawl(process.env.SUPABASE_SERVICE_ROLE_KEY ? adminClient() : userClient, { sourceId: body.sourceId || undefined, budgetMs: 50_000, discover: body.discover !== false })); }
+  try { return NextResponse.json(await runCrawl(coreClient(actor), { sourceId: body.sourceId || undefined, budgetMs: 50_000, discover: body.discover !== false })); }
   catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
 
