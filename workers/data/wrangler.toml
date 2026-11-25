@@ -1,5 +1,5 @@
 # Rewind's data service on Cloudflare: answers the site's read requests from the D1 copy of the database.
-# Deployed by .github/workflows/data-worker.yml. Reads from D1; the only writes are its own AI answer tables (ai_*).
+# Deployed by .github/workflows/data-worker.yml. Reads the D1 copy; writes its own tables (ai_*, notifications — see src/store.ts).
 name = "rewind-data"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
@@ -13,3 +13,8 @@ database_id = "24cc7b81-02f4-4693-9fc9-60c19760531e"
 binding = "AI"
 [observability]
 enabled = true
+[vars]
+SITE_URL = "https://rewind-pyq.vercel.app"
+# scheduled announcements (was a Supabase pg_cron job)
+[triggers]
+crons = ["*/5 * * * *"]

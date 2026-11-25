@@ -1,8 +1,9 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
+import { announceDue, runStmts } from "./store";
 import { head as aiHead, questions as aiQuestions, report as aiReport, solve as aiSolve, type AiEnv } from "./ai";
-interface Env extends AiEnv { SYNC_KEY?: string }
+interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BOOLS = ["memory_based", "has_solutions", "published", "has_content", "verified", "active"];
@@ -104,6 +105,12 @@ export default {
       try { await sync(env.DB, (await req.json()) as { table: string; op: string; row: Row }); return json({ ok: true }); }
       catch (e) { console.error("sync failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
     }
+    // the website's own D1 tables (notifications, announcements…): parameterised SQL, website only
+    if (url.pathname === "/q" && req.method === "POST") {
+      if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
+      try { const b = (await req.json()) as { stmts: { sql: string; params?: unknown[] }[] }; return json({ results: await runStmts(env.DB, b.stmts) }); }
+      catch (e) { console.error("q failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
+    }
     // "Solve with AI" — only the website calls these (same key as the mirror)
     const ai = url.pathname.match(/^\/ai\/(questions|solve|report|head)$/);
     if (ai && req.method === "POST") {
@@ -120,5 +127,9 @@ export default {
     const h = handlers[m[1]]; if (!h) return json({ error: `unknown: ${m[1]}` }, 404);
     try { const args = (await req.json().catch(() => ({}))) as Row; return json(await h(env.DB, args || {})); }
     catch (e) { return json({ error: (e as Error).message }, 500); }
+  },
+  // every 5 minutes (wrangler.toml): scheduled announcements that are due
+  async scheduled(_c: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
+    if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
   },
 };
