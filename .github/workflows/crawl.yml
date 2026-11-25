@@ -2,6 +2,7 @@ name: Fetch papers
 on:
   schedule: [{ cron: "20 8 * * *" }]   # daily, just after the free AI limit resets (~1:50 pm IST)
   workflow_dispatch: {}                 # or run it by hand from the Actions tab
+  push: { branches: [main], paths: [".github/crawl-now"] } # or start it by changing that file
 jobs:
   crawl:
     runs-on: ubuntu-latest
