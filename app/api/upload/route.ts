@@ -1,4 +1,5 @@
 import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
+import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
 import { waitUntil } from "@vercel/functions";
 import { createClient } from "@supabase/supabase-js";
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
       : b.status === "published" && b.replaced ? { kind: "improved", paper_id: b.paperId || null, title: b.where || fileName, detail: null }
       : r.http >= 400 && r.http !== 499 ? { kind: "rejected", paper_id: null, title: fileName, detail: r.http >= 500 ? "Something went wrong on our side while reading it. Please upload it again." : b.error || null }
       : null;
-    if (row) await sb.from("upload_notices").insert({ user_id: uid, ...row });
+    if (row) await addNotice({ user_id: uid, ...row }).catch((e) => console.error("notice", (e as Error).message));
   }
 
   async function work(emit: (o: object) => void): Promise<Res> {

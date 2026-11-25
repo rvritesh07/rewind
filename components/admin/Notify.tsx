@@ -46,7 +46,7 @@ export default function Notify() {
     const r = await fetch("/api/admin/announce", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
     const d = await r.json().catch(() => ({})); if (!r.ok || d.error) throw new Error(d.error || `Error ${r.status}`); return d;
   }, [token]);
-  const loadHist = useCallback(() => { sb?.from("announcements").select("*").order("created_at", { ascending: false }).limit(30).then(({ data }) => setHist((data || []) as Ann[])); }, [sb]);
+  const loadHist = useCallback(() => { if (!token) return; fetch("/api/admin/announce", { headers: { authorization: `Bearer ${token}` }, cache: "no-store" }).then((r) => r.json()).then((d) => setHist((d.list || []) as Ann[])).catch(() => {}); }, [token]);
   useEffect(loadHist, [loadHist]);
 
   const audKey = JSON.stringify(audience);

@@ -8,12 +8,13 @@ import "./notices.css";
 
 // What happened to the papers a student uploaded — shown as a pop-up wherever they are on Rewind.
 // The database writes a notice when a paper goes live (straight away or after an admin's check), and the upload
-// route writes one when a paper was already here or couldn't be used. This shows the unseen ones: right away
-// while the app is open (live updates), or the next time it opens.
+// route writes one when a paper was already here or couldn't be used (kept on Cloudflare D1, via /api/notices).
+// This shows the unseen ones: checked when the app opens or comes back to the screen, every 20 s for a while after
+// an upload, and every 2 minutes otherwise while it's open.
 type Notice = { id: string; kind: "published" | "duplicate" | "improved" | "rejected"; paper_id: string | null; title: string | null; detail: string | null; created_at: string };
 type Stats = { papers_all: number; rank_all: number | null; rank_week: number | null };
 
-const PENDING_MS = 15 * 60_000; // after an upload, also check every 20 s for a while in case live updates are blocked
+const PENDING_MS = 15 * 60_000; // after an upload, check every 20 s for a while
 
 export default function UploadNotices() {
   const [items, setItems] = useState<Notice[]>([]);
@@ -23,8 +24,8 @@ export default function UploadNotices() {
 
   const load = useCallback(async () => {
     if (!sb || !uid) return;
-    const { data } = await db.from("upload_notices").select("id,kind,paper_id,title,detail,created_at").is("seen_at", null).order("created_at").limit(20);
-    const list = (data || []) as Notice[];
+    const tok = (await sb.auth.getSession()).data.session?.access_token; if (!tok) return;
+    const list = ((await fetch("/api/notices", { headers: { authorization: `Bearer ${tok}` }, cache: "no-store" }).then((r) => r.json()).catch(() => ({}))).list || []) as Notice[];
     setItems(list);
     if (list.some((n) => n.kind === "published")) {
       const { data: st } = await db.rpc("my_upload_stats");
@@ -47,19 +48,17 @@ export default function UploadNotices() {
   useEffect(() => {
     if (!sb || !uid) { setItems([]); return; }
     load();
-    const ch = sb.channel(`notices-${uid}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "upload_notices", filter: `user_id=eq.${uid}` }, () => load())
-      .subscribe();
     const pending = () => { try { return Date.now() - Number(localStorage.getItem("rw-up-pending") || 0) < PENDING_MS; } catch { return false; } };
-    const tick = setInterval(() => { if (pending() && document.visibilityState === "visible") load(); }, 20_000);
+    let n = 0; const tick = setInterval(() => { n++; if (document.visibilityState === "visible" && (pending() || n % 6 === 0)) load(); }, 20_000);
     const vis = () => { if (document.visibilityState === "visible") load(); };
     document.addEventListener("visibilitychange", vis); window.addEventListener("rw-upload-sent", load);
-    return () => { sb.removeChannel(ch); clearInterval(tick); document.removeEventListener("visibilitychange", vis); window.removeEventListener("rw-upload-sent", load); };
+    return () => { clearInterval(tick); document.removeEventListener("visibilitychange", vis); window.removeEventListener("rw-upload-sent", load); };
   }, [sb, uid, load]);
 
   const close = async () => {
     const ids = items.map((n) => n.id); setItems([]);
-    if (sb && ids.length) await db.from("upload_notices").update({ seen_at: new Date().toISOString() }).in("id", ids);
+    const tok = sb && ids.length ? (await sb.auth.getSession()).data.session?.access_token : null;
+    if (tok) await fetch("/api/notices", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify({ ids }) }).catch(() => {});
   };
 
   useEffect(() => { // Esc closes, and the page behind doesn't scroll

@@ -18,6 +18,6 @@ export type Spec = {
 export type Result<T = unknown> = { data: T | null; error: { message: string; code?: string } | null; count?: number | null };
 
 // tables and functions the browser may ask for (each still guarded by the database's own rules)
-export const TABLES = new Set(["admins", "announcements", "bodies", "categories", "crawl_items", "crawl_sources", "exam_notes", "paper_catalog", "paper_requests",
-  "papers", "programs", "saved_papers", "search_log", "subjects", "team", "team_log", "upload_notices"]);
+export const TABLES = new Set(["admins", "bodies", "categories", "crawl_items", "crawl_sources", "exam_notes", "paper_catalog", "paper_requests",
+  "papers", "programs", "saved_papers", "search_log", "subjects", "team", "team_log"]);
 export const RPCS = new Set(["my_role", "my_uploads", "my_upload_stats", "team_joined", "is_admin", "papers_by_ids", "merge_saved"]);

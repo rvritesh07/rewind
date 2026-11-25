@@ -1,21 +1,36 @@
 import webpush from "web-push";
 import { adminClient } from "@/lib/supabaseAdmin";
 import { SITE } from "@/lib/site";
+import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
 
-// Web Push keys: made here the first time they're needed and kept only in the database (private schema).
+// Phone notifications, kept on Cloudflare D1: subscriptions, upload notices, announcements and their send log.
+// Web Push keys: made here the first time they're needed and kept only in D1 (never in code or the browser).
 type Keys = { public_key: string; private_key: string; hook_key: string; site_url: string };
 let cached: Keys | null = null;
 export async function pushKeys(origin?: string): Promise<Keys> {
   if (cached) return cached;
-  const sb = adminClient();
-  let { data } = await sb.rpc("push_keys");
-  if (!data?.length) {
-    const k = webpush.generateVAPIDKeys();
-    await sb.rpc("push_keys_init", { pub: k.publicKey, priv: k.privateKey, site: (/^https:/.test(SITE.url) ? SITE.url : origin || SITE.url).replace(/\/$/, "") });
-    ({ data } = await sb.rpc("push_keys"));
+  let k = await d1One<Keys>("SELECT public_key, private_key, hook_key, site_url FROM push_keys WHERE id = 1");
+  if (!k) {
+    const v = webpush.generateVAPIDKeys(); const hook = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex");
+    await d1Run("INSERT OR IGNORE INTO push_keys (id, public_key, private_key, hook_key, site_url) VALUES (1, ?, ?, ?, ?)", [v.publicKey, v.privateKey, hook, (/^https:/.test(SITE.url) ? SITE.url : origin || SITE.url).replace(/\/$/, "")]);
+    k = await d1One<Keys>("SELECT public_key, private_key, hook_key, site_url FROM push_keys WHERE id = 1");
   }
-  if (!data?.length) throw new Error("push keys unavailable");
-  return (cached = data[0] as Keys);
+  if (!k) throw new Error("push keys unavailable");
+  return (cached = k);
+}
+const now = () => new Date().toISOString();
+/** Monday 00:00 in India, as UTC (the leaderboard's week). */
+export function weekStart() {
+  const ist = new Date(Date.now() + 5.5 * 3600_000); const d = (ist.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() - d) - 5.5 * 3600_000).toISOString();
+}
+
+/** A new pop-up for a student (and a phone notification if they allowed them). */
+export async function addNotice(n: { user_id: string; kind: string; paper_id?: string | null; title?: string | null; detail?: string | null }) {
+  const id = uuid();
+  await d1Run("INSERT INTO upload_notices (id, user_id, kind, paper_id, title, detail) VALUES (?, ?, ?, ?, ?, ?)", [id, n.user_id, n.kind, n.paper_id || null, n.title || null, n.detail || null]);
+  await sendNotice(id).catch((e) => console.error("push notice", (e as Error).message));
+  return id;
 }
 
 type Payload = { user_id: string; kind: string; title: string | null; detail: string | null; paper_id: string | null; rank_week: number | null };
@@ -29,20 +44,24 @@ export function message(p: Payload) {
 }
 
 export async function sendNotice(id: string) {
-  const sb = adminClient(); const k = await pushKeys();
-  const { data: p } = await sb.rpc("push_payload", { nid: id }); if (!p) return { sent: 0 };
-  const pl = p as Payload; const m = message(pl);
-  const { data: subs } = await sb.from("push_subs").select("endpoint,p256dh,auth").eq("user_id", pl.user_id);
+  const n = await d1One<Payload>("SELECT user_id, kind, title, detail, paper_id FROM upload_notices WHERE id = ?", [id]); if (!n) return { sent: 0 };
+  const subs = await d1All<{ endpoint: string; p256dh: string; auth: string }>("SELECT endpoint, p256dh, auth FROM push_subs WHERE user_id = ?", [n.user_id]);
+  if (!subs.length) return { sent: 0 };
+  const k = await pushKeys();
+  // this week's place on the leaderboard (uploads only, from the D1 copy of papers)
+  const rk = n.kind === "published" ? await d1One<{ r: number }>(`WITH per AS (SELECT uploaded_by uid, COUNT(*) c, COALESCE(SUM(downloads), 0) d FROM papers WHERE published AND origin = 'upload' AND uploaded_by IS NOT NULL AND datetime(created_at) >= datetime(?) GROUP BY 1),
+    rk AS (SELECT uid, RANK() OVER (ORDER BY c DESC, d DESC) r FROM per) SELECT r FROM rk WHERE uid = ?`, [weekStart(), n.user_id]).catch(() => null) : null;
+  const pl: Payload = { ...n, rank_week: rk?.r ?? null }; const m = message(pl);
   webpush.setVapidDetails(`${k.site_url}/about`, k.public_key, k.private_key);
   const data = JSON.stringify({ ...m, tag: `notice-${id}`, paper: pl.paper_id });
   let sent = 0;
   await Promise.all((subs || []).map(async (s) => {
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 7 * 86400, urgency: "normal" });
-      sent++; await sb.from("push_subs").update({ last_ok: new Date().toISOString() }).eq("endpoint", s.endpoint);
+      sent++; await d1Run("UPDATE push_subs SET last_ok = ? WHERE endpoint = ?", [now(), s.endpoint]);
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
-      if (code === 404 || code === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint); // notifications turned off on that phone
+      if (code === 404 || code === 410) await d1Run("DELETE FROM push_subs WHERE endpoint = ?", [s.endpoint]); // notifications turned off on that phone
     }
   }));
   return { sent };
@@ -51,7 +70,7 @@ export async function sendNotice(id: string) {
 type Sub = { endpoint: string; p256dh: string; auth: string; user_id: string };
 /** Sends one message to many phones, 25 at a time. Phones that turned notifications off are forgotten. */
 async function blast(subs: Sub[], data: string) {
-  const sb = adminClient(); const k = await pushKeys();
+  const k = await pushKeys();
   webpush.setVapidDetails(`${k.site_url}/about`, k.public_key, k.private_key);
   let ok = 0; const gone: string[] = []; const okUsers = new Set<string>();
   for (let i = 0; i < subs.length; i += 25) {
@@ -60,57 +79,64 @@ async function blast(subs: Sub[], data: string) {
       catch (e) { const c = (e as { statusCode?: number }).statusCode; if (c === 404 || c === 410) gone.push(s.endpoint); }
     }));
   }
-  if (gone.length) await sb.from("push_subs").delete().in("endpoint", gone);
+  for (let i = 0; i < gone.length; i += 90) await d1Run(`DELETE FROM push_subs WHERE endpoint IN (${marks(gone.slice(i, i + 90))})`, gone.slice(i, i + 90));
   return { ok, okUsers };
 }
 
 export type Audience = { type: "all" | "body" | "program" | "me"; id?: string };
+/** Who an announcement reaches: phones with notifications on, narrowed to a university / course by the papers the
+ *  student saved or uploaded (or a paper they requested from that university). */
 export async function audienceUsers(aud: Audience, me?: string): Promise<string[]> {
-  const { data } = await adminClient().rpc("announcement_users", { aud, me: me || null });
-  return ((data || []) as { user_id: string }[]).map((r) => r.user_id);
+  const subs = "SELECT DISTINCT user_id FROM push_subs";
+  const linked = `SELECT x.uid, g.id program_id, g.body_id FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE uploaded_by IS NOT NULL) x
+    JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id`;
+  let rows: { user_id: string }[] = [];
+  if (aud.type === "all") rows = await d1All(subs);
+  else if (aud.type === "me") rows = me ? await d1All(`${subs} WHERE user_id = ?`, [me]) : [];
+  else if (aud.type === "program" && aud.id) rows = await d1All(`${subs} WHERE user_id IN (SELECT uid FROM (${linked}) WHERE program_id = ?)`, [aud.id]);
+  else if (aud.type === "body" && aud.id) rows = await d1All(`${subs} WHERE user_id IN (SELECT uid FROM (${linked}) WHERE body_id = ?)
+    OR user_id IN (SELECT r.user_id FROM paper_requests r JOIN bodies b ON b.id = ? WHERE lower(r.body) = lower(b.name) OR lower(r.body) = lower(COALESCE(b.short_name, '#')))`, [aud.id, aud.id]);
+  return rows.map((r) => r.user_id);
 }
 
 const DAY = 20 * 3600_000; // "one a day": nobody gets two announcements within 20 hours
 
+type Ann = { id: string; created_by: string | null; title: string; body: string; url: string; audience: string; audience_label: string | null; status: string };
 /** Sends a saved announcement now. Tests ("me") skip the daily limit and leave no trace in the stats. */
 export async function sendAnnouncement(id: string) {
-  const sb = adminClient();
   // claim it, so two runs never send the same one
-  const { data: a } = await sb.from("announcements").update({ status: "sending" }).eq("id", id).in("status", ["scheduled"]).select("*").maybeSingle();
+  const a = await d1One<Ann>("UPDATE announcements SET status = 'sending' WHERE id = ? AND status = 'scheduled' RETURNING *", [id]);
   if (!a) return { error: "Not waiting to be sent" };
   try {
-    const users = await audienceUsers(a.audience as Audience, a.created_by);
-    const test = (a.audience as Audience).type === "me";
+    const aud = JSON.parse(a.audience) as Audience;
+    const users = await audienceUsers(aud, a.created_by || undefined);
+    const test = aud.type === "me";
     let allowed = users;
     if (!test && users.length) {
       const since = new Date(Date.now() - DAY).toISOString(); const recent = new Set<string>();
-      for (let i = 0; i < users.length; i += 500) {
-        const { data } = await sb.from("announcement_log").select("user_id").in("user_id", users.slice(i, i + 500)).gte("sent_at", since);
-        (data || []).forEach((r) => recent.add(r.user_id));
-      }
+      for (let i = 0; i < users.length; i += 90) (await d1All<{ user_id: string }>(`SELECT user_id FROM announcement_log WHERE user_id IN (${marks(users.slice(i, i + 90))}) AND datetime(sent_at) >= datetime(?)`, [...users.slice(i, i + 90), since])).forEach((r) => recent.add(r.user_id));
       allowed = users.filter((u) => !recent.has(u));
     }
     const subs: Sub[] = [];
-    for (let i = 0; i < allowed.length; i += 500) {
-      const { data } = await sb.from("push_subs").select("endpoint,p256dh,auth,user_id").in("user_id", allowed.slice(i, i + 500));
-      subs.push(...((data || []) as Sub[]));
-    }
+    for (let i = 0; i < allowed.length; i += 90) subs.push(...await d1All<Sub>(`SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id IN (${marks(allowed.slice(i, i + 90))})`, allowed.slice(i, i + 90)));
     const data = JSON.stringify({ title: a.title, body: a.body, url: a.url, tag: `announce-${a.id}`, aid: test ? null : a.id });
     const { ok, okUsers } = await blast(subs, data);
     if (!test && okUsers.size) {
-      const rows = [...okUsers].map((u) => ({ announcement_id: a.id, user_id: u }));
-      for (let i = 0; i < rows.length; i += 500) await sb.from("announcement_log").insert(rows.slice(i, i + 500));
+      const us = [...okUsers];
+      for (let i = 0; i < us.length; i += 40) await d1Run(`INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES ${us.slice(i, i + 40).map(() => "(?, ?)").join(",")}`, us.slice(i, i + 40).flatMap((u) => [a.id, u]));
     }
-    await sb.from("announcements").update({ status: "sent", sent_at: new Date().toISOString(), reached: okUsers.size, delivered: ok, skipped: users.length - allowed.length }).eq("id", a.id);
+    await d1Run("UPDATE announcements SET status = 'sent', sent_at = ?, reached = ?, delivered = ?, skipped = ? WHERE id = ?", [now(), okUsers.size, ok, users.length - allowed.length, a.id]);
+    if (!test && a.created_by) await adminClient().rpc("log_staff_action", { uid: a.created_by, act: "sent notification", what: `${a.title} → ${a.audience_label || "Everyone"}`, ref: a.id }).then(() => {}, () => {});
     return { reached: okUsers.size, delivered: ok, skipped: users.length - allowed.length };
   } catch (e) {
-    await sb.from("announcements").update({ status: "failed" }).eq("id", a.id);
+    await d1Run("UPDATE announcements SET status = 'failed' WHERE id = ?", [a.id]).catch(() => {});
     throw e;
   }
 }
 
 export async function sendDue() {
-  const { data } = await adminClient().from("announcements").select("id").eq("status", "scheduled").lte("send_at", new Date().toISOString()).order("send_at").limit(5);
-  const out = []; for (const r of data || []) out.push(await sendAnnouncement(r.id).catch((e) => ({ error: (e as Error).message })));
+  const due = await d1All<{ id: string }>("SELECT id FROM announcements WHERE status = 'scheduled' AND datetime(send_at) <= datetime('now') ORDER BY send_at LIMIT 5");
+  const out = []; for (const r of due) out.push(await sendAnnouncement(r.id).catch((e) => ({ error: (e as Error).message })));
   return out;
 }
+export { d1Batch };
