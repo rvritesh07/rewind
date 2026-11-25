@@ -40,10 +40,12 @@ export const SOURCES: Def[] = [
     ],
     variant_rules: [{ match: "(June|Jun)(%20| )20\\d\\d", variant: "June TEE" }, { match: "(December|Dec)(%20| )20\\d\\d", variant: "December TEE" }],
     // "3. BCS-11 Computer Basics and PC Software Jun 23" → "BCS-11 Computer Basics and PC Software"
-    subject_rules: [{ match: "^\\s*\\d+\\s*\\.?\\s*([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(.+?)\\s+(Jun|June|Dec|December)\\w*\\W*\\d{2,4}\\s*$", subject: "$1 $2" },
-      { match: "^\\s*\\d+\\s*\\.?\\s*([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(.+?)\\s*$", subject: "$1 $2" }],
+    subject_rules: [
+      { match: "^\\s*(?:\\d+\\s*\\.?\\s*)?([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(Jun|June|Dec|December)\\w*\\W*\\d{2,4}\\s*$", subject: "$1" },
+      { match: "^\\s*(?:\\d+\\s*\\.?\\s*)?([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(.+?)\\s+(Jun|June|Dec|December)\\w*\\W*\\d{2,4}\\s*$", subject: "$1 $2" },
+      { match: "^\\s*(?:\\d+\\s*\\.?\\s*)?([A-Z]{2,6}\\s?-?\\s?\\d{1,3}[A-Z]?)\\W+(.+?)\\s*$", subject: "$1 $2" }],
     row_selector: "tr", label_selector: "&",
-    auto_publish: true,
+    auto_publish: true, enabled: true,
   },
   {
     body: "Vardhman Mahaveer Open University, Kota",
@@ -57,6 +59,7 @@ export const SOURCES: Def[] = [
     default_variant: "Question bank",
     row_selector: "tr", label_selector: "td:nth-of-type(3)", heading_selector: "td:nth-of-type(2)",
     auto_publish: false, // no year on the page: these wait in the Inbox
+    enabled: false,      // the site doesn't answer outside India (tried from the job's servers): needs the admin's browser relay
   },
   {
     body: "Smt. Nathibai Damodar Thackersey Women's University, Mumbai",
@@ -68,7 +71,7 @@ export const SOURCES: Def[] = [
       { name: "MA", level: "pg", match: "\\bm\\.?a\\b|\\bma-" }, { name: "M.Com", level: "pg", match: "\\bm\\.?com\\b" },
       { name: "PG Diploma", level: "pg", match: "pg[- ]?diploma" }, { name: "Certificate course", level: "ug", match: "certificate" },
     ],
-    auto_publish: false,
+    auto_publish: false, enabled: true, // names vary: they wait in the Inbox for a quick check
   },
   {
     body: "University of Kerala, Thiruvananthapuram",
@@ -80,7 +83,26 @@ export const SOURCES: Def[] = [
       { name: "M.Sc", level: "pg", match: "\\bM\\.?\\s?Sc\\b" }, { name: "MA", level: "pg", match: "\\bM\\.A\\b|\\bMA\\b" },
       { name: "Ph.D entrance", level: "pg", match: "Ph\\.?D" },
     ],
-    auto_publish: false,
+    auto_publish: false, enabled: false, // links are "Click here" under plain paragraphs: needs its own reader first
+  },
+  {
+    body: "Uttarakhand Open University",
+    name: "UOU old question papers (uou.ac.in) — BA, B.Sc, B.Com, BBA, BCA, MA, M.Sc, M.Com, MBA, MCA",
+    url: "https://uou.ac.in/old-question-papers",
+    follow_pattern: "uou\\.ac\\.in/repository/oldqpapers/browse/(june|july|december|september)-202[2-9]/?$",
+    link_pattern: "/repository/oldqpapers/download\\?file=",
+    include_pattern: "file=[a-z]+-20\\d\\d/(BA|BSC|BCOM|BBA|BCA|MA|MSC|MCOM|MBA|MCA)[A-Z]*[-( ]?",
+    exclude_pattern: EXCLUDE, max_pages: 10, min_year: 2022,
+    programs: [
+      { name: "MBA", level: "pg", match: "file=[^/]+/MBA" }, { name: "MCA", level: "pg", match: "file=[^/]+/MCA" },
+      { name: "M.Com", level: "pg", match: "file=[^/]+/MCOM" }, { name: "M.Sc", level: "pg", match: "file=[^/]+/MSC" },
+      { name: "MA", level: "pg", match: "file=[^/]+/MA" }, { name: "BBA", level: "ug", match: "file=[^/]+/BBA" },
+      { name: "BCA", level: "ug", match: "file=[^/]+/BCA" }, { name: "B.Com", level: "ug", match: "file=[^/]+/BCOM" },
+      { name: "B.Sc", level: "ug", match: "file=[^/]+/BSC" }, { name: "BA", level: "ug", match: "file=[^/]+/BA" },
+    ],
+    variant_rules: [{ match: "file=(june|july)-(20\\d\\d)", variant: "June exam", year: "$2" }, { match: "file=(december|september)-(20\\d\\d)", variant: "December exam", year: "$2" }],
+    row_selector: "tr", label_selector: ".fr-file-name a",
+    auto_publish: true, enabled: true,
   },
 ];
 

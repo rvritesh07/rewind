@@ -64,6 +64,9 @@ const ABBR: Array<[RegExp, string]> = [[/\bLit\b\.?/gi, "Literature"], [/\bEngg\
   [/\bIndia Penal\b/gi, "Indian Penal"], [/\bLanguage ad\b/gi, "Language and"], [/\bGENEARAL\b/gi, "General"], [/\bMinor Act\b/gi, "Minor Acts"], [/\bCdpo\b/g, "CDPO"]];
 export function tidyLabel(raw: string) {
   let t = raw.replace(/\.pdf$/i, "").replace(/_+/g, " ").replace(/\s+/g, " ").trim();
+  // course codes ("BCS-011", "MAHI-506", "EC-03") stay as printed: set aside while the case is tidied
+  const codes: string[] = [];
+  t = t.replace(/\b(?!(?:PAPER|PART|SET|UNIT|CLASS|SEM|SECTION|GROUP|TERM|SHIFT)\b)[A-Z]{2,8}(?:\s?-\s?|\()?\d{1,4}[A-Z]?\)?(?=[\s,.;:/)]|$)/g, (m) => { codes.push(m); return `\u0000${codes.length - 1}\u0000`; });
   // shouted names ("CIVIL ENGINEERING PAPER-2-SUBJECTIVE") in normal case; Roman numerals stay
   const letters = t.replace(/[^A-Za-z]/g, ""); const upper = t.replace(/[^A-Z]/g, "").length;
   if (letters.length && upper / letters.length > 0.7) t = t.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|In|The|For|With|To)\b/g, (m) => m.toLowerCase()).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix)\b/g, (m) => m.toUpperCase());
@@ -74,6 +77,7 @@ export function tidyLabel(raw: string) {
   for (const [re, to] of ABBR) t = t.replace(re, to);
   t = t.replace(/\s+/g, " ").replace(/^[\s\-–·.,]+|[\s\-–·.,]+$/g, "").trim();
   t = t.replace(/(?<=\S )(And|Of|In|The|For|With|To)(?= )/g, (w) => w.toLowerCase()); // "Animal Husbandry And …" → "and"
+  t = t.replace(/\u0000(\d+)\u0000/g, (_m, i: string) => codes[Number(i)]);
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // subject_rules: the first rule whose pattern matches the paper's name (tidied: "Paper-1" reads "Paper I") gives the subject
