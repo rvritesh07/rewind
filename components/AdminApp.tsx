@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, isConfigured } from "@/lib/supabase";
@@ -62,8 +63,8 @@ export default function AdminApp() {
     if (!sb || !isAdmin) return;
     const count = async () => {
       const [a, b] = await Promise.all([
-        sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
-        sb.from("paper_requests").select("id", { count: "exact", head: true }).eq("status", "open"),
+        db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
+        db.from("paper_requests").select("id", { count: "exact", head: true }).eq("status", "open"),
       ]);
       setCounts({ inbox: a.count || 0, requests: b.count || 0 });
     };
@@ -71,7 +72,7 @@ export default function AdminApp() {
     addEventListener("focus", count); addEventListener("rw:inbox", count);
     return () => { clearInterval(t); removeEventListener("focus", count); removeEventListener("rw:inbox", count); };
   }, [sb, isAdmin, tab]);
-  useEffect(() => { if (!sb || !session) { setRole(undefined); return; } sb.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
+  useEffect(() => { if (!sb || !session) { setRole(undefined); return; } db.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
   useEffect(() => { if (role && !allowed(role, tab)) setTab("inbox"); }, [role, tab, setTab]);
 
   if (!isConfigured || !sb) return <main className="wrap admin"><div className="panel"><h1 style={{ fontSize: "1.6rem" }}>Connect Supabase first</h1><p className="hint">Add the environment variables from the README, then reload.</p></div></main>;

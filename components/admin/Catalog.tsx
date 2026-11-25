@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { KINDS, LEVELS, Msg, fetchAll, label, nul, type Body, type Cat, type Program, type Subject } from "./shared";
@@ -22,8 +23,8 @@ export default function Catalog() {
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
   }, [sb, cat]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (!bodyId) { setPrograms([]); return; } sb.from("programs").select("*").eq("body_id", bodyId).order("sort").order("name").then(({ data }) => setPrograms((data || []) as Program[])); setProgId(""); }, [sb, bodyId]);
-  useEffect(() => { if (!progId) { setSubjects([]); return; } sb.from("subjects").select("*").eq("program_id", progId).order("sort").order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, progId]);
+  useEffect(() => { if (!bodyId) { setPrograms([]); return; } db.from("programs").select("*").eq("body_id", bodyId).order("sort").order("name").then(({ data }) => setPrograms((data || []) as Program[])); setProgId(""); }, [sb, bodyId]);
+  useEffect(() => { if (!progId) { setSubjects([]); return; } db.from("subjects").select("*").eq("program_id", progId).order("sort").order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, progId]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -36,32 +37,32 @@ export default function Catalog() {
   };
   const addBody = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); const name = String(f.get("name") || "").trim(); if (!name || !cat) return;
-    if (await run(sb.from("bodies").insert({ category_id: cat, name, short_name: nul(String(f.get("short") || "")), kind: String(f.get("kind") || "board"), source: "admin" }), `Added ${name}`)) { (e.target as HTMLFormElement).reset(); load(); }
+    if (await run(db.from("bodies").insert({ category_id: cat, name, short_name: nul(String(f.get("short") || "")), kind: String(f.get("kind") || "board"), source: "admin" }), `Added ${name}`)) { (e.target as HTMLFormElement).reset(); load(); }
   };
   const addProgram = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); const name = String(f.get("name") || "").trim(); if (!name || !bodyId) return;
-    if (await run(sb.from("programs").insert({ body_id: bodyId, name, level: nul(String(f.get("level") || "")) }), `Added ${name}`)) { (e.target as HTMLFormElement).reset(); const { data } = await sb.from("programs").select("*").eq("body_id", bodyId).order("sort").order("name"); setPrograms((data || []) as Program[]); }
+    if (await run(db.from("programs").insert({ body_id: bodyId, name, level: nul(String(f.get("level") || "")) }), `Added ${name}`)) { (e.target as HTMLFormElement).reset(); const { data } = await db.from("programs").select("*").eq("body_id", bodyId).order("sort").order("name"); setPrograms((data || []) as Program[]); }
   };
   const addSubject = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); const names = String(f.get("name") || "").split(/\n|;/).map((s) => s.trim()).filter(Boolean); if (!names.length || !progId) return;
-    if (await run(sb.from("subjects").upsert(names.map((name) => ({ program_id: progId, name })), { onConflict: "program_id,name", ignoreDuplicates: true }), `Added ${names.length} subject${names.length > 1 ? "s" : ""}`)) { (e.target as HTMLFormElement).reset(); const { data } = await sb.from("subjects").select("*").eq("program_id", progId).order("sort").order("name"); setSubjects((data || []) as Subject[]); }
+    if (await run(db.from("subjects").upsert(names.map((name) => ({ program_id: progId, name })), { onConflict: "program_id,name", ignoreDuplicates: true }), `Added ${names.length} subject${names.length > 1 ? "s" : ""}`)) { (e.target as HTMLFormElement).reset(); const { data } = await db.from("subjects").select("*").eq("program_id", progId).order("sort").order("name"); setSubjects((data || []) as Subject[]); }
   };
-  const toggle = async (table: string, id: string, active: boolean, after: () => void) => { if (await run(sb.from(table).update({ active: !active }).eq("id", id), active ? "Hidden from the site" : "Visible on the site")) after(); };
+  const toggle = async (table: string, id: string, active: boolean, after: () => void) => { if (await run(db.from(table).update({ active: !active }).eq("id", id), active ? "Hidden from the site" : "Visible on the site")) after(); };
   const remove = async (table: string, id: string, after: () => void) => {
     setConfirm(null);
-    if (await run(sb.from(table).delete().eq("id", id), "Deleted")) after();
+    if (await run(db.from(table).delete().eq("id", id), "Deleted")) after();
   };
   const saveBody = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); if (!body) return; const f = new FormData(e.currentTarget);
     const patch = { name: String(f.get("name")).trim(), short_name: nul(String(f.get("short_name"))), name_hi: nul(String(f.get("name_hi"))), kind: String(f.get("kind")),
       conducted_by: nul(String(f.get("conducted_by"))), state: nul(String(f.get("state"))), website: nul(String(f.get("website"))), category_id: String(f.get("category_id")) };
-    if (await run(sb.from("bodies").update(patch).eq("id", body.id), "Saved")) load();
+    if (await run(db.from("bodies").update(patch).eq("id", body.id), "Saved")) load();
   };
   const rename = async (table: "programs" | "subjects", row: Program | Subject, e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
     const patch: Record<string, unknown> = { name: String(f.get("name")).trim(), name_hi: nul(String(f.get("name_hi"))) };
     if (table === "subjects") patch.code = nul(String(f.get("code"))); else patch.level = nul(String(f.get("level")));
-    if (await run(sb.from(table).update(patch).eq("id", row.id), "Saved")) {
+    if (await run(db.from(table).update(patch).eq("id", row.id), "Saved")) {
       if (table === "programs") setPrograms((ps) => ps.map((p) => (p.id === row.id ? { ...p, ...patch } as Program : p)));
       else setSubjects((ss) => ss.map((s) => (s.id === row.id ? { ...s, ...patch } as Subject : s)));
     }

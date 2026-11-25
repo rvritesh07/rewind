@@ -3,6 +3,7 @@
 // source of truth: device saves are merged in ONCE, at the moment of signing in on that device. After that the
 // device only mirrors the account, so a paper removed on the phone stays removed on the laptop too (before, every
 // page load re-uploaded the device list and brought removed papers back).
+import { db } from "@/lib/db/client";
 import { supabase, isConfigured } from "./supabase";
 
 const KEY = "rw.saved";
@@ -21,7 +22,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function pull(merge: boolean) {
   const sb = supabase(); if (!sb || !userId) return;
   const uid = userId; const at = edits; lastPull = Date.now();
-  const { data, error } = await sb.rpc("merge_saved", { p_ids: merge ? readSaved().filter((x) => UUID.test(x)) : [] });
+  const { data, error } = await db.rpc("merge_saved", { p_ids: merge ? readSaved().filter((x) => UUID.test(x)) : [] });
   if (error || !Array.isArray(data) || uid !== userId || at !== edits) return;
   setOwner(uid);
   writeSaved(data.map((r: string | { merge_saved: string }) => (typeof r === "string" ? r : r.merge_saved)));
@@ -54,7 +55,7 @@ export async function toggleSaved(id: string) {
   writeSaved(on ? cur.filter((x) => x !== id) : [id, ...cur]);
   const sb = supabase(); if (!sb || !userId) return;
   const res = on
-    ? await sb.from("saved_papers").delete().eq("user_id", userId).eq("paper_id", id)
-    : await sb.from("saved_papers").upsert({ user_id: userId, paper_id: id }, { onConflict: "user_id,paper_id", ignoreDuplicates: true });
+    ? await db.from("saved_papers").delete().eq("user_id", userId).eq("paper_id", id)
+    : await db.from("saved_papers").upsert({ user_id: userId, paper_id: id }, { onConflict: "user_id,paper_id", ignoreDuplicates: true });
   if (res.error) { edits++; const now = readSaved(); writeSaved(on ? [id, ...now] : now.filter((x) => x !== id)); } // undo just this tap
 }

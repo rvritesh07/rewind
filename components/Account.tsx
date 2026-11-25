@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import SignInFlow from "./auth/SignInFlow";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
 // Email + password for everyone; Google and one-time email links when they are switched on.
@@ -81,10 +82,10 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
   type Up = { id: string; subject: string; body: string; program: string; year: number; variant: string; published: boolean };
   const [ups, setUps] = useState<Up[] | null>(null);
   const [delText, setDelText] = useState("");
-  useEffect(() => { if (!sb || !user) return; sb.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
+  useEffect(() => { if (!sb || !user) return; db.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
   const [reqs, setReqs] = useState<Rq[]>([]);
-  useEffect(() => { if (!sb || !user) return; sb.from("paper_requests").select("id,created_at,body,course,subject,year,status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20).then(({ data }) => setReqs((data || []) as Rq[])); }, [sb, user]);
+  useEffect(() => { if (!sb || !user) return; db.from("paper_requests").select("id,created_at,body,course,subject,year,status").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20).then(({ data }) => setReqs((data || []) as Rq[])); }, [sb, user]);
 
   useEffect(() => {
     if (!sb) { setUser(null); return; } startSync();

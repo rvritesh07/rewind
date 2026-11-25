@@ -1,5 +1,6 @@
 "use client";
 // The signed-in student's own place on the leaderboard, read live with their session.
+import { db } from "@/lib/db/client";
 import BadgeIcon from "./BadgeIcon";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export default function MyStanding({ lang, period, signedIn = false }: { lang: L
     let live = true;
     const load = async () => {
       const { data: u } = await sb.auth.getUser(); if (!u.user) { if (live) setSt(null); return; }
-      const { data } = await sb.rpc("my_upload_stats"); if (live) setSt(((data || [])[0] as MyStats) || { papers_all: 0, papers_week: 0, papers_month: 0, rank_all: null, rank_week: null, rank_month: null, helped: 0, pending: 0 });
+      const { data } = await db.rpc("my_upload_stats"); if (live) setSt(((data || [])[0] as MyStats) || { papers_all: 0, papers_week: 0, papers_month: 0, rank_all: null, rank_week: null, rank_month: null, helped: 0, pending: 0 });
     };
     load(); const { data: sub } = sb.auth.onAuthStateChange(() => load());
     return () => { live = false; sub.subscription.unsubscribe(); };

@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase, fileUrl, BUCKET } from "@/lib/supabase";
 import { ensureHuman } from "../Turnstile";
@@ -60,21 +61,21 @@ export function Sources() {
   const load = useCallback(async () => {
     const [s, b] = await Promise.all([fetchAll<Source>(sb, "crawl_sources", "*", "name"), fetchAll<Body>(sb, "bodies")]); setRows(s); setBodies(b);
     const c: Record<string, Record<string, number>> = {};
-    for (const src of s) { c[src.id!] = {}; for (const st of ["published", "review", "new", "error"]) { const { count } = await sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("source_id", src.id!).eq("status", st); c[src.id!][st] = count || 0; } }
+    for (const src of s) { c[src.id!] = {}; for (const st of ["published", "review", "new", "error"]) { const { count } = await db.from("crawl_items").select("id", { count: "exact", head: true }).eq("source_id", src.id!).eq("status", st); c[src.id!][st] = count || 0; } }
     setCounts(c);
   }, [sb]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (!edit?.body_id) { setPrograms([]); return; } sb.from("programs").select("*").eq("body_id", edit.body_id).order("name").then(({ data }) => setPrograms((data || []) as Program[])); }, [sb, edit?.body_id]);
+  useEffect(() => { if (!edit?.body_id) { setPrograms([]); return; } db.from("programs").select("*").eq("body_id", edit.body_id).order("name").then(({ data }) => setPrograms((data || []) as Program[])); }, [sb, edit?.body_id]);
 
   const save = async () => {
     if (!edit) return; setMsg(null);
     try { new RegExp(edit.link_pattern); if (edit.exclude_pattern) new RegExp(edit.exclude_pattern); if (edit.follow_pattern) new RegExp(edit.follow_pattern); edit.program_rules.forEach((r) => new RegExp(r.match)); edit.variant_rules.forEach((r) => new RegExp(r.match)); (edit.subject_rules || []).forEach((r) => new RegExp(r.match)); if (edit.include_pattern) new RegExp(edit.include_pattern); }
     catch (e) { setMsg({ ok: false, t: `Pattern error: ${(e as Error).message}` }); return; }
     const { id, last_run_at, last_status, ...row } = edit; void last_run_at; void last_status;
-    const { error } = id ? await sb.from("crawl_sources").update(row).eq("id", id) : await sb.from("crawl_sources").insert(row);
+    const { error } = id ? await db.from("crawl_sources").update(row).eq("id", id) : await db.from("crawl_sources").insert(row);
     setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Source saved" }); if (!error) { setEdit(null); load(); }
   };
-  const del = async (id: string) => { if (!window.confirm("Delete this source? Papers already on the site stay; the daily check of this page stops.")) return; const { error } = await sb.from("crawl_sources").delete().eq("id", id); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Source deleted" }); setEdit(null); load(); };
+  const del = async (id: string) => { if (!window.confirm("Delete this source? Papers already on the site stay; the daily check of this page stops.")) return; const { error } = await db.from("crawl_sources").delete().eq("id", id); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Source deleted" }); setEdit(null); load(); };
   // Keeps running rounds (each ~1 minute on the server) until the queue is empty or "Stop" is pressed.
   const stop = useRef(false);
   const go = async (id?: string) => {
@@ -138,7 +139,7 @@ export function Sources() {
           {rows.map((s) => (
             <tr key={s.id} className={s.enabled ? "" : "off"}><td><b>{s.name}</b> <span className="hint">· {bodyName(s.body_id)}</span><br /><a className="hint" href={s.url} target="_blank" rel="noopener">{s.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)}</a>
                 <div className="src-act"><button className="btn btn-sm" disabled={busy || !s.enabled} onClick={() => go(s.id)}>Run</button><button className="btn btn-sm btn-ghost" onClick={() => { setEdit(s); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>Edit</button></div></td>
-              <td><button className="toggle" role="switch" aria-checked={s.enabled} aria-label={`${s.name} on`} onClick={async () => { const { error } = await sb.from("crawl_sources").update({ enabled: !s.enabled }).eq("id", s.id!); if (error) setMsg({ ok: false, t: error.message }); else { setRows((x) => x.map((y) => (y.id === s.id ? { ...y, enabled: !s.enabled } : y))); setMsg({ ok: true, t: `${s.name} switched ${s.enabled ? "off" : "on"}` }); } }} /></td>
+              <td><button className="toggle" role="switch" aria-checked={s.enabled} aria-label={`${s.name} on`} onClick={async () => { const { error } = await db.from("crawl_sources").update({ enabled: !s.enabled }).eq("id", s.id!); if (error) setMsg({ ok: false, t: error.message }); else { setRows((x) => x.map((y) => (y.id === s.id ? { ...y, enabled: !s.enabled } : y))); setMsg({ ok: true, t: `${s.name} switched ${s.enabled ? "off" : "on"}` }); } }} /></td>
               <td>{counts[s.id!]?.published ?? "…"}</td><td>{counts[s.id!]?.review ? <b>{counts[s.id!].review}</b> : counts[s.id!] ? 0 : "…"}</td><td>{counts[s.id!]?.new ?? "…"}</td>
               <td className="hint src-last">{s.last_run_at ? fmtDateTime(s.last_run_at) : "Never"}{s.last_status && <><br /><span title={s.last_status}>{s.last_status}</span></>}{s.ignore_robots && <><br /><b title={s.permission_note || ""}>✓ Owner permission on record</b></>}</td></tr>
           ))}</tbody></table></div>
@@ -230,20 +231,20 @@ export function Inbox() {
   const scoped = useCallback(<Q,>(q: Q): Q => { const f = q as unknown as Filt; return (from === "__upload" ? f.is("source_id", null) : from ? f.eq("source_id", from) : q) as Q; }, [from]);
   const loadBodies = useCallback(async (ids: string[]) => {
     const need = ids.filter(Boolean); if (!need.length) return;
-    const { data: ps } = await sb.from("programs").select("*").in("body_id", need).order("name");
+    const { data: ps } = await db.from("programs").select("*").in("body_id", need).order("name");
     const pids = (ps || []).map((p) => (p as Program).id);
-    const { data: ss } = pids.length ? await sb.from("subjects").select("*").in("program_id", pids).order("name") : { data: [] };
+    const { data: ss } = pids.length ? await db.from("subjects").select("*").in("program_id", pids).order("name") : { data: [] };
     setPrograms((o) => [...o.filter((x) => !need.includes(x.body_id)), ...((ps || []) as Program[])]);
     setSubjects((o) => [...o.filter((x) => !pids.includes(x.program_id)), ...((ss || []) as Subject[])]);
   }, [sb]);
   const loadCounts = useCallback(async () => {
-    const r = await Promise.all(STATUSES.map(([st]) => scoped(sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", st))));
+    const r = await Promise.all(STATUSES.map(([st]) => scoped(db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", st))));
     setCounts(Object.fromEntries(STATUSES.map(([st], i) => [st, r[i].count || 0])));
     window.dispatchEvent(new Event("rw:inbox")); // keep the Inbox number in the menu current
   }, [sb, scoped]);
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, count } = await scoped(sb.from("crawl_items").select("*", { count: "exact" }).eq("status", status)).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
+    const { data, count } = await scoped(db.from("crawl_items").select("*", { count: "exact" }).eq("status", status)).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
     const its = (data || []) as Item[]; setItems(its); setTotal(count || 0);
     const src = sources.length ? sources : await fetchAll<{ id: string; name: string; body_id: string; default_language: string }>(sb, "crawl_sources", "id,name,body_id,default_language", "name");
     if (!sources.length) setSources(src);
@@ -279,18 +280,18 @@ export function Inbox() {
     let body_id = d.body_id;
     if (body_id === "__new") {
       const nb = it.suggested.new_body; if (!nb) { setMsg({ ok: false, t: "Pick a board / university." }); return false; }
-      if (nb.category_id === "universities") await sb.from("categories").upsert({ id: "universities", name: "Universities", name_hi: "विश्वविद्यालय", sort: 3 }, { onConflict: "id", ignoreDuplicates: true });
-      const { data, error } = await sb.from("bodies").upsert({ ...nb, source: "upload" }, { onConflict: "category_id,name" }).select("id").single();
+      if (nb.category_id === "universities") await db.from("categories").upsert({ id: "universities", name: "Universities", name_hi: "विश्वविद्यालय", sort: 3 }, { onConflict: "id", ignoreDuplicates: true });
+      const { data, error } = await db.from("bodies").upsert({ ...nb, source: "upload" }, { onConflict: "category_id,name" }).select("id").single();
       if (error) { setMsg({ ok: false, t: error.message }); return false; } body_id = data.id;
     }
     let program_id = d.program_id;
     if (program_id === "__new") {
-      const { data, error } = await sb.from("programs").upsert({ body_id, name: d.newProgram.trim(), level: it.suggested.program_level || "other" }, { onConflict: "body_id,name" }).select("id").single();
+      const { data, error } = await db.from("programs").upsert({ body_id, name: d.newProgram.trim(), level: it.suggested.program_level || "other" }, { onConflict: "body_id,name" }).select("id").single();
       if (error) { setMsg({ ok: false, t: error.message }); return false; } program_id = data.id;
     }
     let subject_id = d.subject;
     if (d.subject === "__new") {
-      const { data, error } = await sb.from("subjects").upsert({ program_id, name: d.newName.trim() }, { onConflict: "program_id,name" }).select("id").single();
+      const { data, error } = await db.from("subjects").upsert({ program_id, name: d.newName.trim() }, { onConflict: "program_id,name" }).select("id").single();
       if (error) { setMsg({ ok: false, t: error.message }); return false; } subject_id = data.id;
     }
     const upload = !it.source_id;
@@ -298,38 +299,38 @@ export function Inbox() {
     const fields = { ...(it.content ? { content: it.content, origin: upload ? "upload" : "third_party", verified: true } : {}), ...(it.file_path ? { file_path: it.file_path, file_size: it.file_size } : {}),
       ...(upload ? { uploaded_by: it.uploaded_by || null } : { source_url: it.url, source_id: it.source_id }) };
     const key = { subject_id, year: Number(d.year), variant: d.variant || "Main exam", language };
-    let { data: p, error } = await sb.from("papers").insert({ ...key, ...fields }).select("id").single();
+    let { data: p, error } = await db.from("papers").insert({ ...key, ...fields }).select("id").single();
     if (error?.code === "23505") { // the paper is already on the site: the version just approved replaces it
-      const { data: ex } = await sb.from("papers").select("id").match(key).maybeSingle();
-      if (ex) ({ data: p, error } = await sb.from("papers").update({ ...fields, published: true }).eq("id", ex.id).select("id").single());
+      const { data: ex } = await db.from("papers").select("id").match(key).maybeSingle();
+      if (ex) ({ data: p, error } = await db.from("papers").update({ ...fields, published: true }).eq("id", ex.id).select("id").single());
     }
     if (error || !p) { setMsg({ ok: false, t: error?.message || "Could not save the paper." }); return false; }
-    await sb.from("crawl_items").update({ status: "published", paper_id: p.id, updated_at: new Date().toISOString() }).eq("id", it.id);
+    await db.from("crawl_items").update({ status: "published", paper_id: p.id, updated_at: new Date().toISOString() }).eq("id", it.id);
     if (!quiet) done(it, "Published"); return true;
   };
   const reject = async (it: Item) => {
     if (it.file_path) await removePaperFiles(sb, [it.file_path]);
-    await sb.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).eq("id", it.id);
+    await db.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).eq("id", it.id);
     done(it, status === "error" ? "Dismissed" : "Rejected");
   };
-  const retry = async (it: Item) => { await sb.from("crawl_items").update({ status: "new", reason: null }).eq("id", it.id); done(it, "Queued again for the next run"); };
+  const retry = async (it: Item) => { await db.from("crawl_items").update({ status: "new", reason: null }).eq("id", it.id); done(it, "Queued again for the next run"); };
   const complete = (d?: Draft) => Boolean(d?.body_id && d.program_id && d.year && d.subject && (d.subject !== "__new" || d.newName) && (d.program_id !== "__new" || d.newProgram));
   const scopeName = from === "__upload" ? "uploads" : from ? `“${src(from)?.name || "this source"}”` : "";
   // Rejects every item with this status (and source, if one is picked) — not just the ones on screen — removing stored files.
   const rejectAll = async () => {
-    const { count } = await scoped(sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", status));
+    const { count } = await scoped(db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", status));
     if (!count) return;
     const verb = status === "error" ? "Dismiss" : "Reject";
     if (!window.confirm(`${verb} all ${count} item${count > 1 ? "s" : ""} in “${STATUSES.find(([k]) => k === status)?.[1]}”${scopeName ? ` from ${scopeName}` : ""}?\n\nTheir downloaded files are deleted. This can’t be undone.`)) return;
     setMsg({ ok: true, t: `Working… 0 of ${count}` });
     let n = 0;
     for (;;) {
-      const { data, error } = await scoped(sb.from("crawl_items").select("id,file_path").eq("status", status)).limit(200);
+      const { data, error } = await scoped(db.from("crawl_items").select("id,file_path").eq("status", status)).limit(200);
       if (error) { setMsg({ ok: false, t: error.message }); return; }
       if (!data?.length) break;
       const files = data.map((x) => x.file_path).filter(Boolean) as string[];
       await removePaperFiles(sb, files);
-      const { error: e2 } = await sb.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).in("id", data.map((x) => x.id));
+      const { error: e2 } = await db.from("crawl_items").update({ status: "rejected", file_path: null, updated_at: new Date().toISOString() }).in("id", data.map((x) => x.id));
       if (e2) { setMsg({ ok: false, t: e2.message }); return; }
       n += data.length; setMsg({ ok: true, t: `Working… ${n} of ${count}` });
     }

@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useRef, useState } from "react";
 
@@ -18,7 +19,7 @@ export const label = (b: { short_name?: string | null; name: string }) => (b.sho
 export async function fetchAll<T>(sb: SupabaseClient, table: string, select = "*", order = "name"): Promise<T[]> {
   const out: T[] = []; const size = 1000;
   for (let from = 0; ; from += size) {
-    const { data, error } = await sb.from(table).select(select).order(order).range(from, from + size - 1);
+    const { data, error } = await db.from(table).select(select).order(order).range(from, from + size - 1);
     if (error) throw new Error(error.message);
     out.push(...((data || []) as T[]));
     if (!data || data.length < size) break;

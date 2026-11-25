@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import readXlsxFile from "read-excel-file";
 import { supabase, BUCKET } from "@/lib/supabase";
@@ -30,11 +31,11 @@ export function Categories() {
   useEffect(load, [load]);
   const add = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); const name = String(f.get("name")).trim();
-    const id = slug(String(f.get("id") || name)); const { error } = await sb.from("categories").insert({ id, name, name_hi: nul(String(f.get("name_hi"))), sort: Number(f.get("sort") || rows.length + 1) });
+    const id = slug(String(f.get("id") || name)); const { error } = await db.from("categories").insert({ id, name, name_hi: nul(String(f.get("name_hi"))), sort: Number(f.get("sort") || rows.length + 1) });
     setMsg(error ? { ok: false, t: error.message } : { ok: true, t: `Added ${name}` }); if (!error) { (e.target as HTMLFormElement).reset(); load(); }
   };
   const update = async (c: Cat, patch: Partial<Cat>) => {
-    const { error } = await sb.from("categories").update(patch).eq("id", c.id);
+    const { error } = await db.from("categories").update(patch).eq("id", c.id);
     if (error) { setMsg({ ok: false, t: error.message }); return false; }
     setRows((r) => r.map((x) => (x.id === c.id ? { ...x, ...patch } : x))); if ("active" in patch) setMsg({ ok: true, t: `${c.name} ${patch.active ? "shown to" : "hidden from"} students` }); return true;
   };
@@ -64,10 +65,10 @@ export function Notes() {
   useEffect(() => { load(); }, [load]);
   const add = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); const f = new FormData(e.currentTarget); if (!body) { setMsg({ ok: false, t: "Pick a board / exam." }); return; }
-    const { error } = await sb.from("exam_notes").upsert({ body_id: body, year: Number(f.get("year")), note: String(f.get("note")).trim(), note_hi: nul(String(f.get("note_hi"))) }, { onConflict: "body_id,year" });
+    const { error } = await db.from("exam_notes").upsert({ body_id: body, year: Number(f.get("year")), note: String(f.get("note")).trim(), note_hi: nul(String(f.get("note_hi"))) }, { onConflict: "body_id,year" });
     setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Note saved — students see it on that year’s results." }); if (!error) { (e.target as HTMLFormElement).reset(); setBody(""); setBq(""); load(); }
   };
-  const del = async (id: string) => { const { error } = await sb.from("exam_notes").delete().eq("id", id); setConfirm(null); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Note deleted" }); load(); };
+  const del = async (id: string) => { const { error } = await db.from("exam_notes").delete().eq("id", id); setConfirm(null); setMsg(error ? { ok: false, t: error.message } : { ok: true, t: "Note deleted" }); load(); };
   const name = (id: string) => { const b = bodies.find((x) => x.id === id); return b ? label(b) : "?"; };
   const opts = useMemo(() => { const q = bq.trim().toLowerCase(); return bodies.filter((b) => b.active && (!q || `${b.name} ${b.short_name || ""}`.toLowerCase().includes(q))).sort((a, b) => label(a).localeCompare(label(b))); }, [bodies, bq]);
   const shown = rows.filter((r) => !find.trim() || `${name(r.body_id)} ${r.year} ${r.note}`.toLowerCase().includes(find.trim().toLowerCase()));
@@ -140,16 +141,16 @@ export function Importer() {
       let payload: Record<string, unknown>[] = []; const skipped: string[] = [];
       if (kind === "bodies") {
         payload = rows.filter((r) => r.name && r.category_id).map((r) => ({ category_id: r.category_id, kind: r.kind || "board", name: r.name, short_name: nul(r.short_name), name_hi: nul(r.name_hi), conducted_by: nul(r.conducted_by), state: nul(r.state), website: nul(r.website), source: `csv:${file.name}` }));
-        for (const c of chunk(payload, 500)) { const { error } = await sb.from("bodies").upsert(c, { onConflict: "category_id,name" }); if (error) throw new Error(error.message); }
+        for (const c of chunk(payload, 500)) { const { error } = await db.from("bodies").upsert(c, { onConflict: "category_id,name" }); if (error) throw new Error(error.message); }
       } else {
         const bi = await bodyIndex();
         if (kind === "programs") {
           for (const r of rows) { const b = bi.get((r.body || "").toLowerCase()); if (!b || !r.name) { skipped.push(r.body || "(blank)"); continue; } payload.push({ body_id: b.id, name: r.name, level: nul(r.level), name_hi: nul(r.name_hi) }); }
-          for (const c of chunk(payload, 500)) { const { error } = await sb.from("programs").upsert(c, { onConflict: "body_id,name" }); if (error) throw new Error(error.message); }
+          for (const c of chunk(payload, 500)) { const { error } = await db.from("programs").upsert(c, { onConflict: "body_id,name" }); if (error) throw new Error(error.message); }
         } else {
           const progs = await fetchAll<Program>(sb, "programs"); const pi = new Map(progs.map((p) => [`${p.body_id}|${p.name.toLowerCase()}`, p]));
           for (const r of rows) { const b = bi.get((r.body || "").toLowerCase()); const p = b && pi.get(`${b.id}|${(r.program || "").toLowerCase()}`); if (!p || !r.name) { skipped.push(`${r.body} / ${r.program}`); continue; } payload.push({ program_id: p.id, name: r.name, code: nul(r.code), name_hi: nul(r.name_hi) }); }
-          for (const c of chunk(payload, 500)) { const { error } = await sb.from("subjects").upsert(c, { onConflict: "program_id,name" }); if (error) throw new Error(error.message); }
+          for (const c of chunk(payload, 500)) { const { error } = await db.from("subjects").upsert(c, { onConflict: "program_id,name" }); if (error) throw new Error(error.message); }
         }
       }
       const sk = [...new Set(skipped)];
@@ -212,8 +213,8 @@ export function Importer() {
         // a university already on the site keeps the name it has there ("Ranchi University", not "Ranchi University, Ranchi")
         if (hit) updates.push({ ...row, id: hit.id, category_id: hit.category_id, kind: hit.kind, name: hit.name, website: hit.website || row.website }); else inserts.push(row);
       }
-      for (const c of chunk(updates, 500)) { const { error } = await sb.from("bodies").upsert(c, { onConflict: "id" }); if (error) throw new Error(error.message); }
-      for (const c of chunk(inserts, 500)) { const { error } = await sb.from("bodies").insert(c); if (error) throw new Error(error.message); }
+      for (const c of chunk(updates, 500)) { const { error } = await db.from("bodies").upsert(c, { onConflict: "id" }); if (error) throw new Error(error.message); }
+      for (const c of chunk(inserts, 500)) { const { error } = await db.from("bodies").insert(c); if (error) throw new Error(error.message); }
       setMsg({ ok: true, t: `AISHE import done: ${inserts.length} added, ${updates.length} updated. Universities only appear to students once they have papers.` });
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
     setBusy(false);
@@ -274,8 +275,8 @@ export function Uploader() {
   const years = Array.from({ length: YEARS_BACK + 2 }, (_, i) => CURRENT_YEAR - i);
 
   useEffect(() => { Promise.all([fetchAll<Cat>(sb, "categories", "*", "sort"), fetchAll<Body>(sb, "bodies")]).then(([c, b]) => { setCats(c); setBodies(b); setCat(c[0]?.id || ""); }); }, [sb]);
-  useEffect(() => { setProgram(""); if (!body) { setPrograms([]); return; } sb.from("programs").select("*").eq("body_id", body).eq("active", true).order("sort").order("name").then(({ data }) => setPrograms((data || []) as Program[])); }, [sb, body]);
-  useEffect(() => { if (!program) { setSubjects([]); return; } sb.from("subjects").select("*").eq("program_id", program).eq("active", true).order("sort").order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, program]);
+  useEffect(() => { setProgram(""); if (!body) { setPrograms([]); return; } db.from("programs").select("*").eq("body_id", body).eq("active", true).order("sort").order("name").then(({ data }) => setPrograms((data || []) as Program[])); }, [sb, body]);
+  useEffect(() => { if (!program) { setSubjects([]); return; } db.from("subjects").select("*").eq("program_id", program).eq("active", true).order("sort").order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, program]);
   const bodyOpts = useMemo(() => { const s = bodyQ.toLowerCase(); return bodies.filter((b) => b.category_id === cat && b.active && (!s || `${b.name} ${b.short_name || ""}`.toLowerCase().includes(s))).slice(0, 200); }, [bodies, cat, bodyQ]);
 
   // Subject from the file name (or the ZIP's name when the PDF inside is only a set code). No AI involved.
@@ -334,7 +335,7 @@ export function Uploader() {
         const [name, code] = it.subject.slice(4).split("|");
         s = made.get(name.toLowerCase());
         if (!s) {
-          const { data, error } = await sb.from("subjects").upsert({ program_id: program, name, ...(code ? { code } : {}) }, { onConflict: "program_id,name" }).select("*").single();
+          const { data, error } = await db.from("subjects").upsert({ program_id: program, name, ...(code ? { code } : {}) }, { onConflict: "program_id,name" }).select("*").single();
           if (error) { patch(it.key, { state: "error", msg: `New subject: ${error.message}` }); continue; }
           s = data as Subject; made.set(name.toLowerCase(), s);
         }
@@ -345,7 +346,7 @@ export function Uploader() {
       const path = `${slug(b?.short_name || b?.name || "body")}/${it.year}/${slug(pr?.name || "")}-${slug(s.code || s.name)}-${slug(v)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
       let stored: string;
       try { stored = await uploadPaperFile(sb, path, it.file); } catch (e) { patch(it.key, { state: "error", msg: (e as Error).message }); continue; }
-      const ins = await sb.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: stored, file_size: it.file.size });
+      const ins = await db.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: stored, file_size: it.file.size });
       if (ins.error) { await removePaperFiles(sb, [stored]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? `Already on the site: ${s.name} · ${it.year} · ${v}` : ins.error.message }); continue; }
       ok++; patch(it.key, { state: "done", msg: "Published" });
     }
@@ -405,7 +406,7 @@ export function Manager() {
   useEffect(() => { setPage(0); }, [q, body, year, live, sort]);
   const load = useCallback(async () => {
     setLoading(true);
-    let query = sb.from("paper_catalog").select("id,year,variant,language,published,file_path,has_content,body_id,body_short,program_id,program,subject_id,subject,created_at", { count: "exact" });
+    let query = db.from("paper_catalog").select("id,year,variant,language,published,file_path,has_content,body_id,body_short,program_id,program,subject_id,subject,created_at", { count: "exact" });
     for (const tk of q.toLowerCase().split(/\s+/).filter(Boolean)) query = query.ilike("search", `%${tk.replace(/[%,()]/g, "")}%`);
     if (body) query = query.eq("body_id", body); if (year) query = query.eq("year", Number(year)); if (live) query = query.eq("published", live === "live");
     query = sort === "year" ? query.order("year", { ascending: false }).order("subject") : sort === "az" ? query.order("subject").order("year", { ascending: false }) : query.order("created_at", { ascending: false });
@@ -416,7 +417,7 @@ export function Manager() {
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
   const toggle = async (r: Row) => {
     setRows((x) => x.map((y) => (y.id === r.id ? { ...y, published: !r.published } : y)));
-    const { error } = await sb.from("papers").update({ published: !r.published }).eq("id", r.id);
+    const { error } = await db.from("papers").update({ published: !r.published }).eq("id", r.id);
     if (error) { setRows((x) => x.map((y) => (y.id === r.id ? { ...y, published: r.published } : y))); setMsg({ ok: false, t: `Couldn’t change ${r.subject} ${r.year}: ${error.message}` }); }
     else setMsg({ ok: true, t: `${r.body_short} · ${r.subject} ${r.year} is now ${r.published ? "hidden from students" : "live"}.` });
   };
@@ -451,12 +452,12 @@ function PaperEdit({ r, onDone, onError }: { r: Row; onDone: (msg: string, gone?
   const sb = supabase()!; const [subjects, setSubjects] = useState<Subject[]>([]);
   const [subject, setSubject] = useState(r.subject_id); const [year, setYear] = useState(String(r.year)); const [variant, setVariant] = useState(r.variant); const [language, setLanguage] = useState(r.language);
   const [busy, setBusy] = useState(false); const [sure, setSure] = useState(false);
-  useEffect(() => { sb.from("subjects").select("*").eq("program_id", r.program_id).order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, r.program_id]);
+  useEffect(() => { db.from("subjects").select("*").eq("program_id", r.program_id).order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, r.program_id]);
   const years = Array.from({ length: YEARS_BACK + 12 }, (_, i) => CURRENT_YEAR - i);
   const changed = subject !== r.subject_id || Number(year) !== r.year || variant.trim() !== r.variant || language !== r.language;
   const save = async () => {
     setBusy(true);
-    const { error } = await sb.from("papers").update({ subject_id: subject, year: Number(year), variant: variant.trim() || "Main exam", language: language || "English" }).eq("id", r.id);
+    const { error } = await db.from("papers").update({ subject_id: subject, year: Number(year), variant: variant.trim() || "Main exam", language: language || "English" }).eq("id", r.id);
     setBusy(false);
     if (error) onError(error.code === "23505" ? "Another paper already has exactly these details (same subject, year, session and language). Change one of them, or delete the duplicate." : error.message);
     else onDone(`Saved: ${subjects.find((s) => s.id === subject)?.name || r.subject} ${year}`);
@@ -464,7 +465,7 @@ function PaperEdit({ r, onDone, onError }: { r: Row; onDone: (msg: string, gone?
   const remove = async () => {
     setBusy(true);
     if (r.file_path) await removePaperFiles(sb, [r.file_path]);
-    const { error } = await sb.from("papers").delete().eq("id", r.id); setBusy(false);
+    const { error } = await db.from("papers").delete().eq("id", r.id); setBusy(false);
     if (error) onError(error.message); else onDone(`Deleted ${r.body_short} · ${r.subject} ${r.year}`, true);
   };
   return (

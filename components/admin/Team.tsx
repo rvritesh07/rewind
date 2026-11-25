@@ -1,6 +1,7 @@
 "use client";
 // Team: who else can work in this admin panel, with what role, and what everyone did.
 // The owner adds people by email; access starts when that email signs in and ends the moment it's removed.
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fmtDate } from "./shared";
@@ -26,9 +27,9 @@ export default function Team({ role, myEmail }: { role: string; myEmail: string 
 
   const load = useCallback(async () => {
     const [m, j, l] = await Promise.all([
-      sb.from("team").select("*").order("created_at"),
-      sb.rpc("team_joined"),
-      sb.from("team_log").select("*").order("at", { ascending: false }).limit(200),
+      db.from("team").select("*").order("created_at"),
+      db.rpc("team_joined"),
+      db.from("team_log").select("*").order("at", { ascending: false }).limit(200),
     ]);
     setList((m.data || []) as Member[]);
     setJoined(Object.fromEntries(((j.data || []) as { email: string; joined: boolean }[]).map((x) => [x.email, x.joined])));
@@ -42,15 +43,15 @@ export default function Team({ role, myEmail }: { role: string; myEmail: string 
     if (em === myEmail.toLowerCase()) return setMsg({ ok: false, t: "That's you — you're the owner already." });
     setBusy(true); setMsg(null);
     const { data: u } = await sb.auth.getUser();
-    const { error } = await sb.from("team").insert({ email: em, role: newRole, added_by: u.user?.id });
+    const { error } = await db.from("team").insert({ email: em, role: newRole, added_by: u.user?.id });
     setBusy(false);
     if (error) return setMsg({ ok: false, t: error.code === "23505" ? "This email is already on the team." : error.message });
     setEmail(""); setMsg({ ok: true, t: `Added. Ask them to sign in to Rewind with ${em} (Google or email) — then open rewind-pyq.vercel.app/admin.` }); load();
   };
-  const change = async (m: Member, r: Role) => { const { error } = await sb.from("team").update({ role: r }).eq("email", m.email); if (error) setMsg({ ok: false, t: error.message }); load(); };
+  const change = async (m: Member, r: Role) => { const { error } = await db.from("team").update({ role: r }).eq("email", m.email); if (error) setMsg({ ok: false, t: error.message }); load(); };
   const remove = async (m: Member) => {
     if (!window.confirm(`Remove ${m.email} from the team? Their admin access ends right away. Papers they added stay.`)) return;
-    const { error } = await sb.from("team").delete().eq("email", m.email); if (error) setMsg({ ok: false, t: error.message }); load();
+    const { error } = await db.from("team").delete().eq("email", m.email); if (error) setMsg({ ok: false, t: error.message }); load();
   };
 
   const shown = (log || []).filter((x) => !logFilter || x.email === logFilter);

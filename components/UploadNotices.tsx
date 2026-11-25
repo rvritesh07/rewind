@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -22,11 +23,11 @@ export default function UploadNotices() {
 
   const load = useCallback(async () => {
     if (!sb || !uid) return;
-    const { data } = await sb.from("upload_notices").select("id,kind,paper_id,title,detail,created_at").is("seen_at", null).order("created_at").limit(20);
+    const { data } = await db.from("upload_notices").select("id,kind,paper_id,title,detail,created_at").is("seen_at", null).order("created_at").limit(20);
     const list = (data || []) as Notice[];
     setItems(list);
     if (list.some((n) => n.kind === "published")) {
-      const { data: st } = await sb.rpc("my_upload_stats");
+      const { data: st } = await db.rpc("my_upload_stats");
       setStats(((st || [])[0] as Stats) || null);
       try { localStorage.removeItem("rw-up-pending"); } catch { /* private mode */ }
     }
@@ -58,7 +59,7 @@ export default function UploadNotices() {
 
   const close = async () => {
     const ids = items.map((n) => n.id); setItems([]);
-    if (sb && ids.length) await sb.from("upload_notices").update({ seen_at: new Date().toISOString() }).in("id", ids);
+    if (sb && ids.length) await db.from("upload_notices").update({ seen_at: new Date().toISOString() }).in("id", ids);
   };
 
   useEffect(() => { // Esc closes, and the page behind doesn't scroll

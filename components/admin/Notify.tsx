@@ -1,6 +1,7 @@
 "use client";
 // Admin → Notifications: write a short announcement, pick who gets it, test it on your own phone, then send now or later.
 // Only students who turned notifications on receive it, and nobody gets more than one announcement a day.
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fmtDate } from "./shared";
@@ -35,7 +36,7 @@ export default function Notify() {
     if (Notification.permission === "granted") subscribe(token).then((ok) => setMine(ok ? "on" : "off")).catch(() => setMine("off")); else setMine("off");
   }, [token]);
   useEffect(() => { sb?.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); fetch("/api/catalog/bodies").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {}); }, [sb]);
-  useEffect(() => { setProg(""); setProgs([]); if (body && sb) sb.from("programs").select("id,name").eq("body_id", body.id).eq("active", true).order("name").then(({ data }) => setProgs((data || []) as Prog[])); }, [body, sb]);
+  useEffect(() => { setProg(""); setProgs([]); if (body && sb) db.from("programs").select("id,name").eq("body_id", body.id).eq("active", true).order("name").then(({ data }) => setProgs((data || []) as Prog[])); }, [body, sb]);
 
   const audience = who === "all" ? { type: "all" } : who === "body" ? (body ? { type: "body", id: body.id } : null) : prog ? { type: "program", id: prog } : null;
   const audLabel = who === "all" ? "Everyone" : who === "body" ? (body ? bodyLabel(body) : "") : `${progs.find((p) => p.id === prog)?.name || ""} · ${body ? body.short_name || body.name : ""}`;

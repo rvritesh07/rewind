@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -18,7 +19,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
     const sb = supabase(); if (!sb) return;
     if (!ids.length) { setRows([]); return; }
     // keep a copy so the list still shows when the phone is offline
-    sb.rpc("papers_by_ids", { p_ids: ids }).then(({ data, error }) => {
+    db.rpc("papers_by_ids", { p_ids: ids }).then(({ data, error }) => {
       if (error || !data) { try { const c = JSON.parse(localStorage.getItem("rw.saved.rows") || "[]") as Paper[]; setRows(c.filter((p) => ids.includes(p.id))); } catch { setRows([]); } return; }
       setRows(data as Paper[]); try { localStorage.setItem("rw.saved.rows", JSON.stringify(data)); } catch {}
     }, () => { try { setRows((JSON.parse(localStorage.getItem("rw.saved.rows") || "[]") as Paper[]).filter((p) => ids.includes(p.id))); } catch { setRows([]); } });
