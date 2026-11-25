@@ -76,6 +76,18 @@ const PK: Record<string, string[]> = { categories: ["id"], bodies: ["id"], progr
 const val = (v: unknown) => v === null || v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "object" ? JSON.stringify(v) : v;
 // which papers' search text may have changed, as a condition on papers p / subjects s / programs g / bodies b
 const AFFECTS: Record<string, string> = { papers: "p.id = ?", subjects: "s.id = ?", programs: "g.id = ?", bodies: "b.id = ?", categories: "b.category_id = ?" };
+/** Keeps the search index right for rows changed through /q: before a delete only removes entries; otherwise re-adds them. */
+async function ftsTouch(db: D1Database, list: { table: string; id: string; op?: string }[]) {
+  const from = "FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id";
+  const stmts: D1PreparedStatement[] = [];
+  for (const t of list.slice(0, 500)) {
+    const cond = AFFECTS[t.table]; if (!cond) continue;
+    stmts.push(db.prepare(`DELETE FROM paper_fts WHERE id IN (SELECT p.id ${from} WHERE ${cond})`).bind(t.id));
+    if (t.table === "papers") stmts.push(db.prepare("DELETE FROM paper_fts WHERE id = ?").bind(t.id));
+    if (t.op !== "DELETE") stmts.push(db.prepare(`INSERT INTO paper_fts (id, search) SELECT c.id, c.search FROM paper_catalog c JOIN papers p ON p.id = c.id JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id WHERE c.published AND ${cond}`).bind(t.id));
+  }
+  for (let i = 0; i < stmts.length; i += 90) await db.batch(stmts.slice(i, i + 90));
+}
 async function sync(db: D1Database, m: { table: string; op: string; row: Row }) {
   const pk = PK[m.table]; if (!pk || !m.row) throw new Error(`table not mirrored: ${m.table}`);
   const cols = Object.keys(m.row).filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
@@ -108,7 +120,14 @@ export default {
     // the website's own D1 tables (notifications, announcements…): parameterised SQL, website only
     if (url.pathname === "/q" && req.method === "POST") {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
-      try { const b = (await req.json()) as { stmts: { sql: string; params?: unknown[] }[] }; return json({ results: await runStmts(env.DB, b.stmts) }); }
+      try {
+        const b = (await req.json()) as { stmts: { sql: string; params?: unknown[] }[]; touch?: { table: string; id: string; op?: string }[] };
+        const before = (b.touch || []).filter((t) => t.op === "DELETE"), after = (b.touch || []).filter((t) => t.op !== "DELETE");
+        if (before.length) await ftsTouch(env.DB, before);
+        const results = await runStmts(env.DB, b.stmts);
+        if (after.length) await ftsTouch(env.DB, after);
+        return json({ results });
+      }
       catch (e) { console.error("q failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
     }
     // "Solve with AI" — only the website calls these (same key as the mirror)
