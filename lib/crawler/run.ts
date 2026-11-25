@@ -6,7 +6,7 @@ import { classify, norm, tidyLabel } from "./classify";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
 import { getBinary, getText } from "./fetcher";
-import type { Link, ProgramRow, Source, SubjectRow } from "./types";
+import type { Link, ProgramRow, Source, SubjectRow, Rule } from "./types";
 import { pdfLines } from "../rebuild/extract";
 import { parsePaper, scoreContent } from "../rebuild/parse";
 import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
@@ -363,6 +363,21 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
   }
   const g = classify(link, it.entry, s, programs.filter((p) => p.body_id === s.body_id), subjects);
   if (hint) await applyHint(sb, g, hint, s, programs, subjects, it.entry);
+  // exam bodies with many exams (state commissions): a rule with program_id "@heading" files the paper under the exam
+  // named in its heading (made when new), e.g. "Combined Technical Services Examination (Diploma / ITI level)"
+  if (!g.program_id && (s.program_rules as Rule[]).some((r) => r.program_id === "@heading")) {
+    const exam = tidyLabel(examName(it.heading || ""));
+    if (exam.length >= 4) {
+      let p = programs.find((x) => x.body_id === s.body_id && norm(x.name) === norm(exam));
+      if (!p) { const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: exam, level: "exam" }, { onConflict: "body_id,name" }).select("id,body_id,name").single(); if (data) { p = data as ProgramRow; programs.push(p); } }
+      if (p) {
+        g.program_id = p.id;
+        const same = g.subject_name ? subjects.find((x) => x.program_id === p!.id && norm(x.name) === norm(g.subject_name!)) : undefined;
+        if (same) { g.subject_id = same.id; g.subject_name = null; }
+        g.reason = g.reason.split(", ").filter((x) => x && x !== "class/course not recognised").join(", "); g.confident = !g.reason;
+      }
+    }
+  }
   // two exam sessions in one year (Nov–Dec and May–June 2020): the session goes in the name so both papers can be filed
   const session = sessionOf([hint?.exam, it.entry, safeDecode(it.url), it.heading, it.link_text]);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
@@ -625,6 +640,12 @@ const tidyCourse = (x: string) => GROUPS.some(([, n]) => n === x) ? x : x.replac
   .replace(/\bB\.?\s?Com\b\.?/i, "B.Com").replace(/\(?\bhons?\b\.?\)?|\(?\bhonours\b\)?|\(H\)/i, "(Hons.)").replace(/^(B\.A\.|B\.Sc\.|M\.A\.|M\.Sc\.)\s+(.+?)\s+\(Hons\.\)$/, "$1 (Hons.) $2")
   .replace(/\s*[—–-]+\s*(cbcs|locf|nep|fyup|ugcf)\b.*$/i, "").replace(/\s+/g, " ").trim().slice(0, 80);
 export const headSubject = (x: string) => tidyLabel(x.replace(/\s*[—–-]\s*\d{5,}\w*\s*$/, "").replace(/\b\d{6,}\w*\b/g, "").replace(/[_]+(nc|locf)\b/gi, " ($1)").replace(/\s+/g, " ").trim()).slice(0, 120);
+/** An exam's name from a listing's heading: dates, years, advertisement numbers and session marks taken out. */
+export function examName(h: string) {
+  return h.replace(/\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/g, " ").replace(/\b(to|and|&)\s*(?=\s|$)/gi, " ").replace(/\b\d{1,4}\s*\/\s*(19|20)\d{2}\b/g, " ")
+    .replace(/\b(19|20)\d{2}(\s*-\s*\d{2,4})?\b/g, " ").replace(/\b(FN|AN|Forenoon|Afternoon)\b/gi, " ").replace(/\badvt\.?\s*no\.?/gi, " ")
+    .replace(/[\s,;:–-]+$/g, "").replace(/^[\s,;:–\-\d.]+/g, "").replace(/\s{2,}/g, " ").trim().slice(0, 120);
+}
 async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[], entry: string) {
   if (h.subject_only) { // only the name: "BAHI-302" + header "History of Uttarakhand" → "BAHI-302 History of Uttarakhand"
     const title = headSubject(h.subject || ""); if (title.length < 3 || g.subject_id) return;

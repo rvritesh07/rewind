@@ -19,6 +19,8 @@ export type Def = {
   row_selector?: string; label_selector?: string; heading_selector?: string;
   auto_publish?: boolean; enabled?: boolean;
   adapter?: string; adapter_cfg?: Record<string, unknown>; // a site reader (lib/crawler/adapters.ts) and its settings
+  exam_from_heading?: boolean;  // file each paper under the exam named in its heading (made when new) — commissions
+  create?: { category_id: string; short_name: string; name_hi?: string; state?: string; website?: string }; // add the body when missing
 };
 
 const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|scheme|brochure|poster|notice|circular|date[ _-]?sheet|time[ _-]?table|result|admit|prospectus|mock)";
@@ -230,6 +232,69 @@ export const SOURCES: Def[] = [
     row_selector: "tr", label_selector: "td:nth-of-type(2)",
     auto_publish: false, enabled: false,
   },
+  // ---- state public service commissions (official pages; new bodies in "Govt Jobs")
+  ...([["2026", "249"], ["2025", "245"], ["2024", "232"], ["2023", "213"], ["2022", "204"]] as const).map(([y, tid]): Def => ({
+    body: "Kerala Public Service Commission",
+    create: { category_id: "govt-jobs", short_name: "Kerala PSC", state: "Kerala", website: "https://www.keralapsc.gov.in" },
+    name: `Kerala PSC previous question papers ${y} (keralapsc.gov.in)`,
+    url: `https://www.keralapsc.gov.in/previous-question-papers?tid=${tid}`,
+    follow_pattern: `keralapsc\\.gov\\.in/previous-question-papers\\?tid=${tid}&page=\\d+$`,
+    link_pattern: "/sites/default/files/[^/]+/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|authorised-signatory", max_pages: 40, min_year: 2022,
+    programs: [{ name: "Recruitment exams", level: "exam", match: "." }], default_program: "Recruitment exams",
+    variant_rules: [{ match: "/(\\d{1,4})-(20\\d\\d)\\.pdf$", variant: "Paper code $1/$2" }],
+    default_language: "English + Malayalam",
+    row_selector: "tr", label_selector: "td.views-field-title", heading_selector: "td.views-field-field-year-category",
+    auto_publish: true, enabled: false,
+  })),
+  {
+    body: "Tamil Nadu Public Service Commission",
+    create: { category_id: "govt-jobs", short_name: "TNPSC", state: "Tamil Nadu", website: "https://tnpsc.gov.in" },
+    name: "TNPSC descriptive question papers (tnpsc.gov.in)",
+    url: "https://tnpsc.gov.in/English/descriptive-questions.html",
+    link_pattern: "/static_pdf/anskeys/[^/]+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2022,
+    exam_from_heading: true,
+    subject_rules: [{ match: "^\\s*\\d+\\s*\\.\\s*(.+)$", subject: "$1" }],
+    row_selector: "tr", heading_selector: "td:nth-of-type(1)",
+    auto_publish: true, enabled: false,
+  },
+  {
+    body: "Tamil Nadu Public Service Commission",
+    create: { category_id: "govt-jobs", short_name: "TNPSC", state: "Tamil Nadu", website: "https://tnpsc.gov.in" },
+    name: "TNPSC objective question papers without answers (tnpsc.gov.in)",
+    url: "https://tnpsc.gov.in/English/question_paper_withoutkey.html",
+    link_pattern: "/static_pdf/otwoanskeys/[^/]+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2022,
+    exam_from_heading: true,
+    subject_rules: [{ match: "^(.+?)\\s*\\(\\s*Sub\\.?\\s*Code\\s*:?\\s*\\d+\\s*\\)\\s*$", subject: "$1" }],
+    row_selector: "tr", heading_selector: "td:nth-of-type(2)",
+    auto_publish: true, enabled: false,
+  },
+  {
+    body: "Uttarakhand Public Service Commission",
+    create: { category_id: "govt-jobs", short_name: "UKPSC", state: "Uttarakhand", website: "https://psc.uk.gov.in" },
+    name: "UKPSC old question papers (psc.uk.gov.in)",
+    url: "https://psc.uk.gov.in/candidate-corner/oldquestionpaper",
+    link_pattern: "/uploads/oldquestionpaper/[^/]+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2018,
+    exam_from_heading: true,
+    row_selector: "tr", label_selector: "td:nth-of-type(3)", heading_selector: "td:nth-of-type(2)",
+    auto_publish: false, enabled: false, // page layout not seen yet (it was down when checked): Inbox first
+  },
+  {
+    body: "Haryana Public Service Commission",
+    create: { category_id: "govt-jobs", short_name: "HPSC", state: "Haryana", website: "https://hpsc.gov.in" },
+    name: "HPSC previous year question papers (hpsc.gov.in)",
+    url: "https://hpsc.gov.in/en-us/Previous-Question-Papers",
+    follow_pattern: "hpsc\\.gov\\.in/en-us/Previous-Question-Papers/[A-Za-z0-9-]+-20(1[8-9]|2\\d)$",
+    link_pattern: "/Portals/0/.+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 12, min_year: 2018,
+    programs: [
+      { name: "HCS (Executive Branch) & Allied Services", level: "exam", match: "\\bHCS\\b" },
+      { name: "Assistant Professor (College Cadre)", level: "exam", match: "Assistant Professor" },
+      { name: "Post Graduate Teacher (PGT)", level: "exam", match: "Post Graduate Teachers?|\\bPGT\\b" },
+    ],
+    exam_from_heading: true,
+    variant_rules: [{ match: "Prelim", variant: "Preliminary" }, { match: "Main", variant: "Main" }, { match: "Subject Knowledge Test|\\bSKT\\b", variant: "Subject Knowledge Test" }],
+    subject_rules: [{ match: "(?:Assistant Professor|Post Graduate Teachers?)[^-]*-\\s*([^()]+?)\\s*(?:\\(|held|$)", subject: "$1" }],
+    auto_publish: true, enabled: false,
+  },
 ];
 
 // ---- save them
@@ -238,7 +303,12 @@ const one = async <T>(q: PromiseLike<{ data: T | null; error: { message: string 
 async function main() {
   const only = process.argv.slice(2);
   for (const d of SOURCES.filter((x) => !only.length || only.some((o) => x.url.includes(o)))) {
-    const body = await one(sb.from("bodies").select("id,name").eq("name", d.body).maybeSingle()) as { id: string } | null;
+    let body = await one(sb.from("bodies").select("id,name").eq("name", d.body).maybeSingle()) as { id: string } | null;
+    if (!body && d.create) { // a new exam body in the catalogue, shaped like the others in its section
+      const like = await one(sb.from("bodies").select("kind").eq("category_id", d.create.category_id).limit(1).maybeSingle()) as { kind: string } | null;
+      body = (await one(sb.from("bodies").insert({ category_id: d.create.category_id, kind: like?.kind || "board", name: d.body, short_name: d.create.short_name, name_hi: d.create.name_hi || null, state: d.create.state || null, website: d.create.website || null, source: "crawler", active: true }).select("id").single())) as { id: string };
+      console.log(`made ${d.body}`);
+    }
     if (!body) { console.log(`SKIP ${d.name}: no body named "${d.body}"`); continue; }
     const progIds = new Map<string, string>();
     for (const [i, p] of (d.programs || []).entries()) {
@@ -250,7 +320,7 @@ async function main() {
       name: d.name, url: d.url, body_id: body.id, default_program_id: d.default_program ? progIds.get(d.default_program) || null : null,
       link_pattern: d.link_pattern, follow_pattern: d.follow_pattern || null, exclude_pattern: d.exclude_pattern || null, include_pattern: d.include_pattern || null,
       max_pages: d.max_pages || 1,
-      program_rules: (d.programs || []).map((p) => ({ match: p.match, program_id: progIds.get(p.name) })),
+      program_rules: [...(d.programs || []).map((p) => ({ match: p.match, program_id: progIds.get(p.name) })), ...(d.exam_from_heading ? [{ match: ".", program_id: "@heading" }] : [])],
       variant_rules: d.variant_rules || [], subject_rules: (d.subject_rules || []).map((r) => ({ match: r.match, subject: r.subject, ...(r.on ? { on: r.on } : {}), ...(r.program ? { program_id: progIds.get(r.program) } : {}) })),
       default_variant: d.default_variant || "Main exam", default_language: d.default_language || "English",
       auto_publish: d.auto_publish ?? false, auto_create_subjects: true, min_year: d.min_year ?? null, mode: "file",
