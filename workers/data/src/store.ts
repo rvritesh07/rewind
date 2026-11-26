@@ -29,6 +29,16 @@ export async function ensureStore(db: D1Database) {
     "CREATE UNIQUE INDEX IF NOT EXISTS crawl_sources_url_key ON crawl_sources (url)", "CREATE UNIQUE INDEX IF NOT EXISTS bodies_aishe_code_key ON bodies (aishe_code)"]) {
     try { await db.prepare(sql).run(); } catch (e) { console.error("unique rule", sql.split(" ON ")[0], (e as Error).message); }
   }
+  // the search index keyed by each paper's rowid (see ftsTouch in index.ts): rebuilt once, then kept up to date
+  try {
+    await db.prepare("CREATE TABLE IF NOT EXISTS d1_meta (k TEXT PRIMARY KEY, v TEXT)").run();
+    const v = await db.prepare("SELECT v FROM d1_meta WHERE k = 'fts'").first<{ v: string }>();
+    if (v?.v !== "rowid-v1") await db.batch([
+      db.prepare("DELETE FROM paper_fts"),
+      db.prepare("INSERT INTO paper_fts (rowid, id, search) SELECT p.rowid, c.id, c.search FROM paper_catalog c JOIN papers p ON p.id = c.id WHERE c.published"),
+      db.prepare("INSERT INTO d1_meta (k, v) VALUES ('fts', 'rowid-v1') ON CONFLICT (k) DO UPDATE SET v = excluded.v"),
+    ]);
+  } catch (e) { console.error("fts rebuild", (e as Error).message); }
   ready = true;
 }
 /** Runs statements in one batch (all or nothing); returns each one's rows. */

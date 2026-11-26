@@ -13,7 +13,7 @@ import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
-import { d1One, d1ReadsToday, D1_CRAWL_STOP } from "../d1";
+import { d1ReadsToday, D1_CRAWL_STOP } from "../d1";
 import { firstHead, looksCombined, splitIfBundle, type Head } from "./bundle";
 import { storedPdf } from "../aiServer";
 let runDeadline = 0; // the AI reader may only use what is left of this run
@@ -75,6 +75,9 @@ async function holdOrSplit(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8
 export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promise<RunSummary> {
   const deadline = Date.now() + (opts.budgetMs ?? 50_000); runDeadline = deadline; aiOut = false; const log = opts.log || (() => {});
   const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
+  // the day's D1 reads are shared with the website: past the crawler's share, do nothing at all (not even load the catalogue)
+  const used0 = await d1ReadsToday();
+  if (used0 > D1_CRAWL_STOP) { sum.notes.push(`Stopped early: ${Math.round(used0 / 1e5) / 10}M of today's 5M database reads used — the rest continues tomorrow`); return sum; }
   let q = sb.from("crawl_sources").select("*").eq("enabled", true);
   if (opts.sourceId) q = q.eq("id", opts.sourceId);
   const { data: srcs, error } = await q; if (error) throw new Error(error.message);
@@ -176,8 +179,12 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
     if (n === before) break; // nothing could be started (out of time for these): don't ask the database again and again
   }
   // how many are still queued, counted only up to 1,001 (a full count reads every queued row — 10,000+ — on each run)
-  sum.remaining = (await d1One<{ n: number }>(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM crawl_items WHERE status = 'new'${opts.sourceId ? " AND source_id = ?" : ""} LIMIT 1001)`, opts.sourceId ? [opts.sourceId] : []).catch(() => null))?.n || 0;
-  if (Date.now() < deadline - 40_000) {
+  // still queued, counted only up to 101 (a count reads every row it counts; the admin shows "100+")
+  let rq = sb.from("crawl_items").select("id").eq("status", "new").limit(101);
+  if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
+  sum.remaining = ((await rq).data || []).length;
+  // diagram backfill scans every retyped paper: only in the long daily run, never in each admin "Run" round
+  if ((opts.budgetMs ?? 0) > 300_000 && Date.now() < deadline - 40_000) {
     try { const f = await fixMissingFigures(sb, { limit: 8, deadline, log }); if (f.fixed || f.pulled) sum.notes.push(`Diagrams: ${f.fixed} paper(s) fixed, ${f.pulled} taken offline until checked`); }
     catch (e) { sum.notes.push(`Diagram backfill: ${(e as Error).message}`); }
   }

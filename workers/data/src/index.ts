@@ -77,34 +77,32 @@ const PK: Record<string, string[]> = { categories: ["id"], bodies: ["id"], progr
 const val = (v: unknown) => v === null || v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "object" ? JSON.stringify(v) : v;
 // which papers' search text may have changed, as a condition on papers p / subjects s / programs g / bodies b
 const AFFECTS: Record<string, string> = { papers: "p.id = ?", subjects: "s.id = ?", programs: "g.id = ?", bodies: "b.id = ?", categories: "b.category_id = ?" };
-/** Keeps the search index right for rows changed through /q: before a delete only removes entries; otherwise re-adds them. */
+/** Keeps the search index right for rows changed through /q: before a delete only removes entries; otherwise re-adds them.
+ *  The index row of a paper has the paper's own rowid, so finding it is a key lookup: the old "WHERE id IN (…)" on the
+ *  index's unindexed id column read the whole index (7,000+ rows) for every paper written — millions of reads a day. */
+const FTS_FROM = "FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id";
+const ftsDel = (db: D1Database, cond: string, key: unknown) => db.prepare(`DELETE FROM paper_fts WHERE rowid IN (SELECT p.rowid ${FTS_FROM} WHERE ${cond})`).bind(key);
+const ftsAdd = (db: D1Database, cond: string, key: unknown) => db.prepare(`INSERT INTO paper_fts (rowid, id, search) SELECT p.rowid, c.id, c.search FROM paper_catalog c JOIN papers p ON p.id = c.id JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id WHERE c.published AND ${cond}`).bind(key);
 async function ftsTouch(db: D1Database, list: { table: string; id: string; op?: string }[]) {
-  const from = "FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id";
   const stmts: D1PreparedStatement[] = [];
   for (const t of list.slice(0, 500)) {
     const cond = AFFECTS[t.table]; if (!cond) continue;
-    stmts.push(db.prepare(`DELETE FROM paper_fts WHERE id IN (SELECT p.id ${from} WHERE ${cond})`).bind(t.id));
-    if (t.table === "papers") stmts.push(db.prepare("DELETE FROM paper_fts WHERE id = ?").bind(t.id));
-    if (t.op !== "DELETE") stmts.push(db.prepare(`INSERT INTO paper_fts (id, search) SELECT c.id, c.search FROM paper_catalog c JOIN papers p ON p.id = c.id JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id WHERE c.published AND ${cond}`).bind(t.id));
+    stmts.push(ftsDel(db, cond, t.id));
+    if (t.op !== "DELETE") stmts.push(ftsAdd(db, cond, t.id));
   }
   for (let i = 0; i < stmts.length; i += 90) await db.batch(stmts.slice(i, i + 90));
 }
 async function sync(db: D1Database, m: { table: string; op: string; row: Row }) {
   const pk = PK[m.table]; if (!pk || !m.row) throw new Error(`table not mirrored: ${m.table}`);
   const cols = Object.keys(m.row).filter((c) => /^[a-z_][a-z0-9_]*$/.test(c));
-  const stmts: D1PreparedStatement[] = [];
+  const stmts: D1PreparedStatement[] = []; const cond = AFFECTS[m.table];
+  if (cond) stmts.push(ftsDel(db, cond, m.row.id)); // before the row itself goes, so a deleted paper's entry is still found
   if (m.op === "DELETE") stmts.push(db.prepare(`DELETE FROM ${m.table} WHERE ${pk.map((k) => `${k} = ?`).join(" AND ")}`).bind(...pk.map((k) => val(m.row[k]))));
   else {
     const upd = cols.filter((c) => !pk.includes(c));
     stmts.push(db.prepare(`INSERT INTO ${m.table} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")}) ON CONFLICT (${pk.join(",")}) DO ${upd.length ? `UPDATE SET ${upd.map((c) => `${c} = excluded.${c}`).join(", ")}` : "NOTHING"}`).bind(...cols.map((c) => val(m.row[c]))));
   }
-  const cond = AFFECTS[m.table];
-  if (cond) {
-    const key = m.row.id; const from = "FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id";
-    stmts.push(db.prepare(`DELETE FROM paper_fts WHERE id IN (SELECT p.id ${from} WHERE ${cond})`).bind(key));
-    if (m.op === "DELETE" && m.table === "papers") stmts.push(db.prepare("DELETE FROM paper_fts WHERE id = ?").bind(key));
-    else stmts.push(db.prepare(`INSERT INTO paper_fts (id, search) SELECT c.id, c.search FROM paper_catalog c JOIN papers p ON p.id = c.id JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id WHERE c.published AND ${cond}`).bind(key));
-  }
+  if (cond && m.op !== "DELETE") stmts.push(ftsAdd(db, cond, m.row.id));
   await db.batch(stmts);
 }
 
@@ -148,7 +146,7 @@ async function handle(req: Request, env: Env, url: URL, t: { tag: string }): Pro
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
       try {
         const b = (await req.json()) as { stmts: { sql: string; params?: unknown[] }[]; touch?: { table: string; id: string; op?: string }[] };
-        t.tag = `${t.tag.split(":")[0]}:${sqlTag(b.stmts?.[0]?.sql)}`;
+        t.tag = `${t.tag.split(":")[0]}:${b.stmts?.length === 1 && b.stmts[0].sql === "SELECT 1" && b.touch?.length ? `index ${b.touch[0].table}` : sqlTag(b.stmts?.[0]?.sql)}`;
         const before = (b.touch || []).filter((t) => t.op === "DELETE"), after = (b.touch || []).filter((t) => t.op !== "DELETE");
         if (before.length) await ftsTouch(env.DB, before);
         const results = await runStmts(env.DB, b.stmts);

@@ -88,8 +88,8 @@ export function Sources() {
         // round 1 also reads every source's pages, which can use all its time: carry on to filing even if it filed nothing.
         // Stop when a round files nothing (out of time / done) or the crawler stopped to save the day's database reads.
         const saving = r.notes.some((x) => /^Stopped early/.test(x));
-        const more = r.remaining > 0 && !stop.current && !saving && round < 300 && (round === 1 || r.published + r.review + r.skipped + r.errors > 0);
-        setMsg({ ok: true, t: `Round ${round} · found ${t.discovered} new links · published ${t.published} · ${t.review} for review · ${t.skipped} skipped · ${t.errors} errors · ${r.remaining > 1000 ? "1,000+" : r.remaining} still queued${more ? " — still running, keep this tab open" : ""}${notes.size ? ` · ${[...notes].join("; ")}` : ""}` });
+        const more = r.remaining > 0 && !stop.current && !saving && round < 100 && (round === 1 || r.published + r.review + r.skipped + r.errors > 0);
+        setMsg({ ok: true, t: `Round ${round} · found ${t.discovered} new links · published ${t.published} · ${t.review} for review · ${t.skipped} skipped · ${t.errors} errors · ${r.remaining > 100 ? "100+" : r.remaining} still queued${more ? " — still running, keep this tab open" : ""}${notes.size ? ` · ${[...notes].join("; ")}` : ""}` });
         if (!more) break;
       }
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
