@@ -305,7 +305,7 @@ export const SOURCES: Def[] = [
     programs: [{ name: "Recruitment exams", level: "exam", match: "." }], default_program: "Recruitment exams",
     subject_rules: [{ match: "^(.+?)\\s*-\\s*(19|20)\\d{2}\\s*$", subject: "$1" }],
     row_selector: "li", label_selector: "&",
-    auto_publish: true, enabled: false,
+    auto_publish: true, enabled: true,
   },
   // ---- University of Delhi: colleges' own question paper pages (each college is part of DU)
   {
@@ -323,7 +323,7 @@ export const SOURCES: Def[] = [
       { name: "Value Added Courses (VAC)", level: "ug", match: "/semester/value added courses/" }, { name: "Ability Enhancement Courses (AEC)", level: "ug", match: "/semester/ability-enhancement-courses/" },
     ],
     variant_rules: [{ match: "/semester viii/", variant: "Semester VIII" }, { match: "/semester vii/", variant: "Semester VII" }, { match: "/semester vi/", variant: "Semester VI" }, { match: "/semester iv/", variant: "Semester IV" }, { match: "/semester iii/", variant: "Semester III" }, { match: "/semester ii/", variant: "Semester II" }, { match: "/semester v/", variant: "Semester V" }, { match: "/semester i/", variant: "Semester I" }],
-    auto_publish: true, enabled: false,
+    auto_publish: true, enabled: true,
   },
   {
     body: "University of Delhi",
@@ -331,7 +331,7 @@ export const SOURCES: Def[] = [
     url: "https://lsr.edu.in/students/previous-year-question-papers/",
     link_pattern: "/wp-content/uploads/20\\d\\d/\\d\\d/[^/]*(Sem|Semester)[^/]*\\.pdf$", exclude_pattern: EXCLUDE + "|Prospectus", max_pages: 1, min_year: 2021,
     variant_rules: [{ match: "Sem(ester)?-8-", variant: "Semester VIII" }, { match: "Sem(ester)?-7-", variant: "Semester VII" }, { match: "Sem(ester)?-6-", variant: "Semester VI" }, { match: "Sem(ester)?-5-", variant: "Semester V" }, { match: "Sem(ester)?-4-", variant: "Semester IV" }, { match: "Sem(ester)?-3-", variant: "Semester III" }, { match: "Sem(ester)?-2-", variant: "Semester II" }, { match: "Sem(ester)?-1-", variant: "Semester I" }],
-    auto_publish: false, enabled: false, // one file per programme subject: split into papers, Inbox first
+    auto_publish: false, enabled: true, // one file per programme subject: split into papers, Inbox first
   },
   {
     body: "Mangalore University, Mangalore",
@@ -339,7 +339,7 @@ export const SOURCES: Def[] = [
     url: "https://www.mangaloreuniversity.ac.in/question-papers-2018",
     link_pattern: "/sites/default/files/qp/20\\d\\d/.+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2018,
     programs: [{ name: "M.A.", level: "pg", match: "/qp/20\\d\\d/M\\.?A/" }, { name: "M.Sc", level: "pg", match: "/qp/20\\d\\d/M\\.?Sc/" }, { name: "M.Com", level: "pg", match: "/qp/20\\d\\d/M\\.?Com/" }, { name: "MBA", level: "pg", match: "/qp/20\\d\\d/MBA/" }],
-    auto_publish: false, enabled: false, // files are named by code: the header names the subject; Inbox first
+    auto_publish: false, enabled: true, // files are named by code: the header names the subject; Inbox first
   },
 ];
 
