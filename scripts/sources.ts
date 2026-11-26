@@ -141,8 +141,8 @@ export const SOURCES: Def[] = [
       { match: "/MO20\\d\\d QP/.*_MID", variant: "Monsoon mid-semester" }, { match: "/MO20\\d\\d QP/", variant: "Monsoon end-semester" },
       { match: "/SP20\\d\\d QP/.*_MID", variant: "Spring mid-semester" }, { match: "/SP20\\d\\d QP/", variant: "Spring end-semester" },
     ],
-    row_selector: "tr", label_selector: "&",
-    auto_publish: true, enabled: false,
+    row_selector: "tr", label_selector: "td:first-of-type",
+    auto_publish: true, enabled: true,
   },
   {
     body: "North Bengal University, Darjeeling",
@@ -158,7 +158,7 @@ export const SOURCES: Def[] = [
     name: "MG University Kerala previous question papers (mgu.ac.in) — CBCSS UG",
     url: "https://www.mgu.ac.in/examinations/previous-question-papers-2/",
     follow_pattern: "mgu\\.ac\\.in/examinations/previous-question-papers-2/(cbcss|cbcss-private|other-u-g-semester-wise-courses)/$",
-    link_pattern: "/uploads/20\\d\\d/\\d\\d/\\d{3,6}-[^/]+\\.pdf$",
+    link_pattern: "/uploads/20\\d\\d/\\d\\d/\\d{3,6}-[^/]+\\.pdf(\\?.*)?$",
     exclude_pattern: EXCLUDE + "|Institutional|approval|Refund|Public-Services",
     max_pages: 4,
     programs: [
@@ -181,7 +181,7 @@ export const SOURCES: Def[] = [
       { name: "B.Sc", level: "ug", match: "\\bB\\.?\\s?SC\\b" }, { name: "BA", level: "ug", match: "\\bB\\.?A\\.?\\s" },
     ],
     variant_rules: [{ match: "TEE\\s*(FEB|FEBRUARY|JAN)", variant: "February TEE" }, { match: "TEE\\s*(JUL|JULY|JUN|JUNE)", variant: "July TEE" }, { match: "TEE\\s*DEC", variant: "December TEE" }],
-    auto_publish: false, enabled: false, // one file per programme: split into papers, checked in the Inbox
+    auto_publish: false, enabled: true, // one file per programme: split into papers, checked in the Inbox
   },
   {
     body: "Aliah University, Kolkata",
@@ -207,7 +207,8 @@ export const SOURCES: Def[] = [
       { name: "M.Sc", level: "pg", match: "M\\.?\\s?SC" }, { name: "B.Ed", level: "pg", match: "B\\.?\\s?ED\\b" }, { name: "LLB", level: "ug", match: "\\bLL\\.?B\\b" },
     ],
     variant_rules: [{ match: "MARCH|APRIL|MAY", variant: "March-April exam" }, { match: "OCT|NOV|DEC", variant: "October-November exam" }, { match: "JAN|FEB", variant: "January exam" }],
-    auto_publish: true, enabled: false,
+    subject_rules: [{ match: "^[^A-Za-z0-9]*(.+?)\\s*$", subject: "$1" }], label_selector: "&",
+    auto_publish: true, enabled: true,
   },
   {
     body: "Veer Narmad South Gujarat University, Surat",
@@ -221,7 +222,7 @@ export const SOURCES: Def[] = [
       { name: "M.A.", level: "pg", match: "> M\\.?A\\b" }, { name: "M.Com", level: "pg", match: "> M\\.?\\s?COM" }, { name: "M.Sc", level: "pg", match: "> M\\.?\\s?SC" },
     ],
     variant_rules: [{ match: "MARCH|APRIL", variant: "March-April exam" }, { match: "OCTOBER|NOVEMBER", variant: "October-November exam" }],
-    auto_publish: false, enabled: false, // files are named by number: their header names the subject; checked in the Inbox first
+    auto_publish: false, enabled: true, // files are named by number: their header names the subject; checked in the Inbox first
   },
   {
     body: "Utkal University, Bhubaneswar",
@@ -233,19 +234,20 @@ export const SOURCES: Def[] = [
     auto_publish: false, enabled: false,
   },
   // ---- state public service commissions (official pages; new bodies in "Govt Jobs")
-  ...([["2026", "249"], ["2025", "245"], ["2024", "232"], ["2023", "213"], ["2022", "204"]] as const).map(([y, tid]): Def => ({
+  {
     body: "Kerala Public Service Commission",
     create: { category_id: "govt-jobs", short_name: "Kerala PSC", state: "Kerala", website: "https://www.keralapsc.gov.in" },
-    name: `Kerala PSC previous question papers ${y} (keralapsc.gov.in)`,
-    url: `https://www.keralapsc.gov.in/previous-question-papers?tid=${tid}`,
-    follow_pattern: `keralapsc\\.gov\\.in/previous-question-papers\\?tid=${tid}&page=\\d+$`,
-    link_pattern: "/sites/default/files/[^/]+/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|authorised-signatory", max_pages: 40, min_year: 2022,
+    name: "Kerala PSC previous question papers 2022 onwards (keralapsc.gov.in)",
+    url: "https://www.keralapsc.gov.in/previous-question-papers?tid=All&page=0",
+    follow_pattern: "keralapsc\\.gov\\.in/previous-question-papers\\?tid=All&page=\\d+$",
+    include_pattern: "(^|\\s|·)20(2[2-9])(\\s|$)", // the year column
+    link_pattern: "/sites/default/files/[^/]+/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|authorised-signatory", max_pages: 70, min_year: 2022,
     programs: [{ name: "Recruitment exams", level: "exam", match: "." }], default_program: "Recruitment exams",
     variant_rules: [{ match: "/(\\d{1,4})-(20\\d\\d)\\.pdf$", variant: "Paper code $1/$2" }],
     default_language: "English + Malayalam",
     row_selector: "tr", label_selector: "td.views-field-title", heading_selector: "td.views-field-field-year-category",
     auto_publish: true, enabled: false,
-  })),
+  },
   {
     body: "Tamil Nadu Public Service Commission",
     create: { category_id: "govt-jobs", short_name: "TNPSC", state: "Tamil Nadu", website: "https://tnpsc.gov.in" },
@@ -254,8 +256,8 @@ export const SOURCES: Def[] = [
     link_pattern: "/static_pdf/anskeys/[^/]+\\.pdf$", exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2022,
     exam_from_heading: true,
     subject_rules: [{ match: "^\\s*\\d+\\s*\\.\\s*(.+)$", subject: "$1" }],
-    row_selector: "tr", heading_selector: "td:nth-of-type(1)",
-    auto_publish: true, enabled: false,
+    row_selector: "tr", heading_selector: "td:nth-of-type(1), td:nth-of-type(4)",
+    auto_publish: true, enabled: true,
   },
   {
     body: "Tamil Nadu Public Service Commission",
@@ -266,7 +268,7 @@ export const SOURCES: Def[] = [
     exam_from_heading: true,
     subject_rules: [{ match: "^(.+?)\\s*\\(\\s*Sub\\.?\\s*Code\\s*:?\\s*\\d+\\s*\\)\\s*$", subject: "$1" }],
     row_selector: "tr", heading_selector: "td:nth-of-type(2)",
-    auto_publish: true, enabled: false,
+    auto_publish: true, enabled: true,
   },
   {
     body: "Uttarakhand Public Service Commission",

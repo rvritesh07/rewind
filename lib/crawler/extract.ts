@@ -63,7 +63,7 @@ export function extractLinks(html: string, pageUrl: string, src: Src) {
             const t = pick ? spacedText($, pick) : "";
             linkText = t || clean(linkText.replace(SIZE, " ")); // a link that is only "(91.5 KB)" has no name: left empty, it goes to the Inbox
           }
-          if (src.heading_selector) { const h = spacedText($, row.find(src.heading_selector).first()); if (h) head = h; }
+          if (src.heading_selector) { const h = row.find(src.heading_selector).toArray().map((e) => spacedText($, $(e))).filter(Boolean).join(" · "); if (h) head = h; } // "a, b": both cells (exam · year)
           rowText = [linkText, head !== heading ? head : ""].filter(Boolean).join(" · ");
         } else rowText = linkText;
       } else {
