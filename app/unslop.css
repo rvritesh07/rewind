@@ -106,3 +106,27 @@ html[data-ui="sky"] .si:not(.si-admin) { grid-template-columns: minmax(0, 1fr) }
 html[data-ui="sky"] .si-card { min-height: 0 }
 html[data-ui="sky"] .up6-help { background: var(--surface); color: var(--ink); border-radius: 16px }
 html[data-ui="sky"] .up6-help p { color: var(--ink-2) }
+
+/* ---------- UX review fixes (focus, contrast, target sizes, minimum text size) ---------- */
+/* a visible keyboard focus everywhere, also on the finder's custom buttons and the search boxes */
+html[data-ui="sky"] :is(.fld, .opt, .pf-show, .yc, .crumb a, .lb-tabs a):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+html[data-ui="sky"] .sky-home :is(.fld, .opt, .pf-show):focus-visible { outline-color: var(--sk-ink, #0e1a2c) }
+html[data-ui="sky"] main:not(.sky-home) .big-search:focus-within,
+html[data-ui="sky"] .big-search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent) }
+html[data-ui="sky"] .sky-ask:focus-within { border-color: var(--sk-ink, #0e1a2c); box-shadow: 0 0 0 3px rgba(14, 26, 44, .16) }
+/* "Coming soon" categories: still clearly set apart (their own line says so), but readable */
+html[data-ui="sky"] .opt.soon { opacity: 1 }
+html[data-ui="sky"] .opt.soon b { color: var(--sk-ink2, var(--ink-2)) }
+html[data-ui="sky"] .opt.soon .sw { opacity: .6 }
+/* targets: at least 24px everywhere, 44px on phones */
+html[data-ui="sky"] :is(.pv-open, .p-report) { display: inline-flex; align-items: center; min-height: 32px }
+html[data-ui="sky"] .p-report + .p-report { margin-top: 4px }
+@media (max-width: 640px) {
+  html[data-ui="sky"] :is(.pv-open, .p-report, .yc, .crumb a, .lb-tabs a, .sync-link, .si-switch a, .si-switch button, .um-btn, .header .logo) { min-height: 44px; display: inline-flex; align-items: center }
+  html[data-ui="sky"] .crumb a { padding-top: 0; padding-bottom: 0 }
+}
+/* nothing under 12px */
+html[data-ui="sky"] .bnav a { font-size: 12px }
+html[data-ui="sky"] :is(.fld small, .opt small) { font-size: 12px }
+html[data-ui="sky"] .pc2 .tag { font-size: 13px }
+@media (max-width: 640px) { html[data-ui="sky"] :is(.btn, .sky-btn, .pc2 .ttl, .ynav a, .big-search button, .sky-ask button) { min-height: 44px } html[data-ui="sky"] .btn.icon { min-width: 44px } }
