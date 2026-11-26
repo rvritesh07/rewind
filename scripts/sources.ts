@@ -237,16 +237,15 @@ export const SOURCES: Def[] = [
   {
     body: "Kerala Public Service Commission",
     create: { category_id: "govt-jobs", short_name: "Kerala PSC", state: "Kerala", website: "https://www.keralapsc.gov.in" },
-    name: "Kerala PSC previous question papers 2022 onwards (keralapsc.gov.in)",
+    name: "Kerala PSC previous question papers (keralapsc.gov.in) — the list holds 2014–2016",
     url: "https://www.keralapsc.gov.in/previous-question-papers?tid=All&page=0",
     follow_pattern: "keralapsc\\.gov\\.in/previous-question-papers\\?tid=All&page=\\d+$",
-    include_pattern: "(^|\\s|·)20(2[2-9])(\\s|$)", // the year column
-    link_pattern: "/sites/default/files/[^/]+/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|authorised-signatory", max_pages: 70, min_year: 2022,
+    link_pattern: "/sites/default/files/[^/]+/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|authorised-signatory", max_pages: 70, min_year: 2014,
     programs: [{ name: "Recruitment exams", level: "exam", match: "." }], default_program: "Recruitment exams",
     variant_rules: [{ match: "/(\\d{1,4})-(20\\d\\d)\\.pdf$", variant: "Paper code $1/$2" }],
     default_language: "English + Malayalam",
     row_selector: "tr", label_selector: "td.views-field-title", heading_selector: "td.views-field-field-year-category",
-    auto_publish: true, enabled: false,
+    auto_publish: true, enabled: true,
   },
   {
     body: "Tamil Nadu Public Service Commission",
@@ -295,6 +294,17 @@ export const SOURCES: Def[] = [
     exam_from_heading: true,
     variant_rules: [{ match: "Prelim", variant: "Preliminary" }, { match: "Main", variant: "Main" }, { match: "Subject Knowledge Test|\\bSKT\\b", variant: "Subject Knowledge Test" }],
     subject_rules: [{ match: "(?:Assistant Professor|Post Graduate Teachers?)[^-]*-\\s*([^()]+?)\\s*(?:\\(|held|$)", subject: "$1" }],
+    auto_publish: true, enabled: false,
+  },
+  {
+    body: "Jammu and Kashmir Services Selection Board",
+    create: { category_id: "govt-jobs", short_name: "JKSSB", state: "Jammu and Kashmir", website: "https://jkssb.nic.in" },
+    name: "JKSSB previous year question papers (jkssb.nic.in)",
+    url: "https://jkssb.nic.in/QP.html",
+    link_pattern: "/[Pp]df/[^/]+\\.pdf$", exclude_pattern: EXCLUDE + "|Advance_Notice|Calendar", max_pages: 1, min_year: 2018,
+    programs: [{ name: "Recruitment exams", level: "exam", match: "." }], default_program: "Recruitment exams",
+    subject_rules: [{ match: "^(.+?)\\s*-\\s*(19|20)\\d{2}\\s*$", subject: "$1" }],
+    row_selector: "li", label_selector: "&",
     auto_publish: true, enabled: false,
   },
 ];
