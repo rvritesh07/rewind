@@ -8,9 +8,8 @@ export default function SkySearch({ lang }: { lang: Lang }) {
   const sb = useSuggestBox(lang, (h) => router.push(h)); const q = sb.q;
   // the greeting follows the clock. All versions are in the page and the right one is shown before the first paint
   // (html[data-tod], set by the inline script in app/layout.tsx), so the box never changes size after loading.
-  const G: Record<string, string> = hi
-    ? { today: "आज क्या रिवाइज़ कर रहे हैं?", morning: "सुप्रभात। आज क्या रिवाइज़ कर रहे हैं?", afternoon: "नमस्ते। आज क्या रिवाइज़ कर रहे हैं?", evening: "शुभ संध्या। आज क्या रिवाइज़ कर रहे हैं?", night: "शुभ संध्या। आज रात क्या रिवाइज़ कर रहे हैं?", late: "देर रात तक पढ़ाई? आज रात क्या रिवाइज़ कर रहे हैं?" }
-    : { today: "What are you revising today?", morning: "Good morning. What are you revising today?", afternoon: "Good afternoon. What are you revising today?", evening: "Good evening. What are you revising today?", night: "Good evening. What are you revising tonight?", late: "Up late? What are you revising tonight?" };
+  const L = hi ? "विषय, पेपर कोड या यूनिवर्सिटी से खोजें" : "Search by subject, paper code or university";
+  const G: Record<string, string> = { today: L, morning: L, afternoon: L, evening: L, night: L, late: L }; // one plain label (it used to greet by time of day)
   const greet = Object.entries(G).map(([k, v]) => <span key={k} className="g" data-g={k}>{v}</span>);
   return (
     <>

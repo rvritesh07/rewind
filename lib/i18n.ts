@@ -2,7 +2,7 @@
 const en = {
   home: "Home", search: "Search", saved: "Saved", share: "Share", lang: "Language",
   h1a: "Every", h1b: "past paper, all in one place.",
-  lede: "Preparing for exams and need previous years' papers? We've got you, and it's totally free!",
+  lede: "Previous year question papers for Indian students, free to read and download.",
   sph: "e.g. CBSE 12 Physics",
   find: "Find your paper", findSub: "Pick step by step. Each list only shows papers we have.",
   category: "Category", exam: "Board / University / Exam", level: "Class / Course", semester: "Semester", subject: "Subject", year: "Year",
@@ -26,7 +26,7 @@ const en = {
 const hi: typeof en = {
   home: "होम", search: "खोजें", saved: "सेव", share: "शेयर", lang: "भाषा",
   h1a: "हर", h1b: "का पुराना पेपर, एक ही जगह।",
-  lede: "परीक्षा की तैयारी कर रहे हैं और पिछले सालों के पेपर चाहिए? हम हैं ना, और वो भी बिल्कुल मुफ़्त!",
+  lede: "भारतीय छात्रों के लिए पिछले साल के प्रश्न पत्र, पढ़ने और डाउनलोड करने के लिए मुफ़्त।",
   sph: "जैसे CBSE 12 Physics",
   find: "अपना पेपर खोजें", findSub: "एक-एक करके चुनें। हर लिस्ट में सिर्फ़ उपलब्ध पेपर दिखते हैं।",
   category: "श्रेणी", exam: "बोर्ड / यूनिवर्सिटी / परीक्षा", level: "कक्षा / कोर्स", semester: "सेमेस्टर", subject: "विषय", year: "वर्ष",

@@ -4,6 +4,7 @@ import UploadNotices from "@/components/UploadNotices";
 import PushPrompt from "@/components/PushPrompt";
 import "./globals.css";
 import "./sky-skin.css";
+import "./unslop.css";
 import Header from "@/components/Header";
 import LookKeeper from "@/components/LookKeeper";
 import { LOOK_SCRIPT } from "@/lib/theme";

@@ -22,7 +22,7 @@ export default function RequestPaper({ lang, pre = {}, open: start = false }: { 
     } catch { ok = false; }
     setBusy(false); if (!ok) setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); else setSent(true);
   };
-  if (sent) return <div className="rq rq-done"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई!" : "Request received!"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
+  if (sent) return <div className="rq rq-done"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
   if (!open) return (
     <button type="button" className="rq rq-cta" onClick={() => setOpen(true)}>
       <span className="rq-ic">?</span>

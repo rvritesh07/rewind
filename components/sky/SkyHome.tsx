@@ -23,6 +23,7 @@ export default async function SkyHome() {
   const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
+  const bodies = new Set(facets.map((f) => f.body_id)).size;
   const lead = top[0];
 
   return (
@@ -31,7 +32,7 @@ export default async function SkyHome() {
       <section className="sky-hero">
         <SkyScene />
         <div className="wrap sky-copy">
-          <h1>{hi ? <>हर पिछले साल का पेपर,<br /><i>आपके लिए ढूँढा हुआ।</i></> : <>Every previous year paper,<br /><i>found for you.</i></>}</h1>
+          <h1>{hi ? <>{bodies.toLocaleString("en-IN")} बोर्ड और परीक्षाओं के<br />पिछले साल के पेपर</> : <>Previous year papers from<br />{bodies.toLocaleString("en-IN")} boards and exams</>}</h1>
           <p>{hi ? "बोर्ड परीक्षा, प्रवेश परीक्षा, यूनिवर्सिटी सेमेस्टर और सरकारी नौकरी की परीक्षाओं के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "Board exams, entrance tests, university semesters and government job exams. Search, open and download in seconds."}</p>
           <div className="sky-window">
             <SkySearch lang={lang} />
@@ -59,7 +60,7 @@ export default async function SkyHome() {
 
       <section className="wrap"><div className="sky-takeoff">
         <span className="sky-eye">{hi ? "योगदान" : "Contribute"}</span>
-        <h2>{hi ? <>पिछले साल का पेपर जूनियर्स तक <i>उड़ा दें</i>।</> : <>Send last year&apos;s paper <i>flying</i> to your juniors.</>}</h2>
+        <h2>{hi ? <>पिछले साल का पेपर जूनियर्स के लिए अपलोड करें</> : <>Upload last year&apos;s paper for your juniors</>}</h2>
         <p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम साफ़ करके सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, any phone works. We clean it up and file it under the right board, subject and year — credited to you."}</p>
         <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="sky-btn ghost">{SHARE_SVG}{hi ? "दोस्तों के साथ शेयर करें" : "Share with friends"}</ShareButton></div>
         <div className="sky-bigplane">{PLANE_SVG}</div>

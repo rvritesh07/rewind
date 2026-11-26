@@ -81,7 +81,7 @@ export default function UploadNotices() {
 
         {pub.length > 0 ? (<>
           <span className="nt-ico ok" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
-          <h2 id="nt-h">{pub.length === 1 ? "Your paper is published!" : `${pub.length} of your papers are published!`}</h2>
+          <h2 id="nt-h">{pub.length === 1 ? "Your paper is published" : `${pub.length} of your papers are published`}</h2>
           <p className="nt-sub">Thank you — students can find and use {pub.length === 1 ? "it" : "them"} now.</p>
           <ul className="nt-list">{pub.slice(0, 4).map((n) => (
             <li key={n.id}>{n.paper_id ? <Link href={`/paper/${n.paper_id}`} onClick={close}><b>{n.title || "Your paper"}</b>{n.detail && <span>{n.detail}</span>}</Link> : <div><b>{n.title || "Your paper"}</b>{n.detail && <span>{n.detail}</span>}</div>}</li>
@@ -117,6 +117,6 @@ const head = (n: Notice) => n.kind === "duplicate" ? "This paper is already on R
 function line(n: Notice) {
   const t = n.title || "your paper";
   if (n.kind === "duplicate") return `Thank you! ${t} was already on Rewind, so we didn't add a second copy. Only new papers count toward your ranking.`;
-  if (n.kind === "improved") return `Your upload of ${t} was clearer than the copy we had, so it replaced it. Thank you!`;
+  if (n.kind === "improved") return `Your upload of ${t} was clearer than the copy we had, so it replaced it. Thank you`;
   return `${n.title ? `“${n.title}”` : "Your upload"} couldn't be used — it may not be a question paper, or it was hard to read. A clear, full-page PDF or photo usually works.`;
 }
