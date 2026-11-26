@@ -59,6 +59,8 @@ function cond(col: string, op: string, val: unknown, neg = false): Cond {
     case "in": {
       let arr = val as unknown[]; if (typeof val === "string") arr = val.replace(/^\(|\)$/g, "").split(",").map((x) => x.trim().replace(/^"|"$/g, ""));
       if (!arr.length) return { sql: neg ? "1" : "0", params: [] };
+      // D1 allows 100 bound values per statement: long lists go in as one JSON value
+      if (arr.length > 30) return { sql: `${c} ${neg ? "NOT " : ""}IN (SELECT value FROM json_each(?))`, params: [JSON.stringify(arr.map(toDb))] };
       return { sql: `${c} ${neg ? "NOT " : ""}IN (${arr.map(() => "?").join(",")})`, params: arr.map(toDb) };
     }
     default: throw new Error(`unsupported filter: ${op}`);
