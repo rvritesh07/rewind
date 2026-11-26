@@ -13,6 +13,7 @@ import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
+import { d1One, d1ReadsToday, D1_CRAWL_STOP } from "../d1";
 import { firstHead, looksCombined, splitIfBundle, type Head } from "./bundle";
 import { storedPdf } from "../aiServer";
 let runDeadline = 0; // the AI reader may only use what is left of this run
@@ -134,14 +135,29 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   // start a paper only when there is time to finish it: retyping with the AI needs ~25 s, filing an official PDF much less
   const reserve = (sid?: string) => (aiEnabled() && !aiOut && (sid ? byId.get(sid)?.mode === "rebuild" : sources.some((x) => x.mode === "rebuild")) ? 25_000 : 8000);
   const minReserve = 8000;
-  const PARALLEL = 3; // papers read at the same time (downloads still wait their turn per site)
-  while (Date.now() < deadline - minReserve && n < maxItems) {
-    // only items of the sources being run: an item of a switched-off source would be fetched again and again
-    let iq = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").eq("status", "new").in("source_id", [...byId.keys()]).order("created_at").limit(PARALLEL * 2);
-    // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset.
-    if (aiOut) iq = iq.or('reason.is.null,reason.not.like."Waiting: AI*"');
-    if (opts.sourceId) iq = iq.eq("source_id", opts.sourceId);
-    const { data: batch } = await iq; if (!batch?.length) break;
+  const PARALLEL = 6; // papers read at the same time (each site still gets its own gap between downloads, see fetcher)
+  // a few items from every source in turn, so one big archive (thousands of BIT links) doesn't hold up all the others;
+  // each source's items come straight off its (source_id, status) index — a handful of rows read, never the whole queue
+  const SEL = "id,source_id,url,entry,link_text,row_text,heading,reason,suggested";
+  let active = opts.sourceId ? [opts.sourceId].filter((x) => byId.has(x)) : [...byId.keys()];
+  const tried = new Set<string>(); const triedBy = new Map<string, number>();
+  let budgetAt = 0;
+  while (Date.now() < deadline - minReserve && n < maxItems && active.length) {
+    // the daily D1 limit is shared with the website: stop early rather than run it out (checked every ~2 minutes)
+    if (Date.now() - budgetAt > 120_000) { budgetAt = Date.now(); const used = await d1ReadsToday(); if (used > D1_CRAWL_STOP) { sum.notes.push(`Stopped early: ${Math.round(used / 1e5) / 10}M of today's 5M database reads used — the rest continues tomorrow`); log(`D1 reads today ${used}: stopping`); break; } }
+    const per = await Promise.all(active.map(async (sid) => {
+      const lim = Math.min(2 + (triedBy.get(sid) || 0), 40);
+      // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset
+      let q = sb.from("crawl_items").select(SEL).eq("status", "new").eq("source_id", sid).limit(lim);
+      if (aiOut) q = q.or('reason.is.null,reason.not.like."Waiting: AI*"');
+      const { data } = await q; const got = (data || []) as Item[];
+      const fresh = got.filter((x) => !tried.has(x.id)).slice(0, 2);
+      return { sid, fresh, done: !fresh.length }; // nothing new left here this run (or only items that already had their turn)
+    }));
+    active = per.filter((x) => !x.done).map((x) => x.sid);
+    const batch: Item[] = []; for (let i = 0; i < 2; i++) for (const x of per) if (x.fresh[i]) batch.push(x.fresh[i]);
+    if (!batch.length) break;
+    batch.forEach((x) => { tried.add(x.id); triedBy.set(x.source_id, (triedBy.get(x.source_id) || 0) + 1); });
     const queue = [...(batch as Item[])];
     const worker = async () => {
       for (;;) {
@@ -159,9 +175,8 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
     await Promise.all(Array.from({ length: PARALLEL }, worker));
     if (n === before) break; // nothing could be started (out of time for these): don't ask the database again and again
   }
-  let rq = sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "new");
-  if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
-  sum.remaining = (await rq).count || 0;
+  // how many are still queued, counted only up to 1,001 (a full count reads every queued row — 10,000+ — on each run)
+  sum.remaining = (await d1One<{ n: number }>(`SELECT COUNT(*) AS n FROM (SELECT 1 FROM crawl_items WHERE status = 'new'${opts.sourceId ? " AND source_id = ?" : ""} LIMIT 1001)`, opts.sourceId ? [opts.sourceId] : []).catch(() => null))?.n || 0;
   if (Date.now() < deadline - 40_000) {
     try { const f = await fixMissingFigures(sb, { limit: 8, deadline, log }); if (f.fixed || f.pulled) sum.notes.push(`Diagrams: ${f.fixed} paper(s) fixed, ${f.pulled} taken offline until checked`); }
     catch (e) { sum.notes.push(`Diagram backfill: ${(e as Error).message}`); }

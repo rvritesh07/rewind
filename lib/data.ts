@@ -21,7 +21,7 @@ const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "g
 async function fromD1<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | undefined> {
   if (!DATA_API || !D1_FNS.has(fn)) return undefined;
   try {
-    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(args), signal: AbortSignal.timeout(4000), cache: "no-store" });
+    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(4000), cache: "no-store" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return (await r.json()) as T;
   } catch (e) { console.error(`d1 ${fn} → using Supabase:`, (e as Error).message); return undefined; }
@@ -59,8 +59,8 @@ async function readFacets(): Promise<Facet[]> {
 }
 // Every page needs the catalog (footer, finder). Reading it costs ~2 MB of Supabase egress (free plan: 5 GB a month), so
 // it is kept until the catalog actually changes: a tiny "stamp" (number of published papers + the newest one's time)
-// is checked at most every 10 minutes, and the full catalog is read again only when the stamp is different. New papers
-// therefore show up in the finder within ~10 minutes, while an unchanged catalog is never re-read. A failed read throws,
+// is checked at most every 3 hours (each check and re-read costs ~20–30k D1 rows; free plan: 5M a day), and the full catalog is read again only when the stamp is different. New papers
+// therefore show up in the finder within ~3 hours (admin edits clear it at once), while an unchanged catalog is never re-read. A failed read throws,
 // so an empty catalog is never cached.
 const cachedStamp = unstable_cache(async () => {
   const st = await fromD1<{ n: number; newest: string | null; cat?: number }>("stamp"); if (st) return `${st.n}-${st.newest ?? ""}-${st.cat ?? ""}`;
@@ -70,7 +70,7 @@ const cachedStamp = unstable_cache(async () => {
     sb.from("papers").select("created_at").eq("published", true).order("created_at", { ascending: false }).limit(1),
   ]);
   return `${count ?? 0}-${(data?.[0] as { created_at?: string } | undefined)?.created_at ?? ""}`;
-}, ["catalog-stamp"], { revalidate: 600, tags: ["catalog"] });
+}, ["catalog-stamp"], { revalidate: 10_800, tags: ["catalog"] });
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
   try {
     const stamp = await cachedStamp().catch(() => "fallback");

@@ -2,6 +2,7 @@
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
 import { announceDue, runStmts, sweep } from "./store";
+import { day, flush, sqlTag, tracked } from "./usage";
 import { head as aiHead, questions as aiQuestions, report as aiReport, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
@@ -107,10 +108,35 @@ async function sync(db: D1Database, m: { table: string; op: string; row: Row }) 
   await db.batch(stmts);
 }
 
+type Ctx = { waitUntil(p: Promise<unknown>): void };
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
-    const url = new URL(req.url);
+  // every request's D1 reads are counted (see usage.ts) under a label: who asked (x-from) and what for
+  async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
+    const url = new URL(req.url); const raw = env.DB;
+    const from = (req.headers.get("x-from") || (req.headers.get("x-sync-key") ? "key" : "open")).replace(/[^a-z0-9:_-]/gi, "").slice(0, 20);
+    const t = { tag: `${from}:${url.pathname.replace(/^\//, "").replace(/\//g, ":")}` };
+    try { return await handle(req, { ...env, DB: tracked(raw, () => t.tag) } as Env, url, t); }
+    finally { ctx.waitUntil(flush(raw)); }
+  },
+  // every 5 minutes (wrangler.toml): scheduled announcements that are due
+  async scheduled(_c: unknown, env: Env, ctx: Ctx) {
+    const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
+    if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
+    if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
+    ctx.waitUntil(new Promise((r) => setTimeout(r, 20_000)).then(() => flush(raw)));
+  },
+};
+
+async function handle(req: Request, env: Env, url: URL, t: { tag: string }): Promise<Response> {
+  {
     const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    // today's D1 reads so far, by label (website and crawler use it to stay under the daily limit)
+    if (url.pathname === "/usage") {
+      if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
+      t.tag = "usage"; const d = url.searchParams.get("day") || day();
+      const list = await env.DB.prepare("SELECT tag, reads, writes, calls FROM d1_usage WHERE day = ? ORDER BY reads DESC").bind(d).all<{ tag: string; reads: number; writes: number; calls: number }>().then((r) => r.results || []).catch(() => []);
+      return json({ day: d, reads: list.reduce((a, x) => a + x.reads, 0), writes: list.reduce((a, x) => a + x.writes, 0), top: list.slice(0, 40) });
+    }
     if (url.pathname === "/health") return json({ ok: true, papers: (await env.DB.prepare("SELECT COUNT(*) AS n FROM papers").first<{ n: number }>())?.n });
     if (url.pathname === "/sync" && req.method === "POST") {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
@@ -122,6 +148,7 @@ export default {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
       try {
         const b = (await req.json()) as { stmts: { sql: string; params?: unknown[] }[]; touch?: { table: string; id: string; op?: string }[] };
+        t.tag = `${t.tag.split(":")[0]}:${sqlTag(b.stmts?.[0]?.sql)}`;
         const before = (b.touch || []).filter((t) => t.op === "DELETE"), after = (b.touch || []).filter((t) => t.op !== "DELETE");
         if (before.length) await ftsTouch(env.DB, before);
         const results = await runStmts(env.DB, b.stmts);
@@ -146,10 +173,5 @@ export default {
     const h = handlers[m[1]]; if (!h) return json({ error: `unknown: ${m[1]}` }, 404);
     try { const args = (await req.json().catch(() => ({}))) as Row; return json(await h(env.DB, args || {})); }
     catch (e) { return json({ error: (e as Error).message }, 500); }
-  },
-  // every 5 minutes (wrangler.toml): scheduled announcements that are due
-  async scheduled(_c: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }) {
-    if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
-    if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
-  },
-};
+  }
+}

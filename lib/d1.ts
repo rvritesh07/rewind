@@ -12,9 +12,11 @@ export async function syncKey() {
 export const isSyncKey = async (k: string | null) => !!k && k === (await syncKey().catch(() => ""));
 
 type Stmt = { sql: string; params?: unknown[] };
+// who is asking, for the data service's read counts: the GitHub jobs (crawler, backups…) or the website
+const FROM = process.env.GITHUB_WORKFLOW ? `gh-${process.env.GITHUB_WORKFLOW.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 14)}` : "site";
 /** Runs statements together (all or nothing) and returns the rows of each. */
 export async function d1Batch(stmts: Stmt[], touch?: { table: string; id: string; op?: string }[]): Promise<Record<string, unknown>[][]> {
-  const r = await fetch(`${API}/q`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() }, body: JSON.stringify({ stmts, ...(touch?.length ? { touch } : {}) }), cache: "no-store", signal: AbortSignal.timeout(25_000) });
+  const r = await fetch(`${API}/q`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey(), "x-from": FROM }, body: JSON.stringify({ stmts, ...(touch?.length ? { touch } : {}) }), cache: "no-store", signal: AbortSignal.timeout(25_000) });
   const j = (await r.json().catch(() => ({}))) as { results?: Record<string, unknown>[][]; error?: string };
   if (!r.ok || !j.results) throw new Error(j.error || `data service ${r.status}`);
   return j.results;
@@ -25,3 +27,17 @@ export async function d1Run(sql: string, params: unknown[] = []) { await d1Batch
 /** IN (?, ?, …) for a list */
 export const marks = (xs: unknown[]) => xs.map(() => "?").join(",");
 export const uuid = () => crypto.randomUUID();
+
+// Cloudflare's free plan allows 5 million D1 rows read a day (resets 00:00 UTC); past it every read fails — the whole
+// site goes down. The data service counts reads as they happen (GET /usage). Batch jobs (crawler, rebuilds) stop at
+// 3.5M so the website always keeps the rest for students.
+export const D1_DAILY_READS = 5_000_000;
+export const D1_CRAWL_STOP = 3_500_000;
+export async function d1Usage(): Promise<{ day: string; reads: number; writes: number; top: { tag: string; reads: number; writes: number; calls: number }[] } | null> {
+  try {
+    const r = await fetch(`${API}/usage`, { headers: { "x-sync-key": await syncKey(), "x-from": FROM }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+/** Rows read today so far (0 when the count can't be had: never blocks work on its own). */
+export async function d1ReadsToday() { return (await d1Usage())?.reads || 0; }
