@@ -159,14 +159,14 @@ export const SOURCES: Def[] = [
     url: "https://www.mgu.ac.in/examinations/previous-question-papers-2/",
     follow_pattern: "mgu\\.ac\\.in/examinations/previous-question-papers-2/(cbcss|cbcss-private|other-u-g-semester-wise-courses)/$",
     link_pattern: "/uploads/20\\d\\d/\\d\\d/\\d{3,6}-[^/]+\\.pdf(\\?.*)?$",
-    exclude_pattern: EXCLUDE + "|Institutional|approval|Refund|Public-Services",
+    exclude_pattern: EXCLUDE + "|Institutional|approval|Refund|Public-Services|ADMIN|_A\\d-",
     max_pages: 4,
     programs: [
       { name: "B.Com", level: "ug", match: "/\\d+-B\\.?COM\\b" }, { name: "BBA", level: "ug", match: "/\\d+-BBA\\b" },
       { name: "BSW", level: "ug", match: "/\\d+-BSW\\b" }, { name: "BA / B.Sc", level: "ug", match: "/\\d+-B(A|SC)\\b" },
     ],
     variant_rules: [{ match: ".", year: 0 }], // the address only says when it was uploaded: the year is read from the paper, in the Inbox
-    auto_publish: false, enabled: false,
+    auto_publish: false, enabled: true,
   },
   {
     body: "Tamil Nadu Open University, Chennai",
