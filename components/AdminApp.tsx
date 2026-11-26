@@ -7,6 +7,7 @@ import Catalog from "./admin/Catalog";
 import { Inbox, Sources } from "./admin/Crawler";
 import SmartUpload from "./SmartUpload";
 import CombinedUpload from "./admin/CombinedUpload";
+import ToSplit from "./admin/ToSplit";
 import Requests from "./admin/Requests";
 import Searches from "./admin/Searches";
 import Notify from "./admin/Notify";
@@ -17,7 +18,7 @@ import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections
 // The admin sections, grouped the way the work happens: what needs you now, the papers themselves, the structure of
 // the site, and what students look for. Each tab has its own address (/admin?tab=…) so refresh and Back work.
 const GROUPS = [
-  { name: "Needs you", tabs: [["inbox", "Inbox", "Papers that couldn’t be filed on their own. Check the details, then approve or reject."], ["requests", "Requests", "Papers students asked for with the “Can’t find your paper?” form."]] },
+  { name: "Needs you", tabs: [["inbox", "Inbox", "Papers that couldn’t be filed on their own. Check the details, then approve or reject."], ["split", "To split", "Combined PDFs from Auto-fetch (many papers in one file). One click cuts each into single papers and files them."], ["requests", "Requests", "Papers students asked for with the “Can’t find your paper?” form."]] },
   { name: "Papers", tabs: [["upload", "Upload papers", "Add new papers — let the AI read them, or upload official PDFs as they are."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites the site checks every day for new papers."]] },
   { name: "Site structure", tabs: [["catalog", "Catalog", "Boards, universities and exams → their classes and courses → subjects."], ["categories", "Categories", "The main groups students browse by, like School Boards or Govt Jobs."], ["notes", "Year notes", "Explain a missing year to students, e.g. “Exam cancelled because of COVID-19”."], ["import", "Import", "Add many boards, courses or subjects at once from a spreadsheet."]] },
   { name: "Students", tabs: [["notify", "Notifications", "Send a short announcement to students' phones — everyone, or one university or course."]] },
@@ -28,7 +29,7 @@ type Tab = (typeof GROUPS)[number]["tabs"][number][0];
 const ALL = (GROUPS as unknown as { tabs: [Tab, string, string][] }[]).flatMap((g) => g.tabs);
 const isTab = (t: string | null): t is Tab => ALL.some(([k]) => k === t);
 // what each team role sees (owner and admin see everything)
-const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "requests", "upload"], reviewer: ["inbox", "requests"] };
+const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "split", "requests", "upload"], reviewer: ["inbox", "requests"] };
 const allowed = (role: string | null, t: Tab) => !!role && (!LIMITED[role] || LIMITED[role].includes(t));
 
 export default function AdminApp() {
@@ -58,15 +59,16 @@ export default function AdminApp() {
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, [sb]);
-  const [counts, setCounts] = useState<{ inbox: number; requests: number }>({ inbox: 0, requests: 0 });
+  const [counts, setCounts] = useState<{ inbox: number; requests: number; split: number }>({ inbox: 0, requests: 0, split: 0 });
   useEffect(() => {
     if (!sb || !isAdmin) return;
     const count = async () => {
-      const [a, b] = await Promise.all([
+      const [a, b, c] = await Promise.all([
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
         sb.auth.getSession().then(({ data: s }) => fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).catch(() => ({})),
+        db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "split"),
       ]);
-      setCounts({ inbox: a.count || 0, requests: (b as { count?: number }).count || 0 });
+      setCounts({ inbox: a.count || 0, requests: (b as { count?: number }).count || 0, split: c.count || 0 });
     };
     count(); const t = setInterval(count, 30_000);
     addEventListener("focus", count); addEventListener("rw:inbox", count);
@@ -79,7 +81,7 @@ export default function AdminApp() {
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;
   const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
-  const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
+  const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : k === "split" ? counts.split : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
   return (
     <main className="wrap admin">
       <div className="admin-top"><h1>Admin</h1>
@@ -94,11 +96,11 @@ export default function AdminApp() {
           </nav>
           {/* phones: one tidy menu instead of a sideways strip of tabs */}
           <div className="admin-pick select"><select aria-label="Admin section" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
-            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
+            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : k === "split" ? counts.split : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
             <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
-            {tab === "inbox" ? <Inbox /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
+            {tab === "inbox" ? <Inbox /> : tab === "split" ? <ToSplit /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
               : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}
           </section>
         </div>

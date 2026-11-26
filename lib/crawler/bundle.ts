@@ -23,6 +23,21 @@ const MIN_PAGES = 3;       // smaller files are one paper
 const SCAN_MIN_PAGES = 5;  // a scan is only checked page by page when it is this long
 const START_SCORE = 5;
 
+/** Quick look, no AI: does this PDF probably hold several papers? Text PDFs: two or more first pages of a paper;
+ *  scans: long files (a single question paper is rarely this long). Used to set combined PDFs aside for the admin. */
+export async function looksCombined(bytes: Uint8Array): Promise<{ yes: boolean; pages: number }> {
+  const mupdf = await import("mupdf");
+  const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const pages = doc.countPages();
+  if (pages < MIN_PAGES) return { yes: false, pages };
+  const texts: string[] = [];
+  for (let i = 0; i < pages; i++) { const pg = doc.loadPage(i); texts.push(pageText(pg as never)); pg.destroy?.(); }
+  const textPages = texts.filter((t) => t.replace(/\s/g, "").length > 150).length;
+  if (textPages / pages >= 0.6) return { yes: texts.some((t, i) => i > 0 && startScore(t) >= START_SCORE), pages };
+  return { yes: pages >= SCAN_LONG, pages };
+}
+const SCAN_LONG = 12;
+
 /** How strongly the top of a page looks like the first page of a question paper. */
 export function startScore(text: string) {
   const lines = text.split(/\n/).map((l) => l.trim()).filter(Boolean);

@@ -13,7 +13,7 @@ import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
-import { firstHead, splitIfBundle, type Head } from "./bundle";
+import { firstHead, looksCombined, splitIfBundle, type Head } from "./bundle";
 import { storedPdf } from "../aiServer";
 let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
@@ -54,6 +54,20 @@ export async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
     }
   }
   return { programs, subjects };
+}
+
+// A combined PDF found by the crawler waits in admin → "To split" (kept in storage), and the admin sends it to the
+// combined-PDF splitter with one click. Admin uploads, and checks already under way, are split straight away.
+async function holdOrSplit(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8Array, body: string, log: (m: string) => void, kept?: string): Promise<boolean> {
+  const started = (it.suggested as { bundle?: { flags?: unknown } } | null)?.bundle?.flags;
+  if (s.link_pattern === "^$" || started) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept);
+  const c = await looksCombined(bytes); if (!c.yes) return false;
+  const slug = (it.link_text || "combined").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "combined";
+  const path = await savePaperFile(sb, `auto/relay/split/${it.id.slice(0, 8)}-${slug}.pdf`, bytes);
+  if (kept && kept !== path) await deletePaperFiles(sb, [kept]);
+  await sb.from("crawl_items").update({ status: "split", reason: `Combined PDF · ${c.pages} pages — waiting in “To split”`, suggested: { split: { path, pages: c.pages, size: bytes.length } }, updated_at: new Date().toISOString() }).eq("id", it.id);
+  log(`combined PDF (${c.pages} pages) set aside for splitting`);
+  return true;
 }
 
 // One crawl run: (1) read source pages and record new links, (2) download and file as many new links as the time budget allows.
@@ -286,7 +300,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   const keptMember = it.entry ? (it.suggested as { bundle?: { path?: string } } | null)?.bundle?.path : undefined;
   if (keptMember) {
     const bytes = await storedPdf(keptMember);
-    if (await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, keptMember)) return;
+    if (await holdOrSplit(sb, it, s, bytes, body, log, keptMember)) return;
     const head = await firstHead(bytes, runDeadline);
     if (s.mode === "rebuild") { try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, true, sum, log, undefined, head); } finally { await deletePaperFiles(sb, [keptMember]); } }
     else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), true, sum, log, { path: keptMember, size: bytes.length }, head);
@@ -325,7 +339,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
       const member = { ...it, id: child.id, entry: f.name, suggested: null };
       try {
         // a PDF in the ZIP can itself hold many papers: split it like any combined PDF
-        if (looksLikePdf(bytes) && await splitIfBundle(sb, member, s, bytes, body, runDeadline, log)) continue;
+        if (looksLikePdf(bytes) && await holdOrSplit(sb, member, s, bytes, body, log)) continue;
         await fileOne(sb, member, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log, undefined, looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined);
       } catch (e) {
         sum.errors++; await sb.from("crawl_items").update({ status: "error", reason: (e as Error).message.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", child.id);
@@ -341,7 +355,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   const kept = (it.suggested as { bundle?: { path?: string } } | null)?.bundle?.path;
   const bytes = kept ? await storedPdf(kept) : await getBinary(it.url, MAX_PDF, { skipRobots: !!s.ignore_robots });
   // many papers in one file: cut it into single papers, each filed as its own item
-  if (!it.entry && looksLikePdf(bytes) && await splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept)) return;
+  if (!it.entry && looksLikePdf(bytes) && await holdOrSplit(sb, it, s, bytes, body, log, kept)) return;
   // admin uploads have no page around them to say what they are: the paper's own header does
   // a file named only by its code ("BAHI-302", "[2501001204010005]"): the paper's header gives the subject's name
   const named = (link.link_text || decodeURIComponent(new URL(it.url).pathname.split("/").pop() || "")).replace(/\.pdf$/i, "");

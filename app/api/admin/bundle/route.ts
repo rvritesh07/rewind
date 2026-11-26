@@ -34,7 +34,7 @@ async function adminSource(sb: ReturnType<typeof coreClient>, bodyId: string): P
 
 export async function POST(req: Request) {
   if (!(await isStaffRequest(req))) return fail("Not allowed", 403);
-  const b = (await req.json().catch(() => ({}))) as { action?: string; path?: string; bodyId?: string; name?: string; sourceId?: string };
+  const b = (await req.json().catch(() => ({}))) as { action?: string; path?: string; bodyId?: string; name?: string; sourceId?: string; itemId?: string };
   const sb = coreClient(await actorOf(req)); const t0 = Date.now();
   try {
     if (b.action === "continue") {
@@ -42,18 +42,43 @@ export async function POST(req: Request) {
       const sum = await runCrawl(sb, { sourceId: b.sourceId, discover: false, budgetMs: 240_000, maxItems: 300 });
       return NextResponse.json({ summary: sum });
     }
-    const path = String(b.path || ""); if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.(pdf|zip)$/i.test(path)) return fail("bad file path");
-    if (!b.bodyId) return fail("Pick the board / university first");
-    const s = await adminSource(sb, b.bodyId);
-    const name = String(b.name || "combined.pdf").replace(/[^\w .()\-]+/g, " ").slice(0, 120);
-    const url = `${SITE.url}/admin-upload/${Date.now()}/${encodeURIComponent(name)}`;
-    const { data: row, error } = await sb.from("crawl_items").insert({ source_id: s.id, url, entry: "", link_text: name.replace(/\.pdf$/i, ""), heading: name.replace(/\.pdf$/i, "") }).select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").single();
-    if (error || !row) throw new Error(error?.message || "could not record the upload");
-    const it = row as Item; const bytes = await storedPdf(path);
+    if (b.action === "skip") { // "To split": not a paper set worth keeping
+      if (!b.itemId) return fail("missing item");
+      const { data: x } = await sb.from("crawl_items").select("suggested").eq("id", b.itemId).eq("status", "split").maybeSingle();
+      if (!x) return fail("Already handled", 409);
+      await deletePaperFiles(sb, [(x.suggested as { split?: { path?: string } } | null)?.split?.path]);
+      await sb.from("crawl_items").update({ status: "skipped", reason: "Skipped from “To split”", suggested: null, updated_at: new Date().toISOString() }).eq("id", b.itemId);
+      return NextResponse.json({ ok: true });
+    }
+    let s: Source, it: Item, path: string, url: string;
+    if (b.action === "item") {
+      // a combined PDF the crawler set aside: split it under its own source / board, exactly like an upload
+      if (!b.itemId) return fail("missing item");
+      const { data: row } = await sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested,status").eq("id", b.itemId).maybeSingle();
+      if (!row || row.status !== "split") return fail("This one was already sent (or is gone) — refresh the list", 409);
+      path = String((row.suggested as { split?: { path?: string } } | null)?.split?.path || "");
+      if (!/^r2\/auto\/relay\//.test(path)) return fail("The stored file is missing");
+      const { data: src } = await sb.from("crawl_sources").select("*").eq("id", row.source_id).single();
+      if (!src) return fail("Its source is gone");
+      if (!(src as Source).enabled) return fail("Switch its source on in Auto-fetch first, then send it");
+      s = src as Source; url = row.url;
+      await sb.from("crawl_items").update({ status: "new", reason: "Sent to split", suggested: null, updated_at: new Date().toISOString() }).eq("id", row.id);
+      it = { ...(row as Item), suggested: null };
+    } else {
+      path = String(b.path || ""); if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.(pdf|zip)$/i.test(path)) return fail("bad file path");
+      if (!b.bodyId) return fail("Pick the board / university first");
+      s = await adminSource(sb, b.bodyId);
+      const name = String(b.name || "combined.pdf").replace(/[^\w .()\-]+/g, " ").slice(0, 120);
+      url = `${SITE.url}/admin-upload/${Date.now()}/${encodeURIComponent(name)}`;
+      const { data: row, error } = await sb.from("crawl_items").insert({ source_id: s.id, url, entry: "", link_text: name.replace(/\.pdf$/i, ""), heading: name.replace(/\.pdf$/i, "") }).select("id,source_id,url,entry,link_text,row_text,heading,reason,suggested").single();
+      if (error || !row) throw new Error(error?.message || "could not record the upload");
+      it = row as Item;
+    }
+    const bytes = await storedPdf(path);
     const { data: bodyRow } = await sb.from("bodies").select("name,short_name").eq("id", s.body_id).single();
     const bodyName = bodyRow?.short_name || bodyRow?.name || "body";
     const logs: string[] = [];
-    if (/\.zip$/i.test(path)) {
+    if (b.action !== "item" && /\.zip$/i.test(path)) {
       // a ZIP (possibly with ZIPs inside): every PDF is kept in storage as its own item; the crawler then splits each
       // combined one and files every paper
       const pdfs: Array<{ name: string; read: () => Promise<Uint8Array> }> = [];
@@ -82,7 +107,7 @@ export async function POST(req: Request) {
       // just one paper after all: file it like any upload
       const { programs, subjects } = await loadCatalog(sb, [s.body_id]);
       const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
-      await fileOne(sb, it, { url, link_text: it.link_text || "", row_text: "", heading: it.heading || "" }, s, programs, subjects, bodyName, new Uint8Array(0), false, sum, (m) => logs.push(m), { path, size: bytes.length });
+      await fileOne(sb, it, { url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" }, s, programs, subjects, bodyName, new Uint8Array(0), false, sum, (m) => logs.push(m), { path, size: bytes.length });
       return NextResponse.json({ single: true, summary: sum, sourceId: s.id, notes: logs });
     }
     const { data: after } = await sb.from("crawl_items").select("status,reason,suggested").eq("id", it.id).single();

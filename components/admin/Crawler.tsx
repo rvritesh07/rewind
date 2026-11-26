@@ -11,7 +11,7 @@ import { ScanDoc } from "../PaperViews";
 import { Msg, fetchAll, fmtDate, fmtDateTime, label, LangSelect, type Body, type Program, type Subject } from "./shared";
 
 // Admin preview of a stored PDF (crawler finds aren't public, so they open through a short admin-only link).
-async function previewFile(path: string) {
+export async function previewFile(path: string) {
   if (!path.startsWith("r2/")) { window.open(fileUrl(path), "_blank", "noopener"); return; }
   const w = window.open("about:blank", "_blank");
   const sb = supabase(); const token = (await sb?.auth.getSession())?.data.session?.access_token || "";
