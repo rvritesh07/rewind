@@ -48,8 +48,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LookKeeper />
         {isConfigured ? (
           <>
+            <a className="skip" href="#content">{lang === "hi" ? "मुख्य सामग्री पर जाएँ" : "Skip to content"}</a>
             <Header cats={cats} lang={lang} />
-            {children}
+            <div id="content" tabIndex={-1}>{children}</div>
             <Footer cats={cats} facets={facets} lang={lang} />
             <BottomNav lang={lang} />
             <AiFab lang={lang} />
