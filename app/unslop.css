@@ -130,3 +130,12 @@ html[data-ui="sky"] .bnav a { font-size: 12px }
 html[data-ui="sky"] :is(.fld small, .opt small) { font-size: 12px }
 html[data-ui="sky"] .pc2 .tag { font-size: 13px }
 @media (max-width: 640px) { html[data-ui="sky"] :is(.btn, .sky-btn, .pc2 .ttl, .ynav a, .big-search button, .sky-ask button) { min-height: 44px } html[data-ui="sky"] .btn.icon { min-width: 44px } }
+
+/* phone tab bar, the WhatsApp way: the active tab's icon sits in a soft pill and its label is bold; others stay quiet */
+html[data-ui="sky"] .bnav a { gap: 4px; font-weight: 500; color: var(--ink-3) }
+html[data-ui="sky"] .bnav a svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 17px; border-radius: 999px; color: inherit; transition: background-color .2s var(--ease), color .2s var(--ease) }
+html[data-ui="sky"] .bnav a.on { color: var(--ink); font-weight: 600 }
+html[data-ui="sky"] .bnav a.on svg { color: var(--ink); background: color-mix(in srgb, var(--sun) 45%, var(--surface)) }
+html[data-ui="sky"][data-theme="dark"] .bnav a.on svg { color: var(--sun); background: color-mix(in srgb, var(--sun) 18%, transparent) }
+@media (prefers-color-scheme: dark) { html[data-ui="sky"]:not([data-theme="light"]) .bnav a.on svg { color: var(--sun); background: color-mix(in srgb, var(--sun) 18%, transparent) } }
+html[data-ui="sky"] .bnav .cnt { top: 0; left: calc(50% + 10px) }
