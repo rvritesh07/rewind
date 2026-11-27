@@ -8,6 +8,17 @@ import { useCatalog } from "@/lib/useCatalog";
 import type { Facet } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { loc } from "@/lib/util";
+import uFuzzy from "@leeoniya/ufuzzy";
+
+// One slip of the finger per word is forgiven ("phisics", "chemsitry", "acountancy"): a word that matches nothing is
+// looked up among the words the catalog actually uses (uFuzzy, MIT, ~7.5 KB, one error per term), and the closest
+// spellings stand in for it. Runs on the phone from the catalog it already has: no database reads.
+const uf = new uFuzzy({ intraMode: 1, intraIns: 1, intraSub: 1, intraTrn: 1, intraDel: 1 });
+export function spellings(vocab: string[], t: string): string[] {
+  if (t.length < 4 || !/^[a-z]+$/.test(t)) return [];
+  const idx = uf.filter(vocab, t); if (!idx?.length) return [];
+  return idx.map((i) => vocab[i]).filter((w) => Math.abs(w.length - t.length) <= 2).slice(0, 6);
+}
 
 type Sug = { key: string; label: string; sub: string; href: string; n: number };
 const SYN: Record<string, string> = { maths: "mathematics", math: "mathematics", sci: "science", sst: "social science", eng: "english", hin: "hindi", phy: "physics", chem: "chemistry", bio: "biology", eco: "economics", acc: "accountancy", accounts: "accountancy", cs: "computer science", "10th": "10", "12th": "12", x: "10", xii: "12" };
@@ -31,7 +42,15 @@ export function useSuggestions(q: string, lang: Lang): Sug[] {
     }
     // whole word 3, start of a word 2, inside a word 1 — but a short bit like "du" must start a word ("DU", not "eDUcation")
     const hit = (h: string, t: string) => h.includes(` ${t} `) ? 3 : h.includes(` ${t}`) ? 2 : t.length > 2 && h.includes(t) ? 1 : 0;
-    return [...m.values()].map((s) => { let sc = 0; for (const t of terms) { const x = hit(s.hay, t); if (!x) return null; sc += x; } return { ...s, sc }; })
+    const all = [...m.values()];
+    // a typed word found nowhere: try the catalog's own spellings that are one slip away (worth less than an exact hit)
+    const alts = new Map<string, string[]>();
+    for (const t of terms) if (!all.some((x) => hit(x.hay, t))) {
+      const vocab = [...new Set(all.flatMap((x) => x.hay.trim().split(" ")))];
+      alts.set(t, spellings(vocab, t));
+    }
+    const score = (h: string, t: string) => { const x = hit(h, t); if (x) return x; for (const a of alts.get(t) || []) if (h.includes(` ${a} `)) return 1; return 0; };
+    return all.map((s) => { let sc = 0; for (const t of terms) { const x = score(s.hay, t); if (!x) return null; sc += x; } return { ...s, sc }; })
       .filter((x): x is Sug & { hay: string; sc: number } => !!x).sort((a, b) => b.sc - a.sc || b.n - a.n).slice(0, 7);
   }, [facets, q, lang]);
 }

@@ -16,6 +16,7 @@ import { savePaperFile, deletePaperFiles } from "../paperFiles";
 import { d1ReadsToday, D1_CRAWL_STOP } from "../d1";
 import { firstHead, looksCombined, splitIfBundle, type Head } from "./bundle";
 import { storedPdf } from "../aiServer";
+import { checkPrint, rememberPrint, backfillPrints } from "../prints";
 let runDeadline = 0; // the AI reader may only use what is left of this run
 let aiOut = false;    // the AI key hit its usage limit: stop starting papers, keep the rest queued
 
@@ -183,6 +184,8 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   let rq = sb.from("crawl_items").select("id").eq("status", "new").limit(101);
   if (opts.sourceId) rq = rq.eq("source_id", opts.sourceId);
   sum.remaining = ((await rq).data || []).length;
+  // fingerprints of older papers (duplicate check): a few per round while time is left
+  if (Date.now() < deadline - 15_000) { try { const b = await backfillPrints({ limit: 10, deadline: deadline - 8_000 }); if (b.done) sum.notes.push(`Fingerprinted ${b.done} older paper(s) for the duplicate check`); } catch (e) { log(`prints: ${(e as Error).message}`); } }
   // diagram backfill scans every retyped paper: only in the long daily run, never in each admin "Run" round
   if ((opts.budgetMs ?? 0) > 300_000 && Date.now() < deadline - 40_000) {
     try { const f = await fixMissingFigures(sb, { limit: 8, deadline, log }); if (f.fixed || f.pulled) sum.notes.push(`Diagrams: ${f.fixed} paper(s) fixed, ${f.pulled} taken offline until checked`); }
@@ -428,6 +431,14 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
   }
   if (s.mode === "rebuild") { if (stored) throw new Error("third-party sources are retyped, not stored"); await rebuildOne(sb, it, s, g, subjName, programs, subjects, bytes, sum, log, done, session); return; }
   withSession(g, session);
+  // the same paper already on the site? An identical file is skipped; a near copy (another scan, a re-saved file) goes to
+  // the Inbox with a link to the one it looks like, so a person decides (lib/prints.ts)
+  const print = await checkPrint(bytes).catch(() => null);
+  if (print?.same) {
+    if (stored) await deletePaperFiles(sb, [stored.path]);
+    sum.skipped++; await done({ status: "skipped", reason: `Same file as a paper already on the site (/paper/${print.same})`, suggested: g }); return;
+  }
+  if (print?.like) { g.confident = false; g.reason = [g.reason, `looks like a paper already on the site (/paper/${print.like.ref}) — same paper?`].filter(Boolean).join(", "); }
   const file_path = stored ? stored.path : await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
   const fileSize = stored ? stored.size : bytes.length;
 
@@ -445,6 +456,7 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
       throw new Error(error.message);
     }
     sum.published++; log(`published ${subjName || g.subject_name} ${g.year} (${g.variant})`);
+    if (print) await rememberPrint(paper.id, print);
     await done({ status: "published", reason: null, paper_id: paper.id, file_path, file_size: fileSize, suggested: { ...g, subject_id } });
   } else {
     sum.review++;

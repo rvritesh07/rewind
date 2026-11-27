@@ -13,6 +13,7 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
+    "@leeoniya/ufuzzy": "1.0.19",
     "@supabase/supabase-js": "2.117.3",
     "@types/qrcode": "^1.5.5",
     "@vercel/functions": "^1.5.2",
@@ -31,8 +32,10 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "read-excel-file": "^5.8.0",
+    "scanic": "1.7.1",
     "server-only": "^0.0.1",
     "sharp": "0.33.5",
+    "sharp-phash": "2.2.0",
     "tesseract.js": "^5.1.1",
     "undici": "6.29.1",
     "unpdf": "1.8.1",

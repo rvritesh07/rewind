@@ -45,9 +45,28 @@ export async function photosToPages(files: File[]): Promise<HTMLCanvasElement[]>
     const s = Math.min(1, MAXW / bmp.width); const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
     const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
-    out.push(c);
+    out.push(await flatten(c));
   }
   return out;
+}
+
+// A phone photo of a paper on a table: find the page's four corners and straighten it (scanic, MIT, ~100 KB, loaded
+// only when photos are uploaded). Anything doubtful keeps the photo as it was: no page found, a "page" that is only a
+// small part of the photo (probably a box or a heading), or one that already fills the photo (a scan).
+export const keepAsIs = (quad: number, photo: number) => quad < photo * 0.3 || quad > photo * 0.92;
+async function flatten(c: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+  try {
+    const { scanDocument } = await import("scanic");
+    const r = await scanDocument(c, { mode: "extract", output: "canvas", maxProcessingDimension: 1000 });
+    const k = r.corners; const o = r.output;
+    if (!r.success || !k || !(o instanceof HTMLCanvasElement) || !o.width || !o.height) return c;
+    const pts = [k.topLeft, k.topRight, k.bottomRight, k.bottomLeft]; // shoelace: the page's area in the photo
+    const quad = Math.abs(pts.reduce((a, p, i) => { const q = pts[(i + 1) % 4]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+    if (keepAsIs(quad, c.width * c.height)) return c;
+    if (o.width <= MAXW) return o;
+    const t = document.createElement("canvas"); const s = MAXW / o.width; t.width = MAXW; t.height = Math.round(o.height * s);
+    t.getContext("2d")!.drawImage(o, 0, 0, t.width, t.height); return t;
+  } catch { return c; } // straightening is a bonus: never let it stop an upload
 }
 
 export async function pdfText(file: File, onProgress: Progress): Promise<{ lines: Line[]; pages: number; scanned: boolean; bytes: Uint8Array }> {
