@@ -18,10 +18,10 @@ import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 // error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
 const DATA_API = process.env.DATA_API_URL?.replace(/\/$/, "");
 const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids"]);
-async function fromD1<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | undefined> {
+async function fromD1<T>(fn: string, args: Record<string, unknown> = {}, ms = 4000): Promise<T | undefined> {
   if (!DATA_API || !D1_FNS.has(fn)) return undefined;
   try {
-    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(4000), cache: "no-store" });
+    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(ms), cache: "no-store" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return (await r.json()) as T;
   } catch (e) { console.error(`d1 ${fn} → using Supabase:`, (e as Error).message); return undefined; }
@@ -43,8 +43,13 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 // The database returns at most 1,000 rows per request. The catalog has one row per board/class/subject/year/session
 // (thousands), so read it page by page in a fixed order — otherwise counts are a random, shrinking subset.
 const PAGE = 1000;
+// D1 is the live catalog. Supabase is the old copy (frozen since the move to Cloudflare): it may fill in for a few minutes
+// when D1 is slow, but is never kept for long — once it was cached for days and the site showed old totals.
 async function readFacets(): Promise<Facet[]> {
-  const viaD1 = await fromD1<Facet[]>("catalog_facets_v2"); if (viaD1?.length) return viaD1; // D1 returns the whole catalog at once
+  for (let i = 0; i < 2; i++) { const viaD1 = await fromD1<Facet[]>("catalog_facets_v2", {}, 15000); if (viaD1?.length) return viaD1; }
+  throw new Error("D1 catalog unavailable");
+}
+async function readFacetsOld(): Promise<Facet[]> {
   const sb = supabase(); if (!sb) return [];
   const out: Facet[] = [];
   for (let from = 0; from < 200_000; from += PAGE) {
@@ -74,7 +79,8 @@ const cachedStamp = unstable_cache(async () => {
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
   try {
     const stamp = await cachedStamp().catch(() => "fallback");
-    return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v3-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
+    try { return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v4-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })(); }
+    catch { return await unstable_cache(async () => packFacets(await readFacetsOld()), ["catalog-facets-old"], { revalidate: 600, tags: ["catalog"] })(); }
   } catch (e) { console.error("facets", (e as Error).message); return null; }
 }
 export async function getFacets(): Promise<Facet[]> { return unpackFacets(await getFacetsPacked()); }
