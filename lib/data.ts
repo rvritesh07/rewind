@@ -13,18 +13,31 @@ import { UUID } from "./util";
 import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
+import { allPages } from "./allPages";
 
 // Cloudflare data service (D1 copy, kept current by a Supabase trigger). Used only when DATA_API_URL is set; any
 // error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
 const DATA_API = process.env.DATA_API_URL?.replace(/\/$/, "");
 const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids"]);
+// Past D1's free daily read limit every read fails until 00:00 UTC: stop asking until then (each try costs a round
+// trip before the fallback), per server instance.
+let d1OffUntil = 0;
+const nextUtcMidnight = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime(); };
 async function fromD1<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | undefined> {
-  if (!DATA_API || !D1_FNS.has(fn)) return undefined;
+  if (!DATA_API || !D1_FNS.has(fn) || Date.now() < d1OffUntil) return undefined;
   try {
     const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(4000), cache: "no-store" });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (!r.ok) {
+      const msg = ((await r.json().catch(() => ({}))) as { error?: string }).error || `HTTP ${r.status}`;
+      if (/daily row read limit/i.test(msg)) d1OffUntil = nextUtcMidnight();
+      throw new Error(msg);
+    }
     return (await r.json()) as T;
   } catch (e) { console.error(`d1 ${fn} → using Supabase:`, (e as Error).message); return undefined; }
+}
+/** Only D1's own answer, for unstable_cache: a failure throws, so a fallback or an empty result is never kept. */
+async function d1OrThrow<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const r = await fromD1<T>(fn, args); if (r === undefined) throw new Error(`d1 ${fn} unavailable`); return r;
 }
 
 // A paper asked for by id must exist: if the copy doesn't have it yet (the mirror is a moment behind, or missed it),
@@ -33,6 +46,9 @@ const MUST_FIND = new Set(["get_paper", "papers_by_ids"]);
 async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T[]> {
   const viaD1 = await fromD1<T[]>(fn, args);
   if (viaD1 && !(MUST_FIND.has(fn) && viaD1.length < (Array.isArray(args.p_ids) ? args.p_ids.length : 1))) return viaD1;
+  return sbRpc<T>(fn, args);
+}
+async function sbRpc<T>(fn: string, args: Record<string, unknown>): Promise<T[]> {
   const sb = supabase();
   if (!sb) return [];
   const { data, error } = await sb.rpc(fn, args);
@@ -96,8 +112,11 @@ export async function getPaperContent(id: string): Promise<PaperContent | null> 
   return (data as PaperContent) || null;
 }
 
+// A list (filters, page, typed words) is the same for everyone, and without words it sorts every matching paper (all
+// ~7k for /papers), so D1's answer is kept 10 minutes. The Supabase fallback is never kept.
+const cachedSearch = unstable_cache((args: Record<string, unknown>) => d1OrThrow<Paper[]>("search_papers_v2", args), ["search-v2"], { revalidate: 600, tags: ["catalog"] });
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {
-  const rows = await rpc<Paper>("search_papers_v2", {
+  const rows = await searchRows({
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,
     p_program: f.program && UUID.test(f.program) ? f.program : null,
@@ -111,6 +130,7 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
   if (f.q && page === 1) logSearch(f.q, rows.length > perPage ? perPage + 1 : rows.length);
   return { items: rows.slice(0, perPage), hasMore: rows.length > perPage };
 }
+const searchRows = (args: Record<string, unknown>) => cachedSearch(args).catch(() => sbRpc<Paper>("search_papers_v2", args));
 
 // What students search for, and how often it finds nothing — so missing papers can be added. Only the words typed
 // (no user, no IP). Never slows or breaks the search: fire and forget.
@@ -130,11 +150,13 @@ export async function getCategories(): Promise<Category[]> {
   return data as Category[];
 }
 
-export async function getAllIds(): Promise<{ id: string; created_at: string }[]> {
-  if (DATA_API) { // D1: same pages of 1,000
-    const out: { id: string; created_at: string }[] = [];
-    for (let from = 0; from < 200_000; from += PAGE) { const page = await fromD1<{ id: string; created_at: string }[]>("all_ids", { from }); if (!page) { out.length = 0; break; } out.push(...page); if (page.length < PAGE) return out; }
-  }
+// The sitemap's list of every paper: read page by page after the last id ("after"; "from" is for a data service that
+// doesn't know "after" yet), and kept an hour — reading it with OFFSET on every request cost ~36k D1 rows each time.
+// shortcut: one cache entry holds every id (~80 bytes each; the cache takes 2 MB), split it past ~20,000 papers.
+type Id = { id: string; created_at: string };
+const cachedIds = unstable_cache(() => allPages((q) => d1OrThrow<Id[]>("all_ids", q), PAGE), ["sitemap-ids"], { revalidate: 3600, tags: ["catalog"] });
+export async function getAllIds(): Promise<Id[]> {
+  if (DATA_API) { const ids = await cachedIds().catch(() => null); if (ids) return ids; }
   const sb = supabase();
   if (!sb) return [];
   const out: { id: string; created_at: string }[] = [];
