@@ -84,6 +84,8 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place); };
   }, [open]);
   useEffect(() => { setOpen(false); }, [path]);
+  // other screens can open this menu (the account page's "Settings & more" row)
+  useEffect(() => { const o = () => setOpen(true); addEventListener("rw:menu", o); return () => removeEventListener("rw:menu", o); }, []);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };

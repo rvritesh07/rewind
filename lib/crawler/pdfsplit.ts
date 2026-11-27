@@ -117,6 +117,21 @@ export async function pdfText(path: string, from = 1, to?: number) {
   return { pages, text: out };
 }
 
+/** A small picture of a PDF's first page for lists: drawn, the white page margins cut off (so the paper's own heading
+ *  shows, not empty paper), then shrunk. */
+export async function firstPageThumb(bytes: Uint8Array, width = 320) {
+  const mupdf = await import("mupdf"); const sharp = (await import("sharp")).default;
+  const doc = mupdf.Document.openDocument(bytes, "application/pdf");
+  const pg = doc.loadPage(0); const [x0, , x1] = pg.getBounds(); const s = (width * 2) / Math.max(1, x1 - x0);
+  const pix = pg.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
+  const png = Buffer.from(pix.asPNG()); pix.destroy?.(); pg.destroy?.(); doc.destroy?.();
+  const trimmed = await sharp(png).flatten({ background: "#ffffff" }).trim({ background: "#ffffff", threshold: 24 }).toBuffer().catch(() => png);
+  const out = await sharp(trimmed).flatten({ background: "#ffffff" }).extend({ top: 12, bottom: 12, left: 12, right: 12, background: "#ffffff" })
+    .resize({ width, withoutEnlargement: false }).jpeg({ quality: 72 }).toBuffer();
+  return out;
+}
+export async function storedThumb(path: string, width = 320) { return firstPageThumb(await load(path, true), width); }
+
 /** One region of a stored page (box = [ymin, xmin, ymax, xmax], 0–1000), or the whole page, as a JPEG to look at closely. */
 export async function pdfPage(path: string, page: number, o: { width?: number; box?: number[]; any?: boolean } = {}) {
   const bytes = await load(path, o.any);

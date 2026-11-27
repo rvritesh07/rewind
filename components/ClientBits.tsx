@@ -1,6 +1,6 @@
 "use client";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { say, hush, pickSay } from "./StatusBox";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -134,4 +134,12 @@ export function HeaderBack({ lang }: { lang: Lang }) {
   const path = usePathname(); useTrail();
   if (path === "/") return null;
   return <span className="hd-back"><BackButton to="/" label={lang === "hi" ? "वापस" : "Back"} /></span>;
+}
+
+/** A paper's first-page picture for lists; if it can't be drawn, a plain page icon instead (never a broken image). */
+export function PaperThumb({ id, fallback }: { id: string; fallback: React.ReactNode }) {
+  const [bad, setBad] = useState(false); const ref = useRef<HTMLImageElement>(null);
+  // a picture that failed before the page woke up never fires onError again: check it once on mount
+  useEffect(() => { const i = ref.current; if (i && i.complete && i.naturalWidth === 0) setBad(true); }, []);
+  return bad ? <>{fallback}</> : <img ref={ref} src={`/api/thumb/${id}`} alt="" loading="lazy" decoding="async" width={44} height={58} onError={() => setBad(true)} />;
 }

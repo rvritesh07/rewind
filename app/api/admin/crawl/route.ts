@@ -5,7 +5,7 @@ import { coreClient } from "@/lib/coreDb";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
-import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText } from "@/lib/crawler/pdfsplit";
+import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText, storedThumb } from "@/lib/crawler/pdfsplit";
 import { aglasemDoc, aglasemList, contentToPaper, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   if (body.action === "test") return test(coreClient(actor), body);
   // Inbox card thumbnail: the first page of a stored PDF, small (read from R2, no database reads)
   if (body.action === "thumb") {
-    try { return NextResponse.json(await pdfPage(String(body.path), 1, { width: 400, any: true }), { headers: { "cache-control": "private, max-age=86400" } }); }
+    try { return NextResponse.json({ image: (await storedThumb(String(body.path), 400)).toString("base64") }, { headers: { "cache-control": "private, max-age=86400" } }); }
     catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 422 }); }
   }
   // Auto-fetch table: every source's counts in one query (it used to be 4 requests per source, one after another)

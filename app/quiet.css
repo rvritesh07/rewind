@@ -119,17 +119,20 @@ html[data-ui="sky"] .sky-req .rq-head b { font-size: 20px }
 /* phones: round menu button on the left, the logo in the middle, your picture on the right (like the app mockup) */
 html[data-ui="sky"] :is(.um-left, .um-pic) { display: none !important }
 @media (max-width: 640px) {
-  html[data-ui="sky"] .header .wrap { position: relative; justify-content: center }
-  html[data-ui="sky"] .header .logo { position: absolute; left: 50%; transform: translateX(-50%) }
+  /* placed with plain offsets (no transforms), so a press or an open menu can never shift them */
+  html[data-ui="sky"] .header .wrap { position: relative; justify-content: center; height: 64px }
+  html[data-ui="sky"] .header .logo { position: absolute; top: 0; bottom: 0; left: 0; right: 0; width: max-content; margin: 0 auto; display: flex; align-items: center }
   html[data-ui="sky"] .header .um { position: static }
   html[data-ui="sky"] .header .um-btn { display: none }
   html[data-ui="sky"] .header :is(.um-left, .um-pic) { display: inline-grid !important }
-  html[data-ui="sky"] .header .um-left { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 50% ; transform: translateY(-50%) }
-  html[data-ui="sky"] .header .um-left:active { transform: translateY(-50%) scale(.94) }
-  html[data-ui="sky"] .header .um-pic { padding: 0; overflow: hidden; border: 0; background: var(--surface-2) }
-  html[data-ui="sky"] .header .um-pic .um-av { width: 44px; height: 44px; border: 0; border-radius: 50%; box-shadow: none; background: transparent }
+  html[data-ui="sky"] .header :is(.um-left, .um-pic, .hd-back) { position: absolute; top: 10px; margin: 0 }
+  html[data-ui="sky"] .header :is(.um-left, .hd-back) { left: max(16px, env(safe-area-inset-left, 0px)) }
+  html[data-ui="sky"] .header .um-pic { right: max(16px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; padding: 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2) }
+  html[data-ui="sky"] .header .um-pic .um-av { width: 100%; height: 100%; border: 0; border-radius: 50%; box-shadow: none; background: transparent; font: 600 15px var(--f-body); color: var(--ink) }
   html[data-ui="sky"] .header .um-pic .um-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
   html[data-ui="sky"] .header .um-left svg { width: 20px; height: 20px }
+  /* other pages: back on the left, your picture on the right; the menu lives on the home page and in your account */
+  html[data-ui="sky"] .header:has(.hd-back) .um-left { display: none !important }
 }
 
 /* home on phones: the first screen is all sky and grass down to the bottom edge, so the grass also shows under the
@@ -170,11 +173,7 @@ html[data-ui="sky"] .um-out svg { color: #C0392B }
    A paper page has its own back / share row, so the header's back steps aside there. */
 html[data-ui="sky"] .hd-back { display: inline-flex; margin-right: -8px }
 html[data-ui="sky"] body:has(.ptopbar) .hd-back { display: none }
-@media (max-width: 640px) {
-  html[data-ui="sky"] .hd-back { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); margin: 0 }
-  html[data-ui="sky"] .header:has(.hd-back) .um-left { position: static; transform: none }
-  html[data-ui="sky"] .header:has(.hd-back) .um-left:active { transform: scale(.94) }
-}
+
 
 /* one frame for every page: content starts at the same left edge as the header on wide screens. Reading pages and the
    upload page keep their narrower measure, but sit on that edge instead of floating in the middle. */
@@ -190,3 +189,28 @@ html[data-ui="sky"] .sky-head h2 { font-size: clamp(24px, 3vw, 34px) }
 html[data-ui="sky"] :is(textarea, .input, select) { font-family: var(--f-body) }
 html[data-ui="sky"] .admin .panel { border: 1px solid var(--line); box-shadow: none; border-radius: 16px }
 html[data-ui="sky"] .admin-nav button[aria-current="page"], html[data-ui="sky"] .admin-nav button.on { background: var(--surface); border: 1px solid var(--line) }
+
+/* account page: name and email on their own lines (no squeezed sign-out box beside them); rows for settings and sign out */
+html[data-ui="sky"] .ac-id .ac-mail { overflow-wrap: normal; word-break: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html[data-ui="sky"] :is(.ac-row, .ac-signout) { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; font: 600 16px var(--f-body); color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent }
+html[data-ui="sky"] .ac-signout { color: #C0392B }
+html[data-ui="sky"] :is(.ac-row, .ac-signout):active { background: var(--surface-2) }
+html[data-ui="sky"] .ac-danger summary { color: #C0392B }
+
+/* papers page finder: the chips sit straight on the page (no white bar behind them); the choices open as a plain list */
+html[data-ui="sky"] main .finder-host .pf { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 }
+html[data-ui="sky"] .finder-host .pf-opts { grid-template-columns: minmax(0, 1fr) !important; gap: 0; max-height: min(60vh, 520px); overflow: auto }
+html[data-ui="sky"] .finder-host .opt { border-radius: 0; border: 0; border-top: 1px solid var(--line); padding: 14px 12px; background: none; transform: none !important; animation: none }
+html[data-ui="sky"] .finder-host .opt:first-child { border-top: 0 }
+html[data-ui="sky"] .finder-host .opt .sw, html[data-ui="sky"] .finder-host .opt .mono { width: 32px; height: 32px; border-radius: 9px; box-shadow: none; background: var(--surface-2); color: var(--ink) }
+html[data-ui="sky"] .finder-host .opt .sw svg { color: var(--ink) }
+html[data-ui="sky"] .finder-host .opt b { font: 500 15px var(--f-body) }
+html[data-ui="sky"] .fclear { font: 500 13px var(--f-body); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px }
+html[data-ui="sky"] .finder-host .opt .sw::before { display: none }
+
+/* paper rows: a small picture of the first page on the left */
+.pr-th { flex: none; width: 44px; height: 58px; border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--ink-3) }
+.pr-th img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block }
+@media (max-width: 760px) { html[data-ui="sky"] .sky-window { transform: none !important; animation: none !important } }
+/* "Popular" on phones: one row you can swipe, not a wall of chips */
+@media (max-width: 760px) { html[data-ui="sky"] .pop-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px } html[data-ui="sky"] .pop-chips::-webkit-scrollbar { display: none } html[data-ui="sky"] .pop-chips .yc { flex: none; white-space: nowrap } }
