@@ -133,20 +133,23 @@ html[data-ui="sky"] .pc2 .tag { font-size: 13px }
 
 /* phone tab bar, the WhatsApp way: the active tab's icon sits in a soft pill and its label is bold; others stay quiet */
 html[data-ui="sky"] .bnav a { gap: 4px; font-weight: 500; color: var(--ink-3) }
-/* the pill grows out from the icon's centre with a soft, slightly springy ease (and shrinks away on the old tab) */
+/* the pill opens sideways from the icon's centre and closes on the old tab; clip-path keeps its round ends at every
+   step (growing a background showed a square-edged block mid-way) */
 html[data-ui="sky"] .bnav { --pill: color-mix(in srgb, var(--sun) 45%, var(--surface)) }
 html[data-ui="sky"][data-theme="dark"] .bnav { --pill: color-mix(in srgb, var(--sun) 18%, transparent) }
 @media (prefers-color-scheme: dark) { html[data-ui="sky"]:not([data-theme="light"]) .bnav { --pill: color-mix(in srgb, var(--sun) 18%, transparent) } }
-html[data-ui="sky"] .bnav a { -webkit-tap-highlight-color: transparent }
-html[data-ui="sky"] .bnav a svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 17px; border-radius: 999px; color: inherit;
-  background: linear-gradient(var(--pill), var(--pill)) center / 30% 100% no-repeat; background-color: transparent; background-size: 0% 100%;
-  transition: background-size .32s cubic-bezier(.3, 1.35, .5, 1), color .2s var(--ease), transform .12s var(--ease) }
+html[data-ui="sky"] .bnav a { -webkit-tap-highlight-color: transparent; isolation: isolate }
+html[data-ui="sky"] .bnav a::before { content: ""; position: absolute; z-index: -1; top: 4px; left: 50%; width: 56px; height: 30px; margin-left: -28px;
+  border-radius: 999px; background: var(--pill); opacity: 0; clip-path: inset(0 40% round 999px);
+  transition: clip-path .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease-out }
+html[data-ui="sky"] .bnav a.on::before { opacity: 1; clip-path: inset(0 0 round 999px) }
+html[data-ui="sky"] .bnav a svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 17px; color: inherit; transition: color .2s var(--ease), transform .15s var(--ease) }
 html[data-ui="sky"] .bnav a:active svg { transform: scale(.92) }
 html[data-ui="sky"] .bnav a.on { color: var(--ink); font-weight: 600 }
-html[data-ui="sky"] .bnav a.on svg { color: var(--ink); background-size: 100% 100% }
+html[data-ui="sky"] .bnav a.on svg { color: var(--ink) }
 html[data-ui="sky"][data-theme="dark"] .bnav a.on svg { color: var(--sun) }
 @media (prefers-color-scheme: dark) { html[data-ui="sky"]:not([data-theme="light"]) .bnav a.on svg { color: var(--sun) } }
-@media (prefers-reduced-motion: reduce) { html[data-ui="sky"] .bnav a svg { transition: color .2s var(--ease) } }
+@media (prefers-reduced-motion: reduce) { html[data-ui="sky"] .bnav a::before { transition: opacity .15s linear } }
 html[data-ui="sky"] .bnav .cnt { top: 0; left: calc(50% + 10px) }
 
 /* ---------- interface skills review fixes (better-accessibility, -layout, -ui) ---------- */
