@@ -13,11 +13,12 @@ import { UUID } from "./util";
 import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
+import { cachedIndex, listPapers } from "./paperIndex";
 
 // Cloudflare data service (D1 copy, kept current by a Supabase trigger). Used only when DATA_API_URL is set; any
 // error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
 const DATA_API = process.env.DATA_API_URL?.replace(/\/$/, "");
-const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids"]);
+const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids", "paper_index", "subject_extra"]);
 async function fromD1<T>(fn: string, args: Record<string, unknown> = {}, ms = 4000): Promise<T | undefined> {
   if (!DATA_API || !D1_FNS.has(fn)) return undefined;
   try {
@@ -102,7 +103,20 @@ export async function getPaperContent(id: string): Promise<PaperContent | null> 
   return (data as PaperContent) || null;
 }
 
+// Lists and searches from the cached paper list (no D1 reads per view); null if it can't be had.
+async function fromIndex(f: Filters, page: number, perPage: number) {
+  if (!DATA_API) return null;
+  try {
+    const stamp = await cachedStamp(); if (stamp === "none") return null;
+    const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]);
+    if (!packed) return null;
+    return listPapers(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, f, page, perPage);
+  } catch (e) { console.error("paper index → D1 search:", (e as Error).message); return null; }
+}
+
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {
+  const fast = await fromIndex(f, page, perPage);
+  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore }; }
   const rows = await rpc<Paper>("search_papers_v2", {
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,

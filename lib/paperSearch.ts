@@ -1,0 +1,69 @@
+// Paper search with MiniSearch (github.com/lucaong/minisearch, MIT): the same search in the search box's suggestions
+// (in the browser, from the catalog it already has) and on the results page (on the server, from a cached copy of the
+// paper list). Neither reads the database per search: D1's free plan allows 5M reads a day, and the old text search
+// read the whole catalog (7,000+ rows, joined) on every misspelt search.
+//
+// What is searched is one entry per board · class · subject · session (a few thousand), not each paper: every paper in
+// it has the same words. Typos are forgiven (one or two letters, by word length), word starts match ("chem"), Hindi
+// and everyday short forms are turned into the names papers are stored under first (searchWords), and a year typed
+// anywhere ("jac 10 maths 2023") narrows to that year instead of being searched as text.
+import MiniSearch from "minisearch";
+import type { Facet } from "./types";
+import { searchWords } from "./searchWords";
+
+export type Group = {
+  id: string; category_id: string; body_id: string; program_id: string; subject_id: string; variant: string;
+  body: string; body_short: string; body_hi: string | null; program: string; program_hi: string | null; subject: string; subject_hi: string | null;
+  extra: string; n: number; byYear: Record<number, number>; // papers per year
+};
+const MAIN = /^main exam$/i;
+
+/** One entry per board · class · subject · session, with how many papers it has and in which years.
+ *  extra: words that aren't in the catalog (subject code, who conducts the exam), keyed by subject id. */
+export function groups(facets: Facet[], extra: Record<string, string> = {}): Group[] {
+  const m = new Map<string, Group>();
+  for (const f of facets) {
+    const variant = f.variant || ""; const id = `${f.subject_id}|${variant}`;
+    const g = m.get(id);
+    if (g) { g.n += f.n; g.byYear[f.year] = (g.byYear[f.year] || 0) + f.n; continue; }
+    m.set(id, { id, category_id: f.category_id, body_id: f.body_id, program_id: f.program_id, subject_id: f.subject_id, variant,
+      body: f.body, body_short: f.body_short, body_hi: f.body_hi, program: f.program, program_hi: f.program_hi, subject: f.subject, subject_hi: f.subject_hi,
+      extra: extra[f.subject_id] || "", n: f.n, byYear: { [f.year]: f.n } });
+  }
+  return [...m.values()];
+}
+
+const digits = (t: string) => /^\d+$/.test(t);
+export function makeIndex(gs: Group[]) {
+  const ms = new MiniSearch<Group>({
+    fields: ["subject", "subject_hi", "program", "program_hi", "body_short", "body", "body_hi", "session", "extra"],
+    storeFields: ["n"],
+    extractField: (d, f) => (f === "session" ? (MAIN.test(d.variant) ? "" : d.variant) : ((d as unknown as Record<string, string | null>)[f] ?? "")),
+    searchOptions: {
+      boost: { subject: 3, subject_hi: 3, body_short: 2, program: 1.5, program_hi: 1.5 },
+      combineWith: "AND",
+      // "chem" finds Chemistry; numbers must match whole ("10" is not "100")
+      prefix: (t) => t.length >= 2 && !digits(t),
+      // one slip in 5–7 letters, two in longer words ("phisics", "chemsitry"); not in short ones ("neet" isn't "nest")
+      fuzzy: (t) => (digits(t) || t.length < 5 ? false : t.length >= 8 ? 0.25 : 0.2),
+      // the busier lists first when the words fit equally well
+      boostDocument: (_id, _t, s) => 1 + Math.log10(1 + Number(s?.n || 0)) / 8,
+    },
+  });
+  ms.addAll(gs);
+  return ms;
+}
+
+/** "JAC 10 maths 2023" → the words to search and the year. */
+export function parseQuery(q: string): { text: string; year?: number } {
+  const ws = searchWords(q).toLowerCase().split(/\s+/).filter(Boolean);
+  const y = ws.find((w) => /^(19[89]\d|20\d\d)$/.test(w));
+  return { text: ws.filter((w) => w !== y).join(" "), year: y ? Number(y) : undefined };
+}
+
+/** The lists that fit the words, best first (with the year, only lists that have papers in it). */
+export function findGroups(ms: MiniSearch<Group>, all: Map<string, Group>, q: string): { g: Group; score: number; year?: number }[] {
+  const { text, year } = parseQuery(q); if (!text) return [];
+  return ms.search(text).map((r) => ({ g: all.get(String(r.id))!, score: r.score, year }))
+    .filter((x) => x.g && (!year || x.g.byYear[year]));
+}

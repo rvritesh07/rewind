@@ -1,0 +1,31 @@
+// The paper search (MiniSearch): typos, short forms, Hindi and a typed year. Run: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { findGroups, groups, makeIndex } from "../lib/paperSearch";
+import type { Facet } from "../lib/types";
+
+const f = (body_short: string, program: string, subject: string, year: number, n = 1, variant = "Main exam"): Facet => ({
+  category_id: "boards", body_id: body_short, body: body_short, body_short, body_hi: null, program_id: `${body_short}-${program}`, program, program_hi: null,
+  subject_id: `${body_short}-${program}-${subject}`, subject, subject_hi: null, year, variant, n });
+const gs = groups([f("JAC", "Class 10", "Mathematics", 2023, 3), f("JAC", "Class 10", "Mathematics", 2024, 2), f("JAC", "Class 12", "Physics", 2024),
+  f("CBSE", "Class 12", "Chemistry", 2022), f("CBSE", "Class 12", "Accountancy", 2023), f("JAC", "Class 10", "Science", 2023, 1, "Supplementary")]);
+const ms = makeIndex(gs); const all = new Map(gs.map((g) => [g.id, g]));
+const subjects = (q: string) => findGroups(ms, all, q).map((x) => x.g.subject);
+
+test("short forms and word starts", () => {
+  assert.deepEqual(subjects("jac 10 maths"), ["Mathematics"]);
+  assert.deepEqual(subjects("chem"), ["Chemistry"]);
+});
+test("typos are forgiven", () => {
+  assert.deepEqual(subjects("phisics"), ["Physics"]);
+  assert.deepEqual(subjects("chemsitry"), ["Chemistry"]);
+  assert.deepEqual(subjects("acountancy"), ["Accountancy"]);
+});
+test("Hindi subject words", () => assert.deepEqual(subjects("भौतिकी 12"), ["Physics"]));
+test("a typed year narrows instead of being searched", () => {
+  const r = findGroups(ms, all, "jac maths 2024");
+  assert.equal(r.length, 1); assert.equal(r[0].year, 2024); assert.equal(r[0].g.byYear[2024], 2);
+  assert.deepEqual(subjects("chemistry 2024"), []);
+});
+test("numbers match whole", () => assert.ok(!subjects("1").length));
+test("session words", () => assert.deepEqual(subjects("supplementary"), ["Science"]));
