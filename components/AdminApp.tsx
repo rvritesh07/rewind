@@ -51,6 +51,19 @@ export default function AdminApp() {
   }, []);
   // admin is a work screen: the student site's menus, footer and bottom bar step aside (see .admin-on in CSS)
   useEffect(() => { document.documentElement.classList.add("admin-on"); return () => document.documentElement.classList.remove("admin-on"); }, []);
+  // Every form row here is <div class="field"><label>Name</label><input/select/textarea></div> (about 60 of them): link
+  // each label to its control, so tapping the label focuses it and screen readers say the field's name. Also for rows
+  // that appear later (tabs, dialogs). shortcut: done in the page rather than in each row; fine while rows keep that shape.
+  useEffect(() => {
+    let n = 0;
+    const link = () => document.querySelectorAll<HTMLElement>(".admin .field").forEach((f) => {
+      const l = f.querySelector<HTMLLabelElement>(":scope > label:not([for])"); const c = f.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea");
+      if (!l || !c || c.closest(".field") !== f) return;
+      if (!c.id) c.id = `af-${++n}`; l.htmlFor = c.id;
+    });
+    link(); const mo = new MutationObserver(link); mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
   // other parts of admin can send you to a tab ("Add it in the Catalog")
   useEffect(() => { const go = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (isTab(t)) setTab(t); }; addEventListener("rw:admin-tab", go); return () => removeEventListener("rw:admin-tab", go); }, [setTab]);
   useEffect(() => {

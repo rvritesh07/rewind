@@ -42,7 +42,7 @@ export function Categories() {
   return (
     <div className="panel" style={{ display: "grid", gap: 14 }}>
       <Msg m={msg} />
-      <div className="table-wrap"><table className="table"><thead><tr><th>ID</th><th>Name</th><th>Hindi</th><th>Order</th><th>Shown</th><th></th></tr></thead><tbody>
+      <div className="table-wrap"><table className="table"><thead><tr><th>ID</th><th>Name</th><th>Hindi</th><th>Order</th><th>Shown</th><th><span className="sr">Actions</span></th></tr></thead><tbody>
         {rows.map((c) => <CatRow key={c.id + c.name + c.sort} c={c} onSave={(p) => update(c, p)} />)}</tbody></table></div>
       <form className="form-grid add-box" onSubmit={add}>
         <div className="full"><b>Add a category</b></div>
@@ -90,7 +90,7 @@ export function Notes() {
         {rows.length > 5 && <label className="search" style={{ minWidth: 220 }}><span className="sr">Search notes</span><input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search notes…" /></label>}
       </div>
       {!rows.length ? <p className="hint">No notes yet.</p> : (
-        <div className="table-wrap"><table className="table"><thead><tr><th>Board / exam</th><th>Year</th><th>Note</th><th></th></tr></thead><tbody>{shown.map((r) => (
+        <div className="table-wrap"><table className="table"><thead><tr><th>Board / exam</th><th>Year</th><th>Note</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{shown.map((r) => (
           <tr key={r.id}><td><b>{name(r.body_id)}</b></td><td>{r.year}</td><td>{r.note}{r.note_hi && <><br /><span className="hint">{r.note_hi}</span></>}</td>
             <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>{confirm === r.id ? <><button className="btn btn-sm btn-danger" onClick={() => del(r.id)}>Yes, delete</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirm(null)}>Cancel</button></> : <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(r.id)}>Delete</button>}</td></tr>))}</tbody></table></div>)}
     </div>
@@ -436,7 +436,7 @@ export function Manager() {
       <Msg m={msg} />
       <div className="pager"><span className="hint">{loading ? "Loading…" : total ? `Showing ${page * MPAGE + 1}–${Math.min(total, page * MPAGE + MPAGE)} of ${total.toLocaleString("en-IN")} papers` : "No papers found."}</span>
         {pages > 1 && <span style={{ display: "flex", gap: 6 }}><button className="btn btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← Previous</button><button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button></span>}</div>
-      <div className="table-wrap"><table className="table mgr-table"><thead><tr><th>Paper</th><th>Year</th><th>Live</th><th></th></tr></thead><tbody>
+      <div className="table-wrap"><table className="table mgr-table"><thead><tr><th>Paper</th><th>Year</th><th>Live</th><th><span className="sr">Actions</span></th></tr></thead><tbody>
         {rows.map((r) => (<Fragment key={r.id}>
           <tr className={open === r.id ? "open" : ""}><td><b>{r.body_short} · {r.subject}</b><br /><span className="hint">{r.program} · {r.variant} · {r.language}{r.has_content ? " · retyped" : ""} · added {fmtDate(r.created_at)}</span></td><td>{r.year}</td>
             <td><button className="toggle" role="switch" aria-checked={r.published} aria-label={r.published ? "Live — tap to hide" : "Hidden — tap to make live"} title={r.published ? "Live — tap to hide" : "Hidden — tap to make live"} onClick={() => toggle(r)} /></td>

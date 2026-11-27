@@ -451,7 +451,7 @@ body::before { background: var(--bg) }
 .btn-primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand) }
 .btn-ghost { background: transparent; border-color: transparent }
 .btn-sm { height: 34px; padding: 0 12px; font-size: .88rem }
-.btn-danger { color: #D93A3A }
+.btn-danger { color: #B42323 } /* 6.4:1 on white (#D93A3A was 4.2) */
 .viewer iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: #525659 }
 .viewer.has-pdf { min-height: 0; padding: clamp(6px, 2vw, 18px); display: block; justify-items: stretch; background: var(--surface-2); overflow: hidden }
 /* in-page PDF pages (components/PdfPages) */

@@ -84,8 +84,8 @@ export default function Team({ role, myEmail }: { role: string; myEmail: string 
         <form className="tm-add" onSubmit={add}>
           <h3>Add someone</h3>
           <div className="tm-add-row">
-            <input className="input" type="email" placeholder="their.email@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
-            <div className="select"><select className="input" value={newRole} onChange={(e) => setNewRole(e.target.value as Role)}>
+            <input className="input" type="email" aria-label="Email" placeholder="their.email@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />
+            <div className="select"><select className="input" aria-label="Role" value={newRole} onChange={(e) => setNewRole(e.target.value as Role)}>
               {(Object.keys(ROLES) as Role[]).map((r) => <option key={r} value={r}>{ROLES[r].name}</option>)}
             </select></div>
             <button className="btn btn-primary" disabled={busy || !email.trim()}>{busy ? "Adding…" : "Add"}</button>
