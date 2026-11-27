@@ -11,8 +11,10 @@ import { r2Delete, r2Put, r2Signed, saveFigure } from "../r2";
 const relayPath = (p: string) => /^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(p);
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "paper";
 
-async function load(path: string) {
-  if (!relayPath(path)) throw new Error("file is not in the browser-run folder");
+// any stored PDF may be read only for a look (Inbox thumbnails); the cutting tools stay on the browser-run folder
+const storedPdf = (p: string) => /^r2\/[a-z0-9/_\-.]+\.pdf$/i.test(p) && !p.includes("..");
+async function load(path: string, any = false) {
+  if (!(any ? storedPdf(path) : relayPath(path))) throw new Error("file is not in the browser-run folder");
   const r = await fetch(await r2Signed(path, { expires: 300 }), { cache: "no-store" });
   if (!r.ok) throw new Error(`could not read the stored file (${r.status})`);
   return new Uint8Array(await r.arrayBuffer());
@@ -116,8 +118,8 @@ export async function pdfText(path: string, from = 1, to?: number) {
 }
 
 /** One region of a stored page (box = [ymin, xmin, ymax, xmax], 0–1000), or the whole page, as a JPEG to look at closely. */
-export async function pdfPage(path: string, page: number, o: { width?: number; box?: number[] } = {}) {
-  const bytes = await load(path);
+export async function pdfPage(path: string, page: number, o: { width?: number; box?: number[]; any?: boolean } = {}) {
+  const bytes = await load(path, o.any);
   const mupdf = await import("mupdf"); const sharp = (await import("sharp")).default;
   const doc = mupdf.Document.openDocument(bytes, "application/pdf");
   const pg = doc.loadPage(Math.max(1, page) - 1); const [x0, y0, x1] = pg.getBounds();

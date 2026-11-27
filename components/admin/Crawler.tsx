@@ -32,7 +32,7 @@ function Thumb({ path }: { path: string }) {
       if (!e.isIntersecting) return; io.disconnect();
       if (!thumbs.has(path)) thumbs.set(path, (async () => {
         const tok = (await supabase()?.auth.getSession())?.data.session?.access_token || "";
-        const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify({ action: "relay-page", path, page: 1, width: 400 }) });
+        const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, "x-quiet": "1" }, body: JSON.stringify({ action: "thumb", path }) });
         const j = (await r.json().catch(() => ({}))) as { image?: string };
         return r.ok && j.image ? `data:image/jpeg;base64,${j.image}` : "";
       })().catch(() => ""));

@@ -16,7 +16,9 @@ export default function Activity() {
     window.fetch = async (input, init) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.pathname : input.url;
       const path = url.startsWith("/") ? url.split("?")[0] : (() => { try { const u = new URL(url); return u.origin === location.origin ? u.pathname : ""; } catch { return ""; } })();
-      if (!path.startsWith("/api/") || path === "/api/catalog") return orig(input, init);
+      // background extras (Inbox thumbnails) say x-quiet: they neither show the bar nor a failure note
+      const quiet = new Headers(init?.headers).get("x-quiet") === "1";
+      if (!path.startsWith("/api/") || path === "/api/catalog" || quiet) return orig(input, init);
       const k = ++id.current; const what = nameOf(path);
       setLive((m) => new Map(m).set(k, { what, at: Date.now() }));
       try {

@@ -53,6 +53,11 @@ export async function POST(req: Request) {
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
   if (body.action === "test") return test(coreClient(actor), body);
+  // Inbox card thumbnail: the first page of a stored PDF, small (read from R2, no database reads)
+  if (body.action === "thumb") {
+    try { return NextResponse.json(await pdfPage(String(body.path), 1, { width: 400, any: true }), { headers: { "cache-control": "private, max-age=86400" } }); }
+    catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 422 }); }
+  }
   // Auto-fetch table: every source's counts in one query (it used to be 4 requests per source, one after another)
   if (body.action === "counts") { try {
     const rows = await d1All<{ s: string; st: string; n: number }>("SELECT source_id s, status st, COUNT(*) n FROM crawl_items WHERE source_id IS NOT NULL GROUP BY source_id, status");
