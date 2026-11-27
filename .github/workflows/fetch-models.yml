@@ -17,20 +17,24 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install -q gdown "huggingface_hub==0.26.2" "docaligner-docsaid==1.1.1"
       - name: DocAligner corner models (from the authors' Google Drive, the same files the package downloads)
+        continue-on-error: true
         run: |
-          set -e; mkdir -p public/models/docaligner
+          mkdir -p public/models/docaligner tools/models/out
           cd public/models/docaligner
-          gdown -q 1IlbLPkCv-TdaBLOPh_4J97P1_KHYYJ7a -O lcnet100_h_e_bifpn_256_fp32.onnx
-          gdown -q 1W88oOkHjMza6xXbDxrG8k_C-Tf2aYKJ4 -O fastvit_t8_h_e_bifpn_256_fp32.onnx
+          gdown 1IlbLPkCv-TdaBLOPh_4J97P1_KHYYJ7a -O lcnet100_h_e_bifpn_256_fp32.onnx > ../../../tools/models/out/gdown.log 2>&1
+          gdown 1W88oOkHjMza6xXbDxrG8k_C-Tf2aYKJ4 -O fastvit_t8_h_e_bifpn_256_fp32.onnx >> ../../../tools/models/out/gdown.log 2>&1
           curl -sL https://raw.githubusercontent.com/DocsaidLab/DocAligner/main/LICENSE -o LICENSE || true
           ls -la
       - name: Reference corners (the Python package, with the files above)
+        continue-on-error: true
         run: |
           set -e; D=$(python -c "import docaligner,os;print(os.path.dirname(docaligner.__file__))")
           cp public/models/docaligner/*.onnx "$D/heatmap_reg/ckpt/"
-          mkdir -p tools/models/out && python tools/models/reference.py tools/models/out/docaligner-ref.json
+          mkdir -p tools/models/out && python tools/models/reference.py tools/models/out/docaligner-ref.json 2>&1 | tail -40 > tools/models/out/reference.log
       - name: Embedding model for transformers.js (8-bit, ~23 MB)
+        continue-on-error: true
         run: |
+          mkdir -p tools/models/out
           python - <<'PY'
           from huggingface_hub import snapshot_download, HfApi
           import json
@@ -46,7 +50,9 @@ jobs:
           json.dump(sizes, open("tools/models/out/model-sizes.json", "w"), indent=1)
           PY
       - name: Commit to a new branch
+        if: always()
         run: |
+          mkdir -p tools/models/out; ls -laR public/models > tools/models/out/files.txt 2>&1 || true
           git config user.name "rewind-bot"; git config user.email "actions@users.noreply.github.com"
           git checkout -b "models-${{ github.run_id }}"
           git add -f public/models tools/models/out
