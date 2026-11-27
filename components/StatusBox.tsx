@@ -31,7 +31,9 @@ export default function StatusBox() {
     };
     // taps the box understands without any help from the page
     const click = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // listened to before the page's own handlers (capture): Next's <Link> marks the click handled, so a listener
+      // after it never saw taps on paper links
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null; if (!a || a.target === "_blank") return;
       const h = a.getAttribute("href") || "";
       if (h.startsWith("/paper/") && !location.pathname.startsWith(h.split(/[?#]/)[0])) say("Opening paper…", "पेपर खुल रहा है…", { nav: true });
@@ -39,8 +41,8 @@ export default function StatusBox() {
     };
     const submit = (e: SubmitEvent) => { const f = e.target as HTMLFormElement; if (f.matches?.('form[role="search"]') && f.querySelector("input")?.value.trim()) say("Searching papers…", "पेपर खोज रहे हैं…", { nav: true }); };
     addEventListener("rw:status", on); addEventListener("rw:status-off", off);
-    document.addEventListener("click", click); document.addEventListener("submit", submit);
-    return () => { clear(); removeEventListener("rw:status", on); removeEventListener("rw:status-off", off); document.removeEventListener("click", click); document.removeEventListener("submit", submit); };
+    document.addEventListener("click", click, true); document.addEventListener("submit", submit);
+    return () => { clear(); removeEventListener("rw:status", on); removeEventListener("rw:status-off", off); document.removeEventListener("click", click, true); document.removeEventListener("submit", submit); };
   }, []);
   const busy = !!m && !m.ok;
   return (

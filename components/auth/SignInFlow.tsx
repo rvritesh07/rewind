@@ -13,7 +13,7 @@ type Step = "start" | "password" | "create" | "google" | "forgot" | "check" | "r
 type Lang = "en" | "hi";
 const T = {
   en: {
-    startT: "Sign in", startS: "to continue to Rewind", upT: "Create your account", upS: "Free, and only takes a moment.",
+    startT: "Sign in", startS: "to continue to Rewind", upT: "Sign in or create an account", upS: "One email for both. Free, and only takes a moment.",
     newHere: "New to Rewind?", haveAcc: "Already have an account?", toUp: "Create account", toIn: "Sign in",
     adminT: "Sign in to Rewind admin", adminS: "Use the account the owner added to the team.",
     google: "Continue with Google", or: "or", email: "Email address", cont: "Continue",
@@ -28,7 +28,7 @@ const T = {
     err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", cap: "Just a second — finishing a quick security check. Tap again." },
   },
   hi: {
-    startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "अपना अकाउंट बनाएँ", upS: "मुफ़्त, बस कुछ ही पल में।",
+    startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "साइन इन करें या अकाउंट बनाएँ", upS: "दोनों के लिए एक ही ईमेल। मुफ़्त, बस कुछ ही पल में।",
     newHere: "Rewind पर नए हैं?", haveAcc: "पहले से अकाउंट है?", toUp: "अकाउंट बनाएँ", toIn: "साइन इन",
     adminT: "Rewind एडमिन में साइन इन", adminS: "वही अकाउंट इस्तेमाल करें जो ओनर ने टीम में जोड़ा है।",
     google: "Google से जारी रखें", or: "या", email: "ईमेल पता", cont: "आगे बढ़ें",
