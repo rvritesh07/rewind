@@ -109,3 +109,13 @@ export function PrintButton({ label, className = "btn dl", auto = false }: { lab
   useEffect(() => { if (auto) { const t = setTimeout(() => window.print(), 600); return () => clearTimeout(t); } }, [auto]);
   return <button type="button" className={className} onClick={() => window.print()}>{label}</button>;
 }
+
+/** A round back button: goes back if you came from this site, otherwise to `to` (it is a plain link without JavaScript). */
+export function BackButton({ to, label }: { to: string; label: string }) {
+  const router = useRouter();
+  return (
+    <a className="circ" href={to} aria-label={label} onClick={(e) => {
+      if (e.metaKey || e.ctrlKey) return;
+      try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); router.back(); } } catch { /* plain link */ }
+    }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></a>);
+}

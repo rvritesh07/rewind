@@ -1,6 +1,7 @@
 "use client";
-// A small box above the tab bar that says what is happening after a tap: "Searching papers…", "Opening paper…",
-// "✓ Saved to your list". Busy messages that lead to another page go away by themselves once the address changes.
+// What is happening after a tap. While something loads ("Searching papers…", "Opening paper…") the page dims and
+// blurs a little and a small card in the middle says so; it goes once the new page has really drawn (not just its
+// grey placeholder). A done message ("✓ Saved to your list") is a small note at the bottom that doesn't block anything.
 // Anything can show one with say(); taps on paper links, download links and search forms show theirs on their own.
 import { useEffect, useRef, useState } from "react";
 
@@ -24,7 +25,8 @@ export default function StatusBox() {
       const d = (e as CustomEvent<Msg>).detail; clear(); setM(d);
       // a busy message waits 150 ms, so a quick tap never flashes it; a confirmation shows at once
       timers.current.push(window.setTimeout(() => setShown(true), d.ok ? 0 : 150));
-      if (d.nav) { const from = location.href; timers.current.push(window.setInterval(() => { if (location.href !== from) off(); }, 100)); }
+      // the new address alone isn't enough: wait until its placeholder (.sk-page / .rw-loading) has been replaced
+      if (d.nav) { const from = location.href; timers.current.push(window.setInterval(() => { if (location.href !== from && !document.querySelector(".sk-page, .rw-loading")) off(); }, 100)); }
       timers.current.push(window.setTimeout(off, d.ms ?? (d.ok ? 1800 : 15000)));
     };
     // taps the box understands without any help from the page
@@ -33,16 +35,17 @@ export default function StatusBox() {
       const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null; if (!a || a.target === "_blank") return;
       const h = a.getAttribute("href") || "";
       if (h.startsWith("/paper/") && !location.pathname.startsWith(h.split(/[?#]/)[0])) say("Opening paper…", "पेपर खुल रहा है…", { nav: true });
-      else if (h.startsWith("/api/download/")) say("Preparing download…", "डाउनलोड तैयार हो रहा है…", { ms: 3500 });
+      else if (h.startsWith("/api/download/")) say("Preparing download…", "डाउनलोड तैयार हो रहा है…", { ms: 1800 });
     };
     const submit = (e: SubmitEvent) => { const f = e.target as HTMLFormElement; if (f.matches?.('form[role="search"]') && f.querySelector("input")?.value.trim()) say("Searching papers…", "पेपर खोज रहे हैं…", { nav: true }); };
     addEventListener("rw:status", on); addEventListener("rw:status-off", off);
     document.addEventListener("click", click); document.addEventListener("submit", submit);
     return () => { clear(); removeEventListener("rw:status", on); removeEventListener("rw:status-off", off); document.removeEventListener("click", click); document.removeEventListener("submit", submit); };
   }, []);
+  const busy = !!m && !m.ok;
   return (
-    <div className={`sbox${shown ? " on" : ""}${m?.ok ? " ok" : ""}`} role="status" aria-live="polite">
-      {m && <>{!m.ok && <i aria-hidden="true" />}{m.ok && "✓ "}{m.text}</>}
+    <div className={`sbox${shown ? " on" : ""}${busy ? " busy" : " ok"}`} role="status" aria-live="polite" onClick={busy ? () => setShown(false) : undefined}>
+      {m && <div className="sbox-card">{busy ? <i aria-hidden="true" /> : "✓ "}{m.text}</div>}
     </div>
   );
 }

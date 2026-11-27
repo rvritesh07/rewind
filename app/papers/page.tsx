@@ -76,7 +76,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
 
   return (
     <main className="wrap">
-      <div className="ptop"><h1>{title ? <>{t.results} {title}</> : t.all}</h1><p className="sub">{t.resSub}</p></div>
+      <div className="ptop"><h1>{title || (hi ? "पेपर" : "Papers")}</h1></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
       <div style={{ marginBottom: 20 }} className="finder-host"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} /></div>
       {popular.length > 0 && <div className="popular"><h2>{hi ? "लोकप्रिय" : "Popular"}</h2><div className="pop-chips">{popular.map((x) => <Link key={`${x.body}${x.program}`} className="yc" href={`/papers?body=${x.body}&program=${x.program}`}>{x.label}</Link>)}</div></div>}
@@ -84,7 +84,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
       {items.length ? (
         <>
-          <div className="grid">{items.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />)}</div>
+          <div className="plist">{items.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />)}</div>
           {(page > 1 || hasMore) && <nav className="pager" aria-label="Pages">
             {page > 1 && <Link className="btn" href={href(f, page - 1)}>← {t.prev}</Link>}
             {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}

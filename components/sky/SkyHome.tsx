@@ -23,8 +23,11 @@ export default async function SkyHome() {
   const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
-  const bodies = new Set(facets.map((f) => f.body_id)).size;
   const lead = top[0];
+  // three busiest boards / exams, as quick ways in under the search box
+  const byBody = new Map<string, { id: string; label: string; n: number }>();
+  for (const f of facets) { const x = byBody.get(f.body_id); if (x) x.n += f.n; else byBody.set(f.body_id, { id: f.body_id, label: f.body_short || f.body, n: f.n }); }
+  const popular = [...byBody.values()].sort((a, b) => b.n - a.n).slice(0, 3);
 
   return (
     <main className="sky-home">
@@ -32,10 +35,10 @@ export default async function SkyHome() {
       <section className="sky-hero">
         <SkyScene />
         <div className="wrap sky-copy">
-          <h1>{hi ? <>{bodies.toLocaleString("en-IN")} बोर्ड और परीक्षाओं के<br />पिछले साल के पेपर</> : <>Previous year papers from<br />{bodies.toLocaleString("en-IN")} boards and exams</>}</h1>
-          <p>{hi ? "बोर्ड परीक्षा, प्रवेश परीक्षा, यूनिवर्सिटी सेमेस्टर और सरकारी नौकरी की परीक्षाओं के पेपर। खोजें, खोलें और सेकंडों में डाउनलोड करें।" : "Board exams, entrance tests, university semesters and government job exams. Search, open and download in seconds."}</p>
+          <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every past paper,<br />in one place</>}</h1>
           <div className="sky-window">
             <SkySearch lang={lang} />
+            <nav className="sky-quick" aria-label={hi ? "लोकप्रिय" : "Popular"}>{popular.map((b) => <Link key={b.id} href={`/papers?body=${b.id}`}>{b.label}</Link>)}</nav>
           </div>
         </div>
       </section>
