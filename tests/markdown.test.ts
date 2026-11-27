@@ -29,3 +29,7 @@ test("the rules reader finds the questions", () => {
   const { lines, pages } = mdLines(md); const c = parsePaper(lines, pages);
   assert.equal(c.sections.flatMap((s) => s.questions).length, 3); assert.equal(c.maxMarks, 70);
 });
+test("reader math and decoration", () => {
+  const { lines } = mdLines("\\* \\* \\* \\*\n\n$$1 0 \\times 1 = 1 0$$\n\n● ● ●\n");
+  assert.deepEqual(lines.map((l) => l.text), ["10×1=10"]);
+});

@@ -6,8 +6,8 @@
 // (the text, its score, which reader); a paper page shows it only when it scores like an auto-published upload
 // (≥ 70, 3+ questions, readable) and the paper has no typed-out version yet.
 //   list <dir> <n>                 pick the next papers and download their PDFs into <dir>
-//   save <engine> <outDir> <dir>   read the readers' markdown for the papers in <dir>/list.json and save it;
-//                                  writes <dir>/retry.txt with the ones still not good enough
+//   save <engine> <outDir> <dir> [ids]  read the readers' markdown for the papers in <dir>/list.json (or only the ids
+//                                  in the file given) and save it; writes <dir>/retry.txt with the ones still not good
 import { createClient } from "@supabase/supabase-js";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -52,8 +52,9 @@ function markdownOf(engine: string, out: string, id: string): string | null {
   return null;
 }
 
-async function save(engine: "marker" | "mineru" | "surya", out: string, dir: string) {
-  const items = JSON.parse(readFileSync(join(dir, "list.json"), "utf8")) as Item[];
+async function save(engine: "marker" | "mineru" | "surya", out: string, dir: string, idsFile?: string) {
+  const only = idsFile && existsSync(idsFile) ? new Set(readFileSync(idsFile, "utf8").split("\n").filter(Boolean)) : null;
+  const items = (JSON.parse(readFileSync(join(dir, "list.json"), "utf8")) as Item[]).filter((x) => !only || only.has(x.id));
   const retry: string[] = []; let good = 0, weak = 0, none = 0;
   for (const it of items) {
     const md = markdownOf(engine, out, it.id);
@@ -71,6 +72,6 @@ async function save(engine: "marker" | "mineru" | "surya", out: string, dir: str
   console.log(`${engine}: ${good} typed out, ${weak} not good enough, ${none} not read → ${retry.length} for the next reader`);
 }
 
-const [cmd, a, b, c] = process.argv.slice(2);
-(cmd === "list" ? list(a, Number(b) || 40) : cmd === "save" ? save(a as "marker", b, c) : Promise.reject(new Error("usage: list <dir> <n> | save <engine> <outDir> <dir>")))
+const [cmd, a, b, c, d] = process.argv.slice(2);
+(cmd === "list" ? list(a, Number(b) || 40) : cmd === "save" ? save(a as "marker", b, c, d) : Promise.reject(new Error("usage: list <dir> <n> | save <engine> <outDir> <dir>")))
   .catch((e) => { console.error(e); process.exit(1); });

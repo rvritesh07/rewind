@@ -13,6 +13,10 @@ export function mdLines(md: string): { lines: Line[]; pages: number } {
     t = t.replace(/^#{1,6}\s+/, "").replace(/^[-*+]\s+(?=\S)/, "").replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/<[^>]+>/g, " ")
       .replace(/\*\*|__/g, "").replace(/(^|\s)[*_](\S[^*_]*\S|\S)[*_](?=\s|$)/g, "$1$2").replace(/\\([\\`*_{}[\]()#+\-.!|])/g, "$1");
     if (t.startsWith("|")) t = t.split("|").map((c) => c.trim()).filter(Boolean).join("  ");
+    // math the readers write as LaTeX ("$$1 0 \times 1 = 1 0$$") back to what was printed ("10×1=10")
+    t = t.replace(/\$\$?([^$]+)\$?\$/g, (_m, x: string) => x.replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\(?:left|right|,|;|!)/g, "").replace(/(\d)\s+(?=\d)/g, "$1").replace(/\s*([×÷=+])\s*/g, "$1").trim());
+    // decoration the page had (rows of stars, bullets): not text
+    if (/^[\s*•●■◆·.\-–—_]+$/.test(t)) continue;
     t = t.replace(/\s+/g, " ").trim(); if (t) lines.push({ text: t, page, size });
   }
   return { lines, pages };
