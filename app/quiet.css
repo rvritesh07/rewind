@@ -6,7 +6,7 @@
 html[data-ui="sky"] { --f-body: var(--nf-inter), var(--nf-mukta), system-ui, -apple-system, sans-serif; --f-head: var(--f-body) }
 html[data-ui="sky"]:not([data-theme="dark"]) {
   --bg: #F7F6F3; --surface: #FFFFFF; --surface-2: #F1EFEA; --line: #ECEAE4; --line-2: #E0DDD5;
-  --ink: #141414; --ink-2: #5F5E5A; --ink-3: #8D8B85;
+  --ink: #141414; --ink-2: #5F5E5A; --ink-3: #6E6C66; /* 4.9:1 on the page, 5.3:1 on white (was #8D8B85, 3.2–3.4:1: under the 4.5 minimum) */
   --sk-card: #FFFFFF; --sk-line: #ECEAE4; --sk-ink: #141414; --sk-ink2: #6F6D68; --sk-chip: #F1EFEA;
 }
 html[data-ui="sky"] body { background: var(--bg); font-family: var(--f-body) }
@@ -36,7 +36,8 @@ html[data-ui="sky"] .circ svg { width: 20px; height: 20px }
 .prow { display: flex; align-items: center; border-top: 1px solid var(--line); animation: prIn .3s both }
 .prow:first-child { border-top: 0 }
 .pr-a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease }
-.pr-a:hover { background: var(--surface-2) } .pr-a:active { background: var(--surface-2) }
+@media (hover: hover) {
+.pr-a:hover { background: var(--surface-2) }} .pr-a:active { background: var(--surface-2) }
 .pr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
 .pr-t b { font: 600 15.5px/1.3 var(--f-body); letter-spacing: -.01em }
 .pr-t small { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -65,7 +66,7 @@ html[data-ui="sky"] .finder-host .pf-fields::-webkit-scrollbar { display: none }
 html[data-ui="sky"] .finder-host .pf-cell { flex: none }
 html[data-ui="sky"] .finder-host .pf-cell + .pf-cell::before, html[data-ui="sky"] .finder-host .pf-sum, html[data-ui="sky"] .finder-host .pf-inline { display: none !important }
 html[data-ui="sky"] .finder-host .pf-below, html[data-ui="sky"] .finder-host .pf.folded .pf-below { display: block }
-html[data-ui="sky"] .finder-host .fld { width: auto; height: 36px; padding: 0 12px 0 14px; gap: 6px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface) }
+html[data-ui="sky"] .finder-host .fld { width: auto; height: 44px; padding: 0 12px 0 14px; gap: 6px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface) }
 html[data-ui="sky"] .finder-host .fld .tx { flex-direction: row }
 html[data-ui="sky"] .finder-host .fld small, html[data-ui="sky"] .finder-host .fld b.ph { display: none }
 html[data-ui="sky"] .finder-host .fld:has(b.ph) small { display: inline; font: 500 14px var(--f-body); color: var(--ink); letter-spacing: 0 }
@@ -77,7 +78,9 @@ html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) .chev { color: var(--surfa
 html[data-ui="sky"] .finder-host .fld[disabled] { opacity: .45 }
 html[data-ui="sky"] .finder-host .pf-pop { margin-top: 10px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px }
 html[data-ui="sky"] .finder-host .opt { border: 0; border-radius: 12px; padding: 10px 12px }
-html[data-ui="sky"] .finder-host .opt:hover, html[data-ui="sky"] .finder-host .opt.on { background: var(--surface-2) }
+html[data-ui="sky"] .finder-host .opt.on { background: var(--surface-2) }
+@media (hover: hover) {
+html[data-ui="sky"] .finder-host .opt:hover { background: var(--surface-2) }}
 
 /* results bar: the count, quietly; picked filters as small grey chips you can clear */
 html[data-ui="sky"] .rbar { margin: 10px 2px 8px; font-size: 13px; color: var(--ink-3) }
@@ -107,13 +110,13 @@ html[data-ui="sky"] .sky-greet { font-family: var(--f-body); font-weight: 600; l
 html[data-ui="sky"] .sky-ask { border-radius: 28px; padding: 6px 6px 6px 18px }
 html[data-ui="sky"] .sky-ask button { border-radius: 50% }
 .sky-quick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px }
-.sky-quick a { height: 32px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; background: var(--sk-chip, #F1EFEA); color: var(--sk-ink, #141414); font: 500 13px var(--f-body); text-decoration: none }
+.sky-quick a { height: 40px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; background: var(--sk-chip, #F1EFEA); color: var(--sk-ink, #141414); font: 500 13px var(--f-body); text-decoration: none }
 .sky-quick a:active { transform: scale(.97) }
 /* phones: on a paper the round back / share row is the top bar (the site header steps aside, like an app screen) */
 @media (max-width: 760px) { html[data-ui="sky"] body:has(.ptopbar) .header { display: none } html[data-ui="sky"] .ptopbar { padding-top: calc(12px + env(safe-area-inset-top, 0px)) } }
 /* the last serif bits: one font everywhere */
-html[data-ui="sky"] :is(.empty h3, .sky-home h1, .sky-home h2, .sky-log .top b, .sky-req .rq-head b, .rv-wrap .rv-hello h3) { font-family: var(--f-body); font-weight: 600; letter-spacing: -.025em }
-html[data-ui="sky"] .empty h3 { font-size: 22px }
+html[data-ui="sky"] :is(.empty h2, .empty h3, .sky-home h1, .sky-home h2, .sky-log .top b, .sky-req .rq-head b, .rv-wrap .rv-hello h3) { font-family: var(--f-body); font-weight: 600; letter-spacing: -.025em }
+html[data-ui="sky"] .empty :is(h2, h3) { font-size: 22px }
 html[data-ui="sky"] .sky-req .rq-head b { font-size: 20px }
 
 /* phones: round menu button on the left, the logo in the middle, your picture on the right (like the app mockup) */
@@ -164,7 +167,8 @@ html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary,
 
 /* the menu: every icon the same soft black (no gold trophy / red heart); sign out is the one red thing, words then arrow */
 html[data-ui="sky"] :is(.um-list a > svg, .um-list .um-share > svg, .um-lb > svg, .um-heart > svg) { color: var(--ink) !important }
-html[data-ui="sky"] .um-list a:hover > svg { color: var(--ink) }
+@media (hover: hover) {
+html[data-ui="sky"] .um-list a:hover > svg { color: var(--ink) }}
 html[data-ui="sky"] .um-out { color: #C0392B; font-weight: 600 }
 html[data-ui="sky"] .um-out svg { color: #C0392B }
 .um-scrim { touch-action: none; overscroll-behavior: contain }
@@ -229,3 +233,21 @@ html[data-ui="sky"] .finder-host .opt .sw::before { display: none }
 .qs-list small { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--ink-3) }
 .qs-list small b { font-weight: 600; color: var(--ink-2); background: var(--surface-2, #F1EFEA); border-radius: 999px; padding: 2px 9px }
 .qs-none, .qs-foot { font-size: 13px; color: var(--ink-3); margin: 10px 2px 0 }
+
+/* ===== the small things (Vercel's Web Interface Guidelines, Rauno Freiberg's "interfaces", make-interfaces-feel-better) ===== */
+/* taps: no double-tap-zoom wait on controls; nothing scrolls the page behind an open menu or sheet */
+html[data-ui="sky"] :is(a, button, [role="button"], input, select, textarea, label, summary) { touch-action: manipulation }
+html[data-ui="sky"] :is(.um-menu, .um-panel, .sbox, .scn, .sugg) { overscroll-behavior: contain }
+/* small chips keep their look but get a finger-sized tap area (44px tall) */
+html[data-ui="sky"] :is(.fchip, .fclear, .yc) { position: relative }
+html[data-ui="sky"] :is(.fchip, .fclear, .yc)::after { content: ""; position: absolute; inset: -12px -4px }
+/* the search field fills its box, so a tap anywhere on the box types */
+html[data-ui="sky"] #bq { align-self: stretch; height: auto; min-height: 44px }
+/* type: headings don't leave one word alone on a line; numbers that change keep their width */
+html[data-ui="sky"] :is(h1, h2, h3) { text-wrap: balance }
+html[data-ui="sky"] :is(p, li) { text-wrap: pretty }
+html[data-ui="sky"] :is(.rcount, .pr-y, .sg-n, .pv-top, .qs-list small, .bnav, .lb-n, .up-pct) { font-variant-numeric: tabular-nums }
+/* press: a small give, the same everywhere */
+html[data-ui="sky"] :is(.btn, .circ, .sky-quick a):active { transform: scale(.97) }
+html[data-ui="sky"] :is(.btn, .circ, .sky-quick a) { transition: transform .12s ease-out, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, opacity .15s ease }
+@media (prefers-reduced-motion: reduce) { html[data-ui="sky"] :is(.btn, .circ, .sky-quick a):active { transform: none } }

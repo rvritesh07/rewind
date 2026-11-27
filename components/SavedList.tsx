@@ -28,7 +28,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
       <div className="ptop"><h1>{t.savedTitle}</h1><p className="sub">{rows?.length ? t.count(rows.length) : (lang === "hi" ? "रिवीज़न के लिए पेपर यहाँ रखें" : "Keep papers here for revision")}</p>{!signedIn && <Link href="/account?mode=signin&next=/saved" className="sync-link">{t.syncLink}</Link>}</div>
       <div style={{ marginTop: 20 }}>
         {rows === null ? <p className="hint">…</p> : rows.length === 0 ? <div className="empty sv-empty">
-            <h3>{t.savedEmpty}</h3><p>{t.savedEmptySub}</p>
+            <h2>{t.savedEmpty}</h2><p>{t.savedEmptySub}</p>
             <Link href="/papers" className="btn btn-primary sv-cta">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"} →</Link>
           </div> : (
           <div className="plist">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} save />)}</div>

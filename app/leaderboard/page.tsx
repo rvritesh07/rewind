@@ -34,7 +34,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
         <aside className="lb-side">
           <MyStanding lang={lang} period={period} signedIn={!!cookies().get("rw_me")?.value} />
           <div className="lb-how">
-            <h3>{hi ? "कैसे चढ़ें" : "How to climb"}</h3>
+            <h2>{hi ? "कैसे चढ़ें" : "How to climb"}</h2>
             <ol><li>{hi ? "पिछले साल के पेपर की फ़ोटो या PDF अपलोड करें।" : "Upload photos or a PDF of a past paper."}</li><li>{hi ? "हम जाँचकर सही जगह रखते हैं।" : "We check it and file it in the right place."}</li><li>{hi ? "अप्रूव होते ही आपकी रैंक बढ़ती है।" : "Once approved, your rank goes up."}</li></ol>
           </div>
         </aside>
@@ -69,7 +69,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
       </div>
       <div className="wrap lb-track-wrap"><section className="lb-track" aria-label={hi ? "बैज" : "Badges"}>
-        <div className="lb-track-head"><h3>{hi ? "बैज" : "Badges"}</h3><p>{hi ? "हर अप्रूव्ड पेपर आपको आगे बढ़ाता है। बैज कुल (ऑल-टाइम) पेपर पर मिलते हैं।" : "Every approved paper moves you along the track. Badges count all-time papers."}</p></div>
+        <div className="lb-track-head"><h2>{hi ? "बैज" : "Badges"}</h2><p>{hi ? "हर अप्रूव्ड पेपर आपको आगे बढ़ाता है। बैज कुल (ऑल-टाइम) पेपर पर मिलते हैं।" : "Every approved paper moves you along the track. Badges count all-time papers."}</p></div>
         <ol>{BADGES.map((b, i) => (
           <li key={b.at} style={{ ["--i" as string]: i }}>
             <span className="disc"><BadgeIcon k={b.icon} size={22} /></span>

@@ -5,13 +5,15 @@
 .nt-sub { margin: 0 auto; max-width: 30em; color: var(--ink-2); font-size: .95rem; line-height: 1.5 }
 .nt-note { margin: 12px 0 0; color: var(--ink-3); font-size: .85rem; line-height: 1.45 }
 .nt-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3); cursor: pointer }
-.nt-x:hover { background: var(--surface-2); color: var(--ink) }
+@media (hover: hover) {
+.nt-x:hover { background: var(--surface-2); color: var(--ink) } }
 .nt-ico { width: 54px; height: 54px; margin: 2px auto 0; display: grid; place-items: center; border-radius: 16px; background: var(--brand-soft); color: var(--brand) }
 .nt-ico.ok { background: var(--ok-soft); color: var(--ok) }
 .nt-ico.bad { background: var(--danger-soft); color: var(--danger) }
 .nt-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; text-align: left }
 .nt-list a, .nt-list div { display: grid; gap: 2px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); text-decoration: none }
-.nt-list a:hover { border-color: var(--brand) }
+@media (hover: hover) {
+.nt-list a:hover { border-color: var(--brand) } }
 .nt-list b { font-size: .95rem; font-weight: 650 }
 .nt-list span { font-size: .82rem; color: var(--ink-3) }
 .nt-more { font-size: .85rem; color: var(--ink-3); padding-left: 4px }

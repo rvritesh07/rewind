@@ -148,7 +148,7 @@ export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | nul
     const f = props.initial || {}; const picked = [f.category || f.body, f.body, f.program, f.session, f.subject].filter(Boolean).length;
     const done = !!f.subject || (!!f.q && !f.body && !f.category);
     return (
-      <div className={`pf pf-wait${done ? " done" : ""}`} aria-busy="true" aria-label="Loading">
+      <div className={`pf pf-wait${done ? " done" : ""}`} role="status" aria-busy="true" aria-label="Loading">
         <div className="pf-sk-fields">{Array.from({ length: Math.min(5, done ? picked : picked + 1) || 1 }, (_, i) => <div key={i} className="pf-sk fld" />)}</div>
         {!done && <div className="pf-sk-rows"><i /><i /><i /><i /></div>}
       </div>);

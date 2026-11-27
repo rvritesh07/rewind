@@ -17,7 +17,9 @@ html[data-ui="sky"][data-theme="dark"] { --bg: #0B1626; --surface: #112033; --su
 /* ---------- colour: one flat page, one accent ---------- */
 html[data-ui="sky"] body { background: var(--bg) }
 html[data-ui="sky"] .sky-home, html[data-ui="sky"] .finder-host { --sk-acc: var(--brand) }
+@media (hover: hover) {
 html[data-ui="sky"] :is(.more, .sky-link, .crumb a:hover) { color: var(--ink) }
+}
 html[data-ui="sky"] :is(.more, .sky-link) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px }
 
 /* page heads (all pages but home): the title on the page, no sky banner */
@@ -54,7 +56,9 @@ html[data-ui="sky"] .finder-host { --sk-shadow: none; --sk-glass: var(--surface)
 
 /* paper cards: one neutral card; the subject and the year carry it */
 html[data-ui="sky"] .pc2 { border-radius: 16px; animation: none }
+@media (hover: hover) {
 html[data-ui="sky"] .pc2:hover { transform: none; border-color: var(--line-2) }
+}
 html[data-ui="sky"] .pc2 .cover { background: none; box-shadow: none; border-radius: 0; padding: 16px 16px 4px }
 html[data-ui="sky"] .pc2 .cover .ex { letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--ink-3) }
 html[data-ui="sky"] .pc2 .cover .yr { font: 500 18px/1 var(--f-body); color: var(--ink); font-variant-numeric: tabular-nums }
@@ -85,7 +89,9 @@ html[data-ui="sky"] :is(.yr, .lb-stat b, .cnt, .lb-medal) { font-variant-numeric
 /* ---------- motion: the home sky and meadow keep moving; decoration elsewhere rests ---------- */
 html[data-ui="sky"] main:not(.sky-home) :is(.mascot, .mascot *, .sheet2, .sv-card, .sv-tap, .flap-tag i, .fl b, .cyc span, .ring path, .stack, .tick) { animation: none !important }
 html[data-ui="sky"] main:not(.sky-home) :is(.pc2, .opt, .tile, .btn) { transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease) }
+@media (hover: hover) {
 html[data-ui="sky"] main:not(.sky-home) :is(.opt, .tile):hover { transform: none }
+}
 html[data-ui="sky"] .btn:active { transform: scale(.98) }
 
 /* ---------- layout ---------- */
@@ -201,7 +207,10 @@ html[data-ui="sky"] .rv-fab:active { transform: scale(.96) }
 .ii-keys { margin-left: auto } .ii-keys kbd { border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font: 12px var(--f-mono); background: var(--surface) }
 @media (max-width: 760px) { .ii2 { grid-template-columns: 1fr } .ii-pdf { height: 64px; align-items: center } .ii-keys { display: none } }
 .add-drop { display: grid; justify-items: center; gap: 6px; padding: 48px 24px; border: 2px dashed var(--line-2); border-radius: 16px; background: var(--surface); cursor: pointer; text-align: center; transition: border-color .15s var(--ease), background-color .15s var(--ease) }
-.add-drop.over, .add-drop:hover { border-color: var(--ink) } .add-drop:focus-within { outline: 2px solid var(--ink); outline-offset: 2px }
+.add-drop.over { border-color: var(--ink) }
+@media (hover: hover) {
+.add-drop:hover { border-color: var(--ink) }
+} .add-drop:focus-within { outline: 2px solid var(--ink); outline-offset: 2px }
 .add-drop input { position: absolute; width: 1px; height: 1px; opacity: 0 } .add-drop b { font: 400 26px var(--f-head) }
 .add-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
 .add-how div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 4px }
