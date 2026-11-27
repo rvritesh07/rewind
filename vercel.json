@@ -11,7 +11,8 @@
   "git": {
     "deploymentEnabled": {
       "tools-*": false,
-      "models-*": false
+      "models-*": false,
+      "read-*": false
     }
   }
 }
