@@ -22,6 +22,7 @@ jobs:
       - run: npm ci
       - name: Sample papers
         run: |
+          mkdir -p work
           npx tsx tools/read/fetch.ts work/in \
             ac4fd497-6028-43f1-9d55-b26b2ed9dd07=r2/auto/iiser-iat/2023/question-paper-bfnzs8pw.pdf \
             a3d5ca0d-12ab-4e87-956d-23e66bb3266f=r2/auto/iiser-iat/2021/question-paper-53n156q5.pdf \
@@ -30,6 +31,7 @@ jobs:
             e311e16c-d2e9-4d26-9e7e-03e92003557b=r2/auto/gate/2025/biotechnology-2cxh2xsd.pdf 2>&1 | tee -a work/log.txt
           for f in work/in/*.pdf; do echo "$f $(python -c "import sys;print(open(sys.argv[1],'rb').read().count(b'/Type /Page')+open(sys.argv[1],'rb').read().count(b'/Type/Page'))" $f) page-objects"; done | tee -a work/log.txt
       - name: Marker (fast, CPU)
+        continue-on-error: true
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "marker-pdf==2.2.0" 2>&1 | tail -3
@@ -42,14 +44,14 @@ jobs:
           curl -sL "$U" -o llama.zip && unzip -q llama.zip -d llama && export PATH="$PATH:$(dirname $(find $PWD/llama -name llama-server | head -1))"
           which llama-server | tee -a work/log.txt
           mkdir -p work/surya_in && cp work/in/a3d5ca0d*.pdf work/in/033615f6*.pdf work/surya_in/
-          S=$(date +%s); timeout 2400 marker work/surya_in --output_dir work/surya --mode surya --paginate_output --disable_image_extraction --workers 1 > work/surya.log 2>&1 || echo "surya failed or timed out" >> work/log.txt
+          S=$(date +%s); timeout 1200 marker work/surya_in --output_dir work/surya --mode surya --paginate_output --disable_image_extraction --workers 1 > work/surya.log 2>&1 || echo "surya failed or timed out" >> work/log.txt
           echo "surya: $(( $(date +%s) - S )) s" | tee -a work/log.txt
       - name: MinerU (standard tier, CPU)
         continue-on-error: true
         run: |
           python -m venv /tmp/mu && /tmp/mu/bin/pip install -q "mineru==4.2.0" 2>&1 | tail -3
           mkdir -p work/mineru; S=$(date +%s)
-          for f in work/in/*.pdf; do n=$(basename $f .pdf); timeout 900 /tmp/mu/bin/mineru-kit parse "$f" -o "work/mineru/$n.md" --tier standard >> work/mineru.log 2>&1 || echo "mineru failed $n" >> work/log.txt; done
+          for f in work/in/*.pdf; do n=$(basename $f .pdf); timeout 420 /tmp/mu/bin/mineru-kit parse "$f" -o "work/mineru/$n.md" --tier standard >> work/mineru.log 2>&1 || echo "mineru failed $n" >> work/log.txt; done
           echo "mineru: $(( $(date +%s) - S )) s" | tee -a work/log.txt
       - name: Save results to a branch
         if: always()
@@ -57,4 +59,5 @@ jobs:
           git config user.name "rewind-bot"; git config user.email "actions@users.noreply.github.com"
           git checkout -b "read-trial-${{ github.run_id }}"
           rm -rf work/in work/surya_in; find work -size +5M -delete
+          mkdir -p work && date > work/finished.txt
           git add -f work && git commit -qm "Reading trial outputs (run ${{ github.run_id }})" && git push -q origin "read-trial-${{ github.run_id }}"
