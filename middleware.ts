@@ -13,7 +13,8 @@ export async function middleware(req: NextRequest) {
 
   // Our own GitHub jobs and admin tools call with the service key: not a visitor, no check.
   const auth = req.headers.get("authorization") || "";
-  for (const svc of [process.env.DATA_SYNC_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]) if (svc && auth === `Bearer ${svc}`) return NextResponse.next();
+  // keys compared without surrounding spaces or line breaks (a pasted secret often carries one)
+  for (const svc of [process.env.DATA_SYNC_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]) if (svc?.trim() && auth.trim() === `Bearer ${svc.trim()}`) return NextResponse.next();
 
   if (GATED.test(pathname)) {
     if (!ua || TOOLS.test(ua)) return new NextResponse("Please open Rewind in a browser.", { status: 403 });

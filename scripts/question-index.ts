@@ -9,7 +9,7 @@ import type { PaperContent } from "../lib/rebuild/types";
 import { SITE, presign } from "./siteFiles";
 
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
-const KEY = () => process.env.DATA_SYNC_KEY || "";
+const KEY = () => (process.env.DATA_SYNC_KEY || "").trim();
 type Row = { id: string; subject_id: string; year: number; variant: string; content: string; rid: number };
 
 async function readJSON<T>(path: string): Promise<T | null> {

@@ -3,9 +3,9 @@ import "server-only";
 // The website's own tables on Cloudflare D1 (notifications, announcements, push keys…), through the data service's
 // /q endpoint. Server only: the key never reaches a browser.
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
-let key = process.env.DATA_SYNC_KEY || "";
+let key = (process.env.DATA_SYNC_KEY || "").trim(); // a pasted key may carry a trailing space or line break
 export async function syncKey() {
-  if (!key) key = process.env.DATA_SYNC_KEY || "";
+  if (!key) key = (process.env.DATA_SYNC_KEY || "").trim();
   if (!key) throw new Error("DATA_SYNC_KEY is not set");
   return key;
 }
