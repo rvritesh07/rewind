@@ -29,9 +29,6 @@
 @keyframes si-in-back { from { opacity: 0; transform: translateX(-22px) } }
 .si-step h1 { margin: 0; font-family: var(--f-head); font-size: clamp(1.6rem, 4.4vw, 2.05rem); line-height: 1.12; letter-spacing: -.015em; color: var(--ink) }
 .si-sub { margin: -6px 0 6px; color: var(--ink-2); font-size: .98rem; line-height: 1.5 }
-.si-back { justify-self: start; width: 40px; height: 40px; margin: -8px 0 -2px -8px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--ink-2); cursor: pointer }
-@media (hover: hover) {
-.si-back:hover { background: var(--surface-2); color: var(--ink) } }
 .si-google { display: grid; justify-items: center; min-height: 44px }
 .si-google .ac-gsi { width: 100% }
 .si-or { display: flex; align-items: center; gap: 12px; color: var(--ink-3); font-size: .85rem } .si-or::before, .si-or::after { content: ""; flex: 1; height: 1px; background: var(--line) }

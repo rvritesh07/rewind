@@ -118,11 +118,16 @@ export function useTrail() {
   useEffect(() => { const here = location.pathname + location.search; if (trail[trail.length - 2] === here) trail.pop(); else if (trail[trail.length - 1] !== here) trail.push(here); }, [path]);
 }
 /** A round back button: goes back if you came from another page of this site, otherwise to `to` (a plain link without JavaScript). */
+// A page with steps of its own (sign-in: email → password) lets the header's Back step back through them first.
+let stepBack: (() => boolean) | null = null;
+export function setStepBack(f: (() => boolean) | null) { stepBack = f; }
+
 export function BackButton({ to, label }: { to: string; label: string }) {
   const router = useRouter();
   return (
     <a className="circ" href={to} aria-label={label} onClick={(e) => {
       if (e.metaKey || e.ctrlKey) return;
+      if (stepBack?.()) { e.preventDefault(); return; }
       let ours = trail.length > 1;
       try { ours ||= !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch { /* plain link */ }
       if (ours) { e.preventDefault(); router.back(); }

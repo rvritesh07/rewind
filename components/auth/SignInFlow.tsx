@@ -8,6 +8,7 @@ import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
 import AuthSky from "./AuthSky";
+import { setStepBack } from "../ClientBits";
 
 type Step = "start" | "password" | "create" | "google" | "forgot" | "check" | "reset";
 type Lang = "en" | "hi";
@@ -73,6 +74,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
   const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
+  // no back arrow inside the card: the header's Back steps back through the flow (forgot → password → email), then leaves
+  const prev: Partial<Record<Step, Step>> = { password: "start", create: "start", google: "start", forgot: "password", check: "start" };
+  useEffect(() => { const to = prev[step]; setStepBack(to ? () => { go(to, true); return true; } : null); return () => setStepBack(null); }); // eslint-disable-line react-hooks/exhaustive-deps
   // a wrong answer: the field itself turns red and shakes, the phone buzzes briefly (Android), and the message sits under it
   const fail = (m: string, where?: At) => {
     const w: At = where ?? (m === t.err.creds || m === t.err.short ? "pass" : m === t.err.email ? "email" : m === t.err.name ? "name" : "");
@@ -156,7 +160,6 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     </label>
   );
   const primary = (label: string) => <button className="si-btn" disabled={busy} type="submit">{busy ? <span className="si-spin" aria-label="…" /> : label}</button>;
-  const backBtn = (to: Step) => <button type="button" className="si-back" onClick={() => go(to, true)} aria-label={t.back}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>;
 
   let body: React.ReactNode;
   if (step === "start") body = (<>
@@ -175,7 +178,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
       <button type="button" className="si-link" onClick={() => { setIntent(intent === "signup" ? "signin" : "signup"); setErr(""); setAt(""); }}>{intent === "signup" ? t.toIn : t.toUp}</button></p>}
   </>);
   else if (step === "password") body = (<>
-    {backBtn("start")}<h1>{t.pwT}</h1><p className="si-sub">{t.pwS}</p>{chip}
+    <h1>{t.pwT}</h1><p className="si-sub">{t.pwS}</p>{chip}
     <form onSubmit={signIn} className="si-form">
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       {passInput(t.pass, "current-password", false)}
@@ -185,7 +188,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     <button type="button" className="si-ghost" disabled={busy} onClick={magic}>{t.link}</button>
   </>);
   else if (step === "create") body = (<>
-    {backBtn("start")}<h1>{t.newT}</h1><p className="si-sub">{t.newS}</p>{chip}
+    <h1>{t.newT}</h1><p className="si-sub">{t.newS}</p>{chip}
     <form onSubmit={signUp} className="si-form">
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       <label className="si-field"><input ref={field} className={at === "name" ? "bad" : ""} required autoComplete="name" maxLength={60} value={name} onChange={(e) => { setName(e.target.value); clear(); }} placeholder=" " /><span className="si-label">{t.name}</span>{fieldErr("name")}</label>
@@ -201,12 +204,12 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     <p className="si-fine">{t.fine}</p>
   </>);
   else if (step === "google") body = (<>
-    {backBtn("start")}<h1>{t.gT}</h1><p className="si-sub">{t.gS}</p>{chip}
+    <h1>{t.gT}</h1><p className="si-sub">{t.gS}</p>{chip}
     <div className="si-google"><GoogleSignIn sb={sb} lang={lang} onError={(m) => fail(friendly(m))} fallback={<button className="si-btn si-btn-g" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })}>{G}{t.google}</button>} /></div>
     <button type="button" className="si-ghost" onClick={() => go("forgot")}>{t.orPw}</button>
   </>);
   else if (step === "forgot") body = (<>
-    {backBtn("password")}<h1>{t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
+    <h1>{t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
     <form onSubmit={forgot} className="si-form">{primary(t.send)}</form>
   </>);
   else if (step === "check") body = (<>
