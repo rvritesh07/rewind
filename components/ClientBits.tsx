@@ -39,13 +39,17 @@ export function LangToggle({ lang }: { lang: Lang }) {
 }
 
 export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
-  const path = usePathname(); const t = DICT[lang]; const { ids } = useSaved();
+  const real = usePathname(); const t = DICT[lang];
+  // the tapped tab lights up at once, not when the next page has finished loading (that delay made the pill jump)
+  const [tap, setTap] = useState<string | null>(null);
+  useEffect(() => setTap(null), [real]);
+  const path = tap ?? real; const go = (h: string) => () => setTap(h);
   return (
     <nav className="bnav" aria-label="App">
-      <Link href="/" className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
-      <Link href="/papers" className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
-      <Link href="/saved" className={path === "/saved" ? "on" : ""}><IBook />{t.saved}{ids.length > 0 && <span className="cnt">{ids.length}</span>}</Link>
-      <Link href="/upload" className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
+      <Link href="/" onClick={go("/")} className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
+      <Link href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
+      <Link href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
+      <Link href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
     </nav>
   );
 }

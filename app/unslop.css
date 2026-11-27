@@ -133,11 +133,20 @@ html[data-ui="sky"] .pc2 .tag { font-size: 13px }
 
 /* phone tab bar, the WhatsApp way: the active tab's icon sits in a soft pill and its label is bold; others stay quiet */
 html[data-ui="sky"] .bnav a { gap: 4px; font-weight: 500; color: var(--ink-3) }
-html[data-ui="sky"] .bnav a svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 17px; border-radius: 999px; color: inherit; transition: background-color .2s var(--ease), color .2s var(--ease) }
+/* the pill grows out from the icon's centre with a soft, slightly springy ease (and shrinks away on the old tab) */
+html[data-ui="sky"] .bnav { --pill: color-mix(in srgb, var(--sun) 45%, var(--surface)) }
+html[data-ui="sky"][data-theme="dark"] .bnav { --pill: color-mix(in srgb, var(--sun) 18%, transparent) }
+@media (prefers-color-scheme: dark) { html[data-ui="sky"]:not([data-theme="light"]) .bnav { --pill: color-mix(in srgb, var(--sun) 18%, transparent) } }
+html[data-ui="sky"] .bnav a { -webkit-tap-highlight-color: transparent }
+html[data-ui="sky"] .bnav a svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 17px; border-radius: 999px; color: inherit;
+  background: linear-gradient(var(--pill), var(--pill)) center / 30% 100% no-repeat; background-color: transparent; background-size: 0% 100%;
+  transition: background-size .32s cubic-bezier(.3, 1.35, .5, 1), color .2s var(--ease), transform .12s var(--ease) }
+html[data-ui="sky"] .bnav a:active svg { transform: scale(.92) }
 html[data-ui="sky"] .bnav a.on { color: var(--ink); font-weight: 600 }
-html[data-ui="sky"] .bnav a.on svg { color: var(--ink); background: color-mix(in srgb, var(--sun) 45%, var(--surface)) }
-html[data-ui="sky"][data-theme="dark"] .bnav a.on svg { color: var(--sun); background: color-mix(in srgb, var(--sun) 18%, transparent) }
-@media (prefers-color-scheme: dark) { html[data-ui="sky"]:not([data-theme="light"]) .bnav a.on svg { color: var(--sun); background: color-mix(in srgb, var(--sun) 18%, transparent) } }
+html[data-ui="sky"] .bnav a.on svg { color: var(--ink); background-size: 100% 100% }
+html[data-ui="sky"][data-theme="dark"] .bnav a.on svg { color: var(--sun) }
+@media (prefers-color-scheme: dark) { html[data-ui="sky"]:not([data-theme="light"]) .bnav a.on svg { color: var(--sun) } }
+@media (prefers-reduced-motion: reduce) { html[data-ui="sky"] .bnav a svg { transition: color .2s var(--ease) } }
 html[data-ui="sky"] .bnav .cnt { top: 0; left: calc(50% + 10px) }
 
 /* ---------- interface skills review fixes (better-accessibility, -layout, -ui) ---------- */
