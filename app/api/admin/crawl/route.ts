@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
     return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
-  try { return NextResponse.json(await runCrawl(coreClient(actor), { sourceId: body.sourceId || undefined, budgetMs: 50_000, discover: body.discover !== false })); }
+  try { return NextResponse.json(await runCrawl(coreClient(actor), { sourceId: body.sourceId || undefined, budgetMs: 40_000, discover: body.discover !== false })); }
   catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
 

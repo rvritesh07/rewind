@@ -115,10 +115,16 @@ export function Sources() {
   const stop = useRef(false);
   const go = async (id?: string) => {
     setBusy(true); setMsg(null); stop.current = false;
-    const t = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0 }; const notes = new Set<string>(); let round = 0;
+    const t = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0 }; const notes = new Set<string>(); let round = 0, timeouts = 0;
     try {
       for (;;) {
-        const r = await runNow(id, round === 0); round++;
+        // a round that runs past the server's 60 s limit comes back as 504; what it filed is saved, so carry on
+        let r: Awaited<ReturnType<typeof runNow>>;
+        try { r = await runNow(id, round === 0); } catch (e) {
+          if (!/HTTP 50[24]/.test((e as Error).message) || ++timeouts > 3) throw e;
+          round++; setMsg({ ok: true, t: `Round ${round} ran out of time on the server — carrying on…` }); continue;
+        }
+        round++;
         t.discovered += r.discovered; t.published += r.published; t.review += r.review; t.skipped += r.skipped; t.errors += r.errors; r.notes.forEach((x) => notes.add(x));
         // round 1 also reads every source's pages, which can use all its time: carry on to filing even if it filed nothing.
         // Stop when a round files nothing (out of time / done) or the crawler stopped to save the day's database reads.
