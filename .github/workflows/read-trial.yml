@@ -26,7 +26,7 @@ jobs:
           echo "DATA_SYNC_KEY set: $([ -n "$DATA_SYNC_KEY" ] && echo yes len ${#DATA_SYNC_KEY} || echo no)" | tee -a work/log.txt
           echo "SUPABASE_SERVICE_ROLE_KEY set: $([ -n "$SUPABASE_SERVICE_ROLE_KEY" ] && echo yes len ${#SUPABASE_SERVICE_ROLE_KEY} || echo no)" | tee -a work/log.txt
           for K in DATA_SYNC_KEY SUPABASE_SERVICE_ROLE_KEY; do V="${!K}"; [ -n "$V" ] || continue
-            c=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://rewind-pyq.vercel.app/api/storage/presign -H "content-type: application/json" -H "authorization: Bearer $V" -d '{"path":"r2/cbse/2023/class-10-2-main-exam-set-2-1-2-9baed02b.pdf","get":true}')
+            c=$(curl -s -o /dev/null -w "%{http_code}" -X POST https://rewind-pyq.vercel.app/api/storage/presign -H "content-type: application/json" -H "authorization: Bearer $(printf %s "$V" | tr -d "[:space:]")" -d '{"path":"r2/cbse/2023/class-10-2-main-exam-set-2-1-2-9baed02b.pdf","get":true}')
             echo "presign with $K: HTTP $c" | tee -a work/log.txt; done
       - name: Sample papers
         run: |

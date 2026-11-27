@@ -4,7 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const SITE = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://rewind-pyq.vercel.app").replace(/\/$/, "");
 const BUCKET = "papers";
-const KEY = () => process.env.DATA_SYNC_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const KEY = () => (process.env.DATA_SYNC_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 export const isR2 = (p: string) => p.startsWith("r2/");
 
 export async function readFile(sb: SupabaseClient, path: string): Promise<Uint8Array> {
