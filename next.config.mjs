@@ -31,6 +31,9 @@ const nextConfig = {
     const ortWasm = new URL("./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs", import.meta.url).pathname;
     const tjs = new URL("./node_modules/@huggingface/transformers/dist/transformers.web.js", import.meta.url).pathname; // the browser build (no ONNX Runtime inside)
     config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false, "onnxruntime-web/webgpu$": ortWasm, "onnxruntime-web/wasm$": ortWasm, "onnxruntime-web$": ortWasm, "@huggingface/transformers$": tjs };
+    // ORT points at its own file with new URL("ort.wasm.min.mjs", import.meta.url); webpack would copy it out as an
+    // asset, which the minifier then rejects. The engine's location is set by us (wasmPaths), so leave those URLs alone.
+    config.module.rules.push({ test: /[\\/]onnxruntime-web[\\/]dist[\\/].*\.mjs$/, parser: { url: false, worker: false } });
     return config;
   },
 };
