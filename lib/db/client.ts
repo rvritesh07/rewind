@@ -4,7 +4,18 @@
 import { supabase } from "@/lib/supabase";
 import type { Filter, Result, Spec } from "./spec";
 
+// requests in flight, for the admin panel's activity bar ("rw:db" events); a write also says which table changed
+// ("rw:db-write"), so cached lists of that table are read again
+let busy = 0;
+const tell = () => { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("rw:db", { detail: busy })); };
 async function run<T>(s: Spec): Promise<Result<T>> {
+  busy++; tell();
+  try { const r = await send<T>(s);
+    if (s.table && s.action && s.action !== "select" && !r.error && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("rw:db-write", { detail: s.table }));
+    return r;
+  } finally { busy--; tell(); }
+}
+async function send<T>(s: Spec): Promise<Result<T>> {
   try {
     const tok = (await supabase()?.auth.getSession())?.data.session?.access_token;
     const r = await fetch("/api/db", { method: "POST", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: JSON.stringify(s) });

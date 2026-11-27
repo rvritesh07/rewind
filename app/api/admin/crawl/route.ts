@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { d1All } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
 import { coreClient } from "@/lib/coreDb";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
@@ -52,6 +53,12 @@ export async function POST(req: Request) {
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
   if (body.action === "test") return test(coreClient(actor), body);
+  // Auto-fetch table: every source's counts in one query (it used to be 4 requests per source, one after another)
+  if (body.action === "counts") { try {
+    const rows = await d1All<{ s: string; st: string; n: number }>("SELECT source_id s, status st, COUNT(*) n FROM crawl_items WHERE source_id IS NOT NULL GROUP BY source_id, status");
+    const c: Record<string, Record<string, number>> = {}; for (const r of rows) (c[r.s] ||= {})[r.st] = r.n;
+    return NextResponse.json({ counts: c });
+  } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
     return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });

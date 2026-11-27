@@ -19,8 +19,15 @@ export async function personById(id: string): Promise<Person | null> {
   const u = await findById(id).catch(() => null); const p = u ? { id: u.id, email: u.email, confirmed: !!u.email_confirmed_at } : null;
   people.set(id, { at: Date.now(), p }); return p;
 }
+// shortcut: a role change reaches a running server within 30 s; fine for a small team, revisit if roles change often
+const roles = new Map<string, { at: number; r: Role | null }>();
 export async function roleOf(p: Person | null): Promise<Role | null> {
   if (!p) return null;
+  const key = `${p.id}|${p.email || ""}|${p.confirmed ? 1 : 0}`; const hit = roles.get(key);
+  if (hit && Date.now() - hit.at < 30_000) return hit.r;
+  const r0 = await roleLookup(p); roles.set(key, { at: Date.now(), r: r0 }); return r0;
+}
+async function roleLookup(p: Person): Promise<Role | null> {
   const r = await d1All<{ owner: number; role: string | null }>("SELECT EXISTS (SELECT 1 FROM admins WHERE user_id = ?) owner, (SELECT role FROM team WHERE email = ?) role", [p.id, p.email || ""]);
   if (r[0]?.owner) return "owner";
   return p.confirmed && r[0]?.role ? (r[0].role as Role) : null;

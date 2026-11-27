@@ -8,6 +8,7 @@ import { Inbox, Sources } from "./admin/Crawler";
 import SmartUpload from "./SmartUpload";
 import CombinedUpload from "./admin/CombinedUpload";
 import ToSplit from "./admin/ToSplit";
+import Activity from "./admin/Activity";
 import Requests from "./admin/Requests";
 import Searches from "./admin/Searches";
 import Notify from "./admin/Notify";
@@ -84,6 +85,7 @@ export default function AdminApp() {
   const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : k === "split" ? counts.split : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
   return (
     <main className="wrap admin">
+      <Activity />
       <div className="admin-top"><h1>Admin</h1>
         <span className="hint admin-who">{session.user.email}{role && role !== "owner" ? ` · ${role[0].toUpperCase()}${role.slice(1)}` : ""}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
       {isAdmin === false ? (

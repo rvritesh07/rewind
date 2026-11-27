@@ -60,9 +60,9 @@ export function Sources() {
   const [tested, setTested] = useState<TestOut | null>(null);
   const load = useCallback(async () => {
     const [s, b] = await Promise.all([fetchAll<Source>(sb, "crawl_sources", "*", "name"), fetchAll<Body>(sb, "bodies")]); setRows(s); setBodies(b);
-    const c: Record<string, Record<string, number>> = {};
-    for (const src of s) { c[src.id!] = {}; for (const st of ["published", "review", "new", "error"]) { const { count } = await db.from("crawl_items").select("id", { count: "exact", head: true }).eq("source_id", src.id!).eq("status", st); c[src.id!][st] = count || 0; } }
-    setCounts(c);
+    const tok = (await sb.auth.getSession()).data.session?.access_token || "";
+    const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify({ action: "counts" }) });
+    const j = (await r.json().catch(() => ({}))) as { counts?: Record<string, Record<string, number>> }; setCounts(j.counts || {});
   }, [sb]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!edit?.body_id) { setPrograms([]); return; } db.from("programs").select("*").eq("body_id", edit.body_id).order("name").then(({ data }) => setPrograms((data || []) as Program[])); }, [sb, edit?.body_id]);
