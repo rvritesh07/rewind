@@ -4,7 +4,7 @@ import { enhancePixels, rotatePixels, sharpenPixels, shrink, warpPixels, type Im
 
 export type Job =
   | { op: "detect"; img: Img }
-  | { op: "page"; img: Img; quad: Q4 | null; look: Look; rot: number; exact?: boolean } // exact: corners set by hand, use as they are
+  | { op: "page"; img: Img; quad: Q4 | null; hint?: Q4 | null; look: Look; rot: number; exact?: boolean } // exact: corners set by hand, use as they are; hint: corners to fall back on
   | { op: "look"; flat: Img; look: Look };
 export type PageOut = { quad: Q4; found: boolean; flat: Img; out: Img };
 
@@ -15,7 +15,12 @@ export function run(j: Job): { out: unknown; transfer: Transferable[] } {
   if (j.op === "look") { const o = enhancePixels(j.flat, j.look); return { out: o, transfer: [o.data.buffer] }; }
   // a page: find (or sharpen) the corners on a mid-size copy, then straighten and clean the full picture
   let quad = j.quad, found = !!quad || !!j.exact;
-  if (!quad) { const s = shrink(j.img, 320); const f = findPaper(s.data, s.width, s.height); quad = f?.quad || null; found = !!f; }
+  // not found small? look again larger (a page far away or at a steep angle), then fall back on the hint
+  if (!quad) {
+    for (const size of [320, 512]) { const s = shrink(j.img, size); const f = findPaper(s.data, s.width, s.height); if (f) { quad = f.quad; break; } }
+    if (!quad && j.hint) quad = j.hint;
+    found = !!quad;
+  }
   if (quad && !j.exact) { const m = shrink(j.img, 960); quad = refineQuad(m.data, m.width, m.height, quad); }
   const q = quad || FULL;
   const flat = rotatePixels(warpPixels(j.img, q), j.rot); const out = sharpenPixels(enhancePixels(flat, j.look));

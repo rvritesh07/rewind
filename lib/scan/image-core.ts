@@ -42,24 +42,29 @@ export function enhancePixels(src: Img, look: Look): Img {
   if (look === "original") { D.set(S); return { data: D, width: w, height: h }; }
   const bg = paperLight(src);
   const { gw, gh, r: BR, g: BG, b: BB } = bg; const sx = gw / w, sy = gh / h;
+  // speed (a phone does this for millions of pixels): where each column falls on the light grid, worked out once;
+  // each row's light, one grid row blended per row; the tone curve looked up in a table
+  const X0 = new Int32Array(w), TX = new Float32Array(w);
+  for (let x = 0; x < w; x++) { let fx = (x + 0.5) * sx - 0.5; if (fx < 0) fx = 0; if (fx > gw - 1.001) fx = gw - 1.001; X0[x] = fx | 0; TX[x] = fx - X0[x]; }
+  const rowR = new Float32Array(gw), rowG = new Float32Array(gw), rowB = new Float32Array(gw);
+  const TONE = new Float32Array(2049); for (let i = 0; i <= 2048; i++) TONE[i] = tone(i / 1024);
   for (let y = 0; y < h; y++) {
     let fy = (y + 0.5) * sy - 0.5; if (fy < 0) fy = 0; if (fy > gh - 1.001) fy = gh - 1.001; const y0 = fy | 0, ty = fy - y0;
+    for (let i = 0; i < gw; i++) { const k = y0 * gw + i, k2 = k + gw; rowR[i] = BR[k] + (BR[k2] - BR[k]) * ty; rowG[i] = BG[k] + (BG[k2] - BG[k]) * ty; rowB[i] = BB[k] + (BB[k2] - BB[k]) * ty; }
     for (let x = 0; x < w; x++) {
-      let fx = (x + 0.5) * sx - 0.5; if (fx < 0) fx = 0; if (fx > gw - 1.001) fx = gw - 1.001; const x0 = fx | 0, tx = fx - x0;
-      const k = y0 * gw + x0, k2 = k + gw;
-      const lerp = (A: Float32Array) => (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k2] * (1 - tx) + A[k2 + 1] * tx) * ty;
+      const x0 = X0[x], tx = TX[x];
       const o = (y * w + x) * 4;
       // 0..1 with the paper at 1
-      let r = S[o] / Math.max(40, lerp(BR)), g = S[o + 1] / Math.max(40, lerp(BG)), b = S[o + 2] / Math.max(40, lerp(BB));
+      let r = S[o] / Math.max(40, rowR[x0] + (rowR[x0 + 1] - rowR[x0]) * tx), g = S[o + 1] / Math.max(40, rowG[x0] + (rowG[x0 + 1] - rowG[x0]) * tx), b = S[o + 2] / Math.max(40, rowB[x0] + (rowB[x0 + 1] - rowB[x0]) * tx);
       if (look === "auto") {
         const l = 0.299 * r + 0.587 * g + 0.114 * b;
-        const t = tone(l); const k3 = l > 0.001 ? t / l : 0;
+        const t = TONE[Math.min(2048, (l * 1024) | 0)]; const k3 = l > 0.001 ? t / l : 0;
         // keep colour, a little richer
         r = t + (r * k3 - t) * 1.25; g = t + (g * k3 - t) * 1.25; b = t + (b * k3 - t) * 1.25;
         D[o] = r * 255; D[o + 1] = g * 255; D[o + 2] = b * 255;
       } else {
         const l = 0.299 * r + 0.587 * g + 0.114 * b;
-        const v = look === "bw" ? (l > 0.74 ? 255 : 0) : tone(l) * 255;
+        const v = look === "bw" ? (l > 0.74 ? 255 : 0) : TONE[Math.min(2048, (l * 1024) | 0)] * 255;
         D[o] = D[o + 1] = D[o + 2] = v;
       }
       D[o + 3] = 255;

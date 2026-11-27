@@ -14,21 +14,21 @@ import "./scanner.css";
 const MAX = 16;
 type Page = { id: string; out: Blob; url: string };
 type View = "camera" | "review";
-type Phase = "search" | "track" | "lock";
+type Phase = "search" | "track" | "lock" | "wait"; // wait: the page just taken is still in view
 const uid = () => Math.random().toString(36).slice(2);
 const FULL: Q4 = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
 
 const T = {
-  en: { search: "Looking for a page", track: "Hold steady", lock: "Got it", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
+  en: { search: "Looking for a page", track: "Hold steady", lock: "Got it", wait: "Next page", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
     shot: "Take picture", pages: (n: number) => `${n} page${n === 1 ? "" : "s"}`, done: (n: number) => `Use ${n} page${n === 1 ? "" : "s"}`, discard: "Discard",
     sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page",
     cancel: "Cancel", save: "Done", whole: "No crop", detect: "Detect", max: `${MAX} pages max`, noCam: "Camera isn't available", noCamS: "Take a photo of each page instead — they'll be straightened and cleaned.",
-    take: "Take a photo", choose: "Choose photos", working: "Working…", phoneCam: "Phone camera" },
-  hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
+    take: "Take a photo", choose: "Choose photos", working: "Working…" },
+  hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", wait: "अगला पेज", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
     shot: "फ़ोटो लें", pages: (n: number) => `${n} पेज`, done: (n: number) => `${n} पेज इस्तेमाल करें`, discard: "हटाएँ",
     sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें",
     cancel: "रद्द करें", save: "हो गया", whole: "पूरी फ़ोटो", detect: "ढूँढें", max: `ज़्यादा से ज़्यादा ${MAX} पेज`, noCam: "कैमरा उपलब्ध नहीं है", noCamS: "हर पेज की फ़ोटो लें — वे सीधी और साफ़ हो जाएँगी।",
-    take: "फ़ोटो लें", choose: "फ़ोटो चुनें", working: "हो रहा है…", phoneCam: "फ़ोन कैमरा" },
+    take: "फ़ोटो लें", choose: "फ़ोटो चुनें", working: "हो रहा है…" },
 };
 type Tx = typeof T.en;
 
@@ -83,8 +83,8 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const toCard = (q: Q4) => { const L = layout(); if (!L) return null; return q.map((p) => ({ x: L.ox + p.x * L.vw * L.s, y: L.oy + p.y * L.vh * L.s })); };
 
   // ---- a page from a full picture
-  const makePage = useCallback(async (img: Img, quad: Q4 | null) => {
-    const r = await job<PageOut>({ op: "page", img, quad, look: "auto", rot: 0 }, [img.data.buffer]);
+  const makePage = useCallback(async (img: Img, quad: Q4 | null, hint: Q4 | null = null) => {
+    const r = await job<PageOut>({ op: "page", img, quad, hint, look: "auto", rot: 0 }, [img.data.buffer]);
     const out = await toBlob(r.out, 0.9);
     const p: Page = { id: uid(), out, url: URL.createObjectURL(out) };
     setPages((ps) => (ps.length >= MAX ? ps : [...ps, p]));
@@ -95,27 +95,33 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     const v = video.current; if (!v || !v.videoWidth || shooting.current || pagesRef.current.length >= MAX) return;
     shooting.current = true; setBusy((b) => b + 1);
     try { navigator.vibrate?.(12); } catch { /* no vibration */ }
-    let fresh = performance.now() - seen.current < 400 ? target.current : null;
-    // the preview frame, for the little "flying into the stack" picture (and the fallback below)
+    const fresh = performance.now() - seen.current < 400 ? target.current : null;
+    // the preview frame: for the little "flying into the stack" picture, and kept if it's the sharper picture
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
     const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(v, 0, 0);
     fly(c, fresh);
-    // A real photo, not a video frame: video frames are small, soft and lightly processed (why scans came out blurry).
-    // ImageCapture asks the camera for a proper still at its full resolution (Chrome on Android; Safari has none, and
-    // then the frame is used). The photo can frame a little differently from the preview, so its corners are found
-    // again on the photo itself unless the shapes match.
-    let img: Img;
-    const still = await takeStill(stream.current);
-    if (still) {
-      const pc = fitCanvas(still.bmp, still.bmp.width, still.bmp.height, 3200); still.bmp.close?.();
-      if (fresh && Math.abs(pc.width / pc.height - c.width / c.height) > 0.03) fresh = null;
-      img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height };
-    } else {
-      img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-    }
+    // A real photo where the camera can give one (Chrome on Android): video frames are small and soft. Not needed when
+    // the video is already large. A hand that moved while the photo was taken blurs it, so the sharper of the two wins.
+    let img: Img; let quad: Q4 | null = fresh, hint: Q4 | null = null;
+    const still = Math.max(c.width, c.height) >= 2400 ? null : await takeStill(stream.current);
+    try {
+      if (still) {
+        // some phones hand the photo over sideways from the preview: turn it to match
+        const pc = fitCanvas(still, 3000, (still.width > still.height) !== (c.width > c.height)); still.close?.();
+        if (sharpness(pc) >= sharpness(c) * 0.7) {
+          const same = Math.abs(pc.width / pc.height - c.width / c.height) < 0.03;
+          // otherwise the photo frames a little more than the preview: its corners are found on the photo itself,
+          // with the preview's (mapped across) to fall back on
+          if (!same) { quad = null; hint = fresh && mapQuad(fresh, c.width / c.height, pc.width / pc.height); }
+          img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height };
+        } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
+      } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
+    } catch { img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height }; }
     armed.current = false; shotQ.current = fresh; hist.current = []; lockAt.current = 0;
     setJustShot(true); setTimeout(() => setJustShot(false), 1600);
-    try { await makePage(img, fresh); } finally { shooting.current = false; setBusy((b) => b - 1); }
+    // the camera is free again at once; the page is straightened and cleaned in the background
+    shooting.current = false;
+    try { await makePage(img, quad, hint); } finally { setBusy((b) => b - 1); }
   }, [makePage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the captured page shrinks into the page stack
@@ -156,25 +162,27 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     loop(); return () => { stop = true; };
   }, [view, cam]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto capture: the page is taken as soon as it has been seen in the same place for about a third of a second.
+  // A hand-held phone always shakes a little, so "the same place" allows a few percent of the view; one missed
+  // frame doesn't start the wait again. (A phone finds edges 3–5 times a second.)
   const react = (f: Found | null) => {
     const now = performance.now();
-    const ok = f && f.score >= 0.6;
-    if (!ok) {
+    if (!f || f.score < 0.55) {
       if (!lostAt.current) lostAt.current = now;
-      if (now - lostAt.current > 500) { armed.current = true; } // page taken away: ready for the next
-      hist.current = []; lockAt.current = 0;
+      if (now - lostAt.current > 500) armed.current = true; // page taken away: ready for the next
+      if (now - lostAt.current > 300) { hist.current = []; lockAt.current = 0; }
       if (now - seen.current > 350) go("search");
       return;
     }
-    lostAt.current = 0; target.current = f!.quad; seen.current = now;
-    if (!armed.current && shotQ.current && maxMove(f!.quad, shotQ.current) > 0.09) armed.current = true; // a different page
+    lostAt.current = 0; target.current = f.quad; seen.current = now;
+    if (!armed.current && shotQ.current && maxMove(f.quad, shotQ.current) > 0.09) armed.current = true; // a different page
     if (!armed.current && !shotQ.current) armed.current = true;
-    hist.current.push({ at: now, q: f!.quad }); hist.current = hist.current.filter((h) => now - h.at < 650);
-    const still = hist.current.length >= 4 && now - hist.current[0].at > 420 && hist.current.every((h) => maxMove(h.q, f!.quad) < 0.016);
-    if (still && f!.score >= 0.7 && armed.current && autoRef.current && pagesRef.current.length < MAX) {
+    hist.current.push({ at: now, q: f.quad }); hist.current = hist.current.filter((h) => now - h.at < 600);
+    const still = hist.current.length >= 2 && now - hist.current[0].at >= 280 && hist.current.every((h) => maxMove(h.q, f.quad) < 0.035);
+    if (still && f.score >= 0.65 && armed.current && autoRef.current && !shooting.current && pagesRef.current.length < MAX) {
       if (!lockAt.current) lockAt.current = now; go("lock");
-      if (now - lockAt.current > 650) { lockAt.current = 0; void shoot(); }
-    } else { lockAt.current = 0; go("track"); }
+      if (now - lockAt.current > 150) { lockAt.current = 0; void shoot(); }
+    } else { lockAt.current = 0; go(armed.current ? "track" : "wait"); }
   };
 
   // ---- the outline glides toward the latest detection, every display frame
@@ -208,7 +216,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     try {
       for (const f of fs) {
         const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
-        const c = fitCanvas(bmp, bmp.width, bmp.height, 2600); bmp.close?.();
+        const c = fitCanvas(bmp, 2600); bmp.close?.();
         const img = { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
         await makePage(img, null);
       }
@@ -232,8 +240,6 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
             <div className="scn-tops">
               {torch !== null && <button type="button" className={`scn-ic${torch ? " on" : ""}`} onClick={() => setTorchOn(!torch)} aria-pressed={!!torch} aria-label={t.flash}>{I.bolt}</button>}
               <button type="button" className={`scn-auto${auto ? " on" : ""}`} onClick={() => setAuto((a) => !a)} aria-pressed={auto}>{I.spark}{t.auto}</button>
-              {/* the phone's own camera app: its full-quality photo, then straightened and cleaned here like any page */}
-              <label className="scn-auto scn-native">{t.phoneCam}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { fromFiles(e.target.files); e.target.value = ""; }} /></label>
             </div>
           </div>
           <div className="scn-card" ref={card}>
@@ -312,24 +318,41 @@ function Pager({ pages, sel, onSel }: { pages: Page[]; sel: number; onSel: (i: n
 // ---- small helpers
 const maxMove = (a: Q4, b: Q4) => Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
 // A full-resolution still from the camera (ImageCapture.takePhoto), or null where the browser can't (then the
-// preview frame is used). Never throws, and gives up after 4 s so a stuck camera can't hang the scanner.
+// preview frame is used). Never throws, and gives up after 3 s so a stuck camera can't hang the scanner.
 type IC = { takePhoto: (o?: { imageWidth?: number; imageHeight?: number }) => Promise<Blob>; getPhotoCapabilities?: () => Promise<{ imageWidth?: { max?: number }; imageHeight?: { max?: number } }> };
-async function takeStill(s: MediaStream | null): Promise<{ blob: Blob; bmp: ImageBitmap } | null> {
+async function takeStill(s: MediaStream | null): Promise<ImageBitmap | null> {
   const tr = s?.getVideoTracks()[0]; const Cap = (globalThis as unknown as { ImageCapture?: new (t: MediaStreamTrack) => IC }).ImageCapture;
   if (!tr || !Cap) return null;
   try {
     const ic = new Cap(tr);
     const caps = await ic.getPhotoCapabilities?.().catch(() => undefined);
     const w = caps?.imageWidth?.max, h = caps?.imageHeight?.max;
-    const blob = await Promise.race([ic.takePhoto(w && h ? { imageWidth: w, imageHeight: h } : undefined), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
+    const blob = await Promise.race([ic.takePhoto(w && h ? { imageWidth: w, imageHeight: h } : undefined), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
     if (!blob || blob.size < 20_000) return null;
-    const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" } as ImageBitmapOptions);
-    return { blob, bmp };
+    return await createImageBitmap(blob, { imageOrientation: "from-image" } as ImageBitmapOptions);
   } catch { return null; }
 }
-function fitCanvas(src: CanvasImageSource, w0: number, h0: number, max: number) {
-  const s = Math.min(1, max / Math.max(w0, h0)); const c = document.createElement("canvas"); c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
-  c.getContext("2d", { willReadFrequently: true })!.drawImage(src, 0, 0, c.width, c.height); return c;
+/** A picture on a canvas no bigger than max on its long side; turn: a quarter turn clockwise. */
+function fitCanvas(src: ImageBitmap, max: number, turn = false) {
+  const s = Math.min(1, max / Math.max(src.width, src.height)); const w = Math.round(src.width * s), h = Math.round(src.height * s);
+  const c = document.createElement("canvas"); c.width = turn ? h : w; c.height = turn ? w : h;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  if (turn) { x.translate(h, 0); x.rotate(Math.PI / 2); }
+  x.drawImage(src, 0, 0, w, h); return c;
+}
+/** How crisp a picture is, compared at one size: the average brightness step between neighbours in its middle. */
+function sharpness(src: HTMLCanvasElement) {
+  const W = 480, H = Math.round((src.height / src.width) * W); const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(src, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
+  let s = 0, n = 0;
+  for (let y = Math.round(H * 0.2); y < H * 0.8; y++) for (let i = Math.round(W * 0.2); i < W * 0.8; i++) {
+    const o = (y * W + i) * 4, l = d[o + 1], r = d[o + 5], b = d[o + W * 4 + 1]; s += Math.abs(l - r) + Math.abs(l - b); n++;
+  }
+  return s / Math.max(1, n);
+}
+/** The preview's corners on a photo that shows a little more around it (the preview is its middle). */
+function mapQuad(q: Q4, av: number, ap: number): Q4 {
+  return q.map((p) => ap > av ? { x: 0.5 + (p.x - 0.5) * (av / ap), y: p.y } : { x: p.x, y: 0.5 + (p.y - 0.5) * (ap / av) }) as Q4;
 }
 function toBlob(img: Img, q: number): Promise<Blob> {
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
