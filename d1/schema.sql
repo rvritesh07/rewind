@@ -49,3 +49,7 @@ CREATE VIEW paper_catalog AS SELECT p.id, p.year, p.variant, p.language, p.memor
 FROM papers p JOIN subjects s ON s.id = p.subject_id AND s.active JOIN programs g ON g.id = s.program_id AND g.active JOIN bodies b ON b.id = g.body_id AND b.active JOIN categories c ON c.id = b.category_id AND c.active;
 -- fast "contains" search over that text (3+ letters), so a search doesn't read every paper
 CREATE VIRTUAL TABLE IF NOT EXISTS paper_fts USING fts5(id UNINDEXED, search, tokenize = 'trigram');
+-- papers typed out by the text readers (scripts/read-papers.ts): the best reading so far, kept even when it isn't good
+-- enough to show, so a paper is tried once and the question search can still use the text later
+CREATE TABLE IF NOT EXISTS paper_text (id TEXT PRIMARY KEY, engine TEXT NOT NULL, pages INTEGER, chars INTEGER, questions INTEGER, score INTEGER,
+  text TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));

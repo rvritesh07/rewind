@@ -27,6 +27,7 @@ export type PaperContent = {
   lang?: "en" | "hi" | "bi";
   pages?: number;
   by?: "ai" | "rules";       // how it was read
+  reader?: "marker" | "mineru" | "surya"; // which text reader the rules worked from (scripts/read-papers.ts)
   meta?: PaperMeta;          // what the paper says about itself (AI reading)
   source?: { name: string; url: string }; // where a crawled paper came from (credited on the paper page)
   figLog?: string;           // what happened while cutting out figures (for the admin / debugging)
