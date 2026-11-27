@@ -16,3 +16,6 @@ test("a folder trail counts its deepest exam date", () => {
   assert.equal(pickYear(link("https://bknmu.edu.in/BulkUpload/OLDQuestionPaper/2022%20-%20MARCH-APRIL-2022%20EXAM/P.G/Tax.pdf", "2021 - OCT-NOV-2021 EXAM > 2022 - MARCH-APRIL-2022 EXAM > P.G"), "", 1990, 2026), 2022);
   assert.equal(pickYear(link("https://x.in/a/b.pdf", "2021 - OCT-NOV-2021 EXAM > 2022 - MARCH-APRIL-2022 EXAM"), "", 1990, 2026), 2022);
 });
+test("a file inside a ZIP names its own year", () => {
+  assert.equal(pickYear(link("https://sndt.ac.in/pdf/cdoe/old-question-papers/2024/certificate-course.zip", "Previous year Question Papers"), "Guidnance and Counseling Question paper 2022.pdf", 1990, 2026), 2022);
+});

@@ -32,7 +32,8 @@ export function pickYear(item: Link, entry: string, minYear: number, maxYear: nu
     const ys = [...(p || "").matchAll(EXAM_YEAR)].map((m) => Number(m[1])).filter((y) => y >= minYear && y <= maxYear);
     if (ys.length) return p === item.heading ? ys[ys.length - 1] : ys[0];
   }
-  const pools = headingFirst ? [item.heading, path, entry, item.row_text, item.link_text] : [path, item.heading, entry, item.row_text, item.link_text];
+  // the file's own name inside a ZIP ("Counseling Question paper 2022.pdf") beats the ZIP's folder
+  const pools = headingFirst ? [entry, item.heading, path, item.row_text, item.link_text] : [entry, path, item.heading, item.row_text, item.link_text];
   for (const p of pools) {
     for (const m of (p || "").matchAll(/(?<!\d)(19|20)\d{2}(?!\d)/g)) { const y = Number(m[0]); if (y >= minYear && y <= maxYear) return y; }
   }
