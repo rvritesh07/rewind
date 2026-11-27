@@ -1,0 +1,32 @@
+{
+ "Xenova/paraphrase-multilingual-MiniLM-L12-v2": {
+  "onnx/model.onnx": 470268510,
+  "onnx/model_bnb4.onnx": 397322601,
+  "onnx/model_fp16.onnx": 235336673,
+  "onnx/model_int8.onnx": 118054609,
+  "onnx/model_q4.onnx": 398649249,
+  "onnx/model_q4f16.onnx": 204777707,
+  "onnx/model_quantized.onnx": 118308126,
+  "onnx/model_uint8.onnx": 118054642
+ },
+ "Xenova/multilingual-e5-small": {
+  "onnx/model.onnx": 470268533,
+  "onnx/model_bnb4.onnx": 397322585,
+  "onnx/model_fp16.onnx": 235336732,
+  "onnx/model_int8.onnx": 118054593,
+  "onnx/model_q4.onnx": 398649233,
+  "onnx/model_q4f16.onnx": 204777691,
+  "onnx/model_quantized.onnx": 118308185,
+  "onnx/model_uint8.onnx": 118054630
+ },
+ "Xenova/all-MiniLM-L6-v2": {
+  "onnx/model.onnx": 90387606,
+  "onnx/model_bnb4.onnx": 53915448,
+  "onnx/model_fp16.onnx": 45297825,
+  "onnx/model_int8.onnx": 22972370,
+  "onnx/model_q4.onnx": 54578772,
+  "onnx/model_q4f16.onnx": 30018257,
+  "onnx/model_quantized.onnx": 22972370,
+  "onnx/model_uint8.onnx": 22845806
+ }
+}
