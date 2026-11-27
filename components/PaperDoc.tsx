@@ -40,9 +40,9 @@ function Parts({ p }: { p: Part[] }) {
     </ol>
   );
 }
-function Q({ q }: { q: Question }) {
+function Q({ q, id }: { q: Question; id?: string }) {
   return (
-    <li className="pd-q">
+    <li className="pd-q" id={id}>
       <span className="pd-n">{q.n}.</span>
       <div className="pd-body">
         {q.text && <Text t={q.text} />}
@@ -87,7 +87,7 @@ export default function PaperDoc({ p, c: raw }: { p: Paper; c: PaperContent }) {
         <section key={i} className="pd-sec">
           {s.title && <h3 className="pd-st"><span>{s.title.replace(/^(section|part)\s*[-–:.]?\s*/i, (_m, w: string) => `${w.toUpperCase()} – `)}</span></h3>}
           {(s.note || s.marksText) && <p className="pd-note"><span>{s.note}</span>{s.marksText && <b className="pd-sm">{s.marksText}</b>}</p>}
-          <ol className="pd-qs">{s.questions.map((q, j) => <Q key={j} q={q} />)}</ol>
+          <ol className="pd-qs">{s.questions.map((q, j) => <Q key={j} q={q} id={`q${i}-${j}`} />)}</ol>{/* q<section>-<question>: where the question search links to */}
         </section>
       ))}
       <p className="pd-end">✱ ✱ ✱</p>

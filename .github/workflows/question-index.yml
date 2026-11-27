@@ -1,0 +1,23 @@
+name: Question index
+# Builds each subject's question file for the question search and "asked more than once" lists (scripts/question-index.ts):
+# questions from the typed-out papers, meaning vectors by transformers.js, saved to R2. Only changed subjects are rebuilt.
+# Runs daily after the papers are read, or by hand from the Actions tab.
+on:
+  workflow_dispatch: {}
+  schedule: [{ cron: "40 10 * * *" }]
+concurrency: { group: question-index, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # transformers.js with its real Node runtime, kept apart from the site (which only uses the browser one)
+      - run: npm i --prefix /tmp/emb --ignore-scripts --no-save @huggingface/transformers@4.3.2 >/dev/null
+      - run: node --conditions=react-server --import tsx scripts/question-index.ts 30
+        env: { TRANSFORMERS: /tmp/emb/node_modules/@huggingface/transformers/dist/transformers.node.mjs }

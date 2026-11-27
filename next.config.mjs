@@ -29,7 +29,8 @@ const nextConfig = {
   // is twice the size; the CPU one is plenty for these small models.
   webpack(config) {
     const ortWasm = new URL("./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs", import.meta.url).pathname;
-    config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false, "onnxruntime-web/webgpu$": ortWasm, "onnxruntime-web/wasm$": ortWasm, "onnxruntime-web$": ortWasm };
+    const tjs = new URL("./node_modules/@huggingface/transformers/dist/transformers.web.js", import.meta.url).pathname; // the browser build (no ONNX Runtime inside)
+    config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false, "onnxruntime-web/webgpu$": ortWasm, "onnxruntime-web/wasm$": ortWasm, "onnxruntime-web$": ortWasm, "@huggingface/transformers$": tjs };
     return config;
   },
 };

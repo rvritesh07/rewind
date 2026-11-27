@@ -19,3 +19,5 @@
 .pdoc.pd-scan { padding: clamp(8px, 2vw, 20px); display: grid; gap: 14px; background: #fff } /* the original belongs to the board: no Rewind watermark on it */
 .pdoc.pd-scan img { display: block; width: 100%; height: auto; border-bottom: 1px dashed #D1D5DB; padding-bottom: 14px }
 .pdoc.pd-scan img:last-child { border-bottom: 0; padding-bottom: 0 }
+/* a question opened from the question search */
+.pd-q:target { background: #fff6c9; border-radius: 10px; box-shadow: 0 0 0 6px #fff6c9; scroll-margin-top: 96px }

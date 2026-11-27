@@ -214,3 +214,18 @@ html[data-ui="sky"] .finder-host .opt .sw::before { display: none }
 @media (max-width: 760px) { html[data-ui="sky"] .sky-window { transform: none !important; animation: none !important } }
 /* "Popular" on phones: one row you can swipe, not a wall of chips */
 @media (max-width: 760px) { html[data-ui="sky"] .pop-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px } html[data-ui="sky"] .pop-chips::-webkit-scrollbar { display: none } html[data-ui="sky"] .pop-chips .yc { flex: none; white-space: nowrap } }
+
+/* a subject's questions (components/QuestionSearch): same white block as the paper list, questions as rows */
+.qs { margin: 28px 0 8px }
+.qs h2 { font-size: 20px; margin: 0 0 12px }
+.qs h3 { font-size: 13px; font-weight: 600; color: var(--ink-3); margin: 16px 2px 8px; letter-spacing: 0 }
+.qs-box input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line-2, #E0DDD5); border-radius: 14px; background: var(--surface, #fff); font: 16px var(--f-body); color: var(--ink) }
+.qs-box input:focus { outline: 2px solid var(--ink); outline-offset: 1px }
+.qs-list { list-style: none; margin: 10px 0 0; padding: 0; background: var(--surface, #fff); border: 1px solid var(--line, #ECEAE4); border-radius: 16px; overflow: hidden }
+.qs-list li + li { border-top: 1px solid var(--line, #ECEAE4) }
+.qs-list a { display: grid; gap: 6px; padding: 14px 16px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent }
+.qs-list a:active { background: var(--surface-2, #F1EFEA) }
+.qs-list span { font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.qs-list small { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--ink-3) }
+.qs-list small b { font-weight: 600; color: var(--ink-2); background: var(--surface-2, #F1EFEA); border-radius: 999px; padding: 2px 9px }
+.qs-none, .qs-foot { font-size: 13px; color: var(--ink-3); margin: 10px 2px 0 }

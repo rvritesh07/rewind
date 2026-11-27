@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
+import QuestionSearch from "@/components/QuestionSearch";
 import SkyFinder from "@/components/sky/SkyFinder";
 import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
@@ -93,6 +94,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
           </nav>}
         </>
       ) : <div className="empty"><h3>{t.none}</h3><p>{t.noneSub}</p></div>}
+      {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
       <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ body: l.body || "", course: l.program || "", semester: f.session || "", subject: l.subject || (items.length ? "" : f.q || ""), year: f.year ? String(f.year) : "" }} /></div>
     </main>
   );
