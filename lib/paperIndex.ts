@@ -6,7 +6,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type MiniSearch from "minisearch";
 import type { Facet, Filters, Paper } from "./types";
-import { findGroups, groups, makeIndex, type Group } from "./paperSearch";
+import { closest, findGroups, groups, makeIndex, type Group } from "./paperSearch";
 
 type Packed = { v: 1; subs: string[]; vars: string[]; langs: string[]; ids: string[]; rows: number[] }; // rows: 6 per paper
 const STEP = 6;
@@ -64,4 +64,10 @@ export function listPapers(key: string, facets: () => Facet[], data: { index: Pa
   out.sort((a, b) => b.s - a.s || b.p.year - a.p.year || cmp(a.p.body_short, b.p.body_short) || cmp(a.p.program, b.p.program) || cmp(a.p.subject, b.p.subject) || cmp(a.p.variant, b.p.variant));
   const items = out.slice((page - 1) * perPage, page * perPage).map((x) => x.p);
   return { items, hasMore: out.length > page * perPage, total: out.length };
+}
+
+/** For a search that found nothing: the closest lists (any of the words, more typos allowed). */
+export function closestLists(key: string, facets: () => Facet[], data: { index: Packed; extra: Record<string, string> }, q: string) {
+  const { ms, groups: all } = prepared(key, facets, data.extra);
+  return closest(ms, all, q);
 }

@@ -61,6 +61,18 @@ export function parseQuery(q: string): { text: string; year?: number } {
   return { text: ws.filter((w) => w !== y).join(" "), year: y ? Number(y) : undefined };
 }
 
+/** Nothing fits every word: the lists closest to any of them (one per subject), for "Closest matches". */
+export function closest(ms: MiniSearch<Group>, all: Map<string, Group>, q: string, n = 5): Group[] {
+  // numbers ("12") and 1–2 letter words alone would match hundreds of unrelated lists: only real words count here
+  const text = parseQuery(q).text.split(" ").filter((w) => w.length >= 3 && !digits(w)).join(" "); if (!text) return [];
+  const seen = new Set<string>(); const out: Group[] = [];
+  for (const r of ms.search(text, { combineWith: "OR", fuzzy: (t) => (digits(t) || t.length < 4 ? false : 0.3) })) {
+    const g = all.get(String(r.id)); const k = g && `${g.body_id}|${g.program_id}|${g.subject_id}`;
+    if (!g || seen.has(k!)) continue; seen.add(k!); out.push(g); if (out.length >= n) break;
+  }
+  return out;
+}
+
 /** The lists that fit the words, best first (with the year, only lists that have papers in it). */
 export function findGroups(ms: MiniSearch<Group>, all: Map<string, Group>, q: string): { g: Group; score: number; year?: number }[] {
   const { text, year } = parseQuery(q); if (!text) return [];

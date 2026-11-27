@@ -89,7 +89,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
           <div className="viewer has-doc"><PaperViews p={p} c={content} /></div>
         ) : url ? (
           <div className="viewer has-pdf">
-            <PdfPages src={url} title={`${paperTitle(p)} question paper`} openLabel={lang === "hi" ? "मूल PDF खोलें" : "Open the original PDF"} />
+            <PdfPages src={url} title={`${paperTitle(p)} question paper`} openLabel={lang === "hi" ? "मूल PDF खोलें" : "Open the original PDF"} hi={lang === "hi"} />
           </div>
         ) : null}
         <aside className="aside">

@@ -12,7 +12,7 @@ import { ensureHuman } from "./Turnstile";
 type Doc = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy: () => void };
 type PdfPage = { getViewport: (o: { scale: number }) => { width: number; height: number }; render: (o: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> }; cleanup: () => void };
 
-export default function PdfPages({ src, title, openLabel }: { src: string; title: string; openLabel: string }) {
+export default function PdfPages({ src, title, openLabel, hi = false }: { src: string; title: string; openLabel: string; hi?: boolean }) {
   const [doc, setDoc] = useState<Doc | null>(null);
   const [sizes, setSizes] = useState<number[]>([]); // height / width of each page
   const [state, setState] = useState<"wait" | "load" | "ok" | "fail">("wait");
@@ -26,28 +26,33 @@ export default function PdfPages({ src, title, openLabel }: { src: string; title
       const task = pdfjs.getDocument({ url: src, isEvalSupported: false, disableFontFace: false });
       task.onProgress = (p) => { if (p.total) setPct(Math.min(99, Math.round((p.loaded / p.total) * 100))); };
       d = await task.promise; if (!live) { d.destroy(); return; }
-      // page shapes up front (cheap), so the column has its full height before anything is drawn
+      // show the pages as soon as the first one's shape is known (the others usually match), then correct any that differ
       const first = await d.getPage(1); const v = first.getViewport({ scale: 1 }); const r = v.height / v.width;
-      const all: number[] = [r];
-      for (let i = 2; i <= d.numPages; i++) { const pg = await d.getPage(i); const vv = pg.getViewport({ scale: 1 }); all.push(vv.height / vv.width); }
-      if (!live) return; setSizes(all); setDoc(d); setState("ok");
+      if (!live) return; setSizes(Array(d.numPages).fill(r)); setDoc(d); setState("ok");
+      for (let i = 2; i <= d.numPages && live; i++) {
+        const vv = (await d.getPage(i)).getViewport({ scale: 1 }); const ri = vv.height / vv.width;
+        if (Math.abs(ri - r) > 0.01 && live) setSizes((s) => s.map((x, k) => (k === i - 1 ? ri : x)));
+      }
     })().catch(() => { if (live) setState("fail"); });
     return () => { live = false; d?.destroy(); };
   }, [src]);
 
   if (state === "fail") return (
     <div className="pv-fail">
+      {/* computers can show the PDF itself; phone browsers mostly can't inside a page, so they get the message and the button */}
       <iframe src={`${src}#view=FitH`} title={title} loading="lazy" />
+      <p className="pv-msg">{hi ? "पेपर यहाँ नहीं दिख सका। इसे अपने फ़ोन के PDF व्यूअर में खोलें।" : "The paper couldn't be shown here. Open it in your phone's PDF viewer instead."}</p>
       <a className="pv-open" href={src} target="_blank" rel="noopener">{openLabel} ↗</a>
     </div>);
   if (state !== "ok" || !doc) return (
-    <div className="pv-wait" aria-busy="true" aria-label="Loading the paper">
+    <div className="pv-wait" role="status" aria-busy="true" aria-label="Loading the paper">
       <div className="pv-sheet"><span className="sk w60" /><span className="sk w40" /><span className="sk" /><span className="sk" /><span className="sk w80" /><span className="sk" /><span className="sk w60" /></div>
       <div className="pv-bar"><i style={{ width: `${state === "load" ? Math.max(pct, 8) : 3}%` }} /></div>
+      <p className="pv-pct">{hi ? "पेपर खुल रहा है" : "Loading paper"}{state === "load" && pct > 0 ? ` · ${pct}%` : "…"}</p>
     </div>);
   return (
-    <div className="pv" aria-label={title}>
-      <div className="pv-top"><span>{sizes.length} {sizes.length === 1 ? "page" : "pages"}</span><a href={src} target="_blank" rel="noopener">{openLabel} ↗</a></div>
+    <div className="pv" role="region" aria-label={title}>
+      <div className="pv-top"><span>{sizes.length} {hi ? "पेज" : sizes.length === 1 ? "page" : "pages"}</span><a href={src} target="_blank" rel="noopener">{openLabel} ↗</a></div>
       {sizes.map((r, i) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} />)}
       <a className="pv-open" href={src} target="_blank" rel="noopener">{openLabel} ↗</a>
     </div>);

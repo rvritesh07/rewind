@@ -13,7 +13,7 @@ import { UUID } from "./util";
 import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
-import { cachedIndex, listPapers } from "./paperIndex";
+import { cachedIndex, closestLists, listPapers } from "./paperIndex";
 
 // Cloudflare data service (D1 copy, kept current by a Supabase trigger). Used only when DATA_API_URL is set; any
 // error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
@@ -112,6 +112,16 @@ async function fromIndex(f: Filters, page: number, perPage: number) {
     if (!packed) return null;
     return listPapers(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, f, page, perPage);
   } catch (e) { console.error("paper index → D1 search:", (e as Error).message); return null; }
+}
+
+/** A search found nothing: the closest lists to offer instead (empty if the cached list can't be had). */
+export async function closestToSearch(q: string) {
+  if (!DATA_API) return [];
+  try {
+    const stamp = await cachedStamp(); if (stamp === "none") return [];
+    const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]); if (!packed) return [];
+    return closestLists(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, q);
+  } catch { return []; }
 }
 
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {

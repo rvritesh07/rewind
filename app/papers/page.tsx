@@ -6,7 +6,7 @@ import QuestionSearch from "@/components/QuestionSearch";
 import SkyFinder from "@/components/sky/SkyFinder";
 import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
-import { getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
+import { closestToSearch, getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
@@ -51,6 +51,8 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   const [{ items, hasMore }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
   const t = DICT[l.lang];
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];
+  // a search that found nothing: offer the closest lists instead of a dead end
+  const near = f.q && !items.length && page === 1 ? await closestToSearch(f.q) : [];
   const shownNotes = notes.filter((n) => !f.year || n.year === f.year);
   const hi = l.lang === "hi";
   // how many papers match (exact for finder picks, from the catalog; for a text search, what this page found)
@@ -93,7 +95,11 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
             {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}
           </nav>}
         </>
-      ) : <div className="empty"><h3>{t.none}</h3><p>{t.noneSub}</p></div>}
+      ) : <div className="empty"><h2>{t.none}</h2><p>{t.noneSub}</p>
+        {near.length > 0 && <div className="near"><p className="near-h">{hi ? "सबसे क़रीबी" : "Closest matches"}</p><div className="near-list">
+          {near.map((g) => <Link key={g.id} className="near-a" href={`/papers?body=${g.body_id}&program=${g.program_id}&subject=${g.subject_id}`} prefetch={false}><b>{loc(l.lang, g.subject, g.subject_hi)}</b><small>{((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(g.body_short || g.body, loc(l.lang, g.program, g.program_hi))}</small></Link>)}
+        </div></div>}
+        {f.q && <p style={{ marginTop: 14 }}><Link className="btn" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link></p>}</div>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
       <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ body: l.body || "", course: l.program || "", semester: f.session || "", subject: l.subject || (items.length ? "" : f.q || ""), year: f.year ? String(f.year) : "" }} /></div>
     </main>

@@ -5,8 +5,8 @@ export default function NotFound() {
   return (
     <main className="wrap" style={{ paddingBlock: 60 }}>
       <NotFoundTitle />
-      <div className="empty"><h3>That page isn&apos;t here</h3><p>The paper may have been moved or removed.</p>
-        <p style={{ marginTop: 16 }}><Link className="btn btn-primary" href="/papers">Browse all papers</Link></p></div>
+      <div className="empty"><h2>That page doesn&apos;t exist</h2><p>The link may be old or mistyped.</p>
+        <p style={{ marginTop: 16, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}><Link className="btn btn-primary" href="/papers">Search papers</Link><Link className="btn" href="/">Home</Link></p></div>
     </main>
   );
 }
