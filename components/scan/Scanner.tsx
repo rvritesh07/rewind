@@ -1,18 +1,19 @@
 "use client";
 // Scan a paper with the phone's camera, page after page. The page's edges are followed live (in a worker, so the
 // view stays smooth); when the page is held still the outline locks and the picture takes itself. Every page comes
-// out straightened and cleaned, and can be cropped, turned, re-filtered or removed before it goes to the uploader.
+// out straightened, cleaned and sharpened for reading — one best version, no filters or manual cropping to fiddle with;
+// a page can only be removed before it goes to the uploader.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Found, Q4 } from "@/lib/scan/detect-core";
-import type { Img, Look } from "@/lib/scan/image-core";
+import type { Img } from "@/lib/scan/image-core";
 import type { PageOut } from "@/lib/scan/ops";
 import { job, stopWorker } from "@/lib/scan/client";
 import "./scanner.css";
 
 const MAX = 16;
-type Page = { id: string; raw: Blob; quad: Q4; rot: number; look: Look; flat: Blob; out: Blob; url: string; w: number; h: number };
-type View = "camera" | "review" | "crop";
+type Page = { id: string; out: Blob; url: string };
+type View = "camera" | "review";
 type Phase = "search" | "track" | "lock";
 const uid = () => Math.random().toString(36).slice(2);
 const FULL: Q4 = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
@@ -20,12 +21,12 @@ const FULL: Q4 = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }
 const T = {
   en: { search: "Looking for a page", track: "Hold steady", lock: "Got it", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
     shot: "Take picture", pages: (n: number) => `${n} page${n === 1 ? "" : "s"}`, done: (n: number) => `Use ${n} page${n === 1 ? "" : "s"}`, discard: "Discard",
-    sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page", looks: { auto: "Auto", gray: "Grayscale", bw: "B&W", original: "Original" } as Record<Look, string>,
+    sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page",
     cancel: "Cancel", save: "Done", whole: "No crop", detect: "Detect", max: `${MAX} pages max`, noCam: "Camera isn't available", noCamS: "Take a photo of each page instead — they'll be straightened and cleaned.",
     take: "Take a photo", choose: "Choose photos", working: "Working…", phoneCam: "Phone camera" },
   hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
     shot: "फ़ोटो लें", pages: (n: number) => `${n} पेज`, done: (n: number) => `${n} पेज इस्तेमाल करें`, discard: "हटाएँ",
-    sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें", looks: { auto: "ऑटो", gray: "ग्रे", bw: "B&W", original: "ओरिजिनल" } as Record<Look, string>,
+    sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें",
     cancel: "रद्द करें", save: "हो गया", whole: "पूरी फ़ोटो", detect: "ढूँढें", max: `ज़्यादा से ज़्यादा ${MAX} पेज`, noCam: "कैमरा उपलब्ध नहीं है", noCamS: "हर पेज की फ़ोटो लें — वे सीधी और साफ़ हो जाएँगी।",
     take: "फ़ोटो लें", choose: "फ़ोटो चुनें", working: "हो रहा है…", phoneCam: "फ़ोन कैमरा" },
 };
@@ -38,7 +39,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const [cam, setCam] = useState<"starting" | "on" | "off">("starting");
   const [phase, setPhase] = useState<Phase>("search"); const [justShot, setJustShot] = useState(false);
   const [auto, setAuto] = useState(true); const [torch, setTorch] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(0); const [look, setLook] = useState<Look>("auto");
+  const [busy, setBusy] = useState(0);
   const video = useRef<HTMLVideoElement>(null); const stream = useRef<MediaStream | null>(null);
   const card = useRef<HTMLDivElement>(null); const poly = useRef<SVGPolygonElement>(null); const svg = useRef<SVGSVGElement>(null); const tick = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLButtonElement>(null); const fileIn = useRef<HTMLInputElement>(null);
@@ -54,7 +55,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     let live = true;
     (async () => {
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 4096 }, height: { ideal: 3072 } }, audio: false });
         if (!live) { s.getTracks().forEach((x) => x.stop()); return; }
         stream.current = s; const v = video.current!; v.srcObject = s; await v.play().catch(() => {});
         const caps = (s.getVideoTracks()[0]?.getCapabilities?.() || {}) as { torch?: boolean };
@@ -82,13 +83,13 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const toCard = (q: Q4) => { const L = layout(); if (!L) return null; return q.map((p) => ({ x: L.ox + p.x * L.vw * L.s, y: L.oy + p.y * L.vh * L.s })); };
 
   // ---- a page from a full picture
-  const makePage = useCallback(async (img: Img, raw: Blob, quad: Q4 | null) => {
-    const r = await job<PageOut>({ op: "page", img, quad, look, rot: 0 }, [img.data.buffer]);
-    const [flat, out] = await Promise.all([toBlob(r.flat, 0.92), toBlob(r.out, 0.88)]);
-    const p: Page = { id: uid(), raw, quad: r.quad, rot: 0, look, flat, out, url: URL.createObjectURL(out), w: r.out.width, h: r.out.height };
+  const makePage = useCallback(async (img: Img, quad: Q4 | null) => {
+    const r = await job<PageOut>({ op: "page", img, quad, look: "auto", rot: 0 }, [img.data.buffer]);
+    const out = await toBlob(r.out, 0.9);
+    const p: Page = { id: uid(), out, url: URL.createObjectURL(out) };
     setPages((ps) => (ps.length >= MAX ? ps : [...ps, p]));
     return p;
-  }, [look]);
+  }, []);
 
   const shoot = useCallback(async () => {
     const v = video.current; if (!v || !v.videoWidth || shooting.current || pagesRef.current.length >= MAX) return;
@@ -103,19 +104,18 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     // ImageCapture asks the camera for a proper still at its full resolution (Chrome on Android; Safari has none, and
     // then the frame is used). The photo can frame a little differently from the preview, so its corners are found
     // again on the photo itself unless the shapes match.
-    let img: Img, raw: Blob;
+    let img: Img;
     const still = await takeStill(stream.current);
     if (still) {
       const pc = fitCanvas(still.bmp, still.bmp.width, still.bmp.height, 3200); still.bmp.close?.();
       if (fresh && Math.abs(pc.width / pc.height - c.width / c.height) > 0.03) fresh = null;
-      img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height }; raw = still.blob;
+      img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height };
     } else {
       img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-      raw = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.92));
     }
     armed.current = false; shotQ.current = fresh; hist.current = []; lockAt.current = 0;
     setJustShot(true); setTimeout(() => setJustShot(false), 1600);
-    try { await makePage(img, raw, fresh); } finally { shooting.current = false; setBusy((b) => b - 1); }
+    try { await makePage(img, fresh); } finally { shooting.current = false; setBusy((b) => b - 1); }
   }, [makePage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the captured page shrinks into the page stack
@@ -210,30 +210,12 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
         const c = fitCanvas(bmp, bmp.width, bmp.height, 2600); bmp.close?.();
         const img = { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-        const raw = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.9));
-        await makePage(img, raw, null);
+        await makePage(img, null);
       }
       setSel(Math.max(0, pagesRef.current.length - 1)); setView("review");
     } finally { setBusy((b) => b - 1); }
   };
 
-  // ---- editing a page
-  const redo = async (i: number, ch: Partial<Pick<Page, "quad" | "rot" | "look">>) => {
-    const p = pagesRef.current[i]; if (!p) return; setBusy((b) => b + 1);
-    try {
-      const n = { ...p, ...ch }; let flat = p.flat, outImg: Img;
-      if (ch.quad || ch.rot !== undefined) {
-        const img = await blobImg(p.raw);
-        const r = await job<PageOut>({ op: "page", img, quad: n.quad, look: n.look, rot: n.rot, exact: true }, [img.data.buffer]);
-        flat = await toBlob(r.flat, 0.92); outImg = r.out;
-      } else {
-        const fi = await blobImg(p.flat); outImg = await job<Img>({ op: "look", flat: fi, look: n.look }, [fi.data.buffer]);
-      }
-      const out = await toBlob(outImg, 0.88); URL.revokeObjectURL(p.url);
-      const np: Page = { ...n, flat, out, url: URL.createObjectURL(out), w: outImg.width, h: outImg.height };
-      setPages((ps) => ps.map((x) => (x.id === p.id ? np : x)));
-    } finally { setBusy((b) => b - 1); }
-  };
   const del = (i: number) => setPages((ps) => { const c = ps.filter((_, k) => k !== i); URL.revokeObjectURL(ps[i].url); setSel(Math.max(0, Math.min(i, c.length - 1))); if (!c.length) setView("camera"); return c; });
   const close = () => { if (pagesRef.current.length && !window.confirm(t.sure)) return; pagesRef.current.forEach((p) => URL.revokeObjectURL(p.url)); onClose(); };
   const finish = () => onDone(pages.map((p, i) => new File([p.out], `page-${String(i + 1).padStart(2, "0")}.jpg`, { type: "image/jpeg" })));
@@ -289,12 +271,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
             <span className="scn-ic ghost">{busy > 0 && <span className="scn-spin" />}</span>
           </div>
           <Pager pages={pages} sel={sel} onSel={setSel} />
-          <div className="scn-looks" role="radiogroup">
-            {(["auto", "gray", "bw", "original"] as Look[]).map((l) => <button key={l} type="button" role="radio" aria-checked={cur.look === l} className={cur.look === l ? "on" : ""} onClick={() => { setLook(l); if (cur.look !== l) void redo(sel, { look: l }); }}>{t.looks[l]}</button>)}
-          </div>
           <div className="scn-tools">
-            <button type="button" onClick={() => setView("crop")}>{I.crop}<span>{t.crop}</span></button>
-            <button type="button" onClick={() => void redo(sel, { rot: cur.rot + 1 })}>{I.rot}<span>{t.rot}</span></button>
             <button type="button" onClick={() => del(sel)}>{I.bin}<span>{t.del}</span></button>
           </div>
           <div className="scn-strip">
@@ -308,7 +285,6 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         </div>
       )}
 
-      {view === "crop" && cur && <Crop page={cur} t={t} onCancel={() => setView("review")} onSave={(q, rot) => { setView("review"); void redo(sel, { quad: q, rot }); }} />}
     </div>
   );
   return createPortal(ui, document.body);
@@ -332,55 +308,6 @@ function Pager({ pages, sel, onSel }: { pages: Page[]; sel: number; onSel: (i: n
   );
 }
 
-/** Drag the corners onto the page's edges, with a magnifier under the finger. */
-function Crop({ page, t, onCancel, onSave }: { page: Page; t: Tx; onCancel: () => void; onSave: (q: Q4, rot: number) => void }) {
-  const [q, setQ] = useState<Q4>(page.quad.map((p) => ({ ...p })) as Q4); const [rot, setRot] = useState(page.rot);
-  const [url, setUrl] = useState(""); const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  useEffect(() => {
-    const u = URL.createObjectURL(page.raw); setUrl(u); const im = new Image(); im.onload = () => setSize({ w: im.naturalWidth, h: im.naturalHeight }); im.src = u;
-    return () => URL.revokeObjectURL(u);
-  }, [page.raw]);
-  const box = useRef<HTMLDivElement>(null); const [drag, setDrag] = useState(-1);
-  const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  useEffect(() => {
-    if (!size) return;
-    const fit = () => { const b = box.current; if (!b) return; const W = b.clientWidth - 32, H = b.clientHeight - 32, s = Math.min(W / size.w, H / size.h); const w = size.w * s, h = size.h * s; setRect({ x: (b.clientWidth - w) / 2, y: (b.clientHeight - h) / 2, w, h }); };
-    fit(); addEventListener("resize", fit); return () => removeEventListener("resize", fit);
-  }, [size]);
-  const at = (e: React.PointerEvent) => { const b = box.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - b.left - rect!.x) / rect!.w)), y: Math.min(1, Math.max(0, (e.clientY - b.top - rect!.y) / rect!.h)) }; };
-  const auto = async () => {
-    const img = await blobImg(page.raw, 320); const f = await job<Found | null>({ op: "detect", img }, [img.data.buffer]); if (f) setQ(f.quad);
-  };
-  const Z = 2.6, LO = 104; const p = drag >= 0 && rect ? q[drag] : null;
-  return (
-    <div className="scn-crop">
-      <div className="scn-cbox" ref={box}
-        onPointerMove={(e) => { if (drag < 0 || !rect) return; const pt = at(e); setQ((o) => o.map((x, i) => (i === drag ? pt : x)) as Q4); }}
-        onPointerUp={() => setDrag(-1)} onPointerCancel={() => setDrag(-1)}>
-        {rect && <>
-          <img src={url} alt="" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
-          <svg className="scn-csvg" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} viewBox={`0 0 ${rect.w} ${rect.h}`} aria-hidden>
-            <path className="dim" fillRule="evenodd" d={`M0 0H${rect.w}V${rect.h}H0Z M${q.map((p) => `${p.x * rect.w} ${p.y * rect.h}`).join(" L")}Z`} />
-            <polygon points={q.map((p) => `${p.x * rect.w},${p.y * rect.h}`).join(" ")} />
-          </svg>
-          {q.map((pt, i) => <span key={i} className={`scn-handle${drag === i ? " on" : ""}`} style={{ left: rect.x + pt.x * rect.w, top: rect.y + pt.y * rect.h }}
-            onPointerDown={(e) => { setDrag(i); box.current?.setPointerCapture?.(e.pointerId); e.preventDefault(); }} />)}
-          {p && <div className="scn-loupe" style={{ left: rect.x + p.x * rect.w - LO / 2, top: rect.y + p.y * rect.h - LO - 34,
-            backgroundImage: `url(${url})`, backgroundSize: `${rect.w * Z}px ${rect.h * Z}px`, backgroundPosition: `${LO / 2 - p.x * rect.w * Z}px ${LO / 2 - p.y * rect.h * Z}px` }} aria-hidden />}
-        </>}
-      </div>
-      <div className="scn-cchips">
-        <button type="button" onClick={() => setQ(FULL.map((x) => ({ ...x })) as Q4)}>{I.full}{t.whole}</button>
-        <button type="button" onClick={() => void auto()}>{I.spark}{t.detect}</button>
-        <button type="button" onClick={() => setRot((r) => r + 1)}>{I.rot}{t.rot}{rot % 4 ? <small>{(rot % 4) * 90}°</small> : null}</button>
-      </div>
-      <div className="scn-acts">
-        <button type="button" className="scn-btn ghost" onClick={onCancel}>{t.cancel}</button>
-        <button type="button" className="scn-btn" onClick={() => onSave(q, rot)}>{t.save}</button>
-      </div>
-    </div>
-  );
-}
 
 // ---- small helpers
 const maxMove = (a: Q4, b: Q4) => Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
@@ -409,10 +336,6 @@ function toBlob(img: Img, q: number): Promise<Blob> {
   c.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
   return new Promise((r) => c.toBlob((b) => r(b!), "image/jpeg", q));
 }
-async function blobImg(b: Blob, max = 4000): Promise<Img> {
-  const bmp = await createImageBitmap(b); const c = fitCanvas(bmp, bmp.width, bmp.height, max); bmp.close?.();
-  return { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-}
 
 const sv = (d: React.ReactNode, w = 22) => <svg viewBox="0 0 24 24" width={w} height={w} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
 const I = {
@@ -423,9 +346,6 @@ const I = {
   spark: sv(<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />, 16),
   check: sv(<path d="M5 12.5l4.5 4.5L19 7.5" />, 28),
   gallery: sv(<><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-8 9" /></>, 24),
-  crop: sv(<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" />),
-  rot: sv(<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />),
   bin: sv(<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />),
   plus: sv(<path d="M12 5v14M5 12h14" />),
-  full: sv(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />, 16),
 };

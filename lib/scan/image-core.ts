@@ -103,6 +103,22 @@ function blurGrid(a: Float32Array, w: number, h: number, r: number) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < h) { s += t[yy * w + x]; c++; } } a[y * w + x] = s / c; }
 }
 
+/**
+ * Crisper letters for the reader: an unsharp mask (the picture minus a 3×3 blur of itself, added back) on brightness
+ * only, so colours don't fringe; near-white paper is left white, so camera noise on bare paper isn't sharpened into specks.
+ */
+export function sharpenPixels(src: Img, amount = 0.7): Img {
+  const { width: w, height: h, data: S } = src; const D = new Uint8ClampedArray(S.length); D.set(S);
+  const L = new Float32Array(w * h); for (let i = 0, o = 0; i < w * h; i++, o += 4) L[i] = 0.299 * S[o] + 0.587 * S[o + 1] + 0.114 * S[o + 2];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x; const l = L[i]; if (l > 246) continue;
+    const b = (L[i - w - 1] + L[i - w] + L[i - w + 1] + L[i - 1] + l + L[i + 1] + L[i + w - 1] + L[i + w] + L[i + w + 1]) / 9;
+    const d = (l - b) * amount; const o = i * 4;
+    D[o] = S[o] + d; D[o + 1] = S[o + 1] + d; D[o + 2] = S[o + 2] + d;
+  }
+  return { data: D, width: w, height: h };
+}
+
 /** Turns an image by quarter turns, clockwise. */
 export function rotatePixels(src: Img, quarter: number): Img {
   const t = ((quarter % 4) + 4) % 4; if (!t) return src;
