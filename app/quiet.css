@@ -117,17 +117,18 @@ html[data-ui="sky"] .empty h3 { font-size: 22px }
 html[data-ui="sky"] .sky-req .rq-head b { font-size: 20px }
 
 /* phones: round menu button on the left, the logo in the middle, your picture on the right (like the app mockup) */
-.um-left, .um-me { display: none }
+html[data-ui="sky"] :is(.um-left, .um-pic) { display: none !important }
 @media (max-width: 640px) {
   html[data-ui="sky"] .header .wrap { position: relative; justify-content: center }
   html[data-ui="sky"] .header .logo { position: absolute; left: 50%; transform: translateX(-50%) }
   html[data-ui="sky"] .header .um { position: static }
   html[data-ui="sky"] .header .um-btn { display: none }
-  html[data-ui="sky"] .header .um-left, html[data-ui="sky"] .header .um-me { display: inline-grid }
+  html[data-ui="sky"] .header :is(.um-left, .um-pic) { display: inline-grid !important }
   html[data-ui="sky"] .header .um-left { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 50% ; transform: translateY(-50%) }
   html[data-ui="sky"] .header .um-left:active { transform: translateY(-50%) scale(.94) }
-  html[data-ui="sky"] .header .um-me { padding: 3px; overflow: hidden }
-  html[data-ui="sky"] .header .um-me .um-av { width: 36px; height: 36px; border-radius: 50% }
+  html[data-ui="sky"] .header .um-pic { padding: 0; overflow: hidden; border: 0; background: var(--surface-2) }
+  html[data-ui="sky"] .header .um-pic .um-av { width: 44px; height: 44px; border: 0; border-radius: 50%; box-shadow: none; background: transparent }
+  html[data-ui="sky"] .header .um-pic .um-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
   html[data-ui="sky"] .header .um-left svg { width: 20px; height: 20px }
 }
 
@@ -135,10 +136,10 @@ html[data-ui="sky"] .sky-req .rq-head b { font-size: 20px }
    floating tab bar (no white strip below it); the glass search window keeps rising out of the grass */
 @media (max-width: 760px) {
   html[data-ui="sky"] .sky-home { --tabgap: calc(94px + env(safe-area-inset-bottom, 0px)) }
-  html[data-ui="sky"] .sky-hero { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: calc(var(--mz-gap) + var(--tabgap)) }
+  html[data-ui="sky"] .sky-hero { min-height: var(--hero-h, 100svh); display: flex; flex-direction: column; padding-bottom: calc(var(--mz-gap) + var(--tabgap)) }
   html[data-ui="sky"] .sky-copy { flex: 1; display: flex; flex-direction: column }
   html[data-ui="sky"] .sky-window { margin-top: auto !important }
-  html[data-ui="sky"] .sky-copy h1 { margin-top: 8vh }
+  html[data-ui="sky"] .sky-copy h1 { margin-top: calc(var(--hero-h, 100svh) * .08) }
   html[data-ui="sky"] .sky-hero :is(.hero-meadow, .meadow-still) { height: calc(var(--mz) + var(--tabgap)) }
   html[data-ui="sky"] .sky-bokeh { height: calc((var(--mz) + var(--tabgap)) * 1.25) }
   html[data-ui="sky"] .sky-window::after { height: calc((var(--mz) + var(--tabgap)) * .9) }
@@ -156,4 +157,36 @@ html[data-ui="sky"] .pop-chips { gap: 8px }
 html[data-ui="sky"] :is(h1, h2) em { color: inherit }
 html[data-ui="sky"] .legal-date { font: 400 13px var(--f-body); color: var(--ink-3) }
 /* one dark for every main button (it was navy in some places and black in others) */
-html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta) { background: #141414; border-color: #141414; color: #fff }
+html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin) { background: #141414; border-color: #141414; color: #fff }
+
+/* the menu: every icon the same soft black (no gold trophy / red heart); sign out is the one red thing, words then arrow */
+html[data-ui="sky"] :is(.um-list a > svg, .um-list .um-share > svg, .um-lb > svg, .um-heart > svg) { color: var(--ink) !important }
+html[data-ui="sky"] .um-list a:hover > svg { color: var(--ink) }
+html[data-ui="sky"] .um-out { color: #C0392B; font-weight: 600 }
+html[data-ui="sky"] .um-out svg { color: #C0392B }
+.um-scrim { touch-action: none; overscroll-behavior: contain }
+
+/* back button on every page but home. Phones: back on the left, menu + picture on the right. Computers: before the logo.
+   A paper page has its own back / share row, so the header's back steps aside there. */
+html[data-ui="sky"] .hd-back { display: inline-flex; margin-right: -8px }
+html[data-ui="sky"] body:has(.ptopbar) .hd-back { display: none }
+@media (max-width: 640px) {
+  html[data-ui="sky"] .hd-back { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 50%; transform: translateY(-50%); margin: 0 }
+  html[data-ui="sky"] .header:has(.hd-back) .um-left { position: static; transform: none }
+  html[data-ui="sky"] .header:has(.hd-back) .um-left:active { transform: scale(.94) }
+}
+
+/* one frame for every page: content starts at the same left edge as the header on wide screens. Reading pages and the
+   upload page keep their narrower measure, but sit on that edge instead of floating in the middle. */
+html[data-ui="sky"] .wrap.legal { max-width: 1140px }
+html[data-ui="sky"] .wrap.legal > * { max-width: 720px }
+html[data-ui="sky"] .wrap.up-page { max-width: 1140px; grid-template-columns: minmax(0, 920px) }
+/* section titles are titles, not posters */
+html[data-ui="sky"] :is(.sec-head h2, .sky-head h2, .section h2, .sky-dusk h2) { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2 }
+html[data-ui="sky"] .sky-head h2 { font-size: clamp(24px, 3vw, 34px) }
+
+/* admin, in the same look: phones stack the catalog's three columns; text boxes use the one font */
+@media (max-width: 760px) { html[data-ui="sky"] .admin .tree { grid-template-columns: minmax(0, 1fr) !important; display: grid } }
+html[data-ui="sky"] :is(textarea, .input, select) { font-family: var(--f-body) }
+html[data-ui="sky"] .admin .panel { border: 1px solid var(--line); box-shadow: none; border-radius: 16px }
+html[data-ui="sky"] .admin-nav button[aria-current="page"], html[data-ui="sky"] .admin-nav button.on { background: var(--surface); border: 1px solid var(--line) }

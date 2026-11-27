@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import { SavedCount } from "./ClientBits";
+import { HeaderBack, SavedCount } from "./ClientBits";
 import UserMenu from "./UserMenu";
 import type { Category } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
@@ -17,6 +17,7 @@ function lastMe(): { a?: string; i?: string } | null {
 export default function Header({ cats, lang }: { cats: Category[]; lang: Lang }) {
   return (
     <header className="header"><div className="wrap">
+      <HeaderBack lang={lang} />
       <Link href="/" className="logo" aria-label={`${SITE.name} home`}><Logo /></Link>
       <nav className="nav" aria-label="Categories">
         {cats.map((c) => <Link key={c.id} href={`/papers?category=${c.id}`}>{loc(lang, c.name, c.name_hi)}</Link>)}

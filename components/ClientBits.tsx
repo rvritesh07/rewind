@@ -110,12 +110,28 @@ export function PrintButton({ label, className = "btn dl", auto = false }: { lab
   return <button type="button" className={className} onClick={() => window.print()}>{label}</button>;
 }
 
-/** A round back button: goes back if you came from this site, otherwise to `to` (it is a plain link without JavaScript). */
+// pages visited in this tab, so Back knows whether there is a page of ours to go back to (in-app moves don't change
+// document.referrer). A move to the page before the last one is a Back: it pops instead of pushing.
+const trail: string[] = [];
+export function useTrail() {
+  const path = usePathname();
+  useEffect(() => { const here = location.pathname + location.search; if (trail[trail.length - 2] === here) trail.pop(); else if (trail[trail.length - 1] !== here) trail.push(here); }, [path]);
+}
+/** A round back button: goes back if you came from another page of this site, otherwise to `to` (a plain link without JavaScript). */
 export function BackButton({ to, label }: { to: string; label: string }) {
   const router = useRouter();
   return (
     <a className="circ" href={to} aria-label={label} onClick={(e) => {
       if (e.metaKey || e.ctrlKey) return;
-      try { if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); router.back(); } } catch { /* plain link */ }
+      let ours = trail.length > 1;
+      try { ours ||= !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch { /* plain link */ }
+      if (ours) { e.preventDefault(); router.back(); }
     }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></a>);
+}
+
+/** The header's back button: on every page except the home page. */
+export function HeaderBack({ lang }: { lang: Lang }) {
+  const path = usePathname(); useTrail();
+  if (path === "/") return null;
+  return <span className="hd-back"><BackButton to="/" label={lang === "hi" ? "वापस" : "Back"} /></span>;
 }

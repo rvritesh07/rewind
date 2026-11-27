@@ -29,7 +29,7 @@ const I = {
   up: <path d="M12 16V4m0 0-5 5m5-5 5 5M5 20h14" />,
   grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
   share: <><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></>,
-  out: <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" />,
+  out: <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 7l5 5-5 5M20 12H9" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
   moon: <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />,
   auto: <><circle cx="12" cy="12" r="9" /><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor" stroke="none" /></>,
@@ -89,11 +89,10 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
     const down = (e: MouseEvent) => { const n = e.target as Element; if (!panel.current?.contains(n) && !n.closest?.(".um-trig")) setOpen(false); };
     document.addEventListener("keydown", key); document.addEventListener("mousedown", down);
-    // the page behind stays put while you scroll inside the menu
-    const de = document.documentElement; const y = window.scrollY; const prev = [de.style.overflow, document.body.style.overflow];
-    de.style.overflow = "hidden"; document.body.style.overflow = "hidden";
-    setTimeout(() => panel.current?.querySelector<HTMLElement>("a,button")?.focus(), 30);
-    return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); de.style.overflow = prev[0]; document.body.style.overflow = prev[1]; if (window.scrollY !== y) window.scrollTo(0, y); };
+    // the page behind is not locked by changing its overflow (that made it jump up and down); the scrim and the panel
+    // keep scrolling to themselves (touch-action / overscroll-behavior in quiet.css)
+    setTimeout(() => panel.current?.querySelector<HTMLElement>("a,button")?.focus({ preventScroll: true }), 30);
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); };
   }, [open]);
 
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
@@ -118,7 +117,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
         {av}
       </button>
       <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}><Ic d={I.menu} /></button>
-      <button type="button" className={`circ um-trig um-me${shown.signed ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>{av}</button>
+      <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}`} aria-label={t.account}>{av}</Link>
       {ready && createPortal(<>
       {open && <div className="um-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
       <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
@@ -177,7 +176,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
           <button type="button" className="um-app-btn" onClick={install} aria-expanded={tip ? true : undefined}>{t.instBtn}</button>
           {tip && <p className="um-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
         </div>}
-        {user && <button type="button" className="um-out" onClick={signOut}><Ic d={I.out} />{t.out}</button>}
+        {user && <button type="button" className="um-out" onClick={signOut}>{t.out}<Ic d={I.out} /></button>}
       </div></>, document.body)}
     </div>
   );
