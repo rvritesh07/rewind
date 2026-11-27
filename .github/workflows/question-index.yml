@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 40
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }} # the site accepts either key for files (scripts/siteFiles.ts)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

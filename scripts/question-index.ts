@@ -6,14 +6,13 @@ import { createHash } from "node:crypto";
 import { d1All } from "../lib/d1";
 import { flatten, packVectors, repeats, DIM, type Shard } from "../lib/questions";
 import type { PaperContent } from "../lib/rebuild/types";
-import { SITE, presign } from "./siteFiles";
+import { presign, sitePost } from "./siteFiles";
 
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
-const KEY = () => (process.env.DATA_SYNC_KEY || "").trim();
 type Row = { id: string; subject_id: string; year: number; variant: string; content: string; rid: number };
 
 async function readJSON<T>(path: string): Promise<T | null> {
-  const l = await fetch(`${SITE}/api/storage/presign`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${KEY()}` }, body: JSON.stringify({ path, get: true }) });
+  const l = await sitePost("/api/storage/presign", { path, get: true });
   const j = (await l.json().catch(() => ({}))) as { url?: string }; if (!j.url) return null;
   const r = await fetch(j.url); return r.ok ? ((await r.json()) as T) : null;
 }
