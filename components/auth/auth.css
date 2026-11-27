@@ -116,3 +116,6 @@
 /* Google's button draws itself a moment later: its space is fixed so nothing below it moves */
 .si-google { height: 44px; min-height: 0; overflow: hidden; align-content: center }
 .si-google .ac-gsi { min-height: 0; height: 44px }
+/* an error never widens the page on a phone (a long word or link wraps inside the box) */
+.si-err, .si-ok, .si-ferr { overflow-wrap: anywhere; min-width: 0 }
+.ac-gsi { max-width: 100%; overflow: hidden }

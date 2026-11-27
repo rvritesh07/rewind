@@ -25,7 +25,7 @@ const T = {
     rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in",
     change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
     fine: "We never share your email.",
-    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", cap: "Just a second — finishing a quick security check. Tap again." },
+    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", busy: "Rewind is busy right now. Please try again in a little while.", cap: "Just a second — finishing a quick security check. Tap again." },
   },
   hi: {
     startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "साइन इन करें या अकाउंट बनाएँ", upS: "दोनों के लिए एक ही ईमेल। मुफ़्त, बस कुछ ही पल में।",
@@ -40,7 +40,7 @@ const T = {
     rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें",
     change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
     fine: "आपका ईमेल किसी से शेयर नहीं होता।",
-    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
+    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", busy: "Rewind अभी व्यस्त है। थोड़ी देर बाद फिर कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
   },
 };
 
@@ -93,7 +93,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     if (s.includes("rate") || s.includes("too many") || s.includes("seconds")) return t.err.rate;
     if (s.includes("captcha")) return t.err.cap;
     if (s.includes("invalid") && s.includes("email")) return t.err.email;
-    return m || t.err.generic;
+    if (s.includes("busy") || s.includes("exceeded") || s.includes("limit")) return t.err.busy;
+    // our own plain sentences pass through; anything technical (error codes, links, SQL) never reaches the screen
+    return m && !/_ERROR|https?:|sql|\bd1\b|exception|undefined|null/i.test(m) && m.length < 160 ? m : t.err.generic;
   };
   const run = async (fn: () => Promise<void>, needsCap = true) => {
     if (busy) return;

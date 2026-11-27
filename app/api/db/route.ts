@@ -3,6 +3,7 @@ import { getPapersByIds } from "@/lib/data";
 import { RPCS, TABLES, type Spec } from "@/lib/db/spec";
 import { CORE_ON, CORE_TABLES, coreRpc, d1For, hasCoreRpc } from "@/lib/coreDb";
 import { isAdminRole, isStaff, who } from "@/lib/whoServer";
+import { publicError } from "@/lib/publicError";
 
 // Runs a browser's database request (lib/db/client.ts) as that signed-in person: the same access rules apply as
 // when the browser talked to Supabase directly. Catalogue / paper tables live on Cloudflare D1 now: for those the same
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
     if (s.rpc === "papers_by_ids") return out({ data: await getPapersByIds(Array.isArray(s.args?.p_ids) ? (s.args!.p_ids as unknown[]).map(String).slice(0, 500) : []), error: null });
     return bad(s.rpc ? "Unknown function" : "Unknown table");
   } catch (e) {
-    return NextResponse.json({ data: null, error: { message: (e as Error).message } }, { status: 500 });
+    return NextResponse.json({ data: null, error: { message: publicError(e, "db") } }, { status: 503 });
   }
 }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

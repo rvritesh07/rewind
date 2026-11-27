@@ -4,6 +4,7 @@ import { mailOn, sendLink } from "@/lib/mail";
 import { d1Run } from "@/lib/d1";
 import { turnstileOn, verifyTurnstile } from "@/lib/human";
 import { createClient } from "@supabase/supabase-js";
+import { publicError } from "@/lib/publicError";
 
 // Rewind's own sign-in (see lib/auth.ts). Errors use the same wording the old sign-in service used, so the sign-in
 // screens show the same friendly messages. Every answer that signs someone in carries { session }.
@@ -104,5 +105,5 @@ export async function POST(req: Request, { params }: { params: { action: string 
       }
       default: return fail("Unknown action", 404);
     }
-  } catch (e) { console.error("auth", a, (e as Error).message); return fail((e as Error).message || "Something went wrong", 500); }
+  } catch (e) { return fail(publicError(e, `auth ${a}`), 503); }
 }

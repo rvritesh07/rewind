@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { d1All, d1Batch, marks } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
+import { publicError } from "@/lib/publicError";
 
 // A signed-in student's saved papers, kept on Cloudflare D1.
 // POST { merge: [ids] } → adds this device's saves (published papers only) and returns the whole list, newest first.
@@ -23,5 +24,5 @@ export async function POST(req: Request) {
     if (stmts.length) await d1Batch(stmts);
     const rows = await d1All<{ paper_id: string }>("SELECT s.paper_id FROM saved_papers s JOIN papers p ON p.id = s.paper_id WHERE s.user_id = ? AND p.published ORDER BY s.created_at DESC", [w.uid]);
     return NextResponse.json({ ids: rows.map((r) => r.paper_id) }, { headers: { "cache-control": "no-store" } });
-  } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  } catch (e) { return NextResponse.json({ error: publicError(e, "saved") }, { status: 503 }); }
 }
