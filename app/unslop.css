@@ -197,3 +197,35 @@ html[data-ui="sky"] .rv-fab:active { transform: scale(.96) }
 .add-picked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px }
 .ii2 .ii-reason { display: table }
 html[data-ui="sky"] .nav-badge { background: var(--sun); color: #0E2240 }
+
+/* admin round 2: phone fit, PDF thumbnails, press feedback, publish states */
+.ii-main { min-width: 0 }
+.ii-pdf { position: relative; overflow: hidden }
+.ii-pdf img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #fff }
+.ii-pdf span { position: relative }
+.ii-pdf.has span { background: color-mix(in srgb, var(--ink) 88%, transparent) }
+.ii-err { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #fdecea; color: #8a1c12; font-size: 14px }
+.ii-done { display: flex; align-items: center; gap: 10px; padding: 14px 18px !important; color: var(--ink-2); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation: iiIn .18s var(--ease) }
+.ii-done span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .ii-done b { color: var(--ink) }
+.ii-reason b { margin-right: .3em }
+.ii-done.ok { background: #e8f5ec; border-color: #b7dcc3; color: #1f7a45 }
+.ii-spin { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--ink); animation: iiSpin .7s linear infinite }
+@keyframes iiSpin { to { transform: rotate(360deg) } }
+@keyframes iiIn { from { opacity: .4 } }
+.admin [data-inbox-top] { scroll-margin-top: 140px }
+.admin :is(.btn, .seg2 button, .seg button, .admin-nav button, .ii-pdf) { -webkit-tap-highlight-color: transparent; transition: transform .08s var(--ease), background-color .15s var(--ease), filter .15s var(--ease) }
+.admin :is(.btn, .seg2 button, .seg button, .admin-nav button, .ii-pdf):active:not(:disabled) { transform: scale(.97); filter: brightness(.92) }
+.admin .btn:disabled { opacity: .55; cursor: not-allowed }
+@media (prefers-reduced-motion: reduce) { .ii-spin { animation-duration: 2s } .admin :is(.btn, .seg2 button, .seg button, .admin-nav button, .ii-pdf):active { transform: none } }
+@media (max-width: 900px) { .admin-pick { position: relative; top: auto } }
+@media (max-width: 760px) {
+  .ii2 { grid-template-columns: minmax(0, 1fr); gap: 12px }
+  .ii-pdf { height: 120px; align-items: flex-end }
+  .ii2 .form-grid { grid-template-columns: minmax(0, 1fr) }
+  .ii2 .ii-top > div, .ii-title { min-width: 0; overflow-wrap: anywhere }
+  .ii-links { width: 100% }
+  .inbox-tools > * { flex: 1 1 auto }
+  .inbox-from { flex-basis: 100% }
+  .pager .hint { order: -1; flex-basis: 100%; text-align: center }
+  .pager .btn { flex: 1 }
+}

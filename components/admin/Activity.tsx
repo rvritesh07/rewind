@@ -1,6 +1,6 @@
 "use client";
-// The admin panel's activity strip: a thin bar at the top while anything is loading or saving, a small note that says
-// what is going on (and when it is taking long), and a short red note when a request fails. Counts every call the
+// The admin panel's activity strip: a thin bar at the top while anything is loading or saving, and a short red note
+// when a request fails. Counts every call the
 // panel makes to the site's own /api routes.
 import { useEffect, useRef, useState } from "react";
 
@@ -31,14 +31,11 @@ export default function Activity() {
   }, []);
   useEffect(() => { if (!fail) return; const t = setTimeout(() => setFail(null), 6000); return () => clearTimeout(t); }, [fail]);
   const list = [...live.values()]; const oldest = list.reduce((a, x) => Math.min(a, x.at), Infinity);
-  const secs = list.length ? Math.floor((Date.now() - oldest) / 1000) : 0;
   const shown = list.length > 0 && Date.now() - oldest > 150;
-  const main = list.length ? list.sort((a, b) => a.at - b.at)[0].what : "";
   return (
     <>
       <div className={`act-bar${shown ? " on" : ""}`} aria-hidden="true" />
       <div className="act-note" role="status" aria-live="polite">
-        {shown && <span className="act-pill">{main}{list.length > 1 ? ` + ${list.length - 1} more` : ""}{secs >= 5 ? ` · ${secs}s — still working` : "…"}</span>}
         {fail && <span className="act-pill bad">{fail.what} failed{fail.status ? ` (error ${fail.status})` : " (no connection)"}. Try again.</span>}
       </div>
     </>
