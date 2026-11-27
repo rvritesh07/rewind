@@ -24,6 +24,13 @@ const nextConfig = {
     ];
   },
   // pdf.js (the in-page paper viewer) has an optional Node-only "canvas" dependency the browser build never uses
-  webpack(config) { config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false }; return config; },
+  // ONNX Runtime (scanner corner model, question-search embeddings): one plain WebAssembly CPU build for everything,
+  // its engine file served from /ort/ (scripts/copy-ort.mjs). transformers.js asks for the WebGPU build, whose engine
+  // is twice the size; the CPU one is plenty for these small models.
+  webpack(config) {
+    const ortWasm = new URL("./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs", import.meta.url).pathname;
+    config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false, "onnxruntime-web/webgpu$": ortWasm, "onnxruntime-web/wasm$": ortWasm, "onnxruntime-web$": ortWasm };
+    return config;
+  },
 };
 export default nextConfig;

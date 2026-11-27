@@ -121,7 +121,11 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     setJustShot(true); setTimeout(() => setJustShot(false), 1600);
     // the camera is free again at once; the page is straightened and cleaned in the background
     shooting.current = false;
-    try { await makePage(img, quad, hint); } finally { setBusy((b) => b - 1); }
+    try {
+      // no corners from the live view: ask the corner model on the picture itself (the edge finder tries again too)
+      if (!quad) quad = await corners(still ? null : c, img);
+      await makePage(img, quad, hint);
+    } finally { setBusy((b) => b - 1); }
   }, [makePage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the captured page shrinks into the page stack
@@ -145,7 +149,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   // ---- live edge finding: one frame at a time through the worker
   useEffect(() => {
     if (view !== "camera" || cam !== "on") return;
-    let stop = false; const small = document.createElement("canvas"); const sx = small.getContext("2d", { willReadFrequently: true })!;
+    let stop = false, lastAlign = 0; const small = document.createElement("canvas"); const sx = small.getContext("2d", { willReadFrequently: true })!;
     const loop = async () => {
       while (!stop) {
         const v = video.current; const t0 = performance.now();
@@ -153,7 +157,13 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
           const W = 256, H = Math.round((v.videoHeight / v.videoWidth) * W);
           if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
           sx.drawImage(v, 0, 0, W, H); const d = sx.getImageData(0, 0, W, H);
-          const f = await job<Found | null>({ op: "detect", img: { data: d.data, width: W, height: H } }, [d.data.buffer]).catch(() => null);
+          let f = await job<Found | null>({ op: "detect", img: { data: d.data, width: W, height: H } }, [d.data.buffer]).catch(() => null);
+          // the edge finder isn't sure: the corner model has a look at the same frame (at most twice a second)
+          if ((!f || f.score < 0.6) && performance.now() - lastAlign > 500) {
+            lastAlign = performance.now(); const d2 = sx.getImageData(0, 0, W, H);
+            const a = await job<Found | null>({ op: "align", img: { data: d2.data, width: W, height: H } }, [d2.data.buffer]).catch(() => null);
+            if (a) f = { quad: a.quad, score: Math.max(0.66, Math.min(0.9, a.score)) };
+          }
           if (stop) return; react(f);
         }
         await new Promise((r) => setTimeout(r, Math.max(16, 90 - (performance.now() - t0))));
@@ -218,7 +228,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
         const c = fitCanvas(bmp, 2600); bmp.close?.();
         const img = { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-        await makePage(img, null);
+        await makePage(img, await corners(c, img));
       }
       setSel(Math.max(0, pagesRef.current.length - 1)); setView("review");
     } finally { setBusy((b) => b - 1); }
@@ -331,6 +341,15 @@ async function takeStill(s: MediaStream | null): Promise<ImageBitmap | null> {
     if (!blob || blob.size < 20_000) return null;
     return await createImageBitmap(blob, { imageOrientation: "from-image" } as ImageBitmapOptions);
   } catch { return null; }
+}
+/** The corner model's answer for a picture (from its canvas, or from its pixels), or null. */
+async function corners(c: HTMLCanvasElement | null, img: Img): Promise<Q4 | null> {
+  const s = document.createElement("canvas"); s.width = 256; s.height = 256; const x = s.getContext("2d", { willReadFrequently: true })!;
+  if (c) x.drawImage(c, 0, 0, 256, 256);
+  else { const t = document.createElement("canvas"); t.width = img.width; t.height = img.height; t.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0); x.drawImage(t, 0, 0, 256, 256); }
+  const d = x.getImageData(0, 0, 256, 256);
+  const f = await job<Found | null>({ op: "align", img: { data: d.data, width: 256, height: 256 } }, [d.data.buffer]).catch(() => null);
+  return f?.quad ?? null;
 }
 /** A picture on a canvas no bigger than max on its long side; turn: a quarter turn clockwise. */
 function fitCanvas(src: ImageBitmap, max: number, turn = false) {

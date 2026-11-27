@@ -19,12 +19,13 @@ function get(lane: Lane): Worker | null {
 }
 
 export async function job<T>(j: Job, transfer: Transferable[] = []): Promise<T> {
-  const w = get(j.op === "detect" ? "live" : "page");
+  const w = get(j.op === "detect" || j.op === "align" ? "live" : "page"); // the corner model is loaded once, in the live worker
   if (w) {
     try {
       return await new Promise<T>((ok, bad) => { const id = ++seq; waiting.set(id, { ok: ok as (v: unknown) => void, bad }); w.postMessage({ id, ...j }, transfer); });
     } catch { /* fall through to the main thread */ }
   }
+  if (j.op === "align") return (await (await import("./aligner")).align(j.img)) as T;
   const { run } = await import("./ops"); return run(j).out as T;
 }
 export function stopWorker() { for (const k of Object.keys(workers) as Lane[]) { workers[k]?.terminate(); delete workers[k]; } waiting.clear(); }

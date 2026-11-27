@@ -1,0 +1,2 @@
+{ "name": "onnxruntime-node", "version": "1.30.0", "private": true, "main": "index.js",
+  "description": "Stand-in: Rewind runs transformers.js only in the browser (onnxruntime-web). The real package is 288 MB of native binaries plus a download at install time." }
