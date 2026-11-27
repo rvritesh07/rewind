@@ -115,3 +115,45 @@ html[data-ui="sky"] .sky-ask button { border-radius: 50% }
 html[data-ui="sky"] :is(.empty h3, .sky-home h1, .sky-home h2, .sky-log .top b, .sky-req .rq-head b, .rv-wrap .rv-hello h3) { font-family: var(--f-body); font-weight: 600; letter-spacing: -.025em }
 html[data-ui="sky"] .empty h3 { font-size: 22px }
 html[data-ui="sky"] .sky-req .rq-head b { font-size: 20px }
+
+/* phones: round menu button on the left, the logo in the middle, your picture on the right (like the app mockup) */
+.um-left, .um-me { display: none }
+@media (max-width: 640px) {
+  html[data-ui="sky"] .header .wrap { position: relative; justify-content: center }
+  html[data-ui="sky"] .header .logo { position: absolute; left: 50%; transform: translateX(-50%) }
+  html[data-ui="sky"] .header .um { position: static }
+  html[data-ui="sky"] .header .um-btn { display: none }
+  html[data-ui="sky"] .header .um-left, html[data-ui="sky"] .header .um-me { display: inline-grid }
+  html[data-ui="sky"] .header .um-left { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); top: 50% ; transform: translateY(-50%) }
+  html[data-ui="sky"] .header .um-left:active { transform: translateY(-50%) scale(.94) }
+  html[data-ui="sky"] .header .um-me { padding: 3px; overflow: hidden }
+  html[data-ui="sky"] .header .um-me .um-av { width: 36px; height: 36px; border-radius: 50% }
+  html[data-ui="sky"] .header .um-left svg { width: 20px; height: 20px }
+}
+
+/* home on phones: the first screen is all sky and grass down to the bottom edge, so the grass also shows under the
+   floating tab bar (no white strip below it); the glass search window keeps rising out of the grass */
+@media (max-width: 760px) {
+  html[data-ui="sky"] .sky-home { --tabgap: calc(94px + env(safe-area-inset-bottom, 0px)) }
+  html[data-ui="sky"] .sky-hero { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: calc(var(--mz-gap) + var(--tabgap)) }
+  html[data-ui="sky"] .sky-copy { flex: 1; display: flex; flex-direction: column }
+  html[data-ui="sky"] .sky-window { margin-top: auto !important }
+  html[data-ui="sky"] .sky-copy h1 { margin-top: 8vh }
+  html[data-ui="sky"] .sky-hero :is(.hero-meadow, .meadow-still) { height: calc(var(--mz) + var(--tabgap)) }
+  html[data-ui="sky"] .sky-bokeh { height: calc((var(--mz) + var(--tabgap)) * 1.25) }
+  html[data-ui="sky"] .sky-window::after { height: calc((var(--mz) + var(--tabgap)) * .9) }
+}
+
+/* the AI button sits clear of the floating tab bar (and of the paper's Download bar) */
+@media (max-width: 760px) {
+  html[data-ui="sky"] .rv-dock.any { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+  html[data-ui="sky"] .rv-dock:not(.any) { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) }
+}
+
+/* audit fixes: quiet chips everywhere, no accent-coloured words in titles, no typewriter dates */
+html[data-ui="sky"] :is(.yc, .pop-chips .yc) { font: 500 13.5px/1.2 var(--f-body); border-radius: 18px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); color: var(--ink) }
+html[data-ui="sky"] .pop-chips { gap: 8px }
+html[data-ui="sky"] :is(h1, h2) em { color: inherit }
+html[data-ui="sky"] .legal-date { font: 400 13px var(--f-body); color: var(--ink-3) }
+/* one dark for every main button (it was navy in some places and black in others) */
+html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta) { background: #141414; border-color: #141414; color: #fff }

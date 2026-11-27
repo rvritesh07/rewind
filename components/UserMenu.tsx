@@ -87,7 +87,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
-    const down = (e: MouseEvent) => { const n = e.target as Node; if (!panel.current?.contains(n) && !btn.current?.contains(n)) setOpen(false); };
+    const down = (e: MouseEvent) => { const n = e.target as Element; if (!panel.current?.contains(n) && !n.closest?.(".um-trig")) setOpen(false); };
     document.addEventListener("keydown", key); document.addEventListener("mousedown", down);
     // the page behind stays put while you scroll inside the menu
     const de = document.documentElement; const y = window.scrollY; const prev = [de.style.overflow, document.body.style.overflow];
@@ -108,12 +108,17 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
   }, [user, avatar, initial]);
   const shown = user === undefined && me ? { signed: true, a: me.a, i: me.i || "" } : { signed: !!user, a: avatar, i: initial };
 
+  const av = <span className="um-av" aria-hidden="true">{shown.signed ? (shown.a ? <img src={shown.a} alt="" referrerPolicy="no-referrer" /> : shown.i) : user === undefined ? null : <Ic d={I.user} />}</span>;
   return (
     <div className="um">
-      <button ref={btn} type="button" className={`um-btn${shown.signed ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
+      {/* computers: one pill (menu + picture). Phones: a round menu button on the left and a round picture on the right
+          (quiet.css places them); all three open the same menu */}
+      <button ref={btn} type="button" className={`um-btn um-trig${shown.signed ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
         <Ic d={I.menu} />
-        <span className="um-av" aria-hidden="true">{shown.signed ? (shown.a ? <img src={shown.a} alt="" referrerPolicy="no-referrer" /> : shown.i) : user === undefined ? null : <Ic d={I.user} />}</span>
+        {av}
       </button>
+      <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}><Ic d={I.menu} /></button>
+      <button type="button" className={`circ um-trig um-me${shown.signed ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>{av}</button>
       {ready && createPortal(<>
       {open && <div className="um-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
       <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
