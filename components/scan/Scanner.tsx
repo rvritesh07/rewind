@@ -22,12 +22,12 @@ const T = {
     shot: "Take picture", pages: (n: number) => `${n} page${n === 1 ? "" : "s"}`, done: (n: number) => `Use ${n} page${n === 1 ? "" : "s"}`, discard: "Discard",
     sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page", looks: { auto: "Auto", gray: "Grayscale", bw: "B&W", original: "Original" } as Record<Look, string>,
     cancel: "Cancel", save: "Done", whole: "No crop", detect: "Detect", max: `${MAX} pages max`, noCam: "Camera isn't available", noCamS: "Take a photo of each page instead — they'll be straightened and cleaned.",
-    take: "Take a photo", choose: "Choose photos", working: "Working…" },
+    take: "Take a photo", choose: "Choose photos", working: "Working…", phoneCam: "Phone camera" },
   hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
     shot: "फ़ोटो लें", pages: (n: number) => `${n} पेज`, done: (n: number) => `${n} पेज इस्तेमाल करें`, discard: "हटाएँ",
     sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें", looks: { auto: "ऑटो", gray: "ग्रे", bw: "B&W", original: "ओरिजिनल" } as Record<Look, string>,
     cancel: "रद्द करें", save: "हो गया", whole: "पूरी फ़ोटो", detect: "ढूँढें", max: `ज़्यादा से ज़्यादा ${MAX} पेज`, noCam: "कैमरा उपलब्ध नहीं है", noCamS: "हर पेज की फ़ोटो लें — वे सीधी और साफ़ हो जाएँगी।",
-    take: "फ़ोटो लें", choose: "फ़ोटो चुनें", working: "हो रहा है…" },
+    take: "फ़ोटो लें", choose: "फ़ोटो चुनें", working: "हो रहा है…", phoneCam: "फ़ोन कैमरा" },
 };
 type Tx = typeof T.en;
 
@@ -250,6 +250,8 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
             <div className="scn-tops">
               {torch !== null && <button type="button" className={`scn-ic${torch ? " on" : ""}`} onClick={() => setTorchOn(!torch)} aria-pressed={!!torch} aria-label={t.flash}>{I.bolt}</button>}
               <button type="button" className={`scn-auto${auto ? " on" : ""}`} onClick={() => setAuto((a) => !a)} aria-pressed={auto}>{I.spark}{t.auto}</button>
+              {/* the phone's own camera app: its full-quality photo, then straightened and cleaned here like any page */}
+              <label className="scn-auto scn-native">{t.phoneCam}<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { fromFiles(e.target.files); e.target.value = ""; }} /></label>
             </div>
           </div>
           <div className="scn-card" ref={card}>

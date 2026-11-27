@@ -103,7 +103,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
             <dt>{t.year}</dt><dd>{p.year}</dd><dt>{t.session}</dt><dd>{p.variant}</dd><dt>{t.language}</dt><dd>{p.language}</dd>
             {source && <><dt>{hi ? "स्रोत" : "Source"}</dt><dd>{source}</dd></>}
           </dl>
-          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`}>{r.label}</Link>)}</div></>}
+          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`} prefetch={false}>{r.label}</Link>)}</div></>}
           <Link className="p-report" href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
           <a className="p-report" href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}

@@ -9,7 +9,8 @@ import { firstPageThumb } from "@/lib/crawler/pdfsplit";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 const MAX = 30 * 1024 * 1024; // a bigger PDF isn't worth drawing just for a thumbnail
-const none = (status: number) => new NextResponse(null, { status, headers: { "cache-control": "public, max-age=3600, s-maxage=86400" } });
+// a miss is kept only briefly: it may be a passing failure (database or storage busy), not a paper without a file
+const none = (status: number) => new NextResponse(null, { status, headers: { "cache-control": "public, max-age=300, s-maxage=600" } });
 
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const p = await getPaper(params.id);

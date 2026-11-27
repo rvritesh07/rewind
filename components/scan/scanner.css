@@ -91,3 +91,4 @@
 .scn-nocam .scn-btn { width: min(320px, 100%) }
 @media (min-width: 760px) { .scn-card { margin: 0 auto; width: min(100% - 20px, 720px) } }
 @media (prefers-reduced-motion: reduce) { .scn-ghost { display: none } .scn-dot { animation: none } }
+.scn-native { cursor: pointer; -webkit-tap-highlight-color: transparent }

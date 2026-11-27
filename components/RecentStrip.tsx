@@ -25,6 +25,6 @@ export function RecentStrip({ lang }: { lang: Lang }) {
   return (
     <div className="recent-strip" aria-label={hi ? "हाल में खोले गए पेपर" : "Recently opened papers"}>
       <div className="rs-head"><b>{hi ? "जहाँ छोड़ा था, वहीं से" : "Pick up where you left off"}</b></div>
-      <ul>{list.map((r) => <li key={r.id}><Link href={`/paper/${r.id}`}><b>{r.title}</b><small>{r.sub}</small></Link></li>)}</ul>
+      <ul>{list.map((r) => <li key={r.id}><Link href={`/paper/${r.id}`} prefetch={false}><b>{r.title}</b><small>{r.sub}</small></Link></li>)}</ul>
     </div>);
 }

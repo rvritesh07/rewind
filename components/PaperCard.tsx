@@ -16,7 +16,8 @@ export default function PaperCard({ p, i = 0, lang, known = {}, save = false }: 
     .filter(Boolean).filter((x, k, a) => a.indexOf(x) === k).join(" · ");
   return (
     <article className="prow" style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
-      <Link className="pr-a" href={`/paper/${p.id}`}>
+      {/* prefetch off: a list would otherwise build every paper page in advance (each one reads the database) */}
+      <Link className="pr-a" href={`/paper/${p.id}`} prefetch={false}>
         {/* the first page, so papers with the same name ("Question Paper") can be told apart at a glance */}
         <span className="pr-th" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} fallback={DOC} /> : DOC}</span>
         <span className="pr-t"><b>{loc(lang, p.subject, p.subject_hi)}</b>{meta && <small>{meta}</small>}</span>
