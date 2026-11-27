@@ -15,7 +15,9 @@ type Sug = { key: string; label: string; sub: string; href: string; n: number };
 
 export function useSuggestions(q: string, lang: Lang): Sug[] {
   const facets = useCatalog() as Facet[] | null;
-  const idx = useMemo(() => { if (!facets?.length) return null; const gs = groups(facets); return { ms: makeIndex(gs), all: new Map(gs.map((g) => [g.id, g])) }; }, [facets]);
+  // built the first time something is typed, not on every page load (a few thousand entries: ~0.1 s on a slow phone)
+  const typed = useRef(false); if (q.trim()) typed.current = true; // and kept after that
+  const idx = useMemo(() => { if (!facets?.length || !typed.current) return null; const gs = groups(facets); return { ms: makeIndex(gs), all: new Map(gs.map((g) => [g.id, g])) }; }, [facets, typed.current]); // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
     if (!idx || !q.trim()) return [];
     // the index has one entry per session; a suggestion is one per board · class · subject

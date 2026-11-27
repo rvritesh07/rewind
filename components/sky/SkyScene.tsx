@@ -19,7 +19,7 @@ const PROF: Record<string, (u: number) => number> = {
   bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
-const GRASS_JS = "/sky/meadow.js?v=3";
+const GRASS_JS = "/sky/meadow.js?v=4";
 const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow||c.clientWidth<2)return;
 var small=innerWidth<700,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
 var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return;
