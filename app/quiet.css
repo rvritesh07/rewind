@@ -270,3 +270,14 @@ html[data-ui="sky"] :is(.pr-a, .qs-list a, .near-a, .um-list a):focus-visible { 
 html.admin-on .lang button { min-height: 36px }
 html.admin-on details > summary { padding-block: 8px }
 html.admin-on .lang.nf-who { display: flex; flex-wrap: wrap; border-radius: 18px; gap: 2px }
+
+/* paper page, phones: the bottom bar steps aside while the page's own download button is on screen (PaperBar) */
+.pact { transition: transform .25s ease, opacity .2s ease, visibility .25s }
+.pact[data-off] { transform: translateY(130%); opacity: 0; visibility: hidden }
+/* the "Saved" note sits above the bar while the bar shows, and stays out of the share sheet's way */
+@media (max-width: 980px) { body:has(.pact:not([data-off])) .sbox.ok { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) } }
+body:has(.shs-wrap) .sbox.ok { opacity: 0 }
+/* "Popular" chips scroll sideways on phones: the right edge fades so the row reads as "more this way" */
+@media (max-width: 760px) { html[data-ui="sky"] .pop-chips { padding-right: 40px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent) } }
+/* lists on desktop: a readable column, not rows stretched across the whole screen */
+@media (min-width: 981px) { main.wrap.lists { max-width: 792px } }

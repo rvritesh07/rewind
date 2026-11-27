@@ -143,3 +143,15 @@ export function PaperThumb({ id, fallback }: { id: string; fallback: React.React
   useEffect(() => { const i = ref.current; if (i && i.complete && i.naturalWidth === 0) setBad(true); }, []);
   return bad ? <>{fallback}</> : <img ref={ref} src={`/api/thumb/${id}`} alt="" loading="lazy" decoding="async" width={44} height={58} onError={() => setBad(true)} />;
 }
+
+/** The paper's bottom bar on phones (download, save). Steps aside while the page's own download button is on screen,
+ *  so there are never two "Download PDF" buttons at once. */
+export function PaperBar({ label, children }: { label: string; children: React.ReactNode }) {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const own = document.querySelector(".aside .dl"); if (!own) return;
+    const io = new IntersectionObserver(([e]) => setOff(e.isIntersecting)); io.observe(own);
+    return () => io.disconnect();
+  }, []);
+  return <div className="pact" role="toolbar" aria-label={label} data-off={off || undefined}>{children}</div>;
+}

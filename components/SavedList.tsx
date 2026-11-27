@@ -24,7 +24,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
     }, () => { try { setRows((JSON.parse(localStorage.getItem("rw.saved.rows") || "[]") as Paper[]).filter((p) => ids.includes(p.id))); } catch { setRows([]); } });
   }, [ids]);
   return (
-    <main className="wrap">
+    <main className="wrap lists">
       <div className="ptop"><h1>{t.savedTitle}</h1><p className="sub">{rows?.length ? t.count(rows.length) : (lang === "hi" ? "रिवीज़न के लिए पेपर यहाँ रखें" : "Keep papers here for revision")}</p>{!signedIn && <Link href="/account?mode=signin&next=/saved" className="sync-link">{t.syncLink}</Link>}</div>
       <div style={{ marginTop: 20 }}>
         {rows === null ? <p className="hint">…</p> : rows.length === 0 ? <div className="empty sv-empty">

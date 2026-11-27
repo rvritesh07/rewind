@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PaperCard from "@/components/PaperCard";
-import { BackButton, SaveButton } from "@/components/ClientBits";
+import { BackButton, PaperBar, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
@@ -113,10 +113,10 @@ export default async function PaperPage({ params, searchParams }: { params: { id
         <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
         <div className="plist">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
       <AiHelper paperId={p.id} lang={lang} label={`${paperTitle(p)}`} />
-      <div className="pact" role="toolbar" aria-label={hi ? "पेपर" : "Paper actions"}>
+      <PaperBar label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}
         <SaveButton id={p.id} lang={lang} />
-      </div>
+      </PaperBar>
     </main>
   );
 }

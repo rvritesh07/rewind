@@ -78,7 +78,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   });
 
   return (
-    <main className="wrap">
+    <main className="wrap lists">
       <div className="ptop"><h1>{title || (hi ? "पेपर" : "Papers")}</h1></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
       <div style={{ marginBottom: 20 }} className="finder-host"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} /></div>
