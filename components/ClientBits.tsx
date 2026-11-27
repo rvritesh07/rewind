@@ -1,6 +1,7 @@
 "use client";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { say, hush, pickSay } from "./StatusBox";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { DICT, type Lang } from "@/lib/i18n";
@@ -16,7 +17,8 @@ export function useSaved() {
 }
 
 export function SaveButton({ id, lang, big = false }: { id: string; lang: Lang; big?: boolean }) {
-  const { has, toggle } = useSaved(); const t = DICT[lang]; const on = has(id);
+  const { has, toggle: flip } = useSaved(); const t = DICT[lang]; const on = has(id);
+  const toggle = (x: string) => { flip(x); if (on) say("Removed from saved", "सेव से हटाया", { ok: true }); else say("Saved to your list", "आपकी लिस्ट में सेव हुआ", { ok: true }); };
   return big
     ? <button className="btn" type="button" aria-pressed={on} onClick={() => toggle(id)}><IBook />{on ? t.savedOn : t.save}</button>
     : <button className="btn icon" type="button" aria-pressed={on} aria-label={t.save} onClick={() => toggle(id)}><IBook /></button>;
@@ -28,8 +30,14 @@ export function SavedCount({ lang }: { lang: Lang }) {
 }
 
 export function LangToggle({ lang }: { lang: Lang }) {
-  const router = useRouter();
-  const set = (l: Lang) => { document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
+  const router = useRouter(); const [pending, start] = useTransition();
+  useEffect(() => { if (!pending) hush(); }, [pending]);
+  const set = (l: Lang) => {
+    if (l === lang) return;
+    document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`;
+    say(l === "hi" ? "Switching to हिंदी…" : "Switching to English…", l === "hi" ? "हिंदी में बदल रहे हैं…" : "English में बदल रहे हैं…");
+    start(() => router.refresh());
+  };
   return (
     <div className="lang" role="group" aria-label={DICT[lang].lang}>
       <button type="button" aria-pressed={lang === "en"} onClick={() => set("en")}>EN</button>
@@ -56,12 +64,12 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
 
 export function BigSearch({ lang, initial = "" }: { lang: Lang; initial?: string }) {
   const router = useRouter(); const t = DICT[lang];
-  const sb = useSuggestBox(lang, (h) => router.push(h)); const [touched, setTouched] = useState(false); const q = touched ? sb.q : initial;
+  const sb = useSuggestBox(lang, (h) => { pickSay(h); router.push(h); }); const [touched, setTouched] = useState(false); const q = touched ? sb.q : initial;
   return (
     <form className="big-search" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/papers?q=${encodeURIComponent(q.trim())}`); }}>
       <ISearch /><label className="sr" htmlFor="bq">{t.search}</label>
       <input id="bq" type="search" value={q} onChange={(e) => { setTouched(true); sb.setQ(e.target.value); }} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" placeholder={t.sph} enterKeyHint="search" />
-      <SuggestList q={touched ? q : ""} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); router.push(x.href); }} />
+      <SuggestList q={touched ? q : ""} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); pickSay(x.href); router.push(x.href); }} />
       <button type="submit">{t.search}</button>
     </form>
   );

@@ -47,6 +47,7 @@ export default function PdfPages({ src, title, openLabel }: { src: string; title
     </div>);
   return (
     <div className="pv" aria-label={title}>
+      <div className="pv-top"><span>{sizes.length} {sizes.length === 1 ? "page" : "pages"}</span><a href={src} target="_blank" rel="noopener">{openLabel} ↗</a></div>
       {sizes.map((r, i) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} />)}
       <a className="pv-open" href={src} target="_blank" rel="noopener">{openLabel} ↗</a>
     </div>);
@@ -56,18 +57,35 @@ function PageCanvas({ doc, n, ratio, total }: { doc: Doc; n: number; ratio: numb
   const box = useRef<HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null);
   const [drawn, setDrawn] = useState(false);
   useEffect(() => {
-    const el = box.current; if (!el) return; let done = false;
-    const io = new IntersectionObserver(async (es) => {
-      if (done || !es.some((e) => e.isIntersecting)) return; done = true; io.disconnect();
+    const el = box.current; if (!el) return; let done = false, zoom = 1, busy = false;
+    // draw at the screen's sharpness × the pinch-zoom, capped (about 8 MP a page) so a cheap phone keeps its memory
+    const draw = async (z: number) => {
+      if (busy) return; busy = true;
       try {
         const pg = await doc.getPage(n); const w = el.clientWidth || 600;
         const dpr = Math.min(2, window.devicePixelRatio || 1); const base = pg.getViewport({ scale: 1 });
-        const vp = pg.getViewport({ scale: (w * dpr) / base.width });
-        const c = cv.current!; c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-        await pg.render({ canvasContext: c.getContext("2d")!, viewport: vp }).promise; pg.cleanup(); setDrawn(true);
-      } catch { done = false; }
+        let scale = (w * dpr * z) / base.width; const px = base.width * base.height * scale * scale;
+        if (px > 8e6) scale *= Math.sqrt(8e6 / px);
+        const vp = pg.getViewport({ scale });
+        const c = cv.current!; const off = document.createElement("canvas"); off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+        await pg.render({ canvasContext: off.getContext("2d")!, viewport: vp }).promise; pg.cleanup();
+        c.width = off.width; c.height = off.height; c.getContext("2d")!.drawImage(off, 0, 0); zoom = z; setDrawn(true); // swap in when ready: no blank flash
+      } finally { busy = false; }
+    };
+    const io = new IntersectionObserver(async (es) => {
+      if (done || !es.some((e) => e.isIntersecting)) return; done = true; io.disconnect();
+      try { await draw(1); } catch { done = false; }
     }, { rootMargin: "800px 0px" });
-    io.observe(el); return () => io.disconnect();
+    io.observe(el);
+    // pinch-zoomed in: redraw the pages on screen sharper once the fingers stop
+    const vv = window.visualViewport; let t = 0;
+    const onZoom = () => { clearTimeout(t); t = window.setTimeout(() => {
+      const z = Math.min(3, Math.max(1, Math.round((vv?.scale || 1) * 2) / 2)); if (!done || z <= zoom) return;
+      const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
+      draw(z).catch(() => {});
+    }, 250); };
+    vv?.addEventListener("resize", onZoom);
+    return () => { io.disconnect(); vv?.removeEventListener("resize", onZoom); clearTimeout(t); };
   }, [doc, n]);
   return (
     <div ref={box} className={`pv-page${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }}>

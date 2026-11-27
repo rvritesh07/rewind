@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
 import SkyFinder from "@/components/sky/SkyFinder";
 import PaperCard from "@/components/PaperCard";
@@ -55,6 +56,9 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   const matching = l.facets.filter((x) => (!f.category || x.category_id === f.category) && (!f.body || x.body_id === f.body) && (!f.program || x.program_id === f.program)
     && (!f.session || x.variant === f.session) && (!f.subject || x.subject_id === f.subject) && (!f.year || x.year === f.year));
   const total = f.q ? null : matching.reduce((a, x) => a + x.n, 0);
+  // the finder's last step led to exactly one paper: open it instead of a list of one (the redirect replaces this
+  // address, so Back returns to where the search started)
+  if (one(searchParams.open1) === "1" && items.length === 1 && !hasMore && page === 1) redirect(`/paper/${items[0].id}`);
   const countText = f.q ? (items.length ? (hi ? `${items.length}${hasMore ? "+" : ""} पेपर मिले` : `${items.length}${hasMore ? "+" : ""} papers found`) : "")
     : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
   // nothing picked yet: offer the busiest boards and classes instead of a random newest-first list
