@@ -54,7 +54,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     let live = true;
     (async () => {
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false });
         if (!live) { s.getTracks().forEach((x) => x.stop()); return; }
         stream.current = s; const v = video.current!; v.srcObject = s; await v.play().catch(() => {});
         const caps = (s.getVideoTracks()[0]?.getCapabilities?.() || {}) as { torch?: boolean };
@@ -94,13 +94,25 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     const v = video.current; if (!v || !v.videoWidth || shooting.current || pagesRef.current.length >= MAX) return;
     shooting.current = true; setBusy((b) => b + 1);
     try { navigator.vibrate?.(12); } catch { /* no vibration */ }
-    const fresh = performance.now() - seen.current < 400 ? target.current : null;
-    // the picture, at the camera's full size
+    let fresh = performance.now() - seen.current < 400 ? target.current : null;
+    // the preview frame, for the little "flying into the stack" picture (and the fallback below)
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
     const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(v, 0, 0);
     fly(c, fresh);
-    const img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-    const raw = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.9));
+    // A real photo, not a video frame: video frames are small, soft and lightly processed (why scans came out blurry).
+    // ImageCapture asks the camera for a proper still at its full resolution (Chrome on Android; Safari has none, and
+    // then the frame is used). The photo can frame a little differently from the preview, so its corners are found
+    // again on the photo itself unless the shapes match.
+    let img: Img, raw: Blob;
+    const still = await takeStill(stream.current);
+    if (still) {
+      const pc = fitCanvas(still.bmp, still.bmp.width, still.bmp.height, 3200); still.bmp.close?.();
+      if (fresh && Math.abs(pc.width / pc.height - c.width / c.height) > 0.03) fresh = null;
+      img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height }; raw = still.blob;
+    } else {
+      img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
+      raw = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.92));
+    }
     armed.current = false; shotQ.current = fresh; hist.current = []; lockAt.current = 0;
     setJustShot(true); setTimeout(() => setJustShot(false), 1600);
     try { await makePage(img, raw, fresh); } finally { shooting.current = false; setBusy((b) => b - 1); }
@@ -370,6 +382,22 @@ function Crop({ page, t, onCancel, onSave }: { page: Page; t: Tx; onCancel: () =
 
 // ---- small helpers
 const maxMove = (a: Q4, b: Q4) => Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
+// A full-resolution still from the camera (ImageCapture.takePhoto), or null where the browser can't (then the
+// preview frame is used). Never throws, and gives up after 4 s so a stuck camera can't hang the scanner.
+type IC = { takePhoto: (o?: { imageWidth?: number; imageHeight?: number }) => Promise<Blob>; getPhotoCapabilities?: () => Promise<{ imageWidth?: { max?: number }; imageHeight?: { max?: number } }> };
+async function takeStill(s: MediaStream | null): Promise<{ blob: Blob; bmp: ImageBitmap } | null> {
+  const tr = s?.getVideoTracks()[0]; const Cap = (globalThis as unknown as { ImageCapture?: new (t: MediaStreamTrack) => IC }).ImageCapture;
+  if (!tr || !Cap) return null;
+  try {
+    const ic = new Cap(tr);
+    const caps = await ic.getPhotoCapabilities?.().catch(() => undefined);
+    const w = caps?.imageWidth?.max, h = caps?.imageHeight?.max;
+    const blob = await Promise.race([ic.takePhoto(w && h ? { imageWidth: w, imageHeight: h } : undefined), new Promise<null>((r) => setTimeout(() => r(null), 4000))]);
+    if (!blob || blob.size < 20_000) return null;
+    const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" } as ImageBitmapOptions);
+    return { blob, bmp };
+  } catch { return null; }
+}
 function fitCanvas(src: CanvasImageSource, w0: number, h0: number, max: number) {
   const s = Math.min(1, max / Math.max(w0, h0)); const c = document.createElement("canvas"); c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
   c.getContext("2d", { willReadFrequently: true })!.drawImage(src, 0, 0, c.width, c.height); return c;

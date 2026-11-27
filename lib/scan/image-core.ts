@@ -7,7 +7,7 @@ export type Img = { data: Uint8ClampedArray; width: number; height: number };
 export type Look = "auto" | "gray" | "bw" | "original";
 
 /** Straightens the page inside quad (corners in 0..1) into its own image, long side at most maxSide. */
-export function warpPixels(src: Img, quad: Q4, maxSide = 1800): Img {
+export function warpPixels(src: Img, quad: Q4, maxSide = 2400): Img {
   const IW = src.width, IH = src.height, S = src.data;
   const p = quad.map((q) => ({ x: q.x * IW, y: q.y * IH }));
   const len = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y);

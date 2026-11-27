@@ -38,14 +38,14 @@ export async function ocrPages(pages: HTMLCanvasElement[], onProgress: Progress)
 }
 
 const MAXW = 1800, MAX_PAGES = 16;
-export async function photosToPages(files: File[]): Promise<HTMLCanvasElement[]> {
+export async function photosToPages(files: File[], o: { straighten?: boolean } = {}): Promise<HTMLCanvasElement[]> {
   const out: HTMLCanvasElement[] = [];
   for (const f of files.slice(0, MAX_PAGES)) {
     const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
     const s = Math.min(1, MAXW / bmp.width); const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
     const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
-    out.push(await flatten(c));
+    out.push(o.straighten === false ? c : await flatten(c));
   }
   return out;
 }
@@ -100,7 +100,7 @@ export function pagesToJpeg(pages: HTMLCanvasElement[]): Array<{ mime: string; d
     const ctx = t.getContext("2d")!; ctx.drawImage(c, 0, 0, t.width, t.height);
     return { mime: "image/jpeg", data: t.toDataURL("image/jpeg", q).split(",")[1] };
   });
-  for (const [w, q] of [[1280, 0.7], [1150, 0.6], [1000, 0.5], [900, 0.45]] as const) {
+  for (const [w, q] of [[1700, 0.82], [1500, 0.78], [1280, 0.72], [1150, 0.62], [1000, 0.52], [900, 0.45]] as const) {
     const im = enc(w, q); if (im.reduce((a, x) => a + x.data.length, 0) < 3_200_000) return im;
   }
   return enc(800, 0.4);

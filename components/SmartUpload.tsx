@@ -15,7 +15,7 @@ const Scanner = dynamic(() => import("./scan/Scanner"), { ssr: false });
 type Step = "prepare" | "upload" | "ai" | "file";
 type State = "wait" | "busy" | "published" | "duplicate" | "review" | "error" | "cancelled";
 type Job = {
-  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>;
+  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>; scanned?: boolean; // scanned: pages from the camera scanner, already straightened
   state: State; msg: string; where?: string; paperId?: string | null;
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
   received?: boolean; // the server has the paper: it finishes it even if the student leaves
@@ -118,7 +118,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       const say = (m: string) => { const k = m.match(/(\d+) of (\d+)/); show({ detail: m.replace(/…$/, ""), ...(k ? { pct: 2 + 8 * (Number(k[1]) / Number(k[2])) } : {}) }); };
       let lines: Line[] | undefined; let pages = 1; let canvases: HTMLCanvasElement[] = [];
       if (job.kind === "pdf") { const t = await pdfText(file, say); pages = t.pages; if (!t.scanned) lines = t.lines; canvases = await pdfPages(t.bytes, say); } // page images too: the AI cuts the diagrams out of them
-      else { say("Preparing photos"); canvases = await photosToPages(job.files); }
+      else { say(job.scanned ? "Preparing pages" : "Straightening photos"); canvases = await photosToPages(job.files, { straighten: !job.scanned }); }
       stop(); if (canvases.length) pages = canvases.length;
       expect = pages * 2600;
       let filePath: string | undefined;
@@ -216,7 +216,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       </button>
       {scanning && <Scanner onClose={() => setScanning(false)} onDone={(files) => {
         setScanning(false);
-        setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files })]);
+        setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files, scanned: true })]);
       }} />}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
 
