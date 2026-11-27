@@ -1,0 +1,785 @@
+{
+  "table_of_contents": [
+    {
+      "title": "IISER Aptitude Test 2021",
+      "heading_level": 2,
+      "page_id": 0,
+      "polygon": [
+        [
+          227.28750000000002,
+          54.675000000000004
+        ],
+        [
+          383.73749999999995,
+          54.675000000000004
+        ],
+        [
+          383.73749999999995,
+          65.5875
+        ],
+        [
+          227.28750000000002,
+          65.5875
+        ]
+      ]
+    },
+    {
+      "title": "Biology",
+      "heading_level": 2,
+      "page_id": 0,
+      "polygon": [
+        [
+          279.63750000000005,
+          77.73750000000001
+        ],
+        [
+          332.92499999999995,
+          77.73750000000001
+        ],
+        [
+          332.92499999999995,
+          90.4125
+        ],
+        [
+          279.63750000000005,
+          90.4125
+        ]
+      ]
+    },
+    {
+      "title": "Chemistry",
+      "heading_level": 2,
+      "page_id": 6,
+      "polygon": [
+        [
+          268.76250000000005,
+          52.800000000000004
+        ],
+        [
+          343.79999999999995,
+          52.800000000000004
+        ],
+        [
+          343.79999999999995,
+          65.69999999999999
+        ],
+        [
+          268.76250000000005,
+          65.69999999999999
+        ]
+      ]
+    },
+    {
+      "title": "20. Ni(CO)4 \u0253\u02c3\u0924\u091a\u0941\u092e\u094d\u092c\u0915\u0243\u092f \u0939\u0948\u020a\u092f\u094b\u0239\u0915",
+      "heading_level": 2,
+      "page_id": 6,
+      "polygon": [
+        [
+          37.95,
+          509.28749999999997
+        ],
+        [
+          206.47500000000002,
+          509.28749999999997
+        ],
+        [
+          206.47500000000002,
+          524.4749999999999
+        ],
+        [
+          37.95,
+          524.4749999999999
+        ]
+      ]
+    },
+    {
+      "title": "CH3CH(OH)CH(OH)HC=CHCH3",
+      "heading_level": 2,
+      "page_id": 8,
+      "polygon": [
+        [
+          61.425000000000004,
+          158.28750000000002
+        ],
+        [
+          271.1625,
+          158.28750000000002
+        ],
+        [
+          271.1625,
+          171.6375
+        ],
+        [
+          61.425000000000004,
+          171.6375
+        ]
+      ]
+    },
+    {
+      "title": "Mathematics",
+      "heading_level": 2,
+      "page_id": 11,
+      "polygon": [
+        [
+          259.875,
+          52.949999999999996
+        ],
+        [
+          352.6875,
+          52.949999999999996
+        ],
+        [
+          352.6875,
+          63.262499999999996
+        ],
+        [
+          259.875,
+          63.262499999999996
+        ]
+      ]
+    },
+    {
+      "title": "36. \u092b\u0932\u0928 / : R \u2192 R \u0915\u094b \u090f\u0915 \u0938\u0924\u0924 \u092b\u0932\u0928 \u092e\u093e\u0928 \u0932\u0940\u091c\u093f\u090f \u091c\u094b \u0938\u092d\u0940 \u0915\u0947 \u0932\u093f\u090f",
+      "heading_level": 2,
+      "page_id": 12,
+      "polygon": [
+        [
+          38.099999999999994,
+          51.412499999999994
+        ],
+        [
+          367.1625,
+          51.412499999999994
+        ],
+        [
+          367.1625,
+          65.475
+        ],
+        [
+          38.099999999999994,
+          65.475
+        ]
+      ]
+    },
+    {
+      "title": "37. \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 a e R, \u0915\u0947 \u0932\u093f\u090f",
+      "heading_level": 2,
+      "page_id": 12,
+      "polygon": [
+        [
+          38.212500000000006,
+          222.03750000000002
+        ],
+        [
+          159.78750000000002,
+          222.03750000000002
+        ],
+        [
+          159.78750000000002,
+          235.53750000000002
+        ],
+        [
+          38.212500000000006,
+          235.53750000000002
+        ]
+      ]
+    },
+    {
+      "title": "45. \u0906\u0902\u0915\u0921\u093c\u094b \u0915\u0947 \u0926\u094b \u0938\u092e\u0941\u0926\u094d\u092f\u094b\u0902",
+      "heading_level": 2,
+      "page_id": 14,
+      "polygon": [
+        [
+          39.599999999999994,
+          51.525000000000006
+        ],
+        [
+          155.28750000000002,
+          51.525000000000006
+        ],
+        [
+          155.28750000000002,
+          65.9625
+        ],
+        [
+          39.599999999999994,
+          65.9625
+        ]
+      ]
+    },
+    {
+      "title": "Physics",
+      "heading_level": 2,
+      "page_id": 15,
+      "polygon": [
+        [
+          279.67499999999995,
+          52.987500000000004
+        ],
+        [
+          332.88750000000005,
+          52.987500000000004
+        ],
+        [
+          332.88750000000005,
+          65.4375
+        ],
+        [
+          279.67499999999995,
+          65.4375
+        ]
+      ]
+    }
+  ],
+  "page_stats": [
+    {
+      "page_id": 0,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "SectionHeader",
+          2
+        ],
+        [
+          "ListGroup",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 1,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          7
+        ],
+        [
+          "ListGroup",
+          3
+        ],
+        [
+          "Table",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 2,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          13
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 3,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          3
+        ],
+        [
+          "ListGroup",
+          2
+        ],
+        [
+          "Table",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 4,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          15
+        ],
+        [
+          "ListGroup",
+          4
+        ],
+        [
+          "Table",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 5,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Text",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 6,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "ListGroup",
+          3
+        ],
+        [
+          "SectionHeader",
+          2
+        ],
+        [
+          "Text",
+          1
+        ],
+        [
+          "Table",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 7,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          7
+        ],
+        [
+          "ListGroup",
+          3
+        ],
+        [
+          "Table",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 8,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "ListGroup",
+          7
+        ],
+        [
+          "Text",
+          2
+        ],
+        [
+          "SectionHeader",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 9,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          4
+        ],
+        [
+          "ListGroup",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 10,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Table",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 11,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "ListGroup",
+          9
+        ],
+        [
+          "SectionHeader",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 12,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          5
+        ],
+        [
+          "ListGroup",
+          5
+        ],
+        [
+          "SectionHeader",
+          2
+        ],
+        [
+          "Equation",
+          2
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 13,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          19
+        ],
+        [
+          "ListGroup",
+          3
+        ],
+        [
+          "Equation",
+          2
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 14,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          7
+        ],
+        [
+          "SectionHeader",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 15,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "Text",
+          5
+        ],
+        [
+          "ListGroup",
+          3
+        ],
+        [
+          "SectionHeader",
+          1
+        ],
+        [
+          "Equation",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 16,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "ListGroup",
+          9
+        ],
+        [
+          "Text",
+          2
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 17,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "ListGroup",
+          6
+        ],
+        [
+          "Text",
+          2
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 18,
+      "text_extraction_method": "surya",
+      "block_counts": [
+        [
+          "ListGroup",
+          8
+        ],
+        [
+          "Text",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 19,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Text",
+          1
+        ],
+        [
+          "PageFooter",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    }
+  ],
+  "debug_data_path": "debug_data/a3d5ca0d-12ab-4e87-956d-23e66bb3266f"
+}

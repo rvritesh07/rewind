@@ -1,0 +1,265 @@
+{
+  "table_of_contents": [
+    {
+      "title": "Series",
+      "heading_level": 2,
+      "page_id": 0,
+      "polygon": [
+        [
+          31.798780096584657,
+          121.09900830193266
+        ],
+        [
+          164.1748115258143,
+          121.09900830193266
+        ],
+        [
+          164.1748115258143,
+          139.66327250430388
+        ],
+        [
+          31.798780096584657,
+          139.66327250430388
+        ]
+      ]
+    },
+    {
+      "title": "BHUTIA",
+      "heading_level": 2,
+      "page_id": 0,
+      "polygon": [
+        [
+          247.9704162195297,
+          682.039815725905
+        ],
+        [
+          348.20978204937745,
+          682.039815725905
+        ],
+        [
+          348.20978204937745,
+          697.7163054967963
+        ],
+        [
+          247.9704162195297,
+          697.7163054967963
+        ]
+      ]
+    },
+    {
+      "title": "II",
+      "heading_level": 2,
+      "page_id": 1,
+      "polygon": [
+        [
+          28.044496732170884,
+          69.11906853529325
+        ],
+        [
+          42.79883035431701,
+          69.11906853529325
+        ],
+        [
+          42.79883035431701,
+          79.84508785221884
+        ],
+        [
+          28.044496732170884,
+          79.84508785221884
+        ]
+      ]
+    },
+    {
+      "title": "General Instructions :",
+      "heading_level": 2,
+      "page_id": 1,
+      "polygon": [
+        [
+          28.044496732170884,
+          95.70909544333605
+        ],
+        [
+          182.75851417966248,
+          95.70909544333605
+        ],
+        [
+          182.75851417966248,
+          106.32260406812607
+        ],
+        [
+          28.044496732170884,
+          106.32260406812607
+        ]
+      ]
+    },
+    {
+      "title": "u",
+      "heading_level": 2,
+      "page_id": 2,
+      "polygon": [
+        [
+          238.1341938047656,
+          190.78063029790383
+        ],
+        [
+          269.1070315611792,
+          190.78063029790383
+        ],
+        [
+          269.1070315611792,
+          206.2696022485691
+        ],
+        [
+          238.1341938047656,
+          206.2696022485691
+        ]
+      ]
+    },
+    {
+      "title": "Morning walks",
+      "heading_level": 2,
+      "page_id": 2,
+      "polygon": [
+        [
+          241.81339150189112,
+          376.64829370588717
+        ],
+        [
+          349.44869555963396,
+          376.64829370588717
+        ],
+        [
+          349.44869555963396,
+          389.5495197374341
+        ],
+        [
+          241.81339150189112,
+          389.5495197374341
+        ]
+      ]
+    }
+  ],
+  "page_stats": [
+    {
+      "page_id": 0,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Text",
+          8
+        ],
+        [
+          "PageFooter",
+          3
+        ],
+        [
+          "SectionHeader",
+          2
+        ],
+        [
+          "ListGroup",
+          2
+        ],
+        [
+          "PageHeader",
+          1
+        ],
+        [
+          "Table",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 1,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Text",
+          6
+        ],
+        [
+          "SectionHeader",
+          2
+        ],
+        [
+          "PageFooter",
+          2
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 2,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Text",
+          4
+        ],
+        [
+          "PageFooter",
+          3
+        ],
+        [
+          "SectionHeader",
+          2
+        ],
+        [
+          "Table",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    },
+    {
+      "page_id": 3,
+      "text_extraction_method": "pdftext",
+      "block_counts": [
+        [
+          "Text",
+          2
+        ],
+        [
+          "PageFooter",
+          2
+        ],
+        [
+          "Table",
+          1
+        ]
+      ],
+      "block_metadata": {
+        "llm_request_count": 0,
+        "llm_error_count": 0,
+        "llm_tokens_used": 0,
+        "previous_text": "",
+        "previous_type": "",
+        "previous_order": 0
+      }
+    }
+  ],
+  "debug_data_path": "debug_data/a33904e4-ef18-4057-a8a6-634f65b9ca0a"
+}
