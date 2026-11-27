@@ -1428,7 +1428,7 @@ html.admin-on body { padding-bottom: 0 !important }
 .shs-app:hover { background: var(--surface-2) }
 }
 .shs-app > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); color: var(--ink) }
-.shs-wa > span { background: #25D366; color: #fff } .shs-tg > span { background: #229ED9; color: #fff } .shs-fb > span { background: #1877F2; color: #fff } .shs-x > span { background: #111; color: #fff }
+.shs-wa > span { background: #25D366; color: #fff } .shs-tg > span { background: #229ED9; color: #fff } .shs-fb > span { background: #1877F2; color: #fff } .shs-xc > span { background: #111; color: #fff } /* not .shs-x: that is the close button */
 .shs-copy { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2) }
 .shs-copy span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; color: var(--ink-2) }
 .shs-copy button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--surface); font-weight: 700; font-size: .85rem; cursor: pointer; white-space: nowrap }

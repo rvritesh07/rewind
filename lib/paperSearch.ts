@@ -79,3 +79,21 @@ export function findGroups(ms: MiniSearch<Group>, all: Map<string, Group>, q: st
   return ms.search(text).map((r) => ({ g: all.get(String(r.id))!, score: r.score, year }))
     .filter((x) => x.g && (!year || x.g.byYear[year]));
 }
+
+/** A search that found nothing, turned into the "Request a paper" form's fields: "chemistry jac 12 2019" →
+ *  board JAC, course Class 12, subject Chemistry, year 2019 (board names from the catalog; what's left is the subject). */
+export function requestFromSearch(q: string, facets: Pick<Facet, "body" | "body_short">[]): { body: string; course: string; subject: string; year: string } {
+  // the words as typed (the admin reads them), minus the board, class and year found in them
+  const { year } = parseQuery(q); let ws = q.toLowerCase().split(/\s+/).filter((w) => w && w !== String(year));
+  let body = "";
+  // the longest board name whose words appear together in the search ("jee main" before "jee")
+  const names = [...new Set(facets.flatMap((f) => [f.body_short, f.body]).filter(Boolean))].sort((a, b) => b.split(" ").length - a.split(" ").length);
+  for (const n of names) {
+    const nw = n.toLowerCase().split(/\s+/); const at = ws.findIndex((_, i) => nw.every((w, k) => ws[i + k] === w));
+    if (at >= 0) { body = n; ws = [...ws.slice(0, at), ...ws.slice(at + nw.length)]; break; }
+  }
+  const cls = ws.map((w) => w.replace(/(st|nd|rd|th)$/, "")).find((w) => /^(?:[1-9]|1[0-2])$/.test(w));
+  if (cls) ws = ws.filter((w) => w.replace(/(st|nd|rd|th)$/, "") !== cls && !/^(class|कक्षा)$/.test(w));
+  const subject = ws.map((w, i) => (i && /^(of|and|the|in|for)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
+  return { body, course: cls ? `Class ${cls}` : "", subject, year: year ? String(year) : "" };
+}

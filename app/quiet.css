@@ -281,3 +281,14 @@ body:has(.shs-wrap) .sbox.ok { opacity: 0 }
 @media (max-width: 760px) { html[data-ui="sky"] .pop-chips { padding-right: 40px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent) } }
 /* lists on desktop: a readable column, not rows stretched across the whole screen */
 @media (min-width: 981px) { main.wrap.lists { max-width: 792px } }
+/* "Can't find your paper? Request it": a quiet row like the list rows above it, not a dashed card with a "?" */
+html[data-ui="sky"] .rq.rq-cta { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 14px 16px; gap: 12px }
+@media (hover: hover) { html[data-ui="sky"] .rq.rq-cta:hover { border-color: var(--line); background: var(--surface-2) } }
+html[data-ui="sky"] .rq-cta .rq-ic { width: 44px; height: 44px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--ink-2) }
+html[data-ui="sky"] .rq-cta b { font: 600 15.5px/1.3 var(--f-body); letter-spacing: -.01em } html[data-ui="sky"] .rq-cta small { font-size: 13px; color: var(--ink-3) }
+/* dark mode: main buttons are the light-mode black turned over (white, dark text), not yellow, so both looks match */
+html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g), .btn.lb-up) { background: #F2F1EC; border-color: #F2F1EC; color: #141414; box-shadow: none }
+@media (max-width: 980px) { html[data-ui="sky"][data-theme="dark"] .pact .btn.dl { background: #F2F1EC; border-color: #F2F1EC; color: #141414 } }
+@media (prefers-color-scheme: dark) {
+  html[data-ui="sky"]:not([data-theme="light"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g), .btn.lb-up) { background: #F2F1EC; border-color: #F2F1EC; color: #141414; box-shadow: none }
+}

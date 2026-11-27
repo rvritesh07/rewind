@@ -29,3 +29,11 @@ test("a typed year narrows instead of being searched", () => {
 });
 test("numbers match whole", () => assert.ok(!subjects("1").length));
 test("session words", () => assert.deepEqual(subjects("supplementary"), ["Science"]));
+test("a search with no results fills the request form", async () => {
+  const { requestFromSearch } = await import("../lib/paperSearch");
+  const cat = [{ body: "Jharkhand Academic Council", body_short: "JAC" }, { body: "JEE Main", body_short: "JEE Main" }];
+  assert.deepEqual(requestFromSearch("chemistry jac 12 2019", cat), { body: "JAC", course: "Class 12", subject: "Chemistry", year: "2019" });
+  assert.deepEqual(requestFromSearch("jee main physics", cat), { body: "JEE Main", course: "", subject: "Physics", year: "" });
+  assert.deepEqual(requestFromSearch("Class 12th physics JAC", cat), { body: "JAC", course: "Class 12", subject: "Physics", year: "" });
+  assert.deepEqual(requestFromSearch("history of india", cat), { body: "", course: "", subject: "History of India", year: "" });
+});

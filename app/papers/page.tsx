@@ -8,6 +8,7 @@ import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
 import { closestToSearch, getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
+import { requestFromSearch } from "@/lib/paperSearch";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, loc, UUID } from "@/lib/util";
@@ -101,7 +102,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
         </div></div>}
         {f.q && <p style={{ marginTop: 14 }}><Link className="btn" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link></p>}</div>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
-      <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ body: l.body || "", course: l.program || "", semester: f.session || "", subject: l.subject || (items.length ? "" : f.q || ""), year: f.year ? String(f.year) : "" }} /></div>
+      <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ ...(f.q && !items.length ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
     </main>
   );
 }
