@@ -1,7 +1,7 @@
 "use client";
 // Home hero scene: the painted sky drifting slowly (CSS only, so it is there and moving from the first frame) and the
 // wind-driven meadow, whose script loads after first paint and takes over from the identical painted grass.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
 type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null };
@@ -24,17 +24,10 @@ const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"
 var small=innerWidth<700,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
 var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return;
 m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass");
-var p=false;try{p=localStorage.getItem("rw-sky-paused")==="1"}catch(e){}if(p)d.classList.add("sky-paused");
-if(!p&&!matchMedia("(prefers-reduced-motion: reduce)").matches)m.start()}catch(e){}})();`;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)m.start()}catch(e){}})();`;
 
 export default function SkyScene() {
   const root = useRef<HTMLDivElement>(null);
-  // the sky and the meadow keep moving (Rewind's look), with a pause button for anyone who wants it still (WCAG 2.2.2);
-  // the choice is remembered on this device. With "reduce motion" on, nothing moves and the button isn't needed.
-  const [paused, setPaused] = useState(false); const [canMove, setCanMove] = useState(false); const [hi, setHi] = useState(false);
-  const pausedRef = useRef(false); const recheck = useRef<() => void>(() => {});
-  const toggle = () => { const v = !pausedRef.current; pausedRef.current = v; setPaused(v); document.documentElement.classList.toggle("sky-paused", v);
-    try { localStorage.setItem("rw-sky-paused", v ? "1" : "0"); } catch { /* private mode */ } recheck.current(); };
   useEffect(() => {
     const home = root.current?.closest(".sky-home") as HTMLElement | null; if (!home) return;
     const setMode = () => { home.dataset.sky = skyMode(); return home.dataset.sky; };
@@ -45,8 +38,6 @@ export default function SkyScene() {
     top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
-    try { pausedRef.current = localStorage.getItem("rw-sky-paused") === "1"; } catch { /* private mode */ }
-    setPaused(pausedRef.current); setCanMove(!reduce); setHi(html.lang === "hi"); html.classList.toggle("sky-paused", pausedRef.current);
     let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; const sky = null as Ctl | null;
     const cleanup: (() => void)[] = [];
     // The scene is there from the first frame: the painted sky (slowly drifting, pure CSS) and the painted grass.
@@ -68,11 +59,10 @@ export default function SkyScene() {
       if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) html.classList.add("rw-grass");   // only when the live grass really drew; else the painted grass stays
       if (reduce) return;
       const check = () => {
-        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!pausedRef.current && !document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
+        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
         const hr = hero.getBoundingClientRect(), hv = !document.hidden && hr.bottom > 0;
         if (sky) hv ? sky.start() : sky.stop();
       };
-      recheck.current = check;
       let rt = 0; const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => { sky?.resize(); ctls.forEach((x) => x.c.resize()); check(); }, 200); };
       addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); check();
       cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); });
@@ -82,9 +72,9 @@ export default function SkyScene() {
     const onPick = () => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); };
     addEventListener("rw-sky", onPick);
     const tick = window.setInterval(onPick, 5 * 60 * 1000);   // auto mode moves from day to dusk to night while the page is open
-    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on", "rw-grass", "sky-paused"); (window as W & { __rwGrass?: unknown }).__rwGrass = undefined; html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); ctls.forEach((x) => x.c.stop()); };
+    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on", "rw-grass"); (window as W & { __rwGrass?: unknown }).__rwGrass = undefined; html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); ctls.forEach((x) => x.c.stop()); };
   }, []);
-  return (<>
+  return (
     <div ref={root} className="sky-scene" aria-hidden="true">
       <div className="sky-pan" />
       <canvas id="rw-hero-grass" className="sky-meadow hero-meadow" data-profile="hill" />
@@ -94,10 +84,5 @@ export default function SkyScene() {
       <script dangerouslySetInnerHTML={{ __html: GRASS_NOW }} />
       <div className="meadow-still" />
     </div>
-    {canMove && <button type="button" className="sky-pause" aria-pressed={paused} onClick={toggle}
-      aria-label={hi ? (paused ? "आसमान का एनिमेशन चलाएँ" : "आसमान का एनिमेशन रोकें") : (paused ? "Play the sky animation" : "Pause the sky animation")} title={hi ? (paused ? "चलाएँ" : "रोकें") : (paused ? "Play" : "Pause")}>
-      {paused ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
-        : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" /></svg>}
-    </button>}
-  </>);
+  );
 }

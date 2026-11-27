@@ -147,13 +147,6 @@ html[data-ui="sky"] .bnav .cnt { top: 0; left: calc(50% + 10px) }
 #content:focus { outline: none }
 /* anchor jumps land below the sticky header */
 html[data-ui="sky"] { scroll-padding-top: 76px }
-/* the home sky's pause button (bottom-left of the hero, above the meadow) */
-.sky-pause { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 16px; z-index: 8; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .55);
-  background: rgba(14, 26, 44, .45); color: #fff; cursor: pointer; transition: background-color .15s var(--ease) }
-.sky-pause svg { width: 16px; height: 16px }
-@media (hover: hover) { .sky-pause:hover { background: rgba(14, 26, 44, .7) } }
-.sky-pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
-html.sky-paused :is(.sky-pan, .sky-plane, .sky-plane *) { animation-play-state: paused !important }
 /* phones and tablets have no hover: nothing lifts and stays lifted after a tap */
 @media (hover: none) { html[data-ui="sky"] *:hover:not(:active) { transform: none !important } }
 /* long exam names wrap instead of running past the screen */
