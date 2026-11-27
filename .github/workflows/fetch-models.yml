@@ -1,0 +1,54 @@
+name: Fetch AI models
+# The scanner's page-corner model (DocAligner, Apache-2.0) and the small text-embedding model used for searching
+# questions by meaning (all-MiniLM-L6-v2, Apache-2.0) are downloaded here and committed to a new "models-<run>" branch,
+# so they can be served from the site itself. Also writes DocAligner's own answers on two test pictures, to check
+# the browser version against. Start it from the Actions tab, or by changing .github/fetch-models-now.
+on:
+  workflow_dispatch: {}
+  push: { branches: [tools-models] }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q gdown "huggingface_hub==0.26.2" "docaligner-docsaid==1.1.1"
+      - name: DocAligner corner models (from the authors' Google Drive, the same files the package downloads)
+        run: |
+          set -e; mkdir -p public/models/docaligner
+          cd public/models/docaligner
+          gdown -q 1IlbLPkCv-TdaBLOPh_4J97P1_KHYYJ7a -O lcnet100_h_e_bifpn_256_fp32.onnx
+          gdown -q 1W88oOkHjMza6xXbDxrG8k_C-Tf2aYKJ4 -O fastvit_t8_h_e_bifpn_256_fp32.onnx
+          curl -sL https://raw.githubusercontent.com/DocsaidLab/DocAligner/main/LICENSE -o LICENSE || true
+          ls -la
+      - name: Reference corners (the Python package, with the files above)
+        run: |
+          set -e; D=$(python -c "import docaligner,os;print(os.path.dirname(docaligner.__file__))")
+          cp public/models/docaligner/*.onnx "$D/heatmap_reg/ckpt/"
+          mkdir -p tools/models/out && python tools/models/reference.py tools/models/out/docaligner-ref.json
+      - name: Embedding model for transformers.js (8-bit, ~23 MB)
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download, HfApi
+          import json
+          snapshot_download("Xenova/all-MiniLM-L6-v2", local_dir="public/models/Xenova/all-MiniLM-L6-v2",
+            allow_patterns=["config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "onnx/model_quantized.onnx"])
+          # sizes of multilingual options, for the record (not downloaded)
+          api = HfApi(); sizes = {}
+          for repo in ["Xenova/paraphrase-multilingual-MiniLM-L12-v2", "Xenova/multilingual-e5-small", "Xenova/all-MiniLM-L6-v2"]:
+            try:
+              info = api.model_info(repo, files_metadata=True)
+              sizes[repo] = {s.rfilename: s.size for s in info.siblings if s.rfilename.startswith("onnx/")}
+            except Exception as e: sizes[repo] = str(e)
+          json.dump(sizes, open("tools/models/out/model-sizes.json", "w"), indent=1)
+          PY
+      - name: Commit to a new branch
+        run: |
+          git config user.name "rewind-bot"; git config user.email "actions@users.noreply.github.com"
+          git checkout -b "models-${{ github.run_id }}"
+          git add -f public/models tools/models/out
+          git commit -qm "AI model files (run ${{ github.run_id }})"
+          git push -q origin "models-${{ github.run_id }}"

@@ -1,4 +1,17 @@
 {
-  "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/crawl", "schedule": "15 8 * * *" }]
+  "regions": [
+    "bom1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/crawl",
+      "schedule": "15 8 * * *"
+    }
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "tools-*": false,
+      "models-*": false
+    }
+  }
 }
