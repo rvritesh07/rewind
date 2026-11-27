@@ -1,0 +1,71 @@
+public/models:
+total 16
+drwxr-xr-x 4 runner runner 4096 Nov 27 17:22 .
+drwxr-xr-x 6 runner runner 4096 Nov 27 17:21 ..
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 Xenova
+drwxr-xr-x 2 runner runner 4096 Nov 27 17:22 docaligner
+
+public/models/Xenova:
+total 12
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 .
+drwxr-xr-x 4 runner runner 4096 Nov 27 17:22 ..
+drwxr-xr-x 4 runner runner 4096 Nov 27 17:22 all-MiniLM-L6-v2
+
+public/models/Xenova/all-MiniLM-L6-v2:
+total 724
+drwxr-xr-x 4 runner runner   4096 Nov 27 17:22 .
+drwxr-xr-x 3 runner runner   4096 Nov 27 17:22 ..
+drwxr-xr-x 3 runner runner   4096 Nov 27 17:22 .cache
+-rw-r--r-- 1 runner runner    650 Nov 27 17:22 config.json
+drwxr-xr-x 2 runner runner   4096 Nov 27 17:22 onnx
+-rw-r--r-- 1 runner runner    125 Nov 27 17:22 special_tokens_map.json
+-rw-r--r-- 1 runner runner 711661 Nov 27 17:22 tokenizer.json
+-rw-r--r-- 1 runner runner    366 Nov 27 17:22 tokenizer_config.json
+
+public/models/Xenova/all-MiniLM-L6-v2/.cache:
+total 12
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 .
+drwxr-xr-x 4 runner runner 4096 Nov 27 17:22 ..
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 huggingface
+
+public/models/Xenova/all-MiniLM-L6-v2/.cache/huggingface:
+total 16
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 .
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 ..
+-rw-r--r-- 1 runner runner    1 Nov 27 17:22 .gitignore
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 download
+
+public/models/Xenova/all-MiniLM-L6-v2/.cache/huggingface/download:
+total 28
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 .
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 ..
+-rw-r--r-- 1 runner runner    0 Nov 27 17:22 config.json.lock
+-rw-r--r-- 1 runner runner  101 Nov 27 17:22 config.json.metadata
+drwxr-xr-x 2 runner runner 4096 Nov 27 17:22 onnx
+-rw-r--r-- 1 runner runner    0 Nov 27 17:22 special_tokens_map.json.lock
+-rw-r--r-- 1 runner runner  101 Nov 27 17:22 special_tokens_map.json.metadata
+-rw-r--r-- 1 runner runner    0 Nov 27 17:22 tokenizer.json.lock
+-rw-r--r-- 1 runner runner  100 Nov 27 17:22 tokenizer.json.metadata
+-rw-r--r-- 1 runner runner    0 Nov 27 17:22 tokenizer_config.json.lock
+-rw-r--r-- 1 runner runner  101 Nov 27 17:22 tokenizer_config.json.metadata
+
+public/models/Xenova/all-MiniLM-L6-v2/.cache/huggingface/download/onnx:
+total 12
+drwxr-xr-x 2 runner runner 4096 Nov 27 17:22 .
+drwxr-xr-x 3 runner runner 4096 Nov 27 17:22 ..
+-rw-r--r-- 1 runner runner    0 Nov 27 17:22 model_quantized.onnx.lock
+-rw-r--r-- 1 runner runner  125 Nov 27 17:22 model_quantized.onnx.metadata
+
+public/models/Xenova/all-MiniLM-L6-v2/onnx:
+total 22444
+drwxr-xr-x 2 runner runner     4096 Nov 27 17:22 .
+drwxr-xr-x 4 runner runner     4096 Nov 27 17:22 ..
+-rw-r--r-- 1 runner runner 22972370 Nov 27 17:22 model_quantized.onnx
+
+public/models/docaligner:
+total 17540
+drwxr-xr-x 2 runner runner     4096 Nov 27 17:22 .
+drwxr-xr-x 4 runner runner     4096 Nov 27 17:22 ..
+-rw-r--r-- 1 runner runner    11357 Nov 27 17:22 LICENSE
+-rw------- 1 runner runner 13167814 Jan  1  2025 fastvit_t8_h_e_bifpn_256_fp32.onnx
+-rw------- 1 runner runner  4767987 Jan  1  2025 lcnet100_h_e_bifpn_256_fp32.onnx
