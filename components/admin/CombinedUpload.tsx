@@ -9,9 +9,9 @@ import { fetchAll, label, Msg, type Body } from "./shared";
 type Res = { zip?: number; parts?: Array<{ from: number; to: number; title: string }>; single?: boolean; checking?: boolean; note?: string; sourceId?: string;
   summary?: { published: number; review: number; skipped: number; errors: number; remaining: number }; error?: string };
 
-export default function CombinedUpload() {
+export default function CombinedUpload({ initial }: { initial?: File[] } = {}) {
   const sb = supabase();
-  const [bodies, setBodies] = useState<Body[]>([]); const [bodyId, setBodyId] = useState(""); const [file, setFile] = useState<File | null>(null);
+  const [bodies, setBodies] = useState<Body[]>([]); const [bodyId, setBodyId] = useState(""); const [file, setFile] = useState<File | null>(initial?.[0] || null);
   const [busy, setBusy] = useState(""); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null); const [res, setRes] = useState<Res | null>(null);
   useEffect(() => { if (sb) fetchAll<Body>(sb, "bodies", "*").then(setBodies).catch(() => {}); }, [sb]);
 

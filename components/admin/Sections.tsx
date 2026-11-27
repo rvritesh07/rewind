@@ -1,6 +1,6 @@
 "use client";
 import { db } from "@/lib/db/client";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import readXlsxFile from "read-excel-file";
 import { supabase, BUCKET } from "@/lib/supabase";
 import { uploadPaperFile, removePaperFiles } from "@/lib/clientFiles";
@@ -266,7 +266,7 @@ const CBSE_SET = /^(\d{1,4}[A-Z]?)[_\s-]+(\d{1,2}|[A-Z])(?:[_\s-]+(\d{1,2}))?[_\
 const norm = (t: string) => t.toLowerCase().replace(/\.pdf\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 const isSetCode = (stem: string) => /^[\d\s\-_./()a-z]{0,3}[\d][\d\-_./]*[a-z]?$/i.test(stem.trim()) || /^set\b/i.test(stem.trim());
 const MAX = 25 * 1024 * 1024;
-export function Uploader() {
+export function Uploader({ initial }: { initial?: File[] } = {}) {
   const sb = supabase()!;
   const [cats, setCats] = useState<Cat[]>([]); const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]); const [subjects, setSubjects] = useState<Subject[]>([]);
   const [cat, setCat] = useState(""); const [bodyQ, setBodyQ] = useState(""); const [body, setBody] = useState(""); const [program, setProgram] = useState("");
@@ -321,6 +321,8 @@ export function Uploader() {
     }
     setQueue((q) => [...q, ...items]);
   };
+  const handed = useRef(false);
+  useEffect(() => { if (!initial?.length || handed.current) return; handed.current = true; const dt = new DataTransfer(); initial.forEach((f) => dt.items.add(f)); void add(dt.files); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   // the class/course was picked after the files were added: match the names again
   useEffect(() => { if (!subjects.length) return; setQueue((q) => q.map((it) => (it.state === "ready" && (!it.subject || it.subject.startsWith("new:")) ? { ...it, subject: guess(it.file.name, it.from).subject || it.subject, set: it.set || guess(it.file.name, it.from).set } : it))); }, [subjects]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = (k: string, p: Partial<QItem>) => setQueue((q) => q.map((x) => (x.key === k ? { ...x, ...p } : x)));

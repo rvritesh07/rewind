@@ -3,34 +3,31 @@ import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, isConfigured } from "@/lib/supabase";
-import Catalog from "./admin/Catalog";
-import { Inbox, Sources } from "./admin/Crawler";
-import SmartUpload from "./SmartUpload";
-import CombinedUpload from "./admin/CombinedUpload";
-import ToSplit from "./admin/ToSplit";
+import { Sources } from "./admin/Crawler";
+import { AddPapers, CatalogHub, InboxHub } from "./admin/Hubs";
 import Activity from "./admin/Activity";
-import Requests from "./admin/Requests";
 import Searches from "./admin/Searches";
 import Notify from "./admin/Notify";
 import Team from "./admin/Team";
 import SignInFlow from "./auth/SignInFlow";
-import { Categories, Importer, Manager, Notes, Uploader } from "./admin/Sections";
+import { Manager } from "./admin/Sections";
 
 // The admin sections, grouped the way the work happens: what needs you now, the papers themselves, the structure of
 // the site, and what students look for. Each tab has its own address (/admin?tab=…) so refresh and Back work.
 const GROUPS = [
-  { name: "Needs you", tabs: [["inbox", "Inbox", "Papers that couldn’t be filed on their own. Check the details, then approve or reject."], ["split", "To split", "Combined PDFs from Auto-fetch (many papers in one file). One click cuts each into single papers and files them."], ["requests", "Requests", "Papers students asked for with the “Can’t find your paper?” form."]] },
-  { name: "Papers", tabs: [["upload", "Upload papers", "Add new papers — let the AI read them, or upload official PDFs as they are."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites the site checks every day for new papers."]] },
-  { name: "Site structure", tabs: [["catalog", "Catalog", "Boards, universities and exams → their classes and courses → subjects."], ["categories", "Categories", "The main groups students browse by, like School Boards or Govt Jobs."], ["notes", "Year notes", "Explain a missing year to students, e.g. “Exam cancelled because of COVID-19”."], ["import", "Import", "Add many boards, courses or subjects at once from a spreadsheet."]] },
-  { name: "Students", tabs: [["notify", "Notifications", "Send a short announcement to students' phones — everyone, or one university or course."]] },
-  { name: "Insights", tabs: [["searches", "Searches", "What students type into search — and what found nothing."]] },
-  { name: "Team", tabs: [["team", "Team", "Who else can work here, with what role — and what everyone did."]] },
+  { name: "Needs you", tabs: [["inbox", "Inbox", "Everything that needs a person: papers to check, combined PDFs, students' requests and failures."]] },
+  { name: "Papers", tabs: [["upload", "Add papers", "One place for every upload. Rewind works out the rest."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites Rewind checks every day."]] },
+  { name: "Site", tabs: [["catalog", "Catalog", "Boards, universities and exams with their courses and subjects; categories, year notes and imports."]] },
+  { name: "Students", tabs: [["notify", "Notifications", "Send a short announcement to students' phones: everyone, or one university or course."], ["searches", "Insights", "What students type into search, and what found nothing."]] },
+  { name: "Team", tabs: [["team", "Team", "Who else can work here, with what role, and what everyone did."]] },
 ] as const;
+// older addresses (/admin?tab=split …) open their new home
+const MOVED: Record<string, [string, string]> = { split: ["inbox", "split"], requests: ["inbox", "requests"], categories: ["catalog", "categories"], notes: ["catalog", "notes"], import: ["catalog", "import"] };
 type Tab = (typeof GROUPS)[number]["tabs"][number][0];
 const ALL = (GROUPS as unknown as { tabs: [Tab, string, string][] }[]).flatMap((g) => g.tabs);
 const isTab = (t: string | null): t is Tab => ALL.some(([k]) => k === t);
 // what each team role sees (owner and admin see everything)
-const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "split", "requests", "upload"], reviewer: ["inbox", "requests"] };
+const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "upload"], reviewer: ["inbox"] };
 const allowed = (role: string | null, t: Tab) => !!role && (!LIMITED[role] || LIMITED[role].includes(t));
 
 export default function AdminApp() {
@@ -41,12 +38,14 @@ export default function AdminApp() {
   const [tab, setTabState] = useState<Tab>("inbox");
   // the tab lives in the address: refresh keeps it, Back goes to the previous tab
   useEffect(() => {
-    const read = () => { const t = new URLSearchParams(location.search).get("tab"); setTabState(isTab(t) ? t : "inbox"); };
+    const read = () => { const q = new URLSearchParams(location.search); const t = q.get("tab");
+      if (t && MOVED[t]) { const [to, view] = MOVED[t]; const u = new URL(location.href); u.searchParams.set("tab", to); u.searchParams.set("view", view); history.replaceState(null, "", u); setTabState(to as Tab); return; }
+      setTabState(isTab(t) ? t : "inbox"); };
     read(); addEventListener("popstate", read); return () => removeEventListener("popstate", read);
   }, []);
   const setTab = useCallback((t: Tab) => {
     setTabState(t);
-    const u = new URL(location.href); u.search = t === "inbox" ? "" : `?tab=${t}`;
+    const u = new URL(location.href); u.search = t === "inbox" ? "" : `?tab=${t}`; // a tab opens on its first view
     if (u.href !== location.href) history.pushState(null, "", u);
     window.scrollTo({ top: 0 });
   }, []);
@@ -82,7 +81,7 @@ export default function AdminApp() {
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;
   const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
-  const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : k === "split" ? counts.split : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
+  const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
   return (
     <main className="wrap admin">
       <Activity />
@@ -98,33 +97,16 @@ export default function AdminApp() {
           </nav>
           {/* phones: one tidy menu instead of a sideways strip of tabs */}
           <div className="admin-pick select"><select aria-label="Admin section" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
-            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox : k === "requests" ? counts.requests : k === "split" ? counts.split : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
+            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
             <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
-            {tab === "inbox" ? <Inbox /> : tab === "split" ? <ToSplit /> : tab === "requests" ? <Requests /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <UploadTab />
-              : tab === "manage" ? <Manager /> : tab === "catalog" ? <Catalog /> : tab === "categories" ? <Categories /> : tab === "import" ? <Importer /> : <Notes />}
+            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
+              : tab === "manage" ? <Manager /> : <CatalogHub />}
           </section>
         </div>
       )}
     </main>
-  );
-}
-
-// Two ways to add papers, one at a time so it's clear which to use.
-function UploadTab() {
-  const [mode, setMode] = useState<"smart" | "bulk" | "combined">("smart");
-  useEffect(() => { try { const m = localStorage.getItem("rw-admin-upload"); if (m === "bulk" || m === "smart" || m === "combined") setMode(m); } catch { /* private mode */ } }, []);
-  const pick = (m: "smart" | "bulk" | "combined") => { setMode(m); try { localStorage.setItem("rw-admin-upload", m); } catch { /* ignore */ } };
-  return (
-    <div style={{ display: "grid", gap: 14 }}>
-      <div className="up-modes" role="tablist" aria-label="Upload method">
-        <button role="tab" aria-selected={mode === "smart"} onClick={() => pick("smart")}><b>Smart upload</b><span>The AI reads each paper and files it — for scans, photos and papers from other sites.</span></button>
-        <button role="tab" aria-selected={mode === "bulk"} onClick={() => pick("bulk")}><b>Official PDFs (no AI)</b><span>Pick the board and class once, drop many PDFs or ZIPs, and they go live as they are.</span></button>
-        <button role="tab" aria-selected={mode === "combined"} onClick={() => pick("combined")}><b>Combined PDF</b><span>One file with many papers inside (all subjects / semesters). Each paper is cut out and filed on its own.</span></button>
-      </div>
-      {mode === "smart" ? <div className="panel"><SmartUpload admin /></div> : mode === "combined" ? <CombinedUpload /> : <Uploader />}
-    </div>
   );
 }
 

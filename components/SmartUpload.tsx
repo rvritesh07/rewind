@@ -61,7 +61,7 @@ async function post(token: string, body: string, on: { up: (sent: number, total:
 // Drop papers in — we read them, retype them, work out board / course / subject / year and file them.
 // Admins can drop many PDFs or a ZIP of them; those run three at a time.
 /** signedIn: the server's hint (rw_me cookie), so the first paint already has the right shape — no jump when the session is read. */
-export default function SmartUpload({ admin = false, signedIn }: { admin?: boolean; signedIn?: boolean }) {
+export default function SmartUpload({ admin = false, signedIn, initial }: { admin?: boolean; signedIn?: boolean; initial?: File[] }) {
   const sb = supabase();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
@@ -100,6 +100,9 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
     if (other) nj.push(newJob({ name: `${other} other file${other > 1 ? "s" : ""}`, kind: "pdf", state: "error", msg: "Only PDFs, photos" + (admin ? " or ZIPs" : "") }));
     setJobs((j) => [...j, ...nj]);
   };
+  // files handed over from admin "Add papers" (dropped there first)
+  const handed = useRef(false);
+  useEffect(() => { if (!initial?.length || handed.current) return; handed.current = true; const dt = new DataTransfer(); initial.forEach((f) => dt.items.add(f)); void add(dt.files); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = useCallback(async (job: Job, token: string) => {
     let pct = 0, step: Step = "prepare", gotText = false, aiAt = 0, expect = 6000; const t0 = Date.now();
