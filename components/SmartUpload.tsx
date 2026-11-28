@@ -247,9 +247,9 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       )}
 
       {!admin && got > 0 && !sending && (
-        <div className="up-out ok">
-          <div><b>{got === 1 ? "Thank you! We've got your paper." : `Thank you! We've got your ${got} papers.`}</b>
-            <p>We&apos;re checking {got === 1 ? "it" : "them"} now. If it&apos;s new to Rewind, we&apos;ll publish it and add it to your score — we&apos;ll let you know.</p></div></div>
+        <div className="up-thanks" role="status">
+          <span aria-hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg></span>
+          <div><b>{got === 1 ? "Thanks! Paper received" : `Thanks! ${got} papers received`}</b><small>We&apos;ll let you know when {got === 1 ? "it's" : "they're"} live.</small></div></div>
       )}
       {!admin && got > 0 && !sending && ask !== "no" && (
         <div className="up-ask">

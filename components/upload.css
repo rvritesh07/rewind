@@ -84,3 +84,18 @@
 .up-place-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px }
 .up-place .btn { height: 46px; width: 100% }
 .up-place-err { margin: 0; font-size: .85rem; color: #B42318 }
+/* the student's "received" note: one slim line, not a big card */
+.up-thanks { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 0; border-radius: 14px; background: #ECFDF3; border: 1px solid #ABEFC6 }
+.up-thanks > span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #12B76A; color: #fff }
+.up-thanks > div { display: grid; gap: 1px; min-width: 0 }
+.up-thanks b { font-size: .92rem; color: var(--ink) } .up-thanks small { font-size: .8rem; color: var(--ink-2) }
+:root[data-theme="dark"] .up-thanks { background: #0F2A1E; border-color: #1E5B3D }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .up-thanks { background: #0F2A1E; border-color: #1E5B3D } }
+/* phones: the same centred box, just shorter (less padding, a smaller icon), so the list below stays in view */
+@media (max-width: 640px) {
+  .up .up-drop, main.up-page .up-drop { padding: 18px 16px; gap: 2px }
+  .up .up-drop .up-ico, main.up-page .up-drop .up-ico { width: 44px; height: 44px; border-radius: 14px }
+  .up .up-drop .up-ico svg { width: 22px; height: 22px }
+  .up .up-drop b, main.up-page .up-drop b { margin-top: 8px; font-size: 1.02rem }
+  .up .up-drop .up-muted { font-size: .86rem }
+}
