@@ -18,17 +18,3 @@ export default function UploadBanner({ lang }: { lang: Lang; total?: number }) {
     </section>
   );
 }
-
-// Upload page: a small card under the upload box — what happens to the paper, in three short steps.
-export function UploadHero({ lang }: { lang: Lang }) {
-  const hi = lang === "hi";
-  const steps = hi
-    ? [["फ़ोटो या PDF डालें", "हर पेज की एक साफ़ फ़ोटो"], ["हम साफ़ करके फ़ाइल करते हैं", "सही बोर्ड, क्लास, विषय और साल में"], ["सबके लिए मुफ़्त", "जूनियर्स को मिल जाएगा"]]
-    : [["Drop a photo or PDF", "One clear photo per page"], ["We clean it up and file it", "Right board, class, subject and year"], ["Free for everyone", "Your juniors will find it"]];
-  return (
-    <section className="upm" aria-labelledby="upm-h">
-      <h2 id="upm-h">{hi ? <>अपलोड कैसे होता है</> : <>How uploading works</>}</h2>
-      <ol className="upm-steps">{steps.map(([a, b], i) => <li key={i}><span>{i + 1}</span><div><b>{a}</b><small>{b}</small></div></li>)}</ol>
-    </section>
-  );
-}

@@ -35,20 +35,14 @@ html[data-ui="sky"] .lb-stat span { background: var(--surface); border: 1px soli
 html[data-ui="sky"] .lb-stat b { color: var(--ink) }
 
 /* banners on the upload and leaderboard pages: plain cards */
-html[data-ui="sky"] :is(.upb, .lb-banner) { background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: none !important; color: var(--ink) }
-html[data-ui="sky"] :is(.upb, .lb-banner) :is(h1, h2, h2 em, p, .lb-b-stats, .lb-b-stats b, .upb-kicker) { color: var(--ink) }
-html[data-ui="sky"] .lb-banner p { color: var(--ink-2) }
-html[data-ui="sky"] .lb-banner::after { display: none }
-html[data-ui="sky"] .lb-b-eye { background: var(--surface-2); color: var(--ink-2); backdrop-filter: none }
-html[data-ui="sky"] .lb-banner :is(.lb-see, .lb-up) { box-shadow: none }
-html[data-ui="sky"] .lb-banner .lb-see { background: var(--surface); color: var(--ink); border-color: var(--line-2) }
-html[data-ui="sky"] .lb-banner .lb-up { background: var(--brand); color: var(--brand-ink); border-color: var(--brand) }
+html[data-ui="sky"] .upb { background: var(--surface) !important; border: 1px solid var(--line) !important; box-shadow: none !important; color: var(--ink) }
+html[data-ui="sky"] .upb :is(h1, h2, h2 em, p, .upb-kicker) { color: var(--ink) }
 html[data-ui="sky"] .upb-steps span { background: var(--sun); color: #0E2240; border: 0 }
 html[data-ui="sky"] .upb-steps :is(b, small) { color: var(--ink) }
 
 /* ---------- surfaces: flat, a hairline, no glass or tinted shadows ---------- */
 html[data-ui="sky"]:not(.sky-home-on) .header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: var(--line) }
-html[data-ui="sky"] main:not(.sky-home) :is(.pc2, .pc, .ac-card, .vf-card, .lb-me, .lb-badges, .lb-how, .lb-track, .sp-notes, .up-box, .up6-help, .dn-card, .rq, .finder, .empty, .sv-card, .nf-card, .note, .aside, .big-search, .pf) {
+html[data-ui="sky"] main:not(.sky-home) :is(.pc2, .pc, .ac-card, .vf-card, .lb-me, .lb-badges, .lb-how, .lb-track, .sp-notes, .dn-card, .rq, .finder, .empty, .sv-card, .nf-card, .note, .aside, .big-search, .pf) {
   box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--line) }
 html[data-ui="sky"] main:not(.sky-home) :is(.empty, .pf, .big-search) { background: var(--surface) }
 html[data-ui="sky"] :is(.btn.dl, .big-search button, .btn-primary) { box-shadow: none }
@@ -80,7 +74,7 @@ html[data-ui="sky"] .lb-medal.m1 { background: var(--sun); color: #0E2240 }
 
 /* ---------- type: sentence case, no italic swaps, no extra-bold ---------- */
 html[data-ui="sky"] :is(h1, h2, h3) :is(i, em) { font-style: normal }
-html[data-ui="sky"] :is(.sky-eye, .eyebrow, .footer h4, .an-head, .aside h3, .col h3, .field label, .h3-kick, .popular h2, .sec-head .lbl, .sheet2 .h, .um-lbl, .upb-kicker, .lb-b-eye) {
+html[data-ui="sky"] :is(.sky-eye, .eyebrow, .footer h4, .an-head, .aside h3, .col h3, .field label, .h3-kick, .popular h2, .sec-head .lbl, .sheet2 .h, .um-lbl, .upb-kicker) {
   text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500 }
 html[data-ui="sky"] .logo { font-weight: 600 }
 html[data-ui="sky"] :is(b, strong, .tile b, .opt b) { font-weight: 600 }
@@ -101,17 +95,11 @@ html[data-ui="sky"] .acct2::before { display: none }
 html[data-ui="sky"] .acct2 { padding-top: 32px !important }
 html[data-ui="sky"] :is(.si-card, .ac-card) { box-shadow: none }
 /* upload: the two top boxes on one line */
-html[data-ui="sky"] .up6-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: stretch }
-html[data-ui="sky"] .up6-grid > * { margin: 0; max-width: none }
-html[data-ui="sky"] .up6-help { text-align: left }
-@media (max-width: 860px) { html[data-ui="sky"] .up6-grid { grid-template-columns: 1fr } }
 /* phones: a smaller Revi button, so it covers less of what's under it */
 @media (max-width: 640px) { html[data-ui="sky"] .rv-fab .rv-mark { width: 44px; height: 44px } }
 html[data-ui="sky"] .si { width: min(480px, 100%); box-shadow: none; border-radius: 20px }
 html[data-ui="sky"] .si:not(.si-admin) { grid-template-columns: minmax(0, 1fr) }
 html[data-ui="sky"] .si-card { min-height: 0 }
-html[data-ui="sky"] .up6-help { background: var(--surface); color: var(--ink); border-radius: 16px }
-html[data-ui="sky"] .up6-help p { color: var(--ink-2) }
 
 /* ---------- UX review fixes (focus, contrast, target sizes, minimum text size) ---------- */
 /* a visible keyboard focus everywhere, also on the finder's custom buttons and the search boxes */

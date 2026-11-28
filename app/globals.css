@@ -682,17 +682,38 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 }
 @media (max-width: 980px) { .deck.still { display: none } }
 
-.up-page { max-width: 920px; display: grid; gap: 22px; padding-top: 24px; padding-bottom: 64px }
-.up-box { width: 100%; max-width: 640px; justify-self: center }
-.up-page .up-drop { padding: 40px 16px; border-width: 2px; border-radius: 22px; box-shadow: var(--sh) }
-.up-page .up-ico { width: 60px; height: 60px; border-radius: 18px; background: var(--sun); color: #16181D }
-.up-page .up-drop.over .up-ico { background: var(--brand); color: #fff }
-@media (hover: hover) {
-.up-page .up-drop:hover .up-ico { background: var(--brand); color: #fff }
-}
-.up-page .up-signin { padding: 22px; border-radius: 20px; box-shadow: var(--sh) }
-@media (max-width: 640px) {
-  .up-page { padding-top: 14px; gap: 16px }
+/* upload page (app/upload/page.tsx): the box first; "what happens next" and the Paper Hero row beside it, below on phones */
+.upx { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "head head" "box side"; gap: 24px 32px; align-items: start; padding-top: 32px; padding-bottom: 72px }
+.upx-head { grid-area: head; max-width: 620px }
+.upx-head h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em }
+.upx-head p { margin-top: 10px; color: var(--ink-2); line-height: 1.5 }
+.upx-box, .upx-side { min-width: 0 } .upx-box { grid-area: box } .upx-side { grid-area: side; display: grid; gap: 12px }
+.upx .up-drop { padding: 44px 20px; border-radius: 20px }
+.upx .up-ico { width: 56px; height: 56px; border-radius: 16px; background: var(--sun); color: #16181D }
+.upx .up-drop.over .up-ico { background: var(--brand); color: #fff }
+@media (hover: hover) { .upx .up-drop:hover .up-ico { background: var(--brand); color: #fff } }
+.upx .up-signin { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 36px 20px; border-radius: 20px }
+.upx .up-signin .up-ico { background: var(--surface-2); color: var(--ink) }
+.upx .up-signin b { margin-top: 8px; font-size: 1.05rem }
+.upx .up-signin .btn { margin-top: 14px; width: 100%; max-width: 260px; height: 46px; justify-content: center }
+.upx-how { padding: 18px 18px 4px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface) }
+.upx-how h2 { font-size: .95rem; font-weight: 700; margin-bottom: 14px }
+.upx-how ol { list-style: none; margin: 0; padding: 0 }
+.upx-how li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding-bottom: 16px }
+.upx-how li:not(:last-child)::before { content: ""; position: absolute; left: 13.5px; top: 32px; bottom: 4px; width: 1px; background: var(--line) }
+.upx-how li > span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #16181D; font-size: .8rem; font-weight: 700 }
+.upx-how b { display: block; font-size: .92rem; font-weight: 600; line-height: 1.3; padding-top: 4px }
+.upx-how small { display: block; margin-top: 2px; font-size: .82rem; color: var(--ink-3); line-height: 1.4 }
+.upx-hero { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .15s }
+@media (hover: hover) { .upx-hero:hover { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)) } }
+.upx-hero-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--sun) 28%, var(--surface)); color: var(--ink) }
+.upx-hero-txt { flex: 1; min-width: 0; display: grid; gap: 2px }
+.upx-hero-txt b { font-size: .92rem; font-weight: 600; line-height: 1.3 } .upx-hero-txt small { font-size: .8rem; color: var(--ink-3) }
+.upx-hero-go { flex: none; color: var(--ink-3) }
+@media (max-width: 860px) {
+  .upx { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "box" "side"; gap: 18px; padding-top: 18px; padding-bottom: 48px }
+  .upx-head h1 { font-size: 1.75rem } .upx-head p { margin-top: 6px; font-size: .95rem }
+  .upx .up-signin { padding: 26px 18px }
 }
 
 /* ===== v7: header menu (account, saved, upload, language, appearance) ===== */
@@ -975,15 +996,6 @@ h1, h2, h3 { font-family: var(--f-head); font-weight: 650; letter-spacing: -.02e
 .mascot.m-empty { max-width: 150px; margin: 0 auto 8px }
 .v6 .big-search { margin-top: 28px; max-width: 600px; border: 2px solid var(--brand); border-radius: 16px; background: var(--surface); box-shadow: 0 5px 0 #CFE2FA }
 .v6 .big-search button { border-radius: 11px }
-/* upload */
-.up6-grid { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start }
-.up6-grid > * { min-width: 0 }
-.up6-help { background: #EAF4FE; border-radius: 20px; padding: 24px; text-align: center; color: #0E2240 }
-.up6-help .mascot { max-width: 190px; margin: 0 auto }
-.up6-help h3 { font-size: 1.25rem; margin-top: 6px } .up6-help p { color: #44556F; font-size: .92rem; margin-top: 6px }
-@media (max-width: 900px) {
-  .up6-grid { grid-template-columns: 1fr } .up6-help { display: none }
-}
 /* v6 mobile fixes: nothing may push the page wider than the phone */
 html, body { overflow-x: clip }
 .v6 { overflow-x: clip }
@@ -1015,19 +1027,6 @@ html, body { overflow-x: clip }
 @keyframes m-ar { from { transform: rotate(-8deg) } to { transform: rotate(14deg) } }
 @keyframes m-conf { 0% { transform: translateY(0) rotate(0); opacity: 0 } 8% { opacity: 1 } 85% { opacity: 1 } 100% { transform: translateY(470px) rotate(540deg); opacity: 0 } }
 @media (prefers-reduced-motion: reduce) { .mascot.cheer .m-conf { display: none } }
-.lb-banner { position: relative; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: center; padding: 26px 34px 26px 22px; border-radius: 28px; background: linear-gradient(120deg, #FFF6D6 0%, #FFE9A8 55%, #FFD98A 100%); color: #0E2240; overflow: hidden; border: 1.5px solid #F3D27A }
-.lb-banner::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.35); pointer-events: none }
-.lb-b-text { position: relative; z-index: 1; min-width: 0 }
-.lb-b-eye { display: inline-block; font-weight: 800; font-size: .82rem; padding: 5px 10px; border-radius: 99px; background: #0E2240; color: #FFD23F }
-.lb-banner h2 { color: #0E2240; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.15; margin: 12px 0 8px } .lb-banner h2 em { color: #1659A8 }
-.lb-banner p { color: #4A3D12; max-width: 560px }
-.lb-b-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; font-size: .9rem; color: #4A3D12 } .lb-b-stats b { color: #0E2240; font-size: 1.05rem; margin-right: 4px }
-.lb-b-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px }
-.btn.lb-up { background: var(--brand); border-color: var(--brand); color: #fff; height: 48px; padding: 0 20px; box-shadow: 0 3px 0 var(--brand-2, #1659A8) }
-.btn.lb-see { background: #fff; border-color: #0E2240; color: #0E2240; height: 48px; padding: 0 18px; box-shadow: 0 3px 0 #0E2240 }
-.lb-banner.compact { grid-template-columns: 150px minmax(0, 1fr); padding: 18px 24px 18px 14px } .lb-banner.compact h2 { font-size: clamp(1.3rem, 2.4vw, 1.7rem) }
-.lb-up-wrap { margin: 28px 0 8px }
-:root[data-theme="dark"] .lb-banner { border-color: #6B5A1F }
 .lb-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; padding-top: 28px; padding-bottom: 72px }
 .lb-main, .lb-side { min-width: 0 }
 .lb-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 22px; max-width: 100% }
@@ -1066,10 +1065,6 @@ html, body { overflow-x: clip }
   .lb-body { display: flex; flex-direction: column; gap: 14px } .lb-side { display: contents } .lb-side > .lb-me { order: -1 } .lb-main { order: 0 } .lb-how { order: 1 }
 }
 @media (max-width: 760px) {
-  .lb-banner, .lb-banner.compact { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; border-radius: 22px }
-  .lb-b-text h2, .lb-b-text > p { padding-right: 96px } .lb-b-text .lb-b-eye { margin-right: 96px }
-  .lb-banner h2, .lb-banner.compact h2 { font-size: 1.25rem; margin-top: 10px } .lb-banner p { font-size: .9rem }
-  .lb-b-cta { display: grid; grid-template-columns: minmax(0, 1fr) } .lb-b-cta .btn { width: 100%; justify-content: center }
   .lb-podium { gap: 6px } .lb-podium li { padding: 12px 4px 0 } .lb-av { width: 44px; height: 44px; font-size: 1.1rem } .lb-podium .p1 .lb-av { width: 52px; height: 52px } .lb-podium li b { font-size: .88rem }
   .lb-tabs { display: flex } .lb-tabs a { flex: 1; text-align: center; padding: 9px 6px }
 }
@@ -1121,7 +1116,7 @@ html, body { overflow-x: clip }
 .up-out.ok { background: #ECFDF3; border: 1.5px solid #ABEFC6 } .up-out.bad { background: #FEF3F2; border: 1.5px solid #FECDCA }
 .up-out b { font-size: 1.05rem; color: var(--ink) } .up-out p { color: var(--ink-2); font-size: .9rem; margin: 4px 0 6px }
 :root[data-theme="dark"] .up-out.ok { background: #0F2A1E; border-color: #1E5B3D } :root[data-theme="dark"] .up-out.bad { background: #2D1515; border-color: #6B2A26 }
-.upb, .sp-hero .wrap, .lb-banner { grid-template-columns: minmax(0, 1fr) !important }
+.upb, .sp-hero .wrap { grid-template-columns: minmax(0, 1fr) !important }
 /* Phone width guards: grid columns may shrink below their content; long emails/titles wrap or truncate instead of widening the page */
 .acct2 { grid-template-columns: minmax(0, 1fr) } .acct2 > * { min-width: 0 }
 .ac-card, .ac-card h1, .ac-mail, .um-who { overflow-wrap: anywhere }
@@ -1452,15 +1447,7 @@ button.sky-btn { border: 0; cursor: pointer }
 @media (max-width: 640px) { .pact .btn.shr span { display: none } .pact .btn.shr { width: 44px; padding: 0 } }
 
 /* upload page: the box comes first; "what happens next" is a short card under it */
-.upm { padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface) }
-.upm h2 { font-size: clamp(1.3rem, 2.6vw, 1.6rem); line-height: 1.2 } .upm h2 em { font-style: italic; color: var(--brand) }
-.upm-steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
-.upm-steps li { display: flex; align-items: flex-start; gap: 10px }
-.upm-steps li > span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sun); color: #16181D; font-weight: 700; font-size: .8rem }
-.upm-steps b { display: block; font-size: .92rem; font-weight: 700 } .upm-steps small { display: block; font-size: .8rem; color: var(--ink-3); margin-top: 1px }
-@media (max-width: 640px) { .upm { padding: 16px } .upm-steps { grid-template-columns: minmax(0, 1fr); gap: 8px } }
 /* leaderboard banner: no stray light circle in the corner */
-.lb-banner::after { display: none !important }
 
 /* leaderboard: a slim title, then your own standing first (left on laptops, top on phones), then the board */
 .lb2-head { padding-top: 26px; padding-bottom: 4px }

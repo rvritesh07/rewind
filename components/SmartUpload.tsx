@@ -199,15 +199,11 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   }, [jobs]);
 
   const guess = session === undefined ? (signedIn ?? admin) : !!session;
-  if (session === undefined && !guess) return (
+  if (session === null || (session === undefined && !guess)) return ( // shaped like the upload box it stands in for
     <div className="up-card up-signin">
+      <span className="up-ico" aria-hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></span>
       <b>Sign in to upload</b>
-      <Link className="btn btn-primary" href="/account?mode=signin&next=/upload">Sign in</Link>
-    </div>
-  );
-  if (session === null) return (
-    <div className="up-card up-signin">
-      <b>Sign in to upload</b>
+      <span className="up-muted">Your name goes on every paper you share.</span>
       <Link className="btn btn-primary" href="/account?mode=signin&next=/upload">Sign in</Link>
     </div>
   );
@@ -221,8 +217,8 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       <label className={`up-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
         <input type="file" accept={`application/pdf,.pdf,image/*${admin ? ",.zip,application/zip" : ""}`} multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <span className="up-ico" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span>
-        <b>{unzipping || (over ? "Drop to upload" : "Upload a question paper")}</b>
-        <span className="up-muted">{admin ? "PDFs, photos or a ZIP of PDFs" : "PDF or photos of the pages"}</span>
+        <b>{unzipping || (over ? "Drop to upload" : "Choose photos or a PDF")}</b>
+        <span className="up-muted">{admin ? "PDFs, photos or a ZIP of PDFs" : "All pages of one paper. Blurry is fine."}</span>
       </label>
       <button type="button" className="up-scan" onClick={() => setScanning(true)}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M8 12h8" /></svg>
@@ -278,7 +274,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
 
       {shown.length > 0 && <ul className="up-list">{shown.map((j) => <Row key={j.key} j={j} admin={admin} onPlace={(p) => place(j, p)} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
 
-      {!admin && <p className="up-muted up-foot">Question papers only — no notes or solutions.</p>}
+      {!admin && <p className="up-muted up-foot">Question papers only. No notes or answer keys.</p>}
     </div>
   );
 }

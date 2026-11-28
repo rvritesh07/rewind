@@ -93,9 +93,9 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .up-thanks { background: #0F2A1E; border-color: #1E5B3D } }
 /* phones: the same centred box, just shorter (less padding, a smaller icon), so the list below stays in view */
 @media (max-width: 640px) {
-  .up .up-drop, main.up-page .up-drop { padding: 18px 16px; gap: 2px }
-  .up .up-drop .up-ico, main.up-page .up-drop .up-ico { width: 44px; height: 44px; border-radius: 14px }
+  .up .up-drop, .upx .up-drop { padding: 18px 16px; gap: 2px }
+  .up .up-drop .up-ico, .upx .up-drop .up-ico { width: 44px; height: 44px; border-radius: 14px }
   .up .up-drop .up-ico svg { width: 22px; height: 22px }
-  .up .up-drop b, main.up-page .up-drop b { margin-top: 8px; font-size: 1.02rem }
+  .up .up-drop b, .upx .up-drop b { margin-top: 8px; font-size: 1.02rem }
   .up .up-drop .up-muted { font-size: .86rem }
 }
