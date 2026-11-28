@@ -5,7 +5,8 @@ export type Paper = {
   body_id: string; body: string; body_short: string; body_hi: string | null; body_kind: string;
   program_id: string; program: string; program_hi: string | null;
   subject_id: string; subject: string; subject_code: string | null; subject_hi: string | null;
-  has_content?: boolean; origin?: "official" | "third_party" | "upload"; verified?: boolean;
+  has_content?: boolean; more?: number; // more?: in a word search, how many more papers this list has beyond the ones shown
+  origin?: "official" | "third_party" | "upload"; verified?: boolean;
 };
 export type Facet = {
   category_id: string; body_id: string; body: string; body_short: string; body_hi: string | null;

@@ -168,3 +168,22 @@ export async function postForm(url: string, fields: Record<string, string>, o: O
   if (!r.ok) { await r.body?.cancel().catch(() => {}); throw new Error(`HTTP ${r.status}`); }
   return r;
 }
+
+// Pages whose paper list is drawn by JavaScript come back empty to a plain read. The crawl job can read those with
+// Obscura (github.com/h4ckf0r0day/obscura, Apache-2.0), a small headless browser, run in its own Docker container so it
+// never sees the job's keys. Only in the crawl job — never on the website. Same rules as a plain read: robots.txt,
+// the honest RewindBot name, one request per site at a time. No stealth mode: a site that blocks bots stays blocked.
+const OBSCURA = process.env.OBSCURA_IMAGE || ""; // e.g. h4ckf0r0day/obscura:0.2.7 (set by the crawl job)
+export const canRender = () => !!OBSCURA;
+export async function getRendered(url: string, o: Opt = {}): Promise<string> {
+  if (!OBSCURA) throw new Error("no browser in this run");
+  if (!/^https?:\/\//i.test(url)) throw new Error("not a web address");
+  if (!o.skipRobots && !(await allowed(url))) throw new Error("blocked by robots.txt");
+  const host = new URL(url).host; const now = Date.now(); const slot = Math.max(now, (lastHit.get(host) || 0) + (SLOW_HOSTS[host] || 1200));
+  lastHit.set(host, slot); if (slot > now) await sleep(slot - now);
+  const { execFile } = await import("node:child_process");
+  return await new Promise<string>((ok, bad) => execFile("docker", ["run", "--rm", "--network", "bridge", "--memory", "1g", OBSCURA,
+    "--user-agent", UA, "fetch", url, "--dump", "html", "--wait-until", "load", "--timeout", "30", "--quiet"],
+    { maxBuffer: 30 * 1048576, timeout: 60_000, env: { PATH: process.env.PATH || "/usr/bin:/bin" } as unknown as NodeJS.ProcessEnv, encoding: "utf8" },
+    (e: Error | null, out: string, err: string) => (e ? bad(new Error(`browser read failed: ${(err || e.message).toString().trim().slice(0, 160)}`)) : ok(out))));
+}

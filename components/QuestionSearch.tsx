@@ -58,7 +58,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
   }), [shard]);
   if (!shard) return null;
 
-  const href = (i: number) => { const r = shard.q[i]; return `/paper/${shard.papers[r[0]][0]}#q${r[1]}`; };
+  const href = (i: number) => { const r = shard.q[i]; return `/paper/${shard.papers[r[0]][0]}${r[1] ? `#q${r[1]}` : ""}`; }; // no anchor: the paper has no typed-out version
   const meta = (i: number) => { const r = shard.q[i], p = shard.papers[r[0]]; return `${p[1]}${/^main exam$/i.test(p[2]) ? "" : ` · ${p[2]}`} · Q${r[2]}${r[4] ? ` · ${r[4]} ${hi ? "अंक" : "marks"}` : ""}`; };
   return (
     <section className="qs">

@@ -52,14 +52,15 @@ export default function Notify() {
   const audKey = JSON.stringify(audience);
   useEffect(() => { // how many students this reaches
     setCount(null); if (!token || !audience) return;
-    const t = setTimeout(() => call({ action: "count", audience }).then((d) => setCount(d.count)).catch(() => setCount(null)), 300);
+    // -1: the count couldn't be had (says so instead of "Reaches undefined students")
+    const t = setTimeout(() => call({ action: "count", audience }).then((d) => setCount(typeof d.count === "number" ? d.count : -1)).catch(() => setCount(-1)), 300);
     return () => clearTimeout(t);
   }, [audKey, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ready = title.trim() && msg.trim() && audience;
   const go = async (action: "test" | "send" | "schedule") => {
     if (!ready || busy) return;
-    if (action === "send" && !window.confirm(`Send “${title.trim()}” to ${count ?? "all matching"} student${count === 1 ? "" : "s"} now? This can't be undone.`)) return;
+    if (action === "send" && !window.confirm(`Send “${title.trim()}” to ${count != null && count >= 0 ? count : "all matching"} student${count === 1 ? "" : "s"} now? This can't be undone.`)) return;
     setBusy(action); setNote(null);
     try {
       const d = await call({ action, audience, label: audLabel, title, body: msg, url, at: action === "schedule" ? new Date(at).toISOString() : undefined });
@@ -103,7 +104,7 @@ export default function Notify() {
               </select></div>
             </div>
           )}
-          <p className="hint nf-count">{!audience ? "Pick who it's for." : count === null ? "Counting…" : count === 0 ? "No one yet — nobody in this group has notifications on." : `Reaches ${count} student${count === 1 ? "" : "s"} with notifications on.`}
+          <p className="hint nf-count">{!audience ? "Pick who it's for." : count === null ? "Counting…" : count < 0 ? "Couldn't count right now — it still sends to everyone in this group with notifications on." : count === 0 ? "No one yet — nobody in this group has notifications on." : `Reaches ${count} student${count === 1 ? "" : "s"} with notifications on.`}
             {who !== "all" && <> Students count as part of a university or course when they saved, uploaded or asked for its papers.</>}</p>
 
           <div className="field"><label>Title <span className="nf-n">{title.length}/60</span></label><input className="input" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. JAC Class 12 papers 2026 are up" /></div>

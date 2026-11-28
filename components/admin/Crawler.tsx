@@ -287,8 +287,11 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
   // limit a query to the picked source ("" = all, "__upload" = uploads)
   type Filt = { eq: (c: string, v: string) => unknown; is: (c: string, v: null) => unknown };
   const scoped = useCallback(<Q,>(q: Q): Q => { const f = q as unknown as Filt; return (from === "__upload" ? f.is("source_id", null) : from ? f.eq("source_id", from) : q) as Q; }, [from]);
+  // each board's classes and subjects are read once per visit, not again on every Inbox page (each read was ~400 rows)
+  const loadedBodies = useRef(new Set<string>());
   const loadBodies = useCallback(async (ids: string[]) => {
-    const need = ids.filter(Boolean); if (!need.length) return;
+    const need = ids.filter((x) => x && !loadedBodies.current.has(x)); if (!need.length) return;
+    need.forEach((x) => loadedBodies.current.add(x));
     const { data: ps } = await db.from("programs").select("*").in("body_id", need).order("name");
     const pids = (ps || []).map((p) => (p as Program).id);
     const { data: ss } = pids.length ? await db.from("subjects").select("*").in("program_id", pids).order("name") : { data: [] };

@@ -35,7 +35,7 @@ export default async function SkyHome() {
       <section className="sky-hero">
         <SkyScene />
         <div className="wrap sky-copy">
-          <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every past paper,<br />in one place</>}</h1>
+          <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
           <div className="sky-window">
             <SkySearch lang={lang} />
             <nav className="sky-quick" aria-label={hi ? "लोकप्रिय" : "Popular"}>{popular.map((b) => <Link key={b.id} href={`/papers?body=${b.id}`}>{b.label}</Link>)}</nav>
@@ -51,8 +51,8 @@ export default async function SkyHome() {
         <RecentStrip lang={lang} />
       </div></section>
 
-      <section className="sky-sec"><div className="wrap"><div className="sky-dusk">
-        <canvas className="sky-meadow" data-profile="soft" data-mode="sunset" aria-hidden="true" />
+      {/* the same sky as the rest of the page (day, sunset or night), like the Contribute card below */}
+      <section className="sky-sec"><div className="wrap"><div className="sky-takeoff sky-lbcard">
         <span className="sky-eye">{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</span>
         <h2>{lead ? (hi ? <>इस हफ़्ते के पेपर हीरो: <i>{lead.name}</i></> : <>This week&apos;s Paper Hero: <i>{lead.name}</i></>) : (hi ? <>इस हफ़्ते के <i>पहले</i> पेपर हीरो बनें</> : <>Be this week&apos;s <i>first</i> Paper Hero</>)}</h2>
         <p>{lead ? (hi ? `${lead.papers} पेपर इस हफ़्ते शेयर किए। आपके एक पेपर से भी जूनियर्स की मदद होती है।` : `${lead.papers} paper${lead.papers > 1 ? "s" : ""} shared this week. Every paper you add helps your juniors — get your name on the board.`)

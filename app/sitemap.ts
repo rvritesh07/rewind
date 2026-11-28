@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getAllIds, getFacets } from "@/lib/data";
+import { getAllIds, getFacets, getIndexIds } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic";
 // Next writes these URLs into the XML as they are, so "&" between filters has to be escaped here.
 const list = (q: string) => `${SITE.url}/papers?${q.replace(/&/g, "&amp;")}`;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [ids, facets] = await Promise.all([getAllIds(), getFacets()]);
+  // ids from the cached paper list (no reads); the database's own list (~36k reads, it pages by OFFSET) only if that fails
+  const [cached, facets] = await Promise.all([getIndexIds(), getFacets()]);
+  const ids: { id: string; created_at?: string }[] = cached?.length ? cached.map((id) => ({ id })) : await getAllIds();
   // every board, every class/course and every subject gets its own list page, so search engines can find the lists too
   const lists = new Set<string>();
   for (const f of facets) {
@@ -21,6 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/leaderboard`, changeFrequency: "daily", priority: 0.5 },
     ...["about", "upload", "privacy", "terms", "removal"].map((p) => ({ url: `${SITE.url}/${p}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     ...[...lists].map((q) => ({ url: list(q), changeFrequency: "weekly" as const, priority: q.includes("subject=") ? 0.6 : 0.8 })),
-    ...ids.map((p) => ({ url: `${SITE.url}/paper/${p.id}`, lastModified: p.created_at, priority: 0.7 })),
+    ...ids.map((p) => ({ url: `${SITE.url}/paper/${p.id}`, ...(p.created_at ? { lastModified: p.created_at } : {}), priority: 0.7 })),
   ];
 }

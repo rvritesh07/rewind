@@ -40,7 +40,7 @@ export async function sendHumanToken(token: string) {
 }
 /** Resolves once this browser holds a valid "human" pass (or right away when Turnstile isn't set up). */
 export function ensureHuman(): Promise<boolean> {
-  if (!SITE_KEY || hasFlag()) return Promise.resolve(true);
+  if (!SITE_KEY || hasFlag() || !navigator.onLine) return Promise.resolve(true); // offline: only kept copies can answer, nothing to check
   if (!window.__rwHumanWait) {
     window.__rwHumanWait = new Promise<boolean>((res) => { window.__rwHumanDone = res; window.dispatchEvent(new Event("rw-need-human")); });
   }

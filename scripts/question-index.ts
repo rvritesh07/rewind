@@ -6,14 +6,15 @@ import { createHash } from "node:crypto";
 import { d1All } from "../lib/d1";
 import { flatten, packVectors, repeats, DIM, type Shard } from "../lib/questions";
 import type { PaperContent } from "../lib/rebuild/types";
-import { SITE, presign } from "./siteFiles";
+import { mdLines } from "../lib/rebuild/markdown";
+import { parsePaper } from "../lib/rebuild/parse";
+import { presign, sitePost } from "./siteFiles";
 
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
-const KEY = () => (process.env.DATA_SYNC_KEY || "").trim();
 type Row = { id: string; subject_id: string; year: number; variant: string; content: string; rid: number };
 
 async function readJSON<T>(path: string): Promise<T | null> {
-  const l = await fetch(`${SITE}/api/storage/presign`, { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${KEY()}` }, body: JSON.stringify({ path, get: true }) });
+  const l = await sitePost("/api/storage/presign", { path, get: true });
   const j = (await l.json().catch(() => ({}))) as { url?: string }; if (!j.url) return null;
   const r = await fetch(j.url); return r.ok ? ((await r.json()) as T) : null;
 }
@@ -30,6 +31,18 @@ async function main() {
     const page = await d1All<Row>("SELECT rowid AS rid, id, subject_id, year, variant, content FROM papers WHERE rowid > ? AND published AND content IS NOT NULL ORDER BY rowid LIMIT 100", [after]);
     for (const r of page) bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), r]);
     if (page.length < 100) break; after = page[page.length - 1].rid;
+  }
+  // papers only read by Marker (paper_text) that aren't shown typed out yet but gave enough questions: searchable too.
+  // Their questions link to the paper itself (its page shows the PDF, so there's no question to jump to).
+  after = 0;
+  for (;;) {
+    const page = await d1All<{ rid: number; id: string; subject_id: string; year: number; variant: string; text: string }>(`SELECT t.rowid AS rid, p.id, p.subject_id, p.year, p.variant, t.text
+      FROM paper_text t JOIN papers p ON p.id = t.id WHERE t.rowid > ? AND p.published AND p.content IS NULL AND t.score >= 40 AND t.questions >= 5 AND t.text IS NOT NULL ORDER BY t.rowid LIMIT 50`, [after]);
+    for (const r of page) {
+      const { lines, pages } = mdLines(r.text); const c = parsePaper(lines, pages); c.untyped = true;
+      bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), { ...r, content: JSON.stringify(c) }]);
+    }
+    if (page.length < 50) break; after = page[page.length - 1].rid;
   }
   const manifest = (await readJSON<Record<string, string>>("r2/qindex/manifest.json")) || {};
   const hash = (rs: Row[]) => createHash("sha1").update(rs.map((r) => `${r.id}:${r.year}:${r.variant}:${r.content.length}`).sort().join("|")).digest("hex").slice(0, 16);
@@ -49,7 +62,7 @@ async function main() {
       let c: PaperContent; try { c = JSON.parse(r.content); } catch { continue; }
       const qs = flatten(c); if (!qs.length) continue;
       const pi = papers.push([r.id, r.year, r.variant]) - 1;
-      for (const x of qs) q.push([pi, x.anchor, x.n, x.text, x.marks]);
+      for (const x of qs) q.push([pi, c.untyped ? "" : x.anchor, x.n, x.text, x.marks]);
     }
     if (q.length) {
       const vec = new Float32Array(q.length * DIM);

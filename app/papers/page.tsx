@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
@@ -49,7 +50,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
 export default async function PapersPage({ searchParams }: { searchParams: SP }) {
   const f = parse(searchParams);
   const page = Math.max(1, Number(one(searchParams.page)) || 1);
-  const [{ items, hasMore }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
+  const [{ items, hasMore, total: found }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
   const t = DICT[l.lang];
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];
   // a search that found nothing: offer the closest lists instead of a dead end
@@ -63,7 +64,8 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   // the finder's last step led to exactly one paper: open it instead of a list of one (the redirect replaces this
   // address, so Back returns to where the search started)
   if (one(searchParams.open1) === "1" && items.length === 1 && !hasMore && page === 1) redirect(`/paper/${items[0].id}`);
-  const countText = f.q ? (items.length ? (hi ? `${items.length}${hasMore ? "+" : ""} पेपर मिले` : `${items.length}${hasMore ? "+" : ""} papers found`) : "")
+  const nFound = found ?? items.length; const plus = found === undefined && hasMore ? "+" : "";
+  const countText = f.q ? (items.length ? (hi ? `${nFound.toLocaleString("en-IN")}${plus} पेपर मिले` : `${nFound.toLocaleString("en-IN")}${plus} paper${nFound === 1 && !plus ? "" : "s"} found`) : "")
     : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
   // nothing picked yet: offer the busiest boards and classes instead of a random newest-first list
   const nothing = !Object.values(f).some(Boolean) && page === 1;
@@ -90,7 +92,9 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
       {items.length ? (
         <>
-          <div className="plist">{items.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />)}</div>
+          <div className="plist">{items.map((p, i) => <Fragment key={p.id}><PaperCard p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />
+            {p.more ? <Link className="pr-more" href={href({ body: p.body_id, program: p.program_id, subject: p.subject_id, ...(/^main exam$/i.test(p.variant) ? {} : { session: p.variant }) })} prefetch={false}>
+              {hi ? `+${p.more} और साल · ${p.body_short || ""} ${loc(l.lang, p.subject, p.subject_hi)}` : `+${p.more} more year${p.more === 1 ? "" : "s"} · ${p.body_short || ""} ${p.subject}`}<span aria-hidden="true">→</span></Link> : null}</Fragment>)}</div>
           {(page > 1 || hasMore) && <nav className="pager" aria-label="Pages">
             {page > 1 && <Link className="btn" href={href(f, page - 1)}>← {t.prev}</Link>}
             {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}

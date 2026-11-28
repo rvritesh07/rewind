@@ -1,27 +1,13 @@
 import { NextResponse } from "next/server";
-import { getPaper } from "@/lib/data";
-import { fileUrl } from "@/lib/supabase";
-import { isR2, r2Signed } from "@/lib/r2";
-import { firstPageThumb } from "@/lib/crawler/pdfsplit";
+import { r2On, r2Signed } from "@/lib/r2";
+import { UUID } from "@/lib/util";
 
-// A small picture of a published paper's first page, for the lists of papers. Drawn once, then kept by the CDN for a
-// month (the file of a published paper doesn't change), so a list costs no drawing after the first visitor.
-export const runtime = "nodejs";
-export const maxDuration = 30;
-const MAX = 30 * 1024 * 1024; // a bigger PDF isn't worth drawing just for a thumbnail
-// a miss is kept only briefly: it may be a passing failure (database or storage busy), not a paper without a file
-const none = (status: number) => new NextResponse(null, { status, headers: { "cache-control": "public, max-age=300, s-maxage=600" } });
-
+// The picture at the top of a paper's card. Drawn ahead of time by a GitHub job (scripts/thumbs.ts) and kept on R2 as
+// r2/thumbs/<id>.jpg; this only points the browser at it. Nothing is drawn here: drawing on Vercel used its free CPU
+// time (4 hours a month), and it reads nothing from the database. A paper without a picture yet gets a 404 from R2,
+// and the card shows its typed header instead.
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
-  const p = await getPaper(params.id);
-  if (!p?.file_path) return none(404);
-  try {
-    const url = isR2(p.file_path) ? await r2Signed(p.file_path, { expires: 120 }) : fileUrl(p.file_path);
-    const r = await fetch(url, { cache: "no-store" });
-    if (!r.ok) return none(404);
-    if (Number(r.headers.get("content-length") || 0) > MAX) return none(404);
-    const bytes = new Uint8Array(await r.arrayBuffer()); if (bytes.length > MAX) return none(404);
-    const img = await firstPageThumb(bytes, 240);
-    return new NextResponse(img, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400" } });
-  } catch { return none(404); }
+  if (!UUID.test(params.id) || !r2On()) return new NextResponse(null, { status: 404 });
+  const url = await r2Signed(`r2/thumbs/${params.id}.jpg`, { expires: 6 * 86400 });
+  return NextResponse.redirect(url, { status: 302, headers: { "cache-control": "public, max-age=86400, s-maxage=86400" } });
 }

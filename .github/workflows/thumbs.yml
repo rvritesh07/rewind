@@ -1,0 +1,20 @@
+name: Paper pictures
+# Draws the card picture for new papers (scripts/thumbs.ts) and keeps it on R2, so the website never draws them.
+on:
+  schedule: [{ cron: "15 10 * * *" }]   # daily, after the crawl (~3:45 pm IST)
+  workflow_dispatch: {}
+  push: { branches: [main], paths: [".github/thumbs-now"] } # or start it by changing that file
+concurrency: { group: thumbs, cancel-in-progress: false }
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      NEXT_PUBLIC_SITE_URL: https://rewind-pyq.vercel.app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/thumbs.ts 40

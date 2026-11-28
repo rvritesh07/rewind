@@ -15,6 +15,8 @@ import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 import { allPages } from "./allPages";
 import { cachedIndex, closestLists, listPapers } from "./paperIndex";
+import { facetsFrom } from "./catalogFromIndex";
+import { d1One } from "./d1";
 
 // Cloudflare data service (D1 copy, kept current by a Supabase trigger). Used only when DATA_API_URL is set; any
 // error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
@@ -93,9 +95,19 @@ const cachedStamp = unstable_cache(async () => {
   ]);
   return `${count ?? 0}-${(data?.[0] as { created_at?: string } | undefined)?.created_at ?? ""}`;
 }, ["catalog-stamp"], { revalidate: 10_800, tags: ["catalog"] });
+// The quick check: one number the database moves whenever the catalog changes (d1/schema.sql catalog_version). One read,
+// every 5 minutes, so new papers reach lists and search within ~5 minutes. Until that table exists, the old 3-hour check.
+const quickStamp = unstable_cache(async () => {
+  const r = await d1One<{ v: number }>("SELECT v FROM catalog_version WHERE id = 1").catch(() => null);
+  return r ? `v${r.v}` : null;
+}, ["catalog-version"], { revalidate: 300, tags: ["catalog"] });
+const catalogStamp = async () => (await quickStamp().catch(() => null)) ?? cachedStamp();
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
   try {
-    const stamp = await cachedStamp().catch(() => "fallback");
+    const stamp = await catalogStamp().catch(() => "fallback");
+    // built from the cached paper list (~9k reads when the catalog changes); the old joined count only if that fails
+    try { if (stamp !== "fallback" && stamp !== "none" && DATA_API) return await unstable_cache(async () => packFacets(facetsFrom(await cachedIndex(fromD1, stamp))), ["catalog-facets-v5", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })(); }
+    catch (e) { console.error("catalog from the paper list:", (e as Error).message); }
     try { return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v4-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })(); }
     catch { return await unstable_cache(async () => packFacets(await readFacetsOld()), ["catalog-facets-old"], { revalidate: 600, tags: ["catalog"] })(); }
   } catch (e) { console.error("facets", (e as Error).message); return null; }
@@ -126,7 +138,7 @@ const cachedSearch = unstable_cache((args: Record<string, unknown>) => d1OrThrow
 async function fromIndex(f: Filters, page: number, perPage: number) {
   if (!DATA_API) return null;
   try {
-    const stamp = await cachedStamp(); if (stamp === "none") return null;
+    const stamp = await catalogStamp(); if (stamp === "none") return null;
     const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]);
     if (!packed) return null;
     return listPapers(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, f, page, perPage);
@@ -137,7 +149,7 @@ async function fromIndex(f: Filters, page: number, perPage: number) {
 export async function closestToSearch(q: string) {
   if (!DATA_API) return [];
   try {
-    const stamp = await cachedStamp(); if (stamp === "none") return [];
+    const stamp = await catalogStamp(); if (stamp === "none") return [];
     const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]); if (!packed) return [];
     return closestLists(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, q);
   } catch { return []; }
@@ -145,7 +157,7 @@ export async function closestToSearch(q: string) {
 
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {
   const fast = await fromIndex(f, page, perPage);
-  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore }; }
+  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined }; }
   const rows = await searchRows({
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,
@@ -158,7 +170,7 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
     ...(f.session ? { p_variant: f.session } : {}),
   });
   if (f.q && page === 1) logSearch(f.q, rows.length > perPage ? perPage + 1 : rows.length);
-  return { items: rows.slice(0, perPage), hasMore: rows.length > perPage };
+  return { items: rows.slice(0, perPage), hasMore: rows.length > perPage, total: undefined as number | undefined };
 }
 const searchRows = (args: Record<string, unknown>) => cachedSearch(args).catch(() => sbRpc<Paper>("search_papers_v2", args));
 
@@ -180,6 +192,11 @@ export async function getCategories(): Promise<Category[]> {
   return data as Category[];
 }
 
+/** Every published paper's id, from the cached paper list (no database reads); null if that list can't be had. */
+export async function getIndexIds(): Promise<string[] | null> {
+  if (!DATA_API) return null;
+  try { const stamp = await catalogStamp(); if (stamp === "none") return null; return (await cachedIndex(fromD1, stamp)).index.ids; } catch (e) { console.error("paper ids from the cached list:", (e as Error).message); return null; }
+}
 // The sitemap's list of every paper: read page by page after the last id ("after"; "from" is for a data service that
 // doesn't know "after" yet), and kept an hour — reading it with OFFSET on every request cost ~36k D1 rows each time.
 // shortcut: one cache entry holds every id (~80 bytes each; the cache takes 2 MB), split it past ~20,000 papers.

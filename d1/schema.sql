@@ -32,6 +32,8 @@ CREATE INDEX IF NOT EXISTS programs_body ON programs(body_id);
 CREATE INDEX IF NOT EXISTS subjects_program ON subjects(program_id);
 CREATE INDEX IF NOT EXISTS papers_subject ON papers(subject_id, year);
 CREATE INDEX IF NOT EXISTS papers_created ON papers(created_at);
+-- opening a paper's PDF looks the paper up by its file (/api/file): without this every view read the whole papers table
+CREATE INDEX IF NOT EXISTS papers_file ON papers(file_path);
 CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
 CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
@@ -49,3 +51,27 @@ CREATE VIEW paper_catalog AS SELECT p.id, p.year, p.variant, p.language, p.memor
 FROM papers p JOIN subjects s ON s.id = p.subject_id AND s.active JOIN programs g ON g.id = s.program_id AND g.active JOIN bodies b ON b.id = g.body_id AND b.active JOIN categories c ON c.id = b.category_id AND c.active;
 -- fast "contains" search over that text (3+ letters), so a search doesn't read every paper
 CREATE VIRTUAL TABLE IF NOT EXISTS paper_fts USING fts5(id UNINDEXED, search, tokenize = 'trigram');
+-- papers typed out by the text readers (scripts/read-papers.ts): the best reading so far, kept even when it isn't good
+-- enough to show, so a paper is tried once and the question search can still use the text later
+CREATE TABLE IF NOT EXISTS paper_text (id TEXT PRIMARY KEY, engine TEXT NOT NULL, pages INTEGER, chars INTEGER, questions INTEGER, score INTEGER,
+  text TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+
+-- The site's "has the catalog changed?" check: one number, moved by these triggers whenever a published paper or a
+-- board, class, subject or category changes. Checking it costs 1 read (the old check counted every paper, ~12k reads),
+-- so the site can look every few minutes and show new papers within ~5 minutes. Downloads and pending uploads don't move it.
+CREATE TABLE IF NOT EXISTS catalog_version (id INTEGER PRIMARY KEY CHECK (id = 1), v INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO catalog_version (id, v) VALUES (1, 0);
+CREATE TRIGGER IF NOT EXISTS cv_paper_add AFTER INSERT ON papers WHEN NEW.published BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_paper_del AFTER DELETE ON papers WHEN OLD.published BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_paper_edit AFTER UPDATE OF published, subject_id, year, variant, language, memory_based, file_path, content ON papers
+  WHEN NEW.published OR OLD.published BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_subject_add AFTER INSERT ON subjects BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_subject_edit AFTER UPDATE ON subjects BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_subject_del AFTER DELETE ON subjects BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_program_add AFTER INSERT ON programs BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_program_edit AFTER UPDATE ON programs BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_program_del AFTER DELETE ON programs BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_body_add AFTER INSERT ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_body_edit AFTER UPDATE ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_body_del AFTER DELETE ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_cat_edit AFTER UPDATE ON categories BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;

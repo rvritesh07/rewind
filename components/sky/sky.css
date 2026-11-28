@@ -157,8 +157,6 @@
 .sky-req .rq-cta {padding:12px 12px 12px 14px;gap:14px}
 @media (hover: hover) {
 .sky-req .rq-cta:hover {background:var(--sk-glass);border-color:var(--sk-acc)}}
-.sky-req .rq-ic {width:44px;height:44px;border-radius:14px;background:url(/sky/sky-day.webp) 30% 40%/260px;color:#fff;font-size:0;position:relative}
-.sky-req .rq-ic::after {content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 30 60 8 44 56 32 40Z' fill='%23fff'/%3E%3Cpath d='M32 40 60 8 26 36Z' fill='%23dbe7f6'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,20,60,.4))}
 .sky-req .rq-cta b {font-weight:600;font-size:15px}.sky-req .rq-cta small {color:var(--sk-ink2);font-size:13px}
 .sky-req .rq-cta i {flex:none;font-size:0;padding:10px 16px;border-radius:10px;background:var(--sk-ink);color:var(--sk-card)}
 .sky-req .rq-cta i::before {content:"Request";font:600 14px Inter,sans-serif}
@@ -173,7 +171,6 @@
 /* --- header floats over the sky and frosts gradually as you scroll (--hdr goes 0 → 1 over the first ~140px) --- */
 .sky-home {margin-top:-64px}
 .sky-hero {padding-top:64px}
-@media(max-width:640px){.sky-home {margin-top:-58px}.sky-hero {padding-top:58px}}
 html.sky-home-on .header {background:transparent!important;border-bottom-color:rgba(127,140,170,calc(var(--hdr,1)*.25))!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:border-color .3s}
 html.sky-home-on .header::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);opacity:var(--hdr,1);transition:opacity .25s linear}
@@ -235,7 +232,7 @@ html[data-sky="sunset"] .sky-home:not([data-sky]){--sk-still:image-set(url(/sky/
 html[data-sky="night"] .sky-home:not([data-sky]){--sk-still:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
 .sky-dusk{background-image:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
 .sky-home[data-sky="night"] .sky-dusk{background-image:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
-.chat .lp .th,.sky-req .rq-ic{background-image:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
+.chat .lp .th{background-image:image-set(url(/sky/sky-day.avif) type("image/avif"),url(/sky/sky-day.webp) type("image/webp"))}
 }
 
 @supports (background-image:image-set(url(/sky/sky-day.avif) type("image/avif"))){.opt .sw {background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.06) 55%,rgba(255,255,255,.18)),var(--sw2,var(--sw)) 30% 40%/320px}}

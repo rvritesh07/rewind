@@ -83,9 +83,12 @@ export default function AdminApp() {
       ]);
       setCounts({ inbox: a.count || 0, requests: (b as { count?: number }).count || 0, split: c.count || 0 });
     };
-    count(); const t = setInterval(count, 30_000);
-    addEventListener("focus", count); addEventListener("rw:inbox", count);
-    return () => { clearInterval(t); removeEventListener("focus", count); removeEventListener("rw:inbox", count); };
+    // the badge counts read every waiting row: every 2 minutes, only while the admin tab is on screen (was every 30 s, always)
+    let last = 0; const tick = () => { if (document.visibilityState === "visible" && Date.now() - last > 60_000) { last = Date.now(); void count(); } };
+    void count(); last = Date.now(); const t = setInterval(tick, 120_000);
+    const now = () => { last = Date.now(); void count(); };
+    addEventListener("focus", tick); addEventListener("rw:inbox", now);
+    return () => { clearInterval(t); removeEventListener("focus", tick); removeEventListener("rw:inbox", now); };
   }, [sb, isAdmin, tab]);
   useEffect(() => { if (!sb || !session) { setRole(undefined); return; } db.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
   useEffect(() => { if (role && !allowed(role, tab)) setTab("inbox"); }, [role, tab, setTab]);

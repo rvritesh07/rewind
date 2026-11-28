@@ -1506,6 +1506,7 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .ac-fold > summary i { margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg) translateY(-3px); transition: transform .2s }
 .ac-fold[open] > summary i { transform: rotate(-135deg) translateY(-2px) }
 .ac-fold > :not(summary) { margin: 0 20px 16px }
+.ac-fold > .ac-del { width: calc(100% - 40px) } /* full width inside the 20px side margins (100% spilled past the card) */
 
 
 /* leaderboard avatars: Google photo, or two initials on a colour from the name */
