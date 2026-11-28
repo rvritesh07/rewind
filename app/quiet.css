@@ -300,3 +300,26 @@ html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-s
 /* admin: the source link under each crawled item is a full-height tap target; warning notes in a darker red (contrast) */
 html.admin-on a.ii-url { display: inline-flex; align-items: center; min-height: 32px }
 .nf-note.bad { color: #9B1C1C } html[data-theme="dark"] .nf-note.bad { color: #FFB4AB }
+
+/* paper lists as cards, two per row on phones (four from tablets up): the top of each paper, then subject, where from
+   and year */
+html[data-ui="sky"] .plist:has(.pr-card) { background: none; border: 0; border-radius: 0; overflow: visible; display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+@media (min-width: 700px) { html[data-ui="sky"] .plist:has(.pr-card) { grid-template-columns: repeat(4, 1fr); gap: 12px } }
+@media (min-width: 981px) { main.wrap.lists:has(.pr-card) { max-width: 1072px } }
+.pr-card { border: 1px solid var(--line) !important; border-radius: 14px; background: var(--surface); overflow: hidden; min-width: 0 }
+.pr-card .pr-a { flex-direction: column; align-items: stretch; gap: 0; padding: 0; height: 100% }
+.pr-wide { display: block; aspect-ratio: 10 / 7; overflow: hidden; background: #fff; border-bottom: 1px solid var(--line) }
+.pr-wide img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block }
+.pr-head { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 10px; color: #0B0F19; text-align: center; font-family: var(--nf-tinos), "Times New Roman", serif; background: #fff; overflow: hidden }
+.pr-head b { font-size: 10px; letter-spacing: .05em; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.pr-head i { font-style: normal; font-size: 8.5px; letter-spacing: .04em; font-weight: 700; color: #374151; line-height: 1.3 }
+.pr-head strong { margin-top: 3px; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+@media (min-width: 700px) { .pr-head b { font-size: 11.5px } .pr-head i { font-size: 9.5px } .pr-head strong { font-size: 14px } }
+.pr-card .pr-line { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; padding: 10px 12px 12px }
+.pr-card .pr-t b { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.pr-card .pr-t small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px }
+.pr-card .pr-y { font-size: 12px; padding: 3px 7px } .pr-card .pr-chev { display: none }
+html[data-theme="dark"] .pr-wide img { filter: brightness(.92) }
+html[data-ui="sky"] .plist:has(.pr-card) .pr-more { grid-column: 1 / -1; margin-top: -6px; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 16px }
+/* Upload: the drop zone and "Scan with camera" are their own surfaces; no second frame around them */
+html[data-ui="sky"] main.up-page .up-box:has(.up-drop) { border: 0; background: none; padding: 0 }

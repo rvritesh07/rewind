@@ -12,7 +12,8 @@ const MAX = 30 * 1024 * 1024; // a bigger PDF isn't worth drawing just for a thu
 // a miss is kept only briefly: it may be a passing failure (database or storage busy), not a paper without a file
 const none = (status: number) => new NextResponse(null, { status, headers: { "cache-control": "public, max-age=300, s-maxage=600" } });
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: { id: string } }) {
+  const wide = new URL(req.url).searchParams.get("v") === "wide"; // the top of the page, wide, for list previews
   const p = await getPaper(params.id);
   if (!p?.file_path) return none(404);
   try {
@@ -21,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     if (!r.ok) return none(404);
     if (Number(r.headers.get("content-length") || 0) > MAX) return none(404);
     const bytes = new Uint8Array(await r.arrayBuffer()); if (bytes.length > MAX) return none(404);
-    const img = await firstPageThumb(bytes, 240);
+    const img = wide ? await firstPageThumb(bytes, 480, 0.7) : await firstPageThumb(bytes, 240);
     return new NextResponse(img, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400" } });
   } catch { return none(404); }
 }

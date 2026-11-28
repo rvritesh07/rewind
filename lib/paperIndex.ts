@@ -62,8 +62,8 @@ export function listPapers(key: string, facets: () => Facet[], data: { index: Pa
     } });
   }
   out.sort((a, b) => b.s - a.s || b.p.year - a.p.year || cmp(a.p.body_short, b.p.body_short) || cmp(a.p.program, b.p.program) || cmp(a.p.subject, b.p.subject) || cmp(a.p.variant, b.p.variant));
-  // a word search shows the newest 3 papers of each list, then "+n more years" (so one list can't fill the page)
-  const shown = f.q && !year ? capPerList(out, 3) : out;
+  // a word search shows the newest 4 papers of each list, then "+n more years" (so one list can't fill the page)
+  const shown = f.q && !year ? capPerList(out, 4) : out; // 4: two full rows on phones, one row on wider screens
   const items = shown.slice((page - 1) * perPage, page * perPage).map((x) => x.p);
   return { items, hasMore: shown.length > page * perPage, total: out.length };
 }

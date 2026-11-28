@@ -119,16 +119,20 @@ export async function pdfText(path: string, from = 1, to?: number) {
 
 /** A small picture of a PDF's first page for lists: drawn, the white page margins cut off (so the paper's own heading
  *  shows, not empty paper), then shrunk. */
-export async function firstPageThumb(bytes: Uint8Array, width = 320) {
+/** The first page as a small JPEG. top: keep only the top of the page, this many times the width tall (the wide
+ *  previews in lists show the paper's header — board, exam, subject — not the whole page). */
+export async function firstPageThumb(bytes: Uint8Array, width = 320, top?: number) {
   const mupdf = await import("mupdf"); const sharp = (await import("sharp")).default;
   const doc = mupdf.Document.openDocument(bytes, "application/pdf");
   const pg = doc.loadPage(0); const [x0, , x1] = pg.getBounds(); const s = (width * 2) / Math.max(1, x1 - x0);
   const pix = pg.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
   const png = Buffer.from(pix.asPNG()); pix.destroy?.(); pg.destroy?.(); doc.destroy?.();
   const trimmed = await sharp(png).flatten({ background: "#ffffff" }).trim({ background: "#ffffff", threshold: 24 }).toBuffer().catch(() => png);
-  const out = await sharp(trimmed).flatten({ background: "#ffffff" }).extend({ top: 12, bottom: 12, left: 12, right: 12, background: "#ffffff" })
-    .resize({ width, withoutEnlargement: false }).jpeg({ quality: 72 }).toBuffer();
-  return out;
+  const sized = await sharp(trimmed).flatten({ background: "#ffffff" }).extend({ top: 12, bottom: 12, left: 12, right: 12, background: "#ffffff" })
+    .resize({ width, withoutEnlargement: false }).toBuffer();
+  if (!top) return sharp(sized).jpeg({ quality: 72 }).toBuffer();
+  const h = (await sharp(sized).metadata()).height || width;
+  return sharp(sized).extract({ left: 0, top: 0, width, height: Math.min(h, Math.round(width * top)) }).jpeg({ quality: 70 }).toBuffer();
 }
 export async function storedThumb(path: string, width = 320) { return firstPageThumb(await load(path, true), width); }
 
