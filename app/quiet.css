@@ -341,3 +341,8 @@ html .sky-home .sky-lbcard { margin-bottom: 0; background-position: center 70% }
 @media (max-width: 760px) { html .sky-home .sky-takeoff::before { background: linear-gradient(180deg, rgba(8, 30, 80, .5), rgba(8, 30, 80, .32)) } }
 /* home: the leaderboard card sits the same distance from the Contribute card as from the section above it */
 html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw, 68px) }
+/* admin Inbox → "Done by AI": one card per decision, with Undo */
+.ai-done { display: grid; gap: 6px; padding: 14px 16px }
+.ai-done-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.ai-done-top .hint:last-child { margin-left: auto }
+.ai-done-acts { display: flex; gap: 8px; justify-content: flex-end }

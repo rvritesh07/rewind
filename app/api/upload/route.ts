@@ -189,7 +189,9 @@ export async function POST(req: Request) {
     } catch (e) { return review(sb, id, content, fileName, filePath, fileSize, uid, `Could not file automatically: ${(e as Error).message}`, summary); }
   }
   const why = [id.reason, q.score < 70 ? `quality ${q.score}/100${q.notes.length ? ` (${q.notes.join("; ")})` : ""}` : "", q.garbled ? "unreadable font" : ""].filter(Boolean).join(" · ");
-  return review(sb, id, content, fileName, filePath, fileSize, uid, why, { ...summary, reader: content.by, aiError: aiError || undefined });
+  // read well, only where it belongs is unclear: the student is asked on the spot (app/api/upload/place) instead of waiting for an admin
+  const ask = !isAdmin && q.score >= 70 && !q.garbled ? { bodyId: id.body_id, bodyName: id.body_id ? id.bodyLabel : null, program: id.programName, subject: id.subjectName, year: id.year } : undefined;
+  return review(sb, id, content, fileName, filePath, fileSize, uid, why, { ...summary, reader: content.by, aiError: aiError || undefined, ...(ask ? { ask } : {}) });
   }
 }
 
@@ -199,13 +201,13 @@ const J = (body: object): Res => ({ http: 200, body: body as Record<string, unkn
 const E = (http: number, error: string): Res => ({ http, body: { error } });
 
 async function review(sb: SupabaseClient, id: Identity, content: unknown, fileName: string, filePath: string | null, fileSize: number | undefined, uid: string, reason: string, summary: object): Promise<Res> {
-  const { error } = await sb.from("crawl_items").insert({
+  const { data: row, error } = await sb.from("crawl_items").insert({
     source_id: null, url: `upload:${crypto.randomUUID()}`, entry: "", link_text: fileName, status: "review", reason, content, uploaded_by: uid,
     file_path: filePath, file_size: filePath ? fileSize || null : null,
     suggested: { body_id: id.body_id, new_body: id.newBody, program_id: id.program_id, program_name: id.programName, program_level: id.programLevel, subject_id: id.subject_id, subject_name: id.subject_id ? null : id.subjectName, year: id.year, variant: id.variant, language: id.language },
-  });
+  }).select("id").single();
   if (error) return E(500, error.message);
-  return J({ status: "review", reason, ...summary });
+  return J({ status: "review", reason, itemId: (row as { id?: string } | null)?.id || null, ...summary });
 }
 
 // Creates the body / course / subject when they are not in the catalogue yet. Returns the subject id.

@@ -9,6 +9,7 @@ import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/r
 import type { Line } from "@/lib/rebuild/extract";
 import { askAndSubscribe, shouldAsk } from "@/lib/push";
 import "./upload.css";
+import PlaceForm, { type Ask, type Placed } from "./PlaceForm";
 import dynamic from "next/dynamic";
 const Scanner = dynamic(() => import("./scan/Scanner"), { ssr: false });
 
@@ -19,6 +20,7 @@ type Job = {
   state: State; msg: string; where?: string; paperId?: string | null;
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
   received?: boolean; // the server has the paper: it finishes it even if the student leaves
+  ask?: Ask; // read well but where it belongs is unclear: the student picks it (PlaceForm)
 };
 type Ev = { t: string; stage?: string; chars?: number; q?: number; http?: number; [k: string]: unknown };
 
@@ -73,6 +75,17 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
   const patch = useCallback((k: string, p: Partial<Job>) => setJobs((j) => j.map((x) => (x.key === k ? { ...x, ...p } : x))), []);
+  // the student said where an unclear upload belongs: file it now (null = done, otherwise what went wrong)
+  const place = useCallback(async (j: Job, p: Placed): Promise<string | null> => {
+    if (!session || !j.ask) return "Please sign in again.";
+    const r = await fetch("/api/upload/place", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ itemId: j.ask.itemId, ...p }) }).catch(() => null);
+    const d = (await r?.json().catch(() => ({}))) as { status?: string; paperId?: string | null; where?: string; error?: string } | undefined;
+    if (!r || !r.ok || !d?.status) return d?.error || "Couldn’t save that. Please try again.";
+    if (d.status === "published") patch(j.key, { state: "published", msg: "Published", paperId: d.paperId || null, where: d.where, ask: undefined });
+    else if (d.status === "duplicate") patch(j.key, { state: "duplicate", msg: "Already on the site", paperId: d.paperId || null, where: d.where, ask: undefined });
+    else patch(j.key, { msg: "Thanks — we’ll add your course and file it", ask: undefined });
+    return null;
+  }, [session, patch]);
   const cancel = useCallback((keys: string[]) => {
     for (const k of keys) { stopped.current.add(k); xhrs.current.get(k)?.abort(); }
     setJobs((j) => j.map((x) => (keys.includes(x.key) && x.state === "wait" ? { ...x, state: "cancelled", msg: "Cancelled" } : x)));
@@ -162,6 +175,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       const fin = { pct: 100, detail: "", secs, where: String(d.where || "") || undefined, paperId: (d.paperId as string) || null };
       if (d.status === "published") patch(job.key, { ...fin, state: "published", msg: `Published · ${d.questions} questions${note}` });
       else if (d.status === "duplicate") patch(job.key, { ...fin, state: "duplicate", msg: "Already on the site" });
+      else if (!admin && d.ask && d.itemId) patch(job.key, { ...fin, state: "review", msg: "Almost done", ask: { itemId: String(d.itemId), ...(d.ask as Omit<Ask, "itemId">) } });
       else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Received — we’ll file it after a quick check" });
     } catch (e) {
       if (stopped.current.has(job.key)) patch(job.key, { state: "cancelled", msg: "Cancelled", detail: "" });
@@ -262,18 +276,18 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
           <div><b>That didn&apos;t upload.</b><p>Check the reason under the file below, then tap Retry. A clearer photo or a smaller PDF usually fixes it.</p></div></div>
       ) : null)}
 
-      {shown.length > 0 && <ul className="up-list">{shown.map((j) => <Row key={j.key} j={j} admin={admin} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
+      {shown.length > 0 && <ul className="up-list">{shown.map((j) => <Row key={j.key} j={j} admin={admin} onPlace={(p) => place(j, p)} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
 
       {!admin && <p className="up-muted up-foot">Question papers only — no notes or solutions.</p>}
     </div>
   );
 }
 
-function Row({ j, admin, onRemove, onRetry, onCancel }: { j: Job; admin: boolean; onRemove: () => void; onRetry: () => void; onCancel: () => void }) {
+function Row({ j, admin, onPlace, onRemove, onRetry, onCancel }: { j: Job; admin: boolean; onPlace: (p: Placed) => Promise<string | null>; onRemove: () => void; onRetry: () => void; onCancel: () => void }) {
   const done = j.state === "published" || j.state === "duplicate" || j.state === "review";
   const ci = STEPS.findIndex((s) => s[0] === j.step);
   const pct = Math.round(done ? 100 : j.pct);
-  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
+  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : j.ask ? "One step left" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
   return (
     <li className={`up-row s-${j.state}`}>
       <div className="up-row-top">
@@ -297,6 +311,7 @@ function Row({ j, admin, onRemove, onRetry, onCancel }: { j: Job; admin: boolean
           </span>
         </div>
       )}
+      {j.state === "review" && j.ask && <PlaceForm ask={j.ask} onPlace={onPlace} />}
     </li>
   );
 }

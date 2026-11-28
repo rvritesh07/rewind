@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { Inbox } from "./Crawler";
 import ToSplit from "./ToSplit";
 import Requests from "./Requests";
+import AiDone from "./AiDone";
 import SmartUpload from "../SmartUpload";
 import CombinedUpload from "./CombinedUpload";
 import Catalog from "./Catalog";
@@ -27,7 +28,7 @@ const useView = <K extends string>(keys: readonly K[], first: K): [K, (k: K) => 
   return [v, set];
 };
 
-const INBOX = ["check", "split", "requests", "failed", "history"] as const;
+const INBOX = ["check", "ai", "split", "requests", "failed", "history"] as const;
 type InboxView = (typeof INBOX)[number];
 export function InboxHub({ role }: { role: string }) {
   const [view, setView] = useView<InboxView>(INBOX, "check");
@@ -46,12 +47,12 @@ export function InboxHub({ role }: { role: string }) {
     count(); addEventListener("rw:inbox", count); return () => removeEventListener("rw:inbox", count);
   }, []);
   const full = role === "owner" || role === "admin";
-  const list = ([["check", "Papers to check", n.check], ["split", "Combined PDFs", n.split], ["requests", "Requests", n.requests], ["failed", "Failed", n.failed], ["history", "History"]] as const)
+  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["requests", "Requests", n.requests], ["failed", "Failed", n.failed], ["history", "History"]] as const)
     .filter(([k]) => full || k !== "split");
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <Seg list={list} value={view} set={setView} label="Inbox" />
-      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "split" ? <ToSplit /> : view === "requests" ? <Requests />
+      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "requests" ? <Requests />
         : view === "failed" ? <Inbox key="failed" statuses={["error"]} /> : <Inbox key="history" statuses={["published", "rejected", "skipped"]} />}
     </div>
   );
