@@ -20,7 +20,7 @@ const ERR_MARK = "[[revi:error]]"; // a streamed answer that broke off ends with
 
 const T = {
   en: {
-    fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — Rewind's paper buddy", who: "Rewind's paper buddy",
+    fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
     pause: "Pause", cont: "Continue", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`,
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
@@ -30,12 +30,12 @@ const T = {
     page: (a: number, b: number) => `Part ${a} of ${b}`,
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
-    hello: "Hi, I'm Revi.", helloS: "Show me any question paper — photos or a PDF — and I'll work through every question with you, step by step.",
-    cam: "Take photos", pick: "Choose photos or PDF", tips: ["One page per photo", "Good light, flat page", "Up to 10 pages"],
+    hello: "Get the answer key in seconds", helloS: "Upload any question paper. Revi writes a clear, exam-ready answer for every question.",
+    cam: "Scan with camera", pick: "Upload your paper", tips: ["Photos or PDF", "up to 10 pages"],
     another: "Try another paper", signT: "Sign in to use Revi", signS: "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
-    fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — Rewind का पेपर साथी", who: "Rewind का पेपर साथी",
+    fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
     pause: "रोकें", cont: "जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`,
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
@@ -45,8 +45,8 @@ const T = {
     page: (a: number, b: number) => `भाग ${a} / ${b}`,
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
-    hello: "नमस्ते, मैं Revi हूँ।", helloS: "कोई भी प्रश्न पत्र दिखाइए — फ़ोटो या PDF — मैं हर प्रश्न स्टेप-बाय-स्टेप हल करूँगा।",
-    cam: "फ़ोटो खींचें", pick: "फ़ोटो या PDF चुनें", tips: ["हर फ़ोटो में एक पेज", "अच्छी रोशनी, सीधा पेज", "10 पेज तक"],
+    hello: "सेकंडों में उत्तर कुंजी पाएँ", helloS: "कोई भी प्रश्न पत्र अपलोड करें। Revi हर प्रश्न का साफ़, परीक्षा जैसा उत्तर लिखेगा।",
+    cam: "कैमरे से स्कैन करें", pick: "अपना पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
@@ -211,7 +211,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}${away && !nudge ? " away" : ""}`}>
         {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
         <button type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
-          <ReviMark size={56} mode="think" /><span className="rv-fab-tag">Revi</span>
+          <ReviMark size={56} mode={anyBusy || state === "loading" ? "think" : "still"} /><span className="rv-fab-tag">Revi</span>
         </button>
       </div>
       {ready && open && createPortal(
@@ -220,7 +220,6 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
             {/* phones: pull the sheet down to close; computers: a small close button */}
             <div className="rv-pull" aria-hidden="true" onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd}><span className="rv-grip" /></div>
             <header className="rv-head">
-              <ReviMark size={32} mode={anyBusy || state === "loading" ? "think" : "still"} />
               <div><h2 id="rv-h">Revi</h2><span>{t.who}</span></div>
               <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)}>{X}</button>
             </header>
@@ -248,14 +247,15 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 <small>{prog && prog.total > 1 ? `${t.page(Math.min(prog.done + 1, prog.total), prog.total)} · ` : ""}{t.firstTime}</small>
               </div>}
 
-              {!paperId && me && state === "idle" && qs === null && <div className="rv-hello">
-                <ReviMark size={70} tile={false} />
+              {/* upload your own paper: one quiet drop area, the camera as a second choice */}
+              {!paperId && me && state === "idle" && qs === null && <div className="rv-hello rv-start">
+                <ReviMark size={44} mode="think" tile={false} />
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
-                <div className="rv-pick">
-                  <button type="button" className="rv-btn big" onClick={() => camIn.current?.click()}>{Cam}{t.cam}</button>
-                  <button type="button" className="rv-btn big ghost" onClick={() => fileIn.current?.click()}>{Doc}{t.pick}</button>
-                </div>
-                <ul className="rv-tips">{t.tips.map((x) => <li key={x}>{x}</li>)}</ul>
+                {/* the same pieces as the Upload page: a dashed card with the yellow upload tile, then the camera */}
+                <button type="button" className="rv-drop" onClick={() => fileIn.current?.click()}>
+                  <span className="rv-drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span>
+                  <b>{t.pick}</b><small>{t.tips.join(" · ")}</small></button>
+                <button type="button" className="rv-cam" onClick={() => camIn.current?.click()}>{Cam}{t.cam}</button>
                 <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>}
