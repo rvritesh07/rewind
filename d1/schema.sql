@@ -32,6 +32,8 @@ CREATE INDEX IF NOT EXISTS programs_body ON programs(body_id);
 CREATE INDEX IF NOT EXISTS subjects_program ON subjects(program_id);
 CREATE INDEX IF NOT EXISTS papers_subject ON papers(subject_id, year);
 CREATE INDEX IF NOT EXISTS papers_created ON papers(created_at);
+-- opening a paper's PDF looks the paper up by its file (/api/file): without this every view read the whole papers table
+CREATE INDEX IF NOT EXISTS papers_file ON papers(file_path);
 CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
 CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
