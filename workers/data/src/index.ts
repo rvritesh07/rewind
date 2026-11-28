@@ -67,7 +67,11 @@ const handlers: Record<string, (db: D1Database, a: Row) => Promise<unknown>> = {
   // what the finder's cached catalog depends on: new papers, and renamed / hidden boards, courses and subjects
   stamp: async (db) => db.prepare(`SELECT (SELECT COUNT(*) FROM papers WHERE published) AS n, (SELECT MAX(created_at) FROM papers WHERE published) AS newest,
     (SELECT COALESCE(SUM(LENGTH(name) + active), 0) FROM subjects) + (SELECT COALESCE(SUM(LENGTH(name) + active), 0) FROM programs) + (SELECT COALESCE(SUM(LENGTH(name) + active), 0) FROM bodies) AS cat`).first(),
-  all_ids: (db, a) => rows(db.prepare("SELECT id, created_at FROM papers WHERE published ORDER BY id LIMIT 1000 OFFSET ?").bind(Math.max(Number(a.from) || 0, 0))),
+  // the page after the last id seen ("after"): OFFSET reads every skipped row again (~36k rows for the whole list, not ~7k).
+  // "from" stays for a site that doesn't send "after" yet.
+  all_ids: (db, a) => typeof a.after === "string" && a.after
+    ? rows(db.prepare("SELECT id, created_at FROM papers WHERE published AND id > ? ORDER BY id LIMIT 1000").bind(a.after))
+    : rows(db.prepare("SELECT id, created_at FROM papers WHERE published ORDER BY id LIMIT 1000 OFFSET ?").bind(Math.max(Number(a.from) || 0, 0))),
   // the site's cached paper list for search (read again only when the catalog changes): the plain papers table, no joins
   paper_index: (db, a) => rows(db.prepare("SELECT id, subject_id, year, variant, language, memory_based, file_path IS NOT NULL AS f, content IS NOT NULL AS c FROM papers WHERE published ORDER BY id LIMIT 5000 OFFSET ?").bind(Math.max(Number(a.from) || 0, 0))),
   // words a search should also find that the catalog doesn't carry: subject codes, who conducts the exam
