@@ -8,6 +8,7 @@
 // and an "open the PDF" link take over.
 import { useEffect, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
+import { loadPdfReader } from "@/lib/pdfReader";
 
 type Doc = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy: () => void };
 type PdfPage = { getViewport: (o: { scale: number }) => { width: number; height: number }; render: (o: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> }; cleanup: () => void };
@@ -21,7 +22,7 @@ export default function PdfPages({ src, title, openLabel, hi = false }: { src: s
     let live = true; let d: Doc | null = null;
     (async () => {
       await ensureHuman(); if (!live) return; setState("load");
-      const pdfjs = await import("pdfjs-dist/build/pdf") as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
+      const pdfjs = await loadPdfReader() as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
       pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
       const task = pdfjs.getDocument({ url: src, isEvalSupported: false, disableFontFace: false });
       task.onProgress = (p) => { if (p.total) setPct(Math.min(99, Math.round((p.loaded / p.total) * 100))); };

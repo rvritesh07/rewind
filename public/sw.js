@@ -1,6 +1,8 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
 const V = "rw-v10";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
+// paper PDFs: the last papers opened, and the saved ones (kept apart so opening new papers never pushes saved ones out)
+const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=3",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp"];
@@ -10,6 +12,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(Promise.all([
     caches.open(PAGES).then((c) => c.addAll(SHELL)),
     caches.open(SKY).then((c) => c.addAll(SKY_FILES)).catch(() => {}),   // never block install on these
+    caches.open(STATIC).then((c) => c.add("/pdf.worker.min.js")).catch(() => {}), // the PDF reader needs it offline too
   ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
@@ -21,7 +24,13 @@ async function trim(name, max) { const c = await caches.open(name); const ks = a
 self.addEventListener("fetch", (e) => {
   const req = e.request; if (req.method !== "GET") return;
   const url = new URL(req.url); if (url.origin !== location.origin) return;
+  if (url.pathname === "/api/file" && !req.headers.has("range")) { e.respondWith(paperFile(e, url)); return; }
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
+  // the PDF reader's worker: fresh when online (it must match the reader's version), the kept copy offline
+  if (url.pathname === "/pdf.worker.min.js") {
+    e.respondWith(caches.open(STATIC).then((c) => fetch(req).then((r) => { if (r.ok) c.put(url.pathname, r.clone()); return r; }).catch(() => c.match(url.pathname))));
+    return;
+  }
   // built files never change: cache first
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     e.respondWith(caches.open(STATIC).then(async (c) => (await c.match(req)) || fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()); return r; })));
@@ -54,11 +63,50 @@ self.addEventListener("fetch", (e) => {
   }
 });
 
+// A paper's PDF (/api/file → a short-lived R2 link). A replaced file gets a new path, so a kept copy is answered from
+// the device: offline reading, and opening a paper again costs no server call (no D1 read, no download-limit writes).
+async function paperFile(e, url) {
+  const key = url.pathname + url.search;
+  const hit = (await caches.match(key, { cacheName: SAVED_FILES })) || (await caches.match(key, { cacheName: FILES }));
+  if (hit) return hit;
+  const r = await fetch(key, { credentials: "same-origin" });
+  if (!r.ok) return r; // "slow down" page, not found…: as it is, never kept
+  const h = { "content-type": r.headers.get("content-type") || "application/pdf" }; const n = r.headers.get("content-length"); if (n) h["content-length"] = n;
+  const copy = r.clone();
+  e.waitUntil(copy.blob().then((b) => caches.open(FILES).then((c) => c.put(key, new Response(b, { headers: h })))).then(() => trim(FILES, 25)).catch(() => {}));
+  return new Response(r.body, { headers: h });
+}
+// Saved papers' PDFs, read from their kept pages, plus the page's own scripts and styles (a saved paper may never have
+// been opened in this browser). Up to 10 PDFs newly fetched per call (one at a time) so this never runs into the download
+// limit; files of papers no longer saved are dropped.
+async function keepSavedFiles(paths) {
+  const pages = await caches.open(PAGES), files = await caches.open(SAVED_FILES), want = new Set(), assets = new Set(); let fetched = 0;
+  for (const p of paths.slice(0, 30)) {
+    const page = await pages.match(p); if (!page) continue;
+    const html = await page.text();
+    for (const a of html.match(/\/_next\/static\/[^"'\\\s<>]+\.(?:js|css)/g) || []) assets.add(a);
+    const m = html.match(/\/api\/file\?p=[^"'\\\s<>&]+/); if (!m) continue;
+    want.add(m[0]);
+    if (await files.match(m[0])) continue;
+    const kept = await caches.match(m[0], { cacheName: FILES }); // opened recently: move it over, no download
+    if (kept) { await files.put(m[0], kept); continue; }
+    if (fetched >= 10) continue;
+    fetched++;
+    const r = await fetch(m[0], { credentials: "same-origin" }).catch(() => null);
+    if (!r || !r.ok) { fetched = 10; continue; } // offline or slowed down: no more downloads now, try again next time
+    await files.put(m[0], new Response(await r.blob(), { headers: { "content-type": r.headers.get("content-type") || "application/pdf" } }));
+  }
+  for (const k of await files.keys()) { const u = new URL(k.url); if (!want.has(u.pathname + u.search)) await files.delete(k); }
+  const st = await caches.open(STATIC); // built files never change, so each is fetched once
+  await Promise.all([...assets].slice(0, 60).map(async (a) => { if (!(await st.match(a))) await fetch(a).then((r) => r.ok && st.put(a, r)).catch(() => {}); }));
+}
+
 // the app asks us to keep saved papers ready for offline reading
 self.addEventListener("message", (e) => {
   const d = e.data || {};
   if (d.type === "cache-pages" && Array.isArray(d.paths)) {
-    e.waitUntil(caches.open(PAGES).then((c) => Promise.all(d.paths.slice(0, 60).map((p) => c.match(p).then((hit) => hit || fetch(p, { credentials: "same-origin" }).then((r) => r.ok && c.put(p, r)).catch(() => {}))))));
+    e.waitUntil(caches.open(PAGES).then((c) => Promise.all(d.paths.slice(0, 60).map((p) => c.match(p).then((hit) => hit || fetch(p, { credentials: "same-origin" }).then((r) => r.ok && c.put(p, r)).catch(() => {})))))
+      .then(() => keepSavedFiles(d.paths)).catch(() => {}));
   }
 });
 

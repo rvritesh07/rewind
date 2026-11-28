@@ -172,6 +172,11 @@ export async function getCategories(): Promise<Category[]> {
   return data as Category[];
 }
 
+/** Every published paper's id, from the cached paper list (no database reads); null if that list can't be had. */
+export async function getIndexIds(): Promise<string[] | null> {
+  if (!DATA_API) return null;
+  try { const stamp = await catalogStamp(); if (stamp === "none") return null; return (await cachedIndex(fromD1, stamp)).index.ids; } catch (e) { console.error("paper ids from the cached list:", (e as Error).message); return null; }
+}
 export async function getAllIds(): Promise<{ id: string; created_at: string }[]> {
   if (DATA_API) { // D1: same pages of 1,000
     const out: { id: string; created_at: string }[] = [];
