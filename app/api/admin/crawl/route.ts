@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
+import { d1All } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
 import { coreClient } from "@/lib/coreDb";
 import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
-import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText } from "@/lib/crawler/pdfsplit";
+import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText, storedThumb } from "@/lib/crawler/pdfsplit";
 import { aglasemDoc, aglasemList, contentToPaper, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
 
 export const dynamic = "force-dynamic";
@@ -52,11 +53,22 @@ export async function POST(req: Request) {
     } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
   }
   if (body.action === "test") return test(coreClient(actor), body);
+  // Inbox card thumbnail: the first page of a stored PDF, small (read from R2, no database reads)
+  if (body.action === "thumb") {
+    try { return NextResponse.json({ image: (await storedThumb(String(body.path), 400)).toString("base64") }, { headers: { "cache-control": "private, max-age=86400" } }); }
+    catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 422 }); }
+  }
+  // Auto-fetch table: every source's counts in one query (it used to be 4 requests per source, one after another)
+  if (body.action === "counts") { try {
+    const rows = await d1All<{ s: string; st: string; n: number }>("SELECT source_id s, status st, COUNT(*) n FROM crawl_items WHERE source_id IS NOT NULL GROUP BY source_id, status");
+    const c: Record<string, Record<string, number>> = {}; for (const r of rows) (c[r.s] ||= {})[r.st] = r.n;
+    return NextResponse.json({ counts: c });
+  } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
     return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
-  try { return NextResponse.json(await runCrawl(coreClient(actor), { sourceId: body.sourceId || undefined, budgetMs: 50_000, discover: body.discover !== false })); }
+  try { return NextResponse.json(await runCrawl(coreClient(actor), { sourceId: body.sourceId || undefined, budgetMs: 40_000, discover: body.discover !== false })); }
   catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
 

@@ -15,9 +15,9 @@ export default function Searches() {
   return (
     <div className="panel" style={{ display: "grid", gap: 14 }}>
       <div className="search-bar">
-        <div className="lang" role="tablist" aria-label="View">
-          <button role="tab" aria-pressed={view === "top"} onClick={() => setView("top")}>Most searched</button>
-          <button role="tab" aria-pressed={view === "none"} onClick={() => setView("none")}>Found nothing{empty ? ` (${all.filter((r) => r.zero > 0).length})` : ""}</button>
+        <div className="lang" role="group" aria-label="View">
+          <button aria-pressed={view === "top"} onClick={() => setView("top")}>Most searched</button>
+          <button aria-pressed={view === "none"} onClick={() => setView("none")}>Found nothing{empty ? ` (${all.filter((r) => r.zero > 0).length})` : ""}</button>
         </div>
         <div className="select" style={{ minWidth: 160 }}><select aria-label="Period" value={days} onChange={(e) => setDays(+e.target.value)}>{[1, 7, 14, 30, 90].map((d) => <option key={d} value={d}>{d === 1 ? "Today" : `Last ${d} days`}</option>)}</select></div>
       </div>

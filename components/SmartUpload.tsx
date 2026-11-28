@@ -15,7 +15,7 @@ const Scanner = dynamic(() => import("./scan/Scanner"), { ssr: false });
 type Step = "prepare" | "upload" | "ai" | "file";
 type State = "wait" | "busy" | "published" | "duplicate" | "review" | "error" | "cancelled";
 type Job = {
-  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>;
+  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>; scanned?: boolean; // scanned: pages from the camera scanner, already straightened
   state: State; msg: string; where?: string; paperId?: string | null;
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
   received?: boolean; // the server has the paper: it finishes it even if the student leaves
@@ -61,7 +61,7 @@ async function post(token: string, body: string, on: { up: (sent: number, total:
 // Drop papers in — we read them, retype them, work out board / course / subject / year and file them.
 // Admins can drop many PDFs or a ZIP of them; those run three at a time.
 /** signedIn: the server's hint (rw_me cookie), so the first paint already has the right shape — no jump when the session is read. */
-export default function SmartUpload({ admin = false, signedIn }: { admin?: boolean; signedIn?: boolean }) {
+export default function SmartUpload({ admin = false, signedIn, initial }: { admin?: boolean; signedIn?: boolean; initial?: File[] }) {
   const sb = supabase();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
@@ -100,6 +100,9 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
     if (other) nj.push(newJob({ name: `${other} other file${other > 1 ? "s" : ""}`, kind: "pdf", state: "error", msg: "Only PDFs, photos" + (admin ? " or ZIPs" : "") }));
     setJobs((j) => [...j, ...nj]);
   };
+  // files handed over from admin "Add papers" (dropped there first)
+  const handed = useRef(false);
+  useEffect(() => { if (!initial?.length || handed.current) return; handed.current = true; const dt = new DataTransfer(); initial.forEach((f) => dt.items.add(f)); void add(dt.files); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = useCallback(async (job: Job, token: string) => {
     let pct = 0, step: Step = "prepare", gotText = false, aiAt = 0, expect = 6000; const t0 = Date.now();
@@ -115,7 +118,7 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
       const say = (m: string) => { const k = m.match(/(\d+) of (\d+)/); show({ detail: m.replace(/…$/, ""), ...(k ? { pct: 2 + 8 * (Number(k[1]) / Number(k[2])) } : {}) }); };
       let lines: Line[] | undefined; let pages = 1; let canvases: HTMLCanvasElement[] = [];
       if (job.kind === "pdf") { const t = await pdfText(file, say); pages = t.pages; if (!t.scanned) lines = t.lines; canvases = await pdfPages(t.bytes, say); } // page images too: the AI cuts the diagrams out of them
-      else { say("Preparing photos"); canvases = await photosToPages(job.files); }
+      else { say(job.scanned ? "Preparing pages" : "Straightening photos"); canvases = await photosToPages(job.files, { straighten: !job.scanned }); }
       stop(); if (canvases.length) pages = canvases.length;
       expect = pages * 2600;
       let filePath: string | undefined;
@@ -213,7 +216,7 @@ export default function SmartUpload({ admin = false, signedIn }: { admin?: boole
       </button>
       {scanning && <Scanner onClose={() => setScanning(false)} onDone={(files) => {
         setScanning(false);
-        setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files })]);
+        setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files, scanned: true })]);
       }} />}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
 

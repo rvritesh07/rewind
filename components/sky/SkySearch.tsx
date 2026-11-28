@@ -1,11 +1,19 @@
 "use client";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
 import { SuggestList, useSuggestBox } from "../SearchSuggest";
+import { pickSay } from "../StatusBox";
 
 export default function SkySearch({ lang }: { lang: Lang }) {
   const router = useRouter(); const hi = lang === "hi";
-  const sb = useSuggestBox(lang, (h) => router.push(h)); const q = sb.q;
+  // the home screen's height is fixed once (and on turning the phone), not on every resize: when the keyboard opens
+  // the screen gets shorter, and a screen-tall hero would shrink and push the search window up and down
+  useEffect(() => {
+    const set = () => document.documentElement.style.setProperty("--hero-h", `${window.innerHeight}px`);
+    set(); const turn = () => setTimeout(set, 300); addEventListener("orientationchange", turn); return () => removeEventListener("orientationchange", turn);
+  }, []);
+  const sb = useSuggestBox(lang, (h) => { pickSay(h); router.push(h); }); const q = sb.q;
   // the greeting follows the clock. All versions are in the page and the right one is shown before the first paint
   // (html[data-tod], set by the inline script in app/layout.tsx), so the box never changes size after loading.
   const L = hi ? "विषय, पेपर कोड या यूनिवर्सिटी से खोजें" : "Search by subject, paper code or university";
@@ -17,7 +25,7 @@ export default function SkySearch({ lang }: { lang: Lang }) {
       <form className="sky-ask" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/papers?q=${encodeURIComponent(q.trim())}`); }}>
         <label className="sr" htmlFor="sky-q">{hi ? "पेपर खोजें" : "Search papers"}</label>
         <input id="sky-q" type="search" value={q} onChange={(e) => sb.setQ(e.target.value)} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" enterKeyHint="search" placeholder={hi ? "जैसे Physics 2025" : "e.g. Physics 2025"} />
-        <SuggestList q={q} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); router.push(x.href); }} />
+        <SuggestList q={q} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); pickSay(x.href); router.push(x.href); }} />
         <button type="submit" aria-label={hi ? "खोजें" : "Search"}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
       </form>
     </>

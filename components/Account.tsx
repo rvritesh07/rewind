@@ -196,9 +196,6 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
             <p className="ac-mail">{user.email}</p>
             {since && <p className="ac-since">{t.member(since)}</p>}
           </div>
-          <button type="button" className="ac-out" aria-label={t.out} title={t.out} onClick={() => sb?.auth.signOut()}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11" /></svg>
-          </button>
         </div>
         {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
       </div>
@@ -207,7 +204,7 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
       <details className="ac-card ac-sec ac-fold">
         <summary><h2>{t.ups}</h2>{ups && ups.length > 0 && <span className="ac-count">{ups.length}</span>}<i aria-hidden="true" /></summary>
         {ups === null ? <p className="hint">…</p> : !ups.length ? <p className="ac-empty">{t.upsNone} <Link href="/upload">{t.upNow}</Link></p> : (
-          <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
+          <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`} prefetch={false}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
         )}
       </details>
 
@@ -217,6 +214,12 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
           <span className={`ac-st ${r.status === "done" ? "on" : ""}`}>{r.status === "done" ? (lang === "hi" ? "जोड़ दिया" : "Added") : r.status === "dismissed" ? (lang === "hi" ? "नहीं मिला" : "Couldn’t find it") : (lang === "hi" ? "ढूँढ रहे हैं" : "Looking for it")}</span></li>)}</ul>
         {reqs.some((r) => r.status === "done") && <p className="ac-empty"><Link href="/papers">{lang === "hi" ? "पेपर खोजें" : "Find it in papers"} →</Link></p>}
       </details>}
+
+      <button type="button" className="ac-card ac-row" onClick={() => window.dispatchEvent(new Event("rw:menu"))}>{lang === "hi" ? "सेटिंग्स और बाकी सब" : "Settings & more"}
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+      {/* sign out: the words, then an arrow leaving to the right (same as in the menu) */}
+      <button type="button" className="ac-card ac-signout" onClick={() => sb?.auth.signOut()}>{t.out}
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 7l5 5-5 5M20 12H9" /></svg></button>
 
       <details className="ac-card ac-sec ac-danger">
         <summary>{t.danger}</summary>

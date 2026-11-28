@@ -19,3 +19,12 @@
 .pdoc.pd-scan { padding: clamp(8px, 2vw, 20px); display: grid; gap: 14px; background: #fff } /* the original belongs to the board: no Rewind watermark on it */
 .pdoc.pd-scan img { display: block; width: 100%; height: auto; border-bottom: 1px dashed #D1D5DB; padding-bottom: 14px }
 .pdoc.pd-scan img:last-child { border-bottom: 0; padding-bottom: 0 }
+/* a question opened from the question search */
+.pd-q:target { background: #fff6c9; border-radius: 10px; box-shadow: 0 0 0 6px #fff6c9; scroll-margin-top: 96px }
+/* small phones (≤ 360px): narrower number / marks columns and page margins, so sub-questions keep a readable width */
+@media (max-width: 360px) {
+  .pdoc { padding-inline: 10px }
+  .pd-q { grid-template-columns: 1.5em minmax(0, 1fr) 1.3em; column-gap: 3px }
+  .pd-part { grid-template-columns: 1.9em minmax(0, 1fr) 1.2em; column-gap: 2px }
+  .pd-opt { grid-template-columns: 1.6em minmax(0, 1fr) }
+}

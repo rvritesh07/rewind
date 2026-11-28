@@ -4,11 +4,14 @@ import { mailOn, sendLink } from "@/lib/mail";
 import { d1Run } from "@/lib/d1";
 import { turnstileOn, verifyTurnstile } from "@/lib/human";
 import { createClient } from "@supabase/supabase-js";
+import { publicError } from "@/lib/publicError";
 
 // Rewind's own sign-in (see lib/auth.ts). Errors use the same wording the old sign-in service used, so the sign-in
 // screens show the same friendly messages. Every answer that signs someone in carries { session }.
 export const dynamic = "force-dynamic";
 type B = { email?: string; password?: string; name?: string; captchaToken?: string; redirectTo?: string; lang?: string; shouldCreateUser?: boolean; token?: string; nonce?: string; type?: string; credential?: string; access_token?: string };
+// the limits count per clock hour, so the wait is "a while", not seconds
+const SLOW = "Too many tries. Please wait a while (up to an hour) and try again.";
 const fail = (message: string, status = 400) => NextResponse.json({ error: { message } }, { status, headers: { "cache-control": "no-store" } });
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
@@ -33,7 +36,7 @@ export async function POST(req: Request, { params }: { params: { action: string 
     switch (a) {
       case "signin": {
         if (!(await human(req, b))) return fail("captcha verification failed");
-        if (await tooMany([`si:ip:${ipOf(req)}`], 30) || await tooMany([`si:e:${email}`], 12)) return fail("Too many requests — wait a few seconds", 429);
+        if (await tooMany([`si:ip:${ipOf(req)}`], 30) || await tooMany([`si:e:${email}`], 12)) return fail(SLOW, 429);
         const u = await findByEmail(email);
         if (!u || !(await checkPassword(String(b.password || ""), u.password_hash))) return fail("Invalid login credentials");
         if (!u.email_confirmed_at) return fail("Email not confirmed");
@@ -43,7 +46,8 @@ export async function POST(req: Request, { params }: { params: { action: string 
         if (!EMAIL.test(email)) return fail("Unable to validate email address: invalid format");
         if (String(b.password || "").length < 8) return fail("Password should be at least 8 characters");
         if (!(await human(req, b))) return fail("captcha verification failed");
-        if (await tooMany([`su:ip:${ipOf(req)}`], 10)) return fail("Too many requests — wait a few seconds", 429);
+        // per address too: each sign-up mails a link, so nobody can flood someone's inbox from many networks
+        if (await tooMany([`su:ip:${ipOf(req)}`], 10) || await tooMany([`su:e:${email}`], 5)) return fail(SLOW, 429);
         if (!mailOn()) return fail("Email sign-up isn't available right now — please continue with Google.");
         const have = await findByEmail(email);
         if (have?.email_confirmed_at) return NextResponse.json({ user: { ...view(have), identities: [] } }); // "already registered", like before
@@ -64,12 +68,14 @@ export async function POST(req: Request, { params }: { params: { action: string 
         return NextResponse.json({ ok: true });
       }
       case "link": { // the student opened an email link
+        if (await tooMany([`lk:ip:${ipOf(req)}`], 60)) return fail(SLOW, 429);
         const row = await useLink(String(b.token || "")); if (!row) return fail("This link has expired or was already used. Ask for a new one.", 410);
         let u = await findById(row.user_id); if (!u) return fail("Account not found", 404);
         if (!u.email_confirmed_at) { await d1Run("UPDATE users SET email_confirmed_at = ? WHERE id = ?", [new Date().toISOString(), u.id]); u = (await findById(u.id))!; }
         return NextResponse.json({ session: await session(u), type: row.kind });
       }
       case "google": {
+        if (await tooMany([`go:ip:${ipOf(req)}`], 120)) return fail(SLOW, 429);
         const g = await verifyGoogle(String(b.credential || b.token || ""), String(b.nonce || ""));
         let u = await findByEmail(g.email!);
         if (!u) u = await createUser({ email: g.email!, full_name: g.name || null, avatar_url: g.picture || null, confirmed: true, google_sub: g.sub });
@@ -83,12 +89,14 @@ export async function POST(req: Request, { params }: { params: { action: string 
       case "refresh": { const c = await claimsOf(req); if (!c) return fail("Please sign in again.", 401); const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401); }
       case "update": { // new password (after a reset link) or a new display name
         const c = await claimsOf(req); if (!c) return fail("Please sign in again.", 401);
+        if (await tooMany([`up:u:${c.sub}`], 10)) return fail(SLOW, 429);
         if (b.password !== undefined) { if (String(b.password).length < 8) return fail("Password should be at least 8 characters"); await d1Run("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(String(b.password)), c.sub]); }
         if (b.name !== undefined) await d1Run("UPDATE users SET full_name = ? WHERE id = ?", [String(b.name).trim().slice(0, 80) || null, c.sub]);
         const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401);
       }
       case "exchange": { // a session from the old sign-in service (Supabase) → a Rewind session, once, so nobody is signed out by the move
         const t = String(b.access_token || ""), rt = String((b as { refresh_token?: string }).refresh_token || ""); if (!t && !rt) return fail("Please sign in again.", 401);
+        if (await tooMany([`ex:ip:${ipOf(req)}`], 20)) return fail(SLOW, 429);
         const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
         let id = t ? (await sb.auth.getUser(t)).data.user?.id : undefined;
         if (!id && rt) id = (await sb.auth.refreshSession({ refresh_token: rt })).data.user?.id; // an hour-old session: its refresh token still proves who it is
@@ -97,5 +105,5 @@ export async function POST(req: Request, { params }: { params: { action: string 
       }
       default: return fail("Unknown action", 404);
     }
-  } catch (e) { console.error("auth", a, (e as Error).message); return fail((e as Error).message || "Something went wrong", 500); }
+  } catch (e) { return fail(publicError(e, `auth ${a}`), 503); }
 }

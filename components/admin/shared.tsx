@@ -15,8 +15,18 @@ export const LEVELS = ["school", "diploma", "ug", "pg", "phd", "entrance", "recr
 const tidy = (s: string) => s.replace(/^[\s:;,.\-–—]+/, "").trim();
 export const label = (b: { short_name?: string | null; name: string }) => (b.short_name ? `${tidy(b.short_name)} — ${tidy(b.name)}` : tidy(b.name));
 
-// Fetch every row of a table in pages (Supabase caps responses at 1000 rows).
-export async function fetchAll<T>(sb: SupabaseClient, table: string, select = "*", order = "name"): Promise<T[]> {
+// Fetch every row of a table in pages (Supabase caps responses at 1000 rows). Kept for 2 minutes while the admin
+// panel is open (every tab needs the 1,400+ boards), and read again as soon as anything writes to that table.
+const kept = new Map<string, { at: number; p: Promise<unknown[]> }>(); const KEEP = new Set(["bodies", "categories", "programs", "subjects"]);
+if (typeof window !== "undefined") window.addEventListener("rw:db-write", (e) => { const t = (e as CustomEvent<string>).detail; for (const k of [...kept.keys()]) if (k.startsWith(`${t}|`)) kept.delete(k); });
+export function fetchAll<T>(sb: SupabaseClient, table: string, select = "*", order = "name"): Promise<T[]> {
+  if (!KEEP.has(table)) { void sb; return readAll<T>(table, select, order); } // lists the crawler changes on its own are always read fresh
+  const k = `${table}|${select}|${order}`; const hit = kept.get(k);
+  if (hit && Date.now() - hit.at < 120_000) return hit.p as Promise<T[]>;
+  const p = readAll<T>(table, select, order); kept.set(k, { at: Date.now(), p }); p.catch(() => kept.delete(k));
+  void sb; return p;
+}
+async function readAll<T>(table: string, select: string, order: string): Promise<T[]> {
   const out: T[] = []; const size = 1000;
   for (let from = 0; ; from += size) {
     const { data, error } = await db.from(table).select(select).order(order).range(from, from + size - 1);

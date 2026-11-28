@@ -26,7 +26,7 @@ export async function ensureStore(db: D1Database) {
   // the same "no duplicates" rules Supabase had, now that the site writes these tables here (ON CONFLICT needs them).
   // One at a time and never fatal: a rule that can't be added is logged, everything else keeps working.
   for (const sql of ["CREATE INDEX IF NOT EXISTS crawl_items_status_at ON crawl_items (status, created_at)", "CREATE UNIQUE INDEX IF NOT EXISTS crawl_items_url_entry_key ON crawl_items (url, entry)", "CREATE UNIQUE INDEX IF NOT EXISTS papers_file_path_key ON papers (file_path)",
-    "CREATE UNIQUE INDEX IF NOT EXISTS crawl_sources_url_key ON crawl_sources (url)", "CREATE UNIQUE INDEX IF NOT EXISTS bodies_aishe_code_key ON bodies (aishe_code)"]) {
+    "CREATE UNIQUE INDEX IF NOT EXISTS crawl_sources_url_key ON crawl_sources (url)", "CREATE INDEX IF NOT EXISTS papers_uploads ON papers (uploaded_by, created_at) WHERE origin = 'upload' AND published", "CREATE UNIQUE INDEX IF NOT EXISTS bodies_aishe_code_key ON bodies (aishe_code)"]) {
     try { await db.prepare(sql).run(); } catch (e) { console.error("unique rule", sql.split(" ON ")[0], (e as Error).message); }
   }
   // the search index keyed by each paper's rowid (see ftsTouch in index.ts): rebuilt once, then kept up to date

@@ -1,6 +1,7 @@
 "use client";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { say, hush, pickSay } from "./StatusBox";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { DICT, type Lang } from "@/lib/i18n";
@@ -16,7 +17,8 @@ export function useSaved() {
 }
 
 export function SaveButton({ id, lang, big = false }: { id: string; lang: Lang; big?: boolean }) {
-  const { has, toggle } = useSaved(); const t = DICT[lang]; const on = has(id);
+  const { has, toggle: flip } = useSaved(); const t = DICT[lang]; const on = has(id);
+  const toggle = (x: string) => { flip(x); if (on) say("Removed from saved", "सेव से हटाया", { ok: true }); else say("Saved to your list", "आपकी लिस्ट में सेव हुआ", { ok: true }); };
   return big
     ? <button className="btn" type="button" aria-pressed={on} onClick={() => toggle(id)}><IBook />{on ? t.savedOn : t.save}</button>
     : <button className="btn icon" type="button" aria-pressed={on} aria-label={t.save} onClick={() => toggle(id)}><IBook /></button>;
@@ -28,8 +30,14 @@ export function SavedCount({ lang }: { lang: Lang }) {
 }
 
 export function LangToggle({ lang }: { lang: Lang }) {
-  const router = useRouter();
-  const set = (l: Lang) => { document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
+  const router = useRouter(); const [pending, start] = useTransition();
+  useEffect(() => { if (!pending) hush(); }, [pending]);
+  const set = (l: Lang) => {
+    if (l === lang) return;
+    document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`;
+    say(l === "hi" ? "Switching to हिंदी…" : "Switching to English…", l === "hi" ? "हिंदी में बदल रहे हैं…" : "English में बदल रहे हैं…");
+    start(() => router.refresh());
+  };
   return (
     <div className="lang" role="group" aria-label={DICT[lang].lang}>
       <button type="button" aria-pressed={lang === "en"} onClick={() => set("en")}>EN</button>
@@ -39,25 +47,29 @@ export function LangToggle({ lang }: { lang: Lang }) {
 }
 
 export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
-  const path = usePathname(); const t = DICT[lang]; const { ids } = useSaved();
+  const real = usePathname(); const t = DICT[lang];
+  // the tapped tab lights up at once, not when the next page has finished loading (that delay made the pill jump)
+  const [tap, setTap] = useState<string | null>(null);
+  useEffect(() => setTap(null), [real]);
+  const path = tap ?? real; const go = (h: string) => () => setTap(h);
   return (
     <nav className="bnav" aria-label="App">
-      <Link href="/" className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
-      <Link href="/papers" className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
-      <Link href="/saved" className={path === "/saved" ? "on" : ""}><IBook />{t.saved}{ids.length > 0 && <span className="cnt">{ids.length}</span>}</Link>
-      <Link href="/upload" className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
+      <Link href="/" onClick={go("/")} className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
+      <Link href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
+      <Link href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
+      <Link href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
     </nav>
   );
 }
 
 export function BigSearch({ lang, initial = "" }: { lang: Lang; initial?: string }) {
   const router = useRouter(); const t = DICT[lang];
-  const sb = useSuggestBox(lang, (h) => router.push(h)); const [touched, setTouched] = useState(false); const q = touched ? sb.q : initial;
+  const sb = useSuggestBox(lang, (h) => { pickSay(h); router.push(h); }); const [touched, setTouched] = useState(false); const q = touched ? sb.q : initial;
   return (
     <form className="big-search" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/papers?q=${encodeURIComponent(q.trim())}`); }}>
       <ISearch /><label className="sr" htmlFor="bq">{t.search}</label>
       <input id="bq" type="search" value={q} onChange={(e) => { setTouched(true); sb.setQ(e.target.value); }} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" placeholder={t.sph} enterKeyHint="search" />
-      <SuggestList q={touched ? q : ""} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); router.push(x.href); }} />
+      <SuggestList q={touched ? q : ""} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); pickSay(x.href); router.push(x.href); }} />
       <button type="submit">{t.search}</button>
     </form>
   );
@@ -96,4 +108,55 @@ export function ThemeToggle({ lang }: { lang: Lang }) {
 export function PrintButton({ label, className = "btn dl", auto = false }: { label: React.ReactNode; className?: string; auto?: boolean }) {
   useEffect(() => { if (auto) { const t = setTimeout(() => window.print(), 600); return () => clearTimeout(t); } }, [auto]);
   return <button type="button" className={className} onClick={() => window.print()}>{label}</button>;
+}
+
+// pages visited in this tab, so Back knows whether there is a page of ours to go back to (in-app moves don't change
+// document.referrer). A move to the page before the last one is a Back: it pops instead of pushing.
+const trail: string[] = [];
+export function useTrail() {
+  const path = usePathname();
+  useEffect(() => { const here = location.pathname + location.search; if (trail[trail.length - 2] === here) trail.pop(); else if (trail[trail.length - 1] !== here) trail.push(here); }, [path]);
+}
+/** A round back button: goes back if you came from another page of this site, otherwise to `to` (a plain link without JavaScript). */
+// A page with steps of its own (sign-in: email → password) lets the header's Back step back through them first.
+let stepBack: (() => boolean) | null = null;
+export function setStepBack(f: (() => boolean) | null) { stepBack = f; }
+
+export function BackButton({ to, label }: { to: string; label: string }) {
+  const router = useRouter();
+  return (
+    <a className="circ" href={to} aria-label={label} onClick={(e) => {
+      if (e.metaKey || e.ctrlKey) return;
+      if (stepBack?.()) { e.preventDefault(); return; }
+      let ours = trail.length > 1;
+      try { ours ||= !!document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1; } catch { /* plain link */ }
+      if (ours) { e.preventDefault(); router.back(); }
+    }}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></a>);
+}
+
+/** The header's back button: on every page except the home page. */
+export function HeaderBack({ lang }: { lang: Lang }) {
+  const path = usePathname(); useTrail();
+  if (path === "/") return null;
+  return <span className="hd-back"><BackButton to="/" label={lang === "hi" ? "वापस" : "Back"} /></span>;
+}
+
+/** A paper's first-page picture for lists; if it can't be drawn, a plain page icon instead (never a broken image). */
+export function PaperThumb({ id, fallback }: { id: string; fallback: React.ReactNode }) {
+  const [bad, setBad] = useState(false); const ref = useRef<HTMLImageElement>(null);
+  // a picture that failed before the page woke up never fires onError again: check it once on mount
+  useEffect(() => { const i = ref.current; if (i && i.complete && i.naturalWidth === 0) setBad(true); }, []);
+  return bad ? <>{fallback}</> : <img ref={ref} src={`/api/thumb/${id}`} alt="" loading="lazy" decoding="async" width={44} height={58} onError={() => setBad(true)} />;
+}
+
+/** The paper's bottom bar on phones (download, save). Steps aside while the page's own download button is on screen,
+ *  so there are never two "Download PDF" buttons at once. */
+export function PaperBar({ label, children }: { label: string; children: React.ReactNode }) {
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const own = document.querySelector(".aside .dl"); if (!own) return;
+    const io = new IntersectionObserver(([e]) => setOff(e.isIntersecting)); io.observe(own);
+    return () => io.disconnect();
+  }, []);
+  return <div className="pact" role="toolbar" aria-label={label} data-off={off || undefined}>{children}</div>;
 }

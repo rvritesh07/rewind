@@ -86,7 +86,7 @@ export default function Catalog() {
             <button type="button" key={b.id} className={`item${b.active ? "" : " off"}`} aria-selected={b.id === bodyId} onClick={() => setBodyId(b.id)}><span className="grow">{b.short_name ? <><b>{b.short_name}</b><small className="full">{b.name}</small></> : b.name}</span><small>{b.kind}</small></button>
           ))}{!shown.length && <p className="hint col-empty">{q ? "Nothing matches." : "None yet — add one below."}</p>}</div>
           <form onSubmit={addBody} className="col-add"><b>Add to {cats.find((c) => c.id === cat)?.name || "this category"}</b>
-            <input className="input" name="name" placeholder="Full name, e.g. Jharkhand Academic Council" required />
+            <input className="input" name="name" placeholder="Full name, e.g. Jharkhand Academic Council" aria-label="Full name" required />
             <div className="col-add-row"><input className="input" name="short" placeholder="Short name, e.g. JAC" aria-label="Short name" />
               <div className="select"><select name="kind" defaultValue={cat === "universities" ? "university" : cat === "govt-jobs" ? "recruiter" : cat === "entrance" ? "exam" : "board"} aria-label="Type">{KINDS.map((k) => <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)}</option>)}</select></div></div>
             <button className="btn btn-sm btn-primary">Add</button></form>

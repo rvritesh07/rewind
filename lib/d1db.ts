@@ -152,7 +152,10 @@ class Q<T = any> implements PromiseLike<DbResult<T>> { // eslint-disable-line @t
           if (this.act === "upsert") {
             const on = (this.onConf || pk.join(",")).split(",").map((x) => x.trim()); on.forEach((k) => { if (!COL.test(k)) throw new Error(`bad column: ${k}`); });
             const upd = ks.filter((k) => !on.includes(k) && !(made && k === "id")); // a new id we made never replaces an existing row's id
-            sql += ` ON CONFLICT (${on.join(", ")}) DO ${this.ignore || !upd.length ? "NOTHING" : `UPDATE SET ${upd.map((k) => `${k} = excluded.${k}`).join(", ")}`}`;
+            // nothing else to change: a no-op update still hands back the existing row (DO NOTHING would return none,
+            // and .upsert(...).select().single() would fail with "no rows returned")
+            const set = upd.length ? upd : [on[0]];
+            sql += ` ON CONFLICT (${on.join(", ")}) DO ${this.ignore ? "NOTHING" : `UPDATE SET ${set.map((k) => `${k} = excluded.${k}`).join(", ")}`}`;
           }
           sql += ` RETURNING ${this.hooks.after || !this.ret ? "*" : cols}`;
           stmts.push({ sql, params: ks.map((k) => toDb(v[k])) });

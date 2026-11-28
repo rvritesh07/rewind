@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { DICT, type Lang } from "@/lib/i18n";
-import { fmtSize, loc, bodyProgram, bodyLabel, langTag } from "@/lib/util";
 import type { Paper } from "@/lib/types";
-import { SaveButton, useSaved } from "./ClientBits";
-import { IDl } from "./Icons";
+import { useSaved } from "./ClientBits";
+import PaperCard from "./PaperCard";
 import { currentUser } from "@/lib/savedSync";
 
 export default function SavedList({ lang }: { lang: Lang }) {
@@ -25,21 +24,14 @@ export default function SavedList({ lang }: { lang: Lang }) {
     }, () => { try { setRows((JSON.parse(localStorage.getItem("rw.saved.rows") || "[]") as Paper[]).filter((p) => ids.includes(p.id))); } catch { setRows([]); } });
   }, [ids]);
   return (
-    <main className="wrap">
+    <main className="wrap lists">
       <div className="ptop"><h1>{t.savedTitle}</h1><p className="sub">{rows?.length ? t.count(rows.length) : (lang === "hi" ? "रिवीज़न के लिए पेपर यहाँ रखें" : "Keep papers here for revision")}</p>{!signedIn && <Link href="/account?mode=signin&next=/saved" className="sync-link">{t.syncLink}</Link>}</div>
       <div style={{ marginTop: 20 }}>
         {rows === null ? <p className="hint">…</p> : rows.length === 0 ? <div className="empty sv-empty">
-            <h3>{t.savedEmpty}</h3><p>{t.savedEmptySub}</p>
+            <h2>{t.savedEmpty}</h2><p>{t.savedEmptySub}</p>
             <Link href="/papers" className="btn btn-primary sv-cta">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"} →</Link>
           </div> : (
-          <div className="grid">{rows.map((p) => (
-            <article className="pc2" key={p.id}>
-              <div className="cover"><div className="ex">{bodyProgram(bodyLabel(lang, p), loc(lang, p.program, p.program_hi))}</div>
-                <Link href={`/paper/${p.id}`} className="ttl">{loc(lang, p.subject, p.subject_hi)}</Link>
-                <div className="rw"><span>{p.variant}</span><span className="yr">{p.year}</span></div></div>
-              <div className="body"><div className="tags">{langTag(lang, p.language) && <span className="tag">{langTag(lang, p.language)}</span>}{p.file_size ? <span className="tag">{fmtSize(p.file_size)}</span> : null}</div>
-                <div className="acts"><a className="btn dl" href={`/api/download/${p.id}`} rel="nofollow"><IDl />{t.download}</a><SaveButton id={p.id} lang={lang} /></div></div>
-            </article>))}</div>
+          <div className="plist">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} save />)}</div>
         )}
       </div>
     </main>

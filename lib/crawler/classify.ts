@@ -21,11 +21,21 @@ const test = (re: string, s: string) => { try { return new RegExp(re, "i").test(
 const RANDOM_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 // headingFirst: on pages read with a label column or a site reader the heading is the exam's own name ("… Exam-2023"), which
 // beats a folder name in the address ("…/CCSE Main Exam Advt. NO. 01-2024 …/").
+// A year written as the exam's date ("Exam October-2022", "SeptOct-2022", "Session 2021") is the paper's year. It beats a
+// bare folder year in the address, which is often when the file was put online ("…/old-question-papers/2024/…").
+const EXAM_YEAR = /(?:exam(?:ination)?s?|session|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[\s.,\-–/]*((?:19|20)\d{2})(?!\d)/gi;
 export function pickYear(item: Link, entry: string, minYear: number, maxYear: number, headingFirst = false): number | null {
   const path = decodeURIComponent(new URL(item.url).pathname).replace(RANDOM_ID, " ");
-  const pools = headingFirst ? [item.heading, path, entry, item.row_text, item.link_text] : [path, item.heading, entry, item.row_text, item.link_text];
+  // most specific first: the file inside a ZIP, the address, the link; a heading can be a folder trail ("2021 exams > 2022
+  // exams > …"), so its last exam date counts
+  for (const p of [entry, path, item.link_text, item.heading, item.row_text]) {
+    const ys = [...(p || "").matchAll(EXAM_YEAR)].map((m) => Number(m[1])).filter((y) => y >= minYear && y <= maxYear);
+    if (ys.length) return p === item.heading ? ys[ys.length - 1] : ys[0];
+  }
+  // the file's own name inside a ZIP ("Counseling Question paper 2022.pdf") beats the ZIP's folder
+  const pools = headingFirst ? [entry, item.heading, path, item.row_text, item.link_text] : [entry, path, item.heading, item.row_text, item.link_text];
   for (const p of pools) {
-    for (const m of p.matchAll(/(?<!\d)(19|20)\d{2}(?!\d)/g)) { const y = Number(m[0]); if (y >= minYear && y <= maxYear) return y; }
+    for (const m of (p || "").matchAll(/(?<!\d)(19|20)\d{2}(?!\d)/g)) { const y = Number(m[0]); if (y >= minYear && y <= maxYear) return y; }
   }
   return null;
 }

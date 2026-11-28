@@ -25,9 +25,9 @@ export default function RequestPaper({ lang, pre = {}, open: start = false }: { 
   if (sent) return <div className="rq rq-done"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
   if (!open) return (
     <button type="button" className="rq rq-cta" onClick={() => setOpen(true)}>
-      <span className="rq-ic">?</span>
+      <span className="rq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>
       <span><b>{hi ? "आपका पेपर नहीं मिला?" : "Can't find your paper?"}</b><small>{hi ? "बताइए — हम उसे ढूँढकर जोड़ देंगे" : "Request it — we'll find it and add it"}</small></span>
-      <i aria-hidden="true">→</i>
+      <svg className="pr-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
     </button>
   );
   return (

@@ -5,11 +5,13 @@ import PushPrompt from "@/components/PushPrompt";
 import "./globals.css";
 import "./sky-skin.css";
 import "./unslop.css";
+import "./quiet.css";
 import Header from "@/components/Header";
 import LookKeeper from "@/components/LookKeeper";
 import { LOOK_SCRIPT } from "@/lib/theme";
 import Footer from "@/components/Footer";
 import { BottomNav } from "@/components/ClientBits";
+import StatusBox from "@/components/StatusBox";
 import AppShell from "@/components/AppShell";
 import { HumanGate } from "@/components/Turnstile";
 import { SITE } from "@/lib/site";
@@ -56,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AiFab lang={lang} />
             <UploadNotices />
             <PushPrompt lang={lang} />
-            <AppShell /><HumanGate />
+            <AppShell /><HumanGate /><StatusBox />
           </>
         ) : (
           <main className="wrap"><div className="setup-box">

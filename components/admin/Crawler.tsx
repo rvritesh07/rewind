@@ -21,6 +21,28 @@ export async function previewFile(path: string) {
   if (j.url && w) w.location.href = j.url; else w?.close();
 }
 
+// First page of a stored PDF as a small picture, made only when the card scrolls into view (owners and admins;
+// anyone else, or any failure, keeps the plain "Open PDF" tile). Rendered from R2 on the server, no D1 reads.
+const thumbs = new Map<string, Promise<string>>();
+function Thumb({ path }: { path: string }) {
+  const ref = useRef<HTMLButtonElement>(null); const [src, setSrc] = useState("");
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      if (!thumbs.has(path)) thumbs.set(path, (async () => {
+        const tok = (await supabase()?.auth.getSession())?.data.session?.access_token || "";
+        const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, "x-quiet": "1" }, body: JSON.stringify({ action: "thumb", path }) });
+        const j = (await r.json().catch(() => ({}))) as { image?: string };
+        return r.ok && j.image ? `data:image/jpeg;base64,${j.image}` : "";
+      })().catch(() => ""));
+      thumbs.get(path)!.then(setSrc);
+    }, { rootMargin: "200px" });
+    io.observe(el); return () => io.disconnect();
+  }, [path]);
+  return <button ref={ref} type="button" className={`ii-pdf${src ? " has" : ""}`} onClick={() => previewFile(path)} aria-label="Open the PDF">{src && <img src={src} alt="" />}<span>Open PDF</span></button>;
+}
+
 type Rule = { match: string; program_id?: string; variant?: string; subject?: string; year?: number | string; language?: string; on?: "url" };
 type Source = {
   id?: string; name: string; url: string; body_id: string; default_program_id: string | null; link_pattern: string; exclude_pattern: string | null;
@@ -52,17 +74,30 @@ async function testNow(source: Source) {
 }
 
 /* ---------------- Sources ---------------- */
+// A source's state in plain words, from its last run and its counts
+function statusOf(s: Source, c?: Record<string, number>): { k: "ok" | "warn" | "bad" | "off"; t: string } {
+  const t = s.last_status || "";
+  const why = /403|Access Denied/i.test(t) ? "site blocks us (403)" : /timed out|TIMEOUT/i.test(t) ? "site doesn't answer" : /\b0 paper link/.test(t) ? "no paper links found" : "";
+  if (!s.enabled) return { k: "off", t: why ? `Off · ${why}` : "Off" };
+  if (/^Error/.test(t)) return { k: "bad", t: why ? why[0].toUpperCase() + why.slice(1) : "Last run failed" };
+  if (c?.review) return { k: "warn", t: `${c.review.toLocaleString("en-IN")} in Inbox` };
+  if (c?.error) return { k: "warn", t: `${c.error} failed` };
+  if (!s.last_run_at) return { k: "warn", t: "Not run yet" };
+  return { k: "ok", t: "Working" };
+}
+
 export function Sources() {
   const sb = supabase()!;
   const [rows, setRows] = useState<Source[]>([]); const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]);
   const [edit, setEdit] = useState<Source | null>(null); const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
   const [counts, setCounts] = useState<Record<string, Record<string, number>>>({});
   const [tested, setTested] = useState<TestOut | null>(null);
+  const [show, setShow] = useState<"all" | "ok" | "look" | "off">("all");
   const load = useCallback(async () => {
     const [s, b] = await Promise.all([fetchAll<Source>(sb, "crawl_sources", "*", "name"), fetchAll<Body>(sb, "bodies")]); setRows(s); setBodies(b);
-    const c: Record<string, Record<string, number>> = {};
-    for (const src of s) { c[src.id!] = {}; for (const st of ["published", "review", "new", "error"]) { const { count } = await db.from("crawl_items").select("id", { count: "exact", head: true }).eq("source_id", src.id!).eq("status", st); c[src.id!][st] = count || 0; } }
-    setCounts(c);
+    const tok = (await sb.auth.getSession()).data.session?.access_token || "";
+    const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify({ action: "counts" }) });
+    const j = (await r.json().catch(() => ({}))) as { counts?: Record<string, Record<string, number>> }; setCounts(j.counts || {});
   }, [sb]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!edit?.body_id) { setPrograms([]); return; } db.from("programs").select("*").eq("body_id", edit.body_id).order("name").then(({ data }) => setPrograms((data || []) as Program[])); }, [sb, edit?.body_id]);
@@ -80,10 +115,16 @@ export function Sources() {
   const stop = useRef(false);
   const go = async (id?: string) => {
     setBusy(true); setMsg(null); stop.current = false;
-    const t = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0 }; const notes = new Set<string>(); let round = 0;
+    const t = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0 }; const notes = new Set<string>(); let round = 0, timeouts = 0;
     try {
       for (;;) {
-        const r = await runNow(id, round === 0); round++;
+        // a round that runs past the server's 60 s limit comes back as 504; what it filed is saved, so carry on
+        let r: Awaited<ReturnType<typeof runNow>>;
+        try { r = await runNow(id, round === 0); } catch (e) {
+          if (!/HTTP 50[24]/.test((e as Error).message) || ++timeouts > 3) throw e;
+          round++; setMsg({ ok: true, t: `Round ${round} ran out of time on the server — carrying on…` }); continue;
+        }
+        round++;
         t.discovered += r.discovered; t.published += r.published; t.review += r.review; t.skipped += r.skipped; t.errors += r.errors; r.notes.forEach((x) => notes.add(x));
         // round 1 also reads every source's pages, which can use all its time: carry on to filing even if it filed nothing.
         // Stop when a round files nothing (out of time / done) or the crawler stopped to save the day's database reads.
@@ -138,14 +179,26 @@ export function Sources() {
         </div>
         {busy && <div className="run-bar" role="status"><span className="rw-spin sm" /> Running… this can take a few minutes — keep this tab open.</div>}
         <Msg m={msg} />
-        <div className="table-wrap"><table className="table src-table"><thead><tr><th>Source</th><th>On</th><th title="Papers live on the site">Live</th><th title="Waiting in the Inbox">Inbox</th><th title="Links found, not read yet">Queued</th><th>Last run</th></tr></thead><tbody>
-          {rows.map((s) => (
-            <tr key={s.id} className={s.enabled ? "" : "off"}><td><b>{s.name}</b> <span className="hint">· {bodyName(s.body_id)}</span><br /><a className="hint" href={s.url} target="_blank" rel="noopener">{s.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)}</a>
-                <div className="src-act"><button className="btn btn-sm" disabled={busy || !s.enabled} onClick={() => go(s.id)}>Run</button><button className="btn btn-sm btn-ghost" onClick={() => { setEdit(s); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>Edit</button></div></td>
+        {(() => { const all = rows.map((x) => ({ s: x, st: statusOf(x, counts[x.id!]) }));
+          const n = (k: string) => all.filter((x) => (k === "look" ? x.st.k === "warn" || x.st.k === "bad" : x.st.k === k)).length;
+          const queued = Object.values(counts).reduce((a, c) => a + (c.new || 0), 0);
+          const shown = all.filter((x) => show === "all" || (show === "look" ? x.st.k === "warn" || x.st.k === "bad" : x.st.k === show));
+          return <>
+          <div className="src-stats"><div><b>{n("ok")}</b>Working</div><div><b>{n("look")}</b>Need a look</div><div><b>{n("off")}</b>Off</div><div><b>{queued.toLocaleString("en-IN")}</b>Papers queued</div></div>
+          <div className="seg2" role="tablist" aria-label="Show">{([["all", "All"], ["ok", "Working"], ["look", "Need a look"], ["off", "Off"]] as const).map(([k, l]) =>
+            <button key={k} role="tab" aria-selected={show === k} onClick={() => setShow(k)}>{l}{k !== "all" && <em>{n(k)}</em>}</button>)}</div>
+          <div className="table-wrap"><table className="table src-table2"><thead><tr><th>Source</th><th>Status</th><th className="num">Published</th><th className="num">Queued</th><th>Last run</th><th>On</th><th /></tr></thead><tbody>
+          {shown.map(({ s, st }) => (
+            <tr key={s.id} className={s.enabled ? "" : "off"}>
+              <td><b>{s.name}</b><div className="hint">{bodyName(s.body_id)} · <a href={s.url} target="_blank" rel="noopener">{s.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]}</a>{s.ignore_robots && <span title={s.permission_note || ""}> · ✓ owner permission</span>}</div></td>
+              <td><span className={`st st-${st.k}`} title={s.last_status || ""}><i />{st.t}</span></td>
+              <td className="num">{counts[s.id!] ? (counts[s.id!].published || 0).toLocaleString("en-IN") : "…"}</td>
+              <td className="num">{counts[s.id!] ? (counts[s.id!].new || 0).toLocaleString("en-IN") : "…"}</td>
+              <td className="hint" title={s.last_status || ""}>{s.last_run_at ? fmtDateTime(s.last_run_at) : "Never"}</td>
               <td><button className="toggle" role="switch" aria-checked={s.enabled} aria-label={`${s.name} on`} onClick={async () => { const { error } = await db.from("crawl_sources").update({ enabled: !s.enabled }).eq("id", s.id!); if (error) setMsg({ ok: false, t: error.message }); else { setRows((x) => x.map((y) => (y.id === s.id ? { ...y, enabled: !s.enabled } : y))); setMsg({ ok: true, t: `${s.name} switched ${s.enabled ? "off" : "on"}` }); } }} /></td>
-              <td>{counts[s.id!]?.published ?? "…"}</td><td>{counts[s.id!]?.review ? <b>{counts[s.id!].review}</b> : counts[s.id!] ? 0 : "…"}</td><td>{counts[s.id!]?.new ?? "…"}</td>
-              <td className="hint src-last">{s.last_run_at ? fmtDateTime(s.last_run_at) : "Never"}{s.last_status && <><br /><span title={s.last_status}>{s.last_status}</span></>}{s.ignore_robots && <><br /><b title={s.permission_note || ""}>✓ Owner permission on record</b></>}</td></tr>
-          ))}</tbody></table></div>
+              <td><div className="src-act"><button className="btn btn-sm" disabled={busy || !s.enabled} onClick={() => go(s.id)}>Run</button><button className="btn btn-sm btn-ghost" onClick={() => { setEdit(s); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>Edit</button></div></td>
+            </tr>))}
+          </tbody></table></div></>; })()}
         {!rows.length && <p className="hint">No sources yet. Add one, or run <code>supabase/starter.sql</code> to load CBSE, UPSC and GATE.</p>}
       </div>
 
@@ -219,9 +272,11 @@ const tidySubject = (n: string) => {
   return m && /\b(B\.?\s?A|B\.?\s?Sc|B\.?\s?Com|GE|SEC|DSE|AEC|VAC|Hons|\(H\)|\(P\)|Prog)\b/i.test(m[2]) ? m[1].trim() : n;
 };
 
-export function Inbox() {
+export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
   const sb = supabase()!;
-  const [status, setStatusS] = useState("review"); const [from, setFrom] = useState(""); const [page, setPage] = useState(0);
+  const [status, setStatusS] = useState(only?.[0] || "review");
+  const onlyKey = only?.join(",") || ""; // stable across renders (the array prop is new each time)
+  const [orig, setOrig] = useState<Record<string, Draft>>({}); const [hidden, setHidden] = useState<Set<string>>(new Set()); const [from, setFrom] = useState(""); const [page, setPage] = useState(0);
   const [items, setItems] = useState<Item[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [sources, setSources] = useState<{ id: string; name: string; body_id: string; default_language: string }[]>([]);
@@ -241,10 +296,12 @@ export function Inbox() {
     setSubjects((o) => [...o.filter((x) => !pids.includes(x.program_id)), ...((ss || []) as Subject[])]);
   }, [sb]);
   const loadCounts = useCallback(async () => {
-    const r = await Promise.all(STATUSES.map(([st]) => scoped(db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", st))));
-    setCounts(Object.fromEntries(STATUSES.map(([st], i) => [st, r[i].count || 0])));
+    // count only the lists this view shows (a count reads every row it counts: "Published" alone is thousands)
+    const want = STATUSES.filter(([st]) => !only || only.includes(st));
+    const r = await Promise.all(want.map(([st]) => scoped(db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", st))));
+    setCounts(Object.fromEntries(want.map(([st], i) => [st, r[i].count || 0])));
     window.dispatchEvent(new Event("rw:inbox")); // keep the Inbox number in the menu current
-  }, [sb, scoped]);
+  }, [sb, scoped, onlyKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback(async () => {
     setLoading(true);
     const { data, count } = await scoped(db.from("crawl_items").select("*", { count: "exact" }).eq("status", status)).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
@@ -254,11 +311,12 @@ export function Inbox() {
     if (!bodies.length) setBodies(await fetchAll<Body>(sb, "bodies"));
     const bodyOf = (i: Item) => (i.source_id ? src.find((s) => s.id === i.source_id)?.body_id : i.suggested.body_id) || "";
     await loadBodies([...new Set(its.map(bodyOf))]);
-    setDraft(Object.fromEntries(its.map((i) => { const name = i.suggested.subject_name ? tidySubject(i.suggested.subject_name) : ""; return [i.id, {
+    const drafts = (Object.fromEntries(its.map((i) => { const name = i.suggested.subject_name ? tidySubject(i.suggested.subject_name) : ""; return [i.id, {
       body_id: bodyOf(i) || (i.suggested.new_body ? "__new" : ""),
       program_id: i.suggested.program_id || (i.suggested.program_name ? "__new" : ""), newProgram: i.suggested.program_name || "",
       subject: i.suggested.subject_id || (name ? "__new" : ""), newName: name,
-      year: String(i.suggested.year || ""), variant: guessSession(i) }]; })));
+      year: String(i.suggested.year || ""), variant: guessSession(i) }]; }))) as Record<string, Draft>;
+    setDraft(drafts); setOrig(drafts); setHidden(new Set());
     setLoading(false);
   }, [sb, status, page, scoped, loadBodies]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
@@ -276,26 +334,26 @@ export function Inbox() {
     const next = left[Math.min(idx, left.length - 1)];
     requestAnimationFrame(() => document.getElementById(`inbox-${next.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
-  const approve = async (it: Item, quiet = false) => {
+  const approve = async (it: Item): Promise<true | string> => { // true, or what went wrong
     const d = draft[it.id];
-    if (!d?.body_id || !d.program_id || !d.year || !(d.subject && (d.subject !== "__new" || d.newName.trim())) || (d.program_id === "__new" && !d.newProgram.trim())) { if (!quiet) setMsg({ ok: false, t: "Pick board, class/course, subject and year first." }); return false; }
-    if (!it.file_path && !it.content) { if (!quiet) setMsg({ ok: false, t: "This item has no downloaded file. Use Retry." }); return false; }
+    if (!d?.body_id || !d.program_id || !d.year || !(d.subject && (d.subject !== "__new" || d.newName.trim())) || (d.program_id === "__new" && !d.newProgram.trim())) return "Pick board, class/course, subject and year first.";
+    if (!it.file_path && !it.content) return "This item has no downloaded file. Use Retry.";
     let body_id = d.body_id;
     if (body_id === "__new") {
-      const nb = it.suggested.new_body; if (!nb) { setMsg({ ok: false, t: "Pick a board / university." }); return false; }
+      const nb = it.suggested.new_body; if (!nb) return "Pick a board / university.";
       if (nb.category_id === "universities") await db.from("categories").upsert({ id: "universities", name: "Universities", name_hi: "विश्वविद्यालय", sort: 3 }, { onConflict: "id", ignoreDuplicates: true });
       const { data, error } = await db.from("bodies").upsert({ ...nb, source: "upload" }, { onConflict: "category_id,name" }).select("id").single();
-      if (error) { setMsg({ ok: false, t: error.message }); return false; } body_id = data.id;
+      if (error) return error.message; body_id = data.id;
     }
     let program_id = d.program_id;
     if (program_id === "__new") {
       const { data, error } = await db.from("programs").upsert({ body_id, name: d.newProgram.trim(), level: it.suggested.program_level || "other" }, { onConflict: "body_id,name" }).select("id").single();
-      if (error) { setMsg({ ok: false, t: error.message }); return false; } program_id = data.id;
+      if (error) return error.message; program_id = data.id;
     }
     let subject_id = d.subject;
     if (d.subject === "__new") {
       const { data, error } = await db.from("subjects").upsert({ program_id, name: d.newName.trim() }, { onConflict: "program_id,name" }).select("id").single();
-      if (error) { setMsg({ ok: false, t: error.message }); return false; } subject_id = data.id;
+      if (error) return error.message; subject_id = data.id;
     }
     const upload = !it.source_id;
     const language = it.suggested.language || src(it.source_id)?.default_language || "English";
@@ -307,9 +365,23 @@ export function Inbox() {
       const { data: ex } = await db.from("papers").select("id").match(key).maybeSingle();
       if (ex) ({ data: p, error } = await db.from("papers").update({ ...fields, published: true }).eq("id", ex.id).select("id").single());
     }
-    if (error || !p) { setMsg({ ok: false, t: error?.message || "Could not save the paper." }); return false; }
+    if (error || !p) return error?.message || "Could not save the paper.";
     await db.from("crawl_items").update({ status: "published", paper_id: p.id, updated_at: new Date().toISOString() }).eq("id", it.id);
-    if (!quiet) done(it, "Published"); return true;
+    return true;
+  };
+  // Publish: the card folds at once into a one-line "Publishing…" row, then "Published ✓", then goes; if saving
+  // fails it opens again with the reason on it
+  const [pend, setPend] = useState<Record<string, "busy" | "ok" | { err: string }>>({});
+  const publish = async (it: Item) => {
+    if (pend[it.id] === "busy") return false;
+    setPend((m) => ({ ...m, [it.id]: "busy" }));
+    const r = await approve(it).catch((e) => (e as Error).message);
+    if (r === true) {
+      setPend((m) => ({ ...m, [it.id]: "ok" })); setTotal((t) => Math.max(0, t - 1)); window.dispatchEvent(new Event("rw:inbox"));
+      setTimeout(() => { setItems((xs) => xs.filter((x) => x.id !== it.id)); setPend((m) => { const n = { ...m }; delete n[it.id]; return n; }); }, 1600);
+      return true;
+    }
+    setPend((m) => ({ ...m, [it.id]: { err: r } })); return false;
   };
   const reject = async (it: Item) => {
     if (it.file_path) await removePaperFiles(sb, [it.file_path]);
@@ -340,9 +412,14 @@ export function Inbox() {
     setMsg({ ok: true, t: `${verb === "Dismiss" ? "Dismissed" : "Rejected"} ${n} item${n === 1 ? "" : "s"}.` }); setPage(0); load(); loadCounts();
   };
   const ready = items.filter((it) => complete(draft[it.id])).length;
+  const [bulk, setBulk] = useState<{ done: number; of: number } | null>(null);
   const approveAll = async () => {
-    let n = 0; for (const it of items) if (complete(draft[it.id]) && (await approve(it, true))) n++;
-    setMsg({ ok: true, t: `Approved ${n} paper${n === 1 ? "" : "s"}.${ready > n ? ` ${ready - n} couldn’t be saved — see the message on each.` : ""}` }); load(); loadCounts();
+    const todo = items.filter((it) => complete(draft[it.id]) && !pend[it.id]); if (!todo.length) return;
+    let n = 0, okN = 0; setBulk({ done: 0, of: todo.length });
+    const q = [...todo]; const worker = async () => { for (let it = q.shift(); it; it = q.shift()) { if (await publish(it)) okN++; n++; setBulk({ done: n, of: todo.length }); } };
+    await Promise.all([worker(), worker(), worker()]);
+    await new Promise((r) => setTimeout(r, 1700)); load(); // the page refills from the papers still waiting
+    setBulk(null); setMsg({ ok: okN === todo.length, t: `Published ${okN} of ${todo.length}.${okN < todo.length ? " The others show what went wrong on their cards." : ""}` }); loadCounts();
   };
   const bodyName = (it: Item, d?: Draft) => { const b = bodies.find((x) => x.id === d?.body_id); return b ? b.short_name || b.name : it.suggested.new_body?.short_name || it.suggested.new_body?.name || src(it.source_id)?.name || "Board"; };
   const [rechecking, setRechecking] = useState(false);
@@ -368,31 +445,41 @@ export function Inbox() {
   return (
     <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" }}>
       <div className="panel inbox-bar">
-        <div className="seg" role="tablist" aria-label="Show">
-          {STATUSES.map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] ?? "…"}</em></button>)}
-        </div>
+        {(!only || only.length > 1) && <div className="seg" role="tablist" aria-label="Show">
+          {STATUSES.filter(([k]) => !only || only.includes(k)).map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] ?? "…"}</em></button>)}
+        </div>}
         <div className="inbox-tools">
           <div className="select inbox-from"><select aria-label="From" value={from} onChange={(e) => setFrom(e.target.value)}>
             <option value="">From every source</option><option value="__upload">Uploads by students &amp; admins</option>
             {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
           {status === "review" && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort these papers again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
-          {status === "review" && ready > 1 && <button className="btn btn-sm btn-primary" onClick={approveAll}>Approve {ready} complete on this page</button>}
+          {status === "review" && ready > 1 && <button className="btn btn-sm btn-primary" disabled={!!bulk} onClick={approveAll} title="Publishes every paper on this page whose fields are all filled in">{bulk ? `Publishing ${bulk.done} of ${bulk.of}…` : `Publish all ${ready} ready`}</button>}
         </div>
       </div>
       <Msg m={msg} />
-      <div ref={listTop} />
+      <div ref={listTop} data-inbox-top="" />
       {pager}
       {loading && !items.length ? <p className="hint" style={{ textAlign: "center", padding: 20 }}>Loading…</p>
         : !items.length && <div className="panel"><p className="hint" style={{ textAlign: "center", padding: 12 }}>{status === "review" ? "All clear — nothing waiting for you." : "Nothing here."}</p></div>}
-      {items.map((it) => { const d = draft[it.id]; const upload = !it.source_id; const subs = subjects.filter((s) => s.program_id === d?.program_id); const progs = programs.filter((p) => p.body_id === d?.body_id); return (
-        <div key={it.id} id={`inbox-${it.id}`} className="panel inbox-item">
+      {items.filter((it) => !hidden.has(it.id)).map((it) => { const d = draft[it.id]; const o = orig[it.id];
+        const sug = (k: keyof Draft) => (d && o && d[k] && d[k] === o[k] ? " sug" : "");
+        const skip = () => setHidden((h) => new Set(h).add(it.id));
+        const keys = (e: React.KeyboardEvent) => { if ((e.target as HTMLElement).closest("input,select,textarea,button,a") || status !== "review") return;
+          if (e.key === "Enter" && d && complete(d)) { e.preventDefault(); publish(it); } else if (e.key === "s" || e.key === "S") skip(); else if (e.key === "x" || e.key === "X") reject(it); }; const upload = !it.source_id; const subs = subjects.filter((s) => s.program_id === d?.program_id); const progs = programs.filter((p) => p.body_id === d?.body_id);
+        const pe = pend[it.id];
+        if (pe === "busy" || pe === "ok") return <div key={it.id} className={`panel ii-done${pe === "ok" ? " ok" : ""}`} role="status">{pe === "ok" ? <span>✓ Published <b>{titleOf(it)}</b></span> : <><i className="ii-spin" aria-hidden="true" /><span>Publishing <b>{titleOf(it)}</b>…</span></>}</div>;
+        return (
+        <div key={it.id} id={`inbox-${it.id}`} className="panel inbox-item ii2" tabIndex={0} onKeyDown={keys} aria-label={titleOf(it)}>
+          <div className="ii-side">{it.file_path ? <Thumb path={it.file_path} /> : <span className="ii-pdf none">No file</span>}</div>
+          <div className="ii-main">
           <div className="ii-top">
             <div style={{ minWidth: 0 }}><b className="ii-title">{titleOf(it)}</b>
               <div className="hint">{upload ? `Uploaded ${fmtDate(it.created_at)}` : `${src(it.source_id)?.name || "Auto-fetch"}${it.heading ? ` · ${it.heading}` : ""}`}</div>
               {!upload && <a className="hint ii-url" href={it.url} target="_blank" rel="noopener" title={it.url}>{shortUrl(it.url)}</a>}
-              {it.reason && <div className="ii-reason">{it.reason}</div>}</div>
+              {it.reason && <div className="ii-reason"><b>Why it&apos;s here:</b>{" "}{it.reason}</div>}
+              {pe && typeof pe === "object" && <div className="ii-err" role="alert">Couldn&apos;t publish: {pe.err}</div>}</div>
             <div className="ii-links">
-              {it.file_path && <button type="button" className="btn btn-sm" onClick={() => previewFile(it.file_path!)}>View PDF</button>}
+              
               {!upload && <a className="btn btn-sm btn-ghost" href={it.url} target="_blank" rel="noopener noreferrer">Original ↗</a>}
               {it.paper_id && <a className="btn btn-sm" href={`/paper/${it.paper_id}`} target="_blank" rel="noopener">Open on site</a>}
             </div>
@@ -409,19 +496,21 @@ export function Inbox() {
           )}
           {status === "review" && d && (
             <div className="form-grid">
-              {upload && <div className="field full"><label>Board / university / exam</label><div className="select"><select value={d.body_id} onChange={async (e) => { const v = e.target.value; set(it.id, { body_id: v, program_id: it.suggested.program_name ? "__new" : "", subject: d.newName ? "__new" : "" }); if (v && v !== "__new") await loadBodies([v]); }}>
+              {upload && <div className={`field full${sug("body_id")}`}><label>Board / university / exam</label><div className="select"><select value={d.body_id} onChange={async (e) => { const v = e.target.value; set(it.id, { body_id: v, program_id: it.suggested.program_name ? "__new" : "", subject: d.newName ? "__new" : "" }); if (v && v !== "__new") await loadBodies([v]); }}>
                 <option value="">Choose…</option>{it.suggested.new_body && <option value="__new">+ Create: {it.suggested.new_body.name}</option>}{bodies.filter((b) => b.active).map((b) => <option key={b.id} value={b.id}>{label(b)}</option>)}</select></div></div>}
-              <div className="field"><label>Class / course</label><div className="select"><select value={d.program_id} onChange={(e) => set(it.id, { program_id: e.target.value, subject: d.newName ? "__new" : "" })}><option value="">Choose…</option>{progs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}<option value="__new">+ New course…</option></select></div></div>
+              <div className={`field${sug("program_id")}`}><label>Class / course</label><div className="select"><select value={d.program_id} onChange={(e) => set(it.id, { program_id: e.target.value, subject: d.newName ? "__new" : "" })}><option value="">Choose…</option>{progs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}<option value="__new">+ New course…</option></select></div></div>
               {d.program_id === "__new" && <div className="field"><label>New course name</label><input className="input" value={d.newProgram} onChange={(e) => set(it.id, { newProgram: e.target.value })} placeholder="Class 10, B.A., CGL Tier-I…" /></div>}
-              <div className="field"><label>Subject</label><div className="select"><select value={d.subject} onChange={(e) => set(it.id, { subject: e.target.value })}><option value="">Choose…</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}<option value="__new">+ New subject…</option></select></div></div>
+              <div className={`field${sug("subject")}`}><label>Subject</label><div className="select"><select value={d.subject} onChange={(e) => set(it.id, { subject: e.target.value })}><option value="">Choose…</option>{subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}<option value="__new">+ New subject…</option></select></div></div>
               {d.subject === "__new" && <div className="field"><label>New subject name</label><input className="input" value={d.newName} onChange={(e) => set(it.id, { newName: e.target.value })} /></div>}
-              <div className="field"><label>Year</label><input className="input" type="number" inputMode="numeric" value={d.year} onChange={(e) => set(it.id, { year: e.target.value })} /></div>
-              <div className="field"><label>Session</label><input className="input" value={d.variant} onChange={(e) => set(it.id, { variant: e.target.value })} placeholder="Main exam, Semester 3, Supplementary…" /></div>
-              <div className="full ii-act"><button className="btn btn-primary" onClick={() => approve(it)}>Approve & publish</button><button className="btn btn-ghost btn-danger" onClick={() => reject(it)}>Reject</button>
+              <div className={`field${sug("year")}`}><label>Year</label><input className="input" type="number" inputMode="numeric" value={d.year} onChange={(e) => set(it.id, { year: e.target.value })} /></div>
+              <div className={`field${sug("variant")}`}><label>Session</label><input className="input" value={d.variant} onChange={(e) => set(it.id, { variant: e.target.value })} placeholder="Main exam, Semester 3, Supplementary…" /></div>
+              <div className="full ii-act"><button className="btn btn-primary" disabled={!complete(d)} onClick={() => publish(it)}>Publish</button><button className="btn" onClick={skip}>Skip</button><button className="btn btn-ghost btn-danger" onClick={() => reject(it)}>Reject</button>
+                <span className="hint ii-keys"><kbd>Enter</kbd> publish · <kbd>S</kbd> skip · <kbd>X</kbd> reject</span>
                 {!complete(d) && <span className="hint">Still needed: {[!d.program_id && "class / course", !(d.subject && (d.subject !== "__new" || d.newName)) && "subject", !d.year && "year"].filter(Boolean).join(", ")}</span>}</div>
             </div>
           )}
           {(status === "error" || status === "skipped") && !upload && <div className="ii-act"><button className="btn btn-sm" onClick={() => retry(it)}>Retry</button>{status === "error" && <button className="btn btn-sm btn-ghost" onClick={() => reject(it)}>Dismiss</button>}</div>}
+          </div>
         </div>
       ); })}
       {pager}

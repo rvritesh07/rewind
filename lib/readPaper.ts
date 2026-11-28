@@ -38,16 +38,35 @@ export async function ocrPages(pages: HTMLCanvasElement[], onProgress: Progress)
 }
 
 const MAXW = 1800, MAX_PAGES = 16;
-export async function photosToPages(files: File[]): Promise<HTMLCanvasElement[]> {
+export async function photosToPages(files: File[], o: { straighten?: boolean } = {}): Promise<HTMLCanvasElement[]> {
   const out: HTMLCanvasElement[] = [];
   for (const f of files.slice(0, MAX_PAGES)) {
     const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
     const s = Math.min(1, MAXW / bmp.width); const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
     const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
-    out.push(c);
+    out.push(o.straighten === false ? c : await flatten(c));
   }
   return out;
+}
+
+// A phone photo of a paper on a table: find the page's four corners and straighten it (scanic, MIT, ~100 KB, loaded
+// only when photos are uploaded). Anything doubtful keeps the photo as it was: no page found, a "page" that is only a
+// small part of the photo (probably a box or a heading), or one that already fills the photo (a scan).
+export const keepAsIs = (quad: number, photo: number) => quad < photo * 0.3 || quad > photo * 0.92;
+async function flatten(c: HTMLCanvasElement): Promise<HTMLCanvasElement> {
+  try {
+    const { scanDocument } = await import("scanic");
+    const r = await scanDocument(c, { mode: "extract", output: "canvas", maxProcessingDimension: 1000 });
+    const k = r.corners; const o = r.output;
+    if (!r.success || !k || !(o instanceof HTMLCanvasElement) || !o.width || !o.height) return c;
+    const pts = [k.topLeft, k.topRight, k.bottomRight, k.bottomLeft]; // shoelace: the page's area in the photo
+    const quad = Math.abs(pts.reduce((a, p, i) => { const q = pts[(i + 1) % 4]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+    if (keepAsIs(quad, c.width * c.height)) return c;
+    if (o.width <= MAXW) return o;
+    const t = document.createElement("canvas"); const s = MAXW / o.width; t.width = MAXW; t.height = Math.round(o.height * s);
+    t.getContext("2d")!.drawImage(o, 0, 0, t.width, t.height); return t;
+  } catch { return c; } // straightening is a bonus: never let it stop an upload
 }
 
 export async function pdfText(file: File, onProgress: Progress): Promise<{ lines: Line[]; pages: number; scanned: boolean; bytes: Uint8Array }> {
@@ -81,7 +100,7 @@ export function pagesToJpeg(pages: HTMLCanvasElement[]): Array<{ mime: string; d
     const ctx = t.getContext("2d")!; ctx.drawImage(c, 0, 0, t.width, t.height);
     return { mime: "image/jpeg", data: t.toDataURL("image/jpeg", q).split(",")[1] };
   });
-  for (const [w, q] of [[1280, 0.7], [1150, 0.6], [1000, 0.5], [900, 0.45]] as const) {
+  for (const [w, q] of [[1700, 0.82], [1500, 0.78], [1280, 0.72], [1150, 0.62], [1000, 0.52], [900, 0.45]] as const) {
     const im = enc(w, q); if (im.reduce((a, x) => a + x.data.length, 0) < 3_200_000) return im;
   }
   return enc(800, 0.4);

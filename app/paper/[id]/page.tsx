@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PaperCard from "@/components/PaperCard";
-import { SaveButton } from "@/components/ClientBits";
+import { BackButton, PaperBar, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
@@ -15,7 +15,7 @@ import PdfPages from "@/components/PdfPages";
 import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, bodyProgram, fmtSize, loc, paperTitle, slug } from "@/lib/util";
+import { bodyLabel, fmtSize, loc, paperTitle, slug } from "@/lib/util";
 import { SITE, donateOn } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -68,12 +68,16 @@ export default async function PaperPage({ params, searchParams }: { params: { id
   return (
     <main className="wrap">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
-      <nav className="crumb" aria-label="Breadcrumb">
-        <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
-        <Link href={`/papers?body=${p.body_id}`}>{p.body_short || bodyLabel(lang, p)}</Link>›
-        <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
-      </nav>
-      <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)} {p.year}</h1><p>{bodyProgram(p.body, loc(lang, p.program, p.program_hi))} · {p.variant}</p>
+      <div className="ptopbar">
+        <BackButton to={`/papers?body=${p.body_id}&program=${p.program_id}`} label={hi ? "वापस" : "Back"} />
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
+          <Link href={`/papers?body=${p.body_id}`}>{p.body_short || bodyLabel(lang, p)}</Link>›
+          <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
+        </nav>
+        <ShareButton data={share} hi={hi} className="circ" label={hi ? "शेयर करें" : "Share"}>{SHR}</ShareButton>
+      </div>
+      <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[p.body_short || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
         {uploader && <p className="upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} />
       {(older || newer) && <nav className="ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
@@ -85,7 +89,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
           <div className="viewer has-doc"><PaperViews p={p} c={content} /></div>
         ) : url ? (
           <div className="viewer has-pdf">
-            <PdfPages src={url} title={`${paperTitle(p)} question paper`} openLabel={lang === "hi" ? "मूल PDF खोलें" : "Open the original PDF"} />
+            <PdfPages src={url} title={`${paperTitle(p)} question paper`} openLabel={lang === "hi" ? "मूल PDF खोलें" : "Open the original PDF"} hi={lang === "hi"} />
           </div>
         ) : null}
         <aside className="aside">
@@ -99,7 +103,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
             <dt>{t.year}</dt><dd>{p.year}</dd><dt>{t.session}</dt><dd>{p.variant}</dd><dt>{t.language}</dt><dd>{p.language}</dd>
             {source && <><dt>{hi ? "स्रोत" : "Source"}</dt><dd>{source}</dd></>}
           </dl>
-          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`}>{r.label}</Link>)}</div></>}
+          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`} prefetch={false}>{r.label}</Link>)}</div></>}
           <Link className="p-report" href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
           <a className="p-report" href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
@@ -107,13 +111,12 @@ export default async function PaperPage({ params, searchParams }: { params: { id
       </div>
       {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
         <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
-        <div className="grid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
+        <div className="plist">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
       <AiHelper paperId={p.id} lang={lang} label={`${paperTitle(p)}`} />
-      <div className="pact" role="toolbar" aria-label={hi ? "पेपर" : "Paper actions"}>
+      <PaperBar label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}
-        <ShareButton data={share} hi={hi} className="btn shr sm" label={hi ? "शेयर करें" : "Share"}>{SHR}<span>{hi ? "शेयर" : "Share"}</span></ShareButton>
         <SaveButton id={p.id} lang={lang} />
-      </div>
+      </PaperBar>
     </main>
   );
 }

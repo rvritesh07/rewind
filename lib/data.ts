@@ -14,19 +14,20 @@ import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 import { allPages } from "./allPages";
+import { cachedIndex, closestLists, listPapers } from "./paperIndex";
 
 // Cloudflare data service (D1 copy, kept current by a Supabase trigger). Used only when DATA_API_URL is set; any
 // error or slow answer (over 4 s) falls back to Supabase, so switching it on can't take the site down.
 const DATA_API = process.env.DATA_API_URL?.replace(/\/$/, "");
-const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids"]);
+const D1_FNS = new Set(["catalog_facets_v2", "search_papers_v2", "get_paper", "get_paper_content", "related_papers", "recent_papers", "papers_by_ids", "body_notes", "categories", "stamp", "all_ids", "paper_index", "subject_extra"]);
 // Past D1's free daily read limit every read fails until 00:00 UTC: stop asking until then (each try costs a round
-// trip before the fallback), per server instance.
+// trip before the fallback), per server instance. The data service answers 500 with D1's own message.
 let d1OffUntil = 0;
 const nextUtcMidnight = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.getTime(); };
-async function fromD1<T>(fn: string, args: Record<string, unknown> = {}): Promise<T | undefined> {
+async function fromD1<T>(fn: string, args: Record<string, unknown> = {}, ms = 4000): Promise<T | undefined> {
   if (!DATA_API || !D1_FNS.has(fn) || Date.now() < d1OffUntil) return undefined;
   try {
-    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(4000), cache: "no-store" });
+    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(ms), cache: "no-store" });
     if (!r.ok) {
       const msg = ((await r.json().catch(() => ({}))) as { error?: string }).error || `HTTP ${r.status}`;
       if (/daily row read limit/i.test(msg)) d1OffUntil = nextUtcMidnight();
@@ -59,8 +60,13 @@ async function sbRpc<T>(fn: string, args: Record<string, unknown>): Promise<T[]>
 // The database returns at most 1,000 rows per request. The catalog has one row per board/class/subject/year/session
 // (thousands), so read it page by page in a fixed order — otherwise counts are a random, shrinking subset.
 const PAGE = 1000;
+// D1 is the live catalog. Supabase is the old copy (frozen since the move to Cloudflare): it may fill in for a few minutes
+// when D1 is slow, but is never kept for long — once it was cached for days and the site showed old totals.
 async function readFacets(): Promise<Facet[]> {
-  const viaD1 = await fromD1<Facet[]>("catalog_facets_v2"); if (viaD1?.length) return viaD1; // D1 returns the whole catalog at once
+  for (let i = 0; i < 2; i++) { const viaD1 = await fromD1<Facet[]>("catalog_facets_v2", {}, 15000); if (viaD1?.length) return viaD1; }
+  throw new Error("D1 catalog unavailable");
+}
+async function readFacetsOld(): Promise<Facet[]> {
   const sb = supabase(); if (!sb) return [];
   const out: Facet[] = [];
   for (let from = 0; from < 200_000; from += PAGE) {
@@ -90,7 +96,8 @@ const cachedStamp = unstable_cache(async () => {
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
   try {
     const stamp = await cachedStamp().catch(() => "fallback");
-    return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v3-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
+    try { return await unstable_cache(async () => packFacets(await readFacets()), ["catalog-facets-v4-packed", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })(); }
+    catch { return await unstable_cache(async () => packFacets(await readFacetsOld()), ["catalog-facets-old"], { revalidate: 600, tags: ["catalog"] })(); }
   } catch (e) { console.error("facets", (e as Error).message); return null; }
 }
 export async function getFacets(): Promise<Facet[]> { return unpackFacets(await getFacetsPacked()); }
@@ -115,7 +122,30 @@ export async function getPaperContent(id: string): Promise<PaperContent | null> 
 // A list (filters, page, typed words) is the same for everyone, and without words it sorts every matching paper (all
 // ~7k for /papers), so D1's answer is kept 10 minutes. The Supabase fallback is never kept.
 const cachedSearch = unstable_cache((args: Record<string, unknown>) => d1OrThrow<Paper[]>("search_papers_v2", args), ["search-v2"], { revalidate: 600, tags: ["catalog"] });
+// Lists and searches from the cached paper list (no D1 reads per view); null if it can't be had.
+async function fromIndex(f: Filters, page: number, perPage: number) {
+  if (!DATA_API) return null;
+  try {
+    const stamp = await cachedStamp(); if (stamp === "none") return null;
+    const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]);
+    if (!packed) return null;
+    return listPapers(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, f, page, perPage);
+  } catch (e) { console.error("paper index → D1 search:", (e as Error).message); return null; }
+}
+
+/** A search found nothing: the closest lists to offer instead (empty if the cached list can't be had). */
+export async function closestToSearch(q: string) {
+  if (!DATA_API) return [];
+  try {
+    const stamp = await cachedStamp(); if (stamp === "none") return [];
+    const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]); if (!packed) return [];
+    return closestLists(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, q);
+  } catch { return []; }
+}
+
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {
+  const fast = await fromIndex(f, page, perPage);
+  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore }; }
   const rows = await searchRows({
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,

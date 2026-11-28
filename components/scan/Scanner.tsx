@@ -1,31 +1,32 @@
 "use client";
 // Scan a paper with the phone's camera, page after page. The page's edges are followed live (in a worker, so the
 // view stays smooth); when the page is held still the outline locks and the picture takes itself. Every page comes
-// out straightened and cleaned, and can be cropped, turned, re-filtered or removed before it goes to the uploader.
+// out straightened, cleaned and sharpened for reading — one best version, no filters or manual cropping to fiddle with;
+// a page can only be removed before it goes to the uploader.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Found, Q4 } from "@/lib/scan/detect-core";
-import type { Img, Look } from "@/lib/scan/image-core";
+import type { Img } from "@/lib/scan/image-core";
 import type { PageOut } from "@/lib/scan/ops";
 import { job, stopWorker } from "@/lib/scan/client";
 import "./scanner.css";
 
 const MAX = 16;
-type Page = { id: string; raw: Blob; quad: Q4; rot: number; look: Look; flat: Blob; out: Blob; url: string; w: number; h: number };
-type View = "camera" | "review" | "crop";
-type Phase = "search" | "track" | "lock";
+type Page = { id: string; out: Blob; url: string };
+type View = "camera" | "review";
+type Phase = "search" | "track" | "lock" | "wait"; // wait: the page just taken is still in view
 const uid = () => Math.random().toString(36).slice(2);
 const FULL: Q4 = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
 
 const T = {
-  en: { search: "Looking for a page", track: "Hold steady", lock: "Got it", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
+  en: { search: "Looking for a page", track: "Hold steady", lock: "Got it", wait: "Next page", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
     shot: "Take picture", pages: (n: number) => `${n} page${n === 1 ? "" : "s"}`, done: (n: number) => `Use ${n} page${n === 1 ? "" : "s"}`, discard: "Discard",
-    sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page", looks: { auto: "Auto", gray: "Grayscale", bw: "B&W", original: "Original" } as Record<Look, string>,
+    sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page",
     cancel: "Cancel", save: "Done", whole: "No crop", detect: "Detect", max: `${MAX} pages max`, noCam: "Camera isn't available", noCamS: "Take a photo of each page instead — they'll be straightened and cleaned.",
     take: "Take a photo", choose: "Choose photos", working: "Working…" },
-  hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
+  hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", wait: "अगला पेज", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
     shot: "फ़ोटो लें", pages: (n: number) => `${n} पेज`, done: (n: number) => `${n} पेज इस्तेमाल करें`, discard: "हटाएँ",
-    sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें", looks: { auto: "ऑटो", gray: "ग्रे", bw: "B&W", original: "ओरिजिनल" } as Record<Look, string>,
+    sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें",
     cancel: "रद्द करें", save: "हो गया", whole: "पूरी फ़ोटो", detect: "ढूँढें", max: `ज़्यादा से ज़्यादा ${MAX} पेज`, noCam: "कैमरा उपलब्ध नहीं है", noCamS: "हर पेज की फ़ोटो लें — वे सीधी और साफ़ हो जाएँगी।",
     take: "फ़ोटो लें", choose: "फ़ोटो चुनें", working: "हो रहा है…" },
 };
@@ -38,7 +39,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const [cam, setCam] = useState<"starting" | "on" | "off">("starting");
   const [phase, setPhase] = useState<Phase>("search"); const [justShot, setJustShot] = useState(false);
   const [auto, setAuto] = useState(true); const [torch, setTorch] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(0); const [look, setLook] = useState<Look>("auto");
+  const [busy, setBusy] = useState(0);
   const video = useRef<HTMLVideoElement>(null); const stream = useRef<MediaStream | null>(null);
   const card = useRef<HTMLDivElement>(null); const poly = useRef<SVGPolygonElement>(null); const svg = useRef<SVGSVGElement>(null); const tick = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLButtonElement>(null); const fileIn = useRef<HTMLInputElement>(null);
@@ -54,7 +55,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     let live = true;
     (async () => {
       try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 4096 }, height: { ideal: 3072 } }, audio: false });
         if (!live) { s.getTracks().forEach((x) => x.stop()); return; }
         stream.current = s; const v = video.current!; v.srcObject = s; await v.play().catch(() => {});
         const caps = (s.getVideoTracks()[0]?.getCapabilities?.() || {}) as { torch?: boolean };
@@ -82,28 +83,49 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const toCard = (q: Q4) => { const L = layout(); if (!L) return null; return q.map((p) => ({ x: L.ox + p.x * L.vw * L.s, y: L.oy + p.y * L.vh * L.s })); };
 
   // ---- a page from a full picture
-  const makePage = useCallback(async (img: Img, raw: Blob, quad: Q4 | null) => {
-    const r = await job<PageOut>({ op: "page", img, quad, look, rot: 0 }, [img.data.buffer]);
-    const [flat, out] = await Promise.all([toBlob(r.flat, 0.92), toBlob(r.out, 0.88)]);
-    const p: Page = { id: uid(), raw, quad: r.quad, rot: 0, look, flat, out, url: URL.createObjectURL(out), w: r.out.width, h: r.out.height };
+  const makePage = useCallback(async (img: Img, quad: Q4 | null, hint: Q4 | null = null) => {
+    const r = await job<PageOut>({ op: "page", img, quad, hint, look: "auto", rot: 0 }, [img.data.buffer]);
+    const out = await toBlob(r.out, 0.9);
+    const p: Page = { id: uid(), out, url: URL.createObjectURL(out) };
     setPages((ps) => (ps.length >= MAX ? ps : [...ps, p]));
     return p;
-  }, [look]);
+  }, []);
 
   const shoot = useCallback(async () => {
     const v = video.current; if (!v || !v.videoWidth || shooting.current || pagesRef.current.length >= MAX) return;
     shooting.current = true; setBusy((b) => b + 1);
     try { navigator.vibrate?.(12); } catch { /* no vibration */ }
     const fresh = performance.now() - seen.current < 400 ? target.current : null;
-    // the picture, at the camera's full size
+    // the preview frame: for the little "flying into the stack" picture, and kept if it's the sharper picture
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
     const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(v, 0, 0);
     fly(c, fresh);
-    const img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-    const raw = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.9));
+    // A real photo where the camera can give one (Chrome on Android): video frames are small and soft. Not needed when
+    // the video is already large. A hand that moved while the photo was taken blurs it, so the sharper of the two wins.
+    let img: Img; let quad: Q4 | null = fresh, hint: Q4 | null = null;
+    const still = Math.max(c.width, c.height) >= 2400 ? null : await takeStill(stream.current);
+    try {
+      if (still) {
+        // some phones hand the photo over sideways from the preview: turn it to match
+        const pc = fitCanvas(still, 3000, (still.width > still.height) !== (c.width > c.height)); still.close?.();
+        if (sharpness(pc) >= sharpness(c) * 0.7) {
+          const same = Math.abs(pc.width / pc.height - c.width / c.height) < 0.03;
+          // otherwise the photo frames a little more than the preview: its corners are found on the photo itself,
+          // with the preview's (mapped across) to fall back on
+          if (!same) { quad = null; hint = fresh && mapQuad(fresh, c.width / c.height, pc.width / pc.height); }
+          img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height };
+        } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
+      } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
+    } catch { img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height }; }
     armed.current = false; shotQ.current = fresh; hist.current = []; lockAt.current = 0;
     setJustShot(true); setTimeout(() => setJustShot(false), 1600);
-    try { await makePage(img, raw, fresh); } finally { shooting.current = false; setBusy((b) => b - 1); }
+    // the camera is free again at once; the page is straightened and cleaned in the background
+    shooting.current = false;
+    try {
+      // no corners from the live view: ask the corner model on the picture itself (the edge finder tries again too)
+      if (!quad) quad = await corners(still ? null : c, img);
+      await makePage(img, quad, hint);
+    } finally { setBusy((b) => b - 1); }
   }, [makePage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the captured page shrinks into the page stack
@@ -127,7 +149,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   // ---- live edge finding: one frame at a time through the worker
   useEffect(() => {
     if (view !== "camera" || cam !== "on") return;
-    let stop = false; const small = document.createElement("canvas"); const sx = small.getContext("2d", { willReadFrequently: true })!;
+    let stop = false, lastAlign = 0; const small = document.createElement("canvas"); const sx = small.getContext("2d", { willReadFrequently: true })!;
     const loop = async () => {
       while (!stop) {
         const v = video.current; const t0 = performance.now();
@@ -135,7 +157,13 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
           const W = 256, H = Math.round((v.videoHeight / v.videoWidth) * W);
           if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
           sx.drawImage(v, 0, 0, W, H); const d = sx.getImageData(0, 0, W, H);
-          const f = await job<Found | null>({ op: "detect", img: { data: d.data, width: W, height: H } }, [d.data.buffer]).catch(() => null);
+          let f = await job<Found | null>({ op: "detect", img: { data: d.data, width: W, height: H } }, [d.data.buffer]).catch(() => null);
+          // the edge finder isn't sure: the corner model has a look at the same frame (at most twice a second)
+          if ((!f || f.score < 0.6) && performance.now() - lastAlign > 500) {
+            lastAlign = performance.now(); const d2 = sx.getImageData(0, 0, W, H);
+            const a = await job<Found | null>({ op: "align", img: { data: d2.data, width: W, height: H } }, [d2.data.buffer]).catch(() => null);
+            if (a) f = { quad: a.quad, score: Math.max(0.66, Math.min(0.9, a.score)) };
+          }
           if (stop) return; react(f);
         }
         await new Promise((r) => setTimeout(r, Math.max(16, 90 - (performance.now() - t0))));
@@ -144,25 +172,27 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     loop(); return () => { stop = true; };
   }, [view, cam]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Auto capture: the page is taken as soon as it has been seen in the same place for about a third of a second.
+  // A hand-held phone always shakes a little, so "the same place" allows a few percent of the view; one missed
+  // frame doesn't start the wait again. (A phone finds edges 3–5 times a second.)
   const react = (f: Found | null) => {
     const now = performance.now();
-    const ok = f && f.score >= 0.6;
-    if (!ok) {
+    if (!f || f.score < 0.55) {
       if (!lostAt.current) lostAt.current = now;
-      if (now - lostAt.current > 500) { armed.current = true; } // page taken away: ready for the next
-      hist.current = []; lockAt.current = 0;
+      if (now - lostAt.current > 500) armed.current = true; // page taken away: ready for the next
+      if (now - lostAt.current > 300) { hist.current = []; lockAt.current = 0; }
       if (now - seen.current > 350) go("search");
       return;
     }
-    lostAt.current = 0; target.current = f!.quad; seen.current = now;
-    if (!armed.current && shotQ.current && maxMove(f!.quad, shotQ.current) > 0.09) armed.current = true; // a different page
+    lostAt.current = 0; target.current = f.quad; seen.current = now;
+    if (!armed.current && shotQ.current && maxMove(f.quad, shotQ.current) > 0.09) armed.current = true; // a different page
     if (!armed.current && !shotQ.current) armed.current = true;
-    hist.current.push({ at: now, q: f!.quad }); hist.current = hist.current.filter((h) => now - h.at < 650);
-    const still = hist.current.length >= 4 && now - hist.current[0].at > 420 && hist.current.every((h) => maxMove(h.q, f!.quad) < 0.016);
-    if (still && f!.score >= 0.7 && armed.current && autoRef.current && pagesRef.current.length < MAX) {
+    hist.current.push({ at: now, q: f.quad }); hist.current = hist.current.filter((h) => now - h.at < 600);
+    const still = hist.current.length >= 2 && now - hist.current[0].at >= 280 && hist.current.every((h) => maxMove(h.q, f.quad) < 0.035);
+    if (still && f.score >= 0.65 && armed.current && autoRef.current && !shooting.current && pagesRef.current.length < MAX) {
       if (!lockAt.current) lockAt.current = now; go("lock");
-      if (now - lockAt.current > 650) { lockAt.current = 0; void shoot(); }
-    } else { lockAt.current = 0; go("track"); }
+      if (now - lockAt.current > 150) { lockAt.current = 0; void shoot(); }
+    } else { lockAt.current = 0; go(armed.current ? "track" : "wait"); }
   };
 
   // ---- the outline glides toward the latest detection, every display frame
@@ -196,32 +226,14 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     try {
       for (const f of fs) {
         const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
-        const c = fitCanvas(bmp, bmp.width, bmp.height, 2600); bmp.close?.();
+        const c = fitCanvas(bmp, 2600); bmp.close?.();
         const img = { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-        const raw = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), "image/jpeg", 0.9));
-        await makePage(img, raw, null);
+        await makePage(img, await corners(c, img));
       }
       setSel(Math.max(0, pagesRef.current.length - 1)); setView("review");
     } finally { setBusy((b) => b - 1); }
   };
 
-  // ---- editing a page
-  const redo = async (i: number, ch: Partial<Pick<Page, "quad" | "rot" | "look">>) => {
-    const p = pagesRef.current[i]; if (!p) return; setBusy((b) => b + 1);
-    try {
-      const n = { ...p, ...ch }; let flat = p.flat, outImg: Img;
-      if (ch.quad || ch.rot !== undefined) {
-        const img = await blobImg(p.raw);
-        const r = await job<PageOut>({ op: "page", img, quad: n.quad, look: n.look, rot: n.rot, exact: true }, [img.data.buffer]);
-        flat = await toBlob(r.flat, 0.92); outImg = r.out;
-      } else {
-        const fi = await blobImg(p.flat); outImg = await job<Img>({ op: "look", flat: fi, look: n.look }, [fi.data.buffer]);
-      }
-      const out = await toBlob(outImg, 0.88); URL.revokeObjectURL(p.url);
-      const np: Page = { ...n, flat, out, url: URL.createObjectURL(out), w: outImg.width, h: outImg.height };
-      setPages((ps) => ps.map((x) => (x.id === p.id ? np : x)));
-    } finally { setBusy((b) => b - 1); }
-  };
   const del = (i: number) => setPages((ps) => { const c = ps.filter((_, k) => k !== i); URL.revokeObjectURL(ps[i].url); setSel(Math.max(0, Math.min(i, c.length - 1))); if (!c.length) setView("camera"); return c; });
   const close = () => { if (pagesRef.current.length && !window.confirm(t.sure)) return; pagesRef.current.forEach((p) => URL.revokeObjectURL(p.url)); onClose(); };
   const finish = () => onDone(pages.map((p, i) => new File([p.out], `page-${String(i + 1).padStart(2, "0")}.jpg`, { type: "image/jpeg" })));
@@ -275,12 +287,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
             <span className="scn-ic ghost">{busy > 0 && <span className="scn-spin" />}</span>
           </div>
           <Pager pages={pages} sel={sel} onSel={setSel} />
-          <div className="scn-looks" role="radiogroup">
-            {(["auto", "gray", "bw", "original"] as Look[]).map((l) => <button key={l} type="button" role="radio" aria-checked={cur.look === l} className={cur.look === l ? "on" : ""} onClick={() => { setLook(l); if (cur.look !== l) void redo(sel, { look: l }); }}>{t.looks[l]}</button>)}
-          </div>
           <div className="scn-tools">
-            <button type="button" onClick={() => setView("crop")}>{I.crop}<span>{t.crop}</span></button>
-            <button type="button" onClick={() => void redo(sel, { rot: cur.rot + 1 })}>{I.rot}<span>{t.rot}</span></button>
             <button type="button" onClick={() => del(sel)}>{I.bin}<span>{t.del}</span></button>
           </div>
           <div className="scn-strip">
@@ -294,7 +301,6 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         </div>
       )}
 
-      {view === "crop" && cur && <Crop page={cur} t={t} onCancel={() => setView("review")} onSave={(q, rot) => { setView("review"); void redo(sel, { quad: q, rot }); }} />}
     </div>
   );
   return createPortal(ui, document.body);
@@ -318,70 +324,59 @@ function Pager({ pages, sel, onSel }: { pages: Page[]; sel: number; onSel: (i: n
   );
 }
 
-/** Drag the corners onto the page's edges, with a magnifier under the finger. */
-function Crop({ page, t, onCancel, onSave }: { page: Page; t: Tx; onCancel: () => void; onSave: (q: Q4, rot: number) => void }) {
-  const [q, setQ] = useState<Q4>(page.quad.map((p) => ({ ...p })) as Q4); const [rot, setRot] = useState(page.rot);
-  const [url, setUrl] = useState(""); const [size, setSize] = useState<{ w: number; h: number } | null>(null);
-  useEffect(() => {
-    const u = URL.createObjectURL(page.raw); setUrl(u); const im = new Image(); im.onload = () => setSize({ w: im.naturalWidth, h: im.naturalHeight }); im.src = u;
-    return () => URL.revokeObjectURL(u);
-  }, [page.raw]);
-  const box = useRef<HTMLDivElement>(null); const [drag, setDrag] = useState(-1);
-  const [rect, setRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
-  useEffect(() => {
-    if (!size) return;
-    const fit = () => { const b = box.current; if (!b) return; const W = b.clientWidth - 32, H = b.clientHeight - 32, s = Math.min(W / size.w, H / size.h); const w = size.w * s, h = size.h * s; setRect({ x: (b.clientWidth - w) / 2, y: (b.clientHeight - h) / 2, w, h }); };
-    fit(); addEventListener("resize", fit); return () => removeEventListener("resize", fit);
-  }, [size]);
-  const at = (e: React.PointerEvent) => { const b = box.current!.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - b.left - rect!.x) / rect!.w)), y: Math.min(1, Math.max(0, (e.clientY - b.top - rect!.y) / rect!.h)) }; };
-  const auto = async () => {
-    const img = await blobImg(page.raw, 320); const f = await job<Found | null>({ op: "detect", img }, [img.data.buffer]); if (f) setQ(f.quad);
-  };
-  const Z = 2.6, LO = 104; const p = drag >= 0 && rect ? q[drag] : null;
-  return (
-    <div className="scn-crop">
-      <div className="scn-cbox" ref={box}
-        onPointerMove={(e) => { if (drag < 0 || !rect) return; const pt = at(e); setQ((o) => o.map((x, i) => (i === drag ? pt : x)) as Q4); }}
-        onPointerUp={() => setDrag(-1)} onPointerCancel={() => setDrag(-1)}>
-        {rect && <>
-          <img src={url} alt="" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} />
-          <svg className="scn-csvg" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} viewBox={`0 0 ${rect.w} ${rect.h}`} aria-hidden>
-            <path className="dim" fillRule="evenodd" d={`M0 0H${rect.w}V${rect.h}H0Z M${q.map((p) => `${p.x * rect.w} ${p.y * rect.h}`).join(" L")}Z`} />
-            <polygon points={q.map((p) => `${p.x * rect.w},${p.y * rect.h}`).join(" ")} />
-          </svg>
-          {q.map((pt, i) => <span key={i} className={`scn-handle${drag === i ? " on" : ""}`} style={{ left: rect.x + pt.x * rect.w, top: rect.y + pt.y * rect.h }}
-            onPointerDown={(e) => { setDrag(i); box.current?.setPointerCapture?.(e.pointerId); e.preventDefault(); }} />)}
-          {p && <div className="scn-loupe" style={{ left: rect.x + p.x * rect.w - LO / 2, top: rect.y + p.y * rect.h - LO - 34,
-            backgroundImage: `url(${url})`, backgroundSize: `${rect.w * Z}px ${rect.h * Z}px`, backgroundPosition: `${LO / 2 - p.x * rect.w * Z}px ${LO / 2 - p.y * rect.h * Z}px` }} aria-hidden />}
-        </>}
-      </div>
-      <div className="scn-cchips">
-        <button type="button" onClick={() => setQ(FULL.map((x) => ({ ...x })) as Q4)}>{I.full}{t.whole}</button>
-        <button type="button" onClick={() => void auto()}>{I.spark}{t.detect}</button>
-        <button type="button" onClick={() => setRot((r) => r + 1)}>{I.rot}{t.rot}{rot % 4 ? <small>{(rot % 4) * 90}°</small> : null}</button>
-      </div>
-      <div className="scn-acts">
-        <button type="button" className="scn-btn ghost" onClick={onCancel}>{t.cancel}</button>
-        <button type="button" className="scn-btn" onClick={() => onSave(q, rot)}>{t.save}</button>
-      </div>
-    </div>
-  );
-}
 
 // ---- small helpers
 const maxMove = (a: Q4, b: Q4) => Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
-function fitCanvas(src: CanvasImageSource, w0: number, h0: number, max: number) {
-  const s = Math.min(1, max / Math.max(w0, h0)); const c = document.createElement("canvas"); c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
-  c.getContext("2d", { willReadFrequently: true })!.drawImage(src, 0, 0, c.width, c.height); return c;
+// A full-resolution still from the camera (ImageCapture.takePhoto), or null where the browser can't (then the
+// preview frame is used). Never throws, and gives up after 3 s so a stuck camera can't hang the scanner.
+type IC = { takePhoto: (o?: { imageWidth?: number; imageHeight?: number }) => Promise<Blob>; getPhotoCapabilities?: () => Promise<{ imageWidth?: { max?: number }; imageHeight?: { max?: number } }> };
+async function takeStill(s: MediaStream | null): Promise<ImageBitmap | null> {
+  const tr = s?.getVideoTracks()[0]; const Cap = (globalThis as unknown as { ImageCapture?: new (t: MediaStreamTrack) => IC }).ImageCapture;
+  if (!tr || !Cap) return null;
+  try {
+    const ic = new Cap(tr);
+    const caps = await ic.getPhotoCapabilities?.().catch(() => undefined);
+    const w = caps?.imageWidth?.max, h = caps?.imageHeight?.max;
+    const blob = await Promise.race([ic.takePhoto(w && h ? { imageWidth: w, imageHeight: h } : undefined), new Promise<null>((r) => setTimeout(() => r(null), 3000))]);
+    if (!blob || blob.size < 20_000) return null;
+    return await createImageBitmap(blob, { imageOrientation: "from-image" } as ImageBitmapOptions);
+  } catch { return null; }
+}
+/** The corner model's answer for a picture (from its canvas, or from its pixels), or null. */
+async function corners(c: HTMLCanvasElement | null, img: Img): Promise<Q4 | null> {
+  const s = document.createElement("canvas"); s.width = 256; s.height = 256; const x = s.getContext("2d", { willReadFrequently: true })!;
+  if (c) x.drawImage(c, 0, 0, 256, 256);
+  else { const t = document.createElement("canvas"); t.width = img.width; t.height = img.height; t.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0); x.drawImage(t, 0, 0, 256, 256); }
+  const d = x.getImageData(0, 0, 256, 256);
+  const f = await job<Found | null>({ op: "align", img: { data: d.data, width: 256, height: 256 } }, [d.data.buffer]).catch(() => null);
+  return f?.quad ?? null;
+}
+/** A picture on a canvas no bigger than max on its long side; turn: a quarter turn clockwise. */
+function fitCanvas(src: ImageBitmap, max: number, turn = false) {
+  const s = Math.min(1, max / Math.max(src.width, src.height)); const w = Math.round(src.width * s), h = Math.round(src.height * s);
+  const c = document.createElement("canvas"); c.width = turn ? h : w; c.height = turn ? w : h;
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  if (turn) { x.translate(h, 0); x.rotate(Math.PI / 2); }
+  x.drawImage(src, 0, 0, w, h); return c;
+}
+/** How crisp a picture is, compared at one size: the average brightness step between neighbours in its middle. */
+function sharpness(src: HTMLCanvasElement) {
+  const W = 480, H = Math.round((src.height / src.width) * W); const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(src, 0, 0, W, H); const d = x.getImageData(0, 0, W, H).data;
+  let s = 0, n = 0;
+  for (let y = Math.round(H * 0.2); y < H * 0.8; y++) for (let i = Math.round(W * 0.2); i < W * 0.8; i++) {
+    const o = (y * W + i) * 4, l = d[o + 1], r = d[o + 5], b = d[o + W * 4 + 1]; s += Math.abs(l - r) + Math.abs(l - b); n++;
+  }
+  return s / Math.max(1, n);
+}
+/** The preview's corners on a photo that shows a little more around it (the preview is its middle). */
+function mapQuad(q: Q4, av: number, ap: number): Q4 {
+  return q.map((p) => ap > av ? { x: 0.5 + (p.x - 0.5) * (av / ap), y: p.y } : { x: p.x, y: 0.5 + (p.y - 0.5) * (ap / av) }) as Q4;
 }
 function toBlob(img: Img, q: number): Promise<Blob> {
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   c.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0);
   return new Promise((r) => c.toBlob((b) => r(b!), "image/jpeg", q));
-}
-async function blobImg(b: Blob, max = 4000): Promise<Img> {
-  const bmp = await createImageBitmap(b); const c = fitCanvas(bmp, bmp.width, bmp.height, max); bmp.close?.();
-  return { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
 }
 
 const sv = (d: React.ReactNode, w = 22) => <svg viewBox="0 0 24 24" width={w} height={w} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{d}</svg>;
@@ -393,9 +388,6 @@ const I = {
   spark: sv(<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />, 16),
   check: sv(<path d="M5 12.5l4.5 4.5L19 7.5" />, 28),
   gallery: sv(<><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.8" /><path d="M21 16l-5-5-8 9" /></>, 24),
-  crop: sv(<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" />),
-  rot: sv(<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" />),
   bin: sv(<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />),
   plus: sv(<path d="M12 5v14M5 12h14" />),
-  full: sv(<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />, 16),
 };

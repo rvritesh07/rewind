@@ -1,6 +1,6 @@
 "use client";
 import { db } from "@/lib/db/client";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import readXlsxFile from "read-excel-file";
 import { supabase, BUCKET } from "@/lib/supabase";
 import { uploadPaperFile, removePaperFiles } from "@/lib/clientFiles";
@@ -42,7 +42,7 @@ export function Categories() {
   return (
     <div className="panel" style={{ display: "grid", gap: 14 }}>
       <Msg m={msg} />
-      <div className="table-wrap"><table className="table"><thead><tr><th>ID</th><th>Name</th><th>Hindi</th><th>Order</th><th>Shown</th><th></th></tr></thead><tbody>
+      <div className="table-wrap"><table className="table"><thead><tr><th>ID</th><th>Name</th><th>Hindi</th><th>Order</th><th>Shown</th><th><span className="sr">Actions</span></th></tr></thead><tbody>
         {rows.map((c) => <CatRow key={c.id + c.name + c.sort} c={c} onSave={(p) => update(c, p)} />)}</tbody></table></div>
       <form className="form-grid add-box" onSubmit={add}>
         <div className="full"><b>Add a category</b></div>
@@ -90,7 +90,7 @@ export function Notes() {
         {rows.length > 5 && <label className="search" style={{ minWidth: 220 }}><span className="sr">Search notes</span><input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search notes…" /></label>}
       </div>
       {!rows.length ? <p className="hint">No notes yet.</p> : (
-        <div className="table-wrap"><table className="table"><thead><tr><th>Board / exam</th><th>Year</th><th>Note</th><th></th></tr></thead><tbody>{shown.map((r) => (
+        <div className="table-wrap"><table className="table"><thead><tr><th>Board / exam</th><th>Year</th><th>Note</th><th><span className="sr">Actions</span></th></tr></thead><tbody>{shown.map((r) => (
           <tr key={r.id}><td><b>{name(r.body_id)}</b></td><td>{r.year}</td><td>{r.note}{r.note_hi && <><br /><span className="hint">{r.note_hi}</span></>}</td>
             <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>{confirm === r.id ? <><button className="btn btn-sm btn-danger" onClick={() => del(r.id)}>Yes, delete</button><button className="btn btn-sm btn-ghost" onClick={() => setConfirm(null)}>Cancel</button></> : <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(r.id)}>Delete</button>}</td></tr>))}</tbody></table></div>)}
     </div>
@@ -266,7 +266,7 @@ const CBSE_SET = /^(\d{1,4}[A-Z]?)[_\s-]+(\d{1,2}|[A-Z])(?:[_\s-]+(\d{1,2}))?[_\
 const norm = (t: string) => t.toLowerCase().replace(/\.pdf\b/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 const isSetCode = (stem: string) => /^[\d\s\-_./()a-z]{0,3}[\d][\d\-_./]*[a-z]?$/i.test(stem.trim()) || /^set\b/i.test(stem.trim());
 const MAX = 25 * 1024 * 1024;
-export function Uploader() {
+export function Uploader({ initial }: { initial?: File[] } = {}) {
   const sb = supabase()!;
   const [cats, setCats] = useState<Cat[]>([]); const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]); const [subjects, setSubjects] = useState<Subject[]>([]);
   const [cat, setCat] = useState(""); const [bodyQ, setBodyQ] = useState(""); const [body, setBody] = useState(""); const [program, setProgram] = useState("");
@@ -321,6 +321,8 @@ export function Uploader() {
     }
     setQueue((q) => [...q, ...items]);
   };
+  const handed = useRef(false);
+  useEffect(() => { if (!initial?.length || handed.current) return; handed.current = true; const dt = new DataTransfer(); initial.forEach((f) => dt.items.add(f)); void add(dt.files); }, [initial]); // eslint-disable-line react-hooks/exhaustive-deps
   // the class/course was picked after the files were added: match the names again
   useEffect(() => { if (!subjects.length) return; setQueue((q) => q.map((it) => (it.state === "ready" && (!it.subject || it.subject.startsWith("new:")) ? { ...it, subject: guess(it.file.name, it.from).subject || it.subject, set: it.set || guess(it.file.name, it.from).set } : it))); }, [subjects]); // eslint-disable-line react-hooks/exhaustive-deps
   const patch = (k: string, p: Partial<QItem>) => setQueue((q) => q.map((x) => (x.key === k ? { ...x, ...p } : x)));
@@ -434,7 +436,7 @@ export function Manager() {
       <Msg m={msg} />
       <div className="pager"><span className="hint">{loading ? "Loading…" : total ? `Showing ${page * MPAGE + 1}–${Math.min(total, page * MPAGE + MPAGE)} of ${total.toLocaleString("en-IN")} papers` : "No papers found."}</span>
         {pages > 1 && <span style={{ display: "flex", gap: 6 }}><button className="btn btn-sm" disabled={page === 0} onClick={() => setPage(page - 1)}>← Previous</button><button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>Next →</button></span>}</div>
-      <div className="table-wrap"><table className="table mgr-table"><thead><tr><th>Paper</th><th>Year</th><th>Live</th><th></th></tr></thead><tbody>
+      <div className="table-wrap"><table className="table mgr-table"><thead><tr><th>Paper</th><th>Year</th><th>Live</th><th><span className="sr">Actions</span></th></tr></thead><tbody>
         {rows.map((r) => (<Fragment key={r.id}>
           <tr className={open === r.id ? "open" : ""}><td><b>{r.body_short} · {r.subject}</b><br /><span className="hint">{r.program} · {r.variant} · {r.language}{r.has_content ? " · retyped" : ""} · added {fmtDate(r.created_at)}</span></td><td>{r.year}</td>
             <td><button className="toggle" role="switch" aria-checked={r.published} aria-label={r.published ? "Live — tap to hide" : "Hidden — tap to make live"} title={r.published ? "Live — tap to hide" : "Hidden — tap to make live"} onClick={() => toggle(r)} /></td>

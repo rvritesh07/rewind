@@ -4,6 +4,6 @@ export default function Loading() {
     <main className="wrap sk-page" aria-busy="true" aria-label="Loading papers">
       <div className="sk-head" />
       <div className="sk-bar" />
-      <div className="grid">{Array.from({ length: 8 }, (_, i) => <div key={i} className="sk-card"><span className="sk-cover" /><span className="sk-b w60" /><span className="sk-btn" /></div>)}</div>
+      <div className="plist">{Array.from({ length: 8 }, (_, i) => <div key={i} className="prow sk-row"><span className="sk-b w60" /><span className="sk-b w40" /></div>)}</div>
     </main>);
 }

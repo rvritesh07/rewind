@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
 import { d1Run } from "@/lib/d1";
+import { publicError } from "@/lib/publicError";
 
 // A signed-in student's phone / browser allowed notifications: remember where to send them.
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
   const ep = String(b.endpoint || ""), p256dh = String(b.keys?.p256dh || ""), auth = String(b.keys?.auth || "");
   if (!/^https:\/\//.test(ep) || ep.length > 1000 || !p256dh || !auth || p256dh.length > 200 || auth.length > 100) return NextResponse.json({ error: "Bad subscription" }, { status: 400 });
   try { await d1Run("INSERT INTO push_subs (endpoint, user_id, p256dh, auth) VALUES (?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth", [ep, u.user.id, p256dh, auth]); }
-  catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
+  catch (e) { return NextResponse.json({ error: publicError(e, "push subscribe") }, { status: 503 }); }
   return NextResponse.json({ ok: true });
 }
 

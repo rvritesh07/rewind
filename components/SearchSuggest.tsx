@@ -1,39 +1,38 @@
 "use client";
 // Suggestions while typing in a search box, straight from the catalog the finder already loads: "jac 10 maths" →
 // "JAC · Class 10 · Mathematics" (and the year if one was typed). Picking one opens that exact list of papers; Enter
-// without picking still runs a normal text search.
+// without picking runs the full search, which uses the same MiniSearch index (lib/paperSearch), so the two agree.
+// Runs on the phone: no database reads, typos forgiven.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCatalog } from "@/lib/useCatalog";
 import type { Facet } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { loc } from "@/lib/util";
+import { findGroups, groups, makeIndex } from "@/lib/paperSearch";
 
 type Sug = { key: string; label: string; sub: string; href: string; n: number };
-const SYN: Record<string, string> = { maths: "mathematics", math: "mathematics", sci: "science", sst: "social science", eng: "english", hin: "hindi", phy: "physics", chem: "chemistry", bio: "biology", eco: "economics", acc: "accountancy", accounts: "accountancy", cs: "computer science", "10th": "10", "12th": "12", x: "10", xii: "12" };
-const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, " ").trim().split(" ").filter(Boolean).map((w) => SYN[w] || w).join(" ").split(" ");
 
 export function useSuggestions(q: string, lang: Lang): Sug[] {
   const facets = useCatalog() as Facet[] | null;
+  // built the first time something is typed, not on every page load (a few thousand entries: ~0.1 s on a slow phone)
+  const typed = useRef(false); if (q.trim()) typed.current = true; // and kept after that
+  const idx = useMemo(() => { if (!facets?.length || !typed.current) return null; const gs = groups(facets); return { ms: makeIndex(gs), all: new Map(gs.map((g) => [g.id, g])) }; }, [facets, typed.current]); // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
-    const ws = words(q); if (!facets || !q.trim() || !ws.length) return [];
-    const year = ws.find((w) => /^(19|20)\d\d$/.test(w)); const terms = ws.filter((w) => w !== year);
-    if (!terms.length) return [];
-    const m = new Map<string, Sug & { hay: string }>();
-    for (const f of facets) {
-      if (year && String(f.year) !== year) continue;
-      const k = `${f.body_id}|${f.program_id}|${f.subject_id}`;
-      const cur = m.get(k);
-      if (cur) { cur.n += f.n; continue; }
-      const hay = ` ${[f.body_short, f.body, f.program, f.subject, f.subject_hi || "", f.program_hi || ""].join(" ").toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, " ")} `;
-      m.set(k, { key: k, hay, n: f.n, label: loc(lang, f.subject, f.subject_hi), sub: `${((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(f.body_short || f.body, loc(lang, f.program, f.program_hi))}${year ? ` · ${year}` : ""}`, // "JAM", not "JAM · JAM"
-        href: `/papers?body=${f.body_id}&program=${f.program_id}&subject=${f.subject_id}${year ? `&year=${year}` : ""}` });
+    if (!idx || !q.trim()) return [];
+    // the index has one entry per session; a suggestion is one per board · class · subject
+    const m = new Map<string, Sug & { score: number }>();
+    for (const { g, score, year } of findGroups(idx.ms, idx.all, q)) {
+      const k = `${g.body_id}|${g.program_id}|${g.subject_id}`; const cur = m.get(k);
+      const n = year ? g.byYear[year] || 0 : g.n;
+      if (cur) { cur.n += n; cur.score = Math.max(cur.score, score); continue; }
+      const b = g.body_short || g.body, pr = loc(lang, g.program, g.program_hi);
+      m.set(k, { key: k, score, n, label: loc(lang, g.subject, g.subject_hi),
+        sub: `${pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`}${year ? ` · ${year}` : ""}`, // "JAM", not "JAM · JAM"
+        href: `/papers?body=${g.body_id}&program=${g.program_id}&subject=${g.subject_id}${year ? `&year=${year}` : ""}` });
     }
-    // whole word 3, start of a word 2, inside a word 1 — but a short bit like "du" must start a word ("DU", not "eDUcation")
-    const hit = (h: string, t: string) => h.includes(` ${t} `) ? 3 : h.includes(` ${t}`) ? 2 : t.length > 2 && h.includes(t) ? 1 : 0;
-    return [...m.values()].map((s) => { let sc = 0; for (const t of terms) { const x = hit(s.hay, t); if (!x) return null; sc += x; } return { ...s, sc }; })
-      .filter((x): x is Sug & { hay: string; sc: number } => !!x).sort((a, b) => b.sc - a.sc || b.n - a.n).slice(0, 7);
-  }, [facets, q, lang]);
+    return [...m.values()].sort((a, b) => b.score - a.score || b.n - a.n).slice(0, 7);
+  }, [idx, q, lang]);
 }
 
 /** The suggestions under a search box: a light, see-through "glass" panel. It is drawn on top of the whole page

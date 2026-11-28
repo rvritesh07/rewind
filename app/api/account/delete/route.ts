@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
 import { isAdminUser } from "@/lib/people";
 import { d1Batch } from "@/lib/d1";
+import { publicError } from "@/lib/publicError";
 
 // Deletes the signed-in student's account (their saved list goes with it; papers they shared stay, without their name).
 export const dynamic = "force-dynamic";
@@ -18,6 +19,6 @@ export async function POST(req: Request) {
   if (!del.error) await d1Batch([...["upload_notices", "push_subs", "announcement_log", "saved_papers"].map((t) => ({ sql: `DELETE FROM ${t} WHERE user_id = ?`, params: [data.user.id] })),
     { sql: "UPDATE paper_requests SET user_id = NULL WHERE user_id = ?", params: [data.user.id] },
     { sql: "UPDATE papers SET uploaded_by = NULL WHERE uploaded_by = ?", params: [data.user.id] }, { sql: "UPDATE crawl_items SET uploaded_by = NULL WHERE uploaded_by = ?", params: [data.user.id] }]).catch(() => {}); // what D1 keeps for them
-  if (del.error) return NextResponse.json({ error: del.error.message }, { status: 500 });
+  if (del.error) return NextResponse.json({ error: publicError(new Error(del.error.message), "account delete") }, { status: 503 });
   return NextResponse.json({ ok: true });
 }

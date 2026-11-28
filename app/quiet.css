@@ -1,0 +1,294 @@
+/* ===== Rewind "quiet" look (approved Nov 2026): one font (Inter), a warm off-white page, white cards with hairline
+   borders, round header buttons, a floating tab bar, and lists instead of big cards. Yellow is kept for "you are here".
+   The home page keeps its sky, grass and the glass search window. Loaded last, so it wins over the older layers. ===== */
+
+/* tokens: light look only (dark keeps its own colours) */
+html[data-ui="sky"] { --f-body: var(--nf-inter), var(--nf-mukta), system-ui, -apple-system, sans-serif; --f-head: var(--f-body) }
+html[data-ui="sky"]:not([data-theme="dark"]) {
+  --bg: #F7F6F3; --surface: #FFFFFF; --surface-2: #F1EFEA; --line: #ECEAE4; --line-2: #E0DDD5;
+  --ink: #141414; --ink-2: #5F5E5A; --ink-3: #6E6C66; /* 4.9:1 on the page, 5.3:1 on white (was #8D8B85, 3.2–3.4:1: under the 4.5 minimum) */
+  --sk-card: #FFFFFF; --sk-line: #ECEAE4; --sk-ink: #141414; --sk-ink2: #6F6D68; --sk-chip: #F1EFEA;
+}
+html[data-ui="sky"] body { background: var(--bg); font-family: var(--f-body) }
+html[data-ui="sky"] :is(h1, h2, h3) { font-family: var(--f-body); font-weight: 600; letter-spacing: -.025em }
+html[data-ui="sky"] :is(h1, h2) i, html[data-ui="sky"] :is(h1, h2) em { font-style: normal }
+
+/* header: no bar, just the logo and a round menu button floating on the page colour */
+html[data-ui="sky"] .header { background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: 0; box-shadow: none }
+html[data-ui="sky"] .um-btn { height: 44px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 2px 8px rgba(0, 0, 0, .04) }
+html[data-ui="sky"] .circ { width: 44px; height: 44px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; padding: 0; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); box-shadow: 0 2px 8px rgba(0, 0, 0, .04); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .1s ease }
+html[data-ui="sky"] .circ:active { transform: scale(.94) }
+html[data-ui="sky"] .circ svg { width: 20px; height: 20px }
+
+/* phone tab bar: a floating rounded bar; the tab you're on sits in a soft yellow pill (label included) */
+@media (max-width: 760px) {
+  html[data-ui="sky"] body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+  html[data-ui="sky"] .bnav { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 70px; padding: 6px; border: 1px solid var(--line);
+    border-radius: 35px; background: color-mix(in srgb, var(--surface) 96%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0, 0, 0, .08); align-items: stretch }
+  html[data-ui="sky"] .bnav a { justify-content: center; padding: 0 }
+  html[data-ui="sky"] .bnav a::before { top: 0; bottom: 0; left: 2px; right: 2px; width: auto; height: auto; margin: 0; border-radius: 29px }
+  html[data-ui="sky"] .bnav a svg { padding: 0 }
+}
+
+/* lists of papers (components/PaperCard): one white block, a hairline between rows */
+.plist { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden }
+.prow { display: flex; align-items: center; border-top: 1px solid var(--line); animation: prIn .3s both }
+.prow:first-child { border-top: 0 }
+.pr-a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease }
+@media (hover: hover) {
+.pr-a:hover { background: var(--surface-2) }} .pr-a:active { background: var(--surface-2) }
+.pr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px }
+.pr-t b { font: 600 15.5px/1.3 var(--f-body); letter-spacing: -.01em }
+.pr-t small { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pr-y { flex: none; font: 500 13px var(--f-body); color: var(--ink-2); background: var(--bg); border-radius: 8px; padding: 4px 8px; font-variant-numeric: tabular-nums }
+.pr-chev { flex: none; color: var(--ink-3); opacity: .7 }
+.prow > .btn.icon { margin-right: 10px; flex: none }
+.sk-row { padding: 16px; display: grid; gap: 8px; animation: none }
+@keyframes prIn { from { opacity: 0; transform: translateY(4px) } }
+@media (prefers-reduced-motion: reduce) { .prow { animation: none } }
+
+/* page titles: short, no subtitle */
+html[data-ui="sky"] .ptop { padding-block: 18px 0 }
+html[data-ui="sky"] .ptop h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 600 }
+html[data-ui="sky"] .ptop .sub { color: var(--ink-3); font-size: 14px }
+
+/* search boxes: a white pill with a round button */
+html[data-ui="sky"] .big-search { max-width: none; height: 52px; margin-top: 0; padding: 0 6px 0 16px; border: 1px solid var(--line); border-radius: 26px; background: var(--surface); box-shadow: 0 2px 10px rgba(0, 0, 0, .03) }
+html[data-ui="sky"] .big-search input { font-size: 16px; padding: 0 }
+html[data-ui="sky"] .big-search button { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--ink); color: var(--surface); font: 600 14px var(--f-body) }
+
+/* the finder on the papers page: a row of chips; the list of choices opens under the row */
+html[data-ui="sky"] .finder-host { margin-bottom: 8px !important }
+html[data-ui="sky"] .finder-host .pf { background: none; border: 0; box-shadow: none; padding: 0; -webkit-backdrop-filter: none; backdrop-filter: none }
+html[data-ui="sky"] .finder-host .pf-fields, html[data-ui="sky"] .finder-host .pf.folded .pf-fields { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; background: none; border: 0; padding: 2px 0; border-radius: 0 }
+html[data-ui="sky"] .finder-host .pf-fields::-webkit-scrollbar { display: none }
+html[data-ui="sky"] .finder-host .pf-cell { flex: none }
+html[data-ui="sky"] .finder-host .pf-cell + .pf-cell::before, html[data-ui="sky"] .finder-host .pf-sum, html[data-ui="sky"] .finder-host .pf-inline { display: none !important }
+html[data-ui="sky"] .finder-host .pf-below, html[data-ui="sky"] .finder-host .pf.folded .pf-below { display: block }
+html[data-ui="sky"] .finder-host .fld { width: auto; height: 44px; padding: 0 12px 0 14px; gap: 6px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface) }
+html[data-ui="sky"] .finder-host .fld .tx { flex-direction: row }
+html[data-ui="sky"] .finder-host .fld small, html[data-ui="sky"] .finder-host .fld b.ph { display: none }
+html[data-ui="sky"] .finder-host .fld:has(b.ph) small { display: inline; font: 500 14px var(--f-body); color: var(--ink); letter-spacing: 0 }
+html[data-ui="sky"] .finder-host .fld b { font: 500 14px var(--f-body); max-width: 180px }
+html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) { background: var(--ink); border-color: var(--ink) }
+html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) b { color: var(--surface) }
+html[data-ui="sky"] .finder-host .fld .chev { width: 16px; height: 16px; background: none !important; color: inherit }
+html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) .chev { color: var(--surface) }
+html[data-ui="sky"] .finder-host .fld[disabled] { opacity: .45 }
+html[data-ui="sky"] .finder-host .pf-pop { margin-top: 10px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px }
+html[data-ui="sky"] .finder-host .opt { border: 0; border-radius: 12px; padding: 10px 12px }
+html[data-ui="sky"] .finder-host .opt.on { background: var(--surface-2) }
+@media (hover: hover) {
+html[data-ui="sky"] .finder-host .opt:hover { background: var(--surface-2) }}
+
+/* results bar: the count, quietly; picked filters as small grey chips you can clear */
+html[data-ui="sky"] .rbar { margin: 10px 2px 8px; font-size: 13px; color: var(--ink-3) }
+html[data-ui="sky"] .fchip { background: var(--surface-2); border: 0; color: var(--ink-2); font: 500 12.5px var(--f-body); border-radius: 12px; padding: 3px 10px }
+html[data-ui="sky"] .rcount { color: var(--ink-3) }
+
+/* paper page: round back / share buttons, a two-line title, a floating download bar on phones */
+.ptopbar { display: flex; align-items: center; gap: 12px; padding-top: 12px }
+.ptopbar .crumb { flex: 1; min-width: 0; padding: 0 }
+.ptopbar > .circ:last-child { margin-left: auto }
+@media (max-width: 760px) { .ptopbar .crumb { display: none } }
+html[data-ui="sky"] .phead { margin-top: 12px; padding: 0; border: 0 }
+html[data-ui="sky"] .phead h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 600; line-height: 1.15 }
+html[data-ui="sky"] .phead p { font: 400 14px/1.4 var(--f-body); color: var(--ink-3); margin-top: 4px }
+html[data-ui="sky"] .ynav a { height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); font: 500 14px var(--f-body) }
+html[data-ui="sky"] .pv-page { border: 1px solid var(--line); border-radius: 12px; box-shadow: none }
+@media (max-width: 760px) {
+  html[data-ui="sky"] .pact { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); grid-template-columns: 1fr auto; gap: 8px; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none }
+  html[data-ui="sky"] .pact .btn { height: 54px; border-radius: 27px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14) }
+  html[data-ui="sky"] .pact .btn.dl { background: #141414; border-color: #141414; color: #fff; font: 600 15px var(--f-body) }
+  html[data-ui="sky"] .pact .btn.icon { width: 54px; padding: 0; background: var(--surface); border: 1px solid var(--line) }
+}
+
+/* home: same glass search window over the grass; the words around it are shorter and in the one font */
+html[data-ui="sky"] .sky-copy h1 { font-family: var(--f-body); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; font-size: clamp(36px, 6.4vw, 76px) }
+html[data-ui="sky"] .sky-greet { font-family: var(--f-body); font-weight: 600; letter-spacing: -.02em }
+html[data-ui="sky"] .sky-ask { border-radius: 28px; padding: 6px 6px 6px 18px }
+html[data-ui="sky"] .sky-ask button { border-radius: 50% }
+.sky-quick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px }
+.sky-quick a { height: 40px; padding: 0 12px; border-radius: 16px; display: inline-flex; align-items: center; background: var(--sk-chip, #F1EFEA); color: var(--sk-ink, #141414); font: 500 13px var(--f-body); text-decoration: none }
+.sky-quick a:active { transform: scale(.97) }
+/* phones: on a paper the round back / share row is the top bar (the site header steps aside, like an app screen) */
+@media (max-width: 760px) { html[data-ui="sky"] body:has(.ptopbar) .header { display: none } html[data-ui="sky"] .ptopbar { padding-top: calc(12px + env(safe-area-inset-top, 0px)) } }
+/* the last serif bits: one font everywhere */
+html[data-ui="sky"] :is(.empty h2, .empty h3, .sky-home h1, .sky-home h2, .sky-log .top b, .sky-req .rq-head b, .rv-wrap .rv-hello h3) { font-family: var(--f-body); font-weight: 600; letter-spacing: -.025em }
+html[data-ui="sky"] .empty :is(h2, h3) { font-size: 22px }
+html[data-ui="sky"] .sky-req .rq-head b { font-size: 20px }
+
+/* phones: round menu button on the left, the logo in the middle, your picture on the right (like the app mockup) */
+html[data-ui="sky"] :is(.um-left, .um-pic) { display: none !important }
+@media (max-width: 640px) {
+  /* placed with plain offsets (no transforms), so a press or an open menu can never shift them */
+  html[data-ui="sky"] .header .wrap { position: relative; justify-content: center; height: 64px }
+  html[data-ui="sky"] .header .logo { position: absolute; top: 0; bottom: 0; left: 0; right: 0; width: max-content; margin: 0 auto; display: flex; align-items: center }
+  html[data-ui="sky"] .header .um { position: static }
+  html[data-ui="sky"] .header .um-btn { display: none }
+  html[data-ui="sky"] .header :is(.um-left, .um-pic) { display: inline-grid !important }
+  html[data-ui="sky"] .header :is(.um-left, .um-pic, .hd-back) { position: absolute; top: 10px; margin: 0 }
+  html[data-ui="sky"] .header :is(.um-left, .hd-back) { left: max(16px, env(safe-area-inset-left, 0px)) }
+  html[data-ui="sky"] .header .um-pic { right: max(16px, env(safe-area-inset-right, 0px)); width: 44px; height: 44px; padding: 0; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2) }
+  html[data-ui="sky"] .header .um-pic .um-av { width: 100%; height: 100%; border: 0; border-radius: 50%; box-shadow: none; background: transparent; font: 600 15px var(--f-body); color: var(--ink) }
+  html[data-ui="sky"] .header .um-pic .um-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50% }
+  html[data-ui="sky"] .header .um-left svg { width: 20px; height: 20px }
+  /* other pages: back on the left, your picture on the right; the menu lives on the home page and in your account */
+  html[data-ui="sky"] .header:has(.hd-back) .um-left { display: none !important }
+}
+
+/* home on phones: the first screen is all sky and grass down to the bottom edge, so the grass also shows under the
+   floating tab bar (no white strip below it); the glass search window keeps rising out of the grass */
+@media (max-width: 760px) {
+  html[data-ui="sky"] .sky-home { --tabgap: calc(94px + env(safe-area-inset-bottom, 0px)) }
+  html[data-ui="sky"] .sky-hero { min-height: var(--hero-h, 100svh); display: flex; flex-direction: column; padding-bottom: calc(var(--mz-gap) + var(--tabgap)) }
+  html[data-ui="sky"] .sky-copy { flex: 1; display: flex; flex-direction: column }
+  html[data-ui="sky"] .sky-window { margin-top: auto !important }
+  html[data-ui="sky"] .sky-copy h1 { margin-top: calc(var(--hero-h, 100svh) * .08) }
+  html[data-ui="sky"] .sky-hero :is(.hero-meadow, .meadow-still) { height: calc(var(--mz) + var(--tabgap)) }
+  html[data-ui="sky"] .sky-bokeh { height: calc((var(--mz) + var(--tabgap)) * 1.25) }
+  html[data-ui="sky"] .sky-window::after { height: calc((var(--mz) + var(--tabgap)) * .9) }
+}
+
+/* the AI button sits clear of the floating tab bar (and of the paper's Download bar) */
+@media (max-width: 760px) {
+  html[data-ui="sky"] .rv-dock.any { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+  html[data-ui="sky"] .rv-dock:not(.any) { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) }
+}
+
+/* audit fixes: quiet chips everywhere, no accent-coloured words in titles, no typewriter dates */
+html[data-ui="sky"] :is(.yc, .pop-chips .yc) { font: 500 13.5px/1.2 var(--f-body); border-radius: 18px; padding: 8px 14px; background: var(--surface); border: 1px solid var(--line); color: var(--ink) }
+html[data-ui="sky"] .pop-chips { gap: 8px }
+html[data-ui="sky"] :is(h1, h2) em { color: inherit }
+html[data-ui="sky"] .legal-date { font: 400 13px var(--f-body); color: var(--ink-3) }
+/* one dark for every main button (it was navy in some places and black in others) */
+html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin) { background: #141414; border-color: #141414; color: #fff }
+
+/* the menu: every icon the same soft black (no gold trophy / red heart); sign out is the one red thing, words then arrow */
+html[data-ui="sky"] :is(.um-list a > svg, .um-list .um-share > svg, .um-lb > svg, .um-heart > svg) { color: var(--ink) !important }
+@media (hover: hover) {
+html[data-ui="sky"] .um-list a:hover > svg { color: var(--ink) }}
+html[data-ui="sky"] .um-out { color: #C0392B; font-weight: 600 }
+html[data-ui="sky"] .um-out svg { color: #C0392B }
+.um-scrim { touch-action: none; overscroll-behavior: contain }
+
+/* back button on every page but home. Phones: back on the left, menu + picture on the right. Computers: before the logo.
+   A paper page has its own back / share row, so the header's back steps aside there. */
+html[data-ui="sky"] .hd-back { display: inline-flex; margin-right: -8px }
+html[data-ui="sky"] body:has(.ptopbar) .hd-back { display: none }
+
+
+/* one frame for every page: content starts at the same left edge as the header on wide screens. Reading pages and the
+   upload page keep their narrower measure, but sit on that edge instead of floating in the middle. */
+html[data-ui="sky"] .wrap.legal { max-width: 1140px }
+html[data-ui="sky"] .wrap.legal > * { max-width: 720px }
+html[data-ui="sky"] .wrap.up-page { max-width: 1140px; grid-template-columns: minmax(0, 920px) }
+/* section titles are titles, not posters */
+html[data-ui="sky"] :is(.sec-head h2, .sky-head h2, .section h2, .sky-dusk h2) { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.2 }
+html[data-ui="sky"] .sky-head h2 { font-size: clamp(24px, 3vw, 34px) }
+
+/* admin, in the same look: phones stack the catalog's three columns; text boxes use the one font */
+@media (max-width: 760px) { html[data-ui="sky"] .admin .tree { grid-template-columns: minmax(0, 1fr) !important; display: grid } }
+html[data-ui="sky"] :is(textarea, .input, select) { font-family: var(--f-body) }
+html[data-ui="sky"] .admin .panel { border: 1px solid var(--line); box-shadow: none; border-radius: 16px }
+html[data-ui="sky"] .admin-nav button[aria-current="page"], html[data-ui="sky"] .admin-nav button.on { background: var(--surface); border: 1px solid var(--line) }
+
+/* account page: name and email on their own lines (no squeezed sign-out box beside them); rows for settings and sign out */
+html[data-ui="sky"] .ac-id .ac-mail { overflow-wrap: normal; word-break: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html[data-ui="sky"] :is(.ac-row, .ac-signout) { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; font: 600 16px var(--f-body); color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent }
+html[data-ui="sky"] .ac-signout { color: #C0392B }
+html[data-ui="sky"] :is(.ac-row, .ac-signout):active { background: var(--surface-2) }
+html[data-ui="sky"] .ac-danger summary { color: #C0392B }
+
+/* papers page finder: the chips sit straight on the page (no white bar behind them); the choices open as a plain list */
+html[data-ui="sky"] main .finder-host .pf { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0 }
+html[data-ui="sky"] .finder-host .pf-opts { grid-template-columns: minmax(0, 1fr) !important; gap: 0; max-height: min(60vh, 520px); overflow: auto }
+html[data-ui="sky"] .finder-host .opt { border-radius: 0; border: 0; border-top: 1px solid var(--line); padding: 14px 12px; background: none; transform: none !important; animation: none }
+html[data-ui="sky"] .finder-host .opt:first-child { border-top: 0 }
+html[data-ui="sky"] .finder-host .opt .sw, html[data-ui="sky"] .finder-host .opt .mono { width: 32px; height: 32px; border-radius: 9px; box-shadow: none; background: var(--surface-2); color: var(--ink) }
+html[data-ui="sky"] .finder-host .opt .sw svg { color: var(--ink) }
+html[data-ui="sky"] .finder-host .opt b { font: 500 15px var(--f-body) }
+html[data-ui="sky"] .fclear { font: 500 13px var(--f-body); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px }
+html[data-ui="sky"] .finder-host .opt .sw::before { display: none }
+
+/* paper rows: a small picture of the first page on the left */
+.pr-th { flex: none; width: 44px; height: 58px; border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--ink-3) }
+.pr-th img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block }
+@media (max-width: 760px) { html[data-ui="sky"] .sky-window { transform: none !important; animation: none !important } }
+/* "Popular" on phones: one row you can swipe, not a wall of chips */
+@media (max-width: 760px) { html[data-ui="sky"] .pop-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px } html[data-ui="sky"] .pop-chips::-webkit-scrollbar { display: none } html[data-ui="sky"] .pop-chips .yc { flex: none; white-space: nowrap } }
+
+/* a subject's questions (components/QuestionSearch): same white block as the paper list, questions as rows */
+.qs { margin: 28px 0 8px }
+.qs h2 { font-size: 20px; margin: 0 0 12px }
+.qs h3 { font-size: 13px; font-weight: 600; color: var(--ink-3); margin: 16px 2px 8px; letter-spacing: 0 }
+.qs-box input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line-2, #E0DDD5); border-radius: 14px; background: var(--surface, #fff); font: 16px var(--f-body); color: var(--ink) }
+.qs-box input:focus { outline: 2px solid var(--ink); outline-offset: 1px }
+.qs-list { list-style: none; margin: 10px 0 0; padding: 0; background: var(--surface, #fff); border: 1px solid var(--line, #ECEAE4); border-radius: 16px; overflow: hidden }
+.qs-list li + li { border-top: 1px solid var(--line, #ECEAE4) }
+.qs-list a { display: grid; gap: 6px; padding: 14px 16px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent }
+.qs-list a:active { background: var(--surface-2, #F1EFEA) }
+.qs-list span { font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.qs-list small { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12.5px; color: var(--ink-3) }
+.qs-list small b { font-weight: 600; color: var(--ink-2); background: var(--surface-2, #F1EFEA); border-radius: 999px; padding: 2px 9px }
+.qs-none, .qs-foot { font-size: 13px; color: var(--ink-3); margin: 10px 2px 0 }
+
+/* ===== the small things (Vercel's Web Interface Guidelines, Rauno Freiberg's "interfaces", make-interfaces-feel-better) ===== */
+/* taps: no double-tap-zoom wait on controls; nothing scrolls the page behind an open menu or sheet */
+html[data-ui="sky"] :is(a, button, [role="button"], input, select, textarea, label, summary) { touch-action: manipulation }
+html[data-ui="sky"] :is(.um-menu, .um-panel, .sbox, .scn, .sugg) { overscroll-behavior: contain }
+/* small chips keep their look but get a finger-sized tap area (44px tall) */
+html[data-ui="sky"] :is(.fchip, .fclear, .yc) { position: relative }
+html[data-ui="sky"] :is(.fchip, .fclear, .yc)::after { content: ""; position: absolute; inset: -12px -4px }
+/* the search field fills its box, so a tap anywhere on the box types */
+html[data-ui="sky"] #bq { align-self: stretch; height: auto; min-height: 44px }
+/* type: headings don't leave one word alone on a line; numbers that change keep their width */
+html[data-ui="sky"] :is(h1, h2, h3) { text-wrap: balance }
+html[data-ui="sky"] :is(p, li) { text-wrap: pretty }
+html[data-ui="sky"] :is(.rcount, .pr-y, .sg-n, .pv-top, .qs-list small, .bnav, .lb-n, .up-pct) { font-variant-numeric: tabular-nums }
+/* press: a small give, the same everywhere */
+html[data-ui="sky"] :is(.btn, .circ, .sky-quick a):active { transform: scale(.97) }
+html[data-ui="sky"] :is(.btn, .circ, .sky-quick a) { transition: transform .12s ease-out, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, opacity .15s ease }
+@media (prefers-reduced-motion: reduce) { html[data-ui="sky"] :is(.btn, .circ, .sky-quick a):active { transform: none } }
+/* a search with no results: the closest lists, as rows */
+.near { margin-top: 18px; text-align: left }
+.near .near-h { font-size: 13px; font-weight: 600; color: var(--ink-3); margin: 0 2px 8px }
+.near-list { background: var(--surface, #fff); border: 1px solid var(--line, #ECEAE4); border-radius: 14px; overflow: hidden }
+.near-a { display: grid; gap: 2px; padding: 12px 14px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent }
+.near-a + .near-a { border-top: 1px solid var(--line, #ECEAE4) }
+.near-a:active { background: var(--surface-2, #F1EFEA) }
+.near-a b { font-weight: 600; font-size: 15px } .near-a small { font-size: 13px; color: var(--ink-3) }
+/* rows sit in a clipped box: draw their focus ring inside the row */
+html[data-ui="sky"] :is(.pr-a, .qs-list a, .near-a, .um-list a):focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 12px }
+/* paper viewer: what it says while loading, and when it can't show the paper */
+.pv-pct { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums }
+.pv-msg { display: none; margin: 0 0 12px; text-align: center; font-size: 15px; color: var(--ink-2) }
+@media (pointer: coarse) { .pv-fail iframe { display: none } .pv-fail .pv-msg { display: block } .pv-fail { padding: 28px 16px; text-align: center } }
+/* admin on a phone: fields at 16px so iPhones don't zoom in on tap; toggle buttons finger-sized */
+@media (max-width: 760px) { html.admin-on :is(.input, select, textarea), html.admin-on .col .col-add :is(.input, .select select) { font-size: 16px } }
+html.admin-on .lang button { min-height: 36px }
+html.admin-on details > summary { padding-block: 8px }
+html.admin-on .lang.nf-who { display: flex; flex-wrap: wrap; border-radius: 18px; gap: 2px }
+
+/* paper page, phones: the bottom bar steps aside while the page's own download button is on screen (PaperBar) */
+.pact { transition: transform .25s ease, opacity .2s ease, visibility .25s }
+.pact[data-off] { transform: translateY(130%); opacity: 0; visibility: hidden }
+/* the "Saved" note sits above the bar while the bar shows, and stays out of the share sheet's way */
+@media (max-width: 980px) { body:has(.pact:not([data-off])) .sbox.ok { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) } }
+body:has(.shs-wrap) .sbox.ok { opacity: 0 }
+/* "Popular" chips scroll sideways on phones: the right edge fades so the row reads as "more this way" */
+@media (max-width: 760px) { html[data-ui="sky"] .pop-chips { padding-right: 40px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent) } }
+/* lists on desktop: a readable column, not rows stretched across the whole screen */
+@media (min-width: 981px) { main.wrap.lists { max-width: 792px } }
+/* "Can't find your paper? Request it": a quiet row like the list rows above it, not a dashed card with a "?" */
+html[data-ui="sky"] .rq.rq-cta { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 14px 16px; gap: 12px }
+@media (hover: hover) { html[data-ui="sky"] .rq.rq-cta:hover { border-color: var(--line); background: var(--surface-2) } }
+html[data-ui="sky"] .rq-cta .rq-ic { width: 44px; height: 44px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--ink-2) }
+html[data-ui="sky"] .rq-cta b { font: 600 15.5px/1.3 var(--f-body); letter-spacing: -.01em } html[data-ui="sky"] .rq-cta small { font-size: 13px; color: var(--ink-3) }
+/* dark mode: main buttons are the light-mode black turned over (white, dark text), not yellow, so both looks match */
+html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g), .btn.lb-up) { background: #F2F1EC; border-color: #F2F1EC; color: #141414; box-shadow: none }
+@media (max-width: 980px) { html[data-ui="sky"][data-theme="dark"] .pact .btn.dl { background: #F2F1EC; border-color: #F2F1EC; color: #141414 } }
+@media (prefers-color-scheme: dark) {
+  html[data-ui="sky"]:not([data-theme="light"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g), .btn.lb-up) { background: #F2F1EC; border-color: #F2F1EC; color: #141414; box-shadow: none }
+}

@@ -4,12 +4,16 @@
 .up-muted { color: var(--ink-3); font-size: .88rem }
 
 .up-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 34px 16px; border: 2px dashed color-mix(in srgb, var(--brand) 30%, var(--line)); border-radius: 20px; background: var(--surface); text-align: center; cursor: pointer; transition: border-color .2s, background .2s, transform .2s }
-.up-drop:hover, .up-drop.over { border-color: var(--brand); background: var(--brand-soft) }
+.up-drop.over { border-color: var(--brand); background: var(--brand-soft) }
+@media (hover: hover) {
+.up-drop:hover { border-color: var(--brand); background: var(--brand-soft) } }
 .up-drop.over { transform: scale(1.01) }
 .up-drop input { display: none }
 .up-drop b { font-size: 1.08rem; margin-top: 6px }
 .up-ico { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand) }
-.up-drop:hover .up-ico, .up-drop.over .up-ico { background: var(--brand); color: var(--brand-ink) }
+.up-drop.over .up-ico { background: var(--brand); color: var(--brand-ink) }
+@media (hover: hover) {
+.up-drop:hover .up-ico { background: var(--brand); color: var(--brand-ink) } }
 .up-keep { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--ink-2); justify-self: start }
 .up-keep input { width: 16px; height: 16px; accent-color: var(--brand) }
 
@@ -58,7 +62,8 @@
 .up-acts { display: flex; gap: 6px; align-items: center; margin-left: auto }
 .up-acts .btn { height: 32px; padding: 0 12px; font-size: .82rem }
 .up-x { border: 0; background: none; color: var(--ink-3); cursor: pointer; width: 28px; height: 28px; border-radius: 8px }
-.up-x:hover { background: var(--surface-2); color: var(--ink) }
+@media (hover: hover) {
+.up-x:hover { background: var(--surface-2); color: var(--ink) } }
 .up-foot { text-align: center }
 @media (prefers-reduced-motion: reduce) { .up-bar i { transition: none } .up-bar.busy i::after { animation: none } .up-drop.over { transform: none } }
 
@@ -70,4 +75,5 @@
 .up-ask-on { color: var(--ok); font-weight: 600 }
 
 .up-scan { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: .98rem; cursor: pointer }
-.up-scan:hover { border-color: var(--brand); color: var(--brand) }
+@media (hover: hover) {
+.up-scan:hover { border-color: var(--brand); color: var(--brand) } }

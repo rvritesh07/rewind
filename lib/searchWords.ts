@@ -15,6 +15,7 @@ const WORDS: Record<string, string> = {
   "maths": "math", "mathematic": "math", "sst": "social science", "eng": "english", "phy": "physics", "chem": "chemistry", "bio": "biology",
   "eco": "economics", "accounts": "accountancy", "acc": "accountancy", "bst": "business studies", "pol": "political", "cs": "computer science",
   "10th": "10", "12th": "12", "x": "10", "xii": "12", "matric": "10", "inter": "12", "intermediate": "12",
+  "du": "delhi", "dbms": "database management", "daa": "design analysis algorithm", "oops": "object oriented", "evs": "environmental",
   "pyq": "", "pyqs": "", "paper": "", "papers": "", "class": "", "std": "", "of": "", "the": "", "for": "", "and": "",
 };
 export function searchWords(q: string): string {

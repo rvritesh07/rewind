@@ -5,7 +5,9 @@ const nextConfig = {
   reactStrictMode: true,
   env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY: siteKey },
   // MuPDF (PDF → page images for cutting out diagrams) ships WebAssembly: load it from node_modules, don't bundle it
-  experimental: { serverComponentsExternalPackages: ["mupdf", "sharp"] },
+  // Back to a list puts you where you were: lists you just saw are kept in the browser for 2 minutes (no fresh page,
+  // fewer database reads), and the browser restores the scroll position itself.
+  experimental: { serverComponentsExternalPackages: ["mupdf", "sharp"], staleTimes: { dynamic: 120 }, scrollRestoration: true },
   // the home scene's files: browsers and Vercel's CDN keep them for a day and refresh quietly in the background for a week
   async headers() {
     // basic protection on every page: no embedding in other sites, no MIME guessing, only the origin sent to other sites,
@@ -24,6 +26,17 @@ const nextConfig = {
     ];
   },
   // pdf.js (the in-page paper viewer) has an optional Node-only "canvas" dependency the browser build never uses
-  webpack(config) { config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false }; return config; },
+  // ONNX Runtime (scanner corner model, question-search embeddings): one plain WebAssembly CPU build for everything,
+  // its engine file served from /ort/ (scripts/copy-ort.mjs). transformers.js asks for the WebGPU build, whose engine
+  // is twice the size; the CPU one is plenty for these small models.
+  webpack(config) {
+    const ortWasm = new URL("./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs", import.meta.url).pathname;
+    const tjs = new URL("./node_modules/@huggingface/transformers/dist/transformers.web.js", import.meta.url).pathname; // the browser build (no ONNX Runtime inside)
+    config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false, "onnxruntime-web/webgpu$": ortWasm, "onnxruntime-web/wasm$": ortWasm, "onnxruntime-web$": ortWasm, "@huggingface/transformers$": tjs };
+    // ORT points at its own file with new URL("ort.wasm.min.mjs", import.meta.url); webpack would copy it out as an
+    // asset, which the minifier then rejects. The engine's location is set by us (wasmPaths), so leave those URLs alone.
+    config.module.rules.push({ test: /[\\/]onnxruntime-web[\\/]dist[\\/].*\.mjs$/, parser: { url: false, worker: false } });
+    return config;
+  },
 };
 export default nextConfig;

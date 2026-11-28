@@ -3,6 +3,7 @@
 // semester) → Subject → (Year, on the papers page). Same /papers routes as the classic finder.
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { say } from "../StatusBox";
 import type { Category, Facet, Filters } from "@/lib/types";
 import { unpackFacets, type PackedFacets } from "@/lib/facetPack";
 import { useCatalog } from "@/lib/useCatalog";
@@ -97,6 +98,8 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
     const p = new URLSearchParams();
     if (!sel.body) { if (sel.category) p.set("category", sel.category); }
     else { p.set("body", sel.body); (["program", "session", "subject", "year"] as Key[]).forEach((k) => { if (sel[k]) p.set(k, sel[k]!); }); }
+    say("Finding papers…", "पेपर ढूँढ रहे हैं…", { nav: true });
+    if (!replace) p.set("open1", "1"); // a search started here opens the paper directly when it is the only one
     startNav(() => { if (replace) router.replace(`/papers?${p}`, { scroll: false }); else router.push(`/papers?${p}`); });
   };
   if (!facets.length) return null;
@@ -131,7 +134,6 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
           </div>))}
         {s.category && !withYear && <button type="button" className={`pf-show${busy ? " busy" : ""}`} onClick={() => go()} disabled={busy} aria-busy={busy}>
           {busy ? <><span className="pf-spin" aria-hidden="true" />{hi ? "खुल रहा है…" : "Opening…"}</> : <>{hi ? "पेपर दिखाएँ" : "Show papers"} →</>}</button>}
-        {withYear && busy && <span className="pf-loading" role="status"><span className="pf-spin" aria-hidden="true" />{hi ? "पेपर ढूँढ रहे हैं…" : "Finding papers…"}</span>}
       </div>
       <div className="pf-below">{pop}</div>
     </div>
@@ -146,7 +148,7 @@ export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | nul
     const f = props.initial || {}; const picked = [f.category || f.body, f.body, f.program, f.session, f.subject].filter(Boolean).length;
     const done = !!f.subject || (!!f.q && !f.body && !f.category);
     return (
-      <div className={`pf pf-wait${done ? " done" : ""}`} aria-busy="true" aria-label="Loading">
+      <div className={`pf pf-wait${done ? " done" : ""}`} role="status" aria-busy="true" aria-label="Loading">
         <div className="pf-sk-fields">{Array.from({ length: Math.min(5, done ? picked : picked + 1) || 1 }, (_, i) => <div key={i} className="pf-sk fld" />)}</div>
         {!done && <div className="pf-sk-rows"><i /><i /><i /><i /></div>}
       </div>);

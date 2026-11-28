@@ -40,7 +40,9 @@
 .sky-plane {position:absolute;display:flex;align-items:center;gap:8px;pointer-events:auto;text-decoration:none}
 .sky-plane svg {width:34px;height:34px;filter:drop-shadow(0 6px 8px rgba(10,40,90,.3))}
 .sky-plane span {font:600 12px Inter,sans-serif;color:#fff;background:rgba(14,26,44,.55);backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:.2s}
-.sky-plane:hover span, .sky-plane:focus span {opacity:1;transform:none}
+.sky-plane:focus span {opacity:1;transform:none}
+@media (hover: hover) {
+.sky-plane:hover span {opacity:1;transform:none}}
 .sky-plane .trail {position:absolute;right:100%;top:50%;width:var(--tl,120px);border-top:2px dashed rgba(255,255,255,.7);transform-origin:right center;transform:rotate(var(--ta,8deg))}
 @media(prefers-reduced-motion:no-preference){.sky-plane {animation:skyFly var(--d,14s) ease-in-out infinite alternate}@keyframes skyFly{from{transform:translate(0,0) rotate(-2deg)}to{transform:translate(var(--dx,40px),var(--dy,-14px)) rotate(3deg)}}}
 .sky-plane.p2, .sky-plane.p3 {display:none}@media(min-width:760px){.sky-plane.p2, .sky-plane.p3 {display:flex}}
@@ -61,7 +63,9 @@
 @media(max-width:899px){.pf-below {display:none}}
 .fld {all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--sk-card);border:1px solid var(--sk-line);transition:background .2s}
 @media(min-width:900px){.fld {border:0;background:transparent}}
-.fld:hover:not([disabled]), .fld[aria-expanded="true"] {background:var(--sk-chip)}
+.fld[aria-expanded="true"] {background:var(--sk-chip)}
+@media (hover: hover) {
+.fld:hover:not([disabled]) {background:var(--sk-chip)}}
 .fld[aria-expanded="true"] {box-shadow:none}
 .fld[disabled] {cursor:default;opacity:.5}
 .fld .tx {flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
@@ -80,7 +84,9 @@
 .pf-opts {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;max-height:min(60vh,520px);overflow:auto;padding:2px}
 .pf-opts.cats4 {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .opt {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--sk-card);border:1px solid var(--sk-line);color:var(--sk-ink);transition:transform .2s,border-color .2s;animation:optIn .3s both}
-.opt:hover:not([disabled]), .opt:focus-visible {border-color:var(--sk-acc);transform:translateY(-2px)}
+.opt:focus-visible {border-color:var(--sk-acc);transform:translateY(-2px)}
+@media (hover: hover) {
+.opt:hover:not([disabled]) {border-color:var(--sk-acc);transform:translateY(-2px)}}
 .opt.on {border-color:var(--sk-acc);box-shadow:inset 0 0 0 1px var(--sk-acc)}
 .opt .sw {flex:none;width:38px;height:38px;border-radius:12px;background-size:260px;background-position:center}
 .opt .tx {min-width:0;flex:1;line-height:1.25}.opt b {display:block;font-weight:600;font-size:15px}.opt small {font-size:12.5px;color:var(--sk-ink2)}
@@ -149,7 +155,8 @@
 /* --- request a paper, restyled --- */
 .sky-req .rq {border:1px solid var(--sk-line);border-radius:20px;background:var(--sk-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--sk-ink);box-shadow:0 18px 40px -30px rgba(16,50,110,.6)}
 .sky-req .rq-cta {padding:12px 12px 12px 14px;gap:14px}
-.sky-req .rq-cta:hover {background:var(--sk-glass);border-color:var(--sk-acc)}
+@media (hover: hover) {
+.sky-req .rq-cta:hover {background:var(--sk-glass);border-color:var(--sk-acc)}}
 .sky-req .rq-ic {width:44px;height:44px;border-radius:14px;background:url(/sky/sky-day.webp) 30% 40%/260px;color:#fff;font-size:0;position:relative}
 .sky-req .rq-ic::after {content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 30 60 8 44 56 32 40Z' fill='%23fff'/%3E%3Cpath d='M32 40 60 8 26 36Z' fill='%23dbe7f6'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,20,60,.4))}
 .sky-req .rq-cta b {font-weight:600;font-size:15px}.sky-req .rq-cta small {color:var(--sk-ink2);font-size:13px}
@@ -173,7 +180,7 @@ html.sky-home-on .header::before {content:"";position:absolute;inset:0;z-index:-
 html.sky-home-on .header::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,20,52,.38),rgba(6,20,52,0));opacity:calc(1 - var(--hdr,1));transition:opacity .25s linear}
 html.sky-home-on .header .logo, html.sky-home-on .header .nav a, html.sky-home-on .header .um-btn, html.sky-home-on .header .hd-right>a {transition:color .35s ease,background-color .35s ease,border-color .35s ease,text-shadow .35s ease}
 html.sky-top .header .logo, html.sky-top .header .nav a {color:#fff;text-shadow:0 1px 8px rgba(0,20,60,.35)}
-html.sky-top .header .nav a {font-weight:600;font-size:.98rem}html.sky-top .header .nav a:hover {background:rgba(255,255,255,.18);color:#fff}
+html.sky-top .header .nav a {font-weight:600;font-size:.98rem}@media (hover: hover) {html.sky-top .header .nav a:hover {background:rgba(255,255,255,.18);color:#fff}}
 html.sky-top .header .um-btn, html.sky-top .header .hd-right>a {background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
 /* ===== low-camera scene: the card stands in the meadow, and a few out-of-focus blades right at the lens give depth ===== */
 .sky-home {--bw:clamp(300px,34vw,480px);--bh:calc(var(--bw)*.5175);--mz:clamp(210px,22vw,300px);--mz-gap:clamp(60px,6vw,90px);

@@ -7,7 +7,7 @@ export type Img = { data: Uint8ClampedArray; width: number; height: number };
 export type Look = "auto" | "gray" | "bw" | "original";
 
 /** Straightens the page inside quad (corners in 0..1) into its own image, long side at most maxSide. */
-export function warpPixels(src: Img, quad: Q4, maxSide = 1800): Img {
+export function warpPixels(src: Img, quad: Q4, maxSide = 2400): Img {
   const IW = src.width, IH = src.height, S = src.data;
   const p = quad.map((q) => ({ x: q.x * IW, y: q.y * IH }));
   const len = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -42,24 +42,29 @@ export function enhancePixels(src: Img, look: Look): Img {
   if (look === "original") { D.set(S); return { data: D, width: w, height: h }; }
   const bg = paperLight(src);
   const { gw, gh, r: BR, g: BG, b: BB } = bg; const sx = gw / w, sy = gh / h;
+  // speed (a phone does this for millions of pixels): where each column falls on the light grid, worked out once;
+  // each row's light, one grid row blended per row; the tone curve looked up in a table
+  const X0 = new Int32Array(w), TX = new Float32Array(w);
+  for (let x = 0; x < w; x++) { let fx = (x + 0.5) * sx - 0.5; if (fx < 0) fx = 0; if (fx > gw - 1.001) fx = gw - 1.001; X0[x] = fx | 0; TX[x] = fx - X0[x]; }
+  const rowR = new Float32Array(gw), rowG = new Float32Array(gw), rowB = new Float32Array(gw);
+  const TONE = new Float32Array(2049); for (let i = 0; i <= 2048; i++) TONE[i] = tone(i / 1024);
   for (let y = 0; y < h; y++) {
     let fy = (y + 0.5) * sy - 0.5; if (fy < 0) fy = 0; if (fy > gh - 1.001) fy = gh - 1.001; const y0 = fy | 0, ty = fy - y0;
+    for (let i = 0; i < gw; i++) { const k = y0 * gw + i, k2 = k + gw; rowR[i] = BR[k] + (BR[k2] - BR[k]) * ty; rowG[i] = BG[k] + (BG[k2] - BG[k]) * ty; rowB[i] = BB[k] + (BB[k2] - BB[k]) * ty; }
     for (let x = 0; x < w; x++) {
-      let fx = (x + 0.5) * sx - 0.5; if (fx < 0) fx = 0; if (fx > gw - 1.001) fx = gw - 1.001; const x0 = fx | 0, tx = fx - x0;
-      const k = y0 * gw + x0, k2 = k + gw;
-      const lerp = (A: Float32Array) => (A[k] * (1 - tx) + A[k + 1] * tx) * (1 - ty) + (A[k2] * (1 - tx) + A[k2 + 1] * tx) * ty;
+      const x0 = X0[x], tx = TX[x];
       const o = (y * w + x) * 4;
       // 0..1 with the paper at 1
-      let r = S[o] / Math.max(40, lerp(BR)), g = S[o + 1] / Math.max(40, lerp(BG)), b = S[o + 2] / Math.max(40, lerp(BB));
+      let r = S[o] / Math.max(40, rowR[x0] + (rowR[x0 + 1] - rowR[x0]) * tx), g = S[o + 1] / Math.max(40, rowG[x0] + (rowG[x0 + 1] - rowG[x0]) * tx), b = S[o + 2] / Math.max(40, rowB[x0] + (rowB[x0 + 1] - rowB[x0]) * tx);
       if (look === "auto") {
         const l = 0.299 * r + 0.587 * g + 0.114 * b;
-        const t = tone(l); const k3 = l > 0.001 ? t / l : 0;
+        const t = TONE[Math.min(2048, (l * 1024) | 0)]; const k3 = l > 0.001 ? t / l : 0;
         // keep colour, a little richer
         r = t + (r * k3 - t) * 1.25; g = t + (g * k3 - t) * 1.25; b = t + (b * k3 - t) * 1.25;
         D[o] = r * 255; D[o + 1] = g * 255; D[o + 2] = b * 255;
       } else {
         const l = 0.299 * r + 0.587 * g + 0.114 * b;
-        const v = look === "bw" ? (l > 0.74 ? 255 : 0) : tone(l) * 255;
+        const v = look === "bw" ? (l > 0.74 ? 255 : 0) : TONE[Math.min(2048, (l * 1024) | 0)] * 255;
         D[o] = D[o + 1] = D[o + 2] = v;
       }
       D[o + 3] = 255;
@@ -101,6 +106,22 @@ function blurGrid(a: Float32Array, w: number, h: number, r: number) {
   const t = new Float32Array(a.length);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < w) { s += a[y * w + xx]; c++; } } t[y * w + x] = s / c; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, c = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < h) { s += t[yy * w + x]; c++; } } a[y * w + x] = s / c; }
+}
+
+/**
+ * Crisper letters for the reader: an unsharp mask (the picture minus a 3×3 blur of itself, added back) on brightness
+ * only, so colours don't fringe; near-white paper is left white, so camera noise on bare paper isn't sharpened into specks.
+ */
+export function sharpenPixels(src: Img, amount = 0.7): Img {
+  const { width: w, height: h, data: S } = src; const D = new Uint8ClampedArray(S.length); D.set(S);
+  const L = new Float32Array(w * h); for (let i = 0, o = 0; i < w * h; i++, o += 4) L[i] = 0.299 * S[o] + 0.587 * S[o + 1] + 0.114 * S[o + 2];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x; const l = L[i]; if (l > 246) continue;
+    const b = (L[i - w - 1] + L[i - w] + L[i - w + 1] + L[i - 1] + l + L[i + 1] + L[i + w - 1] + L[i + w] + L[i + w + 1]) / 9;
+    const d = (l - b) * amount; const o = i * 4;
+    D[o] = S[o] + d; D[o + 1] = S[o + 1] + d; D[o + 2] = S[o + 2] + d;
+  }
+  return { data: D, width: w, height: h };
 }
 
 /** Turns an image by quarter turns, clockwise. */

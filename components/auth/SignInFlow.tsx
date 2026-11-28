@@ -8,12 +8,13 @@ import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
 import AuthSky from "./AuthSky";
+import { setStepBack } from "../ClientBits";
 
 type Step = "start" | "password" | "create" | "google" | "forgot" | "check" | "reset";
 type Lang = "en" | "hi";
 const T = {
   en: {
-    startT: "Sign in", startS: "to continue to Rewind", upT: "Create your account", upS: "Free, and only takes a moment.",
+    startT: "Sign in", startS: "to continue to Rewind", upT: "Sign in or create an account", upS: "One email for both. Free, and only takes a moment.",
     newHere: "New to Rewind?", haveAcc: "Already have an account?", toUp: "Create account", toIn: "Sign in",
     adminT: "Sign in to Rewind admin", adminS: "Use the account the owner added to the team.",
     google: "Continue with Google", or: "or", email: "Email address", cont: "Continue",
@@ -25,10 +26,10 @@ const T = {
     rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in",
     change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
     fine: "We never share your email.",
-    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", cap: "Just a second — finishing a quick security check. Tap again." },
+    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", busy: "Rewind is busy right now. Please try again in a little while.", cap: "Just a second — finishing a quick security check. Tap again." },
   },
   hi: {
-    startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "अपना अकाउंट बनाएँ", upS: "मुफ़्त, बस कुछ ही पल में।",
+    startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "साइन इन करें या अकाउंट बनाएँ", upS: "दोनों के लिए एक ही ईमेल। मुफ़्त, बस कुछ ही पल में।",
     newHere: "Rewind पर नए हैं?", haveAcc: "पहले से अकाउंट है?", toUp: "अकाउंट बनाएँ", toIn: "साइन इन",
     adminT: "Rewind एडमिन में साइन इन", adminS: "वही अकाउंट इस्तेमाल करें जो ओनर ने टीम में जोड़ा है।",
     google: "Google से जारी रखें", or: "या", email: "ईमेल पता", cont: "आगे बढ़ें",
@@ -40,7 +41,7 @@ const T = {
     rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें",
     change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
     fine: "आपका ईमेल किसी से शेयर नहीं होता।",
-    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
+    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", busy: "Rewind अभी व्यस्त है। थोड़ी देर बाद फिर कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
   },
 };
 
@@ -73,6 +74,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
   const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
+  // no back arrow inside the card: the header's Back steps back through the flow (forgot → password → email), then leaves
+  const prev: Partial<Record<Step, Step>> = { password: "start", create: "start", google: "start", forgot: "password", check: "start" };
+  useEffect(() => { const to = prev[step]; setStepBack(to ? () => { go(to, true); return true; } : null); return () => setStepBack(null); }); // eslint-disable-line react-hooks/exhaustive-deps
   // a wrong answer: the field itself turns red and shakes, the phone buzzes briefly (Android), and the message sits under it
   const fail = (m: string, where?: At) => {
     const w: At = where ?? (m === t.err.creds || m === t.err.short ? "pass" : m === t.err.email ? "email" : m === t.err.name ? "name" : "");
@@ -93,7 +97,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     if (s.includes("rate") || s.includes("too many") || s.includes("seconds")) return t.err.rate;
     if (s.includes("captcha")) return t.err.cap;
     if (s.includes("invalid") && s.includes("email")) return t.err.email;
-    return m || t.err.generic;
+    if (s.includes("busy") || s.includes("exceeded") || s.includes("limit")) return t.err.busy;
+    // our own plain sentences pass through; anything technical (error codes, links, SQL) never reaches the screen
+    return m && !/_ERROR|https?:|sql|\bd1\b|exception|undefined|null/i.test(m) && m.length < 160 ? m : t.err.generic;
   };
   const run = async (fn: () => Promise<void>, needsCap = true) => {
     if (busy) return;
@@ -154,7 +160,6 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     </label>
   );
   const primary = (label: string) => <button className="si-btn" disabled={busy} type="submit">{busy ? <span className="si-spin" aria-label="…" /> : label}</button>;
-  const backBtn = (to: Step) => <button type="button" className="si-back" onClick={() => go(to, true)} aria-label={t.back}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7" /></svg></button>;
 
   let body: React.ReactNode;
   if (step === "start") body = (<>
@@ -173,7 +178,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
       <button type="button" className="si-link" onClick={() => { setIntent(intent === "signup" ? "signin" : "signup"); setErr(""); setAt(""); }}>{intent === "signup" ? t.toIn : t.toUp}</button></p>}
   </>);
   else if (step === "password") body = (<>
-    {backBtn("start")}<h1>{t.pwT}</h1><p className="si-sub">{t.pwS}</p>{chip}
+    <h1>{t.pwT}</h1><p className="si-sub">{t.pwS}</p>{chip}
     <form onSubmit={signIn} className="si-form">
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       {passInput(t.pass, "current-password", false)}
@@ -183,7 +188,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     <button type="button" className="si-ghost" disabled={busy} onClick={magic}>{t.link}</button>
   </>);
   else if (step === "create") body = (<>
-    {backBtn("start")}<h1>{t.newT}</h1><p className="si-sub">{t.newS}</p>{chip}
+    <h1>{t.newT}</h1><p className="si-sub">{t.newS}</p>{chip}
     <form onSubmit={signUp} className="si-form">
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       <label className="si-field"><input ref={field} className={at === "name" ? "bad" : ""} required autoComplete="name" maxLength={60} value={name} onChange={(e) => { setName(e.target.value); clear(); }} placeholder=" " /><span className="si-label">{t.name}</span>{fieldErr("name")}</label>
@@ -199,12 +204,12 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     <p className="si-fine">{t.fine}</p>
   </>);
   else if (step === "google") body = (<>
-    {backBtn("start")}<h1>{t.gT}</h1><p className="si-sub">{t.gS}</p>{chip}
+    <h1>{t.gT}</h1><p className="si-sub">{t.gS}</p>{chip}
     <div className="si-google"><GoogleSignIn sb={sb} lang={lang} onError={(m) => fail(friendly(m))} fallback={<button className="si-btn si-btn-g" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })}>{G}{t.google}</button>} /></div>
     <button type="button" className="si-ghost" onClick={() => go("forgot")}>{t.orPw}</button>
   </>);
   else if (step === "forgot") body = (<>
-    {backBtn("password")}<h1>{t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
+    <h1>{t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
     <form onSubmit={forgot} className="si-form">{primary(t.send)}</form>
   </>);
   else if (step === "check") body = (<>
