@@ -1,8 +1,10 @@
 name: Update D1 design
 # Applies d1/schema.sql (new tables, views, indexes — never deletes rows) and rebuilds the search index. Light: does not
-# copy the data again. Runs when d1/schema.sql changes.
+# copy the data again. Runs when d1/schema.sql changes. The search index is rebuilt only when asked (Run workflow).
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      rebuild_search: { description: "Also rebuild the old database search index (tens of thousands of writes; only after paper_catalog changes)", type: boolean, default: false }
   push: { branches: [main], paths: ["d1/schema.sql"] }
 concurrency: { group: d1-copy, cancel-in-progress: false }
 jobs:
@@ -18,5 +20,8 @@ jobs:
         with: { node-version: 22 }
       - run: npm i -g wrangler@4.164.0
       - run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --file d1/schema.sql -y
-      - run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml -y --command "DELETE FROM paper_fts; INSERT INTO paper_fts (id, search) SELECT id, search FROM paper_catalog WHERE published;"
+      # the old database search (fallback only; the site searches its cached list): rewriting it costs tens of thousands
+      # of writes (free limit 100k a day), so only when asked, not on every design change
+      - if: inputs.rebuild_search
+        run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml -y --command "DELETE FROM paper_fts; INSERT INTO paper_fts (id, search) SELECT id, search FROM paper_catalog WHERE published;"
       - run: wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --command "SELECT (SELECT COUNT(*) FROM paper_catalog WHERE published) AS live_papers, (SELECT COUNT(*) FROM paper_fts) AS indexed"
