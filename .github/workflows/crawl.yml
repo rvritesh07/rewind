@@ -24,6 +24,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - if: steps.ok.outputs.go
         run: npm ci
+      # a small headless browser for paper lists drawn by JavaScript (lib/crawler/fetcher getRendered); it runs in its own
+      # container, so it never sees this job's keys. If it can't be fetched, the crawl still runs without it.
+      - if: steps.ok.outputs.go
+        run: docker pull -q h4ckf0r0day/obscura:0.2.7 && echo "OBSCURA_IMAGE=h4ckf0r0day/obscura:0.2.7" >> "$GITHUB_ENV" || echo "browser not available this run"
       - if: steps.ok.outputs.go
         run: node --conditions=react-server --import tsx scripts/crawl.ts 35
       - if: steps.ok.outputs.go

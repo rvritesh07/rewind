@@ -5,7 +5,17 @@ import { ADAPTERS } from "./adapters";
 import { classify, norm, tidyLabel } from "./classify";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
-import { getBinary, getText } from "./fetcher";
+import { canRender, getBinary, getRendered, getText } from "./fetcher";
+
+/** A source's list page: read plainly; if no paper links are found and this run has the browser (crawl job), read it
+ *  again with the browser — the list may be drawn by JavaScript. ignore_robots: the owner gave written permission. */
+async function listPage(page: string, s: Source) {
+  const opt = { skipRobots: !!s.ignore_robots };
+  const r = extractLinks(await getText(page, opt), page, s);
+  if (r.links.length || !canRender()) return { ...r, rendered: false };
+  const b = extractLinks(await getRendered(page, opt), page, s);
+  return { ...(b.links.length || b.pages.length > r.pages.length ? b : r), rendered: b.links.length > 0 };
+}
 import type { Link, ProgramRow, Source, SubjectRow, Rule } from "./types";
 import { pdfLines } from "../rebuild/extract";
 import { parsePaper, scoreContent } from "../rebuild/parse";
@@ -110,8 +120,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
       const queue = [s.url]; const visited = new Set<string>(); let found = 0;
       while (queue.length && visited.size < s.max_pages && Date.now() < deadline) {
         const page = queue.shift()!; if (visited.has(page)) continue; visited.add(page);
-        const html = await getText(page, { skipRobots: !!s.ignore_robots }); // ignore_robots: the owner gave written permission
-        const { links, pages } = extractLinks(html, page, s);
+        const { links, pages, rendered } = await listPage(page, s); if (rendered) log(`${s.name}: ${page} read with the browser`);
         for (const p of pages) if (!visited.has(p)) queue.push(p);
         for (let i = 0; i < links.length; i += 300) {
           const rows = links.slice(i, i + 300).map((l) => ({ source_id: s.id, url: l.url, entry: "", link_text: l.link_text, row_text: l.row_text, heading: l.heading }));
@@ -640,7 +649,7 @@ export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs
     const queue = [s.url]; const visited = new Set<string>(); const seen = new Set<string>();
     while (queue.length && visited.size < s.max_pages && Date.now() < deadline - 8000) {
       const page = queue.shift()!; if (visited.has(page)) continue; visited.add(page);
-      const r = extractLinks(await getText(page, { skipRobots: !!s.ignore_robots }), page, s);
+      const r = await listPage(page, s);
       for (const p of r.pages) if (!visited.has(p)) queue.push(p);
       for (const l of r.links) if (!seen.has(l.url)) { seen.add(l.url); links.push(l); }
     }
