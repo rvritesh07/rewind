@@ -128,8 +128,12 @@ export async function firstPageThumb(bytes: Uint8Array, width = 320, top?: numbe
   const pix = pg.toPixmap(mupdf.Matrix.scale(s, s), mupdf.ColorSpace.DeviceRGB, false, true);
   const png = Buffer.from(pix.asPNG()); pix.destroy?.(); pg.destroy?.(); doc.destroy?.();
   const trimmed = await sharp(png).flatten({ background: "#ffffff" }).trim({ background: "#ffffff", threshold: 24 }).toBuffer().catch(() => png);
-  const sized = await sharp(trimmed).flatten({ background: "#ffffff" }).extend({ top: 12, bottom: 12, left: 12, right: 12, background: "#ffffff" })
-    .resize({ width, withoutEnlargement: false }).toBuffer();
+  // sharp resizes before it extends, whatever order they're written in: so shrink the page to leave room for the
+  // margin, then add the margin — the picture is exactly `width` wide and the page sits centred with white around it
+  // (it used to come out 24 px too wide, and the card picture cut that off the right edge)
+  const pad = top ? Math.round(width * 0.05) : 12;
+  const sized = await sharp(await sharp(trimmed).flatten({ background: "#ffffff" }).resize({ width: width - 2 * pad, withoutEnlargement: false }).toBuffer())
+    .extend({ top: pad, bottom: pad, left: pad, right: pad, background: "#ffffff" }).toBuffer();
   if (!top) return sharp(sized).jpeg({ quality: 72 }).toBuffer();
   const h = (await sharp(sized).metadata()).height || width;
   return sharp(sized).extract({ left: 0, top: 0, width, height: Math.min(h, Math.round(width * top)) }).jpeg({ quality: 70 }).toBuffer();
