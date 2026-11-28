@@ -13,7 +13,9 @@ async function listPage(page: string, s: Source) {
   const opt = { skipRobots: !!s.ignore_robots };
   const r = extractLinks(await getText(page, opt), page, s);
   if (r.links.length || !canRender()) return { ...r, rendered: false };
-  const b = extractLinks(await getRendered(page, opt), page, s);
+  const html = await getRendered(page, opt).catch((e) => { console.log(`browser read skipped (${page}): ${(e as Error).message.slice(0, 120)}`); return ""; });
+  if (!html) return { ...r, rendered: false }; // the browser couldn't open it: keep what the plain read found
+  const b = extractLinks(html, page, s);
   return { ...(b.links.length || b.pages.length > r.pages.length ? b : r), rendered: b.links.length > 0 };
 }
 import type { Link, ProgramRow, Source, SubjectRow, Rule } from "./types";
