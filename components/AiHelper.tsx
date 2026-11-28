@@ -232,7 +232,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
 
             <div className="rv-main">
               {me === false && <div className="rv-hello">
-                <ReviMark size={70} tile={false} />
+                <ReviMark size={84} tile={false} />
                 <h3>{t.signT}</h3><p>{t.signS}</p>
                 <div className="rv-pick">
                   <a className="rv-btn big" href={`/account?mode=signin&next=${encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/")}`}>{t.signIn}</a>
@@ -241,7 +241,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
               </div>}
               {me !== false && <>
               {state === "loading" && <div className="rv-read">
-                <ReviMark size={66} mode="think" tile={false} />
+                <ReviMark size={84} mode="think" tile={false} />
                 <b>{paperId ? t.readingPaper : t.readingYours}</b>
                 <div className="rv-tapebar" aria-hidden="true"><i style={{ width: prog?.total ? `${Math.max(6, pct)}%` : undefined }} className={prog?.total ? "" : "loop"} /></div>
                 <small>{prog && prog.total > 1 ? `${t.page(Math.min(prog.done + 1, prog.total), prog.total)} · ` : ""}{t.firstTime}</small>
@@ -249,7 +249,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
 
               {/* upload your own paper: one quiet drop area, the camera as a second choice */}
               {!paperId && me && state === "idle" && qs === null && <div className="rv-hello rv-start">
-                <ReviMark size={44} mode="think" tile={false} />
+                <ReviMark size={84} mode="think" tile={false} />
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
                 {/* the same pieces as the Upload page: a dashed card with the yellow upload tile, then the camera */}
                 <button type="button" className="rv-drop" onClick={() => fileIn.current?.click()}>
@@ -260,9 +260,9 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>}
 
-              {state === "scan" && <div className="rv-note"><ReviMark size={44} tile={false} />{t.scan}</div>}
-              {state === "error" && <div className="rv-note"><ReviMark size={44} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
-              {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={44} tile={false} />{t.none}</div>}
+              {state === "scan" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.scan}</div>}
+              {state === "error" && <div className="rv-note"><ReviMark size={72} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
+              {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={72} tile={false} />{t.none}</div>}
 
               {state === "idle" && qs && qs.length > 0 && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
                 <li key={q.key} className="rv-q">

@@ -43,7 +43,7 @@ async function questionsOf(id: string, req: Request | null, uid = ""): Promise<G
 const ERR = "\n\n[[revi:error]]";
 async function made(ctx: object) {
   const m = await svc<{ answer?: unknown; busy?: boolean }>("solve", { ...ctx, make: true });
-  if (m.busy) return fail("Lots of students are using the AI today. Please try again tomorrow.", 503);
+  if (m.busy) return fail("Lots of students are using Revi today. Please try again tomorrow.", 503);
   return NextResponse.json(m);
 }
 const fail = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status, headers: { "cache-control": "no-store" } });
@@ -63,7 +63,7 @@ export async function GET(req: Request) {
     if (r.scan) return NextResponse.json({ scan: true });
     if (r.limited) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
     return NextResponse.json(out(r), { headers: { "cache-control": "no-store" } });
-  } catch (e) { console.error("ai questions", (e as Error).message); return fail("The AI is busy right now. Please try again in a minute.", 503); }
+  } catch (e) { console.error("ai questions", (e as Error).message); return fail("Revi is busy right now. Please try again in a minute.", 503); }
 }
 
 export async function POST(req: Request) {
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
     const ctx = { paper_id: id, q, subject: r.paper?.subject, level: r.paper ? [r.paper.body_short || r.paper.body, r.paper.program, r.paper.year].filter(Boolean).join(" ") : undefined };
     const saved = await svc<{ answer?: unknown; missing?: boolean }>("solve", ctx);
     if (saved.answer) return NextResponse.json(saved);
-    if (!(await allowNew(req, "answer", uid))) return fail("You've used today's AI limit. Saved answers still open — try new ones tomorrow.", 429);
+    if (!(await allowNew(req, "answer", uid))) return fail("You've used today's Revi limit. Saved answers still open — try new ones tomorrow.", 429);
     if (!streamEnabled()) return made(ctx);
     // A new answer is streamed: plain text, piece by piece, as the AI writes it (the panel shows it live), then saved
     // so the next student gets it instantly. If the AI fails before writing anything, the Cloudflare models answer.
@@ -101,5 +101,5 @@ export async function POST(req: Request) {
       },
     });
     return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
-  } catch (e) { console.error("ai solve", (e as Error).message); return fail("The AI couldn't answer this one right now. Please try again in a minute.", 503); }
+  } catch (e) { console.error("ai solve", (e as Error).message); return fail("Revi couldn't answer this one right now. Please try again in a minute.", 503); }
 }
