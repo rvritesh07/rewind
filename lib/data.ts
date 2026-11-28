@@ -126,7 +126,7 @@ export async function closestToSearch(q: string) {
 
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {
   const fast = await fromIndex(f, page, perPage);
-  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore }; }
+  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined }; }
   const rows = await rpc<Paper>("search_papers_v2", {
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,
@@ -139,7 +139,7 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
     ...(f.session ? { p_variant: f.session } : {}),
   });
   if (f.q && page === 1) logSearch(f.q, rows.length > perPage ? perPage + 1 : rows.length);
-  return { items: rows.slice(0, perPage), hasMore: rows.length > perPage };
+  return { items: rows.slice(0, perPage), hasMore: rows.length > perPage, total: undefined as number | undefined };
 }
 
 // What students search for, and how often it finds nothing — so missing papers can be added. Only the words typed

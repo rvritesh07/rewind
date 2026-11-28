@@ -197,7 +197,9 @@ html[data-ui="sky"] .admin-nav button[aria-current="page"], html[data-ui="sky"] 
 /* account page: name and email on their own lines (no squeezed sign-out box beside them); rows for settings and sign out */
 html[data-ui="sky"] .ac-id .ac-mail { overflow-wrap: normal; word-break: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 html[data-ui="sky"] :is(.ac-row, .ac-signout) { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; font: 600 16px var(--f-body); color: var(--ink); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent }
-html[data-ui="sky"] .ac-signout { color: #C0392B }
+html[data-ui="sky"] .ac-signout svg { color: var(--ink-3) } /* signing out is ordinary, not a danger: same ink as the other rows */
+html[data-ui="sky"] .ac-danger.ac-fold > summary { padding: 18px 20px; font: 600 16px var(--f-body); color: #B42318 }
+html[data-theme="dark"] .ac-danger.ac-fold > summary { color: #FF8A80 }
 html[data-ui="sky"] :is(.ac-row, .ac-signout):active { background: var(--surface-2) }
 html[data-ui="sky"] .ac-danger summary { color: #C0392B }
 
@@ -292,3 +294,6 @@ html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-s
 @media (prefers-color-scheme: dark) {
   html[data-ui="sky"]:not([data-theme="light"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g), .btn.lb-up) { background: #F2F1EC; border-color: #F2F1EC; color: #141414; box-shadow: none }
 }
+/* a word search shows 3 papers per list; this row opens the rest of that list */
+.pr-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 12px 72px; border-top: 1px dashed var(--line); font: 500 13.5px var(--f-body); color: var(--ink-2); text-decoration: none }
+.pr-more span { color: var(--ink-3) } @media (hover: hover) { .pr-more:hover { background: var(--surface-2); color: var(--ink) } }

@@ -36,7 +36,7 @@ export default function MyStanding({ lang, period, signedIn = false }: { lang: L
   if (!st) return (
     <div className="lb-me guest">
       <div><b>{hi ? "अपना नाम बोर्ड पर लाएँ" : "Get your name on the board"}</b><p>{hi ? "साइन इन करें और पेपर अपलोड करें। अप्रूव होते ही आपका नाम यहाँ दिखेगा।" : "Sign in and upload a paper. Your name shows here as soon as it's approved."}</p></div>
-      <div className="lb-me-cta"><Link className="btn" href="/account?mode=signin&next=/leaderboard">{hi ? "साइन इन" : "Sign in"}</Link><Link className="btn lb-up" href="/upload">{hi ? "अपलोड करें" : "Upload"}</Link></div>
+      <div className="lb-me-cta"><Link className="btn" href="/account?mode=signin&next=/leaderboard">{hi ? "साइन इन" : "Sign in"}</Link></div>{/* uploading is offered once, below */}
     </div>
   );
   const rank = period === "week" ? st.rank_week : period === "month" ? st.rank_month : st.rank_all;

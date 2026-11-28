@@ -8,7 +8,7 @@
 // and everyday short forms are turned into the names papers are stored under first (searchWords), and a year typed
 // anywhere ("jac 10 maths 2023") narrows to that year instead of being searched as text.
 import MiniSearch from "minisearch";
-import type { Facet } from "./types";
+import type { Facet, Paper } from "./types";
 import { searchWords } from "./searchWords";
 
 export type Group = {
@@ -96,4 +96,13 @@ export function requestFromSearch(q: string, facets: Pick<Facet, "body" | "body_
   if (cls) ws = ws.filter((w) => w.replace(/(st|nd|rd|th)$/, "") !== cls && !/^(class|कक्षा)$/.test(w));
   const subject = ws.map((w, i) => (i && /^(of|and|the|in|for)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");
   return { body, course: cls ? `Class ${cls}` : "", subject, year: year ? String(year) : "" };
+}
+
+/** Keeps the first `n` papers of each board · class · subject · session (they come newest first); the last one kept
+ *  carries how many more that list has (Paper.more). */
+export function capPerList<T extends { p: Paper }>(rows: T[], n: number): T[] {
+  const seen = new Map<string, number>(); const last = new Map<string, T>(); const keep: T[] = [];
+  for (const r of rows) { const k = `${r.p.subject_id}|${r.p.variant}`; const c = (seen.get(k) || 0) + 1; seen.set(k, c); if (c <= n) { keep.push(r); last.set(k, r); } }
+  for (const [k, r] of last) { const extra = (seen.get(k) || 0) - n; if (extra > 0) r.p = { ...r.p, more: extra }; }
+  return keep;
 }

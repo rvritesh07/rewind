@@ -37,3 +37,9 @@ test("a search with no results fills the request form", async () => {
   assert.deepEqual(requestFromSearch("Class 12th physics JAC", cat), { body: "JAC", course: "Class 12", subject: "Physics", year: "" });
   assert.deepEqual(requestFromSearch("history of india", cat), { body: "", course: "", subject: "History of India", year: "" });
 });
+test("a word search shows 3 papers per list, then how many more", async () => {
+  const { capPerList } = await import("../lib/paperSearch");
+  const row = (sub: string, year: number) => ({ p: { subject_id: sub, variant: "Main exam", year } as import("../lib/types").Paper });
+  const out = capPerList([2026, 2025, 2024, 2023, 2022].map((y) => row("jam", y)).concat([row("gate", 2026)]), 3);
+  assert.deepEqual(out.map((r) => `${r.p.subject_id}${r.p.year}${r.p.more ? "+" + r.p.more : ""}`), ["jam2026", "jam2025", "jam2024+2", "gate2026"]);
+});

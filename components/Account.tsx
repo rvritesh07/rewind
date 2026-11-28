@@ -221,8 +221,8 @@ export default function Account({ lang, google, autoconfirm, mode: start, signed
       <button type="button" className="ac-card ac-signout" onClick={() => sb?.auth.signOut()}>{t.out}
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 7l5 5-5 5M20 12H9" /></svg></button>
 
-      <details className="ac-card ac-sec ac-danger">
-        <summary>{t.danger}</summary>
+      <details className="ac-card ac-sec ac-fold ac-danger">
+        <summary>{t.danger}<i aria-hidden="true" /></summary>
         <p>{t.dangerS}</p>
         <label className="af"><span>{t.typeDel}</span><input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" /></label>
         <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={deleteAccount}>{t.delBtn}</button>
