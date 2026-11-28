@@ -297,3 +297,6 @@ html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-s
 /* a word search shows 3 papers per list; this row opens the rest of that list */
 .pr-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 12px 72px; border-top: 1px dashed var(--line); font: 500 13.5px var(--f-body); color: var(--ink-2); text-decoration: none }
 .pr-more span { color: var(--ink-3) } @media (hover: hover) { .pr-more:hover { background: var(--surface-2); color: var(--ink) } }
+/* admin: the source link under each crawled item is a full-height tap target; warning notes in a darker red (contrast) */
+html.admin-on a.ii-url { display: inline-flex; align-items: center; min-height: 32px }
+.nf-note.bad { color: #9B1C1C } html[data-theme="dark"] .nf-note.bad { color: #FFB4AB }
