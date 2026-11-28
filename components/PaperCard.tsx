@@ -22,17 +22,21 @@ export default function PaperCard({ p, i = 0, lang, known = {}, save = false }: 
       <strong>{p.subject.toUpperCase()}</strong>
     </span>
   );
+  const pic = <span className="pr-wide" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} wide fallback={head} /> : head}</span>;
+  const t = <span className="pr-t"><b>{loc(lang, p.subject, p.subject_hi)}</b>{meta && <small>{meta}</small>}</span>, y = <span className="pr-y">{p.year}</span>;
+  // lists: subject on the left, year on the right; Saved: the year chip first, then the subject and where it's from
+  const line = save ? <span className="pr-line">{y}{t}</span> : <span className="pr-line">{t}{y}{CHEV}</span>;
+  const href = `/paper/${p.id}`;
+  // prefetch off: a list would otherwise build every paper page in advance (each one reads the database)
+  if (save) return ( // Saved list: the details on the left, the bookmark on the right (a button can't sit inside the link)
+    <article className="prow pr-card pr-saved" style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
+      <Link className="pr-a pr-pic" href={href} prefetch={false} tabIndex={-1} aria-hidden="true">{pic}</Link>
+      <div className="pr-foot"><Link className="pr-a" href={href} prefetch={false}>{line}</Link><SaveButton id={p.id} lang={lang} /></div>
+    </article>
+  );
   return (
     <article className="prow pr-card" style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
-      {/* prefetch off: a list would otherwise build every paper page in advance (each one reads the database) */}
-      <Link className="pr-a" href={`/paper/${p.id}`} prefetch={false}>
-        <span className="pr-wide" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} wide fallback={head} /> : head}</span>
-        <span className="pr-line">
-          <span className="pr-t"><b>{loc(lang, p.subject, p.subject_hi)}</b>{meta && <small>{meta}</small>}</span>
-          <span className="pr-y">{p.year}</span>{!save && CHEV}
-        </span>
-      </Link>
-      {save && <SaveButton id={p.id} lang={lang} />}
+      <Link className="pr-a" href={href} prefetch={false}>{pic}{line}</Link>
     </article>
   );
 }
