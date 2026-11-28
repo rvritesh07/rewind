@@ -249,7 +249,8 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
 
               {/* upload your own paper: one quiet drop area, the camera as a second choice */}
               {!paperId && me && state === "idle" && qs === null && <div className="rv-hello rv-start">
-                <ReviMark size={84} mode="think" tile={false} />
+                {/* the glow eases in: a still copy on top fades away over a couple of seconds, so it never starts with a jump */}
+                <span className="rv-ease"><ReviMark size={68} mode="think" tile={false} /><ReviMark size={68} tile={false} /></span>
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
                 {/* the same pieces as the Upload page: a dashed card with the yellow upload tile, then the camera */}
                 <button type="button" className="rv-drop" onClick={() => fileIn.current?.click()}>
