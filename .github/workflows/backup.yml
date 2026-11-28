@@ -16,8 +16,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Old Supabase copy (only while that project still exists)
         continue-on-error: true
@@ -29,5 +29,5 @@ jobs:
           T=""; for t in categories bodies programs subjects papers exam_notes crawl_sources crawl_items paper_requests saved_papers admins search_log upload_notices push_subs announcements announcement_log ai_questions ai_answers team team_log users auth_keys push_keys; do T="$T --table $t"; done
           wrangler d1 export rewind-db --remote --config d1/wrangler.toml $T --output backup/d1-rewind-db.sql && ls -la backup/d1-rewind-db.sql
       - run: mkdir -p backup && cd backup && zip -qr ../rewind-backup.zip . && cd .. && ls -la rewind-backup.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with: { name: "rewind-backup-${{ github.run_number }}", path: rewind-backup.zip, retention-days: 90 }

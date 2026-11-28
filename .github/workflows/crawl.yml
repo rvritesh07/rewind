@@ -18,9 +18,9 @@ jobs:
         id: ok
         run: if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "Add the SUPABASE_SERVICE_ROLE_KEY secret first"; fi
       - if: steps.ok.outputs.go
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - if: steps.ok.outputs.go
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - if: steps.ok.outputs.go
         run: npm ci
