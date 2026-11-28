@@ -13,7 +13,7 @@ const MAX = 30 * 1024 * 1024; // a bigger PDF isn't worth drawing just for a thu
 const none = (status: number) => new NextResponse(null, { status, headers: { "cache-control": "public, max-age=300, s-maxage=600" } });
 
 export async function GET(req: Request, { params }: { params: { id: string } }) {
-  const wide = new URL(req.url).searchParams.get("v") === "wide"; // the top of the page, wide, for list previews
+  const v = new URL(req.url).searchParams.get("v"); const wide = v === "card" || v === "wide"; // the top of the page, for list cards ("card": the 10:7 picture; a new name so phones drop the older, wider picture they kept)
   const p = await getPaper(params.id);
   if (!p?.file_path) return none(404);
   try {

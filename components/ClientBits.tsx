@@ -146,7 +146,7 @@ export function PaperThumb({ id, fallback, wide = false }: { id: string; fallbac
   const [bad, setBad] = useState(false); const ref = useRef<HTMLImageElement>(null);
   // a picture that failed before the page woke up never fires onError again: check it once on mount
   useEffect(() => { const i = ref.current; if (i && i.complete && i.naturalWidth === 0) setBad(true); }, []);
-  return bad ? <>{fallback}</> : <img ref={ref} src={`/api/thumb/${id}${wide ? "?v=wide" : ""}`} alt="" loading="lazy" decoding="async" width={wide ? 480 : 44} height={wide ? 336 : 58} onError={() => setBad(true)} />;
+  return bad ? <>{fallback}</> : <img ref={ref} src={`/api/thumb/${id}${wide ? "?v=card" : ""}`} alt="" loading="lazy" decoding="async" width={wide ? 480 : 44} height={wide ? 336 : 58} onError={() => setBad(true)} />;
 }
 
 /** The paper's bottom bar on phones (download, save). Steps aside while the page's own download button is on screen,

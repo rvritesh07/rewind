@@ -309,7 +309,7 @@ html[data-ui="sky"] .plist:has(.pr-card) { background: none; border: 0; border-r
 .pr-card { border: 1px solid var(--line) !important; border-radius: 14px; background: var(--surface); overflow: hidden; min-width: 0 }
 .pr-card .pr-a { flex-direction: column; align-items: stretch; gap: 0; padding: 0; height: 100% }
 .pr-wide { display: block; aspect-ratio: 10 / 7; overflow: hidden; background: #fff; border-bottom: 1px solid var(--line) }
-.pr-wide img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block }
+.pr-wide img { width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block } /* never cut the sides of the page */
 .pr-head { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 10px; color: #0B0F19; text-align: center; font-family: var(--nf-tinos), "Times New Roman", serif; background: #fff; overflow: hidden }
 .pr-head b { font-size: 10px; letter-spacing: .05em; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .pr-head i { font-style: normal; font-size: 8.5px; letter-spacing: .04em; font-weight: 700; color: #374151; line-height: 1.3 }
