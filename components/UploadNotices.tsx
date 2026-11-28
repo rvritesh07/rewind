@@ -5,6 +5,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { pushSupported, subscribe } from "@/lib/push";
 import "./notices.css";
+import { useSheetDrag } from "./sheetDrag";
 
 // What happened to the papers a student uploaded — shown as a pop-up wherever they are on Rewind.
 // The database writes a notice when a paper goes live (straight away or after an admin's check), and the upload
@@ -68,6 +69,8 @@ export default function UploadNotices() {
     return () => { document.removeEventListener("keydown", k); document.body.style.overflow = o; };
   });
 
+  const sheet = useRef<HTMLDivElement>(null);
+  const { close: glide } = useSheetDrag(sheet, sheet, close, items.length > 0); // phones: pull down to close
   if (!items.length) return null;
   const pub = items.filter((n) => n.kind === "published");
   const other = items.filter((n) => n.kind !== "published");
@@ -75,9 +78,9 @@ export default function UploadNotices() {
   const one = items.length === 1 ? items[0] : null;
 
   return (
-    <div className="nt-back" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="nt" role="dialog" aria-modal="true" aria-labelledby="nt-h">
-        <button className="nt-x" aria-label="Close" onClick={close}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+    <div className="nt-back" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) glide(); }}>
+      <div ref={sheet} className="nt" role="dialog" aria-modal="true" aria-labelledby="nt-h">
+        <button className="nt-x" aria-label="Close" onClick={glide}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
 
         {pub.length > 0 ? (<>
           <span className="nt-ico ok" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>

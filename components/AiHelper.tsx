@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
 import ReviMark from "./revi/ReviMark";
+import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
 // the typesetter (Markdown + maths) loads only when an answer is shown
@@ -148,15 +149,9 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
     return () => { de.style.overflow = prev; removeEventListener("keydown", k); };
   }, [open]);
 
-  // pull-down to close (phones)
-  const pull = useRef<{ y: number; el: HTMLElement } | null>(null);
-  const pullStart = (e: React.PointerEvent<HTMLDivElement>) => { const el = e.currentTarget.parentElement as HTMLElement; pull.current = { y: e.clientY, el }; e.currentTarget.setPointerCapture(e.pointerId); el.style.transition = "none"; };
-  const pullMove = (e: React.PointerEvent) => { const p = pull.current; if (!p) return; const d = Math.max(0, e.clientY - p.y); p.el.style.transform = `translateY(${d}px)`; };
-  const pullEnd = (e: React.PointerEvent) => {
-    const p = pull.current; if (!p) return; pull.current = null; const d = e.clientY - p.y;
-    p.el.style.transition = "transform .22s ease"; p.el.style.transform = d > 110 ? "translateY(100%)" : "";
-    if (d > 110) setTimeout(() => setOpen(false), 200);
-  };
+  // phones: the sheet is pulled down to close, from its top or from the content scrolled to the top (sheetDrag)
+  const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
+  const { handle, close } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
   const patch = (k: string, v: St) => setSt((s) => ({ ...s, [k]: { ...s[k], ...v } }));
   // A saved answer comes back whole (JSON). A new one streams in as plain text while the AI writes it, and is shown as
   // it arrives (redrawn at most every 50 ms).
@@ -215,14 +210,15 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
         </button>
       </div>
       {ready && open && createPortal(
-        <div className="rv-wrap" onClick={() => setOpen(false)}>
-          <section className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
-            {/* phones: pull the sheet down to close; computers: a small close button */}
-            <div className="rv-pull" aria-hidden="true" onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd}><span className="rv-grip" /></div>
+        <div className="rv-wrap" onClick={close}>
+          <section ref={sheetRef} className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
+            <div className="rv-top" {...handle}>
+            <div className="rv-pull" aria-hidden="true"><span className="rv-grip" /></div>
             <header className="rv-head">
               <div><h2 id="rv-h">Revi</h2><span>{t.who}</span></div>
-              <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)}>{X}</button>
+              <button type="button" className="rv-x" aria-label={t.close} onClick={close}>{X}</button>
             </header>
+            </div>
 
             {me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
@@ -230,7 +226,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button> : null}
             </div>}
 
-            <div className="rv-main">
+            <div className="rv-main" ref={mainRef}>
               {me === false && <div className="rv-hello">
                 <ReviMark size={84} tile={false} />
                 <h3>{t.signT}</h3><p>{t.signS}</p>

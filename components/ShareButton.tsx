@@ -2,7 +2,8 @@
 // One "Share" button for the whole site. Phones (and laptops that support it) get their own share sheet, so people can
 // pick any app — WhatsApp, Instagram, Telegram, Gmail, Nearby Share… Elsewhere a small Rewind sheet offers the
 // common apps and "Copy link".
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSheetDrag } from "./sheetDrag";
 import { createPortal } from "react-dom";
 import type { ShareData } from "@/lib/share";
 
@@ -20,6 +21,7 @@ const Ic = ({ k }: { k: string }) => <svg viewBox="0 0 24 24" width="22" height=
 
 export default function ShareButton({ data, className, label, hi = false, children }: { data: ShareData; className?: string; label?: string; hi?: boolean; children: React.ReactNode }) {
   const [open, setOpen] = useState(false); const [copied, setCopied] = useState(false);
+  const sheet = useRef<HTMLDivElement>(null); const { close: glide } = useSheetDrag(sheet, sheet, () => setOpen(false), open); // phones: pull down to close
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -50,9 +52,9 @@ export default function ShareButton({ data, className, label, hi = false, childr
     <>
       <button type="button" className={className} aria-label={label} aria-haspopup="dialog" onClick={share}>{children}</button>
       {open && createPortal(
-        <div className="shs-wrap" onClick={() => setOpen(false)}>
-          <div className="shs" role="dialog" aria-modal="true" aria-label={hi ? "शेयर करें" : "Share"} onClick={(e) => e.stopPropagation()}>
-            <div className="shs-top"><b>{hi ? "शेयर करें" : "Share"}</b><button type="button" className="shs-x" aria-label={hi ? "बंद करें" : "Close"} onClick={() => setOpen(false)} autoFocus><Ic k="close" /></button></div>
+        <div className="shs-wrap" onClick={glide}>
+          <div ref={sheet} className="shs" role="dialog" aria-modal="true" aria-label={hi ? "शेयर करें" : "Share"} onClick={(e) => e.stopPropagation()}>
+            <div className="shs-top"><b>{hi ? "शेयर करें" : "Share"}</b><button type="button" className="shs-x" aria-label={hi ? "बंद करें" : "Close"} onClick={glide} autoFocus><Ic k="close" /></button></div>
             <div className="shs-apps">
               {apps.map(([k, n, href]) => <a key={k} className={`shs-app shs-${k}`} href={href} target={k === "mail" || k === "sms" ? undefined : "_blank"} rel="noopener" onClick={() => setTimeout(() => setOpen(false), 200)}><span><Ic k={k} /></span>{n}</a>)}
             </div>

@@ -14,6 +14,7 @@ import { donateOn } from "@/lib/site";
 import { pickedLook, setLook, type LookPick } from "@/lib/theme";
 import { openNotify, pushOn, pushSupported, turnOff } from "@/lib/push";
 import ShareButton from "./ShareButton";
+import { useSheetDrag } from "./sheetDrag";
 import { SITE_SHARE } from "@/lib/share";
 
 
@@ -69,7 +70,8 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     if (ev?.prompt) { await ev.prompt(); window.__rwInstall = undefined; setCanInstall(false); return; }
     setTip((x) => (x ? "" : ios ? "ios" : "other"));
   };
-  const btn = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLDivElement>(null); const scrim = useRef<HTMLDivElement>(null);
+  // phones: a bottom sheet, pulled down to close
 
   useEffect(() => {
     const sb = supabase(); if (!sb) { setUser(null); return; } startSync();
@@ -83,6 +85,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     place(); window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true });
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place); };
   }, [open]);
+  const { close: glide } = useSheetDrag(panel, panel, () => setOpen(false), open, () => scrim.current);
   useEffect(() => { setOpen(false); }, [path]);
   // other screens can open this menu (the account page's "Settings & more" row)
   useEffect(() => { const o = () => setOpen(true); addEventListener("rw:menu", o); return () => removeEventListener("rw:menu", o); }, []);
@@ -121,7 +124,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
       <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}><Ic d={I.menu} /></button>
       <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}`} aria-label={t.account}>{av}</Link>
       {ready && createPortal(<>
-      {open && <div className="um-scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
+      {open && <div ref={scrim} className="um-scrim" aria-hidden="true" onClick={glide} />}
       <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
         <span className="um-grip" aria-hidden="true" />
         <div className="um-head">
@@ -139,7 +142,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
             </div>
           )}
           <div className="um-tools">
-            <button type="button" className="um-x" aria-label={t.close} onClick={() => setOpen(false)}><Ic d={I.x} /></button>
+            <button type="button" className="um-x" aria-label={t.close} onClick={glide}><Ic d={I.x} /></button>
           </div>
         </div>
 

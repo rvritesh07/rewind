@@ -763,9 +763,9 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 
 @media (max-width: 640px) {
   .um-btn { height: 38px; padding: 0 3px 0 9px; gap: 6px } .um-av { width: 30px; height: 30px }
-  .um-scrim { display: block; position: fixed; inset: 0; z-index: 79; background: rgba(8,14,32,.45); animation: umfade .2s ease-out }
+  .um-scrim { display: block; position: fixed; inset: 0; z-index: 79; background: rgb(8 14 32 / calc(.45 * var(--sheet-dim, 1))); animation: umfade .25s ease-out }
   @keyframes umfade { from { opacity: 0 } }
-  .um-panel { position: fixed; left: 0; right: 0 !important; bottom: 0; top: auto !important; width: auto; max-height: 88vh; border-radius: 22px 22px 0 0; padding: 6px 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: umup .26s cubic-bezier(.2,.9,.3,1) }
+  .um-panel { position: fixed; left: 0; right: 0 !important; bottom: 0; top: auto !important; width: auto; max-height: 88vh; border-radius: 24px 24px 0 0; padding: 6px 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: umup .42s cubic-bezier(.32,.72,0,1) }
   @keyframes umup { from { transform: translateY(100%) } }
   .um-grip { display: block; width: 40px; height: 5px; border-radius: 99px; background: var(--line); margin: 4px auto 6px }
   .um-x { display: grid }
@@ -1433,7 +1433,12 @@ html.admin-on body { padding-bottom: 0 !important }
 .shs-copy span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; color: var(--ink-2) }
 .shs-copy button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--surface); font-weight: 700; font-size: .85rem; cursor: pointer; white-space: nowrap }
 .shs-copy button svg { width: 16px; height: 16px }
-@media (max-width: 640px) { .shs-wrap { place-items: end stretch; padding: 0 } .shs { width: 100%; border-radius: 22px 22px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) } }
+@media (max-width: 640px) { /* a bottom sheet, pulled down to close (sheetDrag) */
+  .shs-wrap { place-items: end stretch; padding: 0; background: rgb(8 14 32 / calc(.45 * var(--sheet-dim, 1))) }
+  .shs { position: relative; width: 100%; border: 0; border-radius: 24px 24px 0 0; padding: 26px 16px calc(16px + env(safe-area-inset-bottom, 0px)); animation: shsup .42s cubic-bezier(.32,.72,0,1) }
+  .shs::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--line) }
+  @keyframes shsup { from { transform: translateY(100%) } }
+}
 /* the menu's Share row is a button but looks like the other rows */
 .um-list .um-share { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; color: var(--ink); font-weight: 600; font-size: .95rem; cursor: pointer }
 .um-list .um-share > svg { color: var(--ink-2) } .um-list .um-share span { flex: 1 } .um-list .um-share:focus-visible { background: var(--surface-2) } @media (hover: hover) { .um-list .um-share:hover { background: var(--surface-2) }
