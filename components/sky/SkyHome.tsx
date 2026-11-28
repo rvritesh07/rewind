@@ -35,7 +35,7 @@ export default async function SkyHome() {
       <section className="sky-hero">
         <SkyScene />
         <div className="wrap sky-copy">
-          <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every past paper,<br />in one place</>}</h1>
+          <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
           <div className="sky-window">
             <SkySearch lang={lang} />
             <nav className="sky-quick" aria-label={hi ? "लोकप्रिय" : "Popular"}>{popular.map((b) => <Link key={b.id} href={`/papers?body=${b.id}`}>{b.label}</Link>)}</nav>

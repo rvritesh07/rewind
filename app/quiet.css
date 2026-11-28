@@ -103,7 +103,7 @@ html[data-ui="sky"] .pv-page { border: 1px solid var(--line); border-radius: 12p
 }
 
 /* home: same glass search window over the grass; the words around it are shorter and in the one font */
-html[data-ui="sky"] .sky-copy h1 { font-family: var(--f-body); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; font-size: clamp(36px, 6.4vw, 76px) }
+html[data-ui="sky"] .sky-copy h1 { font-family: var(--f-body); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; font-size: clamp(36px, 6.4vw, 76px); margin-bottom: clamp(20px, 3vw, 32px) } /* never touching the search box on short screens */
 html[data-ui="sky"] .sky-greet { font-family: var(--f-body); font-weight: 600; letter-spacing: -.02em }
 html[data-ui="sky"] .sky-ask { border-radius: 28px; padding: 6px 6px 6px 18px }
 html[data-ui="sky"] .sky-ask button { border-radius: 50% }
