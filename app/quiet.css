@@ -323,3 +323,11 @@ html[data-theme="dark"] .pr-wide img { filter: brightness(.92) }
 html[data-ui="sky"] .plist:has(.pr-card) .pr-more { grid-column: 1 / -1; margin-top: -6px; border: 1px dashed var(--line); border-radius: 12px; padding: 10px 16px }
 /* Upload: the drop zone and "Scan with camera" are their own surfaces; no second frame around them */
 html[data-ui="sky"] main.up-page .up-box:has(.up-drop) { border: 0; background: none; padding: 0 }
+/* home: category icons sit flat (no drop shadow); the leaderboard card uses the page's own sky, no grass */
+html[data-ui="sky"] .opt .sw { box-shadow: none }
+html .sky-home .sky-lbcard { margin-bottom: 0; background-position: center 70% }
+.sky-lbcard .sky-lbstat { opacity: .9; margin: -8px 0 16px }
+/* phones: the text runs the full width of the sky cards, so the shade covers it all (white text stays readable on bright clouds) */
+@media (max-width: 760px) { html .sky-home .sky-takeoff::before { background: linear-gradient(180deg, rgba(8, 30, 80, .5), rgba(8, 30, 80, .32)) } }
+/* home: the leaderboard card sits the same distance from the Contribute card as from the section above it */
+html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw, 68px) }
