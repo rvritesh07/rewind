@@ -1,12 +1,10 @@
-// Helpers for GitHub jobs: read and write paper PDFs wherever they live (Supabase Storage or R2).
-// R2 files go through the site's own API with the service role key, so the jobs need no R2 secrets.
-import type { SupabaseClient } from "@supabase/supabase-js";
+// Helpers for GitHub jobs: read and write paper PDFs on R2 through the site's own API (DATA_SYNC_KEY), so the jobs need
+// no R2 secrets.
 
 export const SITE = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://rewind-pyq.vercel.app").replace(/\/$/, "");
-const BUCKET = "papers";
 // trimmed: a key pasted into GitHub with a trailing space or line break must still match
-const KEYS = () => [process.env.DATA_SYNC_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY].map((k) => (k || "").trim()).filter(Boolean);
-/** POST to the site with the jobs' key; if the site refuses it (403), the other key is tried before giving up. */
+const KEYS = () => [process.env.DATA_SYNC_KEY].map((k) => (k || "").trim()).filter(Boolean);
+/** POST to the site with the jobs' key. */
 export async function sitePost(path: string, body: unknown): Promise<Response> {
   let r: Response | null = null;
   for (const k of KEYS()) {
@@ -18,7 +16,7 @@ export async function sitePost(path: string, body: unknown): Promise<Response> {
 }
 export const isR2 = (p: string) => p.startsWith("r2/");
 
-export async function readFile(sb: SupabaseClient, path: string): Promise<Uint8Array> {
+export async function readFile(_sb: unknown, path: string): Promise<Uint8Array> {
   if (isR2(path)) {
     // a short admin-only read link (the public /api/file only serves published papers to real browsers)
     const l = await sitePost("/api/storage/presign", { path, get: true });
@@ -28,9 +26,7 @@ export async function readFile(sb: SupabaseClient, path: string): Promise<Uint8A
     if (!r.ok) throw new Error(`R2 read failed (${r.status})`);
     return new Uint8Array(await r.arrayBuffer());
   }
-  const dl = await sb.storage.from(BUCKET).download(path);
-  if (dl.error) throw dl.error;
-  return new Uint8Array(await dl.data.arrayBuffer());
+  throw new Error(`not on R2: ${path}`); // every paper file lives on R2
 }
 /** Ask the site for an R2 upload link. Returns null when R2 isn't set up on the site yet. */
 export async function presign(path: string): Promise<{ path: string; url: string } | null> {
@@ -44,8 +40,7 @@ export async function putSigned(url: string, bytes: Uint8Array) {
   if (!r.ok) throw new Error(`R2 upload failed (${r.status}) ${(await r.text()).slice(0, 200)}`);
 }
 /** Overwrite a stored file in place. */
-export async function writeFile(sb: SupabaseClient, path: string, bytes: Uint8Array) {
+export async function writeFile(_sb: unknown, path: string, bytes: Uint8Array) {
   if (isR2(path)) { const s = await presign(path); if (!s) throw new Error("R2 not set up on the site"); await putSigned(s.url, bytes); return; }
-  const up = await sb.storage.from(BUCKET).update(path, bytes, { contentType: "application/pdf", upsert: true, cacheControl: "31536000" });
-  if (up.error) throw up.error;
+  throw new Error(`not on R2: ${path}`);
 }

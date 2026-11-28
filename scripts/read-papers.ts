@@ -8,7 +8,6 @@
 //   list <dir> <n>                 pick the next papers and download their PDFs into <dir>
 //   save <engine> <outDir> <dir> [ids]  read the readers' markdown for the papers in <dir>/list.json (or only the ids
 //                                  in the file given) and save it; writes <dir>/retry.txt with the ones still not good
-import { createClient } from "@supabase/supabase-js";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { d1All, d1Batch } from "../lib/d1";
@@ -19,16 +18,15 @@ import { readFile } from "./siteFiles";
 
 const GOOD = 70;
 type Item = { id: string; file_path: string };
-const sb = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://eupclkbqfiwuqregmhfa.supabase.co", process.env.SUPABASE_SERVICE_ROLE_KEY || "x", { auth: { persistSession: false } });
 
 async function list(dir: string, n: number) {
   mkdirSync(join(dir, "in"), { recursive: true });
   // most-opened first; each paper is tried once by the first reader (a row in paper_text marks it tried)
   const rows = await d1All<Item>(`SELECT p.id, p.file_path FROM papers p LEFT JOIN paper_text t ON t.id = p.id
     WHERE p.published AND p.content IS NULL AND p.file_path IS NOT NULL AND t.id IS NULL ORDER BY p.downloads DESC LIMIT ?`, [n]);
-  const got: Item[] = []; const client = sb();
+  const got: Item[] = [];
   for (const r of rows) {
-    try { writeFileSync(join(dir, "in", `${r.id}.pdf`), await readFile(client, r.file_path)); got.push(r); }
+    try { writeFileSync(join(dir, "in", `${r.id}.pdf`), await readFile(null, r.file_path)); got.push(r); }
     catch (e) { console.log("download failed", r.id, (e as Error).message); await note(r.id, "download", null, String((e as Error).message)); }
   }
   writeFileSync(join(dir, "list.json"), JSON.stringify(got));

@@ -1,8 +1,7 @@
 // Shrinks stored paper PDFs with Ghostscript to save free storage space. Runs on GitHub Actions (free).
-//   NEXT_PUBLIC_SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… npx tsx scripts/compress.ts [minutes]
+//   DATA_SYNC_KEY=… npx tsx scripts/compress.ts [minutes]
 // A file is replaced only when the smaller copy opens, has the same number of pages and saves at least 15%.
 // Every paper is tried once (papers.compressed_at), so new uploads are picked up on the next run.
-import { createClient } from "@supabase/supabase-js";
 import { coreClient } from "../lib/coreDb";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -12,10 +11,9 @@ import { join } from "node:path";
 import { getDocumentProxy } from "unpdf";
 import { readFile, writeFile } from "./siteFiles";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !key) { console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY"); process.exit(1); }
+if (!process.env.DATA_SYNC_KEY) { console.error("Set DATA_SYNC_KEY"); process.exit(1); }
 // catalogue and paper tables are on Cloudflare D1 now (lib/coreDb); files, sign-in and the rest still via Supabase
-const sb = coreClient(null, createClient(url, key, { auth: { persistSession: false } }));
+const sb = coreClient(null);
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
 const mb = (n: number) => `${(n / 1048576).toFixed(2)} MB`;
 

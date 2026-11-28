@@ -6,7 +6,7 @@ on:
     inputs:
       rebuild_search: { description: "Also rebuild the old database search index (tens of thousands of writes; only after paper_catalog changes)", type: boolean, default: false }
   push: { branches: [main], paths: ["d1/schema.sql"] }
-concurrency: { group: d1-copy, cancel-in-progress: false }
+concurrency: { group: d1-schema, cancel-in-progress: false }
 jobs:
   schema:
     runs-on: ubuntu-latest

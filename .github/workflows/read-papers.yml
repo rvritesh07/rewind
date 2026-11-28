@@ -17,8 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       TS: node --conditions=react-server --import tsx scripts/read-papers.ts
     steps:

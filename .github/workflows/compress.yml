@@ -10,8 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
     steps:
       - uses: actions/checkout@v5

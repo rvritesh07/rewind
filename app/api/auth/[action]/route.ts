@@ -94,6 +94,7 @@ export async function POST(req: Request, { params }: { params: { action: string 
         if (b.name !== undefined) await d1Run("UPDATE users SET full_name = ? WHERE id = ?", [String(b.name).trim().slice(0, 80) || null, c.sub]);
         const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401);
       }
+      // shortcut: the last call to Supabase; remove (and the NEXT_PUBLIC_SUPABASE_* settings) after 31 January 2027, when old sessions are gone
       case "exchange": { // a session from the old sign-in service (Supabase) → a Rewind session, once, so nobody is signed out by the move
         const t = String(b.access_token || ""), rt = String((b as { refresh_token?: string }).refresh_token || ""); if (!t && !rt) return fail("Please sign in again.", 401);
         if (await tooMany([`ex:ip:${ipOf(req)}`], 20)) return fail(SLOW, 429);

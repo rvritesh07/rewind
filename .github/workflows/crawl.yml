@@ -8,15 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       NEXT_PUBLIC_SITE_URL: https://rewind-pyq.vercel.app
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - name: Check secrets
         id: ok
-        run: if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "Add the SUPABASE_SERVICE_ROLE_KEY secret first"; fi
+        run: if [ -n "$DATA_SYNC_KEY" ]; then echo "go=1" >> $GITHUB_OUTPUT; else echo "Add the DATA_SYNC_KEY secret first"; fi
       - if: steps.ok.outputs.go
         uses: actions/checkout@v5
       - if: steps.ok.outputs.go

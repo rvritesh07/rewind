@@ -1,7 +1,7 @@
 name: Backup
 # The whole Cloudflare D1 database (papers, catalogue, accounts, team, saved papers, requests, notifications — everything
-# Rewind keeps) as a private download on this run's page, kept 90 days. While the old Supabase project still answers,
-# its copy is added too. Runs every Sunday, by hand, or by changing .github/backup-now.
+# Rewind keeps) as a private download on this run's page, kept 90 days. Runs every Sunday, by hand, or by changing
+# .github/backup-now.
 on:
   workflow_dispatch: {}
   schedule: [{ cron: "23 21 * * 0" }]
@@ -11,17 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - name: Old Supabase copy (only while that project still exists)
-        continue-on-error: true
-        run: node scripts/backup.mjs backup
       - name: Cloudflare D1 (whole database as SQL)
         # table by table: D1 can't export a database that has a search (virtual) table in one go
         run: |

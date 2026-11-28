@@ -15,7 +15,6 @@ import StatusBox from "@/components/StatusBox";
 import AppShell from "@/components/AppShell";
 import { HumanGate } from "@/components/Turnstile";
 import { SITE } from "@/lib/site";
-import { isConfigured } from "@/lib/supabase";
 import { getCategories, getFacets } from "@/lib/data";
 import { getLang } from "@/lib/lang";
 import { cookies } from "next/headers";
@@ -48,8 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <LookKeeper />
-        {isConfigured ? (
-          <>
+        <>
             <a className="skip" href="#content">{lang === "hi" ? "मुख्य सामग्री पर जाएँ" : "Skip to content"}</a>
             <Header cats={cats} lang={lang} />
             <div id="content" tabIndex={-1}>{children}</div>
@@ -59,15 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <UploadNotices />
             <PushPrompt lang={lang} />
             <AppShell /><HumanGate /><StatusBox />
-          </>
-        ) : (
-          <main className="wrap"><div className="setup-box">
-            <h1>Connect your database</h1>
-            <p>Rewind reads every board, course, subject and paper from Supabase. Add these environment variables and restart:</p>
-            <ul><li><code>NEXT_PUBLIC_SUPABASE_URL</code></li><li><code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></li><li><code>NEXT_PUBLIC_SITE_URL</code></li></ul>
-            <p>Then run <code>supabase/schema.sql</code> once and add your data from <code>/admin</code>. Full steps are in the README.</p>
-          </div></main>
-        )}
+        </>
       </body>
     </html>
   );
