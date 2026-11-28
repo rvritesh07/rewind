@@ -6,13 +6,13 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type MiniSearch from "minisearch";
 import type { Facet, Filters, Paper } from "./types";
+import { d1Batch } from "./d1";
 import { capPerList, closest, findGroups, groups, makeIndex, type Group } from "./paperSearch";
 
-type Packed = { v: 1; subs: string[]; vars: string[]; langs: string[]; ids: string[]; rows: number[] }; // rows: 6 per paper
-const STEP = 6;
+import { facetsFrom, STEP, type Names, type Packed } from "./catalogFromIndex";
 type Fetch = <T>(fn: string, args?: Record<string, unknown>, ms?: number) => Promise<T | undefined>;
 
-async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<string, string> }> {
+async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<string, string>; names?: Names }> {
   const p: Packed = { v: 1, subs: [], vars: [], langs: [], ids: [], rows: [] }; const ix = new Map<string[], Map<string, number>>();
   const at = (list: string[], k: string) => { const m = ix.get(list) || ix.set(list, new Map()).get(list)!; let i = m.get(k); if (i === undefined) { i = list.length; list.push(k); m.set(k, i); } return i; };
   for (let from = 0; from < 500_000; from += 5000) {
@@ -21,13 +21,31 @@ async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<strin
     for (const r of page) { p.ids.push(r.id); p.rows.push(at(p.subs, r.subject_id), r.year, at(p.vars, r.variant), at(p.langs, r.language), r.memory_based ? 1 : 0, (r.f ? 1 : 0) | (r.c ? 2 : 0)); }
     if (page.length < 5000) break;
   }
-  const ex = (await fromD1<{ id: string; code: string | null; conducted_by: string | null }[]>("subject_extra", {}, 15000)) || [];
-  return { index: p, extra: Object.fromEntries(ex.map((x) => [x.id, [x.code, x.conducted_by].filter(Boolean).join(" ")])) };
+  // the names of every switched-on category, board, class and subject: ~2k small rows, read with the list (one round trip)
+  const got = await d1Batch([
+    { sql: "SELECT id FROM categories WHERE active" },
+    { sql: "SELECT id, category_id c, name n, COALESCE(short_name, name) s, name_hi h, conducted_by cb FROM bodies WHERE active" },
+    { sql: "SELECT id, body_id b, name n, name_hi h FROM programs WHERE active" },
+    { sql: "SELECT id, program_id g, name n, name_hi h, code FROM subjects WHERE active" },
+  ]).catch((e) => { console.error("catalog names:", (e as Error).message); return null; });
+  if (!got) { // names unavailable: the list still works for search (the finder keeps its older catalog)
+    const ex = (await fromD1<{ id: string; code: string | null; conducted_by: string | null }[]>("subject_extra", {}, 15000)) || [];
+    return { index: p, extra: Object.fromEntries(ex.map((x) => [x.id, [x.code, x.conducted_by].filter(Boolean).join(" ")])), names: undefined };
+  }
+  const [cats, bodies, progs, subs] = got as [{ id: string }[], { id: string; c: string; n: string; s: string; h: string | null; cb: string | null }[], { id: string; b: string; n: string; h: string | null }[], { id: string; g: string; n: string; h: string | null; code: string | null }[]];
+  const live = new Set(cats.map((c) => c.id)); const B = new Map(bodies.filter((b) => live.has(b.c)).map((b) => [b.id, b]));
+  const G = new Map(progs.filter((g) => B.has(g.b)).map((g) => [g.id, g]));
+  const names: Names = {};
+  for (const x of subs) { const g = G.get(x.g); const b = g && B.get(g.b); if (!g || !b) continue;
+    names[x.id] = [b.c, b.id, b.n, b.s, b.h, g.id, g.n, g.h, x.n, x.h]; }
+  const extra = Object.fromEntries(subs.map((x) => { const g = G.get(x.g), b = g && B.get(g.b); return [x.id, [x.code, b?.cb].filter(Boolean).join(" ")]; }));
+  return { index: p, extra, names };
 }
+
 
 /** The cached copy for this catalog stamp (Vercel's data cache; ~0.5 MB). Throws if D1 can't give it. */
 export const cachedIndex = (fromD1: Fetch, stamp: string) =>
-  unstable_cache(() => read(fromD1), ["paper-index-v1", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
+  unstable_cache(() => read(fromD1), ["paper-index-v2", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
 
 // built once per server instance and stamp: the search index and the lookups
 let memo: { key: string; ms: MiniSearch<Group>; groups: Map<string, Group>; bySub: Map<string, Group> } | null = null;

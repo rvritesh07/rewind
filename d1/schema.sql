@@ -55,3 +55,23 @@ CREATE VIRTUAL TABLE IF NOT EXISTS paper_fts USING fts5(id UNINDEXED, search, to
 -- enough to show, so a paper is tried once and the question search can still use the text later
 CREATE TABLE IF NOT EXISTS paper_text (id TEXT PRIMARY KEY, engine TEXT NOT NULL, pages INTEGER, chars INTEGER, questions INTEGER, score INTEGER,
   text TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+
+-- The site's "has the catalog changed?" check: one number, moved by these triggers whenever a published paper or a
+-- board, class, subject or category changes. Checking it costs 1 read (the old check counted every paper, ~12k reads),
+-- so the site can look every few minutes and show new papers within ~5 minutes. Downloads and pending uploads don't move it.
+CREATE TABLE IF NOT EXISTS catalog_version (id INTEGER PRIMARY KEY CHECK (id = 1), v INTEGER NOT NULL DEFAULT 0);
+INSERT OR IGNORE INTO catalog_version (id, v) VALUES (1, 0);
+CREATE TRIGGER IF NOT EXISTS cv_paper_add AFTER INSERT ON papers WHEN NEW.published BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_paper_del AFTER DELETE ON papers WHEN OLD.published BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_paper_edit AFTER UPDATE OF published, subject_id, year, variant, language, memory_based, file_path, content ON papers
+  WHEN NEW.published OR OLD.published BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_subject_add AFTER INSERT ON subjects BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_subject_edit AFTER UPDATE ON subjects BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_subject_del AFTER DELETE ON subjects BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_program_add AFTER INSERT ON programs BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_program_edit AFTER UPDATE ON programs BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_program_del AFTER DELETE ON programs BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_body_add AFTER INSERT ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_body_edit AFTER UPDATE ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_body_del AFTER DELETE ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+CREATE TRIGGER IF NOT EXISTS cv_cat_edit AFTER UPDATE ON categories BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;

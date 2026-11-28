@@ -43,3 +43,12 @@ test("a word search shows 3 papers per list, then how many more", async () => {
   const out = capPerList([2026, 2025, 2024, 2023, 2022].map((y) => row("jam", y)).concat([row("gate", 2026)]), 3);
   assert.deepEqual(out.map((r) => `${r.p.subject_id}${r.p.year}${r.p.more ? "+" + r.p.more : ""}`), ["jam2026", "jam2025", "jam2024+2", "gate2026"]);
 });
+test("the finder's catalog is built from the cached paper list", async () => {
+  const { facetsFrom } = await import("../lib/catalogFromIndex");
+  // papers: subject s1 2024 ×2, s1 2023, s2 2024, and one whose subject is switched off (no name)
+  const index = { v: 1 as const, subs: ["s1", "s2", "off"], vars: ["Main exam"], langs: ["English"], ids: ["a", "b", "c", "d", "e"],
+    rows: [0, 2024, 0, 0, 0, 1, 0, 2024, 0, 0, 0, 1, 0, 2023, 0, 0, 0, 1, 1, 2024, 0, 0, 0, 1, 2, 2024, 0, 0, 0, 1] };
+  const nm = (s: string): [string, string, string, string, null, string, string, null, string, null] => ["boards", "jac", "Jharkhand Academic Council", "JAC", null, "jac12", "Class 12", null, s, null];
+  const f = facetsFrom({ index, names: { s1: nm("Physics"), s2: nm("Chemistry") } });
+  assert.deepEqual(f.map((x) => `${x.subject} ${x.year} ${x.n}`), ["Physics 2024 2", "Physics 2023 1", "Chemistry 2024 1"]);
+});
