@@ -1,0 +1,44 @@
+import "server-only";
+// One Revi answer from Google Gemini, streamed: onText gets each new piece as it is written, so the student watches
+// the answer appear instead of waiting for all of it. The fast model goes first (it starts writing in a second or two);
+// a model that hasn't started within 8 seconds is dropped for the next one.
+const KEY = () => process.env.GEMINI_API_KEY || process.env.rewind_API_Key || process.env.REWIND_API_KEY;
+export const streamEnabled = () => Boolean(KEY());
+
+export async function streamAnswer(system: string, user: string, onText: (t: string) => void, budgetMs = 90_000): Promise<{ model: string; tried?: string } | { error: string; partial: boolean }> {
+  const key = KEY(); if (!key) return { error: "no AI key set", partial: false };
+  const deadline = Date.now() + budgetMs; const errs: string[] = []; let sent = false;
+  for (const model of [...new Set([process.env.GEMINI_ANSWER_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"].filter(Boolean) as string[])]) {
+    const left = deadline - Date.now(); if (left < 8000) break;
+    const ctl = new AbortController(); let t = setTimeout(() => ctl.abort(), Math.min(left, 8000)); // until the first words
+    const writing = () => { clearTimeout(t); t = setTimeout(() => ctl.abort(), deadline - Date.now()); };
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", signal: ctl.signal, cache: "no-store",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 4096, thinkingConfig: /2\.5/.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: "low" } } }) });
+      if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); errs.push(`${model}: ${j?.error?.message || `HTTP ${r.status}`}`); continue; }
+      const rd = r.body.getReader(); const dec = new TextDecoder(); let buf = "", finish = "";
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i: number;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line.startsWith("data:")) continue;
+          try {
+            const j = JSON.parse(line.slice(5)); const cand = j?.candidates?.[0];
+            for (const p of cand?.content?.parts || []) if (!p.thought && p.text) { if (!sent) writing(); onText(p.text); sent = true; }
+            if (cand?.finishReason) finish = cand.finishReason;
+          } catch { /* a partial line */ }
+        }
+      }
+      if (sent) return { model, ...(errs.length ? { tried: errs.join(" | ") } : {}) };
+      errs.push(`${model}: empty answer (${finish || "no text"})`);
+    } catch (e) {
+      errs.push(`${model}: ${(e as Error).name === "AbortError" ? "took too long" : (e as Error).message}`);
+      if (sent) return { error: errs.join(" | "), partial: true }; // cut off half way: don't start again on top of it
+    } finally { clearTimeout(t); }
+  }
+  return { error: errs.join(" | ") || "no model answered", partial: sent };
+}

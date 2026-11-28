@@ -13,16 +13,18 @@ import "./revi/revi.css";
 const Md = dynamic(() => import("./revi/Md"), { ssr: false, loading: () => <p className="rv-mdwait" aria-hidden="true"><i /><i /><i /></p> });
 
 type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
-type A = { answer: string; steps: string[]; tip: string };
-type St = { a?: A; fresh?: boolean; busy?: boolean; err?: string; open?: boolean; reported?: boolean; copied?: boolean };
+// md: an answer key in Markdown (current); answer/steps/tip: answers saved before that
+type A = { md?: string; answer?: string; steps?: string[]; tip?: string };
+type St = { a?: A; fresh?: boolean; busy?: boolean; live?: boolean; err?: string; open?: boolean; reported?: boolean; copied?: boolean };
+const ERR_MARK = "[[revi:error]]"; // a streamed answer that broke off ends with this (app/api/ai)
 
 const T = {
   en: {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — Rewind's paper buddy", who: "Rewind's paper buddy",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
-    solveAll: "Solve the whole paper", pause: "Pause", answered: (a: number, b: number) => `${a} of ${b} answered`,
-    ask: "Ask Revi", busy: "Working it out…", hide: "Hide answer", again: "Show answer",
-    ans: "Answer", how: "How to get there", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
+    pause: "Pause", cont: "Continue", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`,
+    ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
+    ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     readingPaper: "Reading this paper", readingYours: "Reading your paper", firstTime: "The first read takes about a minute. After that it's instant for everyone.",
     page: (a: number, b: number) => `Part ${a} of ${b}`,
@@ -35,9 +37,9 @@ const T = {
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — Rewind का पेपर साथी", who: "Rewind का पेपर साथी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
-    solveAll: "पूरा पेपर हल करें", pause: "रोकें", answered: (a: number, b: number) => `${b} में से ${a} हल`,
-    ask: "Revi से पूछें", busy: "सोच रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
-    ans: "उत्तर", how: "कैसे हल करें", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
+    pause: "रोकें", cont: "जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`,
+    ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
+    ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं", firstTime: "पहली बार लगभग एक मिनट लगता है। उसके बाद सबके लिए तुरंत खुलेगा।",
     page: (a: number, b: number) => `भाग ${a} / ${b}`,
@@ -135,7 +137,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       setQs(j.questions || []); setState("idle");
     } catch { setState("error"); }
   };
-  const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); };
+  const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // the page behind stays still while the sheet is open; Esc closes
@@ -156,30 +158,52 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
     if (d > 110) setTimeout(() => setOpen(false), 200);
   };
   const patch = (k: string, v: St) => setSt((s) => ({ ...s, [k]: { ...s[k], ...v } }));
-  const solve = async (q: Q): Promise<boolean> => {
+  // A saved answer comes back whole (JSON). A new one streams in as plain text while the AI writes it, and is shown as
+  // it arrives (redrawn at most every 50 ms).
+  const solve = async (q: Q): Promise<"go" | "stop"> => { // "stop": signed out or over today's limit, so the rest wait
     patch(q.key, { busy: true, err: "", open: true });
     try {
       const r = await api("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key }) });
-      if (r.status === 401) { setMe(false); patch(q.key, { busy: false }); return false; }
-      const j = await r.json();
-      if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status !== 429 && r.status !== 503; }
-      patch(q.key, { busy: false, a: j.answer as A, fresh: true }); return true;
-    } catch { patch(q.key, { busy: false, err: t.retry }); return false; }
+      if (r.status === 401) { setMe(false); patch(q.key, { busy: false }); return "stop"; }
+      if ((r.headers.get("content-type") || "").includes("json")) {
+        const j = await r.json();
+        if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status === 429 || r.status === 503 ? "stop" : "go"; }
+        patch(q.key, { busy: false, a: j.answer as A, fresh: true }); return "go";
+      }
+      const rd = r.body!.getReader(); const dec = new TextDecoder(); let md = "", last = 0;
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        md += dec.decode(value, { stream: true });
+        if (Date.now() - last > 50) { last = Date.now(); patch(q.key, { busy: false, live: true, a: { md: md.replace(ERR_MARK, "") } }); }
+      }
+      const broke = md.includes(ERR_MARK); md = md.replace(ERR_MARK, "").trim();
+      if (!md) { patch(q.key, { busy: false, live: false, a: undefined, err: t.retry }); return "go"; }
+      patch(q.key, { busy: false, live: false, a: { md }, err: broke ? t.cut : "" }); return "go";
+    } catch { patch(q.key, { busy: false, live: false, err: t.retry }); return "go"; }
   };
-  const toggle = (q: Q) => { const s = st[q.key]; if (s?.a) patch(q.key, { open: !s.open, fresh: false }); else if (!s?.busy) solve(q); };
+  // The whole paper is answered as soon as Revi opens, like an answer key: three questions at a time, top to bottom
+  // (saved answers arrive at once; new ones are written live).
   const all = async () => {
     if (!qs) return; stop.current = false; setRunning(true);
-    for (const q of qs) { if (stop.current) break; if (st[q.key]?.a) { patch(q.key, { open: true }); continue; } if (!(await solve(q))) break; }
+    const todo = qs.filter((q) => !st[q.key]?.a || st[q.key]?.err); let next = 0;
+    const lane = async () => { while (!stop.current && next < todo.length) { if ((await solve(todo[next++])) === "stop") stop.current = true; } };
+    await Promise.all([lane(), lane(), lane()]);
     setRunning(false);
   };
+  const started = useRef("");
+  useEffect(() => {
+    const k = paperId || up;
+    if (open && me && state === "idle" && qs?.length && k && started.current !== k) { started.current = k; void all(); }
+  }, [open, me, state, qs, paperId, up]); // eslint-disable-line react-hooks/exhaustive-deps
   const report = (q: Q) => { patch(q.key, { reported: true }); api("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key, report: true }) }).catch(() => {}); };
   const copy = async (q: Q, a: A) => {
-    const txt = `Q${q.n}. ${q.text}\n\n${a.answer}${a.steps.length ? `\n\n${a.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : ""}${a.tip ? `\n\n${a.tip}` : ""}\n\n— Revi on Rewind`;
+    const body = a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}` : ""}${a.tip ? `\n\n${a.tip}` : ""}`;
+    const txt = `Q${q.n}. ${q.text}\n\n${body}\n\n— Revi on Rewind`;
     try { await navigator.clipboard.writeText(txt); patch(q.key, { copied: true }); setTimeout(() => patch(q.key, { copied: false }), 1600); } catch { /* ignore */ }
   };
 
   const done = qs ? qs.filter((q) => st[q.key]?.a).length : 0;
-  const anyBusy = Object.values(st).some((s) => s.busy);
+  const anyBusy = Object.values(st).some((s) => s.busy || s.live);
   const pct = prog && prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
 
   return (
@@ -187,7 +211,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}${away && !nudge ? " away" : ""}`}>
         {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
         <button type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
-          <ReviMark size={56} mode={anyBusy || state === "loading" ? "think" : "still"} /><span className="rv-fab-tag">Revi</span>
+          <ReviMark size={56} mode="think" /><span className="rv-fab-tag">Revi</span>
         </button>
       </div>
       {ready && open && createPortal(
@@ -195,13 +219,16 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
           <section className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
             {/* phones: pull the sheet down to close; computers: a small close button */}
             <div className="rv-pull" aria-hidden="true" onPointerDown={pullStart} onPointerMove={pullMove} onPointerUp={pullEnd} onPointerCancel={pullEnd}><span className="rv-grip" /></div>
-            <button type="button" className="rv-x rv-xfloat" aria-label={t.close} onClick={() => setOpen(false)}>{X}</button>
-            <h2 id="rv-h" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Revi</h2>
+            <header className="rv-head">
+              <ReviMark size={32} mode={anyBusy || state === "loading" ? "think" : "still"} />
+              <div><h2 id="rv-h">Revi</h2><span>{t.who}</span></div>
+              <button type="button" className="rv-x" aria-label={t.close} onClick={() => setOpen(false)}>{X}</button>
+            </header>
 
             {me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
-              <div className="rv-count"><b>{t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
-              {running ? <button type="button" className="rv-btn ghost" onClick={() => { stop.current = true; }}>{t.pause}</button>
-                : done < qs.length ? <button type="button" className="rv-btn" onClick={all}>{t.solveAll}</button> : null}
+              <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
+              {running ? <button type="button" className="rv-link" onClick={() => { stop.current = true; }}>{t.pause}</button>
+                : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button> : null}
             </div>}
 
             <div className="rv-main">
@@ -238,7 +265,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
               {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={44} tile={false} />{t.none}</div>}
 
               {state === "idle" && qs && qs.length > 0 && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
-                <li key={q.key} className={`rv-q${s.a && s.open ? " open" : ""}`}>
+                <li key={q.key} className="rv-q">
                   {head && q.section && <h3 className="rv-sec">{q.section}</h3>}
                   <div className="rv-qrow">
                     <span className="rv-n">Q{q.n.replace(/^Q\.?\s*/i, "")}</span>
@@ -247,20 +274,21 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                       {q.options?.length ? <ol className="rv-opts" type="a">{q.options.map((o, k) => <li key={k}>{o}</li>)}</ol> : null}
                       <div className="rv-qfoot">
                         {q.marks ? <span className="rv-meta">{t.marks(q.marks)}</span> : null}{q.figure && <span className="rv-meta">{t.fig}</span>}
-                        <button type="button" className={`rv-ask${s.busy ? " busy" : ""}${s.a ? " has" : ""}`} disabled={s.busy} aria-expanded={!!(s.a && s.open)} onClick={() => toggle(q)}>
-                          {s.busy ? <><ReviMark size={18} tile={false} mode="think" />{t.busy}</> : s.a ? (s.open ? t.hide : t.again) : <><ReviMark size={18} tile={false} />{t.ask}</>}
-                        </button>
                       </div>
-                      {s.err && !s.busy && <p className="rv-err">{s.err}</p>}
-                      {s.a && s.open && <div className="rv-ans">
-                        <Md text={s.a.answer} reveal={s.fresh} />
-                        {s.a.steps.length > 0 && <div className="rv-work"><span className="rv-lbl">{t.how}</span><ol className="rv-steps">{s.a.steps.map((x, k) => <li key={k}><Md text={x} reveal={s.fresh} from={4 + k} /></li>)}</ol></div>}
-                        {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b><Md text={s.a.tip.replace(/^\s*(remember|tip|note|याद रखें)\s*[:\-–—]\s*/i, "")} /></aside>}
-                        <div className="rv-acts">
+                      {s.busy && <div className="rv-ans"><span className="rv-lbl">{t.ans}</span><p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p></div>}
+                      {s.a && <div className={`rv-ans${s.live ? " live" : ""}`} aria-live={s.live ? "polite" : undefined}>
+                        <span className="rv-lbl">{t.ans}</span>
+                        {s.a.md !== undefined ? <Md text={s.a.md} /> : <>
+                          <Md text={s.a.answer || ""} reveal={s.fresh} />
+                          {!!s.a.steps?.length && <div className="rv-work"><span className="rv-lbl">{t.how}</span><ol className="rv-steps">{s.a.steps.map((x, k) => <li key={k}><Md text={x} reveal={s.fresh} from={4 + k} /></li>)}</ol></div>}
+                          {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b><Md text={s.a.tip.replace(/^\s*(remember|tip|note|याद रखें)\s*[:\-–—]\s*/i, "")} /></aside>}
+                        </>}
+                        {!s.live && <div className="rv-acts">
                           <button type="button" onClick={() => copy(q, s.a!)}>{s.copied ? t.copied : t.copy}</button>
                           <button type="button" disabled={s.reported} onClick={() => report(q)}>{s.reported ? t.reported : t.report}</button>
-                        </div>
+                        </div>}
                       </div>}
+                      {s.err && !s.busy && !s.live && <p className="rv-err">{s.err} <button type="button" className="rv-link" onClick={() => void solve(q)}>{t.retry}</button></p>}
                     </div>
                   </div>
                 </li>); })}</ol>}

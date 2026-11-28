@@ -5,7 +5,7 @@
 type Row = Record<string, unknown>;
 export interface AiEnv { DB: D1Database; AI?: { run(model: string, input: unknown): Promise<unknown> }; GROQ_API_KEY?: string }
 
-const V = 2; // bump when the prompt changes enough that saved answers should be made again
+const V = 3; // bump when the prompt changes enough that saved answers should be made again (3: Markdown answer keys, {md})
 const DAILY_CAP = 4000; // new answers per day for the whole site — a safety net for the free allowances
 
 let ready = false;
@@ -66,24 +66,62 @@ async function ask(env: AiEnv, msgs: Msg[], maxTokens: number): Promise<{ data: 
   }
   throw new Error(`no model answered: ${errs.join("; ")}`);
 }
+/** Ask the models in order for plain text (a Markdown answer). */
+async function askText(env: AiEnv, msgs: Msg[], maxTokens: number): Promise<{ text: string; model: string }> {
+  const errs: string[] = [];
+  for (const m of MODELS) {
+    try {
+      let text = "";
+      if (m.via === "groq") {
+        if (!env.GROQ_API_KEY) continue;
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST", headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" },
+          body: JSON.stringify({ model: m.id, messages: msgs, temperature: 0.2, max_completion_tokens: maxTokens, reasoning_effort: "medium" }),
+        });
+        if (!r.ok) { errs.push(`${m.via}/${m.name} ${r.status}`); continue; }
+        const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
+        text = j.choices?.[0]?.message?.content || "";
+      } else {
+        if (!env.AI) continue;
+        text = cfText(await env.AI.run(m.id, { instructions: msgs[0].content, input: msgs[1].content, reasoning: { effort: "medium" } }));
+      }
+      if (text.trim()) return { text, model: `${m.name}@${m.via}` };
+      errs.push(`${m.via}/${m.name} empty`);
+    } catch (e) { errs.push(`${m.via}/${m.name} ${(e as Error).message.slice(0, 80)}`); }
+  }
+  throw new Error(`no model answered: ${errs.join("; ")}`);
+}
 function parse(t: string): Row | null {
   if (!t) return null; const s = t.indexOf("{"), e = t.lastIndexOf("}");
   if (s < 0 || e <= s) return null;
   try { return JSON.parse(t.slice(s, e + 1)) as Row; } catch { return null; }
 }
 
-const SOLVE = `You are a patient, accurate teacher helping an Indian student revise from a previous year exam paper.
-Answer the question you are given. Reply with ONLY a JSON object:
-{"answer": "...", "steps": ["...", "..."], "tip": "..."}
-- "answer": the answer the way a top student writes it in the exam, at the length the marks deserve (about 30 words per mark). Multiple choice: start with the option in bold, e.g. "**(b) 4.5 N**", then one line on why. A question with parts (a), (b)...: give each part a bold line of its own, e.g. "**(a) Define a function**", then its answer below. End a numerical answer with the result in bold.
-- "steps": for numericals and derivations only — the working, in order, one step per item. Empty list for theory.
-- "tip": one short line — a formula to remember or a common mistake. Empty string if nothing useful.
-- Format with light Markdown: **bold** for key terms and results, "- " bullet points for features/points, "1. " for sequences, a small table (| a | b |) for differences/comparisons. Separate paragraphs with a blank line. No # headings, no HTML, no code blocks.
-- Write ALL maths in LaTeX: inline as $...$ (e.g. $\\frac{dy}{dx} = 3x^2$, $P_t = 7.80$), an important equation on its own line as $$...$$. Use \\times, \\sqrt{}, ^, _ — never "x²" or "√". Money stays as text: Rs. 50.
-- This is JSON: every backslash must be written twice (\\\\frac, \\\\times).
-- Answer in the same language as the question (Hindi questions in Hindi).
-- If the question depends on a diagram or data you cannot see, solve what you can and say plainly what you assumed.
-- Be correct above all. If you are unsure, say so in the tip instead of guessing confidently.`;
+// The same rules as lib/revi/prompt.ts (SOLVE_MD) on the website, which streams answers from Gemini; these models are the
+// fallback when that is busy. Change both together.
+const SOLVE = `You are Revi. Write the answer a top teacher would put in the answer key for this exam question: correct, direct, and easy for a student to learn and write in the exam.
+
+Style
+- Start with the answer itself. Never restate the question. No greetings, no filler, no "I hope this helps".
+- Plain, simple sentences a student can write in the exam.
+- Length follows the marks: 1 mark → one line; 2 marks → two to four sentences; 3–4 marks → a short structured answer; 5 or more → a full answer in points.
+
+By kind of question
+- Multiple choice, fill in the blank, assertion–reason: one line — the option in bold, e.g. "**(b) Self-motivation**", then " — " and a few words on why, only when that helps.
+- True or false: "**True.**" or "**False.**" and one short reason.
+- Define / what is: one sentence with the key term in **bold**, one sentence on what it means or why it matters, then "Example: …".
+- List / name / give steps: a numbered list, one short point per line.
+- Explain / discuss / why: a one-line answer first, then "- " points, each starting with the key idea in **bold**.
+- Differences or comparisons: a table (| … | … |).
+- Numericals and derivations: the formula on its own line as $$…$$, the working as numbered steps with the numbers put in, and the final answer in **bold** with its unit.
+- Data laid out in rows and columns (a probability table, a frequency table): a table.
+- Questions with parts (a), (b), (c) or (i), (ii): each part on its own, starting with "**(a)**", answered fully.
+
+Maths: LaTeX only — inline $…$, an important formula on its own line as $$…$$. Use \\times, \\frac{}{}, \\sqrt{}, ^ and _. Words, units and plain numbers stay as normal text outside $…$ ("150 km", "2.5 hours", Rs. 50); use LaTeX only for formulas and calculations.
+Language: answer in the language of the question (a Hindi question gets a Hindi answer).
+If the question needs a diagram or data you cannot see, say in one line what you assumed, then answer.
+If the textbook could accept a different option, or the question is unclear, end with one line starting "Note:".
+Be correct above all. Never invent facts, names or numbers.`;
 
 const SPLIT = `You are given the raw text of an exam question paper (text extracted from a PDF, so line breaks may be messy).
 List every question in it, in order. Reply with ONLY a JSON object:
@@ -175,24 +213,32 @@ export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: s
   const used = await env.DB.prepare("SELECT n FROM ai_daily WHERE day = ?").bind(day).first<{ n: number }>();
   if ((used?.n || 0) >= DAILY_CAP) return { busy: true };
   const q = a.q;
-  const body = [
+  const input = [
     a.subject || a.level ? `Paper: ${[a.subject, a.level].filter(Boolean).join(", ")}` : "",
     `Question ${q.n}${q.marks ? ` (${q.marks} marks)` : ""}:`, q.text,
     q.options?.length ? `Options:\n${q.options.map((o, i) => `(${String.fromCharCode(97 + i)}) ${o}`).join("\n")}` : "",
     q.figure ? "(This question has a diagram in the paper that you cannot see.)" : "",
   ].filter(Boolean).join("\n");
-  const { data, model } = await ask(env, [{ role: "system", content: SOLVE }, { role: "user", content: body }], 3000);
-  const answer = {
-    answer: fixTex(String(data.answer || "")).slice(0, 8000),
-    steps: Array.isArray(data.steps) ? (data.steps as unknown[]).map((x) => fixTex(String(x))).filter(Boolean).slice(0, 20) : [],
-    tip: typeof data.tip === "string" ? fixTex(data.tip).slice(0, 400) : "",
-  };
-  if (!answer.answer) throw new Error("empty answer");
+  const { text, model } = await askText(env, [{ role: "system", content: SOLVE }, { role: "user", content: input }], 4000);
+  const answer = { md: text.trim().slice(0, 12000) };
+  if (!answer.md) throw new Error("empty answer");
   await env.DB.batch([
     env.DB.prepare("INSERT INTO ai_answers (paper_id, qkey, v, answer, model) VALUES (?, ?, ?, ?, ?) ON CONFLICT(paper_id, qkey) DO UPDATE SET v = excluded.v, answer = excluded.answer, model = excluded.model, reports = 0, created_at = datetime('now')").bind(a.paper_id, key, V, JSON.stringify(answer), model),
     env.DB.prepare("INSERT INTO ai_daily (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day),
   ]);
   return { answer, model, saved: false };
+}
+
+/** An answer the website streamed from its own model: kept like any other, so the next student gets it at once. */
+export async function save(env: AiEnv, a: { paper_id: string; qkey: string; md: string; model?: string }) {
+  await ensure(env.DB);
+  const md = String(a.md || "").trim().slice(0, 12000); if (!md) return { ok: false };
+  const day = new Date().toISOString().slice(0, 10);
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO ai_answers (paper_id, qkey, v, answer, model) VALUES (?, ?, ?, ?, ?) ON CONFLICT(paper_id, qkey) DO UPDATE SET v = excluded.v, answer = excluded.answer, model = excluded.model, reports = 0, created_at = datetime('now')").bind(a.paper_id, String(a.qkey), V, JSON.stringify({ md }), String(a.model || "")),
+    env.DB.prepare("INSERT INTO ai_daily (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day),
+  ]);
+  return { ok: true };
 }
 
 /** A model that forgets to double a backslash turns \\frac into a form-feed + "rac", \\times into a tab + "imes" …: put them back. */

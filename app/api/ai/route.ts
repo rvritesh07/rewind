@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { getPaper, getPaperContent } from "@/lib/data";
 import { allowNew, startPdf, storedPdf, svc, userOf, type Q, type Read } from "@/lib/aiServer";
 import type { PaperContent, Part } from "@/lib/rebuild/types";
+import { waitUntil } from "@vercel/functions";
+import { SOLVE_MD, solveInput } from "@/lib/revi/prompt";
+import { streamAnswer, streamEnabled } from "@/lib/revi/stream";
 
 // "Solve with AI". The browser only names a paper and a question; the question text always comes from our own copy
 // of the paper, so this can't be used as a free general-purpose chatbot. Saved answers are free and unlimited; making
@@ -36,6 +39,13 @@ async function questionsOf(id: string, req: Request | null, uid = ""): Promise<G
   return { ...(await startPdf(id, await storedPdf(paper.file_path))), paper };
 }
 
+// the panel shows "try again" when a streamed answer ends with this
+const ERR = "\n\n[[revi:error]]";
+async function made(ctx: object) {
+  const m = await svc<{ answer?: unknown; busy?: boolean }>("solve", { ...ctx, make: true });
+  if (m.busy) return fail("Lots of students are using the AI today. Please try again tomorrow.", 503);
+  return NextResponse.json(m);
+}
 const fail = (msg: string, status = 400) => NextResponse.json({ error: msg }, { status, headers: { "cache-control": "no-store" } });
 
 const out = (r: Read) => r.questions ? { questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) }
@@ -70,8 +80,26 @@ export async function POST(req: Request) {
     const saved = await svc<{ answer?: unknown; missing?: boolean }>("solve", ctx);
     if (saved.answer) return NextResponse.json(saved);
     if (!(await allowNew(req, "answer", uid))) return fail("You've used today's AI limit. Saved answers still open — try new ones tomorrow.", 429);
-    const made = await svc<{ answer?: unknown; busy?: boolean }>("solve", { ...ctx, make: true });
-    if (made.busy) return fail("Lots of students are using the AI today. Please try again tomorrow.", 503);
-    return NextResponse.json(made);
+    if (!streamEnabled()) return made(ctx);
+    // A new answer is streamed: plain text, piece by piece, as the AI writes it (the panel shows it live), then saved
+    // so the next student gets it instantly. If the AI fails before writing anything, the Cloudflare models answer.
+    const enc = new TextEncoder(); let gone = false;
+    const stream = new ReadableStream({
+      cancel() { gone = true; }, // the student closed Revi: the answer is still finished and saved
+      start(c) {
+        const put = (t: string) => { if (gone) return; try { c.enqueue(enc.encode(t)); } catch { gone = true; } };
+        waitUntil((async () => {
+          let md = "";
+          const r = await streamAnswer(SOLVE_MD, solveInput(q, { subject: ctx.subject, level: ctx.level }), (t) => { md += t; put(t); });
+          if ("model" in r) await svc("save", { paper_id: id, qkey, md, model: r.model }).catch((e) => console.error("ai save", (e as Error).message));
+          else if (!r.partial) {
+            try { const m = await svc<{ answer?: { md?: string }; busy?: boolean }>("solve", { ...ctx, make: true }); put(m.answer?.md || ERR); }
+            catch { put(ERR); }
+          } else put(ERR);
+          try { c.close(); } catch { /* already closed */ }
+        })());
+      },
+    });
+    return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
   } catch (e) { console.error("ai solve", (e as Error).message); return fail("The AI couldn't answer this one right now. Please try again in a minute.", 503); }
 }

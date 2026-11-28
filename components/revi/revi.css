@@ -26,7 +26,6 @@
 @media (hover: hover) { .rv-fab:hover .rv-fab-tag { opacity: 1; translate: 0 -50% } }
 .rv-nudge { position: relative; display: flex; align-items: center; margin-bottom: 14px; max-width: 230px; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--rv-card-sh); overflow: hidden; animation: rvpop .35s cubic-bezier(.3,1.3,.5,1) both }
-.rv-nudge::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--rv-grad) }
 .rv-nudge button { border: 0; background: none; color: var(--ink); font: 600 .88rem var(--f-body); padding: 11px 4px 11px 14px; text-align: left; cursor: pointer; line-height: 1.3 }
 .rv-nudge .rv-nudge-x { padding: 8px 10px; color: var(--ink-3); display: grid } .rv-nudge-x svg { width: 15px; height: 15px }
 @keyframes rvpop { from { opacity: 0; transform: translateY(8px) scale(.97) } }
@@ -35,80 +34,79 @@
 html.admin-on .rv-dock { display: none }
 @media (prefers-reduced-motion: reduce) { .rv-mark *, .rv-nudge { animation: none !important } .rv-fab { transition: none } }
 
-/* ---- the panel ---- */
-.rv-wrap { position: fixed; inset: 0; z-index: 110; background: rgba(10,16,40,.38); backdrop-filter: blur(2px); display: flex; justify-content: flex-end; animation: rvfade .18s ease-out }
+/* ---- the panel: flat and quiet — one surface, hairlines between questions, colour only where it means something ---- */
+.rv-wrap { position: fixed; inset: 0; z-index: 110; background: rgba(10,16,40,.32); display: flex; justify-content: flex-end; animation: rvfade .18s ease-out }
 @keyframes rvfade { from { opacity: 0 } }
-.rv-sheet { position: relative; width: min(540px, 100%); height: 100%; display: flex; flex-direction: column; color: var(--ink);
-  background: linear-gradient(180deg, var(--sky-tint, var(--surface-2)) 0, var(--bg) 320px) var(--bg); box-shadow: -24px 0 60px -30px rgba(8,14,32,.6); animation: rvin .26s cubic-bezier(.2,.8,.2,1) }
+.rv-sheet { position: relative; width: min(560px, 100%); height: 100%; display: flex; flex-direction: column; color: var(--ink); background: var(--surface);
+  box-shadow: -20px 0 50px -30px rgba(8,14,32,.5); animation: rvin .26s cubic-bezier(.2,.8,.2,1) }
 @keyframes rvin { from { transform: translateX(36px); opacity: 0 } }
-.rv-grip { display: none }
-.rv-pull { display: none }
-.rv-xfloat { position: absolute; top: 12px; right: 12px; z-index: 2 }
-.rv-sheet { padding-top: 48px }
-.rv-x { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink-2); display: grid; place-items: center; cursor: pointer }
-@media (hover: hover) {
-.rv-x:hover { color: var(--ink); background: var(--surface) }}
+.rv-grip, .rv-pull { display: none }
+.rv-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--line) }
+.rv-head > div { flex: 1; min-width: 0; display: grid; line-height: 1.2 }
+html .rv-wrap .rv-head h2 { margin: 0; font: 650 1.02rem var(--f-body); letter-spacing: -.01em; color: var(--ink) }
+.rv-head span { font-size: .8rem; color: var(--ink-3) }
+.rv-x { width: 36px; height: 36px; flex: none; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer }
+@media (hover: hover) { .rv-x:hover { background: var(--surface-2); color: var(--ink) } }
 
-.rv-bar { display: flex; align-items: center; gap: 14px; margin: 12px 18px 4px; padding: 12px 12px 12px 16px; border-radius: 18px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); box-shadow: var(--rv-card-sh) }
-.rv-count { flex: 1; min-width: 0; display: grid; gap: 7px } .rv-count b { font-size: .82rem; font-weight: 600; color: var(--ink-2) }
-.rv-track { display: block; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden } .rv-track i { display: block; height: 100%; background: var(--rv-grad); border-radius: inherit; transition: width .4s }
+.rv-bar { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line) }
+.rv-count { flex: 1; min-width: 0; display: grid; gap: 6px } .rv-count b { font-size: .8rem; font-weight: 600; color: var(--ink-2) }
+.rv-track { display: block; height: 3px; border-radius: 99px; background: var(--surface-2); overflow: hidden } .rv-track i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .4s }
+.rv-link { border: 0; background: none; padding: 6px 2px; font: 600 .86rem var(--f-body); color: var(--ink); cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line) }
+@media (hover: hover) { .rv-link:hover { text-decoration-color: currentColor } }
 
-.rv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: var(--brand-ink);
-  font: 600 .9rem var(--f-body); cursor: pointer; white-space: nowrap; box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--brand) 70%, transparent) }
-.rv-btn:active { transform: translateY(1px); box-shadow: none }
-.rv-btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none } @media (hover: hover) { .rv-btn.ghost:hover { border-color: var(--ink-3) }}
+.rv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--ink); color: var(--surface);
+  font: 600 .92rem var(--f-body); cursor: pointer; white-space: nowrap }
+.rv-btn:active { transform: translateY(1px) }
+.rv-btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line) } @media (hover: hover) { .rv-btn.ghost:hover { border-color: var(--ink-3) }}
 .rv-btn.big { height: 50px; font-size: 1rem; padding: 0 20px; width: 100% }
 
-.rv-main { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 10px 18px 28px }
-.rv-foot { padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px)); font-size: .75rem; color: var(--ink-3); text-align: center }
+.rv-main { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 0 20px 24px }
+.rv-foot { padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)); font-size: .74rem; color: var(--ink-3); text-align: center; border-top: 1px solid var(--line) }
 
-/* questions: one soft card each */
-.rv-sheetlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
-.rv-sec { margin: 10px 4px 0; font: 600 .74rem var(--f-body); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3) }
-.rv-q > .rv-sec { margin-bottom: 10px }
-.rv-qrow { display: block; background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 20px; padding: 16px 16px 14px; box-shadow: var(--rv-card-sh); transition: box-shadow .2s }
-.rv-q.open .rv-qrow { box-shadow: 0 24px 50px -30px rgba(30,79,216,.45) }
-.rv-n { display: inline-block; margin-bottom: 8px; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font: 700 .74rem var(--f-body); letter-spacing: .02em }
-.rv-qt { margin: 0; white-space: pre-wrap; line-height: 1.55; font-size: .95rem; color: var(--ink) }
-.rv-q:not(.open) .rv-qt { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden }
-.rv-opts { margin: 8px 0 0; padding-left: 22px; font-size: .9rem; color: var(--ink-2); line-height: 1.5 }
-.rv-qfoot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px }
-.rv-meta { font-size: .76rem; color: var(--ink-3) } .rv-meta + .rv-meta::before { content: "· " }
-.rv-ask { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--line));
-  background: color-mix(in srgb, var(--brand) 7%, var(--surface)); color: var(--brand); font: 600 .86rem var(--f-body); cursor: pointer; transition: background .15s, transform .12s }
-@media (hover: hover) {
-.rv-ask:hover { background: color-mix(in srgb, var(--brand) 12%, var(--surface)) }} .rv-ask:disabled { cursor: progress }
-.rv-ask.has { padding: 0 14px; background: transparent; color: var(--ink-2); border-color: var(--line) }
-.rv-err { margin: 8px 0 0; font-size: .82rem; color: var(--pen, #C0392B) }
+/* questions: a plain list, a hairline between them */
+.rv-sheetlist { list-style: none; margin: 0; padding: 0 }
+.rv-sec { margin: 22px 0 2px; font: 600 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3) }
+.rv-q + .rv-q .rv-qrow { border-top: 1px solid var(--line) }
+.rv-q > .rv-sec + .rv-qrow { border-top: 0 }
+.rv-qrow { padding: 18px 0 }
+.rv-n { display: block; margin-bottom: 6px; font: 600 .78rem var(--f-body); color: var(--ink-3) }
+.rv-qt { margin: 0; white-space: pre-wrap; line-height: 1.55; font-size: .97rem; font-weight: 600; color: var(--ink) } /* the question in bold, its answer below — like an answer key */
+.rv-opts { margin: 8px 0 0; padding-left: 22px; font-size: .92rem; color: var(--ink-2); line-height: 1.55 }
+.rv-qfoot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px } .rv-qfoot:empty { display: none }
+.rv-meta { font-size: .78rem; color: var(--ink-3) } .rv-meta + .rv-meta::before { content: "· " }
+.rv-ask { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 9px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: 600 .84rem var(--f-body); cursor: pointer; transition: border-color .15s, background .15s }
+@media (hover: hover) { .rv-ask:hover { border-color: var(--ink-3) } } .rv-ask:disabled { cursor: progress; color: var(--ink-2) }
+.rv-ask.has { padding: 0 13px; color: var(--ink-2) }
+.rv-err { margin: 10px 0 0; font-size: .82rem; color: var(--pen, #C0392B) } .rv-err .rv-link { font-size: .82rem; color: var(--ink) }
 
-/* the answer, inside the card */
-.rv-ans { position: relative; margin-top: 14px; padding-top: 14px; animation: rvwrite .3s ease-out }
-.rv-ans::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--rv-grad); opacity: .5 }
-@keyframes rvwrite { from { opacity: 0; transform: translateY(-4px) } }
-.rv-lbl { display: block; margin: 14px 0 6px; font: 600 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3) } .rv-ans > .rv-lbl:first-of-type { margin-top: 0 }
+/* the answer: a quiet panel under its question */
+.rv-ans { margin-top: 14px; padding: 14px 16px 12px; border-radius: 14px; background: var(--bg); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); animation: rvwrite .25s ease-out }
+@keyframes rvwrite { from { opacity: 0; transform: translateY(-3px) } }
+.rv-lbl { display: block; margin: 0 0 8px; font: 600 .7rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3) }
+.rv-work .rv-lbl { margin-top: 14px }
+/* while it is being written: a soft caret after the last line */
+.rv-ans.live .md > :last-child::after { content: ""; display: inline-block; width: .5em; height: 1.05em; margin-left: 2px; vertical-align: -.15em; border-radius: 2px; background: var(--ink-3); animation: rvcaret 1s steps(1) infinite }
+@keyframes rvcaret { 50% { opacity: 0 } }
 .rv-steps { list-style: none; margin: 0; padding: 0; counter-reset: rvs; display: grid; gap: 8px }
-.rv-steps li { position: relative; counter-increment: rvs; padding-left: 32px; line-height: 1.55; font-size: .95rem; color: var(--ink) }
-.rv-steps li::before { content: counter(rvs); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 8px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font: 700 .74rem var(--f-body) }
-.rv-tip { position: relative; margin: 14px 0 0; padding: 12px 14px 12px 16px; border-radius: 14px; background: color-mix(in srgb, #FFC928 10%, var(--surface)); font-size: .9rem; line-height: 1.5; color: var(--ink); overflow: hidden }
-.rv-tip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, #FFC928, #2F6BEA) }
-.rv-tip b { display: block; font: 600 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .1em; color: #9A6B00; margin-bottom: 3px }
-:root[data-theme="dark"] .rv-tip b { color: #FFD43B }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-tip b { color: #FFD43B } }
-.rv-acts { display: flex; gap: 8px; margin-top: 12px }
-.rv-acts button { height: 30px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: transparent; font: 600 .78rem var(--f-body); color: var(--ink-2); cursor: pointer }
-@media (hover: hover) {
-.rv-acts button:hover { color: var(--ink); border-color: var(--ink-3) }} .rv-acts button:disabled { cursor: default; opacity: .7 }
+.rv-steps li { position: relative; counter-increment: rvs; padding-left: 26px; line-height: 1.55; font-size: .95rem; color: var(--ink) }
+.rv-steps li::before { content: counter(rvs) "."; position: absolute; left: 0; top: 0; font-weight: 650; color: var(--ink-2) }
+.rv-tip { margin: 14px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.5; color: var(--ink) }
+.rv-tip b { display: block; font: 600 .7rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin-bottom: 3px }
+.rv-acts { display: flex; gap: 4px; margin-top: 10px; margin-left: -8px }
+.rv-acts button { height: 30px; padding: 0 8px; border-radius: 8px; border: 0; background: transparent; font: 600 .78rem var(--f-body); color: var(--ink-3); cursor: pointer }
+@media (hover: hover) { .rv-acts button:hover { color: var(--ink); background: var(--surface-2) }} .rv-acts button:disabled { cursor: default }
 
 /* hello (upload), reading and notes */
-.rv-hello, .rv-read, .rv-note { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 34px 12px 16px }
-html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 400 2.1rem/1.05 var(--nf-instrument), var(--nf-source-serif), Georgia, serif; color: var(--ink) }
+.rv-hello, .rv-read, .rv-note { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 40px 12px 16px }
+html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 650 1.4rem/1.2 var(--f-body); letter-spacing: -.015em; color: var(--ink) }
 .rv-hello p { margin: 0; max-width: 34ch; color: var(--ink-2); line-height: 1.55 }
 .rv-pick { display: grid; gap: 10px; width: min(330px, 100%); margin-top: 12px }
 .rv-tips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
-.rv-tips li { font-size: .76rem; color: var(--ink-2); padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line) }
-.rv-read b { font-size: 1.05rem; margin-top: 8px } .rv-read small { color: var(--ink-3); max-width: 34ch; line-height: 1.5 }
-.rv-tapebar { width: min(260px, 100%); height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden }
-.rv-tapebar i { display: block; height: 100%; background: var(--rv-grad); border-radius: inherit; transition: width .5s }
+.rv-tips li { font-size: .76rem; color: var(--ink-2); padding: 4px 10px; border-radius: 999px; background: var(--surface-2) }
+.rv-read b { font-size: 1.02rem; margin-top: 8px } .rv-read small { color: var(--ink-3); max-width: 34ch; line-height: 1.5 }
+.rv-tapebar { width: min(240px, 100%); height: 3px; border-radius: 99px; background: var(--surface-2); overflow: hidden }
+.rv-tapebar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .5s }
 .rv-tapebar i.loop { width: 35%; animation: rvloop 1.4s ease-in-out infinite }
 @keyframes rvloop { 0% { margin-left: -35% } 100% { margin-left: 100% } }
 .rv-note { color: var(--ink-2); line-height: 1.5 } .rv-note .rv-btn { margin-top: 4px }
@@ -116,15 +114,13 @@ html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 400 2.1rem/1.05 var(--nf-ins
 
 @media (max-width: 640px) {
   .rv-wrap { align-items: flex-end }
-  .rv-sheet { height: 92dvh; border-radius: 24px 24px 0 0; animation: rvup .28s cubic-bezier(.2,.8,.2,1) }
+  .rv-sheet { height: 92dvh; border-radius: 20px 20px 0 0; animation: rvup .28s cubic-bezier(.2,.8,.2,1) }
   @keyframes rvup { from { transform: translateY(40px); opacity: 0 } }
-  .rv-pull { display: block; position: absolute; top: 0; left: 0; right: 0; height: 30px; z-index: 2; touch-action: none; cursor: grab }
-  .rv-grip { display: block; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--line) }
-  .rv-xfloat { top: 10px; right: 10px; z-index: 3 }
-  .rv-sheet { padding-top: 20px }
-    .rv-bar { margin: 10px 12px 2px } .rv-main { padding: 8px 12px 24px }
-  .rv-qrow { padding: 14px 14px 12px; border-radius: 18px }
-  .rv-qfoot .rv-ask { margin-left: 0 }
+  .rv-pull { display: block; position: absolute; top: 0; left: 0; right: 0; height: 18px; z-index: 2; touch-action: none; cursor: grab }
+  .rv-grip { display: block; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 4px; background: var(--line) }
+  .rv-head { padding: 18px 12px 12px 16px }
+  .rv-bar { padding: 10px 16px } .rv-main { padding: 0 16px 24px }
+  .rv-ans { padding: 12px 14px 10px }
 }
 a.rv-btn { text-decoration: none }
 
@@ -138,12 +134,12 @@ a.rv-btn { text-decoration: none }
 @media (max-width: 640px) { body:has(.pact) .rv-dock:not(.any) { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) } }
 
 /* ---- typeset answers (components/revi/Md) ---- */
-.md { font-size: 1rem; line-height: 1.68; color: var(--ink); overflow-wrap: anywhere }
+.md { font-size: 1rem; line-height: 1.68; color: var(--ink); overflow-wrap: break-word }
 .md p { margin: 0 0 .7em } .md > :last-child > :last-child, .md > :last-child { margin-bottom: 0 }
 .md strong { font-weight: 650; color: var(--ink) }
 .md .md-h { margin: 1.1em 0 .35em; font: 650 1.02rem/1.35 var(--f-body); color: var(--ink); letter-spacing: -.005em }
 .md > .md-h:first-child, .md > .md-in:first-child .md-h { margin-top: 0 }
-.md ul, .md ol { margin: .2em 0 .8em; padding-left: 1.35em } .md li { margin: .3em 0 } .md li::marker { color: var(--ink-3) }
+.md ul, .md ol { margin: .2em 0 .8em; padding-left: 1.35em } .md ul { list-style: disc } .md ol { list-style: decimal } .md li { margin: .3em 0 } .md li::marker { color: var(--ink-3) }
 .md ol > li::marker { font-weight: 650; color: var(--ink-2) }
 .md li > ul, .md li > ol { margin: .25em 0 .3em }
 .md hr { border: 0; height: 1px; margin: 1.1em 0; background: var(--line) }
@@ -152,6 +148,8 @@ a.rv-btn { text-decoration: none }
 .md-math { margin: .5em 0 .9em; padding: .5em .2em; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch }
 .md-math .katex-display { margin: 0 }
 .md .katex { font-size: 1.06em } .md-im .katex { white-space: nowrap }
+/* a long piece of inline maths scrolls on its own instead of pushing the answer off the screen */
+.md-im { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; -webkit-overflow-scrolling: touch }
 .md-tbl { margin: .3em 0 1em; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px }
 .md-tbl table { width: 100%; border-collapse: collapse; font-size: .92rem }
 .md-tbl th, .md-tbl td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top }
