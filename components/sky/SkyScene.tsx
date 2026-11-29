@@ -59,13 +59,14 @@ export default function SkyScene() {
       if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) html.classList.add("rw-grass");   // only when the live grass really drew; else the painted grass stays
       if (reduce) return;
       const check = () => {
-        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
+        const covered = !!document.documentElement.dataset.sheets; // a sheet (Revi, menu, share…) covers the page: rest (components/sheetDrag)
+        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && !covered && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
         const hr = hero.getBoundingClientRect(), hv = !document.hidden && hr.bottom > 0;
         if (sky) hv ? sky.start() : sky.stop();
       };
       let rt = 0; const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => { sky?.resize(); ctls.forEach((x) => x.c.resize()); check(); }, 200); };
-      addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); check();
-      cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); });
+      addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); addEventListener("rw-cover", check); check();
+      cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); removeEventListener("rw-cover", check); });
     })();
     const mo = new MutationObserver(() => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

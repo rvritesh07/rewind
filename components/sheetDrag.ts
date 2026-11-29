@@ -18,9 +18,19 @@ export function useSheetDrag(sheet: RefObject<HTMLElement>, scroller: RefObject<
     const wrap = dim ? dim() : el.parentElement;
     if (wrap) { wrap.style.transition = ms ? `background-color ${ms}ms ${ease}` : "none"; wrap.style.setProperty("--sheet-dim", String(Math.max(0, 1 - d / (el.offsetHeight || 1)))); }
   };
-  const away = useCallback(() => { // glide down and close
+  const closing = useRef(false);
+  const away = useCallback(() => { // glide down from where it is, then close
     const el = sheet.current; if (!el || !isPhone()) { onClose(); return; }
-    set(el.offsetHeight + 20, 260, "cubic-bezier(.3,.6,.4,1)"); setTimeout(onClose, 250);
+    if (closing.current) return; closing.current = true;
+    // Web Animations, not a CSS transition: on phones the transition was reset half way by the browser after a tap on the
+    // close button (the sheet slid back up and then vanished), and a fixed 250 ms timer cut it off on a busy phone.
+    const from = new DOMMatrix(getComputedStyle(el).transform).m42 || 0, to = el.offsetHeight + 20;
+    el.getAnimations().forEach((a) => a.cancel()); // the opening rise, if it's still running
+    const wrap = dim ? dim() : el.parentElement;
+    wrap?.animate([{ backgroundColor: getComputedStyle(wrap).backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 260, easing: "ease-out", fill: "forwards" });
+    const a = el.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], { duration: 260, easing: "cubic-bezier(.3,.6,.4,1)", fill: "forwards" });
+    let done = false; const fin = () => { if (done) return; done = true; onClose(); };
+    a.onfinish = fin; setTimeout(fin, 700); // closed even if the phone never finishes drawing it
   }, [onClose]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = (y: number) => { g.current = { y0: y, y, t: performance.now(), v: 0, on: true }; };
@@ -37,7 +47,18 @@ export function useSheetDrag(sheet: RefObject<HTMLElement>, scroller: RefObject<
   };
 
   // a sheet that is hidden rather than removed (the account menu) opens next time where it should
-  useEffect(() => { if (!open) set(0); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (open) return; closing.current = false; set(0);
+    const el = sheet.current; el?.getAnimations().forEach((a) => { if (a instanceof Animation && !(a instanceof CSSTransition) && !(a instanceof CSSAnimation)) a.cancel(); });
+    const wrap = el && (dim ? dim() : el.parentElement); wrap?.getAnimations().forEach((a) => { if (!(a instanceof CSSTransition) && !(a instanceof CSSAnimation)) a.cancel(); });
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // while a sheet covers the page, the home page's live grass rests (components/sky/SkyScene): drawing it kept the
+  // phone too busy to answer the close button or start the glide at once
+  useEffect(() => {
+    if (!open || !isPhone()) return;
+    const h = document.documentElement; h.dataset.sheets = String(Number(h.dataset.sheets || 0) + 1); dispatchEvent(new Event("rw-cover"));
+    return () => { const n = Number(h.dataset.sheets || 1) - 1; if (n > 0) h.dataset.sheets = String(n); else delete h.dataset.sheets; dispatchEvent(new Event("rw-cover")); };
+  }, [open]);
 
   // the top of the sheet (handle and header): pointer events, except on its buttons
   const handle = {

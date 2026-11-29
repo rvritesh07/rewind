@@ -1,7 +1,7 @@
 "use client";
 import { db } from "@/lib/db/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type Cat = { id: string; name: string; name_hi: string | null; sort: number; active: boolean };
 export type Body = { id: string; category_id: string; kind: string; name: string; short_name: string | null; name_hi: string | null; conducted_by: string | null; state: string | null; district: string | null; aishe_code: string | null; university_type: string | null; website: string | null; source: string | null; active: boolean };
@@ -58,8 +58,16 @@ export function parseCSV(text: string): Record<string, string>[] {
 export const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 export const nul = (s?: string | null) => (s && s.trim() ? s.trim() : null);
 
+// A done message fades away after a few seconds (it stayed until the next action); a problem stays until it's read,
+// and progress ("Working… 3 of 9", "carrying on…") stays while the work runs.
 export function Msg({ m }: { m: { ok: boolean; t: string } | null }) {
-  return m ? <div className={`msg ${m.ok ? "ok" : "err"}`}>{m.t}</div> : null;
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    setGone(false); if (!m?.ok || /…|\.\.\.$/.test(m.t)) return;
+    const id = setTimeout(() => setGone(true), Math.min(12_000, 4000 + m.t.length * 40)); // longer messages stay a little longer
+    return () => clearTimeout(id);
+  }, [m]);
+  return m && !gone ? <div className={`msg ${m.ok ? "ok" : "err"}`} role={m.ok ? "status" : "alert"}>{m.t}</div> : null;
 }
 
 // One date style everywhere in admin: "18 Nov 2026" / "18 Nov 2026, 10:53"
