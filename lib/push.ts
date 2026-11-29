@@ -50,14 +50,18 @@ export function shouldOffer() {
 }
 export function later() { try { localStorage.setItem(LATER, String(Date.now())); } catch { /* private mode */ } markAsked(); }
 
-/** Switch on: the phone's own Allow box when it hasn't decided; "blocked" when only the phone's settings can allow it. */
-export async function turnOn(token?: string): Promise<"on" | "blocked" | "off"> {
+/** Switch on: the phone's own Allow box when it hasn't decided; "blocked" when only the phone's settings can allow it.
+ *  Call it straight from the tap: the Allow box is asked for before anything else is awaited, because browsers show it
+ *  only while the tap is fresh (it used to wait for the sign-in first, and some phones then refused it as "blocked"). */
+export async function turnOn(token?: () => Promise<string | undefined>): Promise<"on" | "blocked" | "off"> {
   if (!pushSupported()) return "off";
+  const asked = Notification.permission === "default" ? Notification.requestPermission() : Promise.resolve(Notification.permission);
   markAsked(); setOffFlag(false);
-  const p = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+  const p = await asked;
   if (p === "denied") return "blocked";
   if (p !== "granted") return "off";
-  if (token) await subscribe(token).catch(() => false);
+  const tk = await token?.().catch(() => undefined);
+  if (tk) await subscribe(tk).catch(() => false);
   return "on";
 }
 /** Switch off for this phone: stop the subscription here and on the server. */

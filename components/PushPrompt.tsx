@@ -8,14 +8,14 @@ import { supabase } from "@/lib/supabase";
 import "./pushprompt.css";
 
 const T = {
-  en: { t: "Turn on notifications?", s: "Know when your paper goes live and new papers arrive.", on: "Turn on", no: "Not now", bt: "Notifications are blocked", bs: "Allow them in your settings:", check: "I've turned them on", still: "Still off — follow the steps above, then try again.", done: "Notifications are on", close: "Close" },
-  hi: { t: "नोटिफ़िकेशन चालू करें?", s: "आपका पेपर लाइव होने और नए पेपर आने पर पता चलेगा।", on: "चालू करें", no: "अभी नहीं", bt: "नोटिफ़िकेशन बंद हैं", bs: "सेटिंग्स में ऐसे चालू करें:", check: "मैंने चालू कर दिया", still: "अभी भी बंद है — ऊपर के स्टेप करें, फिर दोबारा देखें।", done: "नोटिफ़िकेशन चालू हैं", close: "बंद करें" },
+  en: { t: "Turn on notifications?", s: "Know when your paper goes live and new papers arrive.", on: "Turn on", no: "Not now", bt: "Notifications are blocked", done: "Notifications are on" },
+  hi: { t: "नोटिफ़िकेशन चालू करें?", s: "आपका पेपर लाइव होने और नए पेपर आने पर पता चलेगा।", on: "चालू करें", no: "अभी नहीं", bt: "नोटिफ़िकेशन बंद हैं", done: "नोटिफ़िकेशन चालू हैं" },
 };
 const QUIET = /^\/(admin|account|upload\/done)/; // never interrupt sign-in or the admin panel
 
 export default function PushPrompt({ lang }: { lang: string }) {
   const t = lang === "hi" ? T.hi : T.en; const path = usePathname() || "/";
-  const [view, setView] = useState<"" | "ask" | "blocked" | "done">(""); const [still, setStill] = useState(false);
+  const [view, setView] = useState<"" | "ask" | "blocked" | "done">("");
   const token = useCallback(async () => (await supabase()?.auth.getSession())?.data.session?.access_token, []);
 
   // a signed-in phone that allows notifications: keep its address on the server (also covers allowing before signing in)
@@ -32,7 +32,8 @@ export default function PushPrompt({ lang }: { lang: string }) {
     return () => clearTimeout(id);
   }, [path]);
   // Menu → Notifications asks for the same flow
-  const start = useCallback(async () => { setStill(false); const r = await turnOn(await token()); setView(r === "on" ? "done" : r === "blocked" ? "blocked" : ""); }, [token]);
+  // the phone's Allow box first, straight from the tap (lib/push turnOn)
+  const start = useCallback(async () => { const r = await turnOn(token); setView(r === "on" ? "done" : r === "blocked" ? "blocked" : ""); }, [token]);
   useEffect(() => { const f = () => { void start(); }; addEventListener("rw-notify", f); return () => removeEventListener("rw-notify", f); }, [start]);
   // back from the phone's settings: check again on its own
   useEffect(() => {
@@ -51,11 +52,10 @@ export default function PushPrompt({ lang }: { lang: string }) {
         <div className="pp-txt"><b className="pp-t">{t.t}</b><span>{t.s}</span></div>
         <div className="pp-acts"><button type="button" className="pp-no" onClick={() => { later(); setView(""); }}>{t.no}</button><button type="button" className="pp-on" onClick={() => void start()}>{t.on}</button></div>
       </> : <>
-        <div className="pp-txt"><b className="pp-t">{t.bt}</b><span>{t.bs}</span>
-          <ol className="pp-steps">{howToAllow(lang === "hi").map((x) => <li key={x}>{x}</li>)}</ol>
-          {still && <span className="pp-still">{t.still}</span>}</div>
-        <div className="pp-acts"><button type="button" className="pp-no" onClick={() => { later(); setView(""); }}>{t.close}</button>
-          <button type="button" className="pp-on" onClick={() => { if (Notification.permission === "granted") void start(); else setStill(true); }}>{t.check}</button></div>
+        {/* the browser has blocked Rewind: no website can show the Allow box again, so one line on where to allow it;
+            coming back with it allowed turns them on by itself (the visibilitychange check above) */}
+        <div className="pp-txt"><b className="pp-t">{t.bt}</b><span>{howToAllow(lang === "hi").join(" → ")}</span></div>
+        <div className="pp-acts"><button type="button" className="pp-on" onClick={() => { later(); setView(""); }}>OK</button></div>
       </>}
     </div>
   );
