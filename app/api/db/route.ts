@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getPapersByIds } from "@/lib/data";
 import { RPCS, TABLES, type Spec } from "@/lib/db/spec";
 import { CORE_ON, CORE_TABLES, coreRpc, d1For, hasCoreRpc } from "@/lib/coreDb";
@@ -51,7 +52,11 @@ export async function POST(req: Request) {
         const ok = isStaff(w) && ((act === "insert" && TEAM_ADD.has(s.table)) || (act === "update" && TEAM_CHANGE.has(s.table)) || (act === "upsert" && TEAM_ADD.has(s.table) && TEAM_CHANGE.has(s.table)));
         if (!ok) return deny();
       }
-      return out(await apply(d1For(w?.uid || null).from(s.table), s));
+      const r = await apply(d1For(w?.uid || null).from(s.table), s);
+      // a paper, subject, class or board changed by the team: lists and search show it on the next view (the regular
+      // check is every ~5 minutes, and a deleted paper's card stayed in search until then)
+      if (act !== "select" && !r.error && CATALOG.has(s.table)) revalidateTag("catalog");
+      return out(r);
     }
     // saved papers list: published papers by id, from the same D1 reader the pages use
     if (s.rpc === "papers_by_ids") return out({ data: await getPapersByIds(Array.isArray(s.args?.p_ids) ? (s.args!.p_ids as unknown[]).map(String).slice(0, 500) : []), error: null });
@@ -60,6 +65,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ data: null, error: { message: publicError(e, "db") } }, { status: 503 });
   }
 }
+const CATALOG = new Set(["papers", "subjects", "programs", "bodies", "categories"]);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function apply(t: any, s: Spec) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
