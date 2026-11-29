@@ -1485,18 +1485,28 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .ac-id .ac-mail { margin-top: 2px; font-size: .9rem; overflow-wrap: anywhere }
 .ac-id .ac-since { margin-top: 2px }
 .ac-id .ac-edit { display: flex; flex-wrap: wrap; gap: 6px } .ac-id .ac-edit input { flex: 1 1 140px; min-width: 0 }
-.ac-out { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid color-mix(in srgb, #C0392B 30%, var(--line)); background: color-mix(in srgb, #C0392B 7%, var(--surface)); color: #C0392B; cursor: pointer }
-.ac-out:focus-visible { background: color-mix(in srgb, #C0392B 14%, var(--surface)) }
-@media (hover: hover) {
-.ac-out:hover { background: color-mix(in srgb, #C0392B 14%, var(--surface)) }
-}
-:root[data-theme="dark"] .ac-out { color: #FF8A80 }
+/* sign out: an icon at the top of the profile card, away from "Delete account" (signing out is ordinary: soft ink) */
+.ac-out { flex: none; align-self: center; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer }
+.ac-out:focus-visible { background: var(--surface-2); color: var(--ink) }
+@media (hover: hover) { .ac-out:hover { background: var(--surface-2); color: var(--ink) } }
+/* "Delete your account?" — the second step after typing DELETE: a small centred alert, in the look of the app's other
+   pop-ups (components/pushprompt.css: white card, 20px corners, pill buttons) */
+.acx-wrap { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px; background: rgba(8,14,32,.45); animation: shsfade .18s ease-out }
+.acx { width: min(340px, 100%); padding: 20px 18px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: center;
+  box-shadow: 0 18px 50px -18px rgba(10,20,50,.45); animation: acx-in .22s cubic-bezier(.2,.8,.2,1) }
+@keyframes acx-in { from { opacity: 0; transform: scale(.94) } }
+.acx h2 { font-size: 1.05rem; font-weight: 650; line-height: 1.3 } .acx p { margin: 6px 0 0; color: var(--ink-2); font-size: .88rem; line-height: 1.45 }
+.acx-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px }
+.acx-acts button { height: 42px; padding: 0 12px; border-radius: 999px; border: 0; font: inherit; font-weight: 650; font-size: .92rem; cursor: pointer }
+.acx-keep { background: var(--surface-2); color: var(--ink) } .acx-del { background: #B42318; color: #fff } .acx-del:disabled { opacity: .5 }
+@media (prefers-reduced-motion: reduce) { .acx-wrap, .acx { animation: none } }
 .ac-fold { padding: 0 }
 .ac-fold > summary { display: flex; align-items: center; gap: 8px; padding: 16px 20px; cursor: pointer; list-style: none }
 .ac-fold > summary::-webkit-details-marker { display: none }
 .ac-fold > summary h2 { font-size: 1.1rem; margin: 0 }
-.ac-fold > summary i { margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(45deg) translateY(-3px); transition: transform .2s }
-.ac-fold[open] > summary i { transform: rotate(-135deg) translateY(-2px) }
+/* the open/closed arrow: turns over in place (it used to jump up and sideways as it turned) */
+.ac-fold > summary i { flex: none; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: translateY(-2px) rotate(45deg); transition: transform .25s ease }
+.ac-fold[open] > summary i { transform: translateY(2px) rotate(225deg) }
 .ac-fold > :not(summary) { margin: 0 20px 16px }
 .ac-fold > .ac-del { width: calc(100% - 40px) } /* full width inside the 20px side margins (100% spilled past the card) */
 

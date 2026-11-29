@@ -4,6 +4,7 @@ import SignInFlow from "./auth/SignInFlow";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
 // Email + password for everyone; Google and one-time email links when they are switched on.
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { SITE_KEY, Turnstile } from "./Turnstile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ const T = {
     ups: "Papers you shared", upsNone: "You haven't shared a paper yet.", upNow: "Upload a paper →", live: "Live", review: "In review",
     recent: "Recently viewed", recentNone: "Papers you open will show up here.",
     danger: "Delete account", dangerS: "This removes your account and saved list for good. Papers you shared stay on Rewind, without your name.", typeDel: "Type DELETE to confirm", delBtn: "Delete my account", deleted: "Your account was deleted.",
+    sureT: "Delete your account?", sureS: "This can't be undone. Your account, saved papers and notifications are removed for good.", sureYes: "Delete", keep: "Cancel",
     err: {
       creds: "Wrong email or password.", exists: "An account with this email already exists. Sign in instead.", confirm: "Please confirm your email first — check your inbox.",
       short: "Password must be at least 8 characters.", rate: "Too many tries. Please wait a minute and try again.", email: "Please enter a valid email.", generic: "Something went wrong. Please try again.",
@@ -56,6 +58,7 @@ const T = {
     ups: "आपके शेयर किए पेपर", upsNone: "आपने अभी तक कोई पेपर शेयर नहीं किया।", upNow: "पेपर अपलोड करें →", live: "लाइव", review: "जाँच में",
     recent: "हाल में देखे गए", recentNone: "आप जो पेपर खोलेंगे, वो यहाँ दिखेंगे।",
     danger: "अकाउंट डिलीट करें", dangerS: "इससे आपका अकाउंट और सेव लिस्ट हमेशा के लिए हट जाएगी। आपके शेयर किए पेपर बिना नाम के रहेंगे।", typeDel: "कन्फ़र्म करने के लिए DELETE लिखें", delBtn: "मेरा अकाउंट डिलीट करें", deleted: "आपका अकाउंट डिलीट हो गया।",
+    sureT: "अपना अकाउंट डिलीट करें?", sureS: "यह वापस नहीं हो सकता। आपका अकाउंट, सेव किए पेपर और नोटिफ़िकेशन हमेशा के लिए हट जाएँगे।", sureYes: "डिलीट करें", keep: "रद्द करें",
     err: {
       creds: "ईमेल या पासवर्ड गलत है।", exists: "इस ईमेल से अकाउंट पहले से है। साइन इन करें।", confirm: "पहले अपना ईमेल कन्फ़र्म करें — इनबॉक्स देखें।",
       short: "पासवर्ड कम से कम 8 अक्षर का हो।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल डालें।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
@@ -82,6 +85,9 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   type Up = { id: string; subject: string; body: string; program: string; year: number; variant: string; published: boolean };
   const [ups, setUps] = useState<Up[] | null>(null);
   const [delText, setDelText] = useState("");
+  const [sure, setSure] = useState(false); // the second step: "Delete your account?" after typing DELETE
+  const notSure = () => setSure(false);
+  useEffect(() => { if (!sure) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setSure(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [sure]);
   const fresh = useRef(false); // a sign-in happened on this page
   useEffect(() => { if (!sb || !user) return; db.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
@@ -158,7 +164,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
     setUser(data.user); setEditing(false); router.refresh();
   }); };
 
-  const deleteAccount = () => { if (!sb || delText !== "DELETE") return; run(async () => {
+  const deleteAccount = () => { if (!sb || delText !== "DELETE") return; setSure(false); run(async () => {
     const { data } = await sb.auth.getSession(); const token = data.session?.access_token;
     const r = await fetch("/api/account/delete", { method: "POST", headers: { authorization: `Bearer ${token}` } });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "failed");
@@ -168,7 +174,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   const strong = strength(pass);
   const shownName = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const avatar = user?.user_metadata?.avatar_url as string | undefined;
-  const since = user?.created_at ? new Date(user.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric" }) : "";
+  const since = user?.created_at ? new Date(user.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { month: "short", year: "numeric" }) : "";
 
   const passField = (label: string, auto: string) => (
     <label className="af"><span>{label}</span>
@@ -196,6 +202,9 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
             <p className="ac-mail">{user.email}</p>
             {since && <p className="ac-since">{t.member(since)}</p>}
           </div>
+          {/* sign out: up here, well away from "Delete account" */}
+          {!editing && <button type="button" className="ac-out" aria-label={t.out} title={t.out} onClick={() => sb?.auth.signOut()}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 7l5 5-5 5M20 12H9" /></svg></button>}
         </div>
         {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
       </div>
@@ -217,16 +226,25 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
 
       <button type="button" className="ac-card ac-row" onClick={() => window.dispatchEvent(new Event("rw:menu"))}>{lang === "hi" ? "सेटिंग्स और बाकी सब" : "Settings & more"}
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
-      {/* sign out: the words, then an arrow leaving to the right (same as in the menu) */}
-      <button type="button" className="ac-card ac-signout" onClick={() => sb?.auth.signOut()}>{t.out}
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 7l5 5-5 5M20 12H9" /></svg></button>
 
       <details className="ac-card ac-sec ac-fold ac-danger">
         <summary>{t.danger}<i aria-hidden="true" /></summary>
         <p>{t.dangerS}</p>
         <label className="af"><span>{t.typeDel}</span><input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" /></label>
-        <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={deleteAccount}>{t.delBtn}</button>
+        <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={() => setSure(true)}>{t.delBtn}</button>
       </details>
+      {sure && createPortal( // on the page itself, not inside the account column (which would hold it in place)
+        <div className="acx-wrap" onClick={notSure}>
+          <div className="acx" role="alertdialog" aria-modal="true" aria-labelledby="acx-h" aria-describedby="acx-p" onClick={(e) => e.stopPropagation()}>
+            <h2 id="acx-h">{t.sureT}</h2>
+            <p id="acx-p">{t.sureS}</p>
+            <div className="acx-acts">
+              <button type="button" className="acx-keep" onClick={notSure} autoFocus>{t.keep}</button>
+              <button type="button" className="acx-del" disabled={busy} onClick={deleteAccount}>{t.sureYes}</button>
+            </div>
+          </div>
+        </div>, document.body,
+      )}
     </main>
   );
 
