@@ -2,4 +2,9 @@
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#F4F7FD;color:#0E1A3A;padding:24px;text-align:center}
 .c{max-width:360px}.i{width:64px;height:64px;border-radius:16px;background:#FFD43B;display:grid;place-items:center;margin:0 auto 18px;font-size:30px;font-weight:800}
 a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:12px;background:#141414;color:#fff;text-decoration:none;font-weight:700}p{color:#4B5877;line-height:1.5}</style></head>
-<body><div class="c"><div class="i">«</div><h1>You're offline</h1><p>Papers you saved or opened before are still here. Connect to the internet to find new ones.</p><a href="/saved">Open saved papers</a></div></body></html>
+<body><div class="c"><div class="i">«</div><h1 id="h">You're offline</h1><p id="p">Papers you saved or opened before are still here. Connect to the internet to find new ones.</p><a href="/saved">Open saved papers</a></div>
+<script>
+/* online but Rewind's server doesn't answer: say so, and come back on its own once it does */
+if (navigator.onLine) { document.getElementById("h").textContent = "We'll be right back"; document.getElementById("p").textContent = "Even servers need a study break. Hang tight — this page picks up the moment we're back. Your saved papers are still here.";
+  setInterval(function () { fetch("/api/status", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) location.reload(); }).catch(function () {}); }, 20000); }
+</script></body></html>

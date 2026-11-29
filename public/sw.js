@@ -49,11 +49,13 @@ self.addEventListener("fetch", (e) => {
     }));
     return;
   }
-  // pages: fresh from the network, the saved copy when offline
+  // pages: fresh from the network, the saved copy when offline or when the server fails
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       try {
         const r = await fetch(req);
+        // the server itself failing (not a missing page): the kept copy of this page, else the "back soon" page
+        if (r.status >= 500) { const c = await caches.open(PAGES); return (await c.match(url.pathname)) || (await c.match("/offline.html")) || r; }
         if (r.ok && (url.pathname === "/" || url.pathname === "/saved" || url.pathname.startsWith("/paper/"))) {
           const c = await caches.open(PAGES); c.put(url.pathname, r.clone()); trim(PAGES, 80);
         }

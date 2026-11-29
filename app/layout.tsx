@@ -12,6 +12,7 @@ import { LOOK_SCRIPT } from "@/lib/theme";
 import Footer from "@/components/Footer";
 import { BottomNav } from "@/components/ClientBits";
 import StatusBox from "@/components/StatusBox";
+import Outage from "@/components/Outage";
 import AppShell from "@/components/AppShell";
 import { HumanGate } from "@/components/Turnstile";
 import { SITE } from "@/lib/site";
@@ -56,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AiFab lang={lang} />
             <UploadNotices />
             <PushPrompt lang={lang} />
-            <AppShell /><HumanGate /><StatusBox />
+            <AppShell /><HumanGate /><StatusBox /><Outage />
         </>
       </body>
     </html>
