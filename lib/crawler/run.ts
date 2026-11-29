@@ -70,11 +70,15 @@ export async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
   return { programs, subjects };
 }
 
+// a site whose every file holds many papers (adapter_cfg split: "auto" in scripts/sources.ts)
+const splitAuto = (s: Source) => (s.adapter_state as { cfg?: { split?: string } } | null)?.cfg?.split === "auto";
+
 // A combined PDF found by the crawler waits in admin → "To split" (kept in storage), and the admin sends it to the
-// combined-PDF splitter with one click. Admin uploads, and checks already under way, are split straight away.
+// combined-PDF splitter with one click. Admin uploads, checks already under way, and sources marked split: "auto" are
+// split straight away.
 async function holdOrSplit(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8Array, body: string, log: (m: string) => void, kept?: string): Promise<boolean> {
   const started = (it.suggested as { bundle?: { flags?: unknown } } | null)?.bundle?.flags;
-  if (s.link_pattern === "^$" || started) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept);
+  if (s.link_pattern === "^$" || started || splitAuto(s)) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept);
   const c = await looksCombined(bytes); if (!c.yes) return false;
   const slug = (it.link_text || "combined").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "combined";
   const path = await savePaperFile(sb, `auto/relay/split/${it.id.slice(0, 8)}-${slug}.pdf`, bytes);
@@ -329,6 +333,13 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
   // one paper cut out of a combined PDF: its pages are already in storage, with what its header says
   const part = (it.suggested as { part?: { path: string; size: number; head?: Head | null } } | null)?.part;
   if (/(^| · )pages \d+-\d+$/.test(it.entry) && part?.path) {
+    // the header was only guessed (the AI was busy when the file was split): ask again, or wait for the next round,
+    // so a part is never published under a made-up name
+    if (part.head?.guess && s.mode !== "rebuild") {
+      const h = aiOut ? undefined : await firstHead(await storedPdf(part.path), runDeadline);
+      if (!h) { aiOut = true; sum.skipped++; await done({ status: "new", reason: "Waiting: AI to read the paper's header" }); return; }
+      part.head = h;
+    }
     if (s.mode === "rebuild") {
       const bytes = await storedPdf(part.path);
       try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, part.head || undefined); }
@@ -449,10 +460,19 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
   withSession(g, session);
   // the same paper already on the site? An identical file is skipped; a near copy (another scan, a re-saved file) goes to
   // the Inbox with a link to the one it looks like, so a person decides (lib/prints.ts)
-  const print = await checkPrint(bytes).catch(() => null);
+  // a stored file (a part cut from a combined PDF, a browser run) is read from storage: its bytes are not passed in
+  const print = await checkPrint(stored ? await storedPdf(stored.path) : bytes).catch(() => null);
   if (print?.same) {
     if (stored) await deletePaperFiles(sb, [stored.path]);
     sum.skipped++; await done({ status: "skipped", reason: `Same file as a paper already on the site (/paper/${print.same})`, suggested: g }); return;
+  }
+  // the same paper again in another of this site's combined files (a common paper printed in every course's file)
+  if (print?.like && print.like.d <= 2 && splitAuto(s)) {
+    const { data: twin } = await sb.from("papers").select("source_id").eq("id", print.like.ref).maybeSingle();
+    if ((twin as { source_id?: string } | null)?.source_id === s.id) {
+      if (stored) await deletePaperFiles(sb, [stored.path]);
+      sum.skipped++; await done({ status: "skipped", reason: `Same paper as one already filed from this site (/paper/${print.like.ref})`, suggested: g }); return;
+    }
   }
   if (print?.like) { g.confident = false; g.reason = [g.reason, `looks like a paper already on the site (/paper/${print.like.ref}) — same paper?`].filter(Boolean).join(", "); }
   const file_path = stored ? stored.path : await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
@@ -729,7 +749,9 @@ async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: 
   const folder = folderCourse(entry), head = h.course || "";
   const bare = (x: string) => progKey(x).replace("+hons", "");
   const want = folder && head && !progKey(folder).endsWith("+hons") && /\bhons?\b|honours|\(h\)/i.test(head) && bare(folder) === bare(head) ? `${folder} (Hons.)` : folder || head;
-  if (want && !s.default_program_id) {
+  // a course the source's own rules already gave (from the file's address) stays: the header may name several courses
+  const ruled = !!g.program_id && (s.program_rules as Rule[]).some((r) => r.program_id === g.program_id);
+  if (want && !s.default_program_id && !ruled) {
     const k = progKey(want);
     let p = programs.find((x) => x.body_id === s.body_id && progKey(x.name) === k);
     if (!p && s.auto_create_subjects && k.length >= 2) {

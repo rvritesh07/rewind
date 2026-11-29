@@ -287,7 +287,9 @@ the page just continues the previous paper's questions. Reply with ONLY a JSON o
 {"new_paper": true, "board": "", "course": "", "semester": "", "subject": "", "paper_code": "", "year": 2023, "exam": ""}
 - Fill the other fields only when new_paper is true, copying what the header prints (empty string if not printed).
 - "course" is the degree or class (B.A. Honours, B.Sc., B.Com., M.A., Class 12…); "semester" like "III" or "3";
-  "subject" is the subject or paper title without codes; "paper_code" like "CC-5", "MJ-3", "GE-1", "Paper IV".
+  "subject" is this paper's own title without codes ("Plant Diversity – I", not just the discipline "Botany" printed
+  above it); "paper_code" is the subject's code ("CC-5", "MJ-3", "GE-1", "Paper IV", "Sub. Code 7BBO1C1" → "7BBO1C1"),
+  never the question paper's serial or booklet number printed at the top corner ("F–7059", "R7659", "D–1788").
 - year: the exam year as a number, or null.`;
 
 export async function head(env: AiEnv, a: { text?: string; image?: string }) {

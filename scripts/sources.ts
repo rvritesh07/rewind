@@ -28,18 +28,35 @@ const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|
 export const SOURCES: Def[] = [
   {
     body: "Indira Gandhi National Open University",
-    name: "IGNOU term-end papers (webservices.ignou.ac.in) — BCA, MCA, BA/B.Com/B.Sc, B.Com, MBA",
+    name: "IGNOU term-end papers (webservices.ignou.ac.in) — all schools",
     url: "https://webservices.ignou.ac.in/Pre-Question/",
-    // session pages since June 2022, and the school pages inside them
-    follow_pattern: "webservices\\.ignou\\.ac\\.in/Pre-Question/Question%20Papers?%20(June|Jun|December|Dec)%20(202[2-9])/[^?]*\\.htm$",
-    link_pattern: "/(BCA|MCA_NEW|BAG-BCOMG-BSCG|B\\.COM|MBA-MBF)/[^/]+\\.pdf$",
-    exclude_pattern: EXCLUDE, max_pages: 260, min_year: 2022,
+    // session pages since December 2021, and the school pages inside them
+    follow_pattern: "webservices\\.ignou\\.ac\\.in/Pre-Question/Question%20Papers?%20(June|Jun|December|Dec)%20(202[1-9])/[^?]*\\.htm$",
+    link_pattern: "/Pre-Question/Question%20Papers?%20[^/]+/.+\\.pdf$",
+    exclude_pattern: EXCLUDE, max_pages: 320, min_year: 2021,
+    // folder → programme ("SOCIS/BCA/BCS-11.pdf"); a folder not listed here waits in the Inbox
     programs: [
       { name: "BCA", level: "ug", match: "/BCA/" },
-      { name: "MCA", level: "pg", match: "/MCA_NEW/" },
+      { name: "MCA", level: "pg", match: "/MCA(_NEW|2005-2020)/" },
       { name: "BA / B.Com / B.Sc (CBCS)", level: "ug", match: "/BAG-BCOMG-BSCG/" },
       { name: "B.Com", level: "ug", match: "/B\\.COM/" },
       { name: "MBA", level: "pg", match: "/MBA-MBF/" },
+      ...([["BDP", "BA / B.Com / B.Sc (BDP)", "ug"], ["B\\.ED( REVISED)?", "B.Ed", "pg"], ["MA\\(EDU\\)MED", "MA Education / M.Ed", "pg"],
+        ["PH\\.D-MPHIL|PHD", "Ph.D / M.Phil coursework", "pg"], ["MAPY", "MA Psychology", "pg"], ["MSCENV", "M.Sc Environmental Science", "pg"],
+        ["BSW", "BSW", "ug"], ["MSW( COUNSELLING)?", "MSW", "pg"], ["MSC MATHEMATICS", "M.Sc Mathematics", "pg"],
+        ["PGJMC-MAJMC", "MA Journalism & Mass Communication", "pg"], ["MAGDS", "MA Gender & Development Studies", "pg"], ["MTM", "Master of Tourism Management", "pg"],
+        ["BTMC", "Bachelor of Tourism Management", "ug"], ["BSC NURSING", "B.Sc Nursing (Post Basic)", "ug"], ["MATS", "MA Translation Studies", "pg"],
+        ["MADVS", "MA Development Studies", "pg"], ["MARD", "MA Rural Development", "pg"], ["MADE", "MA Distance Education", "pg"],
+        ["PGDCA_NEW", "PG Diploma in Computer Applications", "pg"], ["MSCDFSM", "M.Sc Dietetics & Food Service Management", "pg"],
+        ["MEG", "MA English", "pg"], ["MHD", "MA Hindi", "pg"], ["MAH", "MA History", "pg"], ["MPS", "MA Political Science", "pg"],
+        ["MEC", "MA Economics", "pg"], ["MSO", "MA Sociology", "pg"], ["MPA", "MA Public Administration", "pg"], ["MAAN", "MA Anthropology", "pg"],
+        ["D\\.EL\\.ED", "D.El.Ed", "ug"], ["PGDWGS", "PG Diploma in Women's & Gender Studies", "pg"], ["PGDAST", "PG Diploma in Applied Statistics", "pg"],
+        ["PGDEOH", "PG Diploma in Environmental & Occupational Health", "pg"], ["MSCCFT", "M.Sc Counselling & Family Therapy", "pg"],
+        ["PGDESD", "PG Diploma in Environment & Sustainable Development", "pg"], ["PGDIPR", "PG Diploma in Intellectual Property Rights", "pg"],
+        ["PGCAE-PGDAE-MAAE", "MA Adult Education", "pg"], ["DNA", "Diploma in Nursing Administration", "ug"], ["DIWM", "Diploma in Watershed Management", "ug"],
+        ["PGDIS", "PG Diploma in Information Security", "pg"], ["PGDDC", "PG Diploma in Development Communication", "pg"], ["DDT", "Diploma in Dairy Technology", "ug"],
+        ["CTS-DTS-BTS", "Tourism Studies (CTS / DTS / BTS)", "ug"], ["CHCWM", "Certificate in Health Care Waste Management", "ug"],
+      ] as const).map(([f, name, level]) => ({ name, level, match: `/(${f})/` })),
     ],
     variant_rules: [{ match: "(June|Jun)(%20| )20\\d\\d", variant: "June TEE" }, { match: "(December|Dec)(%20| )20\\d\\d", variant: "December TEE" }],
     // "3. BCS-11 Computer Basics and PC Software Jun 23" → "BCS-11 Computer Basics and PC Software"
@@ -182,6 +199,27 @@ export const SOURCES: Def[] = [
     ],
     variant_rules: [{ match: "TEE\\s*(FEB|FEBRUARY|JAN)", variant: "February TEE" }, { match: "TEE\\s*(JUL|JULY|JUN|JUNE)", variant: "July TEE" }, { match: "TEE\\s*DEC", variant: "December TEE" }],
     auto_publish: false, enabled: true, // one file per programme: split into papers, checked in the Inbox
+  },
+  {
+    body: "Alagappa University, Alagappa Nagar, Karaikudi",
+    name: "Alagappa University question papers (mis.alagappauniversity.ac.in) — university, distance, affiliated and collaborative",
+    url: "https://mis.alagappauniversity.ac.in/siteClient/examinations/examQuestions.php",
+    // "uploads/distance/2023_December_UG_B.C.A_B.C.A.pdf": one file per programme and session, every paper in it
+    link_pattern: "/siteAdmin/exam-admin/uploads/(regular|affiliated|collaborative|distance|online)/20\\d\\d_[A-Za-z]+_(UG|PG|M\\.Phil)[^/]*\\.pdf$",
+    exclude_pattern: EXCLUDE, max_pages: 1, min_year: 2019,
+    programs: [
+      { name: "MBA", level: "pg", match: "_PG[^_]*_[^_]*(?<![A-Za-z])M\\.?\\s?B\\.?\\s?A(?![A-Za-z])" }, { name: "MCA", level: "pg", match: "_PG[^_]*_[^_]*(?<![A-Za-z])M\\.?\\s?C\\.?\\s?A(?![A-Za-z])" },
+      { name: "M.Com", level: "pg", match: "_PG[^_]*_[^_]*(?<![A-Za-z])M\\.?\\s?Com(?![A-Za-z])" }, { name: "M.Sc", level: "pg", match: "_PG[^_]*_[^_]*(?<![A-Za-z])M\\.?\\s?Sc(?![A-Za-z])" },
+      { name: "MA", level: "pg", match: "_PG[^_]*_[^_]*(?<![A-Za-z])M\\.?\\s?A(?![A-Za-z])" }, { name: "M.Phil", level: "pg", match: "_M\\.Phil_" },
+      { name: "BBA", level: "ug", match: "_UG[^_]*_[^_]*(?<![A-Za-z])B\\.?\\s?B\\.?\\s?A(?![A-Za-z])" }, { name: "BCA", level: "ug", match: "_UG[^_]*_[^_]*(?<![A-Za-z])B\\.?\\s?C\\.?\\s?A(?![A-Za-z])" },
+      { name: "B.Com", level: "ug", match: "_UG[^_]*_[^_]*(?<![A-Za-z])B\\.?\\s?Com(?![A-Za-z])" }, { name: "B.Sc", level: "ug", match: "_UG[^_]*_[^_]*(?<![A-Za-z])B\\.?\\s?Sc(?![A-Za-z])" },
+      { name: "BA", level: "ug", match: "_UG[^_]*_[^_]*(?<![A-Za-z])B\\.?\\s?A(?![A-Za-z])" },
+    ],
+    // the same course runs in several streams, each with its own papers and codes: the stream goes in the session name
+    variant_rules: ([["regular", "University departments"], ["affiliated", "Affiliated colleges"], ["collaborative", "Collaborative programmes"],
+      ["distance", "Distance education"], ["online", "Online programmes"]] as const).map(([f, label]) => ({ match: `/uploads/${f}/(20\\d\\d)_([A-Za-z]+)_`, variant: `$2 exam · ${label}`, year: "$1" })),
+    adapter_cfg: { split: "auto" }, // every file holds many papers: cut each into its papers straight away
+    auto_publish: true, enabled: false, // switched on once a test split shows the papers named right
   },
   {
     body: "Aliah University, Kolkata",
