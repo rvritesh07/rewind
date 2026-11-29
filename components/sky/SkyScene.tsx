@@ -3,7 +3,7 @@
 // wind-driven meadow, whose script loads after first paint and takes over from the identical painted grass.
 import { useEffect, useLayoutEffect, useRef } from "react";
 
-type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
+type Ctl = { start: () => void; stop: (now?: boolean) => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
 type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null };
 
 const load = (src: string) => new Promise<void>((ok, bad) => {
@@ -19,12 +19,13 @@ const PROF: Record<string, (u: number) => number> = {
   bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
-const GRASS_JS = "/sky/meadow.js?v=4";
+const GRASS_JS = "/sky/meadow.js?v=5";
 const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow||c.clientWidth<2)return;
 var small=innerWidth<700,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
 var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return;
-m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass");
-if(!matchMedia("(prefers-reduced-motion: reduce)").matches)m.start()}catch(e){}})();`;
+m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass")}catch(e){}})();`;
+// (drawn still here; the scene below sets it moving once the page has settled, easing in — started this early, it froze
+// while the page finished loading and then jumped back into motion)
 
 export default function SkyScene() {
   const root = useRef<HTMLDivElement>(null);
@@ -72,15 +73,21 @@ export default function SkyScene() {
         if (sky) hv ? sky.start() : sky.stop();
       };
       let rt = 0; const onResize = () => { clearTimeout(rt); rt = window.setTimeout(() => { sky?.resize(); ctls.forEach((x) => x.c.resize()); check(); }, 200); };
+      // a tap that leaves Home (bottom bar, a chip, any link) or a search: the grass stops at once, so the phone puts all its
+      // effort into opening the next page (the grass's physics run on the same thread and slowed it down)
+      const leaving = (e: Event) => { const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null;
+        if (e.type === "submit" || (a && a.origin === location.origin && a.pathname !== location.pathname)) ctls.forEach((x) => x.c.stop(true)); };
       addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); addEventListener("rw-cover", check); check();
-      cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); removeEventListener("rw-cover", check); });
+      document.addEventListener("click", leaving, true); document.addEventListener("submit", leaving, true);
+      cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); removeEventListener("rw-cover", check);
+        document.removeEventListener("click", leaving, true); document.removeEventListener("submit", leaving, true); });
     })();
     const mo = new MutationObserver(() => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const onPick = () => { mode = setMode(); sky?.setMode?.(mode); ctls.forEach(({ c, fixed }) => c.setMode?.(fixed && mode !== "night" ? fixed : mode)); };
     addEventListener("rw-sky", onPick);
     const tick = window.setInterval(onPick, 5 * 60 * 1000);   // auto mode moves from day to dusk to night while the page is open
-    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on", "rw-grass"); (window as W & { __rwGrass?: unknown }).__rwGrass = undefined; html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(); ctls.forEach((x) => x.c.stop()); };
+    return () => { gone = true; removeEventListener("rw-sky", onPick); clearInterval(tick); removeEventListener("scroll", top); html.classList.remove("sky-top", "sky-home-on", "rw-grass"); (window as W & { __rwGrass?: unknown }).__rwGrass = undefined; html.style.removeProperty("--hdr"); mo.disconnect(); cleanup.forEach((f) => f()); sky?.stop(true); ctls.forEach((x) => x.c.stop(true)); }; // leaving Home: stop at once (no easing out on a page that is gone)
   }, []);
   return (
     <div ref={root} className="sky-scene" aria-hidden="true">

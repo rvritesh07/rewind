@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 
 type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void };
 type W = Window & { RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null };
-const GRASS_JS = "/sky/meadow.js?v=4";
+const GRASS_JS = "/sky/meadow.js?v=5";
 const load = () => new Promise<void>((ok, bad) => {
   if ((window as W).RewindMeadow) return ok();
   const old = document.querySelector<HTMLScriptElement>(`script[data-sky="${GRASS_JS}"]`);

@@ -126,7 +126,7 @@ window.RewindMeadow=function(canvas,opts){
     var lull=0.75+0.25*Math.sin(t*0.21)+0.15*Math.sin(t*0.53+1.7);   // the whole breeze rises and falls
     return U0*lull*(0.38+GUST*g*g*2.4);
   }
-  var t=opts.t0||4,last=0,raf=0,running=false;
+  var t=opts.t0||4,last=0,raf=0,running=false,spd=0,goal=0; /* spd: how fast time runs (0 = still, 1 = normal); it eases to goal, so the grass picks up and settles gently instead of starting and freezing at once */
   var GX=96,GZ=24,grid=new Float32Array(GX*GZ),gtb=new Float32Array(GX*GZ),gx0=0,gx1=1,gz1=14,gi=null;
   function prepGrid(){gx0=1e9;gx1=-1e9;for(var i=0;i<N;i++){if(bx[i]<gx0)gx0=bx[i];if(bx[i]>gx1)gx1=bx[i]}gx1+=1e-3;
     gi=new Uint16Array(N*2);for(i=0;i<N;i++){gi[i*2]=Math.min(GX-1,Math.round((bx[i]-gx0)/(gx1-gx0)*(GX-1)));gi[i*2+1]=Math.min(GZ-1,Math.round(bz[i]/gz1*(GZ-1)))}}
@@ -153,8 +153,11 @@ window.RewindMeadow=function(canvas,opts){
     gl.bindBuffer(gl.ARRAY_BUFFER,buf.aTheta);gl.bufferSubData(gl.ARRAY_BUFFER,0,thetaArr);
     gl.uniform2f(U.uRes,W,H);gl.uniform1f(U.uT,t);gl.uniform3fv(U.uHaze,P.haze);gl.uniform3fv(U.uLight,P.light);gl.uniform3fv(U.uSheen,P.light);gl.uniform1f(U.uDark,P.dark);
     gl.drawArrays(gl.TRIANGLES,0,nv)}
-  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<30)return; /* 30 frames a second: grass in the wind looks the same, half the work */ var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;sim(dt);draw()}
+  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<30)return; /* 30 frames a second: grass in the wind looks the same, half the work */ var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
+    spd+=(goal-spd)*Math.min(1,dt/(goal?0.45:0.3)); /* ~1 s to full motion, ~0.7 s to rest */
+    if(!goal&&spd<0.02){spd=0;running=false;cancelAnimationFrame(raf);return}
+    sim(dt*spd);draw()}
   build();for(var w0=0;w0<90;w0++)sim(1/30);draw();       // settle into the breeze before first paint
-  return {wind:function(xs){var sc2=0.7;return windAt((xs-W/2)/(sc2*90),6,t)},setMode:function(m){if(m!==mode){mode=m;build();sim(0);draw()}},start:function(){if(running)return;running=true;last=0;raf=requestAnimationFrame(loop)},
-    stop:function(){running=false;cancelAnimationFrame(raf)},resize:function(){build();for(var i=0;i<30;i++)sim(1/30);draw()},step:function(s){for(var i=0;i<Math.round(s*30);i++)sim(1/30);draw()}};
+  return {wind:function(xs){var sc2=0.7;return windAt((xs-W/2)/(sc2*90),6,t)},setMode:function(m){if(m!==mode){mode=m;build();sim(0);draw()}},start:function(){goal=1;if(running)return;running=true;last=0;raf=requestAnimationFrame(loop)},
+    stop:function(now){goal=0;if(now||document.hidden){spd=0;running=false;cancelAnimationFrame(raf)}},resize:function(){build();for(var i=0;i<30;i++)sim(1/30);draw()},step:function(s){for(var i=0;i<Math.round(s*30);i++)sim(1/30);draw()}};
 };

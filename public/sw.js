@@ -6,7 +6,7 @@ const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
 // papers' card pictures: the last 300 shown (~6–12 MB), so cards scrolled back to, reopened or seen offline show at once
 const THUMBS = `${V}-thumbs`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
-const SKY_FILES = ["/sky/meadow.js?v=3",
+const SKY_FILES = ["/sky/meadow.js?v=5",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp"];
 const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
