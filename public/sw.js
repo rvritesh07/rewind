@@ -127,6 +127,8 @@ self.addEventListener("message", (e) => {
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { title: "Rewind", body: e.data ? e.data.text() : "" }; }
   const actions = d.lb ? [{ action: "lb", title: "Check leaderboard" }, ...(d.paper ? [{ action: "paper", title: "View paper" }] : [])] : [];
+  // the switch-on check (lib/push turnOn): "it arrived" to the open app, next to showing it
+  if (d.hello) e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: "push-hello" }))));
   e.waitUntil(self.registration.showNotification(d.title || "Rewind", {
     body: d.body || "", tag: d.tag, badge: "/icons/badge-96.png", // no large icon: the phone already shows Rewind's icon on the left
     data: { url: d.url || "/", paper: d.paper || null, aid: d.aid || null }, actions,

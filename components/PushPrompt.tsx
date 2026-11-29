@@ -1,21 +1,28 @@
 "use client";
 // Notifications, app-wide: a small card that offers them a few seconds after the app opens (new visitors, not yet on),
-// the "how to allow" steps when the phone has blocked them, and keeping a signed-in phone's subscription current.
+// switches them on (the phone's own Allow box, then a real "Notifications are on" that must arrive — lib/push turnOn),
+// says plainly what's in the way when something is, and keeps a signed-in phone's subscription current.
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn } from "@/lib/push";
+import Link from "next/link";
+import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
 import { supabase } from "@/lib/supabase";
 import "./pushprompt.css";
 
 const T = {
-  en: { t: "Turn on notifications?", s: "Know when your paper goes live and new papers arrive.", on: "Turn on", no: "Not now", bt: "Notifications are blocked", done: "Notifications are on" },
-  hi: { t: "नोटिफ़िकेशन चालू करें?", s: "आपका पेपर लाइव होने और नए पेपर आने पर पता चलेगा।", on: "चालू करें", no: "अभी नहीं", bt: "नोटिफ़िकेशन बंद हैं", done: "नोटिफ़िकेशन चालू हैं" },
+  en: { t: "Turn on notifications?", s: "Know when your paper goes live and new papers arrive.", on: "Turn on", no: "Not now", wait: "Turning on notifications…", done: "Notifications are on",
+    blocked: "Notifications are blocked", dismissed: "Notifications aren't on yet", dismissedS: "Tap Turn on and choose Allow.", signin: "Sign in to get notifications", signinS: "They tell you when your paper goes live.", signinB: "Sign in",
+    hidden: "Your phone is hiding them", failed: "Couldn't turn them on", failedS: "Check your connection and try again.", again: "Try again" },
+  hi: { t: "नोटिफ़िकेशन चालू करें?", s: "आपका पेपर लाइव होने और नए पेपर आने पर पता चलेगा।", on: "चालू करें", no: "अभी नहीं", wait: "नोटिफ़िकेशन चालू हो रहे हैं…", done: "नोटिफ़िकेशन चालू हैं",
+    blocked: "नोटिफ़िकेशन बंद हैं", dismissed: "नोटिफ़िकेशन अभी चालू नहीं हुए", dismissedS: "चालू करें दबाएँ और Allow चुनें।", signin: "नोटिफ़िकेशन के लिए साइन इन करें", signinS: "आपका पेपर लाइव होने पर पता चलेगा।", signinB: "साइन इन",
+    hidden: "आपका फ़ोन इन्हें छिपा रहा है", failed: "नोटिफ़िकेशन चालू नहीं हो पाए", failedS: "इंटरनेट देखें और फिर कोशिश करें।", again: "फिर कोशिश करें" },
 };
 const QUIET = /^\/(admin|account|upload\/done)/; // never interrupt sign-in or the admin panel
+type View = "" | "ask" | "wait" | TurnOn;
 
 export default function PushPrompt({ lang }: { lang: string }) {
-  const t = lang === "hi" ? T.hi : T.en; const path = usePathname() || "/";
-  const [view, setView] = useState<"" | "ask" | "blocked" | "done">("");
+  const t = lang === "hi" ? T.hi : T.en; const hi = lang === "hi"; const path = usePathname() || "/";
+  const [view, setView] = useState<View>("");
   const token = useCallback(async () => (await supabase()?.auth.getSession())?.data.session?.access_token, []);
 
   // a signed-in phone that allows notifications: keep its address on the server (also covers allowing before signing in)
@@ -31,31 +38,46 @@ export default function PushPrompt({ lang }: { lang: string }) {
     const id = setTimeout(() => { if (!document.hidden && shouldOffer()) setView("ask"); }, 6000);
     return () => clearTimeout(id);
   }, [path]);
-  // Menu → Notifications asks for the same flow
-  // the phone's Allow box first, straight from the tap (lib/push turnOn)
-  const start = useCallback(async () => { const r = await turnOn(token); setView(r === "on" ? "done" : r === "blocked" ? "blocked" : ""); }, [token]);
+  // Turn on (here or Menu → Notifications): the phone's Allow box first, straight from the tap, then the arrival check
+  const start = useCallback(async () => {
+    const r = turnOn(token); setView("wait"); const v = await r;
+    setView(v === "off" ? "" : v);
+  }, [token]);
   useEffect(() => { const f = () => { void start(); }; addEventListener("rw-notify", f); return () => removeEventListener("rw-notify", f); }, [start]);
-  // back from the phone's settings: check again on its own
+  // back from the browser's or phone's settings: try again on its own, so they see "Notifications are on" at once
   useEffect(() => {
-    if (view !== "blocked") return;
-    const f = () => { if (!document.hidden && Notification.permission === "granted") void start(); };
-    document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f);
+    if (view !== "blocked" && view !== "hidden") return;
+    const again = () => { if (!document.hidden && Notification.permission === "granted") void start(); };
+    document.addEventListener("visibilitychange", again);
+    let perm: PermissionStatus | null = null; // Chrome also says when the site's permission changes, without leaving the page
+    navigator.permissions?.query({ name: "notifications" as PermissionName }).then((p) => { perm = p; p.onchange = again; }).catch(() => {});
+    return () => { document.removeEventListener("visibilitychange", again); if (perm) perm.onchange = null; };
   }, [view, start]);
-  useEffect(() => { if (view !== "done") return; const id = setTimeout(() => setView(""), 2200); return () => clearTimeout(id); }, [view]);
+  useEffect(() => { if (view !== "on") return; const id = setTimeout(() => setView(""), 2500); return () => clearTimeout(id); }, [view]);
 
   if (!view) return null;
-  const bell = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />{view === "blocked" && <path d="M3 3l18 18" />}</svg>;
+  const close = () => { later(); setView(""); };
+  const bell = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />{(view === "blocked" || view === "hidden") && <path d="M3 3l18 18" />}</svg>;
+  const tick = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+  const turnOnBtn = (label: string) => <button type="button" className="pp-on" onClick={() => void start()}>{label}</button>;
+  const card: Record<Exclude<View, "" | "off">, { title: string; text?: string; acts?: React.ReactNode }> = {
+    ask: { title: t.t, text: t.s, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button>{turnOnBtn(t.on)}</> },
+    wait: { title: t.wait },
+    on: { title: t.done },
+    blocked: { title: t.blocked, text: howToAllow(hi).join(" → "), acts: <button type="button" className="pp-on" onClick={close}>OK</button> },
+    dismissed: { title: t.dismissed, text: t.dismissedS, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button>{turnOnBtn(t.on)}</> },
+    signin: { title: t.signin, text: t.signinS, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button><Link className="pp-on pp-link" href={`/account?mode=signin&next=${encodeURIComponent(path)}`} onClick={() => setView("")}>{t.signinB}</Link></> },
+    hidden: { title: t.hidden, text: hiddenHow(hi), acts: <button type="button" className="pp-on" onClick={close}>OK</button> },
+    failed: { title: t.failed, text: t.failedS, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button>{turnOnBtn(t.again)}</> },
+  };
+  const c = card[view as keyof typeof card]; if (!c) return null;
+  const quiet = view === "on" || view === "wait";
   return (
-    <div className={`pp pp-${view}`} role={view === "done" ? "status" : "dialog"} aria-live="polite" aria-label={view === "blocked" ? t.bt : t.t}>
-      <span className="pp-ic">{view === "done" ? <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : bell}</span>
-      {view === "done" ? <b className="pp-t">{t.done}</b> : view === "ask" ? <>
-        <div className="pp-txt"><b className="pp-t">{t.t}</b><span>{t.s}</span></div>
-        <div className="pp-acts"><button type="button" className="pp-no" onClick={() => { later(); setView(""); }}>{t.no}</button><button type="button" className="pp-on" onClick={() => void start()}>{t.on}</button></div>
-      </> : <>
-        {/* the browser has blocked Rewind: no website can show the Allow box again, so one line on where to allow it;
-            coming back with it allowed turns them on by itself (the visibilitychange check above) */}
-        <div className="pp-txt"><b className="pp-t">{t.bt}</b><span>{howToAllow(lang === "hi").join(" → ")}</span></div>
-        <div className="pp-acts"><button type="button" className="pp-on" onClick={() => { later(); setView(""); }}>OK</button></div>
+    <div className={`pp pp-v-${view}${view === "on" ? " pp-done" : ""}`} role={quiet ? "status" : "dialog"} aria-live="polite" aria-label={c.title}>
+      <span className="pp-ic">{view === "on" ? tick : bell}</span>
+      {quiet ? <b className="pp-t">{c.title}</b> : <>
+        <div className="pp-txt"><b className="pp-t">{c.title}</b>{c.text && <span>{c.text}</span>}</div>
+        {c.acts && <div className="pp-acts">{c.acts}</div>}
       </>}
     </div>
   );

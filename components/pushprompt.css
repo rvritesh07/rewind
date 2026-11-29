@@ -12,4 +12,6 @@
 .pp-txt { overflow-wrap: anywhere } /* large text sizes: wrap inside the card, never past its edge */
 .pp-acts button { min-height: 40px; max-width: 100%; padding: 8px 16px; line-height: 1.2; border-radius: 999px; border: 0; font: inherit; font-weight: 650; font-size: .9rem; cursor: pointer }
 .pp-no { background: transparent; color: var(--ink-2) } .pp-on { background: var(--brand); color: var(--brand-ink, #fff) }
+.pp-link { display: inline-flex; align-items: center; text-decoration: none; min-height: 40px; padding: 8px 16px; border-radius: 999px; font-weight: 650; font-size: .9rem }
+.pp-v-wait { grid-template-columns: 40px 1fr; align-items: center } .pp-v-wait .pp-t { color: var(--ink-2); font-weight: 600 }
 @media (prefers-reduced-motion: reduce) { .pp { animation: none } }

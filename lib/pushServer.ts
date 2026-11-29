@@ -67,6 +67,14 @@ export async function sendNotice(id: string) {
   return { sent };
 }
 
+/** "Notifications are on", to the phone that just switched them on (its worker also tells the open app it arrived). */
+export async function sendHello(s: { endpoint: string; p256dh: string; auth: string }) {
+  const k = await pushKeys(); webpush.setVapidDetails(`${k.site_url}/about`, k.public_key, k.private_key);
+  const data = JSON.stringify({ title: "Notifications are on", body: "We'll tell you when your paper goes live.", tag: "hello", url: "/", hello: true });
+  await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 120, urgency: "high" });
+  return true;
+}
+
 type Sub = { endpoint: string; p256dh: string; auth: string; user_id: string };
 /** Sends one message to many phones, 25 at a time. Phones that turned notifications off are forgotten. */
 async function blast(subs: Sub[], data: string) {
