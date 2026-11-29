@@ -3,6 +3,8 @@ const V = "rw-v10";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
 // paper PDFs: the last papers opened, and the saved ones (kept apart so opening new papers never pushes saved ones out)
 const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
+// papers' card pictures: the last 300 shown (~6–12 MB), so cards scrolled back to, reopened or seen offline show at once
+const THUMBS = `${V}-thumbs`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=3",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp"];
@@ -25,6 +27,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request; if (req.method !== "GET") return;
   const url = new URL(req.url); if (url.origin !== location.origin) return;
   if (url.pathname === "/api/file" && !req.headers.has("range")) { e.respondWith(paperFile(e, url)); return; }
+  if (url.pathname.startsWith("/api/thumb/")) { e.respondWith(cardPicture(e, req)); return; }
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
   // the PDF reader's worker: fresh when online (it must match the reader's version), the kept copy offline
   if (url.pathname === "/pdf.worker.min.js") {
@@ -75,6 +78,16 @@ async function paperFile(e, url) {
   const copy = r.clone();
   e.waitUntil(copy.blob().then((b) => caches.open(FILES).then((c) => c.put(key, new Response(b, { headers: h })))).then(() => trim(FILES, 25)).catch(() => {}));
   return new Response(r.body, { headers: h });
+}
+// A paper's card picture never changes (a redrawn one gets a new ?v= in its address), so a kept copy answers at once.
+// Only real pictures are kept: a paper without one yet still shows its picture as soon as it has one.
+async function cardPicture(e, req) {
+  const c = await caches.open(THUMBS); const hit = await c.match(req);
+  if (hit) return hit;
+  const r = await fetch(req).catch(() => null);
+  if (!r) return Response.error(); // offline and never seen: the card shows its typed header
+  if (r.ok && r.type === "basic") e.waitUntil(c.put(req, r.clone()).then(() => trim(THUMBS, 300)).catch(() => {}));
+  return r;
 }
 // Saved papers' PDFs, read from their kept pages, plus the page's own scripts and styles (a saved paper may never have
 // been opened in this browser). Up to 10 PDFs newly fetched per call (one at a time) so this never runs into the download
