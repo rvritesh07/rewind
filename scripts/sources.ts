@@ -219,7 +219,7 @@ export const SOURCES: Def[] = [
     variant_rules: ([["regular", "University departments"], ["affiliated", "Affiliated colleges"], ["collaborative", "Collaborative programmes"],
       ["distance", "Distance education"], ["online", "Online programmes"]] as const).map(([f, label]) => ({ match: `/uploads/${f}/(20\\d\\d)_([A-Za-z]+)_`, variant: `$2 exam · ${label}`, year: "$1" })),
     adapter_cfg: { split: "auto" }, // every file holds many papers: cut each into its papers straight away
-    auto_publish: true, enabled: false, // switched on once a test split shows the papers named right
+    auto_publish: true, enabled: true,
   },
   {
     body: "Aliah University, Kolkata",

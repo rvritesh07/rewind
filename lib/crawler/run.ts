@@ -743,6 +743,8 @@ async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: 
   const semRaw = String(h.semester || "").toLowerCase().replace(/sem(ester)?|[^ivx\d]/g, "");
   const sem = /^\d+$/.test(semRaw) ? Number(semRaw) : ROMAN[semRaw];
   if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam") || /^Main exam · /.test(g.variant))) g.variant = `Semester ${sem}`;
+  // a session the source names ("April exam · Affiliated colleges") keeps its name and gains the semester
+  else if (sem && !/semester/i.test(g.variant)) g.variant = `${g.variant} · Semester ${sem}`;
   if (!g.year && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
   // course
   // the folder names the course; the paper's own header may say more ("BA Economics" folder, header "B.A. (H) Economics")
