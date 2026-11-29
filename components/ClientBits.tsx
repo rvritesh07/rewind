@@ -10,10 +10,10 @@ import { readSaved, writeSaved, startSync, toggleSaved } from "@/lib/savedSync";
 
 export { readSaved, writeSaved };
 export function useSaved() {
-  const [ids, setIds] = useState<string[]>([]);
-  useEffect(() => { startSync(); const f = () => setIds(readSaved()); f(); window.addEventListener("rw-saved", f); window.addEventListener("storage", f); return () => { window.removeEventListener("rw-saved", f); window.removeEventListener("storage", f); }; }, []);
+  const [ids, setIds] = useState<string[]>([]); const [ready, setReady] = useState(false); // ready: this phone's list has been read
+  useEffect(() => { startSync(); const f = () => { setIds(readSaved()); setReady(true); }; f(); window.addEventListener("rw-saved", f); window.addEventListener("storage", f); return () => { window.removeEventListener("rw-saved", f); window.removeEventListener("storage", f); }; }, []);
   const toggle = (id: string) => { toggleSaved(id); };
-  return { ids, toggle, has: (id: string) => ids.includes(id) };
+  return { ids, ready, toggle, has: (id: string) => ids.includes(id) };
 }
 
 export function SaveButton({ id, lang, big = false }: { id: string; lang: Lang; big?: boolean }) {
@@ -55,8 +55,10 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   return (
     <nav className="bnav" aria-label="App">
       <Link href="/" onClick={go("/")} className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
-      <Link href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
-      <Link href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
+      {/* Search and Saved are fetched whole ahead of the tap (and kept a few minutes), so they open at once instead of
+          showing the loading outline while the server answers */}
+      <Link href="/papers" prefetch onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
+      <Link href="/saved" prefetch onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
       <Link href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
     </nav>
   );

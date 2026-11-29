@@ -47,21 +47,24 @@ async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<strin
 export const cachedIndex = (fromD1: Fetch, stamp: string) =>
   unstable_cache(() => read(fromD1), ["paper-index-v2", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
 
-// built once per server instance and stamp: the search index and the lookups
-let memo: { key: string; ms: MiniSearch<Group>; groups: Map<string, Group>; bySub: Map<string, Group> } | null = null;
+// built once per server instance and stamp: the lookups, and the word index only when words are searched (building it
+// took most of a first visit's time on a fresh server, and lists picked in the finder never use it)
+type Memo = { key: string; gs: Group[]; ix: MiniSearch<Group> | null; groups: Map<string, Group>; bySub: Map<string, Group> };
+let memo: Memo | null = null;
 function prepared(key: string, facets: () => Facet[], extra: Record<string, string>) {
   if (memo?.key !== key) {
     const gs = groups(facets(), extra);
-    memo = { key, ms: makeIndex(gs), groups: new Map(gs.map((g) => [g.id, g])), bySub: new Map(gs.map((g) => [g.subject_id, g])) };
+    memo = { key, gs, ix: null, groups: new Map(gs.map((g) => [g.id, g])), bySub: new Map(gs.map((g) => [g.subject_id, g])) };
   }
-  return memo;
+  const m = memo;
+  return { ...m, get ms() { return (m.ix ??= makeIndex(m.gs)); } };
 }
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // byte order, as D1 sorts
 /** One page of papers for the filters / words, in the order the D1 search gave: best fit first, then newest. */
 export function listPapers(key: string, facets: () => Facet[], data: { index: Packed; extra: Record<string, string> }, f: Filters, page: number, perPage: number) {
-  const { ms, groups: all, bySub } = prepared(key, facets, data.extra); const P = data.index;
-  const hits = f.q ? findGroups(ms, all, f.q) : null;
+  const pr = prepared(key, facets, data.extra); const { groups: all, bySub } = pr; const P = data.index;
+  const hits = f.q ? findGroups(pr.ms, all, f.q) : null; // the word index is built only here, when words were typed
   const score = hits && new Map(hits.map((h) => [h.g.id, h.score]));
   const year = f.year || hits?.[0]?.year;
   const out: { p: Paper; s: number }[] = [];
