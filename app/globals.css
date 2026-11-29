@@ -518,7 +518,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 .viewer.has-doc { min-height: 0; padding: clamp(8px, 2.5vw, 26px); display: block; background: var(--surface-2) }
 .pdoc { --pd-ink: #0B0F19; --pd-mute: #374151; --pd-line: #0B0F19; position: relative; color: var(--pd-ink); max-width: 794px; margin: 0 auto;
   padding: clamp(18px, 4.5vw, 56px) clamp(16px, 5vw, 60px) clamp(18px, 4vw, 40px);
-  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='220'%3E%3Ctext x='150' y='118' text-anchor='middle' transform='rotate(-30 150 110)' font-family='Georgia,serif' font-size='38' font-weight='700' letter-spacing='8' fill='%231E3A8A' fill-opacity='0.055'%3EREWIND%3C/text%3E%3C/svg%3E") repeat center top; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='330'%3E%3Ctext x='220' y='173' text-anchor='middle' transform='rotate(-30 220 165)' font-family='Georgia,serif' font-size='38' font-weight='700' letter-spacing='8' fill='%231E3A8A' fill-opacity='0.03'%3EREWIND%3C/text%3E%3C/svg%3E") repeat center top; -webkit-print-color-adjust: exact; print-color-adjust: exact;
   border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 12px 32px -14px rgba(0,0,0,.35);
   font-family: var(--nf-tinos), "Times New Roman", var(--nf-noto-deva), var(--nf-mukta), serif; font-size: 16px; line-height: 1.5; text-align: left; hyphens: auto }
 .pdoc[lang="hi"] { font-family: var(--nf-noto-deva), var(--nf-tinos), var(--nf-mukta), serif; line-height: 1.65 }

@@ -191,7 +191,8 @@ export function scoreContent(out: PaperContent, garbled = false) {
   if (noImage) notes.push(`${noImage} figure(s) missing — check against the original`);
   if (out.figuresUnconfirmed) notes.push(`${out.figuresUnconfirmed} figure(s) unconfirmed — check the diagrams`);
   // OR alternatives and "answer any N" sections mean totals rarely match exactly; within 15% counts.
-  const marksMatch = out.maxMarks && marksTotal ? Math.abs(marksTotal - out.maxMarks) / out.maxMarks <= 0.15 : null;
+  // a paper that prints its maximum but where no marks were read at all was not read as questions (its instructions were)
+  const marksMatch = out.maxMarks ? (marksTotal ? Math.abs(marksTotal - out.maxMarks) / out.maxMarks <= 0.15 : qs.length ? false : null) : null;
   if (marksMatch === false) notes.push(`marks add up to ${marksTotal}, paper says ${out.maxMarks}`);
   const items = qs.reduce((a, x) => a + Math.max(1, x.parts?.length || 0), 0);
   let score = 0;
@@ -201,6 +202,8 @@ export function scoreContent(out: PaperContent, garbled = false) {
   if (out.time || out.maxMarks) score += 10;
   if (!garbled) score += 10; else score = Math.min(score, 30);
   if (noImage || out.figuresUnconfirmed) score = Math.min(score, 60); // goes to the Inbox instead of publishing
+  // well under the printed maximum: questions or their marks are missing — a person checks it before it goes live
+  if (marksMatch === false && marksTotal < (out.maxMarks || 0) * 0.6) score = Math.min(score, 65);
   out.quality = { questions: qs.length, marksTotal, marksMatch, garbled, figures, score, notes };
   return out.quality;
 }

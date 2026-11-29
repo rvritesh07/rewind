@@ -2,8 +2,9 @@
 // catalogue. Running this file adds the courses each source needs and saves the source (matched by its address), then
 // marks it "Try" so the dry-run job (scripts/try-sources.ts) reads it next. Nothing is published by this file.
 //   DATA_SYNC_KEY=… node --conditions=react-server --import tsx scripts/sources.ts
-// Rules for adding a site: official pages only (the university / board itself), robots.txt is respected (the crawler checks it
-// on every page), and only real exam papers (syllabus, answer keys, notices are excluded).
+// Rules for adding a site: official pages (the university / board itself) are filed as they are; another website's copies
+// of real board papers are retyped (mode "rebuild": questions only, their file is never stored). robots.txt is respected
+// (the crawler checks it on every page), and only real exam papers (syllabus, answer keys, notices are excluded).
 import { coreClient } from "../lib/coreDb";
 
 type Prog = { name: string; level?: string; match: string };
@@ -17,7 +18,7 @@ export type Def = {
   subject_rules?: { match: string; subject: string; on?: "url"; program?: string }[];
   default_variant?: string; default_language?: string; min_year?: number;
   row_selector?: string; label_selector?: string; heading_selector?: string;
-  auto_publish?: boolean; enabled?: boolean;
+  auto_publish?: boolean; enabled?: boolean; mode?: "file" | "rebuild";
   adapter?: string; adapter_cfg?: Record<string, unknown>; // a site reader (lib/crawler/adapters.ts) and its settings
   exam_from_heading?: boolean;  // file each paper under the exam named in its heading (made when new) — commissions
   create?: { category_id: string; short_name: string; name_hi?: string; state?: string; website?: string }; // add the body when missing
@@ -345,6 +346,32 @@ export const SOURCES: Def[] = [
     row_selector: "li", label_selector: "&",
     auto_publish: true, enabled: true,
   },
+  {
+    body: "Council for the Indian School Certificate Examinations",
+    create: { category_id: "school-boards", short_name: "CISCE", website: "https://cisce.org" },
+    name: "ICSE (Class 10) board papers (collegedekho.com) — CISCE doesn't publish past papers; retyped, questions only",
+    url: "https://www.collegedekho.com/icse-class-10-previous-year-question-papers-brd",
+    follow_pattern: "collegedekho\\.com/icse-class-10-[a-z0-9-]+-previous-year-question-papers?-brd$",
+    link_pattern: "^https://(static|media)\\.collegedekho\\.com/media/uploads/20\\d\\d/\\d\\d/\\d\\d/[^/]+\\.pdf$",
+    exclude_pattern: EXCLUDE + "|specimen|sample|solution|marking", max_pages: 40, min_year: 2016,
+    programs: [{ name: "Class 10", level: "school", match: "." }], default_program: "Class 10",
+    // "011-eng1-2017.pdf", "icse-2023-011-eng1.pdf": the year in the file name (the folder date is only when it was uploaded)
+    variant_rules: [{ match: "/uploads/\\d{4}/\\d\\d/\\d\\d/[^/]*?(20[12]\\d)[^/]*\\.pdf", year: "$1" }],
+    default_variant: "Board exam", mode: "rebuild", auto_publish: true, enabled: true,
+  },
+  {
+    body: "Council for the Indian School Certificate Examinations",
+    create: { category_id: "school-boards", short_name: "CISCE", website: "https://cisce.org" },
+    name: "ISC (Class 12) board papers (collegedekho.com) — CISCE doesn't publish past papers; retyped, questions only",
+    url: "https://www.collegedekho.com/isc-class-12-previous-year-question-papers-brd",
+    follow_pattern: "collegedekho\\.com/isc-class-12-[a-z0-9-]+-previous-year-question-papers?-brd$",
+    link_pattern: "^https://(static|media)\\.collegedekho\\.com/media/uploads/20\\d\\d/\\d\\d/\\d\\d/[^/]+\\.pdf$",
+    exclude_pattern: EXCLUDE + "|specimen|sample|solution|marking", max_pages: 40, min_year: 2016,
+    programs: [{ name: "Class 12", level: "school", match: "." }], default_program: "Class 12",
+    // "011-eng1-2017.pdf", "icse-2023-011-eng1.pdf": the year in the file name (the folder date is only when it was uploaded)
+    variant_rules: [{ match: "/uploads/\\d{4}/\\d\\d/\\d\\d/[^/]*?(20[12]\\d)[^/]*\\.pdf", year: "$1" }],
+    default_variant: "Board exam", mode: "rebuild", auto_publish: true, enabled: true,
+  },
   // ---- University of Delhi: colleges' own question paper pages (each college is part of DU)
   {
     body: "University of Delhi",
@@ -407,7 +434,7 @@ async function main() {
       program_rules: [...(d.programs || []).map((p) => ({ match: p.match, program_id: progIds.get(p.name) })), ...(d.exam_from_heading ? [{ match: ".", program_id: "@heading" }] : [])],
       variant_rules: d.variant_rules || [], subject_rules: (d.subject_rules || []).map((r) => ({ match: r.match, subject: r.subject, ...(r.on ? { on: r.on } : {}), ...(r.program ? { program_id: progIds.get(r.program) } : {}) })),
       default_variant: d.default_variant || "Main exam", default_language: d.default_language || "English",
-      auto_publish: d.auto_publish ?? false, auto_create_subjects: true, min_year: d.min_year ?? null, mode: "file",
+      auto_publish: d.auto_publish ?? false, auto_create_subjects: true, min_year: d.min_year ?? null, mode: d.mode || "file",
       row_selector: d.row_selector || null, label_selector: d.label_selector || null, heading_selector: d.heading_selector || null,
       enabled: d.enabled ?? false, last_status: "Try: new source", adapter: d.adapter || null,
     };
