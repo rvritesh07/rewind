@@ -1,7 +1,7 @@
 "use client";
 // Home hero scene: the painted sky drifting slowly (CSS only, so it is there and moving from the first frame) and the
 // wind-driven meadow, whose script loads after first paint and takes over from the identical painted grass.
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 type Ctl = { start: () => void; stop: () => void; resize: () => void; setMode?: (m: string) => void; wind?: (x: number) => number };
 type W = Window & { RewindSky?: (c: HTMLCanvasElement, o: object) => Ctl | null; RewindMeadow?: (c: HTMLCanvasElement, o: object) => Ctl | null };
@@ -28,6 +28,13 @@ if(!matchMedia("(prefers-reduced-motion: reduce)").matches)m.start()}catch(e){}}
 
 export default function SkyScene() {
   const root = useRef<HTMLDivElement>(null);
+  // Coming back to Home inside the app (bottom bar), the page isn't loaded again, so the inline script below never runs:
+  // the painted grass showed first and the live grass replaced it a moment later, a visible jump. The grass script is
+  // already on the phone then, so draw the live grass before the first frame, the same way the inline script does.
+  useLayoutEffect(() => {
+    if ((window as W & { __rwGrass?: unknown }).__rwGrass || !(window as W).RewindMeadow) return;
+    try { new Function(GRASS_NOW)(); } catch { /* the painted grass stays and the effect below takes over */ }
+  }, []);
   useEffect(() => {
     const home = root.current?.closest(".sky-home") as HTMLElement | null; if (!home) return;
     const setMode = () => { home.dataset.sky = skyMode(); return home.dataset.sky; };
