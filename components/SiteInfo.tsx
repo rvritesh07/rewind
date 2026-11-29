@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { SITE } from "@/lib/site";
+import { DICT, type Lang } from "@/lib/i18n";
+
+// About, Contact, Privacy, Terms, Removal requests: in the footer on wider screens, at the end of the menu on phones
+// (components/UserMenu), where the footer is left out.
+export function siteInfo(lang: Lang | string) {
+  const hi = lang === "hi";
+  return [
+    { href: "/about", label: hi ? "हमारे बारे में" : "About" },
+    { href: "mailto:rkritesh2580@gmail.com", label: hi ? "संपर्क" : "Contact" },
+    { href: "/privacy", label: hi ? "प्राइवेसी" : "Privacy" },
+    { href: "/terms", label: hi ? "नियम" : "Terms" },
+    { href: "/removal", label: hi ? "पेपर हटवाएँ" : "Removal requests" },
+  ];
+}
+export const InfoLink = ({ href, label, onClick }: { href: string; label: string; onClick?: () => void }) =>
+  href.startsWith("mailto:") ? <a href={href} onClick={onClick}>{label}</a> : <Link href={href} onClick={onClick}>{label}</Link>;
+export const siteNote = (lang: Lang | string) => `© ${new Date().getFullYear()} ${SITE.name} · ${DICT[lang === "hi" ? "hi" : "en"].footer}`;

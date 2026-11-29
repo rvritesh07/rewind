@@ -16,6 +16,7 @@ import { openNotify, pushOn, pushSupported, turnOff } from "@/lib/push";
 import ShareButton from "./ShareButton";
 import { useSheetDrag } from "./sheetDrag";
 import { SITE_SHARE } from "@/lib/share";
+import { InfoLink, siteInfo, siteNote } from "./SiteInfo";
 
 
 const T = {
@@ -182,6 +183,8 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
           {tip && <p className="um-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
         </div>}
         {user && <button type="button" className="um-out" onClick={signOut}>{t.out}<Ic d={I.out} /></button>}
+        {/* phones: the footer's About / Contact / Privacy / Terms / Removal requests live here instead */}
+        <div className="um-info"><nav aria-label={lang === "hi" ? "साइट जानकारी" : "About the site"}>{siteInfo(lang).map((l) => <InfoLink key={l.href} {...l} onClick={() => setOpen(false)} />)}</nav><p>{siteNote(lang)}</p></div>
       </div></>, document.body)}
     </div>
   );
