@@ -25,7 +25,7 @@ import { cutFiguresFromPdf, missingFigures } from "../rebuild/figures";
 import { aiEnabled, readWithAI } from "../rebuild/ai";
 import type { PaperContent } from "../rebuild/types";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
-import { d1ReadsToday, D1_CRAWL_STOP } from "../d1";
+import { d1JobStop } from "../d1";
 import { firstHead, looksCombined, splitIfBundle, type Head } from "./bundle";
 import { storedPdf } from "../aiServer";
 import { checkPrint, rememberPrint, backfillPrints } from "../prints";
@@ -88,9 +88,16 @@ async function holdOrSplit(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8
 export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promise<RunSummary> {
   const deadline = Date.now() + (opts.budgetMs ?? 50_000); runDeadline = deadline; aiOut = false; const log = opts.log || (() => {});
   const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
-  // the day's D1 reads are shared with the website: past the crawler's share, do nothing at all (not even load the catalogue)
-  const used0 = await d1ReadsToday();
-  if (used0 > D1_CRAWL_STOP) { sum.notes.push(`Stopped early: ${Math.round(used0 / 1e5) / 10}M of today's 5M database reads used — the rest continues tomorrow`); return sum; }
+  // the day's D1 reads and writes are shared with the website: past the crawler's share, stop (checked every ~2 minutes),
+  // and at the start do nothing at all (not even load the catalogue)
+  let budgetAt = 0, stopWhy: string | null = null;
+  const overBudget = async () => {
+    if (stopWhy) return true; if (Date.now() - budgetAt < 120_000) return false;
+    budgetAt = Date.now(); stopWhy = await d1JobStop();
+    if (stopWhy) { sum.notes.push(`Stopped early: ${stopWhy} — the rest continues tomorrow`); log(`D1: ${stopWhy}; stopping`); }
+    return !!stopWhy;
+  };
+  if (await overBudget()) return sum;
   let q = sb.from("crawl_sources").select("*").eq("enabled", true);
   if (opts.sourceId) q = q.eq("id", opts.sourceId);
   const { data: srcs, error } = await q; if (error) throw new Error(error.message);
@@ -100,7 +107,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
 
   // 1) Discover
   if (opts.discover !== false) for (const s of sources) {
-    if (Date.now() > deadline) break;
+    if (Date.now() > deadline || await overBudget()) break;
     if (s.link_pattern === "^$") continue; // admin "Combined PDF" uploads: nothing to read on the web
     try {
       const reader = s.adapter ? ADAPTERS[s.adapter] : null;
@@ -156,10 +163,8 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
   const SEL = "id,source_id,url,entry,link_text,row_text,heading,reason,suggested";
   let active = opts.sourceId ? [opts.sourceId].filter((x) => byId.has(x)) : [...byId.keys()];
   const tried = new Set<string>(); const triedBy = new Map<string, number>();
-  let budgetAt = 0;
   while (Date.now() < deadline - minReserve && n < maxItems && active.length) {
-    // the daily D1 limit is shared with the website: stop early rather than run it out (checked every ~2 minutes)
-    if (Date.now() - budgetAt > 120_000) { budgetAt = Date.now(); const used = await d1ReadsToday(); if (used > D1_CRAWL_STOP) { sum.notes.push(`Stopped early: ${Math.round(used / 1e5) / 10}M of today's 5M database reads used — the rest continues tomorrow`); log(`D1 reads today ${used}: stopping`); break; } }
+    if (await overBudget()) break;
     const per = await Promise.all(active.map(async (sid) => {
       const lim = Math.min(2 + (triedBy.get(sid) || 0), 40);
       // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset

@@ -41,3 +41,17 @@ export async function d1Usage(): Promise<{ day: string; reads: number; writes: n
 }
 /** Rows read today so far (0 when the count can't be had: never blocks work on its own). */
 export async function d1ReadsToday() { return (await d1Usage())?.reads || 0; }
+
+// Writes: 100k rows a day on the free plan, and past it every save fails until 00:00 UTC — sign-ins, Saved, Revi's
+// answers, uploads, notifications. Batch jobs (crawler, paper reader, AI reviewer) stop at 40k as the data service counts
+// them: work it can't see (schema changes, index builds, its own usage counts) and the website's own saves need the rest.
+// On 28 Nov 2026 the crawler alone used up the day by 2:30 pm IST.
+export const D1_DAILY_WRITES = 100_000;
+export const D1_JOB_WRITE_STOP = 40_000;
+/** For batch jobs: why to stop now (today's reads or writes past the jobs' share), or null to carry on. */
+export async function d1JobStop(): Promise<string | null> {
+  const u = await d1Usage(); if (!u) return null; // the count can't be had: never blocks work on its own
+  if (u.reads > D1_CRAWL_STOP) return `${Math.round(u.reads / 1e5) / 10}M of today's 5M database reads used`;
+  if (u.writes > D1_JOB_WRITE_STOP) return `${Math.round(u.writes / 1000)}k of today's 100k database writes used`;
+  return null;
+}

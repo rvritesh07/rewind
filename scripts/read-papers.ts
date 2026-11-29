@@ -10,7 +10,7 @@
 //                                  in the file given) and save it; writes <dir>/retry.txt with the ones still not good
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { d1All, d1Batch } from "../lib/d1";
+import { d1All, d1Batch, d1JobStop } from "../lib/d1";
 import { mdLines } from "../lib/rebuild/markdown";
 import { parsePaper } from "../lib/rebuild/parse";
 import type { PaperContent } from "../lib/rebuild/types";
@@ -21,6 +21,9 @@ type Item = { id: string; file_path: string };
 
 async function list(dir: string, n: number) {
   mkdirSync(join(dir, "in"), { recursive: true });
+  // the readers' results are saved to D1: past the jobs' share of today's reads or writes, read nothing (next run)
+  const stop = await d1JobStop();
+  if (stop) { writeFileSync(join(dir, "list.json"), "[]"); console.log(`Not today: ${stop}`); return; }
   // most-opened first; each paper is tried once by the first reader (a row in paper_text marks it tried)
   const rows = await d1All<Item>(`SELECT p.id, p.file_path FROM papers p LEFT JOIN paper_text t ON t.id = p.id
     WHERE p.published AND p.content IS NULL AND p.file_path IS NOT NULL AND t.id IS NULL ORDER BY p.downloads DESC LIMIT ?`, [n]);

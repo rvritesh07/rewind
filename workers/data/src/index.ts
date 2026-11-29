@@ -3,6 +3,7 @@
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
 import { announceDue, runStmts, sweep } from "./store";
 import { day, flush, sqlTag, tracked } from "./usage";
+import { facets } from "./facets";
 import { head as aiHead, questions as aiQuestions, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
@@ -53,8 +54,7 @@ async function search(db: D1Database, a: Row) {
 }
 
 const handlers: Record<string, (db: D1Database, a: Row) => Promise<unknown>> = {
-  catalog_facets_v2: (db) => rows(db.prepare(`SELECT category_id, body_id, body, body_short, body_hi, program_id, program, program_hi, subject_id, subject, subject_hi, year, variant, COUNT(*) AS n
-    FROM paper_catalog WHERE published GROUP BY 1,2,3,4,5,6,7,8,9,10,11,12,13`)),
+  catalog_facets_v2: facets,
   search_papers_v2: search,
   get_paper: (db, a) => UUID.test(String(a.p_id)) ? rows(db.prepare(`${CAT} WHERE id = ? AND published`).bind(a.p_id)) : Promise.resolve([]),
   get_paper_content: async (db, a) => { if (!UUID.test(String(a.p_id))) return null; const r = await db.prepare("SELECT content FROM papers WHERE id = ? AND published").bind(a.p_id).first<{ content: string | null }>(); return r?.content ? JSON.parse(r.content) : null; },

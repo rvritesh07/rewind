@@ -12,7 +12,7 @@
 import { writeFileSync } from "node:fs";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { coreClient } from "../lib/coreDb";
-import { d1All, d1One } from "../lib/d1";
+import { d1All, d1JobStop, d1One } from "../lib/d1";
 import { pdfLines } from "../lib/rebuild/extract";
 import { decide, type Decision, type Opt } from "../lib/review/decide";
 import { placeWithAI } from "../lib/review/place";
@@ -39,6 +39,8 @@ const COLS = "id, source_id, url, link_text, row_text, heading, reason, suggeste
 const now = () => new Date().toISOString();
 
 (async () => {
+  const stop = DRY ? null : await d1JobStop(); // its decisions are D1 writes: wait for tomorrow past the jobs' share
+  if (stop) { console.log(`Not today: ${stop}`); process.exit(0); }
   // not yet looked at by the AI ("AI checked" = it looked and left it for a person)
   const fresh = "status = 'review' AND (reason IS NULL OR reason NOT LIKE 'AI checked%')";
   const students = await d1All<Item>(`SELECT ${COLS} FROM crawl_items WHERE ${fresh} AND uploaded_by IS NOT NULL ORDER BY created_at LIMIT ?`, [Math.min(MAX, 50)]);
