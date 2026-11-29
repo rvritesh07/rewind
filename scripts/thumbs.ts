@@ -27,15 +27,22 @@ async function put(path: string, body: Uint8Array | string, type: string) {
     if (page.length < 1000) break; after = page[page.length - 1].rid;
   }
   console.log(`${Object.keys(done).length} pictures already, ${todo.length} to draw`);
-  let n = 0, failed = 0;
-  for (const r of todo.reverse()) { // newest first: they're the ones students see first
-    if (Date.now() > deadline) { console.log("time's up; the rest next run"); break; }
-    try {
-      const img = await firstPageThumb(await readFile(null as never, r.file_path), 480, 0.7);
-      await put(`r2/thumbs/${r.id}.jpg`, img, "image/jpeg"); done[r.id] = 1; n++;
-    } catch (e) { failed++; console.log(`${r.id}: ${(e as Error).message.slice(0, 120)}`); }
-    if (n && n % 100 === 0) await put(MANIFEST, JSON.stringify(done), "application/json");
-  }
+  let n = 0, failed = 0, saved = 0, late = false;
+  const queue = todo.reverse(); // newest first: they're the ones students see first
+  // several at a time: most of each picture is waiting on downloads and uploads (~2.5 s one by one, ~1,000 a run,
+  // so a day's new papers alone could fill a run and older ones waited weeks)
+  const worker = async () => {
+    for (let r = queue.shift(); r; r = queue.shift()) {
+      if (Date.now() > deadline) { late = true; return; }
+      try {
+        const img = await firstPageThumb(await readFile(null as never, r.file_path), 480, 0.7);
+        await put(`r2/thumbs/${r.id}.jpg`, img, "image/jpeg"); done[r.id] = 1; n++;
+      } catch (e) { failed++; console.log(`${r.id}: ${(e as Error).message.slice(0, 120)}`); }
+      if (n - saved >= 200) { saved = n; await put(MANIFEST, JSON.stringify(done), "application/json").catch(() => {}); }
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
+  if (late) console.log("time's up; the rest next run");
   await put(MANIFEST, JSON.stringify(done), "application/json");
   console.log(`drew ${n} picture(s), ${failed} failed`);
 })().catch((e) => { console.error(e); process.exit(1); });
