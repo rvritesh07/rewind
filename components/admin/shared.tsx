@@ -59,14 +59,15 @@ export const chunk = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a
 export const nul = (s?: string | null) => (s && s.trim() ? s.trim() : null);
 
 // A done message fades away after a few seconds (it stayed until the next action); a problem stays until it's read,
-// and progress ("Working… 3 of 9", "carrying on…") stays while the work runs.
-export function Msg({ m }: { m: { ok: boolean; t: string } | null }) {
+// and progress ("Working… 3 of 9", "carrying on…") stays while the work runs. keep: a job is still running (Auto-fetch's
+// "Run all", an import): each round's report stays until the next one, and the last one fades once the job ends.
+export function Msg({ m, keep = false }: { m: { ok: boolean; t: string } | null; keep?: boolean }) {
   const [gone, setGone] = useState(false);
   useEffect(() => {
-    setGone(false); if (!m?.ok || /…|\.\.\.$/.test(m.t)) return;
+    setGone(false); if (keep || !m?.ok || /…|\.\.\.$/.test(m.t)) return;
     const id = setTimeout(() => setGone(true), Math.min(12_000, 4000 + m.t.length * 40)); // longer messages stay a little longer
     return () => clearTimeout(id);
-  }, [m]);
+  }, [m, keep]);
   return m && !gone ? <div className={`msg ${m.ok ? "ok" : "err"}`} role={m.ok ? "status" : "alert"}>{m.t}</div> : null;
 }
 

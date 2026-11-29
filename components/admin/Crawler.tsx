@@ -178,7 +178,7 @@ export function Sources() {
             <button className="btn btn-primary" onClick={() => { setEdit({ ...BLANK }); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>+ Add source</button></div>
         </div>
         {busy && <div className="run-bar" role="status"><span className="rw-spin sm" /> Running… this can take a few minutes — keep this tab open.</div>}
-        <Msg m={msg} />
+        <Msg m={msg} keep={busy} />
         {(() => { const all = rows.map((x) => ({ s: x, st: statusOf(x, counts[x.id!]) }));
           const n = (k: string) => all.filter((x) => (k === "look" ? x.st.k === "warn" || x.st.k === "bad" : x.st.k === k)).length;
           const queued = Object.values(counts).reduce((a, c) => a + (c.new || 0), 0);

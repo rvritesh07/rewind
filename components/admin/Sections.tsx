@@ -226,7 +226,7 @@ export function Importer() {
   const commit = async () => { if (!pending) return; const p = pending; setPending(null); await p.run(); };
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <Msg m={msg} />{busy && <p className="run-bar" role="status"><span className="rw-spin sm" /> Importing… keep this tab open.</p>}
+      <Msg m={msg} keep={busy} />{busy && <p className="run-bar" role="status"><span className="rw-spin sm" /> Importing… keep this tab open.</p>}
       {pending && (
         <div className="panel preview-box" style={{ display: "grid", gap: 10 }}>
           <b>Check before importing: {pending.title}</b>
