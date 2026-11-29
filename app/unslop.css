@@ -24,6 +24,7 @@ html[data-ui="sky"] :is(.more, .sky-link) { text-decoration: underline; text-und
 
 /* page heads (all pages but home): the title on the page, no sky banner */
 html[data-ui="sky"] :is(.ptop, .phead, .sp-hero, .lb-hero) { background: none !important; color: var(--ink); box-shadow: none; border-radius: 0; padding-left: 0; padding-right: 0 }
+html[data-ui="sky"] .ptop { overflow: visible } /* the banner image is gone, so nothing to clip: its buttons' shadows ("Sign in to sync") show whole */
 html[data-ui="sky"] :is(.ptop, .phead) { padding-top: 32px; padding-bottom: 16px; margin-top: 0 }
 html[data-ui="sky"] :is(.ptop, .phead, .sp-hero, .lb-hero) h1 { color: var(--ink); text-shadow: none }
 html[data-ui="sky"] :is(.ptop, .phead, .sp-hero, .lb-hero) :is(p, .sub, small, .eyebrow, span:not(.btn)) { color: var(--ink-2) !important }

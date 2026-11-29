@@ -9,6 +9,9 @@ const KEY = "rw.saved";
 const OWNER = "rw.saved.owner"; // which account this device's list already mirrors
 export function readSaved(): string[] { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } }
 export function writeSaved(ids: string[]) { try { localStorage.setItem(KEY, JSON.stringify(Array.from(new Set(ids)))); window.dispatchEvent(new Event("rw-saved")); } catch {} }
+const PEND = "rw.saved.pending"; // saves / removals made while the account couldn't be reached: sent on the next pull
+const readPend = (): Record<string, boolean> => { try { return JSON.parse(localStorage.getItem(PEND) || "{}"); } catch { return {}; } };
+const writePend = (p: Record<string, boolean>) => { try { Object.keys(p).length ? localStorage.setItem(PEND, JSON.stringify(p)) : localStorage.removeItem(PEND); } catch {} };
 const getOwner = () => { try { return localStorage.getItem(OWNER); } catch { return null; } };
 const setOwner = (v: string | null) => { try { v ? localStorage.setItem(OWNER, v) : localStorage.removeItem(OWNER); } catch {} };
 
@@ -29,8 +32,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function pull(merge: boolean) {
   const sb = supabase(); if (!sb || !userId) return;
   const uid = userId; const at = edits; lastPull = Date.now();
-  const r = await api({ merge: merge ? readSaved().filter((x) => UUID.test(x)) : [] });
+  const pend = readPend();
+  for (const [id, on] of Object.entries(pend)) if (!on) { const x = await api({ id, on: false }); if (!x || x.error) return; } // still unreachable: the phone's list stays as it is
+  const adds = Object.entries(pend).filter(([, on]) => on).map(([id]) => id);
+  const r = await api({ merge: [...(merge ? readSaved() : []), ...adds].filter((x) => UUID.test(x)) });
   if (!r || !Array.isArray(r.ids) || uid !== userId || at !== edits) return;
+  writePend({});
   setOwner(uid);
   writeSaved(r.ids as string[]);
 }
@@ -46,7 +53,7 @@ export function startSync() {
       const merge = getOwner() !== uid;
       setTimeout(() => { pull(merge).catch(() => {}); }, 0);
     }
-    if (!uid && userId) { userId = null; if (event === "SIGNED_OUT") { setOwner(null); writeSaved([]); } }
+    if (!uid && userId) { userId = null; if (event === "SIGNED_OUT") { setOwner(null); writePend({}); writeSaved([]); } }
     if (!uid) userId = null;
     window.dispatchEvent(new Event("rw-auth"));
   });
@@ -62,5 +69,5 @@ export async function toggleSaved(id: string) {
   writeSaved(on ? cur.filter((x) => x !== id) : [id, ...cur]);
   const sb = supabase(); if (!sb || !userId) return;
   const res = await api({ id, on: !on });
-  if (!res || res.error) { edits++; const now = readSaved(); writeSaved(on ? [id, ...now] : now.filter((x) => x !== id)); } // undo just this tap
+  if (!res || res.error) { const p = readPend(); p[id] = !on; writePend(p); } // kept on the phone; sent to the account on the next pull
 }

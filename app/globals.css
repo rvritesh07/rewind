@@ -1641,10 +1641,4 @@ body > main { flex: 1 0 auto; width: 100% }
   display: grid; place-items: center; text-decoration: none }
 .out-btn-2 { margin-top: 8px; background: var(--surface-2); color: var(--ink) }
 .out-btn:disabled { opacity: .7; cursor: default }
-/* on the saved list and a kept paper: a small bar above the bottom tabs, the page stays readable */
-.out-bar { position: fixed; z-index: 2147483000; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); left: 12px; right: 12px; margin: 0 auto; width: fit-content;
-  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--surface);
-  font-size: .82rem; font-weight: 600; line-height: 1.25; box-shadow: 0 10px 28px -12px rgba(6,14,40,.5); animation: out-in .3s ease }
-.out-bar svg { flex: none }
-.out-bar-low { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px) } /* a paper page has no bottom tabs */
 @media (prefers-reduced-motion: reduce) { .out { animation: none } }

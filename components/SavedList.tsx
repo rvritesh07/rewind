@@ -21,7 +21,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
     const kept = () => { try { return (JSON.parse(localStorage.getItem("rw.saved.rows") || "[]") as Paper[]).filter((p) => ids.includes(p.id)); } catch { return []; } };
     const k = kept(); if (k.length) setRows((r) => r ?? k);
     db.rpc("papers_by_ids", { p_ids: ids }).then(({ data, error }) => {
-      if (error || !data) { setRows(kept()); return; }
+      if (error || !data || !(data as Paper[]).length) { setRows(kept()); return; } // saved ids but no papers back: the server failed
       setRows(data as Paper[]); try { localStorage.setItem("rw.saved.rows", JSON.stringify(data)); } catch {}
     }, () => setRows(kept()));
   }, [ids, ready]);

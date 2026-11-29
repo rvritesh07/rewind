@@ -1,7 +1,7 @@
 "use client";
 // When Rewind itself is down (D1's daily limit used up, the server not answering), a calm full-screen note instead of a
 // half-working app: pages without papers, menus without options. Saved papers still open (the service worker keeps
-// them on the phone), so the note leads there, and on the saved list and a paper it shrinks to a small bar at the top.
+// them on the phone), so the note leads there, and on the saved list and a paper it steps aside: they just work.
 // It checks again on its own and comes back once Rewind does. Offline is not this: the service worker's offline page
 // handles that. The admin keeps the real pages.
 import { useCallback, useEffect, useState } from "react";
@@ -42,11 +42,7 @@ export default function Outage() {
   }, [down, check]);
   if (!down) return null;
   const hi = document.documentElement.lang === "hi";
-  if (reading()) return (
-    <div className={document.querySelector(".bnav")?.getBoundingClientRect().height ? "out-bar" : "out-bar out-bar-low"} role="status">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M17.5 19H7a5 5 0 1 1 1.6-9.74A6 6 0 0 1 20 11.5a3.75 3.75 0 0 1-2.5 7.5Z" /></svg>
-      <span>{hi ? "ब्रेक पर हैं — सेव किए पेपर खुलेंगे" : "On a break — saved papers still open"}</span>
-    </div>);
+  if (reading()) return null;
   const saved = readSaved().length > 0;
   return (
     <div className="out" role="alert">

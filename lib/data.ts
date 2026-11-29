@@ -49,7 +49,8 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
   const k = `${fn}:${JSON.stringify(args)}`;
   const got = (await fromD1<T[]>(fn, args)) ?? (await fromD1<T[]>(fn, args, 8000));
   if (got) return remember(k, got);
-  if (fn === "get_paper" && !lastGood.has(k)) throw new Error("papers unavailable"); // an error page, not "paper not found"
+  // an error, not an empty answer: "paper not found" for a paper, an emptied list (and its copy on the phone) for saved
+  if ((fn === "get_paper" || fn === "papers_by_ids") && !lastGood.has(k)) throw new Error("papers unavailable");
   return (lastGood.get(k) as T[] | undefined) ?? [];
 }
 
