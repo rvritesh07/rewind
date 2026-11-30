@@ -9,9 +9,13 @@ export const metadata = { title: "Upload a paper", description: "Share a past qu
 // The upload page: the upload box first; beside it (below on phones) what happens next and this week's Paper Hero.
 export default async function UploadPage() {
   const lang = getLang(); const hi = lang === "hi"; const lead = (await getLeaderboard("week", 1))[0];
-  const steps = hi
-    ? [["आप अपलोड करें", "पेपर की फ़ोटो या PDF"], ["हम उसे फ़ाइल करें", "दोबारा टाइप करके, विषय और साल में"], ["जूनियर्स को मिले", "पढ़ना मुफ़्त, आपके नाम के साथ"]]
-    : [["You upload it", "Photos or a PDF of the paper"], ["We file it", "Retyped and filed by subject and year"], ["Juniors find it", "Free to read, with your name on it"]];
+  // what happens to an upload, as three small steps in a row (icons soft black, one or two words each)
+  const I = (d: string) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
+  const steps = [
+    [I("M12 16V4m0 0-4 4m4-4 4 4M5 20h14"), hi ? "आप अपलोड करें" : "You upload"],
+    [I("M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"), hi ? "हम फ़ाइल करें" : "We file it"],
+    [I("M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2Zm0 0v13"), hi ? "जूनियर्स पढ़ें" : "Juniors read"],
+  ] as const;
   return (
     <main className="wrap upx">
       <header className="upx-head">
@@ -20,9 +24,9 @@ export default async function UploadPage() {
       </header>
       <div className="upx-box"><SmartUpload signedIn={!!cookies().get("rw_me")?.value} /></div>
       <aside className="upx-side">
-        <section className="upx-how" aria-labelledby="upx-how-h">
-          <h2 id="upx-how-h">{hi ? "आगे क्या होता है" : "What happens next"}</h2>
-          <ol>{steps.map(([a, b], i) => <li key={i}><span aria-hidden>{i + 1}</span><div><b>{a}</b><small>{b}</small></div></li>)}</ol>
+        <section className="upx-how" aria-label={hi ? "अपलोड के बाद" : "After you upload"}>
+          <ol>{steps.map(([ico, t], i) => <li key={i}><span className="upx-step-ico">{ico}</span><b>{t}</b></li>)}</ol>
+          <p>{hi ? "पढ़ना मुफ़्त, आपके नाम के साथ।" : "Free to read, with your name on it."}</p>
         </section>
         <Link className="upx-hero" href="/leaderboard">
           <span className="upx-hero-ico" aria-hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" /><path d="M17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3" /></svg></span>
