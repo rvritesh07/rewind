@@ -14,9 +14,10 @@ import { findGroups, groups, makeIndex } from "@/lib/paperSearch";
 type Sug = { key: string; label: string; sub: string; href: string; n: number };
 
 export function useSuggestions(q: string, lang: Lang): Sug[] {
-  const facets = useCatalog() as Facet[] | null;
-  // built the first time something is typed, not on every page load (a few thousand entries: ~0.1 s on a slow phone)
+  // fetched and built the first time something is typed, not on every page load (a few thousand entries: ~180 KB and
+  // ~0.1 s on a slow phone)
   const typed = useRef(false); if (q.trim()) typed.current = true; // and kept after that
+  const facets = useCatalog(undefined, typed.current) as Facet[] | null;
   const idx = useMemo(() => { if (!facets?.length || !typed.current) return null; const gs = groups(facets); return { ms: makeIndex(gs), all: new Map(gs.map((g) => [g.id, g])) }; }, [facets, typed.current]); // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
     if (!idx || !q.trim()) return [];

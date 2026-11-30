@@ -1,30 +1,35 @@
-export const metadata = { title: "Privacy Policy", description: "How Rewind handles your information." };
+import Link from "@/components/Link";
+import { Cards, InfoPage, Mail, Rows, Section } from "@/components/Info";
+import { SITE } from "@/lib/site";
+
+export const metadata = { title: "Privacy", description: "What Rewind keeps about you, and why." };
+
 export default function Privacy() {
   return (
-    <main className="wrap legal">
-      <h1>Privacy Policy</h1>
-      <p className="legal-date">Last updated: 5 November 2026</p>
-      <p>Rewind (rewind-site.rkritesh2580.workers.dev) is a free library of previous year question papers, run by students of St. Xavier&apos;s College, Maharo, Dumka. This page explains what we collect and why.</p>
-      <h2>What we collect</h2>
-      <ul>
-        <li><b>Account details</b> — if you create an account: your name and email address. If you sign in with Google, we receive your name, email address and profile picture from Google. We never see your Google password.</li>
-        <li><b>Saved papers</b> — the list of papers you bookmark, so they show up on all your devices.</li>
-        <li><b>Papers you upload</b> — the files or photos you share, and which account uploaded them.</li>
-        <li><b>On your device only</b> — your language and theme choice, and the papers you recently opened, stored in your browser.</li>
-      </ul>
-      <p>You can use Rewind without an account; then your saved papers stay only on your device.</p>
-      <h2>How we use it</h2>
-      <ul>
-        <li>To sign you in and keep your saved papers in sync.</li>
-        <li>To publish uploaded question papers so other students can use them, credited with your first name.</li>
-        <li>To act on paper requests you send us.</li>
-        <li>To send account emails you ask for, such as sign-in links or password resets.</li>
-      </ul>
-      <p>We do not sell your information, show ads, or share it with anyone except the services that run the site: Supabase (database and sign-in), Vercel (hosting), Google (sign-in, if you choose it) and our email provider.</p>
-      <h2>Your choices</h2>
-      <p>You can change your name on the account page, remove saved papers at any time, and sign out. You can delete your account yourself on the account page (“Delete account”), or email us and we will do it within 7 days.</p>
-      <h2>Contact</h2>
-      <p>Questions or requests: <a href="mailto:rkritesh2580@gmail.com">rkritesh2580@gmail.com</a></p>
-    </main>
+    <InfoPage title="Privacy" updated="30 November 2026" lead="We keep only what Rewind needs to work. No ads, no selling your data, no tracking across other sites.">
+      <Section title="What we keep">
+        <Rows items={[
+          ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],
+          ["Saved papers", "So they show up on all your devices."],
+          ["Papers you upload", "To publish them for other students, credited with your first name."],
+          ["Revi history", "The papers you used Revi on, so you can reopen them."],
+          ["Paper requests", "What you asked for, so we can find it."],
+          ["Notifications", "Only if you allow them — to tell you when your paper is live."],
+        ]} />
+        <p style={{ marginTop: 12 }}>You don&apos;t need an account to read or download. Without one, nothing above is kept except requests you send. Revi&apos;s AI only sees a paper&apos;s questions or the pages you show it — never your name or email.</p>
+      </Section>
+      <Section title="Kept only on your phone or computer">
+        <p>Language, look and theme, papers you opened recently, and offline copies of your saved papers. Clearing your browser removes them.</p>
+      </Section>
+      <Section title="Keeping Rewind safe">
+        <Cards items={[
+          { t: "Bot check", d: "Cloudflare Turnstile checks you're a person before papers open, and leaves a 12-hour cookie so it doesn't ask again." },
+          { t: "Fair-use limits", d: "Your IP address is used to stop bulk downloads and spam, and kept for a few days at most." },
+        ]} />
+      </Section>
+      <Section title="Your choices">
+        <p>Change your name or delete your account on the <Link href="/account">account page</Link> — papers you shared stay, without your name. Or email <Mail to={SITE.email} /> and we&apos;ll do it within 7 days.</p>
+      </Section>
+    </InfoPage>
   );
 }

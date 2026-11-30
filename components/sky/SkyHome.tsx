@@ -17,6 +17,16 @@ import SkyFinder from "./SkyFinder";
 import "./sky.css";
 
 const SHARE_SVG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
+// the two cards' sky strips: a small frosted podium (leaderboard) and a paper plane carrying a paper along its trail
+const PODIUM_SVG = <svg className="sky-card-podium" viewBox="0 0 176 100" aria-hidden="true">
+  <path d="M88 4l3.6 7.3 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#FFD43B" />
+  <g fill="#fff" fillOpacity=".9"><path d="M4 58a8 8 0 0 1 8-8h40v50H4z" /><path d="M60 36a8 8 0 0 1 8-8h40a8 8 0 0 1 8 8v64H60z" /><path d="M124 66h40a8 8 0 0 1 8 8v26h-48z" /></g>
+  <g fill="#141B34" fontFamily="Inter, sans-serif" fontWeight="700" textAnchor="middle"><text x="30" y="80" fontSize="16">2</text><text x="88" y="66" fontSize="18">1</text><text x="146" y="90" fontSize="14">3</text></g>
+</svg>;
+const TRAIL_SVG = <svg className="sky-card-trail" viewBox="0 0 260 110" aria-hidden="true">
+  <path d="M8 96C60 92 92 64 128 62s70 12 112-40" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="1 9" />
+  <g transform="translate(70 50) rotate(-12)"><rect width="38" height="48" rx="5" fill="#fff" fillOpacity=".95" /><rect x="8" y="10" width="22" height="3" rx="1.5" fill="#C9D3E6" /><rect x="8" y="18" width="18" height="3" rx="1.5" fill="#C9D3E6" /><rect x="8" y="26" width="22" height="3" rx="1.5" fill="#C9D3E6" /><rect x="8" y="34" width="14" height="3" rx="1.5" fill="#C9D3E6" /></g>
+</svg>;
 const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
@@ -52,29 +62,35 @@ export default async function SkyHome() {
       </section>
 
       <section className="sky-sec sky-browse"><div className="wrap">
-        <div className="sky-head"><div><span className="sky-eye">{hi ? "ब्राउज़" : "Browse"}</span><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
+        <div className="sky-head"><div><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
         <SkyFinder cats={cats} lang={lang} />
         <div className="sky-req"><RequestPaper lang={lang} /></div>
         <RecentStrip lang={lang} />
       </div></section>
 
-      {/* the same sky as the rest of the page (day, sunset or night), like the Contribute card below */}
-      <section className="sky-sec"><div className="wrap"><div className="sky-takeoff sky-lbcard">
-        <span className="sky-eye">{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</span>
-        <h2>{lead ? (hi ? <>इस हफ़्ते के पेपर हीरो: <i>{lead.name}</i></> : <>This week&apos;s Paper Hero: <i>{lead.name}</i></>) : (hi ? <>इस हफ़्ते के <i>पहले</i> पेपर हीरो बनें</> : <>Be this week&apos;s <i>first</i> Paper Hero</>)}</h2>
-        <p>{lead ? (hi ? `${lead.papers} पेपर इस हफ़्ते शेयर किए। आपके एक पेपर से भी जूनियर्स की मदद होती है।` : `${lead.papers} paper${lead.papers > 1 ? "s" : ""} shared this week. Every paper you add helps your juniors — get your name on the board.`)
-          : (hi ? "हर अप्रूव्ड पेपर एक पॉइंट है। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper you upload is one point. The weekly board starts fresh every Monday, so anyone can reach the top.")}</p>
-        {lbs.students >= 10 && <p className="sky-lbstat">{hi ? <>अब तक <b>{lbs.students}</b> स्टूडेंट्स ने <b>{lbs.papers}</b> पेपर शेयर किए</> : <>So far, <b>{lbs.students}</b> {lbs.students === 1 ? "student has" : "students have"} shared <b>{lbs.papers}</b> papers</>}</p>}
-        <div className="sky-cta"><Link className="sky-btn w" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
-      </div></div></section>
-
-      <section className="wrap"><div className="sky-takeoff">
-        <span className="sky-eye">{hi ? "योगदान" : "Contribute"}</span>
-        <h2>{hi ? <>पिछले साल का पेपर जूनियर्स के लिए अपलोड करें</> : <>Upload last year&apos;s paper for your juniors</>}</h2>
-        <p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम साफ़ करके सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, any phone works. We clean it up and file it under the right board, subject and year — credited to you."}</p>
-        <div className="sky-cta"><Link className="sky-btn w" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="sky-btn ghost">{SHARE_SVG}{hi ? "दोस्तों के साथ शेयर करें" : "Share with friends"}</ShareButton></div>
-        <div className="sky-bigplane">{PLANE_SVG}</div>
+      {/* two cards side by side (stacked on phones): a strip of the page's own sky on top, then plain words and a button */}
+      <section className="sky-sec sky-pair-sec"><div className="wrap sky-pair">
+        <article className="sky-card">
+          <div className="sky-card-art" aria-hidden="true">{PODIUM_SVG}</div>
+          <div className="sky-card-body">
+            <span className="sky-card-eye">{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</span>
+            <h2>{lead ? (hi ? <>इस हफ़्ते के पेपर हीरो: {lead.name}</> : <>This week&apos;s Paper Hero: {lead.name}</>) : (hi ? <>इस हफ़्ते के पहले पेपर हीरो बनें</> : <>Be this week&apos;s first Paper Hero</>)}</h2>
+            <p>{lead ? (hi ? `${lead.papers} पेपर इस हफ़्ते शेयर किए। आपके एक पेपर से भी जूनियर्स की मदद होती है।` : `${lead.papers} paper${lead.papers > 1 ? "s" : ""} shared this week. Every paper you add helps your juniors.`)
+              : (hi ? "हर अप्रूव्ड पेपर एक पॉइंट है। रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper you upload is one point. The board starts fresh every Monday.")}
+              {lbs.students >= 10 && (hi ? ` अब तक ${lbs.students} स्टूडेंट्स ने ${lbs.papers} पेपर शेयर किए।` : ` So far ${lbs.students} students have shared ${lbs.papers} papers.`)}</p>
+            <div className="sky-cta"><Link className="sky-btn dark" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
+          </div>
+        </article>
+        <article className="sky-card">
+          <div className="sky-card-art" aria-hidden="true">{TRAIL_SVG}<span className="sky-card-plane">{PLANE_SVG}</span></div>
+          <div className="sky-card-body">
+            <span className="sky-card-eye">{hi ? "योगदान" : "Contribute"}</span>
+            <h2>{hi ? "पिछले साल का पेपर जूनियर्स के लिए अपलोड करें" : <>Upload last year&apos;s paper for your juniors</>}</h2>
+            <p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, from any phone. We file it under the right board, subject and year — credited to you."}</p>
+            <div className="sky-cta"><Link className="sky-btn dark" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="sky-btn line">{SHARE_SVG}{hi ? "शेयर करें" : "Share with friends"}</ShareButton></div>
+          </div>
+        </article>
       </div></section>
     </main>
   );

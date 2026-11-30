@@ -354,3 +354,53 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
   html[data-ui="sky"] .pop-chips .yc::before { display: none }
   html[data-ui="sky"] .pop-chips .yc { display: block; max-width: min(72vw, 280px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 26px; min-height: 0 }
 }
+
+/* info pages (About, Contact, Privacy, Terms, Removal): a title and one line, then short cards and rows */
+.info { padding-block: 32px 72px }
+.info-top { max-width: 640px; margin-bottom: 28px }
+.info-top h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); font-weight: 600; letter-spacing: -.02em }
+.info-top p { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2) }
+.info-top small { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-3) }
+.info-sec { margin-top: 28px }
+.info-sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; letter-spacing: -.01em }
+.info-sec > p { max-width: 640px; margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2) }
+.info-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px }
+.info-card { position: relative; display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none }
+.info-card b { font-size: 15px; font-weight: 600 }
+.info-card b, .info-card span { white-space: normal; overflow-wrap: anywhere }
+.info-card span { font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--ink-2) }
+.info-card.go { padding-right: 40px; transition: border-color .15s }
+.info-card.go i { position: absolute; right: 16px; top: 16px; font-style: normal; color: var(--ink-3) }
+@media (hover: hover) { .info-card.go:hover { border-color: var(--ink-3) } }
+.info-rows { margin: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden }
+.info-rows > div { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 16px; padding: 12px 18px }
+.info-rows > div + div { border-top: 1px solid var(--line) }
+.info-rows dt { font-size: 14px; font-weight: 600 }
+.info-rows dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2) }
+@media (max-width: 560px) { .info-rows > div { grid-template-columns: 1fr; gap: 2px } }
+.info-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 4px; padding: 0; list-style: none }
+.info-stats li { flex: 1 1 140px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
+.info-stats b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -.02em }
+.info-stats span { font-size: 13px; color: var(--ink-3) }
+.info-actions { display: flex; flex-wrap: wrap; gap: 10px }
+.info-actions a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font: 600 14px var(--f-body); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
+.info-actions a.main { background: var(--ink); border-color: var(--ink); color: var(--surface) }
+.info a:not(.info-card):not(.info-actions a) { color: var(--ink); text-underline-offset: 3px }
+
+/* page-shaped loading placeholders (components/Skeleton): theme colours, a soft shimmer, shown after a short pause so
+   fast loads never flash them */
+.skl { display: block; background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in srgb, var(--surface-2) 40%, var(--surface)) 50%, var(--surface-2) 70%) 0 0 / 300% 100%; animation: pv-sh 1.4s linear infinite }
+.skl-page { padding-block: 32px 72px; animation: rw-ld .2s .25s both }
+.skl-page.narrow > * { max-width: 720px }
+.skl-top { margin-bottom: 28px }
+.skl-grid { display: grid; gap: 12px }
+.skl-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
+.skl-rows { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden }
+.skl-rows > div { display: flex; align-items: center; gap: 12px; padding: 14px 18px }
+.skl-rows > div + div { border-top: 1px solid var(--line) }
+.skl-box { height: 280px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--surface) }
+@media (prefers-reduced-motion: reduce) { .skl { animation: none } .skl-page { animation: none } }
+.skl-home { animation: rw-ld .2s .2s both }
+.skl-sky { padding: clamp(64px, 12vw, 120px) 0 clamp(80px, 12vw, 140px); background: url(/sky/sky-day.webp) center 30% / cover }
+.skl-sky .skl { background: rgba(255,255,255,.55); animation: none }
+.skl-search { height: 56px; max-width: 640px; margin-top: 28px; border-radius: 28px; background: rgba(255,255,255,.8) }

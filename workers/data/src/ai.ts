@@ -10,7 +10,7 @@ const V = 3; // bump when the prompt changes enough that saved answers should be
 const DAILY_CAP = 4000; // new answers per day for the whole site — a safety net for the free allowances
 
 let ready = false;
-async function ensure(db: D1Database) {
+export async function ensure(db: D1Database) {
   if (ready) return;
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS ai_questions (paper_id TEXT PRIMARY KEY, questions TEXT NOT NULL, model TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))"),
@@ -144,7 +144,6 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
  *  time: each call reads the next pieces (kept in D1 meanwhile) and says how far it got; the website keeps asking
  *  until the list is ready. If a student leaves halfway, the next one carries on from there. */
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
-  await ensure(env.DB);
   const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) {
     const qs = JSON.parse(hit.questions) as Q[];
@@ -210,14 +209,12 @@ const toList = (rows: Row[]) => rows.slice(0, 150).map((q, i): Q => ({ key: `t${
 /** Every saved answer of a paper in one read: reopening a paper (Recent) shows them all at once instead of asking for
  *  each question separately. */
 export async function answers(env: AiEnv, a: { paper_id: string }) {
-  await ensure(env.DB);
   const rows = (await env.DB.prepare("SELECT qkey, answer FROM ai_answers WHERE paper_id = ? AND v = ? AND reports < 3").bind(a.paper_id, V).all<{ qkey: string; answer: string }>()).results || [];
   const out: Record<string, unknown> = {}; for (const r of rows) { try { out[r.qkey] = JSON.parse(r.answer); } catch { /* a broken row is asked for again */ } }
   return { answers: out };
 }
 /** A saved answer, or (when allowed) a new one. */
 export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: string; level?: string; make?: boolean }) {
-  await ensure(env.DB);
   const key = String(a.q?.key || "");
   const hit = await env.DB.prepare("SELECT answer, model FROM ai_answers WHERE paper_id = ? AND qkey = ? AND v = ? AND reports < 3").bind(a.paper_id, key, V).first<{ answer: string; model: string }>();
   if (hit) return { answer: JSON.parse(hit.answer), model: hit.model, saved: true };
@@ -244,7 +241,6 @@ export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: s
 
 /** An answer the website streamed from its own model: kept like any other, so the next student gets it at once. */
 export async function save(env: AiEnv, a: { paper_id: string; qkey: string; md: string; model?: string }) {
-  await ensure(env.DB);
   const md = String(a.md || "").trim().slice(0, 12000); if (!md) return { ok: false };
   const day = new Date().toISOString().slice(0, 10);
   await env.DB.batch([
@@ -261,7 +257,6 @@ function fixTex(s: string) {
 
 /** "This answer is wrong": after three reports the answer is made again next time someone asks. */
 export async function report(env: AiEnv, a: { paper_id: string; qkey: string }) {
-  await ensure(env.DB);
   await env.DB.prepare("UPDATE ai_answers SET reports = reports + 1 WHERE paper_id = ? AND qkey = ?").bind(a.paper_id, String(a.qkey)).run();
   return { ok: true };
 }

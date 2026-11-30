@@ -1,10 +1,10 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
-import { announceDue, runStmts, sweep } from "./store";
+import { announceDue, runStmts, sweep, withTables } from "./store";
 import { day, flush, sqlTag, tracked } from "./usage";
 import { facets } from "./facets";
-import { answers as aiAnswers, head as aiHead, questions as aiQuestions, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
+import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -171,8 +171,9 @@ async function handle(req: Request, env: Env, url: URL, t: { tag: string }): Pro
         const a = (await req.json()) as Row & { paper_id: string };
         if (ai[1] === "head") return json(await aiHead(env, a as never));
         if (!UUID.test(String(a.paper_id))) return json({ error: "bad paper" }, 400);
-        if (ai[1] === "answers") return json(await aiAnswers(env, a as never));
-        return json(ai[1] === "questions" ? await aiQuestions(env, a as never) : ai[1] === "solve" ? await aiSolve(env, a as never) : ai[1] === "save" ? await aiSave(env, a as never) : await aiReport(env, a as never));
+        // the AI tables are made only if missing (see withTables)
+        const run = () => ai[1] === "answers" ? aiAnswers(env, a as never) : ai[1] === "questions" ? aiQuestions(env, a as never) : ai[1] === "solve" ? aiSolve(env, a as never) : ai[1] === "save" ? aiSave(env, a as never) : aiReport(env, a as never);
+        return json(await withTables<unknown>(run, () => aiTables(env.DB)));
       } catch (e) { console.error("ai failed", (e as Error).message); return json({ error: (e as Error).message }, 502); }
     }
     const m = url.pathname.match(/^\/rpc\/([a-z0-9_]+)$/);

@@ -47,16 +47,18 @@ export function ensureHuman(): Promise<boolean> {
   return window.__rwHumanWait;
 }
 
-/** Mounted once in the layout: quietly gets the pass in the background so downloads just work.
+/** Mounted once in the layout: quietly gets the pass when a paper, download or upload first needs it.
  *  Only when Cloudflare wants a tap does a small card slide up. */
 export function HumanGate() {
   const [need, setNeed] = useState(false); const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (!SITE_KEY) return;
+    // Only when something needs the pass (opening or downloading a paper, uploading): Cloudflare's check downloads
+    // ~1.7 MB, so running it on every page load made every page slower on phones.
     const go = () => { if (!hasFlag()) setNeed(true); };
-    const t = setTimeout(go, 1200); // after the page has settled
     window.addEventListener("rw-need-human", go);
-    return () => { clearTimeout(t); window.removeEventListener("rw-need-human", go); };
+    if (window.__rwHumanWait) go(); // something asked before this was listening (a paper page opening at once)
+    return () => window.removeEventListener("rw-need-human", go);
   }, []);
   if (!need) return null;
   return (

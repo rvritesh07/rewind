@@ -22,8 +22,8 @@ const PROF: Record<string, (u: number) => number> = {
 const GRASS_JS = "/sky/meadow.js?v=5";
 const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow)return;
 function go(){if(window.__rwGrass)return true;if(c.clientWidth<2)return false;
-var small=innerWidth<700,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
-var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return true;
+var small=innerWidth<700,lite=small&&(navigator.hardwareConcurrency||8)<=4,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
+var m=RewindMeadow(c,{profile:P,max:lite?4500:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return true;
 m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass");return true}
 if(!go()&&window.ResizeObserver){var ro=new ResizeObserver(function(){if(go())ro.disconnect()});ro.observe(c)}}catch(e){}})();`;
 // (drawn still here; the scene below sets it moving once the page has settled, easing in — started this early, it froze
@@ -51,6 +51,8 @@ export default function SkyScene() {
     top(); addEventListener("scroll", top, { passive: true });
     let mode = setMode();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, small = innerWidth < 700;
+    // phones with few cores (most budget phones): fewer blades, so the grass doesn't slow the rest of the page
+    const lite = small && (navigator.hardwareConcurrency || 8) <= 4;
     let gone = false; const ctls: { c: Ctl; el: Element; fixed?: string }[] = []; const sky = null as Ctl | null;
     const cleanup: (() => void)[] = [];
     // The scene is there from the first frame: the painted sky (slowly drifting, pure CSS) and the painted grass.
@@ -66,7 +68,7 @@ export default function SkyScene() {
         const press = undefined;
         const o = bokeh ? { noGround: true, profile: PROF.bokeh, max: small ? 14 : 26, sparse: 1, blade: small ? 2.6 : 3.4, shade: 1.15, wind: 2.6 }
           : fringe ? { noGround: true, press, profile: PROF.fringe, max: 140, sparse: 9, blade: 0.32, shade: 0.75, wind: 2.2 }
-          : { press, profile: PROF[c.dataset.profile || "hill"], max: small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
+          : { press, profile: PROF[c.dataset.profile || "hill"], max: lite ? 4500 : small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
       if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) html.classList.add("rw-grass");   // only when the live grass really drew; else the painted grass stays

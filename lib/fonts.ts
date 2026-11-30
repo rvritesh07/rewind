@@ -4,8 +4,9 @@ import { Inter, Instrument_Serif, Source_Serif_4, Bricolage_Grotesque, Tinos, No
 // its letters, so nothing on the page jumps when the real font arrives (it used to load late from Google and reflow).
 // Used through CSS variables (--nf-…) wherever a font is named in the CSS.
 export const inter = Inter({ subsets: ["latin"], variable: "--nf-inter", display: "swap" });
-export const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--nf-instrument", display: "swap" });
-export const sourceSerif = Source_Serif_4({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--nf-source-serif", display: "swap" });
+// headings and the sans text use Inter; the serifs only appear in a few places, so they load when used, not with every page
+export const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--nf-instrument", display: "swap", preload: false });
+export const sourceSerif = Source_Serif_4({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--nf-source-serif", display: "swap", preload: false });
 export const bricolage = Bricolage_Grotesque({ subsets: ["latin"], weight: "800", variable: "--nf-bricolage", display: "swap" });
 // for retyped papers (exam-paper look) — only needed on paper pages, so not preloaded everywhere
 export const tinos = Tinos({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--nf-tinos", display: "swap", preload: false });

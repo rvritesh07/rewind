@@ -22,7 +22,7 @@ export default function PaperCard({ p, i = 0, lang, known = {}, save = false }: 
       <strong>{p.subject.toUpperCase()}</strong>
     </span>
   );
-  const pic = <span className="pr-wide" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} wide fallback={head} /> : head}</span>;
+  const pic = <span className="pr-wide" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} wide first={i < 4} fallback={head} /> : head}</span>;
   const t = <span className="pr-t"><b>{loc(lang, p.subject, p.subject_hi)}</b>{meta && <small>{meta}</small>}</span>, y = <span className="pr-y">{p.year}</span>;
   // lists: subject on the left, year on the right; Saved: the year chip first, then the subject and where it's from
   const line = save ? <span className="pr-line">{y}{t}</span> : <span className="pr-line">{t}{y}{CHEV}</span>;

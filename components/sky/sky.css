@@ -321,3 +321,55 @@ html:not(.rw-grass) .sky-hero .hero-meadow {visibility:hidden}
 @media(prefers-reduced-motion:reduce){.pf-sk-rows i {animation:none}}
 .pf-sk-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 @media(max-width:899px){.pf-wait.done .pf-sk-fields {grid-template-columns:1fr}.pf-wait.done .pf-sk-fields .fld:not(:first-child) {display:none}}
+
+/* --- home, below the hero: the same system as the other pages (section title at page-title size, plain white cards
+   with a thin line). The sky stays as a strip on top of the two cards. --- */
+html[data-ui="sky"] .sky-home .sky-browse {padding:56px 0 8px}
+html[data-ui="sky"] .sky-home .sky-head {align-items:flex-end;margin-bottom:16px}
+html[data-ui="sky"] .sky-home .sky-head h2 {font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+html[data-ui="sky"] .sky-home .sky-head h2 i {font-style:normal}
+html[data-ui="sky"] .sky-home .sky-head p {font-size:14px;color:var(--ink-3);margin-top:6px}
+html[data-ui="sky"] .sky-home .sky-link {min-height:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+html[data-ui="sky"] .sky-home .pf {border-radius:20px;border:1px solid var(--line);background:var(--surface);box-shadow:0 1px 2px rgba(20,27,52,.04)}
+html[data-ui="sky"] .sky-home .sky-req {margin-top:12px}
+html[data-ui="sky"] .sky-home .sky-req .rq {border-radius:16px;border:1px solid var(--line);background:var(--surface);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* pick up where you left off: a row of paper-style cards */
+html[data-ui="sky"] .sky-home .recent-strip {margin:32px 0 0;padding:0;border:0;background:none}
+html[data-ui="sky"] .sky-home .rs-head b {font-size:17px;font-weight:600}
+html[data-ui="sky"] .sky-home .recent-strip ul {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-ui="sky"] .sky-home .recent-strip li a {height:100%;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+html[data-ui="sky"] .sky-home .recent-strip li b {font-size:15px;font-weight:600}
+html[data-ui="sky"] .sky-home .recent-strip li small {font-size:13px}
+/* the two cards */
+html[data-ui="sky"] .sky-home .sky-pair-sec {padding:40px 0 72px}
+.sky-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sky-card {display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}
+/* the strip shows the band of clouds in the sky picture (wide enough on every screen that clouds, not plain sky, fill it) */
+.sky-card-art {position:relative;overflow:hidden;height:120px;background:var(--sk-still) 60% 62%/max(100%,900px) auto}
+.sky-card-plane {position:absolute;right:24px;top:18px;width:58px;transform:rotate(-8deg)}
+/* the drawings sit on the right of the strip and rise from its bottom edge; the sky stays open on the left */
+.sky-card-podium {position:absolute;right:28px;bottom:0;width:150px;height:auto;filter:drop-shadow(0 8px 16px rgba(10,40,90,.18))}
+.sky-card-trail {position:absolute;right:62px;top:6px;width:230px;height:auto;filter:drop-shadow(0 6px 12px rgba(10,40,90,.15))}
+.sky-card-plane svg {display:block;width:100%;height:auto;filter:drop-shadow(0 6px 10px rgba(10,40,90,.25))}
+.sky-card-body {display:flex;flex-direction:column;flex:1;padding:20px 24px 24px}
+.sky-card-eye {font-size:13px;font-weight:500;color:var(--ink-3)}
+.sky-card h2 {margin:6px 0 0;font-size:22px;font-weight:600;line-height:1.2;letter-spacing:-.01em;max-width:22ch}
+.sky-card p {margin:8px 0 20px;font-size:14px;line-height:1.5;color:var(--ink-2);max-width:46ch}
+.sky-card .sky-cta {margin-top:auto}
+.sky-btn.dark {background:var(--ink);color:var(--surface);padding:10px 16px;font-size:14px;border-radius:10px}
+.sky-btn.line {background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);padding:10px 16px;font-size:14px;border-radius:10px}
+.sky-btn.line svg {width:16px;height:16px}
+@media (max-width:760px) {
+  html[data-ui="sky"] .sky-home .sky-browse {padding:36px 0 4px}
+  html[data-ui="sky"] .sky-home .sky-head h2 {font-size:24px}
+  html[data-ui="sky"] .sky-home .sky-link {display:none}
+  html[data-ui="sky"] .sky-home .recent-strip ul {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:72%;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:16px;scroll-snap-type:x mandatory}
+  html[data-ui="sky"] .sky-home .recent-strip li {scroll-snap-align:start}
+  html[data-ui="sky"] .sky-home .sky-pair-sec {padding:28px 0 56px}
+  .sky-pair {grid-template-columns:minmax(0,1fr);gap:12px}
+  .sky-card-art {height:104px}
+  .sky-card-podium {width:128px;right:20px}
+  .sky-card-trail {width:190px;right:52px}
+  .sky-card-plane {right:16px;width:50px}
+  .sky-card-body {padding:18px 20px 20px}
+}

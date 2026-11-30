@@ -56,3 +56,10 @@ export async function d1JobStop(): Promise<string | null> {
   if (u.writes > D1_JOB_WRITE_STOP) return `${Math.round(u.writes / 1000)}k of today's 100k database writes used`;
   return null;
 }
+
+/** Runs fn; only if one of its tables is missing (a brand-new database) is make() run first and fn tried again — so
+ *  normal requests don't pay a CREATE TABLE (a write to the database's home region) on every new worker copy. */
+export async function withTable<T>(fn: () => Promise<T>, make: () => Promise<unknown>): Promise<T> {
+  try { return await fn(); }
+  catch (e) { if (!/no such table/i.test(String((e as Error)?.message))) throw e; await make(); return fn(); }
+}

@@ -13,13 +13,14 @@ const load = (): Promise<Facet[]> => {
   return pending;
 };
 
-/** The catalog: the one handed in by the server (if any), otherwise fetched after the page has shown. */
-export function useCatalog(given?: Facet[] | PackedFacets | null): Facet[] | null {
+/** The catalog: the one handed in by the server (if any), otherwise fetched after the page has shown — or, with
+ *  `when` false, not until `when` turns true (search suggestions: only once something is typed; the catalog is ~180 KB). */
+export function useCatalog(given?: Facet[] | PackedFacets | null, when = true): Facet[] | null {
   const [f, setF] = useState<Facet[] | null>(() => (given ? unpackFacets(given) : ready));
   useEffect(() => {
-    if (f) return; let live = true;
+    if (f || !when) return; let live = true;
     load().catch(() => new Promise<Facet[]>((res) => setTimeout(() => res(load()), 2000))).then((x) => { if (live) setF(x); }).catch(() => { if (live) setF([]); });
     return () => { live = false; };
-  }, [f]);
+  }, [f, when]);
   return f;
 }

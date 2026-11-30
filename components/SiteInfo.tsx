@@ -8,7 +8,7 @@ export function siteInfo(lang: Lang | string) {
   const hi = lang === "hi";
   return [
     { href: "/about", label: hi ? "हमारे बारे में" : "About" },
-    { href: "mailto:rkritesh2580@gmail.com", label: hi ? "संपर्क" : "Contact" },
+    { href: "/contact", label: hi ? "संपर्क" : "Contact" },
     { href: "/privacy", label: hi ? "प्राइवेसी" : "Privacy" },
     { href: "/terms", label: hi ? "नियम" : "Terms" },
     { href: "/removal", label: hi ? "पेपर हटवाएँ" : "Removal requests" },

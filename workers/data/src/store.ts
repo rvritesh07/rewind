@@ -1,6 +1,13 @@
 // Tables that live only in D1 (moved off Supabase): phone notifications, upload pop-ups, announcements, push keys.
 // The website reads and writes them through /q (x-sync-key), as plain parameterised SQL.
 type Stmt = { sql: string; params?: unknown[] };
+/** Runs fn; only if a table is missing (a brand-new database) are the tables made, then fn runs again. Making them on
+ *  every new worker copy instead (CREATE TABLE IF NOT EXISTS…) was a write to the database's home region, ~1.3 s, paid
+ *  by many requests: Cloudflare starts new copies often. */
+export async function withTables<T>(fn: () => Promise<T>, make: () => Promise<void>): Promise<T> {
+  try { return await fn(); }
+  catch (e) { if (!/no such table/i.test(String((e as Error)?.message))) throw e; await make(); return fn(); }
+}
 let ready = false;
 export async function ensureStore(db: D1Database) {
   if (ready) return;
@@ -44,9 +51,8 @@ export async function ensureStore(db: D1Database) {
 /** Runs statements in one batch (all or nothing); returns each one's rows. */
 export async function runStmts(db: D1Database, stmts: Stmt[]) {
   if (!Array.isArray(stmts) || !stmts.length || stmts.length > 200) throw new Error("bad statements");
-  await ensureStore(db);
-  const res = await db.batch(stmts.map((s) => db.prepare(String(s.sql)).bind(...(s.params || []).map((v) => (v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "object" && v !== null ? JSON.stringify(v) : v)))));
-  return res.map((r) => r.results || []);
+  const go = async () => (await db.batch(stmts.map((s) => db.prepare(String(s.sql)).bind(...(s.params || []).map((v) => (v === undefined ? null : typeof v === "boolean" ? (v ? 1 : 0) : typeof v === "object" && v !== null ? JSON.stringify(v) : v)))))).map((r) => r.results || []);
+  return withTables(go, () => ensureStore(db));
 }
 /** Every 5 minutes: if an announcement is due, ask the website to send it (it holds the push keys' sending code). */
 /** Once an hour: forget finished rate-limit counters and used-up sign-in links (small tables, cheap to sweep). */
