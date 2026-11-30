@@ -21,9 +21,10 @@ async function firstPage(id: string) {
 
 export default async function Image({ params }: { params: { id: string } }) {
   const p = await getPaper(params.id);
-  const org = p ? ascii(p.body_short || bodyLabel("en", p)) : "Rewind";
+  const org = p ? ascii(p.body_short || bodyLabel("en", p).split(",")[0]) : "Rewind";   // "Tamil Nadu Open University", not "…, Chennai"
   const prog = p && bodyProgram(org, p.program) !== org ? ascii(p.program) : "";
-  const top = [org, prog].filter(Boolean).join(" · ");
+  // one line above the name: board · class, or the board alone when both don't fit
+  const both = [org, prog].filter(Boolean).join(" · "); const top = both.length <= 44 ? both : org.length <= 44 ? org : `${org.slice(0, 42).trim()}…`;
   const subject = p ? ascii(p.subject) || "Question paper" : "Previous year question papers";
   const when = p ? [String(p.year), p.variant && !/^main exam$/i.test(p.variant) ? ascii(p.variant).slice(0, 30) : ""].filter(Boolean).join(" · ") : "";
   const big = subject.length > 40 ? 54 : subject.length > 24 ? 64 : 78;
@@ -33,7 +34,7 @@ export default async function Image({ params }: { params: { id: string } }) {
       style={{ left: 790, top: 70, width: 350, height: 600, boxShadow: "0 28px 60px rgba(14,40,90,0.18)" }} />}>
       <div style={{ display: "flex", flexDirection: "column", padding: "60px 0 0 72px", width: 700 }}>
         <Brand size={38} color={C.ink} />
-        <div style={{ display: "flex", marginTop: 70, fontSize: 26, fontWeight: 500, color: "#3E4A66" }}>{top.slice(0, 52)}</div>
+        <div style={{ display: "flex", marginTop: 70, fontSize: 26, fontWeight: 500, color: "#3E4A66" }}>{top}</div>
         <div style={{ display: "flex", marginTop: 12, fontSize: big, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2 }}>{subject.slice(0, 80)}</div>
         {when && <div style={{ display: "flex", marginTop: 12, fontSize: 32, fontWeight: 500, color: "#5B6886" }}>{when}</div>}
       </div>
