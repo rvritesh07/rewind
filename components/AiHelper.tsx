@@ -12,7 +12,7 @@ import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
 import RewardGate from "./RewardGate";
-import type { Pass } from "@/lib/passRule";
+import { REWARDS, type Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
 const Md = dynamic(() => import("./revi/Md"), { ssr: false, loading: () => <p className="rv-mdwait" aria-hidden="true"><i /><i /><i /></p> });
 
@@ -35,7 +35,7 @@ const T = {
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "Get the answer key in seconds", helloS: "Upload any question paper. Revi writes a clear, exam-ready answer for every question.",
     cam: "Scan with camera", pick: "Upload your paper", tips: ["Photos or PDF", "up to 10 pages"],
-    another: "Try another paper", signT: "Sign in to use Revi", signS: "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
+    another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
@@ -49,7 +49,7 @@ const T = {
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "सेकंडों में उत्तर कुंजी पाएँ", helloS: "कोई भी प्रश्न पत्र अपलोड करें। Revi हर प्रश्न का साफ़, परीक्षा जैसा उत्तर लिखेगा।",
     cam: "कैमरे से स्कैन करें", pick: "अपना पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
-    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
+    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
 
