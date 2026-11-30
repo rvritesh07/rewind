@@ -400,7 +400,16 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 .skl-rows > div + div { border-top: 1px solid var(--line) }
 .skl-box { height: 280px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--surface) }
 @media (prefers-reduced-motion: reduce) { .skl { animation: none } .skl-page { animation: none } }
-.skl-home { animation: rw-ld .2s .2s both }
-.skl-sky { padding: clamp(64px, 12vw, 120px) 0 clamp(80px, 12vw, 140px); background: url(/sky/sky-day.webp) center 30% / cover }
-.skl-sky .skl { background: rgba(255,255,255,.55); animation: none }
-.skl-search { height: 56px; max-width: 640px; margin-top: 28px; border-radius: 28px; background: rgba(255,255,255,.8) }
+
+/* save / unsave: the bookmark fills and the button turns yellow when saved; each tap gives a short pop */
+.sv-ic { display: inline-flex }
+.sv-btn[aria-pressed="true"] svg { fill: currentColor }
+html[data-ui="sky"] .sv-btn:not(.icon)[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: #141B34 }
+html[data-ui="sky"] .pr-foot > .sv-btn[aria-pressed="true"] { color: #141B34; background: var(--sun) }
+.sv-btn { transition: background .2s, border-color .2s, color .2s, transform .12s }
+.sv-btn:active { transform: scale(.94) }
+.sv-in { animation: svIn .42s cubic-bezier(.2, 1.6, .4, 1) }
+.sv-out { animation: svOut .28s ease-out }
+@keyframes svIn { 0% { transform: scale(.6) } 55% { transform: scale(1.28) } 100% { transform: none } }
+@keyframes svOut { 0% { transform: scale(1) } 40% { transform: scale(.78) } 100% { transform: none } }
+@media (prefers-reduced-motion: reduce) { .sv-in, .sv-out { animation: none } .sv-btn:active { transform: none } }

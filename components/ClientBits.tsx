@@ -18,10 +18,13 @@ export function useSaved() {
 
 export function SaveButton({ id, lang, big = false }: { id: string; lang: Lang; big?: boolean }) {
   const { has, toggle: flip } = useSaved(); const t = DICT[lang]; const on = has(id);
-  const toggle = (x: string) => { flip(x); if (on) say("Removed from saved", "सेव से हटाया", { ok: true }); else say("Saved to your list", "आपकी लिस्ट में सेव हुआ", { ok: true }); };
+  // each tap replays a short pop on the bookmark (a bigger bounce when saving), so the tap is felt, not just the toast
+  const [pop, setPop] = useState(0);
+  const toggle = (x: string) => { flip(x); setPop((n) => n + 1); if (on) say("Removed from saved", "सेव से हटाया", { ok: true }); else say("Saved to your list", "आपकी लिस्ट में सेव हुआ", { ok: true }); };
+  const icon = <span key={pop} className={pop ? (on ? "sv-ic sv-in" : "sv-ic sv-out") : "sv-ic"}><IBook /></span>;
   return big
-    ? <button className="btn" type="button" aria-pressed={on} onClick={() => toggle(id)}><IBook />{on ? t.savedOn : t.save}</button>
-    : <button className="btn icon" type="button" aria-pressed={on} aria-label={t.save} onClick={() => toggle(id)}><IBook /></button>;
+    ? <button className="btn sv-btn" type="button" aria-pressed={on} onClick={() => toggle(id)}>{icon}{on ? t.savedOn : t.save}</button>
+    : <button className="btn icon sv-btn" type="button" aria-pressed={on} aria-label={on ? t.savedOn : t.save} onClick={() => toggle(id)}>{icon}</button>;
 }
 
 export function SavedCount({ lang }: { lang: Lang }) {

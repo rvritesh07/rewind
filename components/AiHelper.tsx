@@ -259,7 +259,24 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // computers: the Recent list folds into a slim rail (like the chat list in ChatGPT or Claude), remembered on this device
   const [side, setSide] = useState(true);
   useEffect(() => { try { setSide(localStorage.getItem("rv-side") !== "0"); } catch { /* storage off: open */ } }, []);
-  const edgeX = useRef<number | null>(null);
+  // the list's width (computers): drag its edge to widen it, up to half of Revi, so long paper names show in full;
+  // remembered on this device. A click (no drag) folds or opens it; a double-click puts the width back.
+  const SIDE_W = 272; const [sideW, setSideW] = useState(SIDE_W); const [resizing, setResizing] = useState(false);
+  useEffect(() => { try { const w = Number(localStorage.getItem("rv-side-w")); if (w >= 220) setSideW(w); } catch { /* default width */ } }, []);
+  const edge = useRef<{ x: number; w: number; moved: boolean } | null>(null);
+  const keepW = (w: number) => { setSideW(w); try { localStorage.setItem("rv-side-w", String(Math.round(w))); } catch { /* fine */ } };
+  const edgeMove = (x: number) => {
+    const d = edge.current; if (!d) return; const dx = x - d.x; if (!d.moved && Math.abs(dx) < 4) return;
+    if (!d.moved) { d.moved = true; setResizing(true); }
+    if (side) setSideW(Math.min(Math.max(220, d.w + dx), Math.max(220, (sheetRef.current?.clientWidth || 900) / 2)));
+  };
+  const edgeUp = (x: number) => {
+    const d = edge.current; edge.current = null; setResizing(false); if (!d) return; const dx = x - d.x;
+    if (!d.moved) { flipSide(); return; }                               // a click
+    if (!side) { if (dx > 24) flipSide(); return; }                      // folded: drag right to open
+    if (d.w + dx < 160) { setSideW(d.w); flipSide(); return; }           // dragged nearly shut: fold it
+    keepW(Math.min(Math.max(220, d.w + dx), Math.max(220, (sheetRef.current?.clientWidth || 900) / 2)));
+  };
   const flipSide = useCallback(() => setSide((x) => { try { localStorage.setItem("rv-side", x ? "0" : "1"); } catch { /* fine */ } return !x; }), []);
   useEffect(() => { // Ctrl/⌘ + . folds it from the keyboard
     if (!open || !me) return; const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key === ".") { e.preventDefault(); flipSide(); } };
@@ -334,7 +351,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       </div>
       {ready && open && createPortal(
         <div className="rv-wrap" onClick={close}>
-          <section ref={sheetRef} className={`rv-sheet${me ? " with-side" : ""}${me && !side ? " folded" : ""}`} role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
+          <section ref={sheetRef} className={`rv-sheet${me ? " with-side" : ""}${me && !side ? " folded" : ""}${resizing ? " resizing" : ""}`} style={me ? ({ "--rv-side-w": `${sideW}px` } as React.CSSProperties) : undefined} role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
             {me && <aside className="rv-side" aria-label={t.recent}>
               <div className="rv-side-top">
                 <button type="button" className="rv-x rv-fold" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`} onClick={flipSide}>{Panel(side)}</button>
@@ -346,12 +363,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 {hist === null ? <p className="rv-hist-none"><i className="rv-mdwait"><i /><i /><i /></i></p> : recent}
               </div>
             </aside>}
-            {/* computers: the list's edge, like a desktop app's sidebar — hover shows a line, a click or a short drag folds or
-                opens it (dragging the "wrong" way does nothing); Enter / Space work from the keyboard */}
+            {/* computers: the list's edge, like a desktop app's sidebar — hover shows a line; drag to widen or narrow the list,
+                click to fold or open it; Enter / Space work from the keyboard */}
             {me && <button type="button" className="rv-edge" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`}
-              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); edgeX.current = e.clientX; }}
-              onPointerUp={(e) => { const x0 = edgeX.current; edgeX.current = null; if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) <= 24 || (dx < 0) === side) flipSide(); }}
-              onPointerCancel={() => { edgeX.current = null; }}
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); edge.current = { x: e.clientX, w: sideW, moved: false }; }}
+              onPointerMove={(e) => edgeMove(e.clientX)}
+              onPointerUp={(e) => edgeUp(e.clientX)}
+              onPointerCancel={() => { edge.current = null; setResizing(false); }}
+              onDoubleClick={() => keepW(SIDE_W)}
               onClick={(e) => { if (e.detail === 0) flipSide(); }} />}
             <div className="rv-col">
             <div className="rv-top" {...handle}>

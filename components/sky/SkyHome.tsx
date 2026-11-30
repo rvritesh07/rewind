@@ -7,6 +7,8 @@ import { classLabel, loc } from "@/lib/util";
 import QuickChips from "./QuickChips";
 import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
+import { Suspense } from "react";
+import type { Lang } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
@@ -30,14 +32,42 @@ const TRAIL_SVG = <svg className="sky-card-trail" viewBox="0 0 260 110" aria-hid
 const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
+// The hero needs no data, so it is sent at once; the quick links and everything below stream in after it (each with a
+// placeholder of the same size), instead of the whole page waiting for the slowest database answer.
 export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
-  const [cats, packed, top, lbs, pop] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary(), popularSubjects()]);
+  return (
+    <main className="sky-home">
+      <HomeHero lang={lang} chips={<Suspense fallback={<ChipsHold />}><Chips lang={lang} /></Suspense>} />
+      <Suspense fallback={<LowerHold />}><HomeLower lang={lang} hi={hi} /></Suspense>
+    </main>
+  );
+}
+
+/** The sky, the headline and the search window. Also the home page's loading screen (with no live parts), so a slow
+ *  load shows the same picture instead of a different placeholder. */
+export function HomeHero({ lang, chips, still = false }: { lang: Lang; chips?: React.ReactNode; still?: boolean }) {
+  const hi = lang === "hi";
+  return (
+    <section className="sky-hero">
+      {still ? <div className="sky-scene" aria-hidden="true"><div className="sky-pan" /><div className="meadow-still" /></div> : <SkyScene />}
+      <div className="wrap sky-copy">
+        <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
+        <div className="sky-window">
+          <SkySearch lang={lang} />
+          {chips ?? <ChipsHold />}
+        </div>
+      </div>
+    </section>
+  );
+}
+const ChipsHold = () => <nav className="sky-quick" aria-hidden="true"><span className="sky-hold-chip" /><span className="sky-hold-chip" /><span className="sky-hold-chip" /></nav>;
+
+// quick links under the search box: the classes students open most (downloads), or, until there are any, the classes
+// with the most papers; QuickChips puts this student's own recent classes first
+async function Chips({ lang }: { lang: Lang }) {
+  const [packed, pop] = await Promise.all([getFacetsPacked(), popularSubjects()]);
   const facets = unpackFacets(packed);
-  const total = facets.reduce((a, f) => a + f.n, 0);
-  const lead = top[0];
-  // quick links under the search box: the classes students open most (downloads), or, until there are any, the classes
-  // with the most papers; QuickChips puts this student's own recent classes first
   const cls = new Map<string, { key: string; href: string; label: string; n: number; d: number }>();
   for (const f of facets) {
     const key = `${f.body_id}|${f.program_id}`; const x = cls.get(key);
@@ -46,21 +76,24 @@ export default async function SkyHome() {
   const subjClass = new Map(facets.map((f) => [f.subject_id, `${f.body_id}|${f.program_id}`]));
   for (const p of pop) { const c = cls.get(subjClass.get(p.s) || ""); if (c) c.d += p.d; }
   const popular = [...cls.values()].sort((a, b) => b.d - a.d || b.n - a.n).slice(0, 6).map(({ key, href, label }) => ({ key, href, label }));
+  return <QuickChips popular={popular} label={lang === "hi" ? "लोकप्रिय" : "Popular"} />;
+}
 
+// what's below the hero: the finder, recent papers and the two cards (placeholder: their outline)
+function LowerHold() {
   return (
-    <main className="sky-home">
-      
-      <section className="sky-hero">
-        <SkyScene />
-        <div className="wrap sky-copy">
-          <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
-          <div className="sky-window">
-            <SkySearch lang={lang} />
-            <QuickChips popular={popular} label={hi ? "लोकप्रिय" : "Popular"} />
-          </div>
-        </div>
-      </section>
-
+    <section className="sky-sec sky-browse" aria-hidden="true"><div className="wrap">
+      <div className="sky-hold-head"><span className="skl" style={{ width: 300, height: 28, borderRadius: 10 }} /><span className="skl" style={{ width: "min(380px, 70%)", height: 14, marginTop: 12 }} /></div>
+      <div className="skl-card" style={{ height: 190 }} />
+      <div className="skl-card" style={{ height: 72, marginTop: 12 }} />
+    </div></section>);
+}
+async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
+  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
+  const total = unpackFacets(packed).reduce((a, f) => a + f.n, 0);
+  const lead = top[0];
+  return (
+    <>
       <section className="sky-sec sky-browse"><div className="wrap">
         <div className="sky-head"><div><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
@@ -92,6 +125,6 @@ export default async function SkyHome() {
           </div>
         </article>
       </div></section>
-    </main>
+    </>
   );
 }
