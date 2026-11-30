@@ -14,6 +14,7 @@ import { allPages } from "./allPages";
 import { cachedIndex, closestLists, listPapers } from "./paperIndex";
 import { facetsFrom } from "./catalogFromIndex";
 import { d1One } from "./d1";
+import { dataFetch } from "./dataFetch";
 
 // Cloudflare data service (D1). Used when DATA_API_URL is set (always, on the live site).
 const DATA_API = process.env.DATA_API_URL?.replace(/\/$/, "");
@@ -25,7 +26,7 @@ const nextUtcMidnight = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0)
 async function fromD1<T>(fn: string, args: Record<string, unknown> = {}, ms = 4000): Promise<T | undefined> {
   if (!DATA_API || !D1_FNS.has(fn) || Date.now() < d1OffUntil) return undefined;
   try {
-    const r = await fetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(ms), cache: "no-store" });
+    const r = await dataFetch(`${DATA_API}/rpc/${fn}`, { method: "POST", headers: { "content-type": "application/json", "x-from": "site" }, body: JSON.stringify(args), signal: AbortSignal.timeout(ms), cache: "no-store" });
     if (!r.ok) {
       const msg = ((await r.json().catch(() => ({}))) as { error?: string }).error || `HTTP ${r.status}`;
       if (/daily row read limit/i.test(msg)) d1OffUntil = nextUtcMidnight();

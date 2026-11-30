@@ -3,7 +3,6 @@ import "server-only";
 // grass and the student reading, with the site's serif headline. Rendered as PNG, then saved as JPEG so the file
 // stays small — WhatsApp skips previews whose picture is too heavy.
 import { ImageResponse } from "next/og";
-import sharp from "sharp";
 import * as A from "./ogAssets";
 
 export const OG = { width: 1200, height: 630 };
@@ -33,11 +32,15 @@ export function Brand({ size = 44, color = "#FFFFFF" }: { size?: number; color?:
   );
 }
 
-/** Render and hand back as a small JPEG. */
+/** Render and hand back as a small JPEG. Where sharp can't load (Cloudflare Workers) the PNG goes out as it is. */
 export async function jpeg(node: React.ReactElement) {
   const png = Buffer.from(await new ImageResponse(node, { ...OG, fonts: fonts() }).arrayBuffer());
-  const out = await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
-  return new Response(new Uint8Array(out), { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000" } });
+  const cache = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
+  try {
+    const sharp = (await import("sharp")).default;
+    const out = await sharp(png).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+    return new Response(new Uint8Array(out), { headers: { "content-type": "image/jpeg", "cache-control": cache } });
+  } catch { return new Response(new Uint8Array(png), { headers: { "content-type": "image/png", "cache-control": cache } }); }
 }
 
 /** Shared backdrop: sky, a soft shade on the left so white text reads, grass along the bottom. */

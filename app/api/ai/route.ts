@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getPaper, getPaperContent } from "@/lib/data";
-import { allowNew, startPdf, storedPdf, svc, userOf, type Q, type Read } from "@/lib/aiServer";
+import { allowNew, readStored, svc, userOf, type Q, type Read } from "@/lib/aiServer";
 import type { PaperContent, Part } from "@/lib/rebuild/types";
-import { waitUntil } from "@vercel/functions";
+import { after } from "next/server";
 import { SOLVE_MD, solveInput } from "@/lib/revi/prompt";
 import { streamAnswer, streamEnabled } from "@/lib/revi/stream";
 
@@ -36,7 +36,7 @@ async function questionsOf(id: string, req: Request | null, uid = ""): Promise<G
   if (!r.need_text || !req) return { ...r, paper };
   if (!paper.file_path) return { scan: true, paper };
   if (!(await allowNew(req, "read", uid))) return { limited: true, paper };
-  return { ...(await startPdf(id, await storedPdf(paper.file_path))), paper };
+  return { ...(await readStored(id, paper.file_path)), paper };
 }
 
 // the panel shows "try again" when a streamed answer ends with this
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
       cancel() { gone = true; }, // the student closed Revi: the answer is still finished and saved
       start(c) {
         const put = (t: string) => { if (gone) return; try { c.enqueue(enc.encode(t)); } catch { gone = true; } };
-        waitUntil((async () => {
+        after((async () => {
           let md = "";
           const r = await streamAnswer(SOLVE_MD, solveInput(q, { subject: ctx.subject, level: ctx.level }), (t) => { md += t; put(t); });
           if ("model" in r) await svc("save", { paper_id: id, qkey, md, model: r.model }).catch((e) => console.error("ai save", (e as Error).message));

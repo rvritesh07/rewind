@@ -3,6 +3,15 @@ import { logStaff } from "@/lib/roles";
 import { SITE } from "@/lib/site";
 import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
 
+// web-push builds the encrypted message; fetch delivers it (web-push's own sender needs Node's https, which Cloudflare
+// Workers don't have). A failed delivery throws with statusCode, as web-push's would.
+type PushOpts = { TTL: number; urgency: "very-low" | "low" | "normal" | "high" };
+async function send(sub: { endpoint: string; keys: { p256dh: string; auth: string } }, data: string, o: PushOpts) {
+  const d = webpush.generateRequestDetails(sub, data, o);
+  const r = await fetch(d.endpoint, { method: d.method, headers: d.headers as Record<string, string>, body: d.body as unknown as BodyInit });
+  if (!r.ok) throw Object.assign(new Error(`push ${r.status}`), { statusCode: r.status });
+}
+
 // Phone notifications, kept on Cloudflare D1: subscriptions, upload notices, announcements and their send log.
 // Web Push keys: made here the first time they're needed and kept only in D1 (never in code or the browser).
 type Keys = { public_key: string; private_key: string; hook_key: string; site_url: string };
@@ -57,7 +66,7 @@ export async function sendNotice(id: string) {
   let sent = 0;
   await Promise.all((subs || []).map(async (s) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 7 * 86400, urgency: "normal" });
+      await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 7 * 86400, urgency: "normal" });
       sent++; await d1Run("UPDATE push_subs SET last_ok = ? WHERE endpoint = ?", [now(), s.endpoint]);
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
@@ -71,7 +80,7 @@ export async function sendNotice(id: string) {
 export async function sendHello(s: { endpoint: string; p256dh: string; auth: string }) {
   const k = await pushKeys(); webpush.setVapidDetails(`${k.site_url}/about`, k.public_key, k.private_key);
   const data = JSON.stringify({ title: "Notifications are on", body: "We'll tell you when your paper goes live.", tag: "hello", url: "/", hello: true });
-  await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 120, urgency: "high" });
+  await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 120, urgency: "high" });
   return true;
 }
 
@@ -83,7 +92,7 @@ async function blast(subs: Sub[], data: string) {
   let ok = 0; const gone: string[] = []; const okUsers = new Set<string>();
   for (let i = 0; i < subs.length; i += 25) {
     await Promise.all(subs.slice(i, i + 25).map(async (s) => {
-      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 2 * 86400, urgency: "normal" }); ok++; okUsers.add(s.user_id); }
+      try { await send({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, data, { TTL: 2 * 86400, urgency: "normal" }); ok++; okUsers.add(s.user_id); }
       catch (e) { const c = (e as { statusCode?: number }).statusCode; if (c === 404 || c === 410) gone.push(s.endpoint); }
     }));
   }

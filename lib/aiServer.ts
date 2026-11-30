@@ -5,6 +5,7 @@ import { syncKey } from "./d1";
 import { rateHit } from "./limits";
 import { isR2, r2Signed } from "./r2";
 import { fileUrl } from "./supabase";
+import { dataFetch } from "./dataFetch";
 
 // Shared by /api/ai and /api/ai/upload: talks to Rewind's Cloudflare AI service, limits new AI work per visitor,
 // and turns PDFs and photos into what the AI reads (text, or page pictures).
@@ -13,7 +14,7 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
 
 // the data service's key: DATA_SYNC_KEY (never sent to browsers)
 export async function svc<T>(path: string, body: unknown): Promise<T> {
-  const r = await fetch(`${API}/ai/${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() }, body: JSON.stringify(body), cache: "no-store" });
+  const r = await dataFetch(`${API}/ai/${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() }, body: JSON.stringify(body), cache: "no-store" });
   const j = (await r.json().catch(() => ({}))) as T & { error?: string; info?: unknown };
   if (j.info) console.log("ai read", path, JSON.stringify(j.info)); // how a paper's reading went (pieces, model, errors)
   if (!r.ok) throw new Error(j.error || `service ${r.status}`);
@@ -90,4 +91,14 @@ export type Read = { questions?: Q[]; pending?: boolean; done?: number; total?: 
 export async function startPdf(id: string, bytes: Uint8Array) {
   const text = await pdfText(bytes);
   return hasText(text) ? svc<Read>("questions", { paper_id: id, text }) : svc<Read>("questions", { paper_id: id, images: await pdfImages(bytes) });
+}
+/** HEAVY_URL: where MuPDF and sharp run (Vercel's Node). Set on Cloudflare, where they can't; unset on Vercel itself. */
+export const HEAVY = process.env.HEAVY_URL?.replace(/\/$/, "") || "";
+/** Start reading a published paper's stored PDF — here, or on HEAVY_URL (app/api/ai/read) when this server can't. */
+export async function readStored(id: string, path: string): Promise<Read> {
+  if (!HEAVY) return startPdf(id, await storedPdf(path));
+  const r = await fetch(`${HEAVY}/api/ai/read`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() },
+    body: JSON.stringify({ id, path }), cache: "no-store", signal: AbortSignal.timeout(120_000) });
+  if (!r.ok) throw new Error(`paper reader ${r.status}`);
+  return (await r.json()) as Read;
 }

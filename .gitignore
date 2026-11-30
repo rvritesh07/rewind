@@ -6,3 +6,9 @@ node_modules
 next-env.d.ts
 .tmp-test/
 public/ort/
+
+# Cloudflare build output
+.open-next
+.wrangler
+
+.dev.vars*

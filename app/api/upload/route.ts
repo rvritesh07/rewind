@@ -3,7 +3,7 @@ import { claimsOf } from "@/lib/auth";
 import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
-import { waitUntil } from "@vercel/functions";
+import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { coreClient } from "@/lib/coreDb";
 import { deletePaperFiles } from "@/lib/paperFiles";
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
         clearInterval(ping); try { ctl.close(); } catch { /* already closed */ }
         if (!isAdmin) await tell(r).catch(() => {}); // the student may have left: the result reaches them as a pop-up
       })();
-      waitUntil(job);
+      after(job);
     },
   });
   return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });

@@ -47,6 +47,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.19",
     "@types/bcryptjs": "^2.4.6",
     "@types/katex": "^0.16.8",
     "@types/node": "20.16.11",
@@ -54,7 +55,8 @@
     "@types/react-dom": "19.3.0",
     "@types/web-push": "^3.6.4",
     "tsx": "^4.19.1",
-    "typescript": "5.6.3"
+    "typescript": "5.6.3",
+    "wrangler": "4.169.1"
   },
   "overrides": {
     "@huggingface/transformers": {

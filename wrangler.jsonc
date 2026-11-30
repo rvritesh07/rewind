@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Rewind's website on Cloudflare Workers (OpenNext). Deployed by .github/workflows/site-cf.yml.
+  // Secrets (Supabase service key, R2 keys, Turnstile secret, Brevo…) are added in the Cloudflare dashboard, never here.
+  "name": "rewind-site",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "rewind-site" },
+    // the data service (D1, Revi's AI): reached by binding, see lib/dataFetch.ts
+    { "binding": "DATA", "service": "rewind-data" }
+  ],
+  // Next's cache (unstable_cache answers) lives in its own R2 bucket, apart from the papers
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "rewind-site-cache" }],
+  "vars": {
+    "DATA_API_URL": "https://rewind-data.rkritesh2580.workers.dev",
+    "R2_ACCOUNT_ID": "bba53556a95653618ac05564040fcb97",
+    "R2_BUCKET": "rewind-papers",
+    // MuPDF/sharp work (uploads, reading a paper's PDF) is done by the Vercel copy, see next.config.mjs rewrites
+    "HEAVY_URL": "https://rewind-pyq.vercel.app"
+  },
+  "observability": { "enabled": true }
+}
