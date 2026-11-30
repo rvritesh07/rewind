@@ -33,3 +33,6 @@ export function parseFilters(sp: SP): import("./types").Filters {
   const y = Number(one1(sp.year));
   return { category: one1(sp.category)?.slice(0, 40), body: idOr(one1(sp.body)), program: idOr(one1(sp.program)), session: one1(sp.session)?.slice(0, 40), subject: idOr(one1(sp.subject)), year: y > 1989 && y < 2101 ? y : undefined, q: one1(sp.q)?.slice(0, 80) };
 }
+
+/** A class's short name for a quick link: "CBSE Class 12", or the class alone when it already starts with the board. */
+export const classLabel = (board: string, cls: string) => (cls.toLowerCase().startsWith(board.toLowerCase()) ? cls : `${board} ${cls}`);

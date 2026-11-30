@@ -2,7 +2,9 @@ import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
 import Link from "@/components/Link";
-import { getFacetsPacked } from "@/lib/data";
+import { getFacetsPacked, popularSubjects } from "@/lib/data";
+import { classLabel, loc } from "@/lib/util";
+import QuickChips from "./QuickChips";
 import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
 import { SITE } from "@/lib/site";
@@ -20,14 +22,20 @@ const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
 export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
-  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
+  const [cats, packed, top, lbs, pop] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary(), popularSubjects()]);
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
   const lead = top[0];
-  // three busiest boards / exams, as quick ways in under the search box
-  const byBody = new Map<string, { id: string; label: string; n: number }>();
-  for (const f of facets) { const x = byBody.get(f.body_id); if (x) x.n += f.n; else byBody.set(f.body_id, { id: f.body_id, label: f.body_short || f.body, n: f.n }); }
-  const popular = [...byBody.values()].sort((a, b) => b.n - a.n).slice(0, 3);
+  // quick links under the search box: the classes students open most (downloads), or, until there are any, the classes
+  // with the most papers; QuickChips puts this student's own recent classes first
+  const cls = new Map<string, { key: string; href: string; label: string; n: number; d: number }>();
+  for (const f of facets) {
+    const key = `${f.body_id}|${f.program_id}`; const x = cls.get(key);
+    if (x) x.n += f.n; else cls.set(key, { key, href: `/papers?body=${f.body_id}&program=${f.program_id}`, label: classLabel(f.body_short || f.body, loc(lang, f.program, f.program_hi)), n: f.n, d: 0 });
+  }
+  const subjClass = new Map(facets.map((f) => [f.subject_id, `${f.body_id}|${f.program_id}`]));
+  for (const p of pop) { const c = cls.get(subjClass.get(p.s) || ""); if (c) c.d += p.d; }
+  const popular = [...cls.values()].sort((a, b) => b.d - a.d || b.n - a.n).slice(0, 6).map(({ key, href, label }) => ({ key, href, label }));
 
   return (
     <main className="sky-home">
@@ -38,7 +46,7 @@ export default async function SkyHome() {
           <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
           <div className="sky-window">
             <SkySearch lang={lang} />
-            <nav className="sky-quick" aria-label={hi ? "लोकप्रिय" : "Popular"}>{popular.map((b) => <Link key={b.id} href={`/papers?body=${b.id}`}>{b.label}</Link>)}</nav>
+            <QuickChips popular={popular} label={hi ? "लोकप्रिय" : "Popular"} />
           </div>
         </div>
       </section>

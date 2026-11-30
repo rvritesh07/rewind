@@ -13,6 +13,8 @@
     { "binding": "DATA", "service": "rewind-data" }
   ],
   // Next's cache (unstable_cache answers) lives in its own R2 bucket, apart from the papers
+  // link-preview pictures are turned into small JPEGs here (lib/og.tsx); sharp can't run on Workers
+  "images": { "binding": "IMAGES" },
   "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "rewind-site-cache" }],
   "vars": {
     "DATA_API_URL": "https://rewind-data.rkritesh2580.workers.dev",

@@ -15,7 +15,7 @@ import PdfPages from "@/components/PdfPages";
 import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, fmtSize, loc, paperTitle, slug } from "@/lib/util";
+import { bodyLabel, classLabel, fmtSize, loc, paperTitle, slug } from "@/lib/util";
 import { SITE, donateOn } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,9 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   if (!p) return { title: "Paper not found", robots: { index: false, follow: true } }; // the page itself then shows "not found" (status stays 200 because pages stream)
   return { title: `${paperTitle(p)} Question Paper PDF${p.has_solutions ? " with Solutions" : ""}`,
     description: `Download the ${p.body} ${p.program} ${p.subject} ${p.year} (${p.variant}) previous year question paper as a free PDF.`,
-    alternates: { canonical: `/paper/${p.id}` } };
+    alternates: { canonical: `/paper/${p.id}` },
+    // the shared link's card: short and clean (the picture carries the rest)
+    openGraph: { siteName: SITE.name, type: "website", locale: "en_IN", title: `${p.subject} ${p.year}`, description: `${p.body_short || p.body} · ${p.program} · Question paper, free PDF` } };
 }
 
 export default async function PaperPage(
@@ -84,7 +86,7 @@ export default async function PaperPage(
       </div>
       <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[p.body_short || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
         {uploader && <p className="upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
-      <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} />
+      <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} b={p.body_id} g={p.program_id} l={classLabel(p.body_short || p.body, loc(lang, p.program, p.program_hi))} />
       {(older || newer) && <nav className="ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
         {older ? <Link href={`/paper/${older.id}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link> : <span />}
         {newer ? <Link href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link> : <span />}

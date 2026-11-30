@@ -207,6 +207,14 @@ function pieces(raw: string) {
 
 const toList = (rows: Row[]) => rows.slice(0, 150).map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000),
   ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}), ...(typeof q.section === "string" && q.section.trim() ? { section: q.section.trim().slice(0, 60) } : {}) }));
+/** Every saved answer of a paper in one read: reopening a paper (Recent) shows them all at once instead of asking for
+ *  each question separately. */
+export async function answers(env: AiEnv, a: { paper_id: string }) {
+  await ensure(env.DB);
+  const rows = (await env.DB.prepare("SELECT qkey, answer FROM ai_answers WHERE paper_id = ? AND v = ? AND reports < 3").bind(a.paper_id, V).all<{ qkey: string; answer: string }>()).results || [];
+  const out: Record<string, unknown> = {}; for (const r of rows) { try { out[r.qkey] = JSON.parse(r.answer); } catch { /* a broken row is asked for again */ } }
+  return { answers: out };
+}
 /** A saved answer, or (when allowed) a new one. */
 export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: string; level?: string; make?: boolean }) {
   await ensure(env.DB);

@@ -1,7 +1,7 @@
 import type { PaperContent } from "./rebuild/types";
 import "server-only";
 import { topContributors, uploaderFirstName } from "./people";
-import { d1Run } from "./d1";
+import { d1All, d1Run } from "./d1";
 // Papers live on Cloudflare D1 (read through the data service below). When it can't answer, a page gets the last good
 // answer this server had for the same question (kept in memory), or nothing — never the old Supabase copy, which
 // stopped changing at the move.
@@ -181,3 +181,9 @@ export async function getUploader(id: string): Promise<string | null> {
   return uploaderFirstName(id).catch(() => null);
 }
 export const getTopContributors = (n = 8) => topContributors(n).catch(() => []);
+
+/** The subjects students download most (the home page adds them up by class), for the quick links under the home search. One small grouped read,
+ *  kept 6 hours (a few reads a day, not per visit); [] when it can't be had (the home page then uses paper counts). */
+const cachedPopular = unstable_cache(async () => d1All<{ s: string; d: number }>(
+  "SELECT subject_id s, SUM(downloads) d FROM papers WHERE published AND downloads > 0 GROUP BY 1 ORDER BY d DESC LIMIT 60"), ["popular-subjects-v1"], { revalidate: 21600, tags: ["catalog"] });
+export async function popularSubjects() { try { return await cachedPopular(); } catch { return []; } }

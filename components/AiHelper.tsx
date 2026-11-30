@@ -87,7 +87,10 @@ function Musing({ hi }: { hi: boolean }) {
   return <span className="rv-muse" aria-live="polite"><span key={i}>{list[i]}…</span></span>;
 }
 
-export default function AiHelper({ paperId, lang }: { paperId?: string; lang: Lang; label?: string }) {
+export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: string; lang: Lang; label?: string }) {
+  // a paper opened from Recent stays inside Revi (like a chat list): it is answered here, the page behind doesn't change
+  const [pick, setPick] = useState<{ kind: "paper" | "upload"; id: string; title: string } | null>(null);
+  const paperId = pick ? (pick.kind === "paper" ? pick.id : undefined) : pagePaper;
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
@@ -121,11 +124,13 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
 
   // a one-time hello next to the button on paper pages (once per browser)
   useEffect(() => {
-    if (!paperId) return; let seen = "1"; try { seen = localStorage.getItem("rv-hello") || ""; } catch { /* private mode */ }
+    if (!pagePaper) return; let seen = "1"; try { seen = localStorage.getItem("rv-hello") || ""; } catch { /* private mode */ }
     if (seen) return; const id = setTimeout(() => setNudge(true), 3500); return () => clearTimeout(id);
-  }, [paperId]);
+  }, [pagePaper]);
   const quiet = () => { setNudge(false); try { localStorage.setItem("rv-hello", "1"); } catch { /* ignore */ } };
 
+  // saved answers that came with the questions, shown at once (open, as if just answered)
+  const kept = (a: Record<string, A>) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, { a: v, open: true }])) as Record<string, St>;
   // a paper being read for the first time answers {pending, done, total}: each ask reads a little more
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
   const poll = useCallback(async (url: string) => {
@@ -135,7 +140,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       if (r.status === 401) { setMe(false); setState("idle"); return; }
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
       if (j.scan) { setState("scan"); return; }
-      if (!j.pending) { setProg(null); setQs(j.questions || []); setState("idle"); return; }
+      if (!j.pending) { setProg(null); setQs(j.questions || []); if (j.answers) setSt((s) => ({ ...s, ...kept(j.answers) })); setState("idle"); return; }
       setProg({ done: j.done || 0, total: j.total || 0 }); await new Promise((res) => setTimeout(res, 700));
     }
     if (!ctl.current.signal.aborted) setState("error");
@@ -161,7 +166,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       setQs(j.questions || []); setState("idle");
     } catch { if (!ctl.current.signal.aborted) setState("error"); }
   };
-  const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
+  const reset = () => { setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // the page behind stays still while the sheet is open; Esc closes (with the same shrink as the close button)
@@ -216,10 +221,12 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       patch(q.key, { busy: false, live: false, a: { md }, err: broke ? t.cut : "" }); return "go";
     } catch { if (ctl.current.signal.aborted) return "stop"; patch(q.key, { busy: false, live: false, err: t.retry }); return "go"; }
   };
+  // answers still being written are dropped (a half answer isn't kept); finished ones stay
+  const settle = (s: Record<string, St>) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.busy || v.live ? { ...v, busy: false, live: false, a: v.live ? undefined : v.a } : v]));
   // Stop: everything at once — the reading of the paper and every answer being written. What was finished stays.
   const halt = () => {
     stop.current = true; ctl.current.abort(); ctl.current = new AbortController(); setRunning(false); setProg(null);
-    setSt((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.busy || v.live ? { ...v, busy: false, live: false, a: v.live ? undefined : v.a } : v])));
+    setSt(settle);
     if (state === "loading") setState("stopped");
   };
   const goOn = () => { if (paperId) void load(); else if (up) { setState("loading"); void poll(`/api/ai?upload=${up}`).catch(() => setState("error")); } else reset(); };
@@ -260,9 +267,10 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   }, [open, me, flipSide]);
   useEffect(() => { if (!open || !me) return; api("/api/revi/history").then((r) => r.json()).then((j) => setHist(j.items || [])).catch(() => setHist([])); }, [open, me, api]);
   const cur = paperId || up;
+  const curTitle = () => pick ? pick.title : paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : upName || t.yours;
   useEffect(() => { // saved when the list is ready and again whenever answering pauses (finished, stopped)
     if (!me || !cur || !qs?.length || running) return;
-    const item = { kind: paperId ? "paper" as const : "upload" as const, id: cur, title: paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : upName || t.yours, total: qs.length, answered: done };
+    const item = { kind: paperId ? "paper" as const : "upload" as const, id: cur, title: curTitle(), total: qs.length, answered: done };
     const id = setTimeout(() => {
       fetch("/api/revi/history", { method: "POST", headers: { "content-type": "application/json", ...(tokRef.current ? { authorization: `Bearer ${tokRef.current}` } : {}) }, body: JSON.stringify(item) }).catch(() => {});
       setHist((h) => [{ ...item, updated_at: new Date().toISOString() }, ...(h || []).filter((x) => x.id !== item.id)]);
@@ -270,11 +278,25 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
     return () => clearTimeout(id);
   }, [me, cur, qs, running, done]); // eslint-disable-line react-hooks/exhaustive-deps
   const tokRef = useRef(""); useEffect(() => { supabase()?.auth.getSession().then(({ data }) => { tokRef.current = data.session?.access_token || ""; }); }, [open, me]);
+  // What was open stays in memory, so going back to it is instant; a Recent item the pointer rests on is fetched ahead.
+  const memo = useRef(new Map<string, { qs: Q[]; st: Record<string, St> }>()); const warming = useRef(new Set<string>());
+  const warm = (h: H) => {
+    if (h.id === cur || memo.current.has(h.id) || warming.current.has(h.id)) return; warming.current.add(h.id);
+    api(`/api/ai?${h.kind === "paper" ? "paper" : "upload"}=${h.id}`).then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (j?.questions && !j.pending) memo.current.set(h.id, { qs: j.questions, st: kept(j.answers || {}) }); else warming.current.delete(h.id); })
+      .catch(() => warming.current.delete(h.id));
+  };
   const openItem = (h: H) => {
     setShowHist(false); if (h.id === cur) return;
-    if (h.kind === "paper") { location.assign(`/paper/${h.id}?revi=1`); return; }
-    if (paperId) { location.assign(`/?revi_up=${h.id}`); return; }
-    halt(); setUp(h.id); setUpName(h.title); setQs(null); setSt({}); started.current = ""; setState("loading"); void poll(`/api/ai?upload=${h.id}`).catch(() => setState("error"));
+    if (cur && qs) memo.current.set(cur, { qs, st: settle(st) });
+    halt(); started.current = ""; setErr(""); setProg(null);
+    setPick(h.id === pagePaper ? null : { kind: h.kind, id: h.id, title: h.title });
+    setUp(h.kind === "upload" ? h.id : ""); setUpName(h.kind === "upload" ? h.title : "");
+    const m = memo.current.get(h.id);
+    if (m) { setQs(m.qs); setSt(m.st); setState("idle"); return; }
+    setQs(null); setSt({});
+    if (h.kind === "paper") setState("idle"); // the paper loads on its own (below), its saved answers with it
+    else { setState("loading"); void poll(`/api/ai?upload=${h.id}`).catch(() => setState("error")); }
   };
   const dropItem = (h: H) => { setHist((x) => (x || []).filter((y) => y.id !== h.id)); api(`/api/revi/history?id=${h.id}`, { method: "DELETE" }).catch(() => {}); };
   // opened from Recent on another page: /paper/…?revi=1 opens Revi; /?revi_up=… opens that upload
@@ -286,7 +308,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   const ago = (iso: string) => { const d = (Date.parse(iso) - Date.now()) / 1000; const f = new Intl.RelativeTimeFormat(lang === "hi" ? "hi" : "en", { numeric: "auto" });
     for (const [u, n] of [["day", 86400], ["hour", 3600], ["minute", 60]] as const) if (Math.abs(d) >= n) return f.format(Math.round(d / n), u); return f.format(0, "minute"); };
   const recent = (hist || []).length ? <ul className="rv-hist">{(hist || []).map((h) => <li key={h.id} className={h.id === cur ? "on" : ""}>
-      <button type="button" className="rv-hist-go" onClick={() => openItem(h)}><b>{h.title}</b><small>{t.ofN(h.answered, h.total)} · {ago(h.updated_at)}</small></button>
+      <button type="button" className="rv-hist-go" onPointerEnter={() => warm(h)} onFocus={() => warm(h)} onClick={() => openItem(h)}><b>{h.title}</b><small>{t.ofN(h.answered, h.total)} · {ago(h.updated_at)}</small></button>
       <button type="button" className="rv-hist-x" aria-label={`${t.del}: ${h.title}`} onClick={() => dropItem(h)}>{X}</button></li>)}</ul>
     : <p className="rv-hist-none">{t.noRecent}</p>;
   // the whole answer key, for export: this paper's name (or "Your paper"), each question with its answer as shown
@@ -295,7 +317,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
     if (!exp) return; const off = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".rv-exp")) setExp(false); };
     document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
   }, [exp]);
-  const keyOf = () => ({ hi: lang === "hi", title: paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : t.yours,
+  const keyOf = () => ({ hi: lang === "hi", title: curTitle(),
     qs: (qs || []).map((q) => { const a = st[q.key]?.a || {}; return { n: q.n, text: q.text, marks: q.marks, options: q.options, section: q.section,
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   closeRef.current = close;
@@ -304,9 +326,9 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
 
   return (
     <>
-      <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}${away && !nudge ? " away" : ""}`}>
+      <div className={`rv-dock${pagePaper ? "" : " any"}${open ? " hid" : ""}${away && !nudge ? " away" : ""}`}>
         {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
-        <button ref={fabRef} type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
+        <button ref={fabRef} type="button" className="rv-fab" aria-label={pagePaper ? t.fabPaper : t.fabAny} title={pagePaper ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
           <ReviMark size={56} mode={anyBusy || state === "loading" ? "think" : "still"} /><span className="rv-fab-tag">Revi</span>
         </button>
       </div>
@@ -316,7 +338,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
             {me && <aside className="rv-side" aria-label={t.recent}>
               <div className="rv-side-top">
                 <button type="button" className="rv-x rv-fold" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`} onClick={flipSide}>{Panel(side)}</button>
-                {!paperId && <button type="button" className="rv-new" aria-label={t.newP} title={t.newP} onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}<span>{t.newP}</span></button>}
+                {!pagePaper && <button type="button" className="rv-new" aria-label={t.newP} title={t.newP} onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}<span>{t.newP}</span></button>}
                 {!side && !!hist?.length && <button type="button" className="rv-x rv-fold-n" aria-label={t.showRecent} title={t.showRecent} onClick={flipSide}>{Clock}<em>{hist.length}</em></button>}
               </div>
               <div className="rv-side-list">
@@ -343,7 +365,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
             </header>
             </div>
 
-            {showHist && <div className="rv-main rv-hist-view"><div className="rv-side-h"><b>{t.recent}</b>{!paperId && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>{hist === null ? null : recent}</div>}
+            {showHist && <div className="rv-main rv-hist-view"><div className="rv-side-h"><b>{t.recent}</b>{!pagePaper && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>{hist === null ? null : recent}</div>}
             {!showHist && me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
               {running ? <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.pause}</button>

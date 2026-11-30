@@ -1,6 +1,7 @@
 "use client";
 // Recently viewed papers, kept on this device only.
-export type Recent = { id: string; title: string; sub: string; at: number };
+// b / g / l: the paper's board, class and a short name for that class (the home page's quick links use them)
+export type Recent = { id: string; title: string; sub: string; at: number; b?: string; g?: string; l?: string };
 const KEY = "rw.recent";
 export function readRecent(): Recent[] { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } }
 export function pushRecent(r: Omit<Recent, "at">) {

@@ -35,7 +35,9 @@
 :root[data-theme="dark"] .sky-home .sky-ask button {background:#e9eef8;color:#0e1a2c}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home .sky-ask button {background:#e9eef8;color:#0e1a2c}}
 .sky-quick {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.sky-quick a {font:500 13px Inter,sans-serif;color:var(--sk-ink);text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--sk-chip);border:1px solid var(--sk-line)}
+.sky-quick a {display:inline-flex;align-items:center;gap:5px;max-width:240px;white-space:nowrap;font:500 13px Inter,sans-serif;color:var(--sk-ink);text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--sk-chip);border:1px solid var(--sk-line)}
+.sky-quick a span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sky-quick a svg {flex:none;opacity:.6} /* the student's own recent class */
 .sky-planes {position:absolute;inset:0;z-index:2;pointer-events:none}
 .sky-plane {position:absolute;display:flex;align-items:center;gap:8px;pointer-events:auto;text-decoration:none}
 .sky-plane svg {width:34px;height:34px;filter:drop-shadow(0 6px 8px rgba(10,40,90,.3))}

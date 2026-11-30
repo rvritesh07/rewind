@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name} — Previous Year Question Papers (PYQ) PDF`, template: `%s | ${SITE.name}` },
   description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };

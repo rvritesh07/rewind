@@ -51,18 +51,25 @@ const fail = (msg: string, status = 400) => NextResponse.json({ error: msg }, { 
 const out = (r: Read) => r.questions ? { questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) }
   : { pending: true, done: r.done || 0, total: r.total || 0 };
 
+// the questions come with every answer already saved for them (one read), so a paper opened again shows at once;
+// if that read fails, each answer is still asked for on its own as before
+async function withAnswers(id: string, o: ReturnType<typeof out>) {
+  if (!("questions" in o) || !o.questions?.length) return o;
+  const a = await svc<{ answers?: Record<string, unknown> }>("answers", { paper_id: id }).catch(() => ({ answers: undefined }));
+  return a.answers ? { ...o, answers: a.answers } : o;
+}
 // GET ?paper=… (a paper on Rewind) or ?upload=… (a student's own, see /api/ai/upload). While a paper is being read this
 // answers {pending, done, total}; the panel asks again until the questions are ready.
 export async function GET(req: Request) {
   const sp = new URL(req.url).searchParams; const id = sp.get("paper") || ""; const up = sp.get("upload") || "";
   const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in to use Revi — it's free.", signin: true }, { status: 401 });
   try {
-    if (up) { const r = await svc<Read>("questions", { paper_id: up }); return r.need_text ? fail("Please upload the paper again.", 410) : NextResponse.json(out(r), { headers: { "cache-control": "no-store" } }); }
+    if (up) { const r = await svc<Read>("questions", { paper_id: up }); return r.need_text ? fail("Please upload the paper again.", 410) : NextResponse.json(await withAnswers(up, out(r)), { headers: { "cache-control": "no-store" } }); }
     const r = await questionsOf(id, req, uid);
     if (!r.paper) return fail("Paper not found", 404);
     if (r.scan) return NextResponse.json({ scan: true });
     if (r.limited) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
-    return NextResponse.json(out(r), { headers: { "cache-control": "no-store" } });
+    return NextResponse.json(await withAnswers(id, out(r)), { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai questions", (e as Error).message); return fail("Revi is busy right now. Please try again in a minute.", 503); }
 }
 
