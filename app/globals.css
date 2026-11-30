@@ -1215,6 +1215,7 @@ html, body { overflow-x: clip }
 
 /* menu: install offer as a small row at the end; on phones the bottom tabs already have Saved and Upload */
 .um-app.sm { grid-template-columns: 32px minmax(0, 1fr) auto; margin-top: 8px; padding: 8px 10px; gap: 10px; background: var(--surface-2); color: var(--ink) } .um-app.sm img { width: 32px; height: 32px; border-radius: 9px }
+.um-app.sm .um-app-btn { border-radius: 8px } /* 10px into a 16px card: half its radius */
 .um-app.sm .um-app-btn { height: 32px; padding: 0 12px; font-size: .85rem; box-shadow: none } .um-app.sm .um-tip { color: var(--ink-2) }
 .um-app.sm small { display: none } .um-app.sm b { font-size: .9rem }
 @media (max-width: 640px) { .um-list .um-dup { display: none } .um-panel { max-height: 86dvh } }
@@ -1434,9 +1435,9 @@ html.admin-on body { padding-bottom: 0 !important }
 }
 .shs-app > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface-2); color: var(--ink) }
 .shs-wa > span { background: #25D366; color: #fff } .shs-tg > span { background: #229ED9; color: #fff } .shs-fb > span { background: #1877F2; color: #fff } .shs-xc > span { background: #111; color: #fff } /* not .shs-x: that is the close button */
-.shs-copy { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2) }
+.shs-copy { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2) }
 .shs-copy span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; color: var(--ink-2) }
-.shs-copy button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--ink); color: var(--surface); font-weight: 700; font-size: .85rem; cursor: pointer; white-space: nowrap }
+.shs-copy button { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: 5px; background: var(--ink); color: var(--surface); font-weight: 700; font-size: .85rem; cursor: pointer; white-space: nowrap }
 .shs-copy button svg { width: 16px; height: 16px }
 @media (max-width: 640px) { /* a bottom sheet, pulled down to close (sheetDrag) */
   .shs-wrap { place-items: end stretch; padding: 0; background: rgb(8 14 32 / calc(.45 * var(--sheet-dim, 1))) }

@@ -57,7 +57,9 @@
 .pf {background:var(--sk-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--sk-line);border-radius:26px;box-shadow:var(--sk-shadow);padding:clamp(14px,2.4vw,20px)}
 .pf-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .pf-cell {min-width:0;position:relative}
-@media(min-width:900px){.pf-fields {grid-template-columns:repeat(var(--pf-n,4),minmax(0,1fr)) auto;gap:0;background:var(--sk-card);border:1px solid var(--sk-line);border-radius:18px;padding:6px}
+@media(min-width:900px){.pf-fields {grid-template-columns:repeat(var(--pf-n,4),minmax(0,1fr)) auto;gap:0;background:var(--sk-card);border:1px solid var(--sk-line);border-radius:13px;padding:6px}
+  /* corners nest: the field row sits 20px into the 26px panel → half its radius; each field 6px into that → 13 − 1 − 6 */
+  .pf-fields .fld {border-radius:6px}
   .pf-cell+.pf-cell::before {content:"";position:absolute;left:0;top:20%;bottom:20%;border-left:1px solid var(--sk-line)}
   .pf-inline {display:none}}
 @media(max-width:899px){.pf-below {display:none}}
@@ -83,7 +85,7 @@
 .pf-filter input:focus {border-color:var(--sk-acc)}
 .pf-opts {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;max-height:min(60vh,520px);overflow:auto;padding:2px}
 .pf-opts.cats4 {grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
-.opt {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--sk-card);border:1px solid var(--sk-line);color:var(--sk-ink);transition:transform .2s,border-color .2s;animation:optIn .3s both}
+.opt {all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;background:var(--sk-card);border:1px solid var(--sk-line);color:var(--sk-ink);transition:transform .2s,border-color .2s;animation:optIn .3s both}
 .opt:focus-visible {border-color:var(--sk-acc);transform:translateY(-2px)}
 @media (hover: hover) {
 .opt:hover:not([disabled]) {border-color:var(--sk-acc);transform:translateY(-2px)}}
@@ -312,7 +314,7 @@ html:not(.rw-grass) .sky-hero .hero-meadow {visibility:hidden}
 .pf-wait {display:grid;gap:12px}
 .pf-sk.fld {height:56px;border-radius:16px;background:var(--sk-card);border:1px solid var(--sk-line)}
 .pf-sk-rows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
-.pf-sk-rows i {height:62px;border-radius:16px;background:linear-gradient(90deg,var(--sk-card) 0,rgba(255,255,255,.55) 50%,var(--sk-card) 100%) 0 0/200% 100%;border:1px solid var(--sk-line);animation:pfShimmer 1.2s linear infinite}
+.pf-sk-rows i {height:62px;border-radius:13px;background:linear-gradient(90deg,var(--sk-card) 0,rgba(255,255,255,.55) 50%,var(--sk-card) 100%) 0 0/200% 100%;border:1px solid var(--sk-line);animation:pfShimmer 1.2s linear infinite}
 @keyframes pfShimmer{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){.pf-sk-rows i {animation:none}}
 .pf-sk-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
