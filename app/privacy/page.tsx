@@ -6,7 +6,7 @@ export const metadata = { title: "Privacy", description: "What Rewind keeps abou
 
 export default function Privacy() {
   return (
-    <InfoPage title="Privacy" updated="30 November 2026" lead="We keep only what Rewind needs to work. No ads, no selling your data, no tracking across other sites.">
+    <InfoPage title="Privacy" updated="30 November 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
       <Section title="What we keep">
         <Rows items={[
           ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],
@@ -26,6 +26,9 @@ export default function Privacy() {
           { t: "Bot check", d: "Cloudflare Turnstile checks you're a person before papers open, and leaves a 12-hour cookie so it doesn't ask again." },
           { t: "Fair-use limits", d: "Your IP address is used to stop bulk downloads and spam, and kept for a few days at most." },
         ]} />
+      </Section>
+      <Section title="Ads">
+        <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>. A small cookie counts today&apos;s free downloads.</p>
       </Section>
       <Section title="Your choices">
         <p>Change your name or delete your account on the <Link href="/account">account page</Link> — papers you shared stay, without your name. Or email <Mail to={SITE.email} /> and we&apos;ll do it within 7 days.</p>

@@ -21,7 +21,7 @@ export default async function About() {
       <Section title="What makes it different">
         <Cards items={[
           { t: "Real papers", d: "The original paper from the board or university wherever it exists — question papers only, never answers." },
-          { t: "Free, no ads", d: "No paywall and no sign-up to open or download. An account only syncs your saved papers." },
+          { t: "Free to read", d: "No paywall and no sign-up to open or download. An account only syncs your saved papers." },
           { t: "Revi", d: "Our study helper answers any paper question by question, free with an account." },
           { t: "Built by students", d: <>Made at St. Xavier&apos;s College, Maharo, Dumka, by students who were tired of hunting for papers the night before exams.</> },
         ]} />

@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  other: { "google-adsense-account": "ca-pub-4079381539032606" }, // Google AdSense: proves this site is ours
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover",
   themeColor: "#EAF4FE" }; // the app follows Menu → Look, not the phone's dark mode (the script below updates it)
