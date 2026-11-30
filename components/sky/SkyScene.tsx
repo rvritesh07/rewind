@@ -20,12 +20,17 @@ const PROF: Record<string, (u: number) => number> = {
 };
 
 const GRASS_JS = "/sky/meadow.js?v=5";
-const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow||c.clientWidth<2)return;
+const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow)return;
+function go(){if(window.__rwGrass)return true;if(c.clientWidth<2)return false;
 var small=innerWidth<700,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
-var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return;
-m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass")}catch(e){}})();`;
+var m=RewindMeadow(c,{profile:P,max:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return true;
+m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass");return true}
+if(!go()&&window.ResizeObserver){var ro=new ResizeObserver(function(){if(go())ro.disconnect()});ro.observe(c)}}catch(e){}})();`;
 // (drawn still here; the scene below sets it moving once the page has settled, easing in — started this early, it froze
 // while the page finished loading and then jumped back into motion)
+// When the page arrives in two parts (a slower server: the hero streams in hidden, then is shown), the canvas has no
+// size yet when this runs; it then draws the moment the hero is shown — before that frame is painted — so the painted
+// stand-in grass never flashes up first.
 
 export default function SkyScene() {
   const root = useRef<HTMLDivElement>(null);
