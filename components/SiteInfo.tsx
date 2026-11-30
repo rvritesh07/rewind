@@ -13,6 +13,7 @@ export function siteInfo(lang: Lang | string) {
     { href: "/terms", label: hi ? "नियम" : "Terms" },
     { href: "/plus", label: "Rewind Plus" },
     { href: "/refunds", label: hi ? "रिफ़ंड" : "Refunds" },
+    { href: "/shipping", label: hi ? "डिलीवरी" : "Shipping" },
     { href: "/removal", label: hi ? "पेपर हटवाएँ" : "Removal requests" },
   ];
 }
