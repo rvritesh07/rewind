@@ -352,7 +352,7 @@ export const SOURCES: Def[] = [
     name: "ICSE (Class 10) board papers (collegedekho.com) — CISCE doesn't publish past papers; retyped, questions only",
     url: "https://www.collegedekho.com/icse-class-10-previous-year-question-papers-brd",
     follow_pattern: "collegedekho\\.com/icse-class-10-[a-z0-9-]+-previous-year-question-papers?-brd$",
-    link_pattern: "^https://(static|media)\\.collegedekho\\.com/media/uploads/20\\d\\d/\\d\\d/\\d\\d/[^/]+\\.pdf$",
+    link_pattern: "^/media/uploads/20\\d\\d/\\d\\d/\\d\\d/[^/]+\\.pdf$", // tested on the address path (static. / media.collegedekho.com)
     exclude_pattern: EXCLUDE + "|specimen|sample|solution|marking", max_pages: 40, min_year: 2016,
     programs: [{ name: "Class 10", level: "school", match: "." }], default_program: "Class 10",
     // "011-eng1-2017.pdf", "icse-2023-011-eng1.pdf": the year in the file name (the folder date is only when it was uploaded)
@@ -365,7 +365,7 @@ export const SOURCES: Def[] = [
     name: "ISC (Class 12) board papers (collegedekho.com) — CISCE doesn't publish past papers; retyped, questions only",
     url: "https://www.collegedekho.com/isc-class-12-previous-year-question-papers-brd",
     follow_pattern: "collegedekho\\.com/isc-class-12-[a-z0-9-]+-previous-year-question-papers?-brd$",
-    link_pattern: "^https://(static|media)\\.collegedekho\\.com/media/uploads/20\\d\\d/\\d\\d/\\d\\d/[^/]+\\.pdf$",
+    link_pattern: "^/media/uploads/20\\d\\d/\\d\\d/\\d\\d/[^/]+\\.pdf$", // tested on the address path (static. / media.collegedekho.com)
     exclude_pattern: EXCLUDE + "|specimen|sample|solution|marking", max_pages: 40, min_year: 2016,
     programs: [{ name: "Class 12", level: "school", match: "." }], default_program: "Class 12",
     // "011-eng1-2017.pdf", "icse-2023-011-eng1.pdf": the year in the file name (the folder date is only when it was uploaded)
