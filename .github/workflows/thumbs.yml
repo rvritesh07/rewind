@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 50
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
-      NEXT_PUBLIC_SITE_URL: https://rewind-pyq.vercel.app
+      NEXT_PUBLIC_SITE_URL: https://rewind-site.rkritesh2580.workers.dev
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

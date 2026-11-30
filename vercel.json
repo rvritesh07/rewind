@@ -1,3 +1,21 @@
 {
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "redirects": [
+    {
+      "source": "/((?!api/(?:upload|ai/upload|ai/read|admin/bundle|admin/crawl|admin/retype)(?:/|$)|moved\\.html$).*)",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|[Pp]review|facebookexternalhit|WhatsApp|Telegram|curl|[Ww]get|python|node).*" }],
+      "destination": "https://rewind-site.rkritesh2580.workers.dev/$1",
+      "permanent": true
+    },
+    {
+      "source": "/((?!api/(?:upload|ai/upload|ai/read|admin/bundle|admin/crawl|admin/retype)(?:/|$)|moved\\.html$|api/).*)",
+      "destination": "/moved.html?to=/$1",
+      "permanent": false
+    },
+    {
+      "source": "/(api/(?!upload|ai/upload|ai/read|admin/bundle|admin/crawl|admin/retype).*)",
+      "destination": "https://rewind-site.rkritesh2580.workers.dev/$1",
+      "permanent": true
+    }
+  ]
 }

@@ -4,7 +4,7 @@ export default function Terms() {
     <main className="wrap legal">
       <h1>Terms of Service</h1>
       <p className="legal-date">Last updated: 5 November 2026</p>
-      <p>By using Rewind (rewind-pyq.vercel.app) you agree to these terms.</p>
+      <p>By using Rewind (rewind-site.rkritesh2580.workers.dev) you agree to these terms.</p>
       <h2>Using Rewind</h2>
       <ul>
         <li>Rewind is free and meant for personal study and exam preparation.</li>

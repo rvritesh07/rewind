@@ -18,7 +18,7 @@ export default async function Image() {
           Boards · Entrance tests · University · Govt job exams
         </div>
         <div style={{ display: "flex", marginTop: "auto", alignSelf: "flex-start", padding: "12px 24px", borderRadius: 999, background: "rgba(255,255,255,0.94)", color: "#0E1A3A", fontSize: 26, fontWeight: 700 }}>
-          Free to open and download · rewind-pyq.vercel.app
+          Free to open and download · rewind-site.rkritesh2580.workers.dev
         </div>
       </div>
     </Backdrop>,

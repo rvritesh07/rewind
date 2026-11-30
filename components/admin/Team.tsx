@@ -46,7 +46,7 @@ export default function Team({ role, myEmail }: { role: string; myEmail: string 
     const { error } = await db.from("team").insert({ email: em, role: newRole, added_by: u.user?.id });
     setBusy(false);
     if (error) return setMsg({ ok: false, t: error.code === "23505" ? "This email is already on the team." : error.message });
-    setEmail(""); setMsg({ ok: true, t: `Added. Ask them to sign in to Rewind with ${em} (Google or email) — then open rewind-pyq.vercel.app/admin.` }); load();
+    setEmail(""); setMsg({ ok: true, t: `Added. Ask them to sign in to Rewind with ${em} (Google or email) — then open rewind-site.rkritesh2580.workers.dev/admin.` }); load();
   };
   const change = async (m: Member, r: Role) => { const { error } = await db.from("team").update({ role: r }).eq("email", m.email); if (error) setMsg({ ok: false, t: error.message }); load(); };
   const remove = async (m: Member) => {

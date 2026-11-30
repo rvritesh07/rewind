@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Rewind has moved</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f4ef;color:#16181d;font:500 1rem system-ui,sans-serif}</style></head>
+<body><p>Taking you to Rewind…</p>
+<script>
+// Rewind moved from rewind-pyq.vercel.app to Cloudflare. Browsers keep saved papers and settings per address, so this
+// page (served as a plain file, no server work) carries them along: saved paper ids, language and look go in the link,
+// and the new address takes them in once (components/AppShell.tsx). Sign-in itself is never put in a link.
+(function () {
+  var NEW = "https://rewind-site.rkritesh2580.workers.dev";
+  var q = new URLSearchParams(location.search), to = q.get("to") || "/";
+  if (to.charAt(0) !== "/" || to.charAt(1) === "/") to = "/"; // only paths on Rewind
+  q.delete("to");
+  var ids = [], m;
+  try { ids = JSON.parse(localStorage.getItem("rw.saved") || "[]").filter(function (x) { return /^[0-9a-f-]{36}$/i.test(x); }).slice(0, 300); } catch (e) {}
+  var lang = (m = document.cookie.match(/(?:^|; )lang=(hi|en)/)) && m[1], look = (m = document.cookie.match(/(?:^|; )look=(day|sunset|night)/)) && m[1];
+  if (ids.length) q.set("rw_saved", ids.join("."));
+  if (lang) q.set("rw_lang", lang);
+  if (look) q.set("rw_look", look);
+  var s = q.toString();
+  location.replace(NEW + to + (s ? (to.indexOf("?") < 0 ? "?" : "&") + s : "") + location.hash);
+})();
+</script></body></html>

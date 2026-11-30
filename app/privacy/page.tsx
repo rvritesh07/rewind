@@ -4,7 +4,7 @@ export default function Privacy() {
     <main className="wrap legal">
       <h1>Privacy Policy</h1>
       <p className="legal-date">Last updated: 5 November 2026</p>
-      <p>Rewind (rewind-pyq.vercel.app) is a free library of previous year question papers, run by students of St. Xavier&apos;s College, Maharo, Dumka. This page explains what we collect and why.</p>
+      <p>Rewind (rewind-site.rkritesh2580.workers.dev) is a free library of previous year question papers, run by students of St. Xavier&apos;s College, Maharo, Dumka. This page explains what we collect and why.</p>
       <h2>What we collect</h2>
       <ul>
         <li><b>Account details</b> — if you create an account: your name and email address. If you sign in with Google, we receive your name, email address and profile picture from Google. We never see your Google password.</li>
