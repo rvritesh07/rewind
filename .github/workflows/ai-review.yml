@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      NEXT_PUBLIC_SITE_URL: https://rewind-site.rkritesh2580.workers.dev
+      NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:

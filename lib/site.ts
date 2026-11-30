@@ -3,7 +3,11 @@ export const SITE = {
   name: "Rewind",
   description: "Find, view and download previous year question papers from the last 10 years for boards, entrance exams, universities and government jobs.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  email: "rkritesh2580@gmail.com", // the contact address already shown in the footer, About, Privacy and Terms
+  // the addresses people write to (Cloudflare Email Routing forwards them to the team's inbox); emails the site sends
+  // come from no-reply@rewindpyq.com (MAIL_FROM, sent through Brevo) with replies going to hello@
+  email: "hello@rewindpyq.com",
+  support: "support@rewindpyq.com",
+  removals: "removals@rewindpyq.com",
 };
 export const CURRENT_YEAR = new Date().getFullYear();
 export const YEARS_BACK = 10;

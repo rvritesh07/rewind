@@ -2,7 +2,7 @@ import tls from "node:tls";
 import { X509Certificate } from "node:crypto";
 import { Agent, fetch as ufetch } from "undici";
 // Standard crawler format (like Googlebot's): honest bot name + contact URL, with the headers a normal client sends.
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://rewind-pyq.vercel.app";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://rewindpyq.com";
 const UA = `Mozilla/5.0 (compatible; RewindBot/1.1; +${SITE})`;
 const BASE_HEADERS: Record<string, string> = {
   "user-agent": UA,

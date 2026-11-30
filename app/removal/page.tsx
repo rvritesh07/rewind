@@ -16,7 +16,7 @@ export default async function Removal(props: { searchParams: Promise<{ paper?: s
     "Where the original is published (link, if any): ", "",
     "I confirm the information above is correct.",
   ].join("\n");
-  const mail = `mailto:${SITE.email}?subject=${encodeURIComponent("Removal request" + (id ? ` · ${id}` : ""))}&body=${encodeURIComponent(body)}`;
+  const mail = `mailto:${SITE.removals}?subject=${encodeURIComponent("Removal request" + (id ? ` · ${id}` : ""))}&body=${encodeURIComponent(body)}`;
   return (
     <InfoPage title="Removal requests" lead="If a paper on Rewind is yours and you don't want it here, we'll take it down.">
       <Section title="How it works">

@@ -14,7 +14,7 @@ binding = "AI"
 [observability]
 enabled = true
 [vars]
-SITE_URL = "https://rewind-pyq.vercel.app"
+SITE_URL = "https://rewindpyq.com"
 # scheduled announcements (was a Supabase pg_cron job)
 [triggers]
 crons = ["*/5 * * * *"]

@@ -1,5 +1,5 @@
 name: Deploy website (Cloudflare)
-# Builds the site with OpenNext and publishes it to rewind-site.<account>.workers.dev. The Vercel copy keeps running.
+# Builds the site with OpenNext and publishes it to Cloudflare (rewindpyq.com; the old workers.dev address redirects).
 # Secrets the site needs (Supabase service key, R2 keys, Turnstile, Brevo) live in the Cloudflare dashboard.
 on:
   workflow_dispatch: {}
@@ -16,7 +16,7 @@ jobs:
       # public values baked into the pages at build time (the same as on Vercel)
       NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_VCPlvOL4IYYovjJF2F-fZw_Tsqp72WA
-      NEXT_PUBLIC_SITE_URL: https://rewind-site.rkritesh2580.workers.dev
+      NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: 323193339005-5ol1o37kaq2kvld5eugct49k3pjra5ht.apps.googleusercontent.com
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAF1slHtZB5VujA3h # public by design: it's in every page
       NEXT_PUBLIC_UPI_ID: ${{ vars.NEXT_PUBLIC_UPI_ID }}
@@ -45,7 +45,7 @@ jobs:
       - name: Report (pages answering, and the build log) to the site-cf-out branch
         if: always()
         run: |
-          U=$(grep -o 'https://rewind-site[^ ]*workers.dev' /tmp/site.log | head -1)
+          U=https://rewindpyq.com
           { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan site-cf-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin site-cf-out

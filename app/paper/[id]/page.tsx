@@ -53,7 +53,7 @@ export default async function PaperPage(
   // below the paper: the other subjects of the same class and year (other years are already in the chips above)
   const seen = new Set([p.subject_id]);const others = sameYear.items.filter((r) => r.id !== p.id && !seen.has(r.subject_id) && seen.add(r.subject_id)).slice(0, 8);
   const hi = lang === "hi";
-  const report = `mailto:${SITE.email}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
+  const report = `mailto:${SITE.support}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
   const dlBtn = (cls: string) => url
     ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
     : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl /><span>{t.download}</span></>} auto={cls !== "sm" && (searchParams.dl === "1" || searchParams.print === "1")} />;

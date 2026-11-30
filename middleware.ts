@@ -8,6 +8,15 @@ const NOAI = "noai, noimageai, noarchive";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl; const ua = req.headers.get("user-agent") || "";
+  // One address: rewindpyq.com. www goes to it; the old workers.dev address sends browsers through /moved.html (which
+  // carries saved papers, language and look over — each address keeps its own) and search engines straight there.
+  const host = (req.headers.get("host") || "").toLowerCase();
+  if (host === "www.rewindpyq.com") return NextResponse.redirect(`https://rewindpyq.com${pathname}${req.nextUrl.search}`, 301);
+  if (host.endsWith(".workers.dev") && req.method === "GET" && !pathname.startsWith("/api/") && pathname !== "/moved.html" && pathname !== "/robots.txt") {
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram/i.test(ua)) return NextResponse.redirect(`https://rewindpyq.com${pathname}${req.nextUrl.search}`, 301);
+    const u = req.nextUrl.clone(); u.pathname = "/moved.html"; u.search = `?to=${encodeURIComponent(pathname + req.nextUrl.search)}`;
+    return NextResponse.redirect(u, 302);
+  }
   if (pathname === "/robots.txt") return NextResponse.next();
   if (AI_BOTS.test(ua)) return new NextResponse("Automated access is not allowed on Rewind.", { status: 403, headers: { "x-robots-tag": NOAI } });
 

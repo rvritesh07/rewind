@@ -25,7 +25,7 @@ export async function sendLink(to: string, kind: keyof typeof T, url: string, la
 </td></tr></table></td></tr></table></body></html>`;
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": process.env.BREVO_API_KEY!, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: SITE.name || "Rewind", email: process.env.MAIL_FROM }, to: [{ email: to }], subject, htmlContent: html }),
+    body: JSON.stringify({ sender: { name: SITE.name || "Rewind", email: process.env.MAIL_FROM }, replyTo: { email: SITE.email, name: SITE.name || "Rewind" }, to: [{ email: to }], subject, htmlContent: html }),
   });
   if (!r.ok) { console.error("brevo", r.status, (await r.text()).slice(0, 200)); throw new Error("We couldn't send the email. Please try again in a minute."); }
 }

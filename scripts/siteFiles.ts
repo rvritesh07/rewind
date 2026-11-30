@@ -1,7 +1,7 @@
 // Helpers for GitHub jobs: read and write paper PDFs on R2 through the site's own API (DATA_SYNC_KEY), so the jobs need
 // no R2 secrets.
 
-export const SITE = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://rewind-site.rkritesh2580.workers.dev").replace(/\/$/, "");
+export const SITE = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://rewindpyq.com").replace(/\/$/, "");
 // trimmed: a key pasted into GitHub with a trailing space or line break must still match
 const KEYS = () => [process.env.DATA_SYNC_KEY].map((k) => (k || "").trim()).filter(Boolean);
 /** POST to the site with the jobs' key. */

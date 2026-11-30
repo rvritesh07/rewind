@@ -4,7 +4,7 @@
     {
       "source": "/((?!api/(?:upload|ai/upload|ai/read|admin/bundle|admin/crawl|admin/retype)(?:/|$)|moved\\.html$).*)",
       "has": [{ "type": "header", "key": "user-agent", "value": ".*([Bb]ot|[Cc]rawl|[Ss]pider|[Ss]lurp|[Pp]review|facebookexternalhit|WhatsApp|Telegram|curl|[Ww]get|python|node).*" }],
-      "destination": "https://rewind-site.rkritesh2580.workers.dev/$1",
+      "destination": "https://rewindpyq.com/$1",
       "permanent": true
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "source": "/(api/(?!upload|ai/upload|ai/read|admin/bundle|admin/crawl|admin/retype).*)",
-      "destination": "https://rewind-site.rkritesh2580.workers.dev/$1",
+      "destination": "https://rewindpyq.com/$1",
       "permanent": true
     }
   ]
