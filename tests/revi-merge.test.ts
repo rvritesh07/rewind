@@ -1,7 +1,7 @@
 // Revi's question list: a question split across two pages is joined, options read twice are kept once. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cutOptions, merge } from "../workers/data/src/merge";
+import { cutOptions, merge, startsLate } from "../workers/data/src/merge";
 
 test("options cut at a page break are joined to their question", () => {
   const p1 = [{ n: "ii", text: "Which protocol is faster?", options: ["a) TCP", "b) UDP", "c) SCTP", "d) All"] }, { n: "iii", text: "SCTP stands for :", options: ["a) Secure connection Transmission Protocol", "b) Stream Control Transmission Protocol"] }];
@@ -19,4 +19,16 @@ test("a saved list with options stopping at b) is read again; true/false is not"
   assert.ok(cutOptions([{ options: ["a) one", "b) two"] }]));
   assert.ok(!cutOptions([{ options: ["True", "False"] }]));
   assert.ok(!cutOptions([{ options: ["a) 1", "b) 2", "c) 3", "d) 4"] }]));
+});
+test("Section A's question 1 and Section B's question 1 both stay", () => {
+  const m = merge([[{ n: "1", section: "Section A", text: "Choose the correct option: HTTP uses port", options: ["a) 80", "b) 21", "c) 25", "d) 110"] }],
+    [{ n: "1", section: "Section B", text: "Explain the three-way handshake of TCP with a diagram." }]]);
+  assert.equal(m.length, 2);
+});
+test("a page that doesn't repeat its section heading keeps the one before", () => {
+  const m = merge([[{ n: "1", section: "Section A", text: "First question here" }], [{ n: "2", text: "Second question here" }]]);
+  assert.equal(m[1].section, "Section A");
+});
+test("a list starting at iv or 4 is read again; one starting at 1 or i is not", () => {
+  assert.ok(startsLate([{ n: "iv" }])); assert.ok(startsLate([{ n: "4" }])); assert.ok(!startsLate([{ n: "1" }])); assert.ok(!startsLate([{ n: "Q.i" }]));
 });

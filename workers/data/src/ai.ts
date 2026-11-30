@@ -2,7 +2,7 @@
 // question is answered once and every later student gets the saved answer instantly.
 // Models, in order: gpt-oss-120b on Groq (free, fast) → the same model on Cloudflare Workers AI (free daily allowance)
 // → the smaller gpt-oss-20b on each. Only the website talks to these endpoints (x-sync-key); students never call them.
-import { cutOptions, merge } from "./merge";
+import { cutOptions, merge, startsLate } from "./merge";
 type Row = Record<string, unknown>;
 export interface AiEnv { DB: D1Database; AI?: { run(model: string, input: unknown): Promise<unknown> }; GROQ_API_KEY?: string }
 
@@ -130,7 +130,8 @@ List every question in it, in order. Reply with ONLY a JSON object:
 - Keep each question's full wording. Put sub-questions (a), (b), (i), (ii) inside the same question's text.
 - "options" only for multiple-choice questions; "marks" only if printed.
 - Leave out instructions, headers, page numbers and answer keys.
-- If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.`;
+- If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.
+- Section headings ("Section A", "Group B", "Part I") go in "section" on each question under them.`;
 
 export type Q = { key: string; n: string; text: string; marks?: number; options?: string[]; figure?: boolean; section?: string };
 
@@ -143,9 +144,10 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) {
     const qs = JSON.parse(hit.questions) as Q[];
-    // read before questions split across two pages were joined: some options are missing, so read it again (only with
+    // read before questions split across two pages were joined (some options missing), or a page was lost (the list
+    // starts at iv or 4): read it again (only with
     // the paper in hand: the site sends its text or pages). Its saved answers go too, as the question keys may move.
-    if (!cutOptions(qs)) return { questions: qs };
+    if (!cutOptions(qs) && !startsLate(qs)) return { questions: qs };
     if (!(a.text || a.images?.length)) return { need_text: true }; // the site then sends the paper's text or pages
     await env.DB.batch([env.DB.prepare("DELETE FROM ai_questions WHERE paper_id = ?").bind(a.paper_id), env.DB.prepare("DELETE FROM ai_answers WHERE paper_id = ?").bind(a.paper_id)]);
   }
@@ -165,14 +167,14 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const todo = (await env.DB.prepare("SELECT idx, data, tries FROM ai_parts WHERE paper_id = ? AND result IS NULL ORDER BY idx LIMIT ?").bind(a.paper_id, job.kind === "img" ? 4 : 1).all<{ idx: number; data: string; tries: number }>()).results || [];
   const done = await Promise.all(todo.map(async (p) => {
     try {
-      const r = job!.kind === "img" ? await readPage(env, p.data)
+      const r = job!.kind === "img" ? await readPage(env, p.data, p.idx === 0)
         : await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: p.data + (job!.total > 1 ? `\n\n(This is piece ${p.idx + 1} of ${job!.total} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have, and all of its options that are here.)` : "") }], 4000)
           .then((x) => ({ rows: (x.data.questions as Row[]) || [], model: x.model }));
       return env.DB.prepare("UPDATE ai_parts SET result = ?, model = ? WHERE paper_id = ? AND idx = ?").bind(JSON.stringify(r.rows), r.model, a.paper_id, p.idx);
     } catch (e) {
       const msg = (e as Error).message.slice(0, 300); console.error("piece failed", msg);
-      // try each piece three times, then move on without it
-      return p.tries >= 2 ? env.DB.prepare("UPDATE ai_parts SET result = '[]', tries = tries + 1, model = ? WHERE paper_id = ? AND idx = ?").bind(`err: ${msg}`, a.paper_id, p.idx)
+      // try each piece five times, then move on without it (the list is then not saved: the next student reads it again)
+      return p.tries >= 4 ? env.DB.prepare("UPDATE ai_parts SET result = '[]', tries = tries + 1, model = ? WHERE paper_id = ? AND idx = ?").bind(`err: ${msg}`, a.paper_id, p.idx)
         : env.DB.prepare("UPDATE ai_parts SET tries = tries + 1, model = ? WHERE paper_id = ? AND idx = ?").bind(`err: ${msg}`, a.paper_id, p.idx);
     }
   }));
@@ -184,9 +186,10 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const list = toList(merge(all.map((r) => { try { return JSON.parse(r.result) as Row[]; } catch { return []; } })));
   const model = all.find((r) => r.model && !r.model.startsWith("err"))?.model || "none";
   const info = { kind: job.kind, parts: all.length, model, found: all.map((r) => { try { return (JSON.parse(r.result) as Row[]).length; } catch { return -1; } }), errors: all.filter((r) => r.model?.startsWith("err")).map((r) => r.model) };
-  // nothing found: don't save an empty list (it may have been a bad moment for the models); the next student tries again
+  // nothing found, or a page/piece could not be read: don't save it (it may have been a bad moment for the models); the
+  // next student reads it again. A list missing a page looked like Revi skipping the first questions.
   await env.DB.batch([
-    ...(list.length ? [env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v3:${model}`)] : []),
+    ...(list.length && !info.errors.length ? [env.DB.prepare("INSERT INTO ai_questions (paper_id, questions, model) VALUES (?, ?, ?) ON CONFLICT(paper_id) DO UPDATE SET questions = excluded.questions, model = excluded.model, created_at = datetime('now')").bind(a.paper_id, JSON.stringify(list), `v3:${model}`)] : []),
     env.DB.prepare("DELETE FROM ai_parts WHERE paper_id = ?").bind(a.paper_id),
     env.DB.prepare("DELETE FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id),
   ]);
@@ -199,7 +202,7 @@ function pieces(raw: string) {
 }
 
 const toList = (rows: Row[]) => rows.slice(0, 150).map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000),
-  ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}) }));
+  ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}), ...(typeof q.section === "string" && q.section.trim() ? { section: q.section.trim().slice(0, 60) } : {}) }));
 /** A saved answer, or (when allowed) a new one. */
 export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: string; level?: string; make?: boolean }) {
   await ensure(env.DB);
@@ -255,21 +258,24 @@ export async function report(env: AiEnv, a: { paper_id: string; qkey: string }) 
 const VISION = ["@cf/google/gemma-4-26b-a4b-it"]; // the free Workers AI model that takes pictures (image_url)
 const READ = `This image is one page of an exam question paper (a photo or a scan). Read every question on this page.
 Reply with ONLY a JSON object:
-{"questions": [{"n": "1", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
+{"questions": [{"n": "1", "section": "", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
 - Copy each question's wording exactly as printed, with its sub-parts (a), (b), (i), (ii) inside the same text.
 - "options" only for multiple-choice questions; "marks" only if printed.
 - Write maths with ordinary characters (x², √2, π). If the page has a diagram, add "[diagram]" where it appears.
 - Leave out instructions, headers and page numbers. If the page has no questions, reply {"questions": []}.
 - If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.
+- Section headings ("Section A", "Group B", "Part I") go in "section" on each question under them.`;
+// every page but the first: it may start with the end of a question from the page before
+const CONT = `
 - If the page STARTS with the end of a question from the previous page (its remaining options or text, with no question
   number of its own), put that first, as {"n": "cont", "text": "the remaining text, or empty", "options": ["c) ...", "d) ..."]}.`;
 
-async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: string }> {
+async function readPage(env: AiEnv, img: string, first = false): Promise<{ rows: Row[]; model: string }> {
   const errs: string[] = [];
   if (!env.AI) throw new Error("no AI binding");
   for (const m of VISION) {
     try {
-      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: READ }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}`, detail: "high" } }] }], max_completion_tokens: 4000, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
+      const r = await env.AI.run(m, { messages: [{ role: "user", content: [{ type: "text", text: first ? READ : READ + CONT }, { type: "image_url", image_url: { url: `data:image/jpeg;base64,${img}`, detail: "high" } }] }], max_completion_tokens: 4000, temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
       const data = parse(cfText(r));
       if (data && Array.isArray(data.questions)) return { rows: data.questions as Row[], model: m.split("/").pop() || m };
       errs.push(`${m} bad json`);

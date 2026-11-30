@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       if (!(await allowNew(req, "read", uid))) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
       r = isPdf(files[0]) ? await startPdf(id, bytes[0]) : await svc<Read>("questions", { paper_id: id, images: await Promise.all(bytes.map(photoImage)) });
     }
-    const body = r.questions ? { id, questions: r.questions.map(({ key, n, text, marks, options, figure }) => ({ key, n, text, marks, options, figure })) } : { id, pending: true, done: r.done || 0, total: r.total || 0 };
+    const body = r.questions ? { id, questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) } : { id, pending: true, done: r.done || 0, total: r.total || 0 };
     return NextResponse.json(body, { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai upload", (e as Error).message); return fail("Revi couldn't read this right now. Please try again in a minute.", 503); }
 }

@@ -238,7 +238,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                   <button type="button" className="rv-exp-btn" aria-haspopup="menu" aria-expanded={exp} onClick={() => setExp((x) => !x)}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>{t.export}</button>
                   {exp && <div className="rv-exp-menu" role="menu" aria-label={t.export} onKeyDown={(e) => { if (e.key === "Escape") setExp(false); }}>
-                    {([["pdf", t.fmt.pdf, ".pdf", "M7 3h7l5 5v13H7zM14 3v5h5"], ["word", t.fmt.word, ".doc", "M7 3h7l5 5v13H7zM14 3v5h5M9.5 12l1.2 5 1.3-4 1.3 4 1.2-5"], ["text", t.fmt.text, ".txt", "M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 15h6M10 18h4"]] as const).map(([k, l, ext, d]) =>
+                    {([["pdf", t.fmt.pdf, ".pdf", "M7 3h7l5 5v13H7zM14 3v5h5"], ["word", t.fmt.word, ".docx", "M7 3h7l5 5v13H7zM14 3v5h5M9.5 12l1.2 5 1.3-4 1.3 4 1.2-5"], ["text", t.fmt.text, ".txt", "M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 15h6M10 18h4"]] as const).map(([k, l, ext, d]) =>
                       <button key={k} type="button" role="menuitem" onClick={() => { setExp(false); void exportKey(keyOf(), k); }}>
                         <span className="rv-exp-ico" aria-hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span>
                         <span className="rv-exp-t">{l}</span><span className="rv-exp-x">{ext}</span>
