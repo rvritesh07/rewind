@@ -2,7 +2,7 @@
 // question is answered once and every later student gets the saved answer instantly.
 // Models, in order: gpt-oss-120b on Groq (free, fast) → the same model on Cloudflare Workers AI (free daily allowance)
 // → the smaller gpt-oss-20b on each. Only the website talks to these endpoints (x-sync-key); students never call them.
-import { cutOptions, merge, startsLate } from "./merge";
+import { clustered, cutOptions, merge, startsLate } from "./merge";
 type Row = Record<string, unknown>;
 export interface AiEnv { DB: D1Database; AI?: { run(model: string, input: unknown): Promise<unknown> }; GROQ_API_KEY?: string }
 
@@ -127,7 +127,11 @@ Be correct above all. Never invent facts, names or numbers.`;
 const SPLIT = `You are given the raw text of an exam question paper (text extracted from a PDF, so line breaks may be messy).
 List every question in it, in order. Reply with ONLY a JSON object:
 {"questions": [{"n": "1", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
-- Keep each question's full wording. Put sub-questions (a), (b), (i), (ii) inside the same question's text.
+- Keep each question's full wording.
+- A question made of short sub-questions, each with its own options (1. Choose the correct alternative: (a) … (i) … (ii) …,
+  (b) … (i) … (ii) …), is listed as SEPARATE questions: n = "1(a)", "1(b)", …, each with only its own text and its own
+  options. Leave the shared instruction ("Choose the correct alternative…") out of them.
+- Sub-parts of a long written question (a), (b), (i), (ii) stay inside that question's text.
 - "options" only for multiple-choice questions; "marks" only if printed.
 - Leave out instructions, headers, page numbers and answer keys.
 - If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.
@@ -144,10 +148,10 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
   if (hit) {
     const qs = JSON.parse(hit.questions) as Q[];
-    // read before questions split across two pages were joined (some options missing), or a page was lost (the list
-    // starts at iv or 4): read it again (only with
+    // read before questions split across two pages were joined (some options missing), a page was lost (the list
+    // starts at iv or 4), or several MCQ sub-questions were run together into one (options (i)…(iv) twice): read again (only with
     // the paper in hand: the site sends its text or pages). Its saved answers go too, as the question keys may move.
-    if (!cutOptions(qs) && !startsLate(qs)) return { questions: qs };
+    if (!cutOptions(qs) && !startsLate(qs) && !clustered(qs)) return { questions: qs };
     if (!(a.text || a.images?.length)) return { need_text: true }; // the site then sends the paper's text or pages
     await env.DB.batch([env.DB.prepare("DELETE FROM ai_questions WHERE paper_id = ?").bind(a.paper_id), env.DB.prepare("DELETE FROM ai_answers WHERE paper_id = ?").bind(a.paper_id)]);
   }
@@ -259,7 +263,12 @@ const VISION = ["@cf/google/gemma-4-26b-a4b-it"]; // the free Workers AI model t
 const READ = `This image is one page of an exam question paper (a photo or a scan). Read every question on this page.
 Reply with ONLY a JSON object:
 {"questions": [{"n": "1", "section": "", "text": "full question text", "marks": 2, "options": ["...", "..."]}]}
-- Copy each question's wording exactly as printed, with its sub-parts (a), (b), (i), (ii) inside the same text.
+- Copy each question's wording exactly as printed.
+- A question made of short sub-questions, each with its own options (1. Choose the correct alternative: (a) … (i) … (ii) …,
+  (b) … (i) … (ii) …), is listed as SEPARATE questions: n = "1(a)", "1(b)", …, each with only its own text and its own
+  options. Leave the shared instruction ("Choose the correct alternative…") out of them.
+- Sub-parts of a long written question (a), (b), (i), (ii) stay inside that question's text.
+- A sub-question whose main number is on an earlier page: use its letter alone (n: "b").
 - "options" only for multiple-choice questions; "marks" only if printed.
 - Write maths with ordinary characters (x², √2, π). If the page has a diagram, add "[diagram]" where it appears.
 - Leave out instructions, headers and page numbers. If the page has no questions, reply {"questions": []}.
@@ -267,8 +276,9 @@ Reply with ONLY a JSON object:
 - Section headings ("Section A", "Group B", "Part I") go in "section" on each question under them.`;
 // every page but the first: it may start with the end of a question from the page before
 const CONT = `
-- If the page STARTS with the end of a question from the previous page (its remaining options or text, with no question
-  number of its own), put that first, as {"n": "cont", "text": "the remaining text, or empty", "options": ["c) ...", "d) ..."]}.`;
+- If the page STARTS with the end of a question from the previous page (its remaining options or text, with no number or
+  letter of its own), put ONLY that part first, as {"n": "cont", "text": "the remaining text, or empty", "options": ["(iii) ...", "(iv) ..."]}.
+  Every question or sub-question after it on the page is listed separately, as usual.`;
 
 async function readPage(env: AiEnv, img: string, first = false): Promise<{ rows: Row[]; model: string }> {
   const errs: string[] = [];

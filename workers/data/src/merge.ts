@@ -23,7 +23,9 @@ export function merge(lists: Row[][]) {
       continue;
     }
     if (text.length <= 3) continue;
-    const row: Row = { ...q, n: n0 || `#${out.length + 1}`, text, ...(q.section ? {} : last?.section ? { section: last.section } : {}) }; // a page that doesn't repeat its section heading
+    // "b" right after "1(a)": the sub-question's main number was on an earlier page → "1(b)"
+    const parent = /^(\d+)\s*\(?[a-z]\)?$/i.exec(String(last?.n ?? ""))?.[1]; const lone = /^\(?([a-z])\)?$/i.exec(n0)?.[1];
+    const row: Row = { ...q, n: parent && lone ? `${parent}(${lone.toLowerCase()})` : n0 || `#${out.length + 1}`, text: parent && lone ? text.replace(/^\(?[a-z]\)\s*/i, "") : text, ...(q.section ? {} : last?.section ? { section: last.section } : {}) }; // a page that doesn't repeat its section heading
     const twin = out.find((x) => same(x, row));
     if (twin) { Object.assign(twin, { ...(String(twin.text).length < text.length ? { text } : {}), options: join(opts(twin), opts(row)) }); last = twin; continue; }
     out.push(row); last = row;
@@ -32,6 +34,8 @@ export function merge(lists: Row[][]) {
 }
 // "(c) TCP", "c) TCP", "c. TCP" → "c": the option's own letter, so the same option read twice (or from two pages) is kept once
 const optKey = (o: string) => (/^\s*(?:\(([a-h])\)|([a-h])[).])\s/i.exec(o)?.slice(1).find(Boolean) || "").toLowerCase();
+// "(iii) ARP", "c) ARP": the label the paper printed (letter or roman numeral), or "" when there is none
+export const ownLabel = (o: string) => (/^\s*\(?((?:viii|vii|vi|iv|v|ix|x|iii|ii|i)|[a-h])\)?[).]?\s/i.exec(o)?.[1] || "").toLowerCase();
 const norm = (o: string) => o.toLowerCase().replace(/\s+/g, " ").trim();
 const sortOpts = (o: string[]) => (o.every(optKey) ? [...o].sort((a, b) => optKey(a).localeCompare(optKey(b))) : o);
 /** A list read before split questions were joined: an option list lettered a), b)… that stops before d). Read again. */
@@ -44,3 +48,9 @@ export const startsLate = (qs: { n: string }[]) => {
   const v = /^\d+$/.test(n) ? Number(n) : ROMAN[n] ?? (/^[a-h]$/.test(n) ? n.charCodeAt(0) - 96 : 1);
   return v > 2;
 };
+/** A saved list where several multiple-choice sub-questions were run together into one: more than 6 options, or the
+ *  paper's own option labels repeating ((i)…(iv), then (i) again). Read again. */
+export const clustered = (qs: { options?: string[] }[]) => qs.some((q) => {
+  const o = q.options || []; if (o.length > 6) return true;
+  const ls = o.map(ownLabel).filter(Boolean); return new Set(ls).size < ls.length;
+});

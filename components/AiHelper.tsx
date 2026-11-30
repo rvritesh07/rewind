@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
-import { exportKey, optText, qText } from "./revi/exportKey";
+import { exportKey, optText, ownLabels, qText } from "./revi/exportKey";
 import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
@@ -289,7 +289,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                     <span className="rv-n">Q{q.n.replace(/^Q\.?\s*/i, "")}</span>
                     <div className="rv-qmain">
                       <p className="rv-qt">{qText(q)}</p>
-                      {q.options?.length ? <ol className="rv-opts" type="a">{q.options.map((o, k) => <li key={k}>{optText(o, k)}</li>)}</ol> : null}
+                      {q.options?.length ? <ol className={ownLabels(q.options) ? "rv-opts own" : "rv-opts"} type="a">{q.options.map((o, k) => <li key={k}>{optText(o, k)}</li>)}</ol> : null}
                       <div className="rv-qfoot">
                         {q.marks ? <span className="rv-meta">{t.marks(q.marks)}</span> : null}{q.figure && <span className="rv-meta">{t.fig}</span>}
                       </div>

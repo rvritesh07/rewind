@@ -1,7 +1,7 @@
 // Revi's question list: a question split across two pages is joined, options read twice are kept once. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cutOptions, merge, startsLate } from "../workers/data/src/merge";
+import { clustered, cutOptions, merge, startsLate } from "../workers/data/src/merge";
 
 test("options cut at a page break are joined to their question", () => {
   const p1 = [{ n: "ii", text: "Which protocol is faster?", options: ["a) TCP", "b) UDP", "c) SCTP", "d) All"] }, { n: "iii", text: "SCTP stands for :", options: ["a) Secure connection Transmission Protocol", "b) Stream Control Transmission Protocol"] }];
@@ -31,4 +31,13 @@ test("a page that doesn't repeat its section heading keeps the one before", () =
 });
 test("a list starting at iv or 4 is read again; one starting at 1 or i is not", () => {
   assert.ok(startsLate([{ n: "iv" }])); assert.ok(startsLate([{ n: "4" }])); assert.ok(!startsLate([{ n: "1" }])); assert.ok(!startsLate([{ n: "Q.i" }]));
+});
+test("a sub-question continued on the next page takes its main number", () => {
+  const m = merge([[{ n: "1(a)", section: "Section-A", text: "Which layer of OSI is responsible for socket programming?" }],
+    [{ n: "cont", text: "", options: ["(i) Network", "(ii) Transport", "(iii) Session", "(iv) Data link"] }, { n: "b", text: "(b) Which protocol is used for file transfer?", options: ["(i) FTP", "(ii) SMTP", "(iii) ARP", "(iv) RARP"] }]]);
+  assert.deepEqual(m.map((q) => q.n), ["1(a)", "1(b)"]); assert.equal((m[0].options as string[]).length, 4); assert.equal(m[1].text, "Which protocol is used for file transfer?");
+});
+test("MCQ sub-questions run together into one are read again", () => {
+  assert.ok(clustered([{ options: ["(i) FTP", "(ii) SMTP", "(iii) ARP", "(iv) RARP", "(i) Stream", "(ii) Datagram"] }]));
+  assert.ok(!clustered([{ options: ["(i) FTP", "(ii) SMTP", "(iii) ARP", "(iv) RARP"] }]));
 });

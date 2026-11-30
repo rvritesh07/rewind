@@ -12,6 +12,8 @@ export const optText = (o: string, k: number) => {
   return m && (m[1] || m[2]).toLowerCase() === String.fromCharCode(97 + k) ? o.slice(m[0].length) : o;
 };
 const L = (k: number) => String.fromCharCode(97 + k);
+// options that print their own labels after tidying ("(i) FTP", "(ii) SMTP"): shown as printed, no a. b. in front
+export const ownLabels = (o: string[]) => o.length > 0 && o.every((x, k) => /^\s*\(?(?:viii|vii|vi|iv|v|ix|x|iii|ii|i|[a-h])\)?[).]?\s/i.test(optText(x, k)));
 // "(ii) Which protocol…" under the number ii → "Which protocol…": the number isn't printed twice
 export const qText = (q: { n: string; text: string }) => {
   const n = q.n.replace(/^Q\.?\s*/i, "").trim().toLowerCase(); const m = /^\s*(?:Q\.?\s*)?\(?([0-9]{1,3}|[ivxlc]{1,6}|[a-h])\s*[).:]\s*/i.exec(q.text);
@@ -48,7 +50,7 @@ async function pdf(k: Key, name: string) {
   const w = words(k.hi); let sec: string | undefined;
   const body = k.qs.map((q) => {
     const head = q.section && q.section !== sec ? `<h2>${esc(q.section)}</h2>` : ""; sec = q.section;
-    const opts = q.options?.length ? `<ol type="a" class="opts">${q.options.map((o, i) => `<li>${esc(optText(o, i))}</li>`).join("")}</ol>` : "";
+    const opts = q.options?.length ? `<ol type="a" class="opts${ownLabels(q.options) ? " own" : ""}">${q.options.map((o, i) => `<li>${esc(optText(o, i))}</li>`).join("")}</ol>` : "";
     return `${head}<section class="q"><p class="qt"><b>Q${esc(q.n.replace(/^Q\.?\s*/i, ""))}.</b> ${esc(qText(q)).replace(/\n/g, "<br>")}${q.marks ? ` <span class="mk">[${w.marks(q.marks)}]</span>` : ""}</p>${opts}<div class="ans"><p class="lbl">${w.ans}</p>${renderToStaticMarkup(<Md text={q.md} />)}</div></section>`;
   }).join("");
   // every rule under .rvk, so nothing of the app's own styles changes the page, and nothing here leaks into the app
@@ -56,7 +58,7 @@ async function pdf(k: Key, name: string) {
 .rvk *{box-sizing:border-box}.rvk h1{font-size:26px;margin:0;font-weight:700}.rvk .sub{color:#555;margin:4px 0 0}.rvk .top{border-bottom:2px solid #111;padding-bottom:14px;margin-bottom:8px}
 .rvk h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#444;margin:26px 0 4px;border-bottom:1px solid #ccc;padding-bottom:4px}
 .rvk .q{padding:14px 0;border-bottom:1px solid #e3e3e3}.rvk .qt{margin:0 0 6px;font-weight:600}.rvk .mk{color:#666;font-weight:400;font-size:13px}
-.rvk .opts{margin:4px 0 8px 24px;padding:0}.rvk .opts li{margin:2px 0}
+.rvk .opts{margin:4px 0 8px 24px;padding:0}.rvk .opts li{margin:2px 0}.rvk .opts.own{list-style:none;margin-left:8px}
 .rvk .ans{background:#f6f7f9;border:1px solid #e3e5ea;border-radius:8px;padding:10px 16px;margin-top:6px}.rvk .lbl{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#666}
 .rvk .md{max-width:100%;overflow:hidden}.rvk .md p{margin:4px 0}.rvk .md>:first-child{margin-top:0}.rvk .md>:last-child{margin-bottom:0}.rvk .md h4{margin:6px 0 2px;font-size:inherit}
 .rvk .md ol,.rvk .md ul{margin:4px 0;padding-left:24px}.rvk .md blockquote{margin:6px 0;padding-left:10px;border-left:3px solid #ccc;color:#444}
@@ -103,7 +105,7 @@ async function docx(k: Key) {
   for (const q of k.qs) {
     if (q.section && q.section !== sec) { body.push(par({ runs: [{ t: q.section, b: true }], caps: true, color: "444444", size: 24, before: 280, after: 80, line: "bottom", keep: true })); sec = q.section; }
     body.push(par({ runs: [{ t: `Q${q.n.replace(/^Q\.?\s*/i, "")}. `, b: true }, { t: qText(q), b: true }, ...(q.marks ? [{ t: `  [${w.marks(q.marks)}]`, b: false }] : [])], before: 200, after: 80, keep: true }));
-    q.options?.forEach((o, i) => body.push(par({ runs: [{ t: `${L(i)})\t` }, { t: optText(o, i) }], ind: 240, hang: 300, after: 20, keep: true })));
+    q.options?.forEach((o, i) => body.push(par({ runs: ownLabels(q.options!) ? [{ t: optText(o, i) }] : [{ t: `${L(i)})\t` }, { t: optText(o, i) }], ind: 240, hang: ownLabels(q.options!) ? 0 : 300, after: 20, keep: true })));
     body.push(par({ runs: [{ t: w.ans, b: true }], caps: true, size: 17, color: "666666", ind: 240, before: 120, after: 40, keep: true }), answer(q.md));
   }
   body.push(par({ runs: [{ t: w.foot }], size: 18, color: "666666", before: 360, line: "top" }));
@@ -123,7 +125,7 @@ function text(k: Key) {
   for (const q of k.qs) {
     if (q.section && q.section !== sec) { out.push("", q.section.toUpperCase(), "-".repeat(Math.min(40, q.section.length))); sec = q.section; }
     out.push("", `Q${q.n.replace(/^Q\.?\s*/i, "")}. ${qText(q)}${q.marks ? ` [${w.marks(q.marks)}]` : ""}`);
-    q.options?.forEach((o, i) => out.push(`   ${L(i)}) ${optText(o, i)}`));
+    q.options?.forEach((o, i) => out.push(ownLabels(q.options!) ? `   ${optText(o, i)}` : `   ${L(i)}) ${optText(o, i)}`));
     const a = unMath(q.md).replace(/\*\*|__/g, "").replace(/(^|\s)[*_]([^*_\n]+)[*_]/g, "$1$2").replace(/^#+\s*/gm, "").replace(/^>\s?/gm, "  ").replace(/^\|?\s*:?-{2,}.*$/gm, "").replace(/\|/g, " | ");
     out.push(`${w.ans}:`, ...a.split("\n").map((l) => `  ${l}`.trimEnd()));
   }

@@ -200,3 +200,5 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 /* the whole panel sits on the app's off-white page colour; answers are white cards on it */
 .rv-sheet, .rv-head { background: var(--bg) }
 .rv-ans { background: var(--surface) }
+
+.rv-opts.own { list-style: none; padding-left: 0 } /* options printed with their own labels: (i) (ii) … */
