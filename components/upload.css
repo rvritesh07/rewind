@@ -99,3 +99,6 @@
   .up .up-drop b, .upx .up-drop b { margin-top: 8px; font-size: 1.02rem }
   .up .up-drop .up-muted { font-size: .86rem }
 }
+
+/* the camera scanner is for phones and tablets */
+@media (hover: hover) and (pointer: fine) { .up-scan { display: none } }

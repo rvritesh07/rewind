@@ -24,7 +24,7 @@ const T = {
   en: {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
-    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper",
+    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", hideRecent: "Hide recent", showRecent: "Show recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper",
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
@@ -38,7 +38,7 @@ const T = {
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
-    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर",
+    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", hideRecent: "हाल के छिपाएँ", showRecent: "हाल के दिखाएँ", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर",
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
@@ -52,7 +52,8 @@ const T = {
 };
 
 const X = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
-const LIFT = "drop-shadow(0 18px 44px rgba(8,14,32,.28))";
+// the sidebar button: a panel with its left column (filled when the list is open)
+const Panel = (on: boolean) => <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15" />{on && <path d="M6.5 8h.01M6.5 11h.01" strokeWidth="2.4" strokeLinecap="round" />}</svg>;
 const Clock = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>;
 const Back = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>;
 const Plus = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
@@ -175,22 +176,21 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   // phones: the sheet is pulled down to close, from its top or from the content scrolled to the top (sheetDrag)
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
-  // Computers and tablets: Revi grows out of its button to fill the screen (like a chat app), and on close shrinks back
-  // into it, like a window minimising to the Dock. The page is revealed by a rounded clip that starts as the button.
+  // Computers and tablets: Revi settles in over the page, a quick fade with a slight zoom that leans from its button,
+  // and its parts follow a beat later (side list, then the answers). Closing is the same, shorter and the other way.
   const fabRef = useRef<HTMLButtonElement>(null); const shutting = useRef(false);
   const big = () => typeof window !== "undefined" && window.matchMedia("(min-width: 641px)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fromFab = () => { const el = sheetRef.current, f = fabRef.current?.getBoundingClientRect(); if (!el || !f || !f.width) return null;
-    const r = el.getBoundingClientRect(); return `inset(${f.top - r.top}px ${r.right - f.right}px ${r.bottom - f.bottom}px ${f.left - r.left}px round 18px)`; };
+  const lean = (el: HTMLElement) => { const f = fabRef.current?.getBoundingClientRect(); el.style.transformOrigin = f?.width ? `${f.left + f.width / 2}px ${f.top + f.height / 2}px` : "50% 100%"; };
   useLayoutEffect(() => {
-    if (!open || !big()) return; const el = sheetRef.current, from = fromFab(); if (!el || !from) return;
-    const w = el.parentElement!; w.style.filter = LIFT; // a soft shadow follows the growing shape, then goes
-    el.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 480, easing: "cubic-bezier(.65,0,.35,1)" }).onfinish = () => { w.style.filter = ""; };
+    if (!open || !big()) return; const el = sheetRef.current; if (!el) return; lean(el);
+    el.animate([{ opacity: 0, transform: "scale(.965)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" });
+    el.querySelectorAll<HTMLElement>(":scope > .rv-side, .rv-col > .rv-main:not([hidden]), .rv-col > .rv-bar").forEach((c, i) =>
+      c.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: 70 + i * 50, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => {
-    const el = sheetRef.current, to = big() ? fromFab() : null;
-    if (!el || !to) { sheetClose(); return; } if (shutting.current) return; shutting.current = true; el.parentElement!.style.filter = LIFT;
-    const a = el.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: to, opacity: 1, offset: .85 }, { clipPath: to, opacity: 0 }], { duration: 420, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" });
-    const done = () => { shutting.current = false; setOpen(false); }; a.onfinish = done; setTimeout(() => shutting.current && done(), 700);
+    const el = sheetRef.current; if (!el || !big()) { sheetClose(); return; } if (shutting.current) return; shutting.current = true; lean(el);
+    const a = el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.975)" }], { duration: 170, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+    const done = () => { shutting.current = false; setOpen(false); }; a.onfinish = done; setTimeout(() => shutting.current && done(), 400);
   };
   const patch = (k: string, v: St) => setSt((s) => ({ ...s, [k]: { ...s[k], ...v } }));
   // A saved answer comes back whole (JSON). A new one streams in as plain text while the AI writes it, and is shown as
@@ -249,6 +249,14 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   // Reopening one is instant: its questions and answers are already saved per paper.
   type H = { id: string; kind: "paper" | "upload"; title: string; total: number; answered: number; updated_at: string };
   const [hist, setHist] = useState<H[] | null>(null); const [showHist, setShowHist] = useState(false); const [upName, setUpName] = useState("");
+  // computers: the Recent list folds into a slim rail (like the chat list in ChatGPT or Claude), remembered on this device
+  const [side, setSide] = useState(true);
+  useEffect(() => { try { setSide(localStorage.getItem("rv-side") !== "0"); } catch { /* storage off: open */ } }, []);
+  const flipSide = useCallback(() => setSide((x) => { try { localStorage.setItem("rv-side", x ? "0" : "1"); } catch { /* fine */ } return !x; }), []);
+  useEffect(() => { // Ctrl/⌘ + . folds it from the keyboard
+    if (!open || !me) return; const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key === ".") { e.preventDefault(); flipSide(); } };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
+  }, [open, me, flipSide]);
   useEffect(() => { if (!open || !me) return; api("/api/revi/history").then((r) => r.json()).then((j) => setHist(j.items || [])).catch(() => setHist([])); }, [open, me, api]);
   const cur = paperId || up;
   useEffect(() => { // saved when the list is ready and again whenever answering pauses (finished, stopped)
@@ -303,10 +311,17 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       </div>
       {ready && open && createPortal(
         <div className="rv-wrap" onClick={close}>
-          <section ref={sheetRef} className={`rv-sheet${me ? " with-side" : ""}`} role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
+          <section ref={sheetRef} className={`rv-sheet${me ? " with-side" : ""}${me && !side ? " folded" : ""}`} role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
             {me && <aside className="rv-side" aria-label={t.recent}>
-              <div className="rv-side-h"><b>{t.recent}</b>{!paperId && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>
-              {hist === null ? <p className="rv-hist-none"><i className="rv-mdwait"><i /><i /><i /></i></p> : recent}
+              <div className="rv-side-top">
+                <button type="button" className="rv-x rv-fold" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`} onClick={flipSide}>{Panel(side)}</button>
+                {!paperId && <button type="button" className="rv-new" aria-label={t.newP} title={t.newP} onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}<span>{t.newP}</span></button>}
+                {!side && !!hist?.length && <button type="button" className="rv-x rv-fold-n" aria-label={t.showRecent} title={t.showRecent} onClick={flipSide}>{Clock}<em>{hist.length}</em></button>}
+              </div>
+              <div className="rv-side-list">
+                <b className="rv-side-cap">{t.recent}</b>
+                {hist === null ? <p className="rv-hist-none"><i className="rv-mdwait"><i /><i /><i /></i></p> : recent}
+              </div>
             </aside>}
             <div className="rv-col">
             <div className="rv-top" {...handle}>
