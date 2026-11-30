@@ -32,7 +32,7 @@ jobs:
           set -o pipefail
           NODE_OPTIONS=--max-old-space-size=6144 npx opennextjs-cloudflare build 2>&1 | tail -40 | tee -a /tmp/site.log
           (npx wrangler r2 bucket create rewind-site-cache 2>&1 || echo "bucket already there") | tail -5 | tee -a /tmp/site.log
-          npx opennextjs-cloudflare deploy 2>&1 | tail -40 | tee -a /tmp/site.log
+          CI=true npx opennextjs-cloudflare deploy 2>&1 | grep -v "│\|╵\|duplicate-case\|equals-negative-zero\|earlier case\|Floating-point" | tail -120 | tee -a /tmp/site.log; echo "deploy exit: ${PIPESTATUS[0]}" | tee -a /tmp/site.log
       - name: Give the site the service key (the site keeps it between deploys)
         env:
           DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
