@@ -1,8 +1,10 @@
 name: Fetch papers
 on:
-  schedule: [{ cron: "20 8 * * *" }]   # daily, just after the free AI limit resets (~1:50 pm IST)
+  schedule: [{ cron: "20 2,8,14 * * *" }]   # 3 a day (~7:50 am, 1:50 pm, 7:50 pm IST) until the university backlog is filed; if the free
+  # GitHub minutes run out the runs just pause until the 1st (no budget set). Back to once a day ("20 8 * * *") after.
   workflow_dispatch: {}                 # or run it by hand from the Actions tab
   push: { branches: [main], paths: [".github/crawl-now"] } # or start it by changing that file
+concurrency: { group: crawl, cancel-in-progress: false }
 jobs:
   crawl:
     runs-on: ubuntu-latest
