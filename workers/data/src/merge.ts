@@ -17,7 +17,10 @@ export function merge(lists: Row[][]) {
   };
   for (const l of lists) for (const q of l || []) {
     if (!q || typeof q !== "object") continue;
-    const text = typeof q.text === "string" ? q.text.trim() : ""; const n0 = String(q.n ?? "").trim();
+    const text = typeof q.text === "string" ? q.text.trim() : ""; let n0 = String(q.n ?? "").trim();
+    // a "cont" that is really the next sub-question ("(d) Port address is also known as") is read as that sub-question
+    const asSub = /^cont/i.test(n0) ? /^\s*\(([a-z])\)\s+\S/i.exec(text) : null;
+    if (asSub && /^\d+\s*\(?[a-z]\)?$/i.test(String(last?.n ?? ""))) n0 = asSub[1];
     if (/^cont/i.test(n0) || (!n0 && !text && opts(q).length)) { // the end of the question before
       if (last) Object.assign(last, { text: text && !String(last.text).includes(text) ? `${last.text} ${text}` : last.text, options: join(opts(last), opts(q)) });
       continue;
@@ -25,7 +28,10 @@ export function merge(lists: Row[][]) {
     if (text.length <= 3) continue;
     // "b" right after "1(a)": the sub-question's main number was on an earlier page → "1(b)"
     const parent = /^(\d+)\s*\(?[a-z]\)?$/i.exec(String(last?.n ?? ""))?.[1]; const lone = /^\(?([a-z])\)?$/i.exec(n0)?.[1];
-    const row: Row = { ...q, n: parent && lone ? `${parent}(${lone.toLowerCase()})` : n0 || `#${out.length + 1}`, text: parent && lone ? text.replace(/^\(?[a-z]\)\s*/i, "") : text, ...(q.section ? {} : last?.section ? { section: last.section } : {}) }; // a page that doesn't repeat its section heading
+    const sub = !!(parent && lone);
+    const row: Row = { ...q, n: sub ? `${parent}(${lone!.toLowerCase()})` : n0 || `#${out.length + 1}`, text: sub ? text.replace(/^\(?[a-z]\)\s*/i, "") : text,
+      // a sub-question stays in its main question's section; a page that doesn't repeat its heading keeps the one before
+      ...((sub || !q.section) && last?.section ? { section: last.section } : {}) };
     const twin = out.find((x) => same(x, row));
     if (twin) { Object.assign(twin, { ...(String(twin.text).length < text.length ? { text } : {}), options: join(opts(twin), opts(row)) }); last = twin; continue; }
     out.push(row); last = row;

@@ -41,3 +41,9 @@ test("MCQ sub-questions run together into one are read again", () => {
   assert.ok(clustered([{ options: ["(i) FTP", "(ii) SMTP", "(iii) ARP", "(iv) RARP", "(i) Stream", "(ii) Datagram"] }]));
   assert.ok(!clustered([{ options: ["(i) FTP", "(ii) SMTP", "(iii) ARP", "(iv) RARP"] }]));
 });
+test("a 'cont' that is really the next sub-question becomes that sub-question, in its main question's section", () => {
+  const m = merge([[{ n: "1(c)", section: "Section-A", text: "Which socket provides a reliable channel?", options: ["(i) Stream", "(ii) Datagram", "(iii) Both", "(iv) None of these"] }],
+    [{ n: "cont", section: "Section-B", text: "(d) Port address is also known as", options: ["(i) Service point address", "(ii) Socket address"] }, { n: "e", section: "Section-B", text: "(e) UDP is ___ oriented protocol." }]]);
+  assert.deepEqual(m.map((q) => q.n), ["1(c)", "1(d)", "1(e)"]); assert.equal((m[0].options as string[]).length, 4);
+  assert.equal(m[1].section, "Section-A"); assert.equal(m[2].text, "UDP is ___ oriented protocol.");
+});
