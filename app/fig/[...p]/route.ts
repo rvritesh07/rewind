@@ -4,7 +4,8 @@ import { FIG_PREFIX, r2Get, r2On } from "@/lib/r2";
 // so browsers and Vercel's cache keep them for a year — R2 is read about once per picture.
 export const dynamic = "force-dynamic";
 const TYPES: Record<string, string> = { webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
-export async function GET(_req: Request, { params }: { params: { p: string[] } }) {
+export async function GET(_req: Request, props: { params: Promise<{ p: string[] }> }) {
+  const params = await props.params;
   const path = (params.p || []).join("/");
   const ext = path.split(".").pop()?.toLowerCase() || "";
   if (!r2On() || !TYPES[ext] || path.includes("..") || !/^[a-z0-9/_\-.]+$/i.test(path)) return new Response("Not found", { status: 404 });

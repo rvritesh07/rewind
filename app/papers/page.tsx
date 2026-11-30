@@ -28,7 +28,7 @@ const href = (f: Filters, page = 1) => { const p = new URLSearchParams(); Object
 async function labels(f: Filters) {
   const [packed, cats] = await Promise.all([getFacetsPacked(), getCategories()]);
   const facets = unpackFacets(packed);
-  const lang = getLang();
+  const lang = await getLang();
   const fb = facets.find((x) => (f.subject ? x.subject_id === f.subject : f.program ? x.program_id === f.program : x.body_id === f.body));
   const cat = cats.find((c) => c.id === (f.category || fb?.category_id));
   return {
@@ -41,13 +41,15 @@ async function labels(f: Filters) {
   };
 }
 
-export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
-  const f = parse(searchParams); const l = await labels(f);
+export async function generateMetadata(props: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const f = parse(searchParams);const l = await labels(f);
   const name = f.q || [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
   return { title: name ? `${name} Previous Year Question Papers PDF` : "All Previous Year Question Papers" };
 }
 
-export default async function PapersPage({ searchParams }: { searchParams: SP }) {
+export default async function PapersPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams;
   const f = parse(searchParams);
   const page = Math.max(1, Number(one(searchParams.page)) || 1);
   const [{ items, hasMore, total: found }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
@@ -64,7 +66,7 @@ export default async function PapersPage({ searchParams }: { searchParams: SP })
   // the finder's last step led to exactly one paper: open it instead of a list of one (the redirect replaces this
   // address, so Back returns to where the search started)
   if (one(searchParams.open1) === "1" && items.length === 1 && !hasMore && page === 1) redirect(`/paper/${items[0].id}`);
-  const nFound = found ?? items.length; const plus = found === undefined && hasMore ? "+" : "";
+  const nFound = found ?? items.length;const plus = found === undefined && hasMore ? "+" : "";
   const countText = f.q ? (items.length ? (hi ? `${nFound.toLocaleString("en-IN")}${plus} पेपर मिले` : `${nFound.toLocaleString("en-IN")}${plus} paper${nFound === 1 && !plus ? "" : "s"} found`) : "")
     : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
   // nothing picked yet: offer the busiest boards and classes instead of a random newest-first list

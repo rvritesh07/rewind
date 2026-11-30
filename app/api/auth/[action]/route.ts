@@ -29,14 +29,15 @@ async function human(req: Request, b: B) {
   return !!b.captchaToken && (await verifyTurnstile(b.captchaToken, ipOf(req))).ok;
 }
 
-export async function POST(req: Request, { params }: { params: { action: string } }) {
-  const b = ((await req.json().catch(() => ({}))) || {}) as B; const a = params.action;
+export async function POST(req: Request, props: { params: Promise<{ action: string }> }) {
+  const params = await props.params;
+  const b = ((await req.json().catch(() => ({}))) || {}) as B;const a = params.action;
   const email = String(b.email || "").trim().toLowerCase();
   try {
     switch (a) {
       case "signin": {
         if (!(await human(req, b))) return fail("captcha verification failed");
-        if (await tooMany([`si:ip:${ipOf(req)}`], 30) || await tooMany([`si:e:${email}`], 12)) return fail(SLOW, 429);
+        if ((await tooMany([`si:ip:${ipOf(req)}`], 30)) || (await tooMany([`si:e:${email}`], 12))) return fail(SLOW, 429);
         const u = await findByEmail(email);
         if (!u || !(await checkPassword(String(b.password || ""), u.password_hash))) return fail("Invalid login credentials");
         if (!u.email_confirmed_at) return fail("Email not confirmed");
@@ -47,11 +48,11 @@ export async function POST(req: Request, { params }: { params: { action: string 
         if (String(b.password || "").length < 8) return fail("Password should be at least 8 characters");
         if (!(await human(req, b))) return fail("captcha verification failed");
         // per address too: each sign-up mails a link, so nobody can flood someone's inbox from many networks
-        if (await tooMany([`su:ip:${ipOf(req)}`], 10) || await tooMany([`su:e:${email}`], 5)) return fail(SLOW, 429);
+        if ((await tooMany([`su:ip:${ipOf(req)}`], 10)) || (await tooMany([`su:e:${email}`], 5))) return fail(SLOW, 429);
         if (!mailOn()) return fail("Email sign-up isn't available right now — please continue with Google.");
         const have = await findByEmail(email);
         if (have?.email_confirmed_at) return NextResponse.json({ user: { ...view(have), identities: [] } }); // "already registered", like before
-        const u = have || await createUser({ email, password: String(b.password), full_name: String(b.name || "").trim().slice(0, 80) || null });
+        const u = have || (await createUser({ email, password: String(b.password), full_name: String(b.name || "").trim().slice(0, 80) || null }));
         if (have) await d1Run("UPDATE users SET password_hash = ?, full_name = COALESCE(?, full_name) WHERE id = ?", [await hashPassword(String(b.password)), String(b.name || "").trim() || null, u.id]);
         await sendLink(email, "signup", landing(req, b.redirectTo, await linkToken(u.id, "signup"), "signup"), b.lang);
         return NextResponse.json({ user: view(u) });
@@ -59,7 +60,7 @@ export async function POST(req: Request, { params }: { params: { action: string 
       case "magic": case "reset": case "resend": {
         if (!EMAIL.test(email)) return fail("Unable to validate email address: invalid format");
         if (!(await human(req, b))) return fail("captcha verification failed");
-        if (await tooMany([`ml:e:${email}`], 5) || await tooMany([`ml:ip:${ipOf(req)}`], 20)) return fail("For security purposes, you can only request this after 60 seconds", 429);
+        if ((await tooMany([`ml:e:${email}`], 5)) || (await tooMany([`ml:ip:${ipOf(req)}`], 20))) return fail("For security purposes, you can only request this after 60 seconds", 429);
         let u = await findByEmail(email);
         if (a === "magic" && !u && b.shouldCreateUser) u = await createUser({ email });
         if (!u) return NextResponse.json({ ok: true }); // never says whether an address has an account

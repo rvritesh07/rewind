@@ -19,7 +19,7 @@ const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 
 
 // The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
 export default async function SkyHome() {
-  const lang = getLang(); const hi = lang === "hi";
+  const lang = await getLang(); const hi = lang === "hi";
   const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);

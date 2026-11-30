@@ -5,8 +5,8 @@ import { DONATE, donateOn } from "@/lib/site";
 
 export const metadata = { title: "Support Rewind", description: "Rewind is free for every student, with no ads. If it helped you, you can help cover its running costs." };
 
-export default function SupportPage() {
-  const lang = getLang(); const hi = lang === "hi";
+export default async function SupportPage() {
+  const lang = await getLang(); const hi = lang === "hi";
   return (
     <main className="wrap sp2">
       <header className="sp2-head">

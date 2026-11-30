@@ -4,7 +4,8 @@ export const metadata = { title: "Removal and copyright requests", description: 
 
 // A plain page for anyone who owns a paper on Rewind and wants it taken down. The paper page links here with ?paper=<id>,
 // so the email arrives with the paper's link already filled in.
-export default function Removal({ searchParams }: { searchParams: { paper?: string } }) {
+export default async function Removal(props: { searchParams: Promise<{ paper?: string }> }) {
+  const searchParams = await props.searchParams;
   const id = /^[0-9a-f-]{36}$/i.test(searchParams.paper || "") ? searchParams.paper : "";
   const link = id ? `${SITE.url}/paper/${id}` : "";
   const body = [

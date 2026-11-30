@@ -20,7 +20,8 @@ import { SITE, donateOn } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const p = await getPaper(params.id);
   if (!p) return { title: "Paper not found", robots: { index: false, follow: true } }; // the page itself then shows "not found" (status stays 200 because pages stream)
   return { title: `${paperTitle(p)} Question Paper PDF${p.has_solutions ? " with Solutions" : ""}`,
@@ -28,10 +29,14 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
     alternates: { canonical: `/paper/${p.id}` } };
 }
 
-export default async function PaperPage({ params, searchParams }: { params: { id: string }; searchParams: { print?: string; dl?: string } }) {
+export default async function PaperPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ print?: string; dl?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const p = await getPaper(params.id);
   if (!p) notFound();
-  const lang = getLang(); const t = DICT[lang];
+  const lang = await getLang();const t = DICT[lang];
   const [related, uploader, sameYear] = await Promise.all([getRelated(p.id, 40), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
   const content = p.has_content ? await getPaperContent(p.id) : null;
   const url = p.file_path ? fileUrl(p.file_path) : null;
@@ -44,7 +49,7 @@ export default async function PaperPage({ params, searchParams }: { params: { id
   const older = [...related].filter((r) => r.year < p.year).sort((a, b) => b.year - a.year)[0];
   const newer = [...related].filter((r) => r.year > p.year).sort((a, b) => a.year - b.year)[0];
   // below the paper: the other subjects of the same class and year (other years are already in the chips above)
-  const seen = new Set([p.subject_id]); const others = sameYear.items.filter((r) => r.id !== p.id && !seen.has(r.subject_id) && seen.add(r.subject_id)).slice(0, 8);
+  const seen = new Set([p.subject_id]);const others = sameYear.items.filter((r) => r.id !== p.id && !seen.has(r.subject_id) && seen.add(r.subject_id)).slice(0, 8);
   const hi = lang === "hi";
   const report = `mailto:${SITE.email}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
   const dlBtn = (cls: string) => url

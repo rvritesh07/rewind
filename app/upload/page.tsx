@@ -8,7 +8,7 @@ export const metadata = { title: "Upload a paper", description: "Share a past qu
 
 // The upload page: the upload box first; beside it (below on phones) what happens next and this week's Paper Hero.
 export default async function UploadPage() {
-  const lang = getLang(); const hi = lang === "hi"; const lead = (await getLeaderboard("week", 1))[0];
+  const lang = await getLang(); const hi = lang === "hi"; const lead = (await getLeaderboard("week", 1))[0];
   // what happens to an upload, as three small steps in a row (icons soft black, one or two words each)
   const I = (d: string) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
   const steps = [
@@ -22,7 +22,7 @@ export default async function UploadPage() {
         <h1>{hi ? "पेपर अपलोड करें" : "Upload a paper"}</h1>
         <p>{hi ? "पुराना पेपर शेयर करें। हम उसे बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Share a past paper. We file it by board, subject and year, and credit you."}</p>
       </header>
-      <div className="upx-box"><SmartUpload signedIn={!!cookies().get("rw_me")?.value} /></div>
+      <div className="upx-box"><SmartUpload signedIn={!!(await cookies()).get("rw_me")?.value} /></div>
       <aside className="upx-side">
         <section className="upx-how" aria-label={hi ? "अपलोड के बाद" : "After you upload"}>
           <ol>{steps.map(([ico, t], i) => <li key={i}><span className="upx-step-ico">{ico}</span><b>{t}</b></li>)}</ol>

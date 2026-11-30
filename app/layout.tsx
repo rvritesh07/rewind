@@ -34,8 +34,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const lang = getLang();
-  const lc = cookies().get("look")?.value;
+  const lang = await getLang();
+  const lc = (await cookies()).get("look")?.value;
   const theme = lc === "night" ? "dark" : lc === "day" || lc === "sunset" ? "light" : undefined; // Menu → Look; otherwise set before paint by LOOK_SCRIPT
   const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
   return (

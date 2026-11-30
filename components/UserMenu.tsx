@@ -41,7 +41,7 @@ const I = {
   chev: <path d="m9 6 6 6-6 6" />,
   dl: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18h4" /></>,
 };
-const Ic = ({ d }: { d: JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
+const Ic = ({ d }: { d: React.JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
 export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; i?: string } | null }) {
   const t = T[lang]; const router = useRouter(); const path = usePathname(); const { ids } = useSaved();

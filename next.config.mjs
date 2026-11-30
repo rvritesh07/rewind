@@ -7,7 +7,8 @@ const nextConfig = {
   // MuPDF (PDF → page images for cutting out diagrams) ships WebAssembly: load it from node_modules, don't bundle it
   // Back to a list puts you where you were: lists you just saw are kept in the browser for 2 minutes (no fresh page,
   // fewer database reads), and the browser restores the scroll position itself.
-  experimental: { serverComponentsExternalPackages: ["mupdf", "sharp"], staleTimes: { dynamic: 120 }, scrollRestoration: true },
+  serverExternalPackages: ["mupdf", "sharp"],
+  experimental: { staleTimes: { dynamic: 120 }, scrollRestoration: true },
   // the home scene's files: browsers and Vercel's CDN keep them for a day and refresh quietly in the background for a week
   async headers() {
     // basic protection on every page: no embedding in other sites, no MIME guessing, only the origin sent to other sites,

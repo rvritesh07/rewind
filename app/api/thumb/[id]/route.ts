@@ -10,7 +10,8 @@ import { UUID } from "@/lib/util";
 // app's storage and could clear the offline papers. A paper without a picture yet gets a 404 the browser doesn't keep,
 // and the card shows its typed header until the picture exists.
 const YEAR = "public, max-age=31536000, s-maxage=31536000, immutable";
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!UUID.test(params.id) || !r2On()) return new NextResponse(null, { status: 404 });
   const r = await fetch(await r2Signed(`r2/thumbs/${params.id}.jpg`), { cache: "no-store", signal: AbortSignal.timeout(8000) }).catch(() => null);
   if (!r || !r.ok || !r.body) {
@@ -18,6 +19,6 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
     return new NextResponse(null, { status: missing ? 404 : 502, headers: { "cache-control": missing ? "public, max-age=0, s-maxage=3600" : "no-store" } });
   }
   const headers: Record<string, string> = { "content-type": "image/jpeg", "cache-control": YEAR };
-  const n = r.headers.get("content-length"); if (n) headers["content-length"] = n;
+  const n = r.headers.get("content-length");if (n) headers["content-length"] = n;
   return new NextResponse(r.body, { headers });
 }

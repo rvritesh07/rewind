@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, type RefObject } from "react";
 const PHONE = "(max-width: 640px)";
 const isPhone = () => typeof window !== "undefined" && window.matchMedia(PHONE).matches;
 
-export function useSheetDrag(sheet: RefObject<HTMLElement>, scroller: RefObject<HTMLElement>, onClose: () => void, open: boolean, dim?: () => HTMLElement | null) {
+export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: RefObject<HTMLElement | null>, onClose: () => void, open: boolean, dim?: () => HTMLElement | null) {
   const g = useRef<{ y0: number; y: number; t: number; v: number; on: boolean } | null>(null);
   const set = (d: number, ms = 0, ease = "") => {
     const el = sheet.current; if (!el) return;

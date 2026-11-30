@@ -10,15 +10,16 @@ import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Weekly, monthly and all time." };
 
-export default async function LeaderboardPage({ searchParams }: { searchParams: { p?: string } }) {
-  const lang = getLang(); const hi = lang === "hi";
+export default async function LeaderboardPage(props: { searchParams: Promise<{ p?: string }> }) {
+  const searchParams = await props.searchParams;
+  const lang = await getLang();const hi = lang === "hi";
   // With no tab chosen, open on this week — unless nobody has shared yet this week; then all time, so the first thing a
   // visitor sees is real people who shared, not an empty board.
   let period: Period = asPeriod(searchParams.p);
-  const [firstRows, sum] = await Promise.all([getLeaderboard(period, 50), getLbSummary()]); let rows = firstRows;
+  const [firstRows, sum] = await Promise.all([getLeaderboard(period, 50), getLbSummary()]);let rows = firstRows;
   if (!searchParams.p && !rows.length && sum.students > 0) { period = "all"; rows = await getLeaderboard("all", 50); }
   const label = { week: hi ? "इस हफ़्ते" : "This week", month: hi ? "इस महीने" : "This month", all: hi ? "अब तक" : "All time" };
-  const podium = rows.slice(0, 3); const rest = rows.slice(3);
+  const podium = rows.slice(0, 3);const rest = rows.slice(3);
   const order = [1, 0, 2].filter((i) => podium[i]); // 2nd, 1st, 3rd
   const papers = (n: number) => (hi ? `${n} पेपर` : `${n} paper${n === 1 ? "" : "s"}`);
 
@@ -32,7 +33,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
 
       <div className="wrap lb-body lb2-body">
         <aside className="lb-side">
-          <MyStanding lang={lang} period={period} signedIn={!!cookies().get("rw_me")?.value} />
+          <MyStanding lang={lang} period={period} signedIn={!!(await cookies()).get("rw_me")?.value} />
           <div className="lb-how">
             <h2>{hi ? "कैसे चढ़ें" : "How to climb"}</h2>
             <ol><li>{hi ? "पिछले साल के पेपर की फ़ोटो या PDF अपलोड करें।" : "Upload photos or a PDF of a past paper."}</li><li>{hi ? "हम जाँचकर सही जगह रखते हैं।" : "We check it and file it in the right place."}</li><li>{hi ? "अप्रूव होते ही आपकी रैंक बढ़ती है।" : "Once approved, your rank goes up."}</li></ol>
