@@ -18,8 +18,14 @@ self.addEventListener("install", (e) => {
   ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => !k.startsWith(V)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => !k.startsWith(V)).map((k) => caches.delete(k)))).then(dropNonPdf).then(() => self.clients.claim()));
 });
+// Before the fix below, a paper fetched before the visitor's quick check got the check page back and kept it as the
+// paper, so that paper showed the check page forever (verify → back to the kept page → verify…). Drop any such copy.
+const isPdf = (r) => /pdf/i.test(r.headers.get("content-type") || "");
+async function dropNonPdf() {
+  for (const n of [FILES, SAVED_FILES]) { const c = await caches.open(n); for (const k of await c.keys()) { const r = await c.match(k); if (r && !isPdf(r)) await c.delete(k); } }
+}
 
 async function trim(name, max) { const c = await caches.open(name); const ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }
 
@@ -73,9 +79,10 @@ self.addEventListener("fetch", (e) => {
 async function paperFile(e, url) {
   const key = url.pathname + url.search;
   const hit = (await caches.match(key, { cacheName: SAVED_FILES })) || (await caches.match(key, { cacheName: FILES }));
-  if (hit) return hit;
+  if (hit && isPdf(hit)) return hit;
   const r = await fetch(key, { credentials: "same-origin" });
-  if (!r.ok) return r; // "slow down" page, not found…: as it is, never kept
+  if (r.redirected && new URL(r.url).pathname === "/verify") return Response.redirect(r.url, 302); // sent to the quick check: let the browser go there, keep nothing
+  if (!r.ok || !isPdf(r)) return r; // "slow down" page, not found…: as it is, never kept
   const h = { "content-type": r.headers.get("content-type") || "application/pdf" }; const n = r.headers.get("content-length"); if (n) h["content-length"] = n;
   const copy = r.clone();
   e.waitUntil(copy.blob().then((b) => caches.open(FILES).then((c) => c.put(key, new Response(b, { headers: h })))).then(() => trim(FILES, 25)).catch(() => {}));
@@ -102,13 +109,13 @@ async function keepSavedFiles(paths) {
     for (const a of html.match(/\/_next\/static\/[^"'\\\s<>]+\.(?:js|css)/g) || []) assets.add(a);
     const m = html.match(/\/api\/file\?p=[^"'\\\s<>&]+/); if (!m) continue;
     want.add(m[0]);
-    if (await files.match(m[0])) continue;
+    const have = await files.match(m[0]); if (have && isPdf(have)) continue;
     const kept = await caches.match(m[0], { cacheName: FILES }); // opened recently: move it over, no download
-    if (kept) { await files.put(m[0], kept); continue; }
+    if (kept && isPdf(kept)) { await files.put(m[0], kept); continue; }
     if (fetched >= 10) continue;
     fetched++;
     const r = await fetch(m[0], { credentials: "same-origin" }).catch(() => null);
-    if (!r || !r.ok) { fetched = 10; continue; } // offline or slowed down: no more downloads now, try again next time
+    if (!r || !r.ok || !isPdf(r)) { fetched = 10; continue; } // offline, slowed down or not checked yet: try again next time
     await files.put(m[0], new Response(await r.blob(), { headers: { "content-type": r.headers.get("content-type") || "application/pdf" } }));
   }
   for (const k of await files.keys()) { const u = new URL(k.url); if (!want.has(u.pathname + u.search)) await files.delete(k); }

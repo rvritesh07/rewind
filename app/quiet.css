@@ -171,10 +171,12 @@ html[data-ui="sky"] .um-out { color: #C0392B; font-weight: 600 }
 html[data-ui="sky"] .um-out svg { color: #C0392B }
 .um-scrim { touch-action: none; overscroll-behavior: contain }
 
-/* back button on every page but home. Phones: back on the left, menu + picture on the right. Computers: before the logo.
+/* back button on every page but home, on phones: back on the left, menu + picture on the right.
    A paper page has its own back / share row, so the header's back steps aside there. */
 html[data-ui="sky"] .hd-back { display: inline-flex; margin-right: -8px }
 html[data-ui="sky"] body:has(.ptopbar) .hd-back { display: none }
+/* computers and tablets have the full menu in the header and the browser's own back: no back button there */
+@media (min-width: 641px) { html[data-ui="sky"] .hd-back { display: none } }
 
 
 /* one frame for every page: content starts at the same left edge as the header on wide screens. Reading pages and the

@@ -323,6 +323,9 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 {hist === null ? <p className="rv-hist-none"><i className="rv-mdwait"><i /><i /><i /></i></p> : recent}
               </div>
             </aside>}
+            {/* computers: a handle on the list's edge folds or opens it (it shows when the pointer comes near) */}
+            {me && <button type="button" className="rv-edge" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`} onClick={flipSide}>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 7l-5 5 5 5" /></svg></button>}
             <div className="rv-col">
             <div className="rv-top" {...handle}>
             <div className="rv-pull" aria-hidden="true"><span className="rv-grip" /></div>

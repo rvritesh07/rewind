@@ -7,7 +7,8 @@ export default function VerifyBox({ lang, next }: { lang: Lang; next: string }) 
   const hi = lang === "hi"; const [state, setState] = useState<"wait" | "ok" | "bad">("wait"); const [k, setK] = useState(0);
   const done = async (t: string) => {
     if (!t) return; const ok = await sendHumanToken(t);
-    if (ok) { setState("ok"); window.location.replace(next); } else { setState("bad"); setK((x) => x + 1); }
+    // shown inside a paper's viewer box: reload the paper's page itself, so the real viewer opens instead of a page-in-a-page
+    if (ok) { setState("ok"); if (window.top && window.top !== window) window.top.location.reload(); else window.location.replace(next); } else { setState("bad"); setK((x) => x + 1); }
   };
   return (
     <main className="wrap vf">
