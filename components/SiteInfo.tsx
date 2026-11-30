@@ -11,6 +11,8 @@ export function siteInfo(lang: Lang | string) {
     { href: "/contact", label: hi ? "संपर्क" : "Contact" },
     { href: "/privacy", label: hi ? "प्राइवेसी" : "Privacy" },
     { href: "/terms", label: hi ? "नियम" : "Terms" },
+    { href: "/plus", label: "Rewind Plus" },
+    { href: "/refunds", label: hi ? "रिफ़ंड" : "Refunds" },
     { href: "/removal", label: hi ? "पेपर हटवाएँ" : "Removal requests" },
   ];
 }

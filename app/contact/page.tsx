@@ -1,6 +1,6 @@
 import Link from "@/components/Link";
 import RequestPaper from "@/components/RequestPaper";
-import { Cards, InfoPage, Mail, Section } from "@/components/Info";
+import { Cards, InfoPage, Mail, Rows, Section } from "@/components/Info";
 import { getLang } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 
@@ -23,6 +23,14 @@ export default async function Contact() {
       <Section title="Anything else">
         <div className="info-actions"><a className="main" href={`mailto:${SITE.email}`}>Email us</a></div>
         <p style={{ marginTop: 10 }}><Mail to={SITE.email} /> · We read every message.</p>
+      </Section>
+      <Section title="Business details">
+        <Rows items={[
+          ["Run by", SITE.owner],
+          ["Email", <Mail key="e" to={SITE.support} />],
+          ...(SITE.phone ? [["Phone", <a key="p" href={`tel:${SITE.phone.replace(/\s/g, "")}`}>{SITE.phone}</a>] as [string, React.ReactNode]] : []),
+          ...(SITE.address ? [["Address", SITE.address] as [string, React.ReactNode]] : []),
+        ]} />
       </Section>
     </InfoPage>
   );

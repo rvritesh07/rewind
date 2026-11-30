@@ -1,0 +1,12 @@
+/* Rewind Plus: two plan cards, the exam pass lit with the sky→sun hairline */
+.plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; max-width: 640px }
+.plan { position: relative; display: grid; gap: 6px; align-content: start; padding: 22px 20px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface) }
+.plan.best { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(90deg, #9FD0FF, #2F6BEA 60%, #FFC928) border-box }
+.plan-tag { position: absolute; top: -11px; left: 18px; font: 700 11px var(--f-body); letter-spacing: .05em; text-transform: uppercase; background: var(--sun, #FFD43B); color: #2a2000; padding: 3px 9px; border-radius: 7px }
+.plan-name { font-size: 15px; font-weight: 600 }
+.plan-price { margin: 2px 0 0; display: flex; align-items: baseline; gap: 4px }
+.plan-price strong { font-size: 32px; font-weight: 700; letter-spacing: -.02em }
+.plan-price span { font-size: 14px; color: var(--ink-3) }
+.plan small { font-size: 13px; color: var(--ink-2); line-height: 1.45 }
+.plan-go { margin-top: 10px; height: 44px; border-radius: 12px; border: 0; background: var(--ink); color: var(--surface); font: 600 15px var(--f-body) }
+.plan-go:disabled { opacity: .55; cursor: default }
