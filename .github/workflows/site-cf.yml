@@ -38,13 +38,14 @@ jobs:
           DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          K="$DATA_SYNC_KEY"; echo "::add-mask::$K"
-          if [ ${#K} -eq 64 ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY; else echo "no DATA_SYNC_KEY in GitHub"; fi
+          K=$(printf '%s' "$DATA_SYNC_KEY" | tr -d '[:space:]'); echo "::add-mask::$K"
+          echo "DATA_SYNC_KEY length: ${#K}" | tee -a /tmp/site.log
+          if [ -n "$K" ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY 2>&1 | tail -2 | tee -a /tmp/site.log; else echo "no DATA_SYNC_KEY in GitHub" | tee -a /tmp/site.log; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
       - name: Report (pages answering, and the build log) to the site-cf-out branch
         if: always()
         run: |
           U=$(grep -o 'https://rewind-site[^ ]*workers.dev' /tmp/site.log | head -1)
-          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
+          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan site-cf-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin site-cf-out
