@@ -252,6 +252,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   // computers: the Recent list folds into a slim rail (like the chat list in ChatGPT or Claude), remembered on this device
   const [side, setSide] = useState(true);
   useEffect(() => { try { setSide(localStorage.getItem("rv-side") !== "0"); } catch { /* storage off: open */ } }, []);
+  const edgeX = useRef<number | null>(null);
   const flipSide = useCallback(() => setSide((x) => { try { localStorage.setItem("rv-side", x ? "0" : "1"); } catch { /* fine */ } return !x; }), []);
   useEffect(() => { // Ctrl/⌘ + . folds it from the keyboard
     if (!open || !me) return; const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key === ".") { e.preventDefault(); flipSide(); } };
@@ -323,9 +324,13 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 {hist === null ? <p className="rv-hist-none"><i className="rv-mdwait"><i /><i /><i /></i></p> : recent}
               </div>
             </aside>}
-            {/* computers: a handle on the list's edge folds or opens it (it shows when the pointer comes near) */}
-            {me && <button type="button" className="rv-edge" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`} onClick={flipSide}>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 7l-5 5 5 5" /></svg></button>}
+            {/* computers: the list's edge, like a desktop app's sidebar — hover shows a line, a click or a short drag folds or
+                opens it (dragging the "wrong" way does nothing); Enter / Space work from the keyboard */}
+            {me && <button type="button" className="rv-edge" aria-label={side ? t.hideRecent : t.showRecent} aria-expanded={side} title={`${side ? t.hideRecent : t.showRecent} (Ctrl .)`}
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); edgeX.current = e.clientX; }}
+              onPointerUp={(e) => { const x0 = edgeX.current; edgeX.current = null; if (x0 === null) return; const dx = e.clientX - x0; if (Math.abs(dx) <= 24 || (dx < 0) === side) flipSide(); }}
+              onPointerCancel={() => { edgeX.current = null; }}
+              onClick={(e) => { if (e.detail === 0) flipSide(); }} />}
             <div className="rv-col">
             <div className="rv-top" {...handle}>
             <div className="rv-pull" aria-hidden="true"><span className="rv-grip" /></div>

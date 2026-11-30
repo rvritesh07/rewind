@@ -12,17 +12,12 @@ import { unpackFacets } from "@/lib/facetPack";
 import { requestFromSearch } from "@/lib/paperSearch";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, loc, UUID } from "@/lib/util";
+import { bodyLabel, loc, parseFilters as parse } from "@/lib/util";
 import type { Filters } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 type SP = { [k: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
-const idOr = (v?: string) => (v && UUID.test(v) ? v : undefined);
-function parse(sp: SP): Filters {
-  const y = Number(one(sp.year));
-  return { category: one(sp.category)?.slice(0, 40), body: idOr(one(sp.body)), program: idOr(one(sp.program)), session: one(sp.session)?.slice(0, 40), subject: idOr(one(sp.subject)), year: y > 1989 && y < 2101 ? y : undefined, q: one(sp.q)?.slice(0, 80) };
-}
 const href = (f: Filters, page = 1) => { const p = new URLSearchParams(); Object.entries(f).forEach(([k, v]) => v && p.set(k, String(v))); if (page > 1) p.set("page", String(page)); const s = p.toString(); return `/papers${s ? `?${s}` : ""}`; };
 
 async function labels(f: Filters) {

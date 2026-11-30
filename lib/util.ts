@@ -23,3 +23,13 @@ export function langTag(lang: string, language: string | null | undefined): stri
   if (!language || language === "English") return null;
   return lang === "hi" ? language.split(/\s*\+\s*/).map((x) => LANG_HI[x] || x).join(" + ") : language;
 }
+
+// A papers search from its address (?category=&body=&program=&session=&subject=&year=&q=): the papers page and the
+// finder's "is it just one paper?" check read it the same way.
+type SP = { [k: string]: string | string[] | undefined };
+const one1 = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
+const idOr = (v?: string) => (v && UUID.test(v) ? v : undefined);
+export function parseFilters(sp: SP): import("./types").Filters {
+  const y = Number(one1(sp.year));
+  return { category: one1(sp.category)?.slice(0, 40), body: idOr(one1(sp.body)), program: idOr(one1(sp.program)), session: one1(sp.session)?.slice(0, 40), subject: idOr(one1(sp.subject)), year: y > 1989 && y < 2101 ? y : undefined, q: one1(sp.q)?.slice(0, 80) };
+}

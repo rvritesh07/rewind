@@ -177,6 +177,8 @@ html[data-ui="sky"] .hd-back { display: inline-flex; margin-right: -8px }
 html[data-ui="sky"] body:has(.ptopbar) .hd-back { display: none }
 /* computers and tablets have the full menu in the header and the browser's own back: no back button there */
 @media (min-width: 641px) { html[data-ui="sky"] .hd-back { display: none } }
+/* a paper page's own back (beside the trail of links) also only while the header is hidden there (phones) */
+@media (min-width: 761px) { .ptopbar > .circ:first-child { display: none } }
 
 
 /* one frame for every page: content starts at the same left edge as the header on wide screens. Reading pages and the

@@ -99,8 +99,14 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
     if (!sel.body) { if (sel.category) p.set("category", sel.category); }
     else { p.set("body", sel.body); (["program", "session", "subject", "year"] as Key[]).forEach((k) => { if (sel[k]) p.set(k, sel[k]!); }); }
     say("Finding papers…", "पेपर ढूँढ रहे हैं…", { nav: true });
-    if (!replace) p.set("open1", "1"); // a search started here opens the paper directly when it is the only one
-    startNav(() => { if (replace) router.replace(`/papers?${p}`, { scroll: false }); else router.push(`/papers?${p}`); });
+    if (replace) { startNav(() => router.replace(`/papers?${p}`, { scroll: false })); return; }
+    // exactly one paper (the catalog's counts say so): ask for its id and open the paper itself, so the screen goes
+    // straight to the paper's loading shape (no list page flashing up and then jumping to the paper)
+    const n = facets.filter((f) => (!sel.category || f.category_id === sel.category) && (!sel.body || f.body_id === sel.body) && (!sel.program || f.program_id === sel.program)
+      && (!sel.session || f.variant === sel.session) && (!sel.subject || f.subject_id === sel.subject) && (!sel.year || String(f.year) === sel.year)).reduce((a, f) => a + f.n, 0);
+    p.set("open1", "1"); // the papers page still opens a lone paper itself (old links, a failed check)
+    (n === 1 && sel.subject ? fetch(`/api/papers/one?${p}`).then((r) => r.json() as Promise<{ id?: string }>).catch(() => ({} as { id?: string })) : Promise.resolve({} as { id?: string }))
+      .then(({ id }) => startNav(() => router.push(id ? `/paper/${id}` : `/papers?${p}`)));
   };
   if (!facets.length) return null;
   const list = open ? opts[open].filter((o) => !filter || o.t.toLowerCase().includes(filter.toLowerCase())) : [];
