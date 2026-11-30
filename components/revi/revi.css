@@ -202,3 +202,55 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 .rv-ans { background: var(--surface) }
 
 .rv-opts.own { list-style: none; padding-left: 0 } /* options printed with their own labels: (i) (ii) … */
+
+/* Stop: a quiet pill with a square, while Revi reads the paper or writes answers */
+.rv-stop { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  color: var(--ink); font: 600 .84rem var(--f-body); cursor: pointer; flex: none }
+@media (hover: hover) { .rv-stop:hover { background: var(--surface-2) } }
+.rv-read .rv-stop { margin-top: 14px }
+
+/* Computers and tablets: Revi fills the screen like a chat app, its content in one readable column */
+@media (min-width: 641px) {
+  .rv-wrap { background: none; animation: none }
+  .rv-sheet { width: 100%; box-shadow: none; animation: none }
+  .rv-head, .rv-bar, .rv-main, .rv-foot { padding-inline: max(24px, calc((100% - 780px) / 2)) }
+  .rv-exp-menu { right: 0 }
+}
+
+/* while Revi reads: one short line at a time, rising in, with a light passing over it */
+.rv-muse { display: block; height: 1.5em; overflow: hidden; font-size: .92rem; font-weight: 500 }
+.rv-muse > span { display: block; animation: rv-muse-in .5s cubic-bezier(.2,.8,.2,1) both;
+  background: linear-gradient(90deg, var(--ink-3) 0%, var(--ink-3) 35%, var(--ink) 50%, var(--ink-3) 65%, var(--ink-3) 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: rv-muse-in .5s cubic-bezier(.2,.8,.2,1) both, rv-shine 2.4s linear infinite }
+@keyframes rv-muse-in { from { opacity: 0; transform: translateY(70%) } }
+@keyframes rv-shine { from { background-position: 100% 0 } to { background-position: 0 0 } }
+@media (prefers-reduced-motion: reduce) { .rv-muse > span { animation: none; color: var(--ink-3); background: none } }
+
+/* ---- Recent: papers used with Revi. A sidebar on wide screens (like a chat app's list), a view behind the clock on phones ---- */
+.rv-col { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.rv-main[hidden] { display: none }
+.rv-side { display: none }
+.rv-side-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 10px }
+.rv-side-h b { font-size: .78rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3) }
+.rv-new { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 .8rem var(--f-body); cursor: pointer }
+.rv-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
+.rv-hist li { position: relative; display: flex; align-items: center; border-radius: 10px }
+.rv-hist li.on { background: var(--surface) }
+.rv-hist-go { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 9px 36px 9px 10px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--ink); border-radius: 10px }
+.rv-hist-go b { font-size: .88rem; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rv-hist-go small { font-size: .75rem; color: var(--ink-3) }
+.rv-hist-x { position: absolute; right: 4px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--ink-3); cursor: pointer }
+.rv-hist-x svg { width: 15px; height: 15px }
+@media (hover: hover) { .rv-hist-go:hover { background: var(--surface) } .rv-hist-x { opacity: 0 } .rv-hist li:hover .rv-hist-x, .rv-hist-x:focus-visible { opacity: 1 } .rv-hist-x:hover { color: var(--ink); background: var(--surface-2) } }
+.rv-hist-none { margin: 8px 4px; font-size: .84rem; color: var(--ink-3); line-height: 1.45 }
+.rv-hist-view { padding-top: 16px }
+/* the Recent pill (phones and tablets): sits where the title was */
+.rv-hpill { display: none; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 11px; margin-right: auto; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: 600 .9rem var(--f-body); cursor: pointer; box-shadow: 0 1px 2px rgba(10,20,50,.05) }
+.rv-hpill em { font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 1px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface-2); color: var(--ink-2); font-size: .72rem; font-weight: 650 }
+.rv-hpill.on { background: var(--surface-2) }
+@media (max-width: 980px) { .rv-title.has-pill { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } .rv-hpill { display: inline-flex } }
+@media (min-width: 981px) {
+  .rv-sheet.with-side { display: grid; grid-template-columns: 280px minmax(0, 1fr) }
+  .rv-side { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; padding: 18px 12px; border-right: 1px solid var(--line); background: var(--surface-2) }
+}

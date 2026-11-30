@@ -1,3 +1,4 @@
+import { REVI_HISTORY_TABLE } from "@/lib/reviHistory";
 import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
 import { isAdminUser } from "@/lib/people";
@@ -20,7 +21,8 @@ export async function POST(req: Request) {
   const id = data.user.id;
   try {
     await d1Batch([
-      ...["upload_notices", "push_subs", "announcement_log", "saved_papers", "auth_links"].map((t) => ({ sql: `DELETE FROM ${t} WHERE user_id = ?`, params: [id] })),
+      { sql: REVI_HISTORY_TABLE }, // so the delete below never fails on a database that has no Revi history yet
+      ...["upload_notices", "push_subs", "announcement_log", "saved_papers", "auth_links", "revi_history"].map((t) => ({ sql: `DELETE FROM ${t} WHERE user_id = ?`, params: [id] })),
       { sql: "UPDATE paper_requests SET user_id = NULL WHERE user_id = ?", params: [id] },
       { sql: "UPDATE papers SET uploaded_by = NULL WHERE uploaded_by = ?", params: [id] },
       { sql: "UPDATE crawl_items SET uploaded_by = NULL WHERE uploaded_by = ?", params: [id] },

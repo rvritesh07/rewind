@@ -1,0 +1,2 @@
+// Revi's "Recent" list (app/api/revi/history): one row per student and paper they used Revi on.
+export const REVI_HISTORY_TABLE = "CREATE TABLE IF NOT EXISTS revi_history (user_id TEXT NOT NULL, ref_id TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, total INTEGER NOT NULL DEFAULT 0, answered INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY (user_id, ref_id))";

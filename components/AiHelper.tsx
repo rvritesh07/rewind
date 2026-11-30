@@ -2,7 +2,7 @@
 // Revi — Rewind's paper buddy. On a paper page it opens that paper's questions; everywhere else it asks for photos or a
 // PDF first. Each question gets "Ask Revi": the answer, the working, and one thing to remember. Answers are made once
 // by free open models and saved, so most open instantly. Styled like the rest of Rewind: sky tint, soft cards.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
@@ -24,12 +24,11 @@ const T = {
   en: {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
-    pause: "Pause", cont: "Continue", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper",
+    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper",
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
-    readingPaper: "Reading this paper", readingYours: "Reading your paper", firstTime: "The first read takes about a minute. After that it's instant for everyone.",
-    page: (a: number, b: number) => `Part ${a} of ${b}`,
+    readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "Get the answer key in seconds", helloS: "Upload any question paper. Revi writes a clear, exam-ready answer for every question.",
@@ -39,12 +38,11 @@ const T = {
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
-    pause: "रोकें", cont: "जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर",
+    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर",
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
-    readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं", firstTime: "पहली बार लगभग एक मिनट लगता है। उसके बाद सबके लिए तुरंत खुलेगा।",
-    page: (a: number, b: number) => `भाग ${a} / ${b}`,
+    readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "सेकंडों में उत्तर कुंजी पाएँ", helloS: "कोई भी प्रश्न पत्र अपलोड करें। Revi हर प्रश्न का साफ़, परीक्षा जैसा उत्तर लिखेगा।",
@@ -54,6 +52,11 @@ const T = {
 };
 
 const X = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
+const LIFT = "drop-shadow(0 18px 44px rgba(8,14,32,.28))";
+const Clock = <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>;
+const Back = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>;
+const Plus = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
+const Stop = <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" /></svg>;
 const Cam = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
 const Doc = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 13h6M9 17h4" /></svg>;
 
@@ -68,9 +71,24 @@ async function shrink(f: File): Promise<Blob> {
 }
 
 /** paperId: Revi answers that paper. Without it: the student shows Revi their own paper first. */
+// While Revi reads a paper: a few words at a time about what a student does with a paper, one after another, instead
+// of a progress line. Shuffled once, so each read feels a little different.
+const MUSE = {
+  en: ["Flipping through the pages", "Reading between the lines", "Sharpening the pencils", "Underlining what matters", "Thinking like your examiner",
+    "Untangling the tricky ones", "Counting the marks", "Dusting off the textbooks", "Connecting the dots", "Brewing a fresh chai", "Decoding the handwriting",
+    "Lining up the answers", "Checking the syllabus", "Spotting the repeat questions", "Turning the page"],
+  hi: ["पन्ने पलट रहे हैं", "सवालों को समझ रहे हैं", "पेंसिल तेज़ कर रहे हैं", "ज़रूरी बातें रेखांकित कर रहे हैं", "परीक्षक की तरह सोच रहे हैं", "अंक गिन रहे हैं",
+    "किताबें झाड़ रहे हैं", "कड़ियाँ जोड़ रहे हैं", "चाय बना रहे हैं", "लिखावट पढ़ रहे हैं", "उत्तर सजा रहे हैं", "सिलेबस देख रहे हैं"],
+};
+function Musing({ hi }: { hi: boolean }) {
+  const [list] = useState(() => [...MUSE[hi ? "hi" : "en"]].sort(() => Math.random() - .5)); const [i, setI] = useState(0);
+  useEffect(() => { const id = setInterval(() => setI((x) => (x + 1) % list.length), 2400); return () => clearInterval(id); }, [list]);
+  return <span className="rv-muse" aria-live="polite"><span key={i}>{list[i]}…</span></span>;
+}
+
 export default function AiHelper({ paperId, lang }: { paperId?: string; lang: Lang; label?: string }) {
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
-  const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error">("idle"); const [err, setErr] = useState("");
+  const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
   // the button steps aside while you scroll down through content, and comes back when you scroll up or stop
@@ -93,9 +111,11 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
     sb.auth.getSession().then(({ data }) => setMe(!!data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, ses) => setMe(!!ses)); return () => sub.subscription.unsubscribe();
   }, []);
+  // everything Revi has in flight (reading the paper, answers being written) shares one controller: Stop aborts it all
+  const ctl = useRef<AbortController>(new AbortController());
   const api = useCallback(async (url: string, init: RequestInit = {}) => {
     const tok = (await supabase()?.auth.getSession())?.data.session?.access_token;
-    return fetch(url, { ...init, headers: { ...(init.headers || {}), ...(tok ? { authorization: `Bearer ${tok}` } : {}) } });
+    return fetch(url, { ...init, signal: ctl.current.signal, headers: { ...(init.headers || {}), ...(tok ? { authorization: `Bearer ${tok}` } : {}) } });
   }, []);
 
   // a one-time hello next to the button on paper pages (once per browser)
@@ -109,6 +129,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   const [prog, setProg] = useState<{ done: number; total: number } | null>(null);
   const poll = useCallback(async (url: string) => {
     for (let i = 0; i < 80; i++) {
+      if (ctl.current.signal.aborted) return;
       const r = await api(url); const j = await r.json();
       if (r.status === 401) { setMe(false); setState("idle"); return; }
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
@@ -116,11 +137,11 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       if (!j.pending) { setProg(null); setQs(j.questions || []); setState("idle"); return; }
       setProg({ done: j.done || 0, total: j.total || 0 }); await new Promise((res) => setTimeout(res, 700));
     }
-    setState("error");
+    if (!ctl.current.signal.aborted) setState("error");
   }, [api]);
   const load = useCallback(async () => {
     setState("loading"); setErr(""); setProg(null);
-    try { await poll(`/api/ai?paper=${paperId}`); } catch { setState("error"); }
+    try { await poll(`/api/ai?paper=${paperId}`); } catch { if (!ctl.current.signal.aborted) setState("error"); }
   }, [paperId, poll]);
   useEffect(() => { if (me && paperId && open && qs === null && state === "idle") load(); }, [me, paperId, open, qs, state, load]);
   const upload = async (list: FileList | null) => {
@@ -134,25 +155,43 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       const r = await api("/api/ai/upload", { method: "POST", body: fd }); const j = await r.json();
       if (r.status === 401) { setMe(false); setState("idle"); return; }
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
-      setUp(j.id); setSt({});
+      setUp(j.id); setSt({}); setUpName(pdf ? pdf.name.replace(/\.pdf$/i, "") : `${t.yours} · ${new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}`);
       if (j.pending) { setProg({ done: j.done || 0, total: j.total || 0 }); await poll(`/api/ai?upload=${j.id}`); return; }
       setQs(j.questions || []); setState("idle");
-    } catch { setState("error"); }
+    } catch { if (!ctl.current.signal.aborted) setState("error"); }
   };
   const reset = () => { setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
-  // the page behind stays still while the sheet is open; Esc closes
+  // the page behind stays still while the sheet is open; Esc closes (with the same shrink as the close button)
+  const closeRef = useRef(() => setOpen(false));
   useEffect(() => {
     if (!open) return;
     const de = document.documentElement; const prev = de.style.overflow; de.style.overflow = "hidden";
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", k);
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); }; addEventListener("keydown", k);
     return () => { de.style.overflow = prev; removeEventListener("keydown", k); };
   }, [open]);
 
   // phones: the sheet is pulled down to close, from its top or from the content scrolled to the top (sheetDrag)
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
-  const { handle, close } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
+  const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
+  // Computers and tablets: Revi grows out of its button to fill the screen (like a chat app), and on close shrinks back
+  // into it, like a window minimising to the Dock. The page is revealed by a rounded clip that starts as the button.
+  const fabRef = useRef<HTMLButtonElement>(null); const shutting = useRef(false);
+  const big = () => typeof window !== "undefined" && window.matchMedia("(min-width: 641px)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fromFab = () => { const el = sheetRef.current, f = fabRef.current?.getBoundingClientRect(); if (!el || !f || !f.width) return null;
+    const r = el.getBoundingClientRect(); return `inset(${f.top - r.top}px ${r.right - f.right}px ${r.bottom - f.bottom}px ${f.left - r.left}px round 18px)`; };
+  useLayoutEffect(() => {
+    if (!open || !big()) return; const el = sheetRef.current, from = fromFab(); if (!el || !from) return;
+    const w = el.parentElement!; w.style.filter = LIFT; // a soft shadow follows the growing shape, then goes
+    el.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 480, easing: "cubic-bezier(.65,0,.35,1)" }).onfinish = () => { w.style.filter = ""; };
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const close = () => {
+    const el = sheetRef.current, to = big() ? fromFab() : null;
+    if (!el || !to) { sheetClose(); return; } if (shutting.current) return; shutting.current = true; el.parentElement!.style.filter = LIFT;
+    const a = el.animate([{ clipPath: "inset(0px 0px 0px 0px round 0px)" }, { clipPath: to, opacity: 1, offset: .85 }, { clipPath: to, opacity: 0 }], { duration: 420, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" });
+    const done = () => { shutting.current = false; setOpen(false); }; a.onfinish = done; setTimeout(() => shutting.current && done(), 700);
+  };
   const patch = (k: string, v: St) => setSt((s) => ({ ...s, [k]: { ...s[k], ...v } }));
   // A saved answer comes back whole (JSON). A new one streams in as plain text while the AI writes it, and is shown as
   // it arrives (redrawn at most every 50 ms).
@@ -175,8 +214,15 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
       const broke = md.includes(ERR_MARK); md = md.replace(ERR_MARK, "").trim();
       if (!md) { patch(q.key, { busy: false, live: false, a: undefined, err: t.retry }); return "go"; }
       patch(q.key, { busy: false, live: false, a: { md }, err: broke ? t.cut : "" }); return "go";
-    } catch { patch(q.key, { busy: false, live: false, err: t.retry }); return "go"; }
+    } catch { if (ctl.current.signal.aborted) return "stop"; patch(q.key, { busy: false, live: false, err: t.retry }); return "go"; }
   };
+  // Stop: everything at once — the reading of the paper and every answer being written. What was finished stays.
+  const halt = () => {
+    stop.current = true; ctl.current.abort(); ctl.current = new AbortController(); setRunning(false); setProg(null);
+    setSt((s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.busy || v.live ? { ...v, busy: false, live: false, a: v.live ? undefined : v.a } : v])));
+    if (state === "loading") setState("stopped");
+  };
+  const goOn = () => { if (paperId) void load(); else if (up) { setState("loading"); void poll(`/api/ai?upload=${up}`).catch(() => setState("error")); } else reset(); };
   // The whole paper is answered as soon as Revi opens, like an answer key: three questions at a time, top to bottom
   // (saved answers arrive at once; new ones are written live).
   const all = async () => {
@@ -199,6 +245,41 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   };
 
   const done = qs ? qs.filter((q) => st[q.key]?.a).length : 0;
+  // Recent (like the chat list in other AI apps): papers this student used Revi on, saved to their account.
+  // Reopening one is instant: its questions and answers are already saved per paper.
+  type H = { id: string; kind: "paper" | "upload"; title: string; total: number; answered: number; updated_at: string };
+  const [hist, setHist] = useState<H[] | null>(null); const [showHist, setShowHist] = useState(false); const [upName, setUpName] = useState("");
+  useEffect(() => { if (!open || !me) return; api("/api/revi/history").then((r) => r.json()).then((j) => setHist(j.items || [])).catch(() => setHist([])); }, [open, me, api]);
+  const cur = paperId || up;
+  useEffect(() => { // saved when the list is ready and again whenever answering pauses (finished, stopped)
+    if (!me || !cur || !qs?.length || running) return;
+    const item = { kind: paperId ? "paper" as const : "upload" as const, id: cur, title: paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : upName || t.yours, total: qs.length, answered: done };
+    const id = setTimeout(() => {
+      fetch("/api/revi/history", { method: "POST", headers: { "content-type": "application/json", ...(tokRef.current ? { authorization: `Bearer ${tokRef.current}` } : {}) }, body: JSON.stringify(item) }).catch(() => {});
+      setHist((h) => [{ ...item, updated_at: new Date().toISOString() }, ...(h || []).filter((x) => x.id !== item.id)]);
+    }, 1200);
+    return () => clearTimeout(id);
+  }, [me, cur, qs, running, done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tokRef = useRef(""); useEffect(() => { supabase()?.auth.getSession().then(({ data }) => { tokRef.current = data.session?.access_token || ""; }); }, [open, me]);
+  const openItem = (h: H) => {
+    setShowHist(false); if (h.id === cur) return;
+    if (h.kind === "paper") { location.assign(`/paper/${h.id}?revi=1`); return; }
+    if (paperId) { location.assign(`/?revi_up=${h.id}`); return; }
+    halt(); setUp(h.id); setUpName(h.title); setQs(null); setSt({}); started.current = ""; setState("loading"); void poll(`/api/ai?upload=${h.id}`).catch(() => setState("error"));
+  };
+  const dropItem = (h: H) => { setHist((x) => (x || []).filter((y) => y.id !== h.id)); api(`/api/revi/history?id=${h.id}`, { method: "DELETE" }).catch(() => {}); };
+  // opened from Recent on another page: /paper/…?revi=1 opens Revi; /?revi_up=… opens that upload
+  useEffect(() => {
+    const u = new URL(location.href); const r = u.searchParams.get("revi"), ru = u.searchParams.get("revi_up"); if (!r && !ru) return;
+    u.searchParams.delete("revi"); u.searchParams.delete("revi_up"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    setOpen(true); if (ru && !paperId && /^[0-9a-f-]{36}$/i.test(ru)) { setUp(ru); setState("loading"); void poll(`/api/ai?upload=${ru}`).catch(() => setState("error")); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const ago = (iso: string) => { const d = (Date.parse(iso) - Date.now()) / 1000; const f = new Intl.RelativeTimeFormat(lang === "hi" ? "hi" : "en", { numeric: "auto" });
+    for (const [u, n] of [["day", 86400], ["hour", 3600], ["minute", 60]] as const) if (Math.abs(d) >= n) return f.format(Math.round(d / n), u); return f.format(0, "minute"); };
+  const recent = (hist || []).length ? <ul className="rv-hist">{(hist || []).map((h) => <li key={h.id} className={h.id === cur ? "on" : ""}>
+      <button type="button" className="rv-hist-go" onClick={() => openItem(h)}><b>{h.title}</b><small>{t.ofN(h.answered, h.total)} · {ago(h.updated_at)}</small></button>
+      <button type="button" className="rv-hist-x" aria-label={`${t.del}: ${h.title}`} onClick={() => dropItem(h)}>{X}</button></li>)}</ul>
+    : <p className="rv-hist-none">{t.noRecent}</p>;
   // the whole answer key, for export: this paper's name (or "Your paper"), each question with its answer as shown
   const [exp, setExp] = useState(false);
   useEffect(() => {
@@ -208,6 +289,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   const keyOf = () => ({ hi: lang === "hi", title: paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : t.yours,
     qs: (qs || []).map((q) => { const a = st[q.key]?.a || {}; return { n: q.n, text: q.text, marks: q.marks, options: q.options, section: q.section,
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
+  closeRef.current = close;
   const anyBusy = Object.values(st).some((s) => s.busy || s.live);
   const pct = prog && prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
 
@@ -215,24 +297,33 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
     <>
       <div className={`rv-dock${paperId ? "" : " any"}${open ? " hid" : ""}${away && !nudge ? " away" : ""}`}>
         {nudge && !open && <div className="rv-nudge" role="status"><button type="button" onClick={() => { quiet(); setOpen(true); }}>{t.nudge}</button><button type="button" className="rv-nudge-x" aria-label={t.nudgeX} onClick={quiet}>{X}</button></div>}
-        <button type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
+        <button ref={fabRef} type="button" className="rv-fab" aria-label={paperId ? t.fabPaper : t.fabAny} title={paperId ? t.fabPaper : t.fabAny} aria-haspopup="dialog" aria-expanded={open} onClick={() => { quiet(); setOpen(true); }}>
           <ReviMark size={56} mode={anyBusy || state === "loading" ? "think" : "still"} /><span className="rv-fab-tag">Revi</span>
         </button>
       </div>
       {ready && open && createPortal(
         <div className="rv-wrap" onClick={close}>
-          <section ref={sheetRef} className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
+          <section ref={sheetRef} className={`rv-sheet${me ? " with-side" : ""}`} role="dialog" aria-modal="true" aria-labelledby="rv-h" onClick={(e) => e.stopPropagation()}>
+            {me && <aside className="rv-side" aria-label={t.recent}>
+              <div className="rv-side-h"><b>{t.recent}</b>{!paperId && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>
+              {hist === null ? <p className="rv-hist-none"><i className="rv-mdwait"><i /><i /><i /></i></p> : recent}
+            </aside>}
+            <div className="rv-col">
             <div className="rv-top" {...handle}>
             <div className="rv-pull" aria-hidden="true"><span className="rv-grip" /></div>
             <header className="rv-head">
-              <div><h2 id="rv-h">Revi</h2><span>{t.who}</span></div>
+              <div className={me ? "rv-title has-pill" : "rv-title"}><h2 id="rv-h">Revi</h2><span>{t.who}</span></div>
+              {/* phones: where the title was, one pill — Recent (with how many) or, inside it, back to the answers */}
+              {me && <button type="button" className={`rv-hpill${showHist ? " on" : ""}`} aria-pressed={showHist} onClick={() => setShowHist((x) => !x)}>
+                {showHist ? <>{Back}{t.back}</> : <>{Clock}{t.recent}{!!hist?.length && <em>{hist.length}</em>}</>}</button>}
               <button type="button" className="rv-x" aria-label={t.close} onClick={close}>{X}</button>
             </header>
             </div>
 
-            {me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
+            {showHist && <div className="rv-main rv-hist-view"><div className="rv-side-h"><b>{t.recent}</b>{!paperId && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>{hist === null ? null : recent}</div>}
+            {!showHist && me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
-              {running ? <button type="button" className="rv-link" onClick={() => { stop.current = true; }}>{t.pause}</button>
+              {running ? <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.pause}</button>
                 : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button>
                 : <div className="rv-exp">
                   <button type="button" className="rv-exp-btn" aria-haspopup="menu" aria-expanded={exp} onClick={() => setExp((x) => !x)}>
@@ -247,7 +338,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 </div>}
             </div>}
 
-            <div className="rv-main" ref={mainRef}>
+            <div className="rv-main" ref={mainRef} hidden={showHist}>
               {me === false && <div className="rv-hello">
                 <ReviMark size={84} tile={false} />
                 <h3>{t.signT}</h3><p>{t.signS}</p>
@@ -261,8 +352,10 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                 <ReviMark size={84} mode="think" tile={false} />
                 <b>{paperId ? t.readingPaper : t.readingYours}</b>
                 <div className="rv-tapebar" aria-hidden="true"><i style={{ width: prog?.total ? `${Math.max(6, pct)}%` : undefined }} className={prog?.total ? "" : "loop"} /></div>
-                <small>{prog && prog.total > 1 ? `${t.page(Math.min(prog.done + 1, prog.total), prog.total)} · ` : ""}{t.firstTime}</small>
+                <Musing hi={lang === "hi"} />
+                <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.stopRead}</button>
               </div>}
+              {state === "stopped" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.stopped}<button type="button" className="rv-btn ghost" onClick={goOn}>{paperId || up ? t.goOn : t.retry}</button></div>}
 
               {/* upload your own paper: one quiet drop area, the camera as a second choice */}
               {!paperId && me && state === "idle" && qs === null && <div className="rv-hello rv-start">
@@ -315,6 +408,7 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
               </>}
             </div>
             <footer className="rv-foot">{t.foot}</footer>
+            </div>
           </section>
         </div>, document.body)}
     </>
