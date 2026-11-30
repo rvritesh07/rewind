@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import NotFoundTitle from "@/components/NotFoundTitle";
 export const metadata = { title: "Page not found", robots: { index: false } };
 export default function NotFound() {

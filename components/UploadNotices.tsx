@@ -1,7 +1,7 @@
 "use client";
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { supabase } from "@/lib/supabase";
 import { pushSupported, subscribe } from "@/lib/push";
 import "./notices.css";

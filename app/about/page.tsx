@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 export const metadata = { title: "About", description: "Who makes Rewind and why." };
 export default function About() {
   return (

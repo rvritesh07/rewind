@@ -1,7 +1,7 @@
 "use client";
 import { db } from "@/lib/db/client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { DICT, type Lang } from "@/lib/i18n";
 import type { Paper } from "@/lib/types";
 import { useSaved } from "./ClientBits";

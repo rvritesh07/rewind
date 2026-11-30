@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SITE } from "@/lib/site";
 import { DICT, type Lang } from "@/lib/i18n";
 

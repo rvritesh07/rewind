@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Paper } from "@/lib/types";
 import { DICT, type Lang } from "@/lib/i18n";
 import { loc, bodyLabel, langTag } from "@/lib/util";

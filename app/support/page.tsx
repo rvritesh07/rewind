@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import Donate from "@/components/Donate";
 import { getLang } from "@/lib/lang";
 import { DONATE, donateOn } from "@/lib/site";

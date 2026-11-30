@@ -3,7 +3,7 @@ import { SuggestList, useSuggestBox } from "./SearchSuggest";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { say, hush, pickSay } from "./StatusBox";
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { DICT, type Lang } from "@/lib/i18n";
 import { IBook, IHome, ISearch, IUpload } from "./Icons";
 import { readSaved, writeSaved, startSync, toggleSaved } from "@/lib/savedSync";
@@ -57,9 +57,9 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
       <Link href="/" onClick={go("/")} className={path === "/" ? "on" : ""}><IHome />{t.home}</Link>
       {/* Search, Saved and Upload are fetched whole ahead of the tap (and kept a few minutes), so they open at once
           instead of showing the loading outline while the server answers */}
-      <Link href="/papers" prefetch onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
-      <Link href="/saved" prefetch onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
-      <Link href="/upload" prefetch onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
+      <Link href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
+      <Link href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
+      <Link href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
     </nav>
   );
 }

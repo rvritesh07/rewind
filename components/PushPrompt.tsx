@@ -4,7 +4,7 @@
 // says plainly what's in the way when something is, and keeps a signed-in phone's subscription current.
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
 import { supabase } from "@/lib/supabase";
 import "./pushprompt.css";

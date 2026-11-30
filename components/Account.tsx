@@ -6,7 +6,7 @@ import SignInFlow from "./auth/SignInFlow";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SITE_KEY, Turnstile } from "./Turnstile";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";

@@ -1,7 +1,7 @@
 "use client";
 // "Pick up where you left off": the last few papers opened on this device, shown on the home page only when there are any.
 // What's kept on the phone can go stale (a paper renamed, hidden or removed), so it is checked against the site first.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { readRecent, writeRecent, type Recent } from "@/lib/recent";
 import type { Lang } from "@/lib/i18n";

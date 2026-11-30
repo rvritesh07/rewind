@@ -1,6 +1,6 @@
 import SmartUpload from "@/components/SmartUpload";
 import { cookies } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getLang } from "@/lib/lang";
 import { getLeaderboard } from "@/lib/leaderboardServer";
 export const dynamic = "force-dynamic";

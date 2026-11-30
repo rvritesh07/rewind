@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import Logo from "./Logo";
 import type { Category, Facet } from "@/lib/types";
 import { DICT, type Lang } from "@/lib/i18n";

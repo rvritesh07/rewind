@@ -1,7 +1,7 @@
 import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getFacetsPacked } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";

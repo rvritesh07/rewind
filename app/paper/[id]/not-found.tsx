@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import NotFoundTitle from "@/components/NotFoundTitle";
 export const metadata = { title: "Paper not found", robots: { index: false } };
 // a paper link that no longer works (removed, or merged with a copy): say so, and send them to search

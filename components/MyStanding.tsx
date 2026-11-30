@@ -3,7 +3,7 @@
 import { db } from "@/lib/db/client";
 import BadgeIcon from "./BadgeIcon";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { supabase } from "@/lib/supabase";
 import { badgeFor, nextBadge, type MyStats, type Period } from "@/lib/leaderboard";
 import type { Lang } from "@/lib/i18n";

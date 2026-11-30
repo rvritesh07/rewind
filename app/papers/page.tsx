@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
 import QuestionSearch from "@/components/QuestionSearch";

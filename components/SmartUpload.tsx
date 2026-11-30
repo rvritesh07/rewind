@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { uploadPaperFile } from "@/lib/clientFiles";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import BadgeIcon from "@/components/BadgeIcon";
 import MyStanding from "@/components/MyStanding";
 import { cookies } from "next/headers";

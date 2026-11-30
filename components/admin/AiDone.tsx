@@ -2,7 +2,7 @@
 // What the AI reviewer (scripts/ai-review.ts) did on its own, newest first, each with Undo: a published paper is taken
 // off the site again and the item goes back to "Papers to check", marked so the reviewer leaves it to a person.
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { db } from "@/lib/db/client";
 import { fmtDateTime } from "./shared";
 

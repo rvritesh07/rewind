@@ -4,7 +4,7 @@
 // by meaning too once the small model is in (transformers.js, lib/embed) — "kdd steps" finds "knowledge discovery".
 // Everything runs on the phone from one cached file per subject (/api/qindex): no database reads.
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Shard } from "@/lib/questions";
 import { DIM, unpackVectors } from "@/lib/questions";
 import type { Lang } from "@/lib/i18n";

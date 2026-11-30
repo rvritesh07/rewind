@@ -2,7 +2,7 @@ import { paperShare } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import AiHelper from "@/components/AiHelper";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import PaperCard from "@/components/PaperCard";
 import { BackButton, PaperBar, SaveButton } from "@/components/ClientBits";
