@@ -4,6 +4,7 @@ name: Deploy website (Cloudflare)
 on:
   workflow_dispatch: {}
   push: { branches: [cf] }
+permissions: { contents: write }
 concurrency: { group: site-cf, cancel-in-progress: true }
 jobs:
   deploy:
@@ -26,10 +27,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: NODE_OPTIONS=--max-old-space-size=6144 npx opennextjs-cloudflare build
-      - name: Cache bucket (made once; already there after that)
-        run: npx wrangler r2 bucket create rewind-site-cache || echo "bucket already there"
-      - run: npx opennextjs-cloudflare deploy
+      - name: Build and publish (the log is kept for the report below)
+        run: |
+          set -o pipefail
+          NODE_OPTIONS=--max-old-space-size=6144 npx opennextjs-cloudflare build 2>&1 | tail -40 | tee -a /tmp/site.log
+          (npx wrangler r2 bucket create rewind-site-cache 2>&1 || echo "bucket already there") | tail -5 | tee -a /tmp/site.log
+          npx opennextjs-cloudflare deploy 2>&1 | tail -40 | tee -a /tmp/site.log
       - name: Give the site the service key (the site keeps it between deploys)
         env:
           DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
@@ -38,3 +41,10 @@ jobs:
           K="$DATA_SYNC_KEY"; echo "::add-mask::$K"
           if [ ${#K} -eq 64 ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY; else echo "no DATA_SYNC_KEY in GitHub"; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
+      - name: Report (pages answering, and the build log) to the site-cf-out branch
+        if: always()
+        run: |
+          U=$(grep -o 'https://rewind-site[^ ]*workers.dev' /tmp/site.log | head -1)
+          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan site-cf-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin site-cf-out
