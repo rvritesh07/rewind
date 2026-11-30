@@ -21,6 +21,8 @@ jobs:
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAF1slHtZB5VujA3h # public by design: it's in every page
       NEXT_PUBLIC_UPI_ID: ${{ vars.NEXT_PUBLIC_UPI_ID }}
       NEXT_PUBLIC_UPI_NAME: ${{ vars.NEXT_PUBLIC_UPI_NAME }}
+      NEXT_PUBLIC_REWARDS: ${{ vars.NEXT_PUBLIC_REWARDS }} # "on": free papers a day, then a short ad (off until the ad account is live)
+      NEXT_PUBLIC_AD_REWARDED_UNIT: ${{ vars.NEXT_PUBLIC_AD_REWARDED_UNIT }} # Ad Manager rewarded unit path, e.g. /1234567/rewind_rewarded
       HEAVY_URL: https://rewind-pyq.vercel.app
     steps:
       - uses: actions/checkout@v4

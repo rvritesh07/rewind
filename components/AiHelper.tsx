@@ -11,6 +11,8 @@ import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
+import RewardGate from "./RewardGate";
+import type { Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
 const Md = dynamic(() => import("./revi/Md"), { ssr: false, loading: () => <p className="rv-mdwait" aria-hidden="true"><i /><i /><i /></p> });
 
@@ -24,7 +26,7 @@ const T = {
   en: {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
-    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", hideRecent: "Hide recent", showRecent: "Show recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper",
+    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", hideRecent: "Hide recent", showRecent: "Show recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper", left: (n: number) => `${n} free left today`, unlocked: "Unlocked",
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
@@ -38,7 +40,7 @@ const T = {
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
-    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", hideRecent: "हाल के छिपाएँ", showRecent: "हाल के दिखाएँ", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर",
+    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", hideRecent: "हाल के छिपाएँ", showRecent: "हाल के दिखाएँ", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर", left: (n: number) => `आज ${n} फ़्री बाकी`, unlocked: "अनलॉक",
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
@@ -92,6 +94,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const [pick, setPick] = useState<{ kind: "paper" | "upload"; id: string; title: string } | null>(null);
   const paperId = pick ? (pick.kind === "paper" ? pick.id : undefined) : pagePaper;
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
+  const [locked, setLocked] = useState<Pass | null>(null); const [pass, setPass] = useState<Pass | null>(null); // today's free papers (REWARDS on)
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
@@ -140,6 +143,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       if (r.status === 401) { setMe(false); setState("idle"); return; }
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
       if (j.scan) { setState("scan"); return; }
+      if (j.locked) { setLocked(j.locked); setState("idle"); return; } // today's free papers are used: the choice shows
+      if (j.pass) setPass(j.pass);
       if (!j.pending) { setProg(null); setQs(j.questions || []); if (j.answers) setSt((s) => ({ ...s, ...kept(j.answers) })); setState("idle"); return; }
       setProg({ done: j.done || 0, total: j.total || 0 }); await new Promise((res) => setTimeout(res, 700));
     }
@@ -149,7 +154,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     setState("loading"); setErr(""); setProg(null);
     try { await poll(`/api/ai?paper=${paperId}`); } catch { if (!ctl.current.signal.aborted) setState("error"); }
   }, [paperId, poll]);
-  useEffect(() => { if (me && paperId && open && qs === null && state === "idle") load(); }, [me, paperId, open, qs, state, load]);
+  useEffect(() => { if (me && paperId && open && qs === null && state === "idle" && !locked) load(); }, [me, paperId, open, qs, state, load, locked]);
   const upload = async (list: FileList | null) => {
     const fs = Array.from(list || []).slice(0, 10); if (!fs.length) return;
     const pdf = fs.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
@@ -166,7 +171,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       setQs(j.questions || []); setState("idle");
     } catch { if (!ctl.current.signal.aborted) setState("error"); }
   };
-  const reset = () => { setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
+  const reset = () => { setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // the page behind stays still while the sheet is open; Esc closes (with the same shrink as the close button)
@@ -205,6 +210,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     try {
       const r = await api("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key }) });
       if (r.status === 401) { setMe(false); patch(q.key, { busy: false }); return "stop"; }
+      if (r.status === 402) { patch(q.key, { busy: false }); setLocked((x) => x || { ok: false, n: pass?.of || 2, of: pass?.of || 2 }); setQs(null); return "stop"; }
       if ((r.headers.get("content-type") || "").includes("json")) {
         const j = await r.json();
         if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status === 429 || r.status === 503 ? "stop" : "go"; }
@@ -299,14 +305,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const memo = useRef(new Map<string, { qs: Q[]; st: Record<string, St> }>()); const warming = useRef(new Set<string>());
   const warm = (h: H) => {
     if (h.id === cur || memo.current.has(h.id) || warming.current.has(h.id)) return; warming.current.add(h.id);
-    api(`/api/ai?${h.kind === "paper" ? "paper" : "upload"}=${h.id}`).then((r) => (r.ok ? r.json() : null))
+    api(`/api/ai?${h.kind === "paper" ? `paper=${h.id}&peek=1` : `upload=${h.id}`}`).then((r) => (r.ok ? r.json() : null))
       .then((j) => { if (j?.questions && !j.pending) memo.current.set(h.id, { qs: j.questions, st: kept(j.answers || {}) }); else warming.current.delete(h.id); })
       .catch(() => warming.current.delete(h.id));
   };
   const openItem = (h: H) => {
     setShowHist(false); if (h.id === cur) return;
     if (cur && qs) memo.current.set(cur, { qs, st: settle(st) });
-    halt(); started.current = ""; setErr(""); setProg(null);
+    halt(); started.current = ""; setErr(""); setProg(null); setLocked(null); setPass(null);
     setPick(h.id === pagePaper ? null : { kind: h.kind, id: h.id, title: h.title });
     setUp(h.kind === "upload" ? h.id : ""); setUpName(h.kind === "upload" ? h.title : "");
     const m = memo.current.get(h.id);
@@ -387,6 +393,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             {showHist && <div className="rv-main rv-hist-view"><div className="rv-side-h"><b>{t.recent}</b>{!pagePaper && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>{hist === null ? null : recent}</div>}
             {!showHist && me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
+              {pass?.via && <span className={`rg-pill${pass.via === "free" ? "" : " ok"}`}>{pass.via === "free" ? t.left(Math.max(0, pass.of - pass.n)) : t.unlocked}</span>}
               {running ? <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.pause}</button>
                 : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button>
                 : <div className="rv-exp">
@@ -435,6 +442,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>}
 
+              {locked && paperId && state === "idle" && <div className="rv-gatebox"><RewardGate kind="revi" paper={paperId} of={locked.of} lang={lang} icon={<ReviMark size={44} />}
+                auth={async (): Promise<Record<string, string>> => { const k = (await supabase()?.auth.getSession())?.data.session?.access_token; return k ? { authorization: `Bearer ${k}` } : {}; }}
+                onOpen={() => { setLocked(null); setQs(null); started.current = ""; void load(); }} /></div>}
               {state === "scan" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.scan}</div>}
               {state === "error" && <div className="rv-note"><ReviMark size={72} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
               {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={72} tile={false} />{t.none}</div>}

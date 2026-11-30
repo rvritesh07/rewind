@@ -1,0 +1,19 @@
+// Free papers a day, then a short ad (or Plus) for more. Shared by the server and the browser.
+// Off until NEXT_PUBLIC_REWARDS is "on" (a GitHub variable read at build time): with it off nothing changes for students.
+export const REWARDS = process.env.NEXT_PUBLIC_REWARDS === "on";
+
+export type PassKind = "revi" | "dl";
+// Revi: 2 new papers a day · downloads: 3 a day. A paper once opened (free or by an ad) stays the student's for good.
+export const FREE: Record<PassKind, number> = { revi: 2, dl: 3 };
+export type Via = "free" | "ad" | "plus";
+export type Pass = { ok: boolean; via?: Via; n: number; of: number };
+
+/** Today in India (the free papers come back at midnight IST). */
+export const istDay = (now = Date.now()) => new Date(now + 5.5 * 3600_000).toISOString().slice(0, 10);
+
+/** own: how this paper was opened before (if ever) · used: free papers opened today. `take` = record a free one now. */
+export function decide(own: Via | undefined, used: number, of: number): Pass & { take: boolean } {
+  if (own) return { ok: true, via: own, n: used, of, take: false };
+  if (used < of) return { ok: true, via: "free", n: used + 1, of, take: true };
+  return { ok: false, n: used, of, take: false };
+}
