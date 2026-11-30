@@ -1,6 +1,7 @@
 import Link from "@/components/Link";
 import { Cards, InfoPage, Mail, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
+import { FREE, REWARDS } from "@/lib/passRule";
 
 export const metadata = { title: "Terms", description: "The few rules for using Rewind." };
 
@@ -15,6 +16,15 @@ export default function Terms() {
           { t: "Revi can be wrong", d: "Its answers help you study; check anything important with your teacher or book." },
         ]} />
       </Section>
+      {/* shown once the daily limits are switched on, so this page always says what students actually get */}
+      {REWARDS && <Section title="Free use, ads and Plus">
+        <Cards items={[
+          { t: "Reading stays free", d: "Opening and reading a paper never costs anything and never shows an ad." },
+          { t: "Daily free limits", d: `Each day you get ${FREE.revi} new papers with Revi and ${FREE.dl} downloads free. A paper you've already opened stays yours.` },
+          { t: "Short ads, your choice", d: "Past the daily limit, a short ad from Google unlocks one more paper. You can always wait for tomorrow instead." },
+          { t: "Rewind Plus", d: "A small optional subscription (coming soon) for no ads and no daily limits. The price is shown before you pay, and you can cancel anytime." },
+        ]} />
+      </Section>}
       <Section title="Uploading papers">
         <Cards items={[
           { t: "Question papers only", d: "No answer keys, notes or books, and only papers you're allowed to share." },

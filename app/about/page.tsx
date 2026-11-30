@@ -3,6 +3,7 @@ import { Cards, InfoPage, Mail, Section } from "@/components/Info";
 import { getFacetsPacked } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
 import { SITE } from "@/lib/site";
+import { FREE, REWARDS } from "@/lib/passRule";
 
 export const metadata = { title: "About", description: "Free previous year question papers for Indian students, built by students." };
 
@@ -22,7 +23,7 @@ export default async function About() {
         <Cards items={[
           { t: "Real papers", d: "The original paper from the board or university wherever it exists — question papers only, never answers." },
           { t: "Free to read", d: "No paywall and no sign-up to open or download. An account only syncs your saved papers." },
-          { t: "Revi", d: "Our study helper answers any paper question by question, free with an account." },
+          { t: "Revi", d: REWARDS ? `Our study helper answers any paper question by question. ${FREE.revi} new papers a day are free with an account.` : "Our study helper answers any paper question by question, free with an account." },
           { t: "Built by students", d: <>Made at St. Xavier&apos;s College, Maharo, Dumka, by students who were tired of hunting for papers the night before exams.</> },
         ]} />
       </Section>
