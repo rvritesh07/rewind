@@ -1,0 +1,22 @@
+// Revi's question list: a question split across two pages is joined, options read twice are kept once. Run: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cutOptions, merge } from "../workers/data/src/merge";
+
+test("options cut at a page break are joined to their question", () => {
+  const p1 = [{ n: "ii", text: "Which protocol is faster?", options: ["a) TCP", "b) UDP", "c) SCTP", "d) All"] }, { n: "iii", text: "SCTP stands for :", options: ["a) Secure connection Transmission Protocol", "b) Stream Control Transmission Protocol"] }];
+  const p2 = [{ n: "cont", text: "", options: ["c) Simple Control Transmission Protocol", "d) None"] }, { n: "iv", text: "The server program tells its TCP…", options: ["a) Active open", "b) Active close", "c) Passive close", "d) Passive open"] }];
+  const m = merge([p1, p2]);
+  assert.deepEqual(m.map((q) => q.n), ["ii", "iii", "iv"]);
+  assert.equal((m[1].options as string[]).length, 4);
+  assert.equal((m[1].options as string[])[3], "d) None");
+});
+test("the same question read twice keeps every option once", () => {
+  const m = merge([[{ n: "5", text: "Pick one", options: ["(a) x", "(b) y"] }], [{ n: "5", text: "Pick one of these", options: ["(b) y", "(c) z", "(d) w"] }]]);
+  assert.equal(m[0].text, "Pick one of these"); assert.deepEqual(m[0].options, ["(a) x", "(b) y", "(c) z", "(d) w"]);
+});
+test("a saved list with options stopping at b) is read again; true/false is not", () => {
+  assert.ok(cutOptions([{ options: ["a) one", "b) two"] }]));
+  assert.ok(!cutOptions([{ options: ["True", "False"] }]));
+  assert.ok(!cutOptions([{ options: ["a) 1", "b) 2", "c) 3", "d) 4"] }]));
+});

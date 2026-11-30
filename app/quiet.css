@@ -215,7 +215,7 @@ html[data-ui="sky"] .finder-host .opt .sw::before { display: none }
 .pr-th img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block }
 @media (max-width: 760px) { html[data-ui="sky"] .sky-window { transform: none !important; animation: none !important } }
 /* "Popular" on phones: one row you can swipe, not a wall of chips */
-@media (max-width: 760px) { html[data-ui="sky"] .pop-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px } html[data-ui="sky"] .pop-chips::-webkit-scrollbar { display: none } html[data-ui="sky"] .pop-chips .yc { flex: none; white-space: nowrap } }
+@media (max-width: 760px) { html[data-ui="sky"] .pop-chips { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px } html[data-ui="sky"] .pop-chips::-webkit-scrollbar { display: none } html[data-ui="sky"] .pop-chips .yc { flex: none; white-space: nowrap } }
 
 /* a subject's questions (components/QuestionSearch): same white block as the paper list, questions as rows */
 .qs { margin: 28px 0 8px }
@@ -343,3 +343,10 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 .ai-done-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
 .ai-done-top .hint:last-child { margin-left: auto }
 .ai-done-acts { display: flex; gap: 8px; justify-content: flex-end }
+
+/* Popular chips on phones: the row only scrolls sideways (the hover ring drawn outside each chip made it scroll up and
+   down too, so it jumped under the finger), and a long name ends in "…" instead of running off the screen */
+@media (max-width: 760px) {
+  html[data-ui="sky"] .pop-chips .yc::before { display: none }
+  html[data-ui="sky"] .pop-chips .yc { display: block; max-width: min(72vw, 280px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 26px; min-height: 0 }
+}

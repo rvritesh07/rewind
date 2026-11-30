@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
+import { exportKey, optText, qText } from "./revi/exportKey";
 import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
@@ -23,7 +24,7 @@ const T = {
   en: {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
-    pause: "Pause", cont: "Continue", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`,
+    pause: "Pause", cont: "Continue", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper",
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
@@ -38,7 +39,7 @@ const T = {
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
-    pause: "रोकें", cont: "जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`,
+    pause: "रोकें", cont: "जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर",
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
@@ -198,6 +199,15 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
   };
 
   const done = qs ? qs.filter((q) => st[q.key]?.a).length : 0;
+  // the whole answer key, for export: this paper's name (or "Your paper"), each question with its answer as shown
+  const [exp, setExp] = useState(false);
+  useEffect(() => {
+    if (!exp) return; const off = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".rv-exp")) setExp(false); };
+    document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
+  }, [exp]);
+  const keyOf = () => ({ hi: lang === "hi", title: paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : t.yours,
+    qs: (qs || []).map((q) => { const a = st[q.key]?.a || {}; return { n: q.n, text: q.text, marks: q.marks, options: q.options, section: q.section,
+      md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   const anyBusy = Object.values(st).some((s) => s.busy || s.live);
   const pct = prog && prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
 
@@ -223,7 +233,18 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
             {me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
               {running ? <button type="button" className="rv-link" onClick={() => { stop.current = true; }}>{t.pause}</button>
-                : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button> : null}
+                : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button>
+                : <div className="rv-exp">
+                  <button type="button" className="rv-exp-btn" aria-haspopup="menu" aria-expanded={exp} onClick={() => setExp((x) => !x)}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>{t.export}</button>
+                  {exp && <div className="rv-exp-menu" role="menu" aria-label={t.export} onKeyDown={(e) => { if (e.key === "Escape") setExp(false); }}>
+                    {([["pdf", t.fmt.pdf, ".pdf", "M7 3h7l5 5v13H7zM14 3v5h5"], ["word", t.fmt.word, ".doc", "M7 3h7l5 5v13H7zM14 3v5h5M9.5 12l1.2 5 1.3-4 1.3 4 1.2-5"], ["text", t.fmt.text, ".txt", "M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 15h6M10 18h4"]] as const).map(([k, l, ext, d]) =>
+                      <button key={k} type="button" role="menuitem" onClick={() => { setExp(false); void exportKey(keyOf(), k); }}>
+                        <span className="rv-exp-ico" aria-hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg></span>
+                        <span className="rv-exp-t">{l}</span><span className="rv-exp-x">{ext}</span>
+                      </button>)}
+                  </div>}
+                </div>}
             </div>}
 
             <div className="rv-main" ref={mainRef}>
@@ -267,8 +288,8 @@ export default function AiHelper({ paperId, lang }: { paperId?: string; lang: La
                   <div className="rv-qrow">
                     <span className="rv-n">Q{q.n.replace(/^Q\.?\s*/i, "")}</span>
                     <div className="rv-qmain">
-                      <p className="rv-qt">{q.text}</p>
-                      {q.options?.length ? <ol className="rv-opts" type="a">{q.options.map((o, k) => <li key={k}>{o}</li>)}</ol> : null}
+                      <p className="rv-qt">{qText(q)}</p>
+                      {q.options?.length ? <ol className="rv-opts" type="a">{q.options.map((o, k) => <li key={k}>{optText(o, k)}</li>)}</ol> : null}
                       <div className="rv-qfoot">
                         {q.marks ? <span className="rv-meta">{t.marks(q.marks)}</span> : null}{q.figure && <span className="rv-meta">{t.fig}</span>}
                       </div>

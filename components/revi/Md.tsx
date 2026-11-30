@@ -5,8 +5,10 @@ import katex from "katex";
 import "katex/dist/katex.min.css";
 import { Fragment, type ReactNode } from "react";
 
+// "mathml" while an answer key is being exported: the browser draws MathML itself, no stylesheet or fonts needed
+export const mathOut: { v: "html" | "mathml" } = { v: "html" };
 const tex = (s: string, display: boolean) => {
-  try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: "ignore", trust: false, output: "html" }); }
+  try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: "ignore", trust: false, output: mathOut.v }); }
   catch { return null; }
 };
 function Math_({ s, display }: { s: string; display?: boolean }) {

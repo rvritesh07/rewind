@@ -2,6 +2,7 @@
 // question is answered once and every later student gets the saved answer instantly.
 // Models, in order: gpt-oss-120b on Groq (free, fast) → the same model on Cloudflare Workers AI (free daily allowance)
 // → the smaller gpt-oss-20b on each. Only the website talks to these endpoints (x-sync-key); students never call them.
+import { cutOptions, merge } from "./merge";
 type Row = Record<string, unknown>;
 export interface AiEnv { DB: D1Database; AI?: { run(model: string, input: unknown): Promise<unknown> }; GROQ_API_KEY?: string }
 
@@ -140,7 +141,14 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
   await ensure(env.DB);
   const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
-  if (hit) return { questions: JSON.parse(hit.questions) as Q[] };
+  if (hit) {
+    const qs = JSON.parse(hit.questions) as Q[];
+    // read before questions split across two pages were joined: some options are missing, so read it again (only with
+    // the paper in hand: the site sends its text or pages). Its saved answers go too, as the question keys may move.
+    if (!cutOptions(qs)) return { questions: qs };
+    if (!(a.text || a.images?.length)) return { need_text: true }; // the site then sends the paper's text or pages
+    await env.DB.batch([env.DB.prepare("DELETE FROM ai_questions WHERE paper_id = ?").bind(a.paper_id), env.DB.prepare("DELETE FROM ai_answers WHERE paper_id = ?").bind(a.paper_id)]);
+  }
   let job = await env.DB.prepare("SELECT kind, total, (SELECT COUNT(*) FROM ai_parts p WHERE p.paper_id = ai_jobs.paper_id) AS n FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).first<{ kind: string; total: number; n?: number }>();
   if (job && !job.n) { await env.DB.prepare("DELETE FROM ai_jobs WHERE paper_id = ?").bind(a.paper_id).run(); job = null; } // a broken start: begin again
   if (!job) {
@@ -158,7 +166,7 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
   const done = await Promise.all(todo.map(async (p) => {
     try {
       const r = job!.kind === "img" ? await readPage(env, p.data)
-        : await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: p.data + (job!.total > 1 ? `\n\n(This is piece ${p.idx + 1} of ${job!.total} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have.)` : "") }], 4000)
+        : await ask(env, [{ role: "system", content: SPLIT }, { role: "user", content: p.data + (job!.total > 1 ? `\n\n(This is piece ${p.idx + 1} of ${job!.total} of the paper. Skip a question that is cut off at the very start of this piece; include one cut off at the end with the text you have, and all of its options that are here.)` : "") }], 4000)
           .then((x) => ({ rows: (x.data.questions as Row[]) || [], model: x.model }));
       return env.DB.prepare("UPDATE ai_parts SET result = ?, model = ? WHERE paper_id = ? AND idx = ?").bind(JSON.stringify(r.rows), r.model, a.paper_id, p.idx);
     } catch (e) {
@@ -192,16 +200,6 @@ function pieces(raw: string) {
 
 const toList = (rows: Row[]) => rows.slice(0, 150).map((q, i): Q => ({ key: `t${i}`, n: String(q.n).slice(0, 8), text: String(q.text).slice(0, 4000),
   ...(Number(q.marks) > 0 ? { marks: Number(q.marks) } : {}), ...(Array.isArray(q.options) && q.options.length ? { options: (q.options as unknown[]).map(String).slice(0, 8) } : {}), ...(/\[diagram\]/i.test(String(q.text)) ? { figure: true } : {}) }));
-/** Merge questions found in pieces/pages: the same number again keeps the fuller text. */
-function merge(lists: Row[][]) {
-  const byN = new Map<string, Row>();
-  for (const l of lists) for (const q of l || []) {
-    if (typeof q?.text !== "string" || q.text.trim().length <= 3) continue;
-    const n = String(q.n ?? "").trim() || `#${byN.size + 1}`; const cur = byN.get(n);
-    if (!cur || String(cur.text).length < q.text.length) byN.set(n, { ...q, n });
-  }
-  return [...byN.values()];
-}
 /** A saved answer, or (when allowed) a new one. */
 export async function solve(env: AiEnv, a: { paper_id: string; q: Q; subject?: string; level?: string; make?: boolean }) {
   await ensure(env.DB);
@@ -262,7 +260,9 @@ Reply with ONLY a JSON object:
 - "options" only for multiple-choice questions; "marks" only if printed.
 - Write maths with ordinary characters (x², √2, π). If the page has a diagram, add "[diagram]" where it appears.
 - Leave out instructions, headers and page numbers. If the page has no questions, reply {"questions": []}.
-- If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.`;
+- If the paper prints each question twice (Hindi and English), list it ONCE in English, with the English options; use Hindi only when there is no English.
+- If the page STARTS with the end of a question from the previous page (its remaining options or text, with no question
+  number of its own), put that first, as {"n": "cont", "text": "the remaining text, or empty", "options": ["c) ...", "d) ..."]}.`;
 
 async function readPage(env: AiEnv, img: string): Promise<{ rows: Row[]; model: string }> {
   const errs: string[] = [];
