@@ -25,6 +25,10 @@
     // "container": uploads and the admin tools run in the heavy container below; anything else: on the Vercel copy
     "HEAVY_VIA": "vercel"
   },
+  // the heavy container: the same Next app on plain Node (MuPDF, sharp), woken on demand, asleep after 4 idle minutes
+  "containers": [{ "class_name": "Heavy", "image": "./heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 3 }],
+  "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
+  "migrations": [{ "tag": "heavy-v1", "new_sqlite_classes": ["Heavy"] }],
   "observability": { "enabled": true },
   // previews of a version before it goes live (site-preview.yml): dev-rewind-site.rkritesh2580.workers.dev
   "preview_urls": true
