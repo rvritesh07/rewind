@@ -26,9 +26,10 @@ async function ask(): Promise<PlusState | null> {
   const v = { until: j.until || 0, plan: j.plan ?? null }; savePlus(s.user.id, v); return active(v);
 }
 
-/** Plus right now for whoever is signed in (null: none, or signed out). `force` skips the 6-hour memory. */
-export function usePlus(force = false): PlusState | null {
-  const [s, set] = useState<PlusState | null>(null);
+/** Plus right now for whoever is signed in (null: none, or signed out; undefined: not known yet). `force` skips the
+ *  hour's memory. */
+export function usePlus(force = false): PlusState | null | undefined {
+  const [s, set] = useState<PlusState | null | undefined>(undefined);
   useEffect(() => {
     if (force) { try { localStorage.removeItem(KEY); } catch { /* fine */ } }
     let live = true;

@@ -10,7 +10,13 @@ import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { SITE } from "@/lib/site";
+import { donateOn, PLUS_ON, SITE } from "@/lib/site";
+import { usePlus } from "@/lib/plusClient";
+import Prefs from "./Prefs";
+import PlusOffer from "./PlusOffer";
+import ShareButton from "./ShareButton";
+import { SITE_SHARE } from "@/lib/share";
+import { InfoLink, siteInfo } from "./SiteInfo";
 import type { Lang } from "@/lib/i18n";
 import { startSync } from "@/lib/savedSync";
 
@@ -90,9 +96,14 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   useEffect(() => { if (!sure) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setSure(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [sure]);
   const fresh = useRef(false); // a sign-in happened on this page
   useEffect(() => { if (!sb || !user) return; db.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
-  type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string };
+  type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string; paper_id: string | null; reason: string | null };
   const [reqs, setReqs] = useState<Rq[]>([]);
-  useEffect(() => { if (!sb || !user) return; sb.auth.getSession().then(({ data: s }) => fetch("/api/requests", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).then((d) => setReqs((d.list || []) as Rq[])).catch(() => {}); }, [sb, user]);
+  const reqCall = async (init: RequestInit = {}) => { const tok = (await sb?.auth.getSession())?.data.session?.access_token || ""; return fetch("/api/requests", { ...init, cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` } }); };
+  useEffect(() => { if (!sb || !user) return; reqCall().then((r) => r.json()).then((d) => setReqs((d.list || []) as Rq[])).catch(() => {}); }, [sb, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  // remove one request (or all) from this list; the team still sees them. Put back if the server says no.
+  const clearReqs = (ids: string[]) => { const before = reqs; setReqs((r) => r.filter((x) => !ids.includes(x.id)));
+    reqCall({ method: "DELETE", body: JSON.stringify({ ids }) }).then((r) => { if (!r.ok) throw new Error(); }).catch(() => setReqs(before)); };
+  const plus = usePlus();
 
   useEffect(() => {
     if (!sb) { setUser(null); return; } startSync();
@@ -217,15 +228,34 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
         )}
       </details>
 
+      {PLUS_ON && plus === null && <PlusOffer lang={lang} />}
+
+      {/* hidden when there's nothing asked for; an added paper opens from here, a declined one says why */}
       {reqs.length > 0 && <details className="ac-card ac-sec ac-fold">
         <summary><h2>{lang === "hi" ? "आपके अनुरोध" : "Papers you asked for"}</h2><span className="ac-count">{reqs.length}</span><i aria-hidden="true" /></summary>
-        <ul className="ac-list">{reqs.map((r) => <li key={r.id}><div><b>{[r.subject, r.year].filter(Boolean).join(" ")}</b><small>{[r.body, r.course].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}</small></div>
-          <span className={`ac-st ${r.status === "done" ? "on" : ""}`}>{r.status === "done" ? (lang === "hi" ? "जोड़ दिया" : "Added") : r.status === "dismissed" ? (lang === "hi" ? "नहीं मिला" : "Couldn’t find it") : (lang === "hi" ? "ढूँढ रहे हैं" : "Looking for it")}</span></li>)}</ul>
-        {reqs.some((r) => r.status === "done") && <p className="ac-empty"><Link href="/papers">{lang === "hi" ? "पेपर खोजें" : "Find it in papers"} →</Link></p>}
+        <ul className="ac-list rq-list">{reqs.map((r) => {
+          const title = [r.subject, r.year].filter(Boolean).join(" "), sub = <small>{[r.body, r.course].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}</small>;
+          const open = r.status === "done" && r.paper_id;
+          return <li key={r.id}>
+            {open ? <Link href={`/paper/${r.paper_id}`} prefetch={false}><b>{title}</b>{sub}</Link>
+              : <div><b>{title}</b>{sub}{r.status === "dismissed" && <p className="rq-why">{r.reason || (lang === "hi" ? "यह पेपर हमें कहीं नहीं मिला।" : "We couldn’t find this paper anywhere.")}</p>}</div>}
+            <span className={`ac-st ${r.status === "done" ? "on" : r.status === "dismissed" ? "no" : ""}`}>{open ? (lang === "hi" ? "देखें" : "View") : r.status === "done" ? (lang === "hi" ? "जोड़ दिया" : "Added") : r.status === "dismissed" ? (lang === "hi" ? "नहीं मिला" : "Not found") : (lang === "hi" ? "ढूँढ रहे हैं" : "Looking")}</span>
+            <button type="button" className="rq-x" aria-label={lang === "hi" ? `${title} हटाएँ` : `Remove ${title}`} onClick={() => clearReqs([r.id])}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+          </li>; })}</ul>
+        {reqs.length > 1 && <button type="button" className="rq-clear" onClick={() => clearReqs(reqs.map((r) => r.id))}>{lang === "hi" ? "सब हटाएँ" : "Clear all"}</button>}
       </details>}
 
-      <button type="button" className="ac-card ac-row" onClick={() => window.dispatchEvent(new Event("rw:menu"))}>{lang === "hi" ? "सेटिंग्स और बाकी सब" : "Settings & more"}
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+      {/* settings open right here, like the other sections, instead of a sheet from the bottom */}
+      <details className="ac-card ac-sec ac-fold ac-set">
+        <summary><h2>{lang === "hi" ? "सेटिंग्स और बाकी सब" : "Settings & more"}</h2><i aria-hidden="true" /></summary>
+        <div className="ac-prefs"><Prefs lang={lang} /></div>
+        <nav className="ac-links" aria-label={lang === "hi" ? "और" : "More"}>
+          <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}<i aria-hidden="true" /></Link>
+          <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
+          {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
+        </nav>
+        <nav className="ac-info" aria-label={lang === "hi" ? "साइट जानकारी" : "About the site"}>{siteInfo(lang).map((l) => <InfoLink key={l.href} {...l} />)}</nav>
+      </details>
 
       <details className="ac-card ac-sec ac-fold ac-danger">
         <summary>{t.danger}<i aria-hidden="true" /></summary>

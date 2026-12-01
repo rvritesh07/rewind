@@ -2,12 +2,14 @@
 // The plans and the Razorpay checkout. Signed out → sign in first. Before Plus opens (PLUS_ON off) the buttons say
 // "Coming soon"; the team can still try the checkout with test keys at /plus?try=1.
 // On Plus: the plan you have shows as "Current plan"; with the exam pass the monthly plan is hidden (it's the longer one).
-import { useEffect, useState } from "react";
+// After a UPI app (or closing the checkout), the page asks Razorpay where the payment stands for a short while, like
+// shopping apps do: paid → Plus switches on; declined → "Payment failed" with Try again; nothing yet → a calm note.
+import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
 
-type Rzp = { open: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
+type Rzp = { open: () => void; close: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => Rzp } }
 
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
@@ -26,11 +28,37 @@ export default function PlusPlans() {
   const [open, setOpen] = useState(PLUS_ON);
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [msg, setMsg] = useState("");
+  // the checkout in progress, and what the page shows while it checks: "checking", or a declined payment's reason
+  const live = useRef<{ order: string; token: string; uid: string; plan: PlanId; rzp: Rzp; done: boolean; polling: boolean; shown: boolean } | null>(null);
+  const [check, setCheck] = useState<{ plan: PlanId; state: "checking" | "failed"; reason?: string } | null>(null);
+
+  const finish = () => { const l = live.current; if (l) { l.done = true; try { l.rzp.close(); } catch { /* already closed */ } } live.current = null; setBusy(null); };
+  const failed = (plan: PlanId, reason?: string) => { finish(); setCheck({ plan, state: "failed", reason }); };
+  // asks every 2.5 s for about 25 s. `shown`: the checkout was closed, so the student waits on our screen
+  const poll = async (shown: boolean) => {
+    const l = live.current; if (!l || l.done) return;
+    if (shown && !l.shown) { l.shown = true; setCheck({ plan: l.plan, state: "checking" }); }
+    if (l.polling) return; l.polling = true;
+    for (let i = 0; i < 10 && !l.done; i++) {
+      const j = await fetch(`/api/plus/order?id=${encodeURIComponent(l.order)}`, { headers: { authorization: `Bearer ${l.token}` }, cache: "no-store" }).then((r) => r.json()).catch(() => ({})) as { state?: string; until?: number; plan?: string | null; reason?: string };
+      if (l.done) return;
+      if (j.state === "paid" && j.until) { finish(); setCheck(null); savePlus(l.uid, { until: j.until, plan: j.plan ?? l.plan }); return; } // PlusCheer celebrates
+      if (j.state === "failed") { failed(l.plan, j.reason); return; }
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+    l.polling = false;
+    if (live.current === l && l.shown) { finish(); setCheck(null); setMsg(LATE); } // nothing final: the webhook still switches Plus on if it was paid
+  };
+  // coming back from the UPI app while the checkout is open: check at once instead of waiting on Razorpay's screen
+  useEffect(() => {
+    const back = () => { if (document.visibilityState === "visible" && live.current && !live.current.done) void poll(false); };
+    document.addEventListener("visibilitychange", back); return () => document.removeEventListener("visibilitychange", back);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (!PLUS_ON && new URLSearchParams(location.search).has("try")) setOpen(true); }, []);
 
   const buy = async (plan: PlanId) => {
-    if (busy) return; setMsg("");
+    if (busy) return; setMsg(""); setCheck(null);
     const me = await signedIn();
     if (!me) { location.href = `/account?mode=signin&next=${encodeURIComponent(location.pathname + location.search)}`; return; }
     setBusy(plan);
@@ -40,8 +68,11 @@ export default function PlusPlans() {
       if (!r.ok || !o.order || !window.Razorpay) throw new Error(o.error || "Payments are busy. Please try again.");
       const rzp = new window.Razorpay({
         key: o.key, order_id: o.order, amount: o.amount, currency: "INR", name: o.name, description: `Plus · ${o.plan}`,
-        prefill: { email: me.email }, theme: { color: "#2F6BEA" }, modal: { ondismiss: () => setBusy(null) },
+        prefill: { email: me.email }, theme: { color: "#2F6BEA" },
+        // closed without finishing: it may still have gone through (or been declined) in the UPI app, so look before giving up
+        modal: { ondismiss: () => void poll(true) },
         handler: async (p: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+          if (live.current) live.current.done = true; live.current = null;
           try {
             const v = await fetch("/api/plus/verify", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${me.token}` }, body: JSON.stringify({ order: p.razorpay_order_id, payment: p.razorpay_payment_id, signature: p.razorpay_signature }) });
             const j = (await v.json()) as { until?: number; plan?: string | null; error?: string };
@@ -50,7 +81,8 @@ export default function PlusPlans() {
           } catch { setMsg(LATE); } finally { setBusy(null); }
         },
       });
-      rzp.on("payment.failed", (e) => setMsg(e.error?.description || "Payment failed. No money was taken."));
+      rzp.on("payment.failed", (e) => failed(plan, e.error?.description));
+      live.current = { order: o.order, token: me.token, uid: me.uid, plan, rzp, done: false, polling: false, shown: false };
       rzp.open();
     } catch (e) { setMsg((e as Error).message === "checkout" ? "Checkout didn't load. Check your connection and try again." : (e as Error).message); setBusy(null); }
   };
@@ -82,6 +114,23 @@ export default function PlusPlans() {
           </li>);
       })}</ul>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
+      {check && <div className="px-check" role="dialog" aria-modal="true" aria-labelledby="pxc-h" onKeyDown={(e) => { if (e.key === "Escape" && check.state === "failed") setCheck(null); }}>
+        <div className="px-check-card">
+          {check.state === "checking" ? <>
+            <span className="px-spin" aria-hidden="true" />
+            <h2 id="pxc-h">Checking your payment…</h2>
+            <p>This takes a few seconds. Please don&apos;t close this page.</p>
+          </> : <>
+            <span className="px-fail" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></span>
+            <h2 id="pxc-h">Payment failed</h2>
+            <p>{check.reason ? `${check.reason.replace(/\.?$/, ".")} ` : ""}No money was taken. If any was, it comes back to you on its own.</p>
+            <div className="px-check-acts">
+              <button type="button" className="plan-go" autoFocus onClick={() => { const p = check.plan; setCheck(null); void buy(p); }}>Try again</button>
+              <button type="button" className="px-check-x" onClick={() => setCheck(null)}>Not now</button>
+            </div>
+          </>}
+        </div>
+      </div>}
 
     </>
   );

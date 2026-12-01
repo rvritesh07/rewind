@@ -17,7 +17,6 @@ export default function Plus() {
   return (
     <main className="wrap px">
       <header className="px-hero">
-        <span className="plus-chip">Plus</span>
         <h1>Study without limits</h1>
         <p>No ads, no daily limits. Reading papers stays free for everyone.</p>
       </header>

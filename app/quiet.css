@@ -230,7 +230,6 @@ html[data-ui="sky"] .finder-host .opt .sw::before { display: none }
 .qs h2 { font-size: 20px; margin: 0 0 12px }
 .qs h3 { font-size: 13px; font-weight: 600; color: var(--ink-3); margin: 16px 2px 8px; letter-spacing: 0 }
 .qs-box input { width: 100%; height: 48px; padding: 0 16px; border: 1px solid var(--line-2, #E0DDD5); border-radius: 14px; background: var(--surface, #fff); font: 16px var(--f-body); color: var(--ink) }
-.qs-box input:focus { outline: 2px solid var(--ink); outline-offset: 1px }
 .qs-list { list-style: none; margin: 10px 0 0; padding: 0; background: var(--surface, #fff); border: 1px solid var(--line, #ECEAE4); border-radius: 16px; overflow: hidden }
 .qs-list li + li { border-top: 1px solid var(--line, #ECEAE4) }
 .qs-list a { display: grid; gap: 6px; padding: 14px 16px; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent }
@@ -363,16 +362,17 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 /* Info pages: a small sky header with a drawing, "On this page" links, numbered cards, and a help card at the end */
 .info { padding-block: 20px 72px; max-width: 880px }
 .info-top { margin-bottom: 26px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--surface) }
-/* the strip of the sky photo, as on the home page's cards; the drawing rises from its bottom edge on the right */
+/* the strip of the sky photo, as on the home page's cards; the drawing sits on the right, centred top to bottom, with
+   the same gap above, below and to its right */
 .info-art { position: relative; height: 132px; background: url(/sky/sky-day.webp) 60% 62% / max(100%, 900px) auto }
 :root[data-theme="dark"] .info-art { background-image: url(/sky/sky-night.webp) }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .info-art { background-image: url(/sky/sky-night.webp) } }
-.ia { position: absolute; right: 28px; bottom: 0; width: 176px; height: auto; filter: drop-shadow(0 8px 16px rgb(10 40 90 / .18)) }
+.ia { position: absolute; top: 50%; right: 20px; height: 92px; width: auto; transform: translateY(-50%); filter: drop-shadow(0 8px 16px rgb(10 40 90 / .18)) }
 .info-head { padding: 22px 26px 26px; max-width: 640px }
 .info-top h1 { margin: 0; font-size: clamp(26px, 4.4vw, 36px); font-weight: 600; letter-spacing: -.025em; line-height: 1.12 }
 .info-top p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--ink-2) }
 .info-up { display: block; margin-bottom: 8px; font: 500 13px var(--f-body); color: var(--ink-3) }
-@media (max-width: 600px) { .info-art { height: 112px } .ia { width: 150px; right: 18px } .info-head { padding: 18px 20px 22px } }
+@media (max-width: 600px) { .info-art { height: 112px } .ia { height: 78px; right: 17px } .info-head { padding: 18px 20px 22px } }
 .info-toc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -8px -16px 6px; padding: 2px 16px 6px }
 .info-toc::-webkit-scrollbar { display: none }
 @media (min-width: 700px) { .info-toc { flex-wrap: wrap; overflow: visible; margin: -8px 0 6px; padding: 2px 0 6px } }
@@ -447,3 +447,46 @@ html[data-ui="sky"] .pr-foot > .sv-btn[aria-pressed="true"] { color: #141B34; ba
 .ptext summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--ink) }
 .ptext ol { margin: 10px 0 0; padding-left: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-2); white-space: pre-wrap }
 .ptext ol b { color: var(--ink); font-weight: 600 }
+
+/* every search box, when tapped: a soft lift (a gentle shadow) instead of a dark ring. The border stays as it was; the
+   caret and the shadow show the box is active. Covers the home search, the header/papers search, the finder's filter
+   and a subject's question search. */
+html[data-ui="sky"] .sky-ask:focus-within { border-color: var(--sk-line); box-shadow: 0 10px 28px -8px rgb(14 26 44 / .22), 0 1px 3px rgb(14 26 44 / .06) }
+html[data-ui="sky"] .big-search:focus-within, html[data-ui="sky"] main:not(.sky-home) .big-search:focus-within,
+.qs-box input:focus, .pf-filter input:focus { outline: 0; border-color: var(--line); box-shadow: 0 8px 24px -8px rgb(14 26 44 / .2), 0 1px 3px rgb(14 26 44 / .06) }
+.pf-filter input:focus { border-color: var(--sk-line) }
+
+/* Saved, when empty: a small card with the sky strip and a drawing, two short lines and one button */
+.sv-none { max-width: 460px; margin: 8px auto 0; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--surface); text-align: center }
+.sv-none .info-art { height: 132px; display: grid; place-items: center }
+.sv-art { height: 92px; width: auto; filter: drop-shadow(0 8px 16px rgb(10 40 90 / .18)) }
+.sv-none-b { padding: 20px 24px 24px }
+.sv-none-b h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
+.sv-none-b p { margin: 6px auto 0; max-width: 300px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2) }
+.sv-none-b .sv-cta { margin-top: 18px; min-width: 160px; justify-content: center }
+
+/* "Get Rewind Plus" row (header menu, account page): a soft yellow card with the Plus star */
+.plus-offer { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--ink);
+  background: color-mix(in srgb, #FFD43B 20%, var(--surface)); border: 1px solid color-mix(in srgb, #FFD43B 55%, var(--line)) }
+.plus-offer-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #FFD43B; color: #141B34 }
+.plus-offer-t { flex: 1; min-width: 0 } .plus-offer-t b { display: block; font-size: 15px; font-weight: 600 } .plus-offer-t small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-2) }
+.plus-offer-go { flex: none; color: var(--ink-3) }
+.plus-offer:active { transform: scale(.99) }
+@media (hover: hover) { .plus-offer:hover { background: color-mix(in srgb, #FFD43B 30%, var(--surface)) } }
+.ac-in .plus-offer { margin: 0 }
+
+/* account: "Papers you asked for" — a declined one says why in a small note; × removes a row, "Clear all" removes all */
+.rq-list li > a, .rq-list li > div { padding: 12px 2px }
+.rq-why { margin: 7px 0 0; padding: 7px 10px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; line-height: 1.45; color: var(--ink-2); white-space: normal }
+.ac-st.no { background: var(--surface-2); color: var(--ink-2) }
+.rq-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer }
+.rq-x:active { background: var(--surface-2) } @media (hover: hover) { .rq-x:hover { background: var(--surface-2); color: var(--ink) } }
+.ac-fold > .rq-clear { display: block; margin-top: -8px; padding: 6px 0; border: 0; background: none; font: 600 13.5px var(--f-body); color: var(--ink-2); cursor: pointer }
+/* account: "Settings & more" dropdown */
+.ac-prefs { display: grid; gap: 12px; padding-top: 2px }
+.ac-links { display: grid; border-top: 1px solid var(--line); padding-top: 4px }
+.ac-links > a, .ac-links > .ac-link-btn { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border: 0; background: none; font: 600 15px var(--f-body); color: var(--ink); text-decoration: none; text-align: left; cursor: pointer }
+.ac-links > * + * { border-top: 1px solid var(--line) !important }
+.ac-links i { width: 8px; height: 8px; border-right: 2px solid var(--ink-3); border-top: 2px solid var(--ink-3); transform: rotate(45deg) }
+.ac-info { display: flex; flex-wrap: wrap; gap: 2px 4px; padding-top: 10px; border-top: 1px solid var(--line) }
+.ac-info a { padding: 6px 8px 6px 0; font: 500 13px var(--f-body); color: var(--ink-2); text-decoration: none }

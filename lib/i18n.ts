@@ -19,7 +19,7 @@ const en = {
   none: "No papers match that yet", noneSub: "Check the spelling, or try fewer words.",
   details: "Paper details", session: "Session", language: "Language", other: "Other years", more: "More papers for this subject",
   pdfHere: "On a phone? Use “Open full screen” for the best view.",
-  savedTitle: "Saved papers", syncLink: "Sign in to sync", syncedLink: "Synced to your account", savedEmpty: "Nothing saved yet", savedEmptySub: "Tap the bookmark on any paper to keep it here for revision.",
+  savedTitle: "Saved papers", syncLink: "Sign in to sync", syncedLink: "Synced to your account", savedEmpty: "No saved papers", savedEmptySub: "Tap the bookmark on any paper to keep it here.",
   empty: "No papers yet", emptySub: "Papers appear here as soon as they are uploaded from the admin panel.",
   footer: "Question papers belong to their respective boards and universities.",
 };
@@ -43,7 +43,7 @@ const hi: typeof en = {
   none: "अभी कोई पेपर नहीं मिला", noneSub: "वर्तनी जाँचें, या कम शब्दों में खोजें।",
   details: "पेपर की जानकारी", session: "सत्र", language: "भाषा", other: "दूसरे वर्ष", more: "इस विषय के और पेपर",
   pdfHere: "फ़ोन पर? बेहतर देखने के लिए “पूरी स्क्रीन में खोलें” दबाएँ।",
-  savedTitle: "सेव किए गए पेपर", syncLink: "सिंक के लिए साइन इन करें", syncedLink: "आपके अकाउंट में सिंक है", savedEmpty: "अभी कुछ सेव नहीं है", savedEmptySub: "किसी भी पेपर पर बुकमार्क दबाएँ, वह यहाँ दिखेगा।",
+  savedTitle: "सेव किए गए पेपर", syncLink: "सिंक के लिए साइन इन करें", syncedLink: "आपके अकाउंट में सिंक है", savedEmpty: "कोई पेपर सेव नहीं", savedEmptySub: "किसी पेपर पर बुकमार्क दबाएँ, वह यहाँ दिखेगा।",
   empty: "अभी कोई पेपर नहीं", emptySub: "एडमिन पैनल से अपलोड होते ही पेपर यहाँ दिखेंगे।",
   footer: "प्रश्न पत्र संबंधित बोर्ड और विश्वविद्यालयों के हैं।",
 };

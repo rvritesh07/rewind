@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS crawl_items (id TEXT PRIMARY KEY, source_id TEXT, url
   suggested TEXT NOT NULL DEFAULT '{}', file_path TEXT, file_size INTEGER, paper_id TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), content TEXT, uploaded_by TEXT);
 CREATE TABLE IF NOT EXISTS paper_requests (id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), user_id TEXT, body TEXT NOT NULL, course TEXT, semester TEXT, subject TEXT NOT NULL,
-  year TEXT, note TEXT, status TEXT NOT NULL DEFAULT 'open');
+  year TEXT, note TEXT, status TEXT NOT NULL DEFAULT 'open', paper_id TEXT, reason TEXT, hidden INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS saved_papers (user_id TEXT NOT NULL, paper_id TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY (user_id, paper_id));
 CREATE TABLE IF NOT EXISTS admins (user_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS search_log (id INTEGER PRIMARY KEY, q TEXT NOT NULL, results INTEGER NOT NULL, lang TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
@@ -38,6 +38,7 @@ CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at)
 CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
 CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
 CREATE INDEX IF NOT EXISTS requests_status ON paper_requests(status, created_at);
+CREATE INDEX IF NOT EXISTS requests_user ON paper_requests(user_id, created_at);
 CREATE INDEX IF NOT EXISTS search_log_time ON search_log(created_at);
 
 -- The same "paper catalog" the site reads in Supabase: every paper with its subject, course, board and category,

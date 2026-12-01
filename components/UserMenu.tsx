@@ -4,15 +4,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "@/components/Link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
-import { donateOn } from "@/lib/site";
-import { pickedLook, setLook, type LookPick } from "@/lib/theme";
-import { openNotify, pushOn, pushSupported, turnOff } from "@/lib/push";
+import { donateOn, PLUS_ON } from "@/lib/site";
+import Prefs from "./Prefs";
+import PlusOffer from "./PlusOffer";
 import ShareButton from "./ShareButton";
 import { useSheetDrag } from "./sheetDrag";
 import { SITE_SHARE } from "@/lib/share";
@@ -22,8 +22,8 @@ import { InfoLink, siteInfo, siteNote } from "./SiteInfo";
 
 
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "Create account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", language: "Language", look: "Look", lookName: { auto: "Auto", day: "Day", sunset: "Dusk", night: "Night" }, notif: "Notifications", nOn: "On", nOff: "Off", lookTip: { auto: "Day sky by day, evening sky after 5 pm.", day: "Always the bright day sky and light pages.", sunset: "Always the evening sky and light pages.", night: "Always the night sky and dark pages — easy on the eyes." }, out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", language: "भाषा", look: "लुक", lookName: { auto: "ऑटो", day: "दिन", sunset: "शाम", night: "रात" }, notif: "नोटिफ़िकेशन", nOn: "चालू", nOff: "बंद", lookTip: { auto: "दिन में दिन का आसमान, शाम 5 बजे के बाद शाम का।", day: "हमेशा दिन का आसमान और लाइट पेज।", sunset: "हमेशा शाम का आसमान और लाइट पेज।", night: "हमेशा रात का आसमान और डार्क पेज — आँखों के लिए आरामदायक।" }, out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "Create account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", out: "Sign out", synced: "Synced" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", out: "साइन आउट", synced: "सिंक" },
 };
 
 const I = {
@@ -46,17 +46,9 @@ const I = {
 const Ic = ({ d }: { d: React.JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
 export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; i?: string } | null }) {
-  const t = T[lang]; const router = useRouter(); const path = usePathname(); const { ids } = useSaved();
+  const t = T[lang]; const path = usePathname(); const { ids } = useSaved();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  // the moon switch shows what is on screen now and flips it; "Auto" goes back to the phone + clock
-  const [look, setLookS] = useState<LookPick>(null);
-  useEffect(() => { setLookS(pickedLook()); }, [open]);
-  const chooseLook = (x: LookPick) => { setLookS(x); setLook(x); };
-  // notifications for this phone: on/off (switching on runs the app-wide flow — the phone's Allow box, or how to allow)
-  const [notif, setNotif] = useState<boolean | null>(null);
-  useEffect(() => { setNotif(pushSupported() ? pushOn() : null); }, [open]);
-  const chooseNotif = (on: boolean) => { if (on) { setOpen(false); openNotify(); } else { setNotif(false); void turnOff(); } };
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -90,8 +82,6 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
   }, [open]);
   const { close: glide } = useSheetDrag(panel, panel, () => setOpen(false), open, () => scrim.current);
   useEffect(() => { setOpen(false); }, [path]);
-  // other screens can open this menu (the account page's "Settings & more" row)
-  useEffect(() => { const o = () => setOpen(true); addEventListener("rw:menu", o); return () => removeEventListener("rw:menu", o); }, []);
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
@@ -103,7 +93,6 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); };
   }, [open]);
 
-  const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
   const signOut = async () => { await supabase()?.auth.signOut(); setOpen(false); };
   const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
@@ -153,6 +142,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
         </div>
 
 
+        {PLUS_ON && plus === null && <PlusOffer lang={lang} onClick={() => setOpen(false)} />}
         <nav className="um-list" aria-label={t.menu}>
           {user && <Link href="/account"><Ic d={I.user} /><span>{t.account}</span><i><Ic d={I.chev} /></i></Link>}
           <Link href="/saved" className="um-dup"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
@@ -164,21 +154,8 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
 
         <div className="um-prefs">
           <span className="um-lbl">{t.prefs}</span>
-          {notif !== null && <div className="um-row"><span>{t.notif}</span>
-            <div className="um-seg" role="group" aria-label={t.notif}>
-              <button type="button" aria-pressed={notif} onClick={() => chooseNotif(true)}>{t.nOn}</button>
-              <button type="button" aria-pressed={!notif} onClick={() => chooseNotif(false)}>{t.nOff}</button>
-            </div></div>}
-          <div className="um-row"><span>{t.language}</span>
-            <div className="um-seg" role="group" aria-label={t.language}>
-              <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
-              <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>हिंदी</button>
-            </div></div>
-          <div className="um-row um-look-row"><span>{t.look}</span>
-            <div className="um-seg um-look" role="group" aria-label={t.look}>
-              {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]}>
-                <i className={`lk lk-${x || "auto"}`} aria-hidden="true" />{t.lookName[x || "auto"]}</button>)}
-            </div></div>
+          {/* mounted again each time the menu opens, so it shows what is set right now */}
+          <Prefs key={String(open)} lang={lang} onNotify={() => setOpen(false)} />
         </div>
 
         {!installed && <div className="um-app sm">

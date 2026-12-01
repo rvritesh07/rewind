@@ -1,10 +1,12 @@
 "use client";
-// Paper requests from students, most asked first. Mark them done once the paper is on the site.
+// Paper requests from students, most asked first. Mark them done once the paper is on the site (with its link, so the
+// student can open it from their account), or dismiss them with a short reason the student sees.
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { fmtDate } from "./shared";
 
-type Req = { id: string; created_at: string; body: string; course: string | null; semester: string | null; subject: string; year: string | null; note: string | null; status: string };
+type Req = { id: string; created_at: string; body: string; course: string | null; semester: string | null; subject: string; year: string | null; note: string | null; status: string; paper_id?: string | null; reason?: string | null };
+const REASONS = ["Not released by the board yet", "Couldn't find it anywhere", "Exam not held that year", "We only post question papers"];
 const key = (r: Req) => [r.body, r.course, r.semester, r.subject, r.year].map((x) => (x || "").toLowerCase().replace(/[^a-z0-9]/g, "")).join("|");
 
 export default function Requests() {
@@ -13,7 +15,13 @@ export default function Requests() {
   const call = async (init: RequestInit = {}, q = "?all=1") => { const tok = (await sb?.auth.getSession())?.data.session?.access_token; return fetch(`/api/requests${q}`, { ...init, cache: "no-store", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) } }).then((r) => r.json()); };
   const load = () => { call().then((d) => setRows((d.list || []) as Req[])).catch(() => setRows([])); };
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const mark = async (ids: string[], status: string) => { await call({ method: "PATCH", body: JSON.stringify({ ids, status }) }, ""); load(); window.dispatchEvent(new Event("rw:inbox")); };
+  // the card being answered: "done" asks for the paper's link, "dismissed" for a reason
+  const [ask, setAsk] = useState<{ id: string; status: "done" | "dismissed"; text: string; err?: string } | null>(null);
+  const mark = async (ids: string[], status: string, extra: { paper?: string; reason?: string } = {}) => {
+    const r = await call({ method: "PATCH", body: JSON.stringify({ ids, status, ...extra }) }, "");
+    if (r?.error) { setAsk((a) => a && { ...a, err: r.error }); return; }
+    setAsk(null); load(); window.dispatchEvent(new Event("rw:inbox"));
+  };
   if (!rows) return <div className="panel"><p className="hint">Loading…</p></div>;
   const list = rows.filter((r) => show === "all" || r.status === "open");
   const groups = [...list.reduce((m, r) => { const k = key(r); const g = m.get(k); g ? g.push(r) : m.set(k, [r]); return m; }, new Map<string, Req[]>()).values()].sort((a, b) => b.length - a.length);
@@ -39,10 +47,18 @@ export default function Requests() {
             {g.filter((x) => x.note).map((x) => <p key={x.id} className="req-note">“{x.note}”</p>)}
             <div className="req-act">
               <a className="btn btn-sm btn-ghost" href={`/papers?q=${encodeURIComponent(q)}`} target="_blank" rel="noopener">Search the site ↗</a>
-              {r.status === "open" && <><button className="btn btn-sm btn-ok" onClick={() => mark(g.map((x) => x.id), "done")}>Mark as added</button>
-                <button className="btn btn-sm btn-ghost" onClick={() => mark(g.map((x) => x.id), "dismissed")}>Dismiss</button></>}
+              {r.status === "open" && ask?.id !== r.id && <><button className="btn btn-sm btn-ok" onClick={() => setAsk({ id: r.id, status: "done", text: "" })}>Mark as added</button>
+                <button className="btn btn-sm btn-ghost" onClick={() => setAsk({ id: r.id, status: "dismissed", text: "" })}>Dismiss</button></>}
               {r.status !== "open" && <button className="btn btn-sm btn-ghost" onClick={() => mark(g.map((x) => x.id), "open")}>Reopen</button>}
             </div>
+            {r.status !== "open" && (r.paper_id || r.reason) && <p className="hint" style={{ margin: 0 }}>{r.paper_id ? <a href={`/paper/${r.paper_id}`} target="_blank" rel="noopener">The paper ↗</a> : `Reason: ${r.reason}`}</p>}
+            {ask?.id === r.id && <form className="req-ask" style={{ display: "grid", gap: 8 }} onSubmit={(e) => { e.preventDefault(); mark(g.map((x) => x.id), ask.status, ask.status === "done" ? { paper: ask.text } : { reason: ask.text }); }}>
+              {ask.status === "dismissed" && <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{REASONS.map((x) => <button key={x} type="button" className="btn btn-sm btn-ghost" aria-pressed={ask.text === x} onClick={() => setAsk({ ...ask, text: x })}>{x}</button>)}</div>}
+              <input className="input" autoFocus value={ask.text} maxLength={200} onChange={(e) => setAsk({ ...ask, text: e.target.value, err: undefined })}
+                placeholder={ask.status === "done" ? "Paste the paper's link (so the student can open it) — optional" : "Why — the student sees this (optional)"} />
+              {ask.err && <p className="hint" style={{ margin: 0, color: "#B42318" }}>{ask.err}</p>}
+              <div style={{ display: "flex", gap: 8 }}><button className={`btn btn-sm ${ask.status === "done" ? "btn-ok" : ""}`}>{ask.status === "done" ? "Mark as added" : "Dismiss"}</button><button type="button" className="btn btn-sm btn-ghost" onClick={() => setAsk(null)}>Cancel</button></div>
+            </form>}
           </div>); })}</div>
       )}
     </div>

@@ -1,7 +1,6 @@
 /* Rewind Plus: a quiet pricing page. One hero line, the plans, what's included, the fine print. */
 .px { max-width: 720px; padding-top: 28px; padding-bottom: 56px }
 .px-hero { margin-bottom: 26px }
-.px-hero .plus-chip { margin: 0 0 14px; height: 24px; padding: 0 11px; font-size: 12px }
 .px-hero h1 { margin: 0; font-size: clamp(30px, 6vw, 42px); line-height: 1.08; letter-spacing: -.025em }
 .px-hero p { margin: 10px 0 0; font-size: 16px; color: var(--ink-2); line-height: 1.5 }
 
@@ -37,3 +36,18 @@
 .px-perks b { display: block; font-size: 15px } .px-perks small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.45 }
 .px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, #2F6BEA 12%, var(--surface)); color: #2F6BEA }
 .px-fine { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.6 }
+
+/* after the UPI app: "Checking your payment…", then "Payment failed" with Try again (a card over the page) */
+.px-check { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgb(14 20 36 / .45); animation: pxc-in .18s ease both }
+.px-check-card { width: min(100%, 360px); display: grid; justify-items: center; gap: 6px; padding: 28px 24px 22px; border-radius: 24px; background: var(--surface); text-align: center; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .4) }
+.px-check-card h2 { margin: 10px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
+.px-check-card p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2) }
+.px-spin { width: 44px; height: 44px; border-radius: 50%; border: 3.5px solid var(--surface-2); border-top-color: #2F6BEA; animation: pxc-spin .8s linear infinite }
+.px-fail { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #FDECEA; color: #C4320A }
+:root[data-theme="dark"] .px-fail { background: rgb(196 50 10 / .2); color: #FF8A70 }
+.px-check-acts { width: 100%; display: grid; gap: 4px; margin-top: 14px }
+.px-check-acts .plan-go { margin: 0; width: 100% }
+.px-check-x { height: 42px; border: 0; background: none; font: 600 14.5px var(--f-body); color: var(--ink-2); cursor: pointer }
+@keyframes pxc-spin { to { transform: rotate(360deg) } }
+@keyframes pxc-in { from { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .px-spin { animation-duration: 2.4s } .px-check { animation: none } }
