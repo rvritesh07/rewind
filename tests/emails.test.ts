@@ -7,8 +7,8 @@ test("every email renders with its picture, title and a plain-text copy", () => 
   for (const [k, e] of Object.entries(SAMPLES)) {
     const h = renderEmail(e, "https://x.test");
     assert.ok(h.includes(`https://x.test/email/${e.hero}`), k);
-    assert.ok(h.includes("rewind<span"), k);
-    assert.ok(renderText(e).includes(e.title), k);
+    assert.ok(h.includes("rewind<span") && h.includes("Unsubscribe"), k);
+    assert.ok(renderText(e).includes(e.title[0]), k);
   }
 });
 test("what a student typed can't break the email", () => {
