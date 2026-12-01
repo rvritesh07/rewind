@@ -17,6 +17,7 @@ import SkyScene from "./SkyScene";
 import SkySearch from "./SkySearch";
 import SkyFinder from "./SkyFinder";
 import "./sky.css";
+import { listPaths } from "@/lib/listPath";
 
 const SHARE_SVG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
 // the two cards' sky strips: a small frosted podium (leaderboard) and a paper plane carrying a paper along its trail
@@ -71,11 +72,11 @@ const ChipsHold = () => <nav className="sky-quick" aria-hidden="true"><span clas
 // with the most papers; QuickChips puts this student's own recent classes first
 async function Chips({ lang }: { lang: Lang }) {
   const [packed, pop] = await Promise.all([getFacetsPacked(), popularSubjects()]);
-  const facets = unpackFacets(packed);
+  const facets = unpackFacets(packed); const paths = listPaths(facets);
   const cls = new Map<string, { key: string; href: string; label: string; n: number; d: number }>();
   for (const f of facets) {
     const key = `${f.body_id}|${f.program_id}`; const x = cls.get(key);
-    if (x) x.n += f.n; else cls.set(key, { key, href: `/papers?body=${f.body_id}&program=${f.program_id}`, label: classLabel(f.body_short || f.body, loc(lang, f.program, f.program_hi)), n: f.n, d: 0 });
+    if (x) x.n += f.n; else cls.set(key, { key, href: paths.path({ body: f.body_id, program: f.program_id }) || `/papers?body=${f.body_id}&program=${f.program_id}`, label: classLabel(f.body_short || f.body, loc(lang, f.program, f.program_hi)), n: f.n, d: 0 });
   }
   const subjClass = new Map(facets.map((f) => [f.subject_id, `${f.body_id}|${f.program_id}`]));
   for (const p of pop) { const c = cls.get(subjClass.get(p.s) || ""); if (c) c.d += p.d; }

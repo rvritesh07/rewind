@@ -9,7 +9,7 @@ import { BackButton, PaperBar, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
-import { getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
+import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
 import PdfPages from "@/components/PdfPages";
 import DownloadGate from "@/components/DownloadGate";
@@ -19,6 +19,8 @@ import { DICT } from "@/lib/i18n";
 import { bodyLabel, classLabel, fmtSize, loc, paperTitle, slug } from "@/lib/util";
 import { SITE, donateOn } from "@/lib/site";
 import { paperQuestions } from "@/lib/paperText";
+import { listPaths } from "@/lib/listPath";
+import { unpackFacets } from "@/lib/facetPack";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,8 @@ export default async function PaperPage(
   const p = await getPaper(params.id);
   if (!p) notFound();
   const lang = await getLang();const t = DICT[lang];
+  const P = listPaths(unpackFacets(await getFacetsPacked()));
+  const toList = (ids: { body: string; program?: string }) => P.path(ids) || `/papers?body=${ids.body}${ids.program ? `&program=${ids.program}` : ""}`;
   const [related, uploader, sameYear] = await Promise.all([getRelated(p.id, 40), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
   const [content, qtext] = await Promise.all([p.has_content ? getPaperContent(p.id) : null, p.has_content ? null : paperQuestions(p.id)]);
   const url = p.file_path ? fileUrl(p.file_path) : null;
@@ -68,8 +72,8 @@ export default async function PaperPage(
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url } };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: p.category, item: `${SITE.url}/papers?category=${p.category_id}` },
-    { "@type": "ListItem", position: 2, name: p.body_short || p.body, item: `${SITE.url}/papers?body=${p.body_id}` },
-    { "@type": "ListItem", position: 3, name: p.program, item: `${SITE.url}/papers?body=${p.body_id}&program=${p.program_id}` },
+    { "@type": "ListItem", position: 2, name: p.body_short || p.body, item: `${SITE.url}${toList({ body: p.body_id })}` },
+    { "@type": "ListItem", position: 3, name: p.program, item: `${SITE.url}${toList({ body: p.body_id, program: p.program_id })}` },
     { "@type": "ListItem", position: 4, name: `${p.subject} ${p.year}` }] };
   const share = paperShare(paperTitle(p), `${SITE.url}/paper/${p.id}`);
   const SHR = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
@@ -79,10 +83,10 @@ export default async function PaperPage(
       <DownloadGate paper={p.id} file={!!url} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
       <div className="ptopbar">
-        <BackButton to={`/papers?body=${p.body_id}&program=${p.program_id}`} label={hi ? "वापस" : "Back"} />
+        <BackButton to={toList({ body: p.body_id, program: p.program_id })} label={hi ? "वापस" : "Back"} />
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
-          <Link href={`/papers?body=${p.body_id}`}>{p.body_short || bodyLabel(lang, p)}</Link>›
+          <Link href={toList({ body: p.body_id })}>{p.body_short || bodyLabel(lang, p)}</Link>›
           <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
         </nav>
         <ShareButton data={share} hi={hi} className="circ" label={hi ? "शेयर करें" : "Share"}>{SHR}</ShareButton>

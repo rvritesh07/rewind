@@ -5,6 +5,7 @@ import { DICT, type Lang } from "@/lib/i18n";
 import { loc, bodyLabel } from "@/lib/util";
 import { donateOn } from "@/lib/site";
 import { InfoLink, siteInfo, siteNote } from "./SiteInfo";
+import { listPaths } from "@/lib/listPath";
 
 export default function Footer({ cats, facets, lang }: { cats: Category[]; facets: Facet[]; lang: Lang }) {
   const t = DICT[lang];
@@ -19,7 +20,7 @@ export default function Footer({ cats, facets, lang }: { cats: Category[]; facet
         <div><Link href="/" className="logo" style={{ fontSize: "1.2rem" }}><Logo size={28} /></Link><p style={{ marginTop: 10, maxWidth: "24em" }}>{t.lede}</p></div>
         {cats.filter((c) => byCat(c.id).length > 0).slice(0, 4).map((c) => (
           <div key={c.id}><h4>{loc(lang, c.name, c.name_hi)}</h4>
-            <ul>{byCat(c.id).map((b) => <li key={b.id}><Link href={`/papers?body=${b.id}`}>{b.name}</Link></li>)}
+            <ul>{byCat(c.id).map((b) => <li key={b.id}><Link href={listPaths(facets).path({ body: b.id }) || `/papers?body=${b.id}`}>{b.name}</Link></li>)}
               <li><Link href={`/papers?category=${c.id}`}>{t.seeAll} →</Link></li></ul></div>
         ))}
       </div>

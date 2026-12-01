@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import Link from "@/components/Link";
-import { redirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
 import QuestionSearch from "@/components/QuestionSearch";
 import SkyFinder from "@/components/sky/SkyFinder";
@@ -14,11 +14,15 @@ import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, loc, parseFilters as parse } from "@/lib/util";
 import type { Filters } from "@/lib/types";
+import { listPaths, type ListPaths } from "@/lib/listPath";
 
 export const dynamic = "force-dynamic";
 type SP = { [k: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
-const href = (f: Filters, page = 1) => { const p = new URLSearchParams(); Object.entries(f).forEach(([k, v]) => v && p.set(k, String(v))); if (page > 1) p.set("page", String(page)); const s = p.toString(); return `/papers${s ? `?${s}` : ""}`; };
+// only a board / course / subject picked: the list has a readable address (/pyq/skmu/bca), see lib/listPath
+const idsOnly = (f: Filters) => !!f.body && Object.entries(f).every(([k, v]) => !v || k === "body" || k === "program" || k === "subject");
+const clean = (P: ListPaths, f: Filters, page = 1) => { const c = idsOnly(f) ? P.path(f) : null; return c ? `${c}${page > 1 ? `?page=${page}` : ""}` : null; };
+const href = (f: Filters, page = 1, P?: ListPaths) => { const c = P && clean(P, f, page); if (c) return c; const p = new URLSearchParams(); Object.entries(f).forEach(([k, v]) => v && p.set(k, String(v))); if (page > 1) p.set("page", String(page)); const s = p.toString(); return `/papers${s ? `?${s}` : ""}`; };
 
 async function labels(f: Filters) {
   const [packed, cats] = await Promise.all([getFacetsPacked(), getCategories()]);
@@ -40,13 +44,17 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
   const searchParams = await props.searchParams;
   const f = parse(searchParams);const l = await labels(f);
   const name = f.q || [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
-  return { title: name ? `${name} Previous Year Question Papers PDF` : "All Previous Year Question Papers" };
+  const canon = clean(listPaths(l.facets), f);
+  return { title: name ? `${name} Previous Year Question Papers PDF` : "All Previous Year Question Papers", ...(canon ? { alternates: { canonical: canon } } : {}) };
 }
 
 export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const searchParams = await props.searchParams;
   const f = parse(searchParams);
   const page = Math.max(1, Number(one(searchParams.page)) || 1);
+  // the old address of a board / course / subject list moves for good to its readable one (search engines follow)
+  const P = listPaths(unpackFacets(await getFacetsPacked()));
+  if (!one(searchParams._clean)) { const c = clean(P, f, page); if (c) permanentRedirect(c); }
   const [{ items, hasMore, total: found }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
   const t = DICT[l.lang];
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];
@@ -74,7 +82,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
     const next: Filters = { ...f }; const i = order.indexOf(k);
     order.slice(i, k === "year" || k === "q" ? i + 1 : 6).forEach((x) => delete next[x]);
     const text = k === "category" ? l.category : k === "body" ? l.body : k === "program" ? l.program : k === "session" ? f.session : k === "subject" ? l.subject : k === "q" ? `“${f.q}”` : String(f.year);
-    return { k, text: text || "…", to: href(next) };
+    return { k, text: text || "…", to: href(next, 1, P) };
   });
 
   return (
@@ -82,7 +90,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
       <div className="ptop"><h1>{title || (hi ? "पेपर" : "Papers")}</h1></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
       <div style={{ marginBottom: 20 }} className="finder-host"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} /></div>
-      {popular.length > 0 && <div className="popular"><h2>{hi ? "लोकप्रिय" : "Popular"}</h2><div className="pop-chips">{popular.map((x) => <Link key={`${x.body}${x.program}`} className="yc" title={x.label} href={`/papers?body=${x.body}&program=${x.program}`}>{x.label}</Link>)}</div></div>}
+      {popular.length > 0 && <div className="popular"><h2>{hi ? "लोकप्रिय" : "Popular"}</h2><div className="pop-chips">{popular.map((x) => <Link key={`${x.body}${x.program}`} className="yc" title={x.label} href={href({ body: x.body, program: x.program }, 1, P)}>{x.label}</Link>)}</div></div>}
       <div className="rbar"><div className="fchips">{/* the chips above already show the picks: only a typed search gets a chip here, plus one "Clear all" */}
         {chips.filter((c) => c.k === "q").map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>)}
         {chips.length ? <Link className="fclear" href="/papers">{hi ? "सब हटाएँ" : "Clear all"}</Link> : <span>{hi ? "हाल ही में जोड़े गए" : "Recently added"}</span>}</div>{countText && <span className="rcount">{countText}</span>}</div>
@@ -90,16 +98,16 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
       {items.length ? (
         <>
           <div className="plist">{items.map((p, i) => <Fragment key={p.id}><PaperCard p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />
-            {p.more ? <Link className="pr-more" href={href({ body: p.body_id, program: p.program_id, subject: p.subject_id, ...(/^main exam$/i.test(p.variant) ? {} : { session: p.variant }) })} prefetch={false}>
+            {p.more ? <Link className="pr-more" href={href({ body: p.body_id, program: p.program_id, subject: p.subject_id, ...(/^main exam$/i.test(p.variant) ? {} : { session: p.variant }) }, 1, P)} prefetch={false}>
               {hi ? `+${p.more} और साल · ${p.body_short || ""} ${loc(l.lang, p.subject, p.subject_hi)}` : `+${p.more} more year${p.more === 1 ? "" : "s"} · ${p.body_short || ""} ${p.subject}`}<span aria-hidden="true">→</span></Link> : null}</Fragment>)}</div>
           {(page > 1 || hasMore) && <nav className="pager" aria-label="Pages">
-            {page > 1 && <Link className="btn" href={href(f, page - 1)}>← {t.prev}</Link>}
-            {hasMore && <Link className="btn btn-primary" href={href(f, page + 1)}>{t.next} →</Link>}
+            {page > 1 && <Link className="btn" href={href(f, page - 1, P)}>← {t.prev}</Link>}
+            {hasMore && <Link className="btn btn-primary" href={href(f, page + 1, P)}>{t.next} →</Link>}
           </nav>}
         </>
       ) : <div className="empty"><h2>{t.none}</h2><p>{t.noneSub}</p>
         {near.length > 0 && <div className="near"><p className="near-h">{hi ? "सबसे क़रीबी" : "Closest matches"}</p><div className="near-list">
-          {near.map((g) => <Link key={g.id} className="near-a" href={`/papers?body=${g.body_id}&program=${g.program_id}&subject=${g.subject_id}`} prefetch={false}><b>{loc(l.lang, g.subject, g.subject_hi)}</b><small>{((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(g.body_short || g.body, loc(l.lang, g.program, g.program_hi))}</small></Link>)}
+          {near.map((g) => <Link key={g.id} className="near-a" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}><b>{loc(l.lang, g.subject, g.subject_hi)}</b><small>{((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(g.body_short || g.body, loc(l.lang, g.program, g.program_hi))}</small></Link>)}
         </div></div>}
         {f.q && <p style={{ marginTop: 14 }}><Link className="btn" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link></p>}</div>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
