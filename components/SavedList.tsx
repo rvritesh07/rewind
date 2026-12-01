@@ -9,10 +9,10 @@ import PaperCard from "./PaperCard";
 import { currentUser } from "@/lib/savedSync";
 
 const EMPTY_ART = <svg className="sv-art" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
-  <path fill="#FFCB2B" d="M48 4h24a4 4 0 0 1 4 4v32l-16-9-16 9V8a4 4 0 0 1 4-4z" />
+  <path fill="#fff" fillOpacity=".95" d="M48 4h24a4 4 0 0 1 4 4v32l-16-9-16 9V8a4 4 0 0 1 4-4z" />
   <g fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="1 7"><path d="M60 46v8" /></g>
   <path fill="#fff" fillOpacity=".95" d="M14 58l12-14h68l12 14v24a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" />
-  <path fill="#DBE7F6" d="M14 58h26l4 8h32l4-8h26l-12-14H26z" />
+  <path fill="#141B34" fillOpacity=".07" d="M14 58h26l4 8h32l4-8h26l-12-14H26z" />
 </svg>;
 
 export default function SavedList({ lang }: { lang: Lang }) {
