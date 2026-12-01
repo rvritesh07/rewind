@@ -1,4 +1,6 @@
 import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
+import { mailUser } from "@/lib/mail";
+import { uploadReceived } from "@/lib/emailTemplates";
 import { claimsOf } from "@/lib/auth";
 import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
@@ -82,6 +84,8 @@ export async function POST(req: Request) {
       : r.http >= 400 && r.http !== 499 ? { kind: "rejected", paper_id: null, title: fileName, detail: r.http >= 500 ? "Something went wrong on our side while reading it. Please upload it again." : b.error || null }
       : null;
     if (row) await addNotice({ user_id: uid, ...row }).catch((e) => console.error("notice", (e as Error).message));
+    // waiting for the team's check: say we've got it (published and rejected are emailed with their notice)
+    if (b.status === "review") await mailUser(uid, (name) => uploadReceived({ name, title: b.where || fileName }));
   }
 
   async function work(emit: (o: object) => void): Promise<Res> {

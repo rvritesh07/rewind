@@ -1,0 +1,14 @@
+name: Plus reminder emails
+# Once a day (about 10:10 am IST): emails students whose Plus ends in 3 days, or ended yesterday. Each email goes once.
+on:
+  schedule: [{ cron: "40 4 * * *" }]
+  workflow_dispatch: {}
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: { KEY: "${{ secrets.DATA_SYNC_KEY }}" }
+        run: |
+          K=$(printf '%s' "$KEY" | tr -d '[:space:]'); echo "::add-mask::$K"
+          curl -sS -X POST -H "authorization: Bearer $K" -w '\nstatus %{http_code}\n' https://rewindpyq.com/api/cron/plus-mail

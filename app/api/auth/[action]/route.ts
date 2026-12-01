@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { checkPassword, claimsOf, createUser, findByEmail, findById, hashPassword, linkToken, sign, signedIn, tooMany, useLink, verifyGoogle, type User } from "@/lib/auth";
-import { mailOn, sendLink } from "@/lib/mail";
+import { mailOn, mailUser, sendLink } from "@/lib/mail";
+import { welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
 import { turnstileOn, verifyTurnstile } from "@/lib/human";
 import { createClient } from "@supabase/supabase-js";
@@ -72,14 +73,14 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         if (await tooMany([`lk:ip:${ipOf(req)}`], 60)) return fail(SLOW, 429);
         const row = await useLink(String(b.token || "")); if (!row) return fail("This link has expired or was already used. Ask for a new one.", 410);
         let u = await findById(row.user_id); if (!u) return fail("Account not found", 404);
-        if (!u.email_confirmed_at) { await d1Run("UPDATE users SET email_confirmed_at = ? WHERE id = ?", [new Date().toISOString(), u.id]); u = (await findById(u.id))!; }
+        if (!u.email_confirmed_at) { await d1Run("UPDATE users SET email_confirmed_at = ? WHERE id = ?", [new Date().toISOString(), u.id]); u = (await findById(u.id))!; const id = u.id; after(() => mailUser(id, (name) => welcome({ name }))); } // a new account: welcome
         return NextResponse.json({ session: await session(u), type: row.kind });
       }
       case "google": {
         if (await tooMany([`go:ip:${ipOf(req)}`], 120)) return fail(SLOW, 429);
         const g = await verifyGoogle(String(b.credential || b.token || ""), String(b.nonce || ""));
         let u = await findByEmail(g.email!);
-        if (!u) u = await createUser({ email: g.email!, full_name: g.name || null, avatar_url: g.picture || null, confirmed: true, google_sub: g.sub });
+        if (!u) { u = await createUser({ email: g.email!, full_name: g.name || null, avatar_url: g.picture || null, confirmed: true, google_sub: g.sub }); const id = u.id; after(() => mailUser(id, (name) => welcome({ name }))); }
         else {
           await d1Run("UPDATE users SET google_sub = COALESCE(google_sub, ?), email_confirmed_at = COALESCE(email_confirmed_at, ?), full_name = COALESCE(full_name, ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?",
             [g.sub, new Date().toISOString(), g.name || null, g.picture || null, u.id]);

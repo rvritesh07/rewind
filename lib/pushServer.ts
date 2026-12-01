@@ -1,4 +1,6 @@
 import webpush from "web-push";
+import { mailUser } from "@/lib/mail";
+import { paperLive, uploadDeclined } from "@/lib/emailTemplates";
 import { logStaff } from "@/lib/roles";
 import { SITE } from "@/lib/site";
 import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
@@ -39,6 +41,9 @@ export async function addNotice(n: { user_id: string; kind: string; paper_id?: s
   const id = uuid();
   await d1Run("INSERT INTO upload_notices (id, user_id, kind, paper_id, title, detail, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [id, n.user_id, n.kind, n.paper_id || null, n.title || null, n.detail || null, popup ? null : new Date().toISOString()]);
   await sendNotice(id).catch((e) => console.error("push notice", (e as Error).message));
+  // and an email, for the two that matter most: the paper went live, or it couldn't be published
+  if (n.kind === "published") await mailUser(n.user_id, (name) => paperLive({ name, title: n.title || "Your paper", detail: n.detail, paperId: n.paper_id }));
+  else if (n.kind === "rejected") await mailUser(n.user_id, (name) => uploadDeclined({ name, title: n.title || "Your upload", reason: n.detail }));
   return id;
 }
 

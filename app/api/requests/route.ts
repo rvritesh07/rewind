@@ -1,4 +1,8 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { mailUser } from "@/lib/mail";
+import { requestFound } from "@/lib/emailTemplates";
+import { getPaper } from "@/lib/data";
+import { paperTitle } from "@/lib/util";
 import { d1All, d1Batch, d1One, d1Run, marks } from "@/lib/d1";
 import { isStaff, who } from "@/lib/whoServer";
 import { paperIdOf } from "@/lib/paperLink";
@@ -46,7 +50,13 @@ export async function PATCH(req: Request) {
   if (raw && !pid) return NextResponse.json({ error: "That isn't a paper link." }, { status: 400 });
   if (pid && !(await d1One("SELECT id FROM papers WHERE id = ?", [pid]))) return NextResponse.json({ error: "No paper with that link." }, { status: 400 });
   const reason = st === "dismissed" ? String(b.reason || "").trim().slice(0, 200) || null : null;
+  // students whose request this answers for the first time hear about it by email
+  const fresh = st === "done" && pid ? await withCols(() => d1All<{ user_id: string | null }>(`SELECT DISTINCT user_id FROM paper_requests WHERE id IN (${marks(ids)}) AND status <> 'done' AND user_id IS NOT NULL`, ids)).catch(() => []) : [];
   await withCols(() => d1Run(`UPDATE paper_requests SET status = ?, paper_id = ?, reason = ? WHERE id IN (${marks(ids)})`, [st, st === "done" ? pid : null, reason, ...ids]));
+  if (fresh.length && pid) {
+    const p = await getPaper(pid).catch(() => null); const title = p ? paperTitle(p) : "Your paper";
+    after(() => Promise.all(fresh.map((r) => mailUser(r.user_id, (name) => requestFound({ name, title, paperId: pid })))));
+  }
   return NextResponse.json({ ok: true });
 }
 

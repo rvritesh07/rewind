@@ -4,6 +4,8 @@ import { macOf } from "./auth";
 import { PLANS, type PlanId } from "./site";
 import { same } from "./plusSign";
 import { plusEnd } from "./plusRule";
+import { mailUser } from "./mail";
+import { plusEnded, plusEnding, plusOn, plusRefund } from "./emailTemplates";
 export { hmacHex, same } from "./plusSign";
 
 // Rewind Plus: a one-time payment through Razorpay switches off the daily limits until a date. Every payment is kept
@@ -16,7 +18,7 @@ const make = async () => {
     { sql: "CREATE TABLE IF NOT EXISTS plus_pay (pay_id TEXT PRIMARY KEY, order_id TEXT, user_id TEXT NOT NULL, plan TEXT, amount INTEGER, test INTEGER, refunded INTEGER DEFAULT 0, at TEXT DEFAULT CURRENT_TIMESTAMP)" },
   ]);
   // tables made before refunds were tracked get the new columns (each runs alone: one that already exists just fails)
-  for (const sql of ["ALTER TABLE plus ADD COLUMN test INTEGER", "ALTER TABLE plus_pay ADD COLUMN refunded INTEGER DEFAULT 0", "CREATE INDEX IF NOT EXISTS plus_pay_user ON plus_pay (user_id)"])
+  for (const sql of ["ALTER TABLE plus ADD COLUMN test INTEGER", "ALTER TABLE plus ADD COLUMN warned TEXT", "ALTER TABLE plus ADD COLUMN ended_mail TEXT", "ALTER TABLE plus_pay ADD COLUMN refunded INTEGER DEFAULT 0", "CREATE INDEX IF NOT EXISTS plus_pay_user ON plus_pay (user_id)"])
     await d1Batch([{ sql }]).catch(() => {});
 };
 /** Runs fn; if the tables or the new columns aren't there yet, makes them and runs it again. */
@@ -75,8 +77,11 @@ async function recompute(uid: string): Promise<number> {
 /** Records a paid payment once and works the student's Plus out again. Returns the new end. */
 export async function grantPlus(p: { uid: string; plan: PlanId; payId: string; orderId: string; amount: number }): Promise<number> {
   if (!planOf(p.plan)) throw new Error("unknown plan");
-  await withPlus(() => d1Batch([{ sql: "INSERT INTO plus_pay (pay_id, order_id, user_id, plan, amount, test) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", params: [p.payId, p.orderId, p.uid, p.plan, p.amount, mode()] }]));
-  return recompute(p.uid);
+  const [ins] = await withPlus(() => d1Batch([{ sql: "INSERT INTO plus_pay (pay_id, order_id, user_id, plan, amount, test) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING pay_id", params: [p.payId, p.orderId, p.uid, p.plan, p.amount, mode()] }]));
+  const until = await recompute(p.uid);
+  // the receipt, once per payment (the browser and the webhook both report it; only the first one inserts)
+  if (ins.length) await mailUser(p.uid, (name) => plusOn({ name, plan: planOf(p.plan)!.name, amount: Math.round(p.amount / 100), until, payId: p.payId }));
+  return until;
 }
 
 /** A payment refunded in full (or a dispute lost): its days come off at once. Checked with Razorpay, not the message. */
@@ -85,9 +90,12 @@ export async function revoke(payId: string, why: "refund" | "dispute"): Promise<
     const pay = await rzp<{ amount: number; amount_refunded?: number }>(`/payments/${encodeURIComponent(payId)}`);
     if ((pay.amount_refunded || 0) < pay.amount) return null; // a partial refund keeps Plus
   }
-  const r = await withPlus(() => d1All<{ user_id: string }>("UPDATE plus_pay SET refunded = 1 WHERE pay_id = ? RETURNING user_id", [payId]));
-  const uid = r[0]?.user_id; if (!uid) return null;
-  return { uid, until: await recompute(uid) };
+  // only the first report changes anything (Razorpay sends refund.created and refund.processed)
+  const r = await withPlus(() => d1All<{ user_id: string; plan: string; amount: number }>("UPDATE plus_pay SET refunded = 1 WHERE pay_id = ? AND COALESCE(refunded, 0) = 0 RETURNING user_id, plan, amount", [payId]));
+  const row = r[0]; if (!row) return null;
+  const until = await recompute(row.user_id);
+  if (why === "refund") await mailUser(row.user_id, (name) => plusRefund({ name, plan: planOf(row.plan)?.name || "Plus", amount: Math.round(row.amount / 100), payId }));
+  return { uid: row.user_id, until };
 }
 
 /** Checks a payment with Razorpay itself (never trusting the browser): paid, the right amount, for this order. */
@@ -115,4 +123,14 @@ export async function plusFromCookie(req: Request): Promise<boolean> {
   const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)rw_p=([0-9a-f-]{36})\.(\d{10,15})\.([A-Za-z0-9_-]{20,})/i);
   if (!m || Number(m[2]) < Date.now()) return false;
   try { return same(m[3], await macOf(`plus:${m[1]}.${m[2]}`)); } catch { return false; }
+}
+
+/** Once a day (GitHub Actions → /api/cron/plus-mail): "3 days left" and "your Plus has ended", once each per end date. */
+export async function plusReminders() {
+  const now = Date.now(), iso = (ms: number) => new Date(ms).toISOString();
+  const soon = await withPlus(() => d1All<{ user_id: string; until: string; plan: string | null }>("SELECT user_id, until, plan FROM plus WHERE COALESCE(test, 1) = ? AND until > ? AND until <= ? AND COALESCE(warned, '') <> until", [mode(), iso(now + 2 * 86400_000), iso(now + 3 * 86400_000)]));
+  for (const p of soon) { await mailUser(p.user_id, (name) => plusEnding({ name, plan: planOf(p.plan)?.name || "Plus", until: Date.parse(p.until) })); await d1Batch([{ sql: "UPDATE plus SET warned = until WHERE user_id = ?", params: [p.user_id] }]); }
+  const over = await withPlus(() => d1All<{ user_id: string; until: string }>("SELECT user_id, until FROM plus WHERE COALESCE(test, 1) = ? AND until <= ? AND until > ? AND COALESCE(ended_mail, '') <> until", [mode(), iso(now), iso(now - 2 * 86400_000)]));
+  for (const p of over) { await mailUser(p.user_id, (name) => plusEnded({ name })); await d1Batch([{ sql: "UPDATE plus SET ended_mail = until WHERE user_id = ?", params: [p.user_id] }]); }
+  return { ending: soon.length, ended: over.length };
 }
