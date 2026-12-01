@@ -65,7 +65,7 @@ window.RewindMeadow=function(canvas,opts){
   var profile=opts.profile||function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
   function crest(x){return H*profile(Math.max(0,Math.min(1,x/W)))}
   function build(){_s=opts.seed||20261118;
-    var w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;dpr=Math.min(w<700?1.5:2,window.devicePixelRatio||1); /* phones: 1.5× is sharp enough for moving grass, ~45% fewer pixels than 2× */
+    var w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;dpr=Math.min(3,window.devicePixelRatio||1); /* the screen's own sharpness: only the graphics chip draws the extra pixels, cheap */
     W=w;H=h;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);gl.viewport(0,0,canvas.width,canvas.height);
     var area=0;for(var x=0;x<W;x+=8)area+=(H-crest(x))*8;
     N=Math.round(Math.min(opts.max||14000,area/(opts.sparse||11)));if(N*27>65000*6)N=Math.floor(65000*6/27);
@@ -153,10 +153,14 @@ window.RewindMeadow=function(canvas,opts){
     gl.bindBuffer(gl.ARRAY_BUFFER,buf.aTheta);gl.bufferSubData(gl.ARRAY_BUFFER,0,thetaArr);
     gl.uniform2f(U.uRes,W,H);gl.uniform1f(U.uT,t);gl.uniform3fv(U.uHaze,P.haze);gl.uniform3fv(U.uLight,P.light);gl.uniform3fv(U.uSheen,P.light);gl.uniform1f(U.uDark,P.dark);
     gl.drawArrays(gl.TRIANGLES,0,nv)}
-  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<(opts.gap||30))return; /* 30 frames a second (phones 24): grass in the wind looks the same, half the work */ var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
+  var gap=opts.gap||30,cost=0; /* frame spacing; grows on a slow phone (below) */
+  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<gap)return; /* 30 frames a second (phones 24): grass in the wind looks the same, half the work */ var dt=last?Math.min(0.08,(ts-last)/1000):0.016;last=ts;
     spd+=(goal-spd)*Math.min(1,dt/(goal?0.45:0.3)); /* ~1 s to full motion, ~0.7 s to rest */
     if(!goal&&spd<0.02){spd=0;running=false;cancelAnimationFrame(raf);return}
-    sim(dt*spd);draw()}
+    var c0=performance.now();sim(dt*spd);draw();
+    /* keep each frame's work small, so the grass never holds up a tap or the rest of the page: a slower phone gets fewer
+       frames a second (down to 15), a fast one goes back up */
+    cost=cost*0.9+(performance.now()-c0)*0.1;if(cost>10&&gap<66)gap+=4;else if(cost<5&&gap>(opts.gap||30))gap-=2}
   build();for(var w0=0;w0<(opts.settle||90);w0++)sim(1/30);draw();       // settle into the breeze before first paint
   return {wind:function(xs){var sc2=0.7;return windAt((xs-W/2)/(sc2*90),6,t)},setMode:function(m){if(m!==mode){mode=m;build();sim(0);draw()}},start:function(){goal=1;if(running)return;running=true;last=0;raf=requestAnimationFrame(loop)},
     stop:function(now){goal=0;if(now||document.hidden){spd=0;running=false;cancelAnimationFrame(raf)}},resize:function(){build();for(var i=0;i<30;i++)sim(1/30);draw()},step:function(s){for(var i=0;i<Math.round(s*30);i++)sim(1/30);draw()}};

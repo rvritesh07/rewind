@@ -88,6 +88,12 @@ export default function PlusPlans() {
   };
 
   const plans = PLANS.filter((p) => !(plus?.plan === "exam" && p.id === "month"));
+  // one plan picked at a time (both on screen at once), one button for it: the exam pass to start with, or the plan
+  // you don't have yet
+  const [pick, setPick] = useState<PlanId>("exam");
+  useEffect(() => { if (plus?.plan === "exam") setPick("exam"); }, [plus?.plan]);
+  const sel = plans.find((p) => p.id === pick) || plans[0];
+  const mine = plus?.plan === sel.id;
   return (
     <>
       {plus && (
@@ -96,23 +102,22 @@ export default function PlusPlans() {
           <div><b>{plus.plan === "exam" ? "Exam pass" : "Monthly"} is active</b><small>Until {day(plus.until)}</small></div>
         </div>
       )}
-      <ul className={`plans n${plans.length}`}>{plans.map((p) => {
-        const mine = plus?.plan === p.id;
+      <div className={`plans n${plans.length}`} role="radiogroup" aria-label="Choose a plan">{plans.map((p) => {
+        const on = p.id === sel.id, have = plus?.plan === p.id;
         return (
-          <li key={p.id} className={`plan${p.best ? " best" : ""}${mine ? " mine" : ""}`}>
-            <div className="plan-top">
-              <b className="plan-name">{p.name}</b>
-              {mine ? <span className="plan-tag on">Your plan</span> : p.best && <span className="plan-tag">Best value</span>}
-            </div>
-            <p className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></p>
-            <small>{plus && !mine ? "Adds 3 months after your current plan." : p.note}</small>
-            {mine
-              ? <button type="button" className="plan-go cur" aria-disabled="true" onClick={() => setMsg(`Your ${p.name} plan is already active until ${day(plus.until)}.`)}>{Check}Current plan</button>
-              : <button type="button" className="plan-go" disabled={!open || !!busy} aria-busy={busy === p.id} onClick={() => buy(p.id)}>
-                  {!open ? "Coming soon" : busy === p.id ? "Opening…" : plus ? "Upgrade to Exam pass" : `Get ${p.name}`}
-                </button>}
-          </li>);
-      })}</ul>
+          <button key={p.id} type="button" role="radio" aria-checked={on} className={`plan${on ? " on" : ""}${have ? " mine" : ""}`} onClick={() => setPick(p.id)}>
+            <span className="plan-tick" aria-hidden="true">{on && Check}</span>
+            {have ? <span className="plan-tag on">Your plan</span> : p.best ? <span className="plan-tag">Exam season</span> : <span className="plan-tag ghost">Try it</span>}
+            <b className="plan-name">{p.name}</b>
+            <span className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></span>
+          </button>);
+      })}</div>
+      {mine
+        ? <button type="button" className="plan-go cur" aria-disabled="true" onClick={() => setMsg(`Your ${sel.name} plan is already active until ${day(plus!.until)}.`)}>{Check}Current plan</button>
+        : <button type="button" className="plan-go" disabled={!open || !!busy} aria-busy={busy === sel.id} onClick={() => buy(sel.id)}>
+            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Get ${sel.name} · ₹${sel.price}`}
+          </button>}
+      <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note}</p>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
       {check && <div className="px-check" role="dialog" aria-modal="true" aria-labelledby="pxc-h" onKeyDown={(e) => { if (e.key === "Escape" && check.state === "failed") setCheck(null); }}>
         <div className="px-check-card">

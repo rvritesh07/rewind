@@ -1,5 +1,5 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v10";
+const V = "rw-v11";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
 // paper PDFs: the last papers opened, and the saved ones (kept apart so opening new papers never pushes saved ones out)
 const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
@@ -7,7 +7,7 @@ const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
 const THUMBS = `${V}-thumbs`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=5",
-  "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp"];
+  "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp", "/sky/meadow-day-m.webp", "/sky/meadow-sunset-m.webp", "/sky/meadow-night-m.webp"];
 const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {

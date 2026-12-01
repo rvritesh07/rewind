@@ -16,7 +16,6 @@ import Prefs from "./Prefs";
 import PlusOffer from "./PlusOffer";
 import ShareButton from "./ShareButton";
 import { SITE_SHARE } from "@/lib/share";
-import { InfoLink, siteInfo } from "./SiteInfo";
 import type { Lang } from "@/lib/i18n";
 import { startSync } from "@/lib/savedSync";
 
@@ -254,7 +253,6 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
           <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
           {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
         </nav>
-        <nav className="ac-info" aria-label={lang === "hi" ? "साइट जानकारी" : "About the site"}>{siteInfo(lang).map((l) => <InfoLink key={l.href} {...l} />)}</nav>
       </details>
 
       <details className="ac-card ac-sec ac-fold ac-danger">

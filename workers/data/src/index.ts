@@ -59,7 +59,7 @@ const handlers: Record<string, (db: D1Database, a: Row) => Promise<unknown>> = {
   get_paper: (db, a) => UUID.test(String(a.p_id)) ? rows(db.prepare(`${CAT} WHERE id = ? AND published`).bind(a.p_id)) : Promise.resolve([]),
   get_paper_content: async (db, a) => { if (!UUID.test(String(a.p_id))) return null; const r = await db.prepare("SELECT content FROM papers WHERE id = ? AND published").bind(a.p_id).first<{ content: string | null }>(); return r?.content ? JSON.parse(r.content) : null; },
   related_papers: (db, a) => UUID.test(String(a.p_id)) ? rows(db.prepare(`SELECT c.* FROM paper_catalog c JOIN paper_catalog me ON me.id = ? WHERE c.subject_id = me.subject_id AND c.id <> ? AND c.published ORDER BY c.year DESC, c.variant LIMIT ?`).bind(a.p_id, a.p_id, Number(a.p_limit) || 12)) : Promise.resolve([]),
-  recent_papers: (db, a) => rows(db.prepare(`${CAT} WHERE published ORDER BY created_at DESC LIMIT ?`).bind(Math.min(Number(a.p_limit) || 8, 100))),
+  recent_papers: (db, a) => rows(db.prepare(`${CAT} WHERE published ORDER BY created_at DESC LIMIT ? OFFSET ?`).bind(Math.min(Number(a.p_limit) || 8, 100), Math.min(Math.max(Number(a.p_offset) || 0, 0), 2000))),
   papers_by_ids: (db, a) => { const ids = (Array.isArray(a.p_ids) ? a.p_ids : []).filter((x) => UUID.test(String(x))).slice(0, 200); return ids.length ? rows(db.prepare(`${CAT} WHERE published AND id IN (SELECT value FROM json_each(?)) ORDER BY year DESC`).bind(JSON.stringify(ids))) : Promise.resolve([]); },
   body_notes: (db, a) => UUID.test(String(a.p_body)) ? rows(db.prepare("SELECT * FROM exam_notes WHERE body_id = ? ORDER BY year DESC").bind(a.p_body)) : Promise.resolve([]),
   // plain table reads the site also does

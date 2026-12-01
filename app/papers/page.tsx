@@ -66,6 +66,16 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
     ...(description ? { description } : {}), ...(canon ? { alternates: { canonical: canon } } : {}) };
 }
 
+// "Nothing found": a blank paper with a magnifying glass over it, drawn like the other empty screens (white shapes on
+// the sky, one dark detail)
+const NOT_FOUND_ART = <svg className="sv-art" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
+  <g transform="rotate(-6 50 46)"><rect x="26" y="8" width="52" height="68" rx="6" fill="#fff" fillOpacity=".95" />
+    <g fill="#141B34" fillOpacity=".12"><rect x="35" y="20" width="26" height="4" rx="2" /><rect x="35" y="31" width="34" height="3" rx="1.5" /><rect x="35" y="40" width="30" height="3" rx="1.5" /><rect x="35" y="49" width="22" height="3" rx="1.5" /></g></g>
+  <circle cx="78" cy="56" r="17" fill="#fff" fillOpacity=".35" stroke="#fff" strokeWidth="6" />
+  <path d="M90.5 68.5 103 81" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+  <path d="M73.5 51.5a4.6 4.6 0 1 1 6.4 4.2c-1.3.6-1.9 1.4-1.9 2.8v1" fill="none" stroke="#141B34" strokeWidth="2.6" strokeLinecap="round" /><circle cx="78" cy="64.2" r="1.7" fill="#141B34" />
+</svg>;
+
 export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const searchParams = await props.searchParams;
   const f = parse(searchParams);
@@ -135,11 +145,15 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
             {hasMore && <Link className="btn btn-primary" href={href(f, page + 1, P)}>{t.next} →</Link>}
           </nav>}
         </>
-      ) : <div className="empty"><h2>{t.none}</h2><p>{t.noneSub}</p>
+      ) : <div className="nf">
+        {/* like the other empty screens: the sky strip with a drawing (a paper under a magnifying glass, nothing on it) */}
+        <div className="sv-none"><div className="info-art" aria-hidden="true">{NOT_FOUND_ART}</div>
+          <div className="sv-none-b"><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : t.noneSub}</p>
+            {f.q && <Link className="btn btn-primary sv-cta" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div></div>
         {near.length > 0 && <div className="near"><p className="near-h">{hi ? "सबसे क़रीबी" : "Closest matches"}</p><div className="near-list">
           {near.map((g) => <Link key={g.id} className="near-a" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}><b>{loc(l.lang, g.subject, g.subject_hi)}</b><small>{((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(g.body_short || g.body, loc(l.lang, g.program, g.program_hi))}</small></Link>)}
         </div></div>}
-        {f.q && <p style={{ marginTop: 14 }}><Link className="btn" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link></p>}</div>}
+</div>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
       <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ ...(f.q && !items.length ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
     </main>

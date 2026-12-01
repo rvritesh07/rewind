@@ -8,7 +8,6 @@ import { usePathname } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { startSync } from "@/lib/savedSync";
-import { useSaved } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
 import { donateOn, PLUS_ON } from "@/lib/site";
 import Prefs from "./Prefs";
@@ -46,7 +45,7 @@ const I = {
 const Ic = ({ d }: { d: React.JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
 export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; i?: string } | null }) {
-  const t = T[lang]; const path = usePathname(); const { ids } = useSaved();
+  const t = T[lang]; const path = usePathname();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
@@ -145,7 +144,6 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
         {PLUS_ON && plus === null && <PlusOffer lang={lang} onClick={() => setOpen(false)} />}
         <nav className="um-list" aria-label={t.menu}>
           {user && <Link href="/account"><Ic d={I.user} /><span>{t.account}</span><i><Ic d={I.chev} /></i></Link>}
-          <Link href="/saved" className="um-dup"><Ic d={I.book} /><span>{t.saved}</span>{ids.length > 0 && <em>{ids.length}</em>}<i><Ic d={I.chev} /></i></Link>
           <Link href="/upload" className="um-dup"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
           <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><i><Ic d={I.chev} /></i></Link>
           <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="um-share"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></ShareButton>

@@ -1514,8 +1514,10 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .ac-fold > summary::-webkit-details-marker { display: none }
 .ac-fold > summary h2 { font-size: 1.1rem; margin: 0 }
 /* the open/closed arrow: turns over in place (it used to jump up and sideways as it turned) */
-.ac-fold > summary i { flex: none; margin-left: auto; width: 9px; height: 9px; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: translateY(-2px) rotate(45deg); transition: transform .25s ease }
-.ac-fold[open] > summary i { transform: translateY(2px) rotate(225deg) }
+/* the fold arrow: a drawn chevron (down / up), swapped rather than rotated, so it can never be caught half-turned
+   (the old border-drawn one sometimes showed as a bare corner on phones) */
+.ac-fold > summary i { flex: none; margin-left: auto; width: 20px; height: 20px; background: var(--ink-3); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat }
+.ac-fold[open] > summary i { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E") }
 .ac-fold > :not(summary) { margin: 0 20px 16px }
 .ac-fold > .ac-del { width: calc(100% - 40px) } /* full width inside the 20px side margins (100% spilled past the card) */
 

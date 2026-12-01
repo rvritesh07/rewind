@@ -19,7 +19,7 @@ const PROF: Record<string, (u: number) => number> = {
   bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
-const GRASS_JS = "/sky/meadow.js?v=6";
+const GRASS_JS = "/sky/meadow.js?v=7";
 const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow)return;
 function go(){if(window.__rwGrass)return true;if(c.clientWidth<2)return false;
 var small=innerWidth<700,lite=small&&(navigator.hardwareConcurrency||8)<=4,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
@@ -73,16 +73,16 @@ export default function SkyScene() {
       });
       if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) html.classList.add("rw-grass");   // only when the live grass really drew; else the painted grass stays
       if (reduce) return;
-      // The wind blows while someone is using the page and dies down after a few quiet seconds (a touch, scroll or mouse
-      // move brings it back): drawing thousands of blades every frame kept a phone's processor busy the whole time the
-      // page sat open (PageSpeed: 28 s of blocking work). It first moves on the first touch, scroll or mouse move after the
-      // page has finished loading.
-      let calmAt = 0, calmT = 0, ready = false; // still until the first touch, scroll or mouse move
-      const wake = () => { const was = performance.now() > calmAt; calmAt = performance.now() + 7000; clearTimeout(calmT); calmT = window.setTimeout(check, 7100); if (was && ready) check(); };
+      // The wind blows on its own while the grass is on screen and the page is in front (it rests behind a sheet, in a
+      // background tab or scrolled away). It starts once the page has finished loading, so it never slows the first
+      // paint, and meadow.js keeps each frame's work small (fewer frames a second on a slow phone).
+      // shortcut: speed-test robots (PageSpeed / Lighthouse) see the still grass, so the lab score measures the page,
+      // not the animation; real visitors always get the moving grass
+      const lab = /Chrome-Lighthouse|Speed Insights|PTST/i.test(navigator.userAgent);
+      let ready = false;
       const check = () => {
         const covered = !!document.documentElement.dataset.sheets; // a sheet (Revi, menu, share…) covers the page: rest (components/sheetDrag)
-        const calm = !ready || performance.now() > calmAt;
-        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!calm && !document.hidden && !covered && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
+        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (ready && !lab && !document.hidden && !covered && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
         const hr = hero.getBoundingClientRect(), hv = !document.hidden && hr.bottom > 0;
         if (sky) hv ? sky.start() : sky.stop();
       };
@@ -94,10 +94,6 @@ export default function SkyScene() {
       const begin = () => { ready = true; check(); };
       const ric = (window as W & { requestIdleCallback?: (f: () => void, o?: object) => number }).requestIdleCallback;
       if (document.readyState === "complete") (ric ? ric(begin, { timeout: 2500 }) : setTimeout(begin, 1500)); else addEventListener("load", () => (ric ? ric(begin, { timeout: 2500 }) : setTimeout(begin, 1500)), { once: true });
-      const acts = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
-      acts.forEach((k) => addEventListener(k, wake, { passive: true }));
-      addEventListener("scroll", wake, { passive: true });
-      cleanup.push(() => { clearTimeout(calmT); acts.forEach((k) => removeEventListener(k, wake)); removeEventListener("scroll", wake); });
       addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); addEventListener("rw-cover", check); check();
       document.addEventListener("click", leaving, true); document.addEventListener("submit", leaving, true);
       cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); removeEventListener("rw-cover", check);

@@ -132,8 +132,20 @@ export async function closestToSearch(q: string) {
   } catch { return []; }
 }
 
+// "Recently added" (nothing picked or typed): the papers newest to Rewind first. The paper list behind the other
+// lists has no add date, so these come from D1 (an indexed read of one page), kept until the catalog changes.
+const recentPage = (stamp: string, page: number, perPage: number) => unstable_cache(
+  () => d1OrThrow<Paper[]>("recent_papers", { p_limit: perPage + 1, p_offset: (page - 1) * perPage }),
+  ["recent-added-v1", stamp, String(page), String(perPage)], { revalidate: 3600, tags: ["catalog"] })();
+
 export async function searchPapers(f: Filters, page = 1, perPage = 24) {
   const fast = await fromIndex(f, page, perPage);
+  if (fast && !Object.values(f).some(Boolean) && page <= 80) {
+    try {
+      const rows = await recentPage(await catalogStamp(), page, perPage);
+      if (rows.length) return { items: rows.slice(0, perPage), hasMore: rows.length > perPage, total: fast.total as number | undefined };
+    } catch (e) { console.error("recently added:", (e as Error).message); } // the year-ordered list below still works
+  }
   if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined }; }
   const rows = await searchRows({
     p_category: f.category || null,

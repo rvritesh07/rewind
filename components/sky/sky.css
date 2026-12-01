@@ -207,16 +207,16 @@ html.sky-top .header .um-btn, html.sky-top .header .hd-right>a {background:rgba(
 /* calm first paint: a still of the same meadow is there from the start; the live grass, the 3D sky and the
    foreground blades fade in over it once they are drawn, so nothing pops in */
 .meadow-still {position:absolute;left:0;bottom:-2px;width:100%;height:var(--mz);z-index:6;pointer-events:none;
-  background:url(/sky/meadow-day.webp) center bottom/cover no-repeat;transition:opacity .7s ease}
-.sky-home[data-sky="sunset"] .meadow-still {background-image:url(/sky/meadow-sunset.webp)}
-.sky-home[data-sky="night"] .meadow-still {background-image:url(/sky/meadow-night.webp)}
+  background:url(/sky/meadow-day-m.webp) center bottom/cover no-repeat;transition:opacity .7s ease}
+.sky-home[data-sky="sunset"] .meadow-still {background-image:url(/sky/meadow-sunset-m.webp)}
+.sky-home[data-sky="night"] .meadow-still {background-image:url(/sky/meadow-night-m.webp)}
 .sky-hero .sky-meadow {opacity:0;transition:opacity .7s ease}
 .sky-window {animation:none!important}
 /* before the page script runs, follow the sky the <head> script already picked (no day→night flash) */
 html[data-sky="sunset"] .sky-home:not([data-sky]) {--sk-still:url(/sky/sky-sunset.webp)}
 html[data-sky="night"] .sky-home:not([data-sky]) {--sk-still:url(/sky/sky-night.webp)}
-html[data-sky="sunset"] .sky-home:not([data-sky]) .meadow-still {background-image:url(/sky/meadow-sunset.webp)}
-html[data-sky="night"] .sky-home:not([data-sky]) .meadow-still {background-image:url(/sky/meadow-night.webp)}
+html[data-sky="sunset"] .sky-home:not([data-sky]) .meadow-still {background-image:url(/sky/meadow-sunset-m.webp)}
+html[data-sky="night"] .sky-home:not([data-sky]) .meadow-still {background-image:url(/sky/meadow-night-m.webp)}
 
 /* category tiles: a pane of frosted glass over a slowly drifting patch of sky, with a white line icon */
 .opt .sw {position:relative;display:grid;place-items:center;overflow:hidden;width:44px;height:44px;border-radius:14px;color:#fff;
@@ -290,18 +290,19 @@ html[data-sky="night"] .sky-hero {background:linear-gradient(180deg,#0A1228 0%,#
 html[data-sky="sunset"] .sky-pan {background-image:url(/sky/sky-sunset.webp);background-image:image-set(url(/sky/sky-sunset.avif) type("image/avif"),url(/sky/sky-sunset.webp) type("image/webp"))}
 html[data-sky="night"] .sky-pan {background-image:url(/sky/sky-night.webp);background-image:image-set(url(/sky/sky-night.avif) type("image/avif"),url(/sky/sky-night.webp) type("image/webp"))}
 @keyframes skyPan{from{transform:translateX(0)}to{transform:translateX(-28.5%)}}
-html[data-sky="sunset"] .sky-home .meadow-still {background-image:url(/sky/meadow-sunset.webp)}
-html[data-sky="night"] .sky-home .meadow-still {background-image:url(/sky/meadow-night.webp)}
+html[data-sky="sunset"] .sky-home .meadow-still {background-image:url(/sky/meadow-sunset-m.webp)}
+html[data-sky="night"] .sky-home .meadow-still {background-image:url(/sky/meadow-night-m.webp)}
 @media (prefers-reduced-motion:reduce){.sky-pan {animation:none}}
 /* the search card reaches down into the grass */
 .sky-home {--wp:calc(var(--mz) * .9 - var(--mz-gap) + 22px)}
 
-/* the grass is drawn while the page loads (see SkyScene): it is simply there — no fade, no painted stand-in.
-   The painted grass only shows if the live grass can't run at all. */
+/* the grass is drawn while the page loads (see SkyScene): usually it's there in the very first frame. When the page
+   paints a moment before the grass script has run (a reload), the painted still shows first and then fades out over
+   the live grass, a soft settle instead of a jump. The still alone stays if the live grass can't run at all. */
 .sky-hero .hero-meadow {opacity:1!important;transition:none!important}
-.meadow-still {transition:none!important}
-html.rw-grass .sky-hero .meadow-still {display:none}
 html:not(.rw-grass) .sky-hero .hero-meadow {visibility:hidden}
+.sky-hero .meadow-still {transition:opacity .4s ease!important}
+html.rw-grass .sky-hero .meadow-still {opacity:0}
 
 /* the hero fills the first screen (above the phone's bottom bar): the heading sits in the middle of the free sky and
    the search card stands in the grass at the bottom, so nothing else peeks in until you scroll */
@@ -377,3 +378,14 @@ html[data-ui="sky"] .sky-home .sky-pair-sec {padding:40px 0 72px}
 /* placeholders while parts of Home stream in: the search box, the quick links and the section below, same sizes */
 .sky-hold-chip {display:inline-block;width:110px;height:33px;border-radius:999px;background:var(--sk-chip);opacity:.7}
 .sky-hold-head {display:flex;flex-direction:column;margin-bottom:16px}
+
+/* the painted grass is drawn by the live grass itself (at the phone and desktop hero sizes), so the two match */
+@media (min-width:701px){
+.meadow-still {background-image:url(/sky/meadow-day-d.webp)}
+.sky-home[data-sky="sunset"] .meadow-still {background-image:url(/sky/meadow-sunset-d.webp)}
+.sky-home[data-sky="night"] .meadow-still {background-image:url(/sky/meadow-night-d.webp)}
+html[data-sky="sunset"] .sky-home:not([data-sky]) .meadow-still {background-image:url(/sky/meadow-sunset-d.webp)}
+html[data-sky="night"] .sky-home:not([data-sky]) .meadow-still {background-image:url(/sky/meadow-night-d.webp)}
+html[data-sky="sunset"] .sky-home .meadow-still {background-image:url(/sky/meadow-sunset-d.webp)}
+html[data-sky="night"] .sky-home .meadow-still {background-image:url(/sky/meadow-night-d.webp)}
+}

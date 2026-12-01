@@ -36,7 +36,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
     <main className="wrap lists">
       <div className="ptop"><h1>{t.savedTitle}</h1>{rows?.length ? <p className="sub">{t.count(rows.length)}</p> : null}{!signedIn && <Link href="/account?mode=signin&next=/saved" className="sync-link">{t.syncLink}</Link>}</div>
       <div style={{ marginTop: 20 }}>
-        {rows === null ? <div className="plist" aria-busy="true">{ids.slice(0, 6).map((id) => <div key={id} className="sv-sk" />)}</div> : rows.length === 0 ? <div className="sv-none">
+        {rows === null ? <div className="plist" aria-busy="true">{(ids.length ? ids.slice(0, 6) : ["a", "b", "c"]).map((id) => <div key={id} className="sv-sk" />)}</div> : rows.length === 0 ? <div className="sv-none">
             {/* the info pages' sky strip, with an empty tray and a bookmark waiting to drop in */}
             <div className="info-art" aria-hidden="true">{EMPTY_ART}</div>
             <div className="sv-none-b"><h2>{t.savedEmpty}</h2><p>{t.savedEmptySub}</p>
