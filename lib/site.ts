@@ -1,7 +1,7 @@
 // Brand settings only. No exam data lives here.
 export const SITE = {
   name: "Rewind",
-  description: "Find, view and download previous year question papers from the last 10 years for boards, entrance exams, universities and government jobs.",
+  description: "Every previous year paper in one place: boards, universities and entrance exams. Read free and download the PDF.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   // the addresses people write to (Cloudflare Email Routing forwards them to the team's inbox); emails the site sends
   // come from no-reply@rewindpyq.com (MAIL_FROM, sent through Brevo) with replies going to hello@

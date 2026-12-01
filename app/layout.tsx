@@ -30,7 +30,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: SITE.name, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  // Google shows the site's icon next to its results: it looks for /favicon.ico and an icon of at least 48 px
+  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icons/icon-48.png", sizes: "48x48", type: "image/png" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
   other: { "google-adsense-account": "ca-pub-4079381539032606" }, // Google AdSense: proves this site is ours
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover",
@@ -47,8 +48,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
-        {/* the finder's catalog: start fetching it with the page, not after the scripts have started */}
-        <link rel="preload" href="/api/catalog" as="fetch" crossOrigin="anonymous" />
+        {/* for Google: the site's name and logo (its results and knowledge panel use these) */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: "Rewind PYQ", url: SITE.url },
+          { "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png`, email: SITE.email },
+        ]) }} />
       </head>
       <body>
         <LookKeeper />

@@ -38,7 +38,9 @@ export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
   return (
     <main className="sky-home">
-      <HomeHero lang={lang} chips={<Suspense fallback={<ChipsHold />}><Chips lang={lang} /></Suspense>} />
+      {/* no loading screen for Home: the headline and search are in the very first HTML and never swapped (the swap made
+          PageSpeed count the headline as appearing seconds late); only the chips and the lower sections wait for data */}
+      <HomeHero lang={lang} chips={<Suspense fallback={<ChipsAgain><ChipsHold /></ChipsAgain>}><Chips lang={lang} /></Suspense>} />
       <Suspense fallback={<LowerHold />}><HomeLower lang={lang} hi={hi} /></Suspense>
     </main>
   );

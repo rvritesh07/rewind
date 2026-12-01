@@ -18,6 +18,7 @@ import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, classLabel, fmtSize, loc, paperTitle, slug } from "@/lib/util";
 import { SITE, donateOn } from "@/lib/site";
+import { paperQuestions } from "@/lib/paperText";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function PaperPage(
   if (!p) notFound();
   const lang = await getLang();const t = DICT[lang];
   const [related, uploader, sameYear] = await Promise.all([getRelated(p.id, 40), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
-  const content = p.has_content ? await getPaperContent(p.id) : null;
+  const [content, qtext] = await Promise.all([p.has_content ? getPaperContent(p.id) : null, p.has_content ? null : paperQuestions(p.id)]);
   const url = p.file_path ? fileUrl(p.file_path) : null;
   // every other paper of this subject, newest first; when a year has more than one paper (MCQ booklet, written paper,
   // Term I, a stream…) the chip says which one
@@ -118,6 +119,15 @@ export default async function PaperPage(
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
         </aside>
       </div>
+      {/* the paper in words, for search engines and screen readers: what it is, and (for a PDF) its questions as text */}
+      <section className="section ptext">
+        <h2>{hi ? "इस पेपर के बारे में" : "About this paper"}</h2>
+        <p>{hi
+          ? `${p.body}${p.body_short ? ` (${p.body_short})` : ""} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} का ${p.year} (${p.variant}) का प्रश्न पत्र। ऑनलाइन पढ़ें या PDF फ़्री में डाउनलोड करें।`
+          : `${p.body}${p.body_short ? ` (${p.body_short})` : ""} ${p.program} ${p.subject} question paper from the ${p.year} exam (${p.variant}). Read it online or download the PDF free.`}</p>
+        {qtext && <details><summary>{hi ? `इस पेपर के सवाल (${qtext.length})` : `Questions in this paper (${qtext.length})`}</summary>
+          <ol>{qtext.map((q, i) => <li key={i}><b>{q.n ? `Q${q.n.replace(/^Q\.?\s*/i, "")}. ` : ""}</b>{q.text}</li>)}</ol></details>}
+      </section>
       {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
         <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
         <div className="plist">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
