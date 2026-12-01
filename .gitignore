@@ -12,3 +12,6 @@ public/ort/
 .wrangler
 
 .dev.vars*
+
+# the heavy container's build (made by the deploy workflow)
+/heavy/app/

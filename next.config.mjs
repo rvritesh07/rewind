@@ -8,6 +8,8 @@ const nextConfig = {
   // Back to a list puts you where you were: lists you just saw are kept in the browser for 2 minutes (no fresh page,
   // fewer database reads), and the browser restores the scroll position itself.
   serverExternalPackages: ["mupdf", "sharp"],
+  // the heavy container (heavy/Dockerfile) runs the same app as a plain Node server
+  ...(process.env.STANDALONE ? { output: "standalone" } : {}),
   experimental: { staleTimes: { dynamic: 120 }, scrollRestoration: true },
   // the home scene's files: browsers and Vercel's CDN keep them for a day and refresh quietly in the background for a week
   // On Cloudflare (HEAVY_URL set at build): routes that need MuPDF or sharp, which only run on Vercel's Node, are passed

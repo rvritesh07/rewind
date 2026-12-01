@@ -115,13 +115,13 @@ export function Sources() {
   const stop = useRef(false);
   const go = async (id?: string) => {
     setBusy(true); setMsg(null); stop.current = false;
-    const t = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0 }; const notes = new Set<string>(); let round = 0, timeouts = 0;
+    const t = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0 }; const notes = new Set<string>(); let round = 0, timeouts = 0, failing = 0;
     try {
       for (;;) {
         // a round that runs past the server's 60 s limit comes back as 504; what it filed is saved, so carry on
         let r: Awaited<ReturnType<typeof runNow>>;
         try { r = await runNow(id, round === 0); } catch (e) {
-          if (!/HTTP 50[24]/.test((e as Error).message) || ++timeouts > 3) throw e;
+          if (!/HTTP 50[24]/.test((e as Error).message) || ++timeouts > 2) throw e; // 3 timeouts and it stops
           round++; setMsg({ ok: true, t: `Round ${round} ran out of time on the server — carrying on…` }); continue;
         }
         round++;
@@ -129,7 +129,11 @@ export function Sources() {
         // round 1 also reads every source's pages, which can use all its time: carry on to filing even if it filed nothing.
         // Stop when a round files nothing (out of time / done) or the crawler stopped to save the day's database reads.
         const saving = r.notes.some((x) => /^Stopped early/.test(x));
-        const more = r.remaining > 0 && !stop.current && !saving && round < 100 && (round === 1 || r.published + r.review + r.skipped + r.errors > 0);
+        // a round where everything failed (AI out of quota, a broken file): twice in a row and it stops, so it can't
+        // spend the server's time all night on the same failures
+        failing = r.errors > 0 && r.published + r.review + r.skipped === 0 ? failing + 1 : 0;
+        if (failing >= 2) notes.add("Stopped: the last rounds only failed (the AI may be out of quota for today). Try again later");
+        const more = r.remaining > 0 && !stop.current && !saving && failing < 2 && round < 100 && (round === 1 || r.published + r.review + r.skipped + r.errors > 0);
         setMsg({ ok: true, t: `Round ${round} · found ${t.discovered} new links · published ${t.published} · ${t.review} for review · ${t.skipped} skipped · ${t.errors} errors · ${r.remaining > 100 ? "100+" : r.remaining} still queued${more ? " — still running, keep this tab open" : ""}${notes.size ? ` · ${[...notes].join("; ")}` : ""}` });
         if (!more) break;
       }

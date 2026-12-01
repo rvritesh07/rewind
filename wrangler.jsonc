@@ -3,7 +3,7 @@
   // Rewind's website on Cloudflare Workers (OpenNext). Deployed by .github/workflows/site-cf.yml.
   // Secrets (Supabase service key, R2 keys, Turnstile secret, Brevo…) are added in the Cloudflare dashboard, never here.
   "name": "rewind-site",
-  "main": ".open-next/worker.js",
+  "main": "workers/site/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
@@ -21,7 +21,9 @@
     "R2_ACCOUNT_ID": "bba53556a95653618ac05564040fcb97",
     "R2_BUCKET": "rewind-papers",
     // MuPDF/sharp work (uploads, reading a paper's PDF) is done by the Vercel copy, see next.config.mjs rewrites
-    "HEAVY_URL": "https://rewind-pyq.vercel.app"
+    "HEAVY_URL": "https://rewind-pyq.vercel.app",
+    // "container": uploads and the admin tools run in the heavy container below; anything else: on the Vercel copy
+    "HEAVY_VIA": "vercel"
   },
   "observability": { "enabled": true },
   // previews of a version before it goes live (site-preview.yml): dev-rewind-site.rkritesh2580.workers.dev

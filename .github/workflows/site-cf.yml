@@ -9,7 +9,7 @@ concurrency: { group: site-cf, cancel-in-progress: true }
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
@@ -30,6 +30,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Build the heavy container's app (the same site as a plain Node server, for uploads and admin tools)
+        run: |
+          set -o pipefail
+          STANDALONE=1 HEAVY_URL= NODE_OPTIONS=--max-old-space-size=6144 npx next build 2>&1 | tail -12 | tee -a /tmp/site.log
+          rm -rf heavy/app && mkdir -p heavy/app/.next heavy/app/node_modules/@img && cp -r .next/standalone/. heavy/app/ && cp -r .next/static heavy/app/.next/static && cp -r public heavy/app/public
+          cp -r node_modules/mupdf node_modules/sharp heavy/app/node_modules/ && cp -r node_modules/@img/. heavy/app/node_modules/@img/ # their WebAssembly and native parts, whole
+          echo "heavy app: $(du -sh heavy/app | cut -f1)" | tee -a /tmp/site.log
       - name: Build and publish (the log is kept for the report below)
         run: |
           set -o pipefail
@@ -53,6 +60,6 @@ jobs:
         if: always()
         run: |
           U=https://rewindpyq.com
-          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
+          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan site-cf-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin site-cf-out
