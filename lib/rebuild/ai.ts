@@ -2,8 +2,11 @@ import "server-only";
 // AI reading of a question paper (Google Gemini). Given page photos/scans (or the PDF's text), it returns the paper
 // as structured data: sections → questions → sub-questions (i)(ii)… → options (a)(b)(c)(d), marks as printed,
 // and what the paper says about itself (board/university, course, semester, subject, code, year).
-// Without GEMINI_API_KEY the caller falls back to the rule-based reader.
+// Without GEMINI_API_KEY the caller falls back to the rule-based reader. When Gemini can't answer (its free daily quota
+// runs out fast), the paper is read by the vision model on Cloudflare Workers AI instead (no daily cap, paid per use).
 import type { Figure, PaperContent, PaperMeta, Part, Question, Section } from "./types";
+import { dataFetch } from "@/lib/dataFetch";
+import { syncKey } from "@/lib/d1";
 
 const KEY = () => process.env.GEMINI_API_KEY || process.env.rewind_API_Key || process.env.REWIND_API_KEY;
 export const aiEnabled = () => Boolean(KEY());
@@ -75,7 +78,37 @@ function toContent(a: AIOut, pages: number): PaperContent {
     instructions: (a.instructions || []).map(clean).filter(Boolean), sections, lang: a.language || "en", pages, meta: a.meta };
 }
 
-export type AIInput = { images?: Array<{ mime: string; data: string }>; text?: string; pages: number };
+export type AIInput = { images?: Array<{ mime: string; data: string }>; text?: string; pages: number;
+  /** page pictures for the fallback reader, when `images` is a PDF (Gemini reads PDFs, the fallback only pictures) */
+  toImages?: () => Promise<Array<{ mime: string; data: string }>> };
+
+// ---- The fallback: Cloudflare Workers AI (Gemma 4 vision), through the data service, which holds the AI binding.
+// It has no answer schema like Gemini's, so the shape is spelled out.
+const SHAPE = `
+Reply with ONLY one JSON object, no other text, in this shape (leave out fields that don't apply):
+{"isQuestionPaper": true, "meta": {"board": "", "university": "", "course": "", "semester": "", "subject": "", "paperCode": "", "year": 2024, "examName": ""},
+ "title": "", "code": "", "time": "", "maxMarks": 70, "language": "en", "instructions": [""],
+ "sections": [{"title": "", "note": "", "marks": 20, "marksText": "", "questions": [
+   {"n": "1", "text": "", "marks": 2, "marksText": "", "options": [""], "figure": false, "figures": [{"page": 1, "box": [0, 0, 1000, 1000], "caption": ""}],
+    "parts": [{"n": "i", "text": "", "marks": 1, "options": [""]}], "or": {"text": "", "marks": 2, "options": [""], "parts": []}}]}]}`;
+// shortcut: per server, in memory: once Gemini says the quota is gone, skip it for an hour (a restart asks it again once)
+let geminiOut = 0;
+async function readOnCloudflare(input: AIInput, ms: number): Promise<{ out?: AIOut; model?: string; error?: string }> {
+  const api = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    let images = (input.images || []).filter((im) => /^image\//.test(im.mime));
+    if (!images.length && input.toImages) images = await input.toImages();
+    if (!images.length && !input.text) return { error: "workers-ai: nothing it can read (no page pictures or text)" };
+    const r = await dataFetch(`${api}/ai/read`, { method: "POST", signal: ctl.signal, cache: "no-store", headers: { "content-type": "application/json", "x-sync-key": await syncKey() },
+      body: JSON.stringify({ prompt: PROMPT + SHAPE, images, text: input.text?.slice(0, 60_000), max_tokens: 12_000 }) });
+    const j = (await r.json().catch(() => ({}))) as { text?: string; model?: string; error?: string };
+    if (!r.ok || !j.text) return { error: `workers-ai: ${j.error || `HTTP ${r.status}`}` };
+    const a = j.text.indexOf("{"), b = j.text.lastIndexOf("}");
+    try { return { out: JSON.parse(j.text.slice(a, b + 1)) as AIOut, model: j.model }; } catch { return { error: "workers-ai: answer was not complete JSON" }; }
+  } catch (e) { return { error: `workers-ai: ${(e as Error).name === "AbortError" ? "took too long" : (e as Error).message}` }; }
+  finally { clearTimeout(t); }
+}
 export type AIResult = { content: PaperContent; isPaper: boolean; model: string } | { error: string };
 
 // One Gemini call, streamed so the caller can show progress while the answer is being written.
@@ -122,15 +155,23 @@ export async function readWithAI(input: AIInput, budgetMs = 240_000, onText?: (t
   (input.images || []).forEach((im, i) => { parts.push({ text: `Page ${i + 1}:` }); parts.push({ inline_data: { mime_type: im.mime, data: im.data } }); });
   if (input.text) parts.push({ text: `The paper's text, line by line (page breaks marked):\n${input.text.slice(0, 120_000)}` });
   parts.push({ text: PROMPT });
-  const errs: string[] = [];
-  for (const m of models) {
-    const left = deadline - Date.now(); if (left < 8000) break;
-    const last = m === models[models.length - 1];
-    const r = await call(m, key, parts, last ? left : Math.min(left, 90_000), onText); // a stuck model must not use up the whole wait
+  const errs: string[] = []; let quota = 0, tried = 0;
+  const keep = Math.min(60_000, budgetMs * 0.4); // time left over for the Cloudflare fallback
+  for (const m of Date.now() < geminiOut ? [] : models) {
+    const left = deadline - keep - Date.now(); if (left < 8000) break;
+    const r = await call(m, key, parts, Math.min(left, 90_000), onText); // a stuck model must not use up the whole wait
     if (r.out) return { content: toContent(r.out, input.pages), isPaper: r.out.isQuestionPaper !== false, model: m };
-    errs.push(r.error!);
+    errs.push(r.error!); tried++; if (r.status === 429) quota++;
     if (r.status === 400 && !/model|not found|not supported|mediaResolution|media_resolution/i.test(r.error || "")) break; // a bad request won't get better on another model
     if (r.status === 401 || r.status === 403) break;                                     // bad / restricted key
+  }
+  if (quota && quota >= tried - 1) geminiOut = Date.now() + 3600_000; // out of quota (one model may have failed otherwise)
+  // Gemini couldn't do it: the vision model on Cloudflare (no daily cap)
+  const left = deadline - Date.now();
+  if (left > 15_000) {
+    const c = await readOnCloudflare(input, left);
+    if (c.out) return { content: toContent(c.out, input.pages), isPaper: c.out.isQuestionPaper !== false, model: c.model || "workers-ai" };
+    errs.push(c.error!);
   }
   const error = errs.join(" | ") || "no model answered";
   console.error("AI read failed:", error);

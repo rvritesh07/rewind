@@ -4,7 +4,7 @@
 import { announceDue, runStmts, sweep, withTables } from "./store";
 import { day, flush, sqlTag, tracked } from "./usage";
 import { facets } from "./facets";
-import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
+import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -164,12 +164,13 @@ async function handle(req: Request, env: Env, url: URL, t: { tag: string }): Pro
       catch (e) { console.error("q failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
     }
     // "Solve with AI" — only the website calls these (same key as the mirror)
-    const ai = url.pathname.match(/^\/ai\/(questions|answers|solve|save|report|head)$/);
+    const ai = url.pathname.match(/^\/ai\/(questions|answers|solve|save|report|head|read)$/);
     if (ai && req.method === "POST") {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
       try {
         const a = (await req.json()) as Row & { paper_id: string };
         if (ai[1] === "head") return json(await aiHead(env, a as never));
+        if (ai[1] === "read") return json(await aiRead(env, a as never));
         if (!UUID.test(String(a.paper_id))) return json({ error: "bad paper" }, 400);
         // the AI tables are made only if missing (see withTables)
         const run = () => ai[1] === "answers" ? aiAnswers(env, a as never) : ai[1] === "questions" ? aiQuestions(env, a as never) : ai[1] === "solve" ? aiSolve(env, a as never) : ai[1] === "save" ? aiSave(env, a as never) : aiReport(env, a as never);

@@ -515,7 +515,8 @@ async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType
   const left = runDeadline - Date.now() - 6000; let aiErr = aiOut ? "AI usage limit reached (quota)" : left > 15000 ? "" : "no time left in this round";
   if (!content && !aiOut && aiEnabled() && left > 15000 && bytes.length < 15 * 1024 * 1024) {
     const text = lines.length ? lines.reduce((a, l, i) => a + (i && l.page !== lines[i - 1].page ? `\n--- page ${l.page} ---\n` : "\n") + l.text, "") : undefined;
-    const ai = await readWithAI({ images: [{ mime: "application/pdf", data: Buffer.from(bytes).toString("base64") }], text, pages }, Math.min(left, 45_000));
+    const ai = await readWithAI({ images: [{ mime: "application/pdf", data: Buffer.from(bytes).toString("base64") }], text, pages,
+      toImages: async () => (await import("../rebuild/render")).pdfToImages(bytes, { maxPages: 12, width: 1200 }) }, Math.min(left, 45_000));
     if (!("error" in ai)) {
       if (!ai.isPaper) { sum.skipped++; await done({ status: "skipped", reason: "AI: not a question paper", suggested: g }); return; }
       if (ai.content.sections.length) { content = ai.content; content.by = "ai"; scoreContent(content); }

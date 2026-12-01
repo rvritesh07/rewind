@@ -297,6 +297,21 @@ async function readPage(env: AiEnv, img: string, first = false): Promise<{ rows:
   throw new Error(`no vision model answered: ${errs.join("; ")}`);
 }
 
+// ---- A whole paper for the website's reader (lib/rebuild/ai.ts) once Gemini's free quota is used up: the site sends
+// its own instructions with the page pictures and/or the PDF's text, and gets the vision model's answer back as text.
+export async function readPaper(env: AiEnv, a: { prompt?: string; images?: Array<{ mime?: string; data: string }>; text?: string; max_tokens?: number }) {
+  if (!env.AI) throw new Error("no AI binding");
+  const content: object[] = [{ type: "text", text: String(a.prompt || "").slice(0, 20_000) }];
+  (a.images || []).slice(0, 12).forEach((im, i) => {
+    content.push({ type: "text", text: `Page ${i + 1}:` });
+    content.push({ type: "image_url", image_url: { url: `data:${/^image\/(jpeg|png|webp)$/.test(String(im.mime)) ? im.mime : "image/jpeg"};base64,${im.data}`, detail: "high" } });
+  });
+  if (a.text) content.push({ type: "text", text: `The paper's text, line by line (page breaks marked):\n${String(a.text).slice(0, 60_000)}` });
+  const m = VISION[0];
+  const r = await env.AI.run(m, { messages: [{ role: "user", content }], max_completion_tokens: Math.min(Number(a.max_tokens) || 8000, 16_000), temperature: 0.1, chat_template_kwargs: { enable_thinking: false } });
+  return { text: cfText(r), model: m.split("/").pop() || m };
+}
+
 // ---- Combined PDFs (many papers in one file): read the top of one page and say whether a new paper starts there, and
 // what it is. Used by the website's crawler to cut a bundle into single papers and file each one.
 const HEAD = `You are looking at the top of one page from a PDF that may contain MANY exam question papers one after another
