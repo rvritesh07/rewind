@@ -1,7 +1,7 @@
 // Rewind's emails. Editorial and calm: a warm cream sheet, one studio render that says what happened, a serif
 // headline with one turn of phrase in italics, a short note in Geist, the facts that matter in a white card, one
 // specific button, and a quiet footer with unsubscribe. Two fonts only (Instrument Serif + Geist, with safe
-// fallbacks); sun yellow is used once, as the small dot before the eyebrow. Tables and inline styles, so Gmail,
+// fallbacks). A status pill says what happened before the headline does its job. Tables and inline styles, so Gmail,
 // Outlook and phone apps all show it the same. No server-only import, so it can be previewed and tested on its own.
 import { SITE } from "./site";
 
@@ -10,19 +10,22 @@ const SANS = "Geist,Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Hel
 const SERIF = "'Instrument Serif',Georgia,'Times New Roman',serif";
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
+// a small ink circle with a white tick (a plain character, so every inbox shows it)
+const tick = (n: number) => `<span style="display:inline-block;width:${n}px;height:${n}px;border-radius:50%;background:${C.ink};color:#fff;font:700 ${Math.round(n * .6)}px/${n}px ${SANS};text-align:center;vertical-align:middle">&#10003;</span>`;
 export type Row = [label: string, value: string];
 export type Kind = "essential" | "update"; // updates stop when someone unsubscribes; receipts and sign-in never do
 export type Email = {
   kind: Kind;
   subject: string;
   preheader: string; // the grey line inboxes show after the subject
-  hero: string; // a render in /public/email (1200x720)
-  heroBg: string; // its background, so the picture melts into the sheet
+  hero: string; // a render in /public/email (1160x696 PNG on the sheet colour, edges fading out)
   heroAlt: string;
-  eyebrow: string;
+  status: string; // what happened, in a pill above the headline: "Payment received · ₹29"
+  done?: boolean; // a tick in the pill
   title: [plain: string, italic?: string]; // the second part is set in italics
   lines: string[];
-  points?: [label: string, text: string][]; // a short list in words (welcome)
+  perks?: { title: string; items: Row[] }; // what you get (welcome, Plus)
+  rowsHead?: Row; // a heading for the facts card: ["Receipt", date]
   rows?: Row[]; // the facts card
   cta?: { label: string; url: string };
   note?: string;
@@ -32,9 +35,12 @@ export type Email = {
 
 /** The whole email as HTML. `base` serves the pictures; `unsub` is this reader's own unsubscribe link. */
 export function renderEmail(e: Email, base = SITE.url, unsub = `${SITE.url}/account`): string {
+  const head = e.rowsHead ? `<tr><td style="padding:18px 22px 4px;font:italic 22px ${SERIF};color:${C.ink}">${esc(e.rowsHead[0])}</td><td align="right" style="padding:18px 22px 4px;font:13px ${SANS};color:${C.ink3}">${esc(e.rowsHead[1])}</td></tr>\n` : "";
   const rows = e.rows?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0 0;background:${C.card};border:1px solid ${C.line};border-radius:16px;border-collapse:separate">
-${e.rows.map(([k, v], i) => `<tr><td style="padding:${i ? 13 : 17}px 22px ${i === e.rows!.length - 1 ? 17 : 13}px;${i ? `border-top:1px solid ${C.line};` : ""}font:14px ${SANS};color:${C.ink3}">${esc(k)}</td><td align="right" style="padding:${i ? 13 : 17}px 22px ${i === e.rows!.length - 1 ? 17 : 13}px;${i ? `border-top:1px solid ${C.line};` : ""}font:600 14.5px ${SANS};color:${C.ink}">${esc(v)}</td></tr>`).join("\n")}</table>` : "";
-  const points = e.points?.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:26px 0 0">${e.points.map(([k, t], i) => `<tr><td style="padding:14px 0;${i ? `border-top:1px solid ${C.line};` : ""}font:15px/1.55 ${SANS};color:${C.ink2}"><b style="font:600 15px ${SANS};color:${C.ink}">${esc(k)}</b> &nbsp;${esc(t)}</td></tr>`).join("")}</table>` : "";
+${head}${e.rows.map(([k, v], i) => `<tr><td style="padding:${i ? 13 : 17}px 22px ${i === e.rows!.length - 1 ? 17 : 13}px;${i ? `border-top:1px solid ${C.line};` : ""}font:14px ${SANS};color:${C.ink3}">${esc(k)}</td><td align="right" style="padding:${i ? 13 : 17}px 22px ${i === e.rows!.length - 1 ? 17 : 13}px;${i ? `border-top:1px solid ${C.line};` : ""}font:600 14.5px ${SANS};color:${C.ink}">${esc(v)}</td></tr>`).join("\n")}</table>` : "";
+  const perks = e.perks ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:30px 0 0;background:${C.card};border:1px solid ${C.line};border-radius:16px;border-collapse:separate">
+<tr><td colspan="2" style="padding:20px 22px 6px;text-align:left;font:italic 22px ${SERIF};color:${C.ink}">${esc(e.perks.title)}</td></tr>
+${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="padding:${i ? 14 : 12}px 0 ${i === e.perks!.items.length - 1 ? 20 : 0}px 22px">${tick(20)}</td><td style="padding:${i ? 14 : 12}px 22px ${i === e.perks!.items.length - 1 ? 20 : 0}px 10px;text-align:left;font:14px/1.5 ${SANS};color:${C.ink2}"><b style="display:block;font:600 15px/1.4 ${SANS};color:${C.ink}">${esc(k)}</b>${esc(t)}</td></tr>`).join("\n")}</table>` : "";
   const cta = e.cta ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:34px auto 0"><tr><td style="background:${C.btn};border-radius:99px">
 <a href="${esc(e.cta.url)}" style="display:inline-block;padding:16px 30px;font:600 15px ${SANS};color:${C.btnInk};text-decoration:none;border-radius:99px">${esc(e.cta.label)}</a></td></tr></table>` : "";
   const note = e.note ? `<p style="margin:22px auto 0;max-width:420px;text-align:center;font:13px/1.65 ${SANS};color:${C.ink3}">${esc(e.note)}</p>` : "";
@@ -46,14 +52,14 @@ ${e.rows.map(([k, v], i) => `<tr><td style="padding:${i ? 13 : 17}px 22px ${i ==
 <body style="margin:0;padding:0;background:${C.page}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(e.preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page}"><tr><td align="center" style="padding:28px 10px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:${e.heroBg};border-radius:24px;overflow:hidden">
-<tr><td align="center" style="padding:26px 24px 0;background:${e.heroBg}"><img src="${base}/icons/icon-192.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:6px"> <span style="vertical-align:middle;font:700 16px ${SANS};color:${C.ink};letter-spacing:-.3px">rewind<span style="color:#E5484D">.</span></span></td></tr>
-<tr><td style="background:${e.heroBg}"><img src="${base}/email/${e.hero}" width="580" alt="${esc(e.heroAlt)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:${C.sheet};border-radius:24px;overflow:hidden">
+<tr><td align="center" style="padding:26px 24px 0"><img src="${base}/icons/icon-192.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:6px"> <span style="vertical-align:middle;font:700 16px ${SANS};color:${C.ink};letter-spacing:-.3px">rewind<span style="color:#E5484D">.</span></span></td></tr>
+<tr><td><img src="${base}/email/${e.hero}" width="580" alt="${esc(e.heroAlt)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
 <tr><td class="px" align="center" style="padding:30px 44px 46px">
-<p style="margin:0 0 14px;font:600 11.5px ${SANS};letter-spacing:2.2px;text-transform:uppercase;color:${C.ink3}"><span style="color:${C.sun};font-size:14px">&#9679;</span>&nbsp; ${esc(e.eyebrow)}</p>
+<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 18px"><tr><td style="background:${C.card};border:1px solid ${C.line};border-radius:99px;padding:7px 15px 7px ${e.done ? 8 : 15}px;font:600 13.5px ${SANS};color:${C.ink};white-space:nowrap">${e.done ? `${tick(18)}&nbsp; ` : ""}${esc(e.status)}</td></tr></table>
 <h1 class="h1" style="margin:0 0 18px;font:400 42px/1.08 ${SERIF};color:${C.ink};letter-spacing:-.6px">${esc(t1)}${t2 ? ` <i>${esc(t2)}</i>` : ""}</h1>
 ${e.lines.map((l) => `<p style="margin:0 auto 12px;max-width:440px;font:16px/1.65 ${SANS};color:${C.ink2}">${esc(l)}</p>`).join("\n")}
-${points}${rows}${cta}${note}${sign}
+${rows}${perks}${cta}${note}${sign}
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px"><tr><td align="center" style="padding:30px 30px 10px;font:12.5px/1.8 ${SANS};color:${C.ink3}">
 <span style="font:italic 18px ${SERIF};color:${C.ink2}">Every previous year paper, in one place.</span><br>
@@ -66,7 +72,7 @@ ${esc(`${SITE.name} · ${SITE.address}`)}${e.kind === "essential" ? `<br><span s
 
 /** The same email as plain text (some inboxes and every spam filter like having both). */
 export function renderText(e: Email, unsub = `${SITE.url}/account`): string {
-  return [e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.points || []).map(([k, t]) => `• ${k} ${t}`), ...(e.rows || []).map(([k, v]) => `${k}: ${v}`),
+  return [e.status, "", e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.rows || []).map(([k, v]) => `${k}: ${v}`), ...(e.perks ? ["", `${e.perks.title}:`, ...e.perks.items.map(([k, t]) => `• ${k}. ${t}`)] : []),
     ...(e.cta ? ["", `${e.cta.label}: ${e.cta.url}`] : []), ...(e.note ? ["", e.note] : []), ...(e.sign ? ["", e.sign] : []), "", "—", `${SITE.name} · ${SITE.url}`, e.why, `Unsubscribe: ${unsub}`].join("\n");
 }
 
@@ -76,17 +82,17 @@ const first = (name?: string | null) => (name || "").trim().split(/\s+/)[0] || "
 // "Ritesh, your pass is active." Only ordinary first words are lower-cased (never Rewind, Revi or a name).
 const hey = (name?: string | null, rest = "") => (first(name) ? `${first(name)}, ${/^(Your|Thank|The|We|Every)\b/.test(rest) ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest}` : rest);
 const url = (p: string) => `${SITE.url}${p}`;
-const BG: Record<string, string> = { "plus-on": "#F4ECDE", "paper-live": "#F4EADA", "plus-ending": "#F5EADB", "plus-ended": "#F2EADD", "plus-refund": "#F7EEE2", "upload-received": "#F2E8DB",
-  "upload-declined": "#F1E7D8", "request-found": "#F3E8DB", welcome: "#F2E8DB", "confirm-email": "#F4ECDD", "sign-in": "#F5EEE1", "reset-password": "#F6ECDE", support: "#F5EFE2" };
-const hero = (k: string, alt: string) => ({ hero: `${k}.jpg`, heroBg: BG[k], heroAlt: alt });
+const hero = (k: string, alt: string) => ({ hero: `${k}.png`, heroAlt: alt });
+const PLUS_PERKS: Row[] = [["No ads", "Not one, anywhere on Rewind."], ["Revi on every paper", "Ask it to explain any question, as often as you like."], ["Unlimited downloads", "Keep every PDF for the night before the exam."]];
 
 // ---- Plus
 export const plusOn = (o: { name?: string | null; plan: string; amount: number; until: number; payId: string }): Email => ({
   kind: "essential", ...hero("plus-on", "Your Rewind Plus pass"),
   subject: `You're on Plus. No limits till ${short(o.until)}.`, preheader: `Receipt inside: ₹${o.amount}, ${o.plan}.`,
-  eyebrow: "Rewind Plus · Receipt", title: ["Study like the limit was", "never there."],
+  status: `Payment received · ₹${o.amount}`, done: true, title: ["Study like the limit was", "never there."],
   lines: [hey(o.name, `Your ${o.plan} pass is active. Every paper on Revi, every download, and not a single ad, until ${day(o.until)}.`)],
-  rows: [["Plan", o.plan], ["Paid", `₹${o.amount}`], ["Valid till", day(o.until)], ["Payment ID", o.payId]],
+  rowsHead: ["Receipt", day(Date.now())], rows: [["Plan", o.plan], ["Paid", `₹${o.amount}`], ["Valid till", day(o.until)], ["Payment ID", o.payId]],
+  perks: { title: "Unlocked with Plus", items: PLUS_PERKS },
   cta: { label: "Open your next paper", url: SITE.url },
   note: "Plus never renews on its own. You're only charged when you choose to.",
   why: "You're getting this because you bought Rewind Plus. Keep it as your receipt.",
@@ -94,7 +100,7 @@ export const plusOn = (o: { name?: string | null; plan: string; amount: number; 
 export const plusEnding = (o: { name?: string | null; plan: string; until: number }): Email => ({
   kind: "update", ...hero("plus-ending", "Your Plus pass with an hourglass"),
   subject: "3 days of Plus left", preheader: `Your pass ends on ${short(o.until)}. Exams soon? The Exam pass covers 3 months.`,
-  eyebrow: "Rewind Plus · Ends in 3 days", title: ["Three days left.", "Make them count."],
+  status: `Plus ends ${short(o.until)}`, title: ["Three days left.", "Make them count."],
   lines: [hey(o.name, `Your ${o.plan} pass ends on ${day(o.until)}. After that, Revi and downloads go back to the daily limit. Reading stays free, always.`)],
   rows: [["Plan", o.plan], ["Ends on", day(o.until)]],
   cta: { label: "Add 3 months for ₹89", url: url("/plus") },
@@ -104,7 +110,7 @@ export const plusEnding = (o: { name?: string | null; plan: string; until: numbe
 export const plusEnded = (o: { name?: string | null }): Email => ({
   kind: "update", ...hero("plus-ended", "Your Plus pass resting on your papers"),
   subject: "Your Plus has ended (your papers haven't)", preheader: "Every paper is still free to read.",
-  eyebrow: "Rewind Plus · Ended", title: ["Plus took a break.", "Your papers didn't."],
+  status: "Plus has ended", title: ["Plus took a break.", "Your papers didn't."],
   lines: [hey(o.name, "Your pass has ended. Every paper is still free to read; Revi and downloads are back to the daily limit until you're ready to come back.")],
   cta: { label: "Bring back Plus", url: url("/plus") },
   why: "You're getting this because your Rewind Plus ended.",
@@ -112,9 +118,9 @@ export const plusEnded = (o: { name?: string | null }): Email => ({
 export const plusRefund = (o: { name?: string | null; plan: string; amount: number; payId: string }): Email => ({
   kind: "essential", ...hero("plus-refund", "Coins with an arrow going back"),
   subject: `Your ₹${o.amount} is on its way back`, preheader: "Refunds usually reach you in 5–7 working days.",
-  eyebrow: "Rewind Plus · Refund", title: ["Your money is", "on its way back."],
+  status: `Refund issued · ₹${o.amount}`, done: true, title: ["Your money is", "on its way back."],
   lines: [hey(o.name, `We've refunded your ${o.plan} pass. Banks usually show it in 5–7 working days. Plus from this payment has ended.`)],
-  rows: [["Refunded", `₹${o.amount}`], ["To", "Your original card, UPI or bank"], ["Payment ID", o.payId]],
+  rowsHead: ["Refund", day(Date.now())], rows: [["Refunded", `₹${o.amount}`], ["To", "Your original card, UPI or bank"], ["Payment ID", o.payId]],
   cta: { label: "Keep studying, free", url: SITE.url },
   note: "Not there after 7 working days? Reply to this email with the payment ID and we'll chase it.",
   why: "You're getting this because a Rewind Plus payment was refunded.",
@@ -124,7 +130,7 @@ export const plusRefund = (o: { name?: string | null; plan: string; amount: numb
 export const uploadReceived = (o: { name?: string | null; title: string }): Email => ({
   kind: "update", ...hero("upload-received", "A paper in a tray"),
   subject: "Got it. Your paper is in review.", preheader: "We'll email you the moment it's live.",
-  eyebrow: "Your upload · In review", title: ["Your paper is", "in good hands."],
+  status: "Upload received", done: true, title: ["Your paper is", "in good hands."],
   lines: [hey(o.name, "Thank you. We're checking it's filed under the right board, subject and year. That usually takes a day or two, and we'll write the moment it's live.")],
   rows: [["File", o.title], ["Status", "In review"]],
   cta: { label: "Share another paper", url: url("/upload") },
@@ -133,7 +139,7 @@ export const uploadReceived = (o: { name?: string | null; title: string }): Emai
 export const paperLive = (o: { name?: string | null; title: string; detail?: string | null; paperId?: string | null; rank?: number | null }): Email => ({
   kind: "update", ...hero("paper-live", "A paper with an award ribbon"),
   subject: `Your ${o.title} paper is live`, preheader: "It's on Rewind now, with your name on it.",
-  eyebrow: "Your upload · Published", title: ["Somewhere, a junior just", "found your paper."],
+  status: "Paper published", done: true, title: ["Somewhere, a junior just", "found your paper."],
   lines: [hey(o.name, `Your ${o.title} paper is on Rewind now, credited to you. That's one less late-night search for someone.`)],
   rows: [["Paper", o.title], ...(o.detail ? [["From", o.detail] as Row] : []), ["Credited to", first(o.name) || "You"], ...(o.rank ? [["This week", `#${o.rank} on the leaderboard`] as Row] : [])],
   cta: { label: "See your paper live", url: o.paperId ? url(`/paper/${o.paperId}`) : url("/leaderboard") },
@@ -142,7 +148,7 @@ export const paperLive = (o: { name?: string | null; title: string; detail?: str
 export const uploadDeclined = (o: { name?: string | null; title: string; reason?: string | null }): Email => ({
   kind: "update", ...hero("upload-declined", "A paper with a pencil and an eraser"),
   subject: "Your upload needs one more try", preheader: "A clearer copy usually does it.",
-  eyebrow: "Your upload · Needs another try", title: ["So close.", "One clearer copy and it's in."],
+  status: "Not published yet", title: ["So close.", "One clearer copy and it's in."],
   lines: [o.reason || "We couldn't read this one well enough to publish it.", "A photo of each full page in good light, or the original PDF, usually does it. Thank you for trying."],
   rows: [["File", o.title]],
   cta: { label: "Upload a clearer copy", url: url("/upload") },
@@ -151,7 +157,7 @@ export const uploadDeclined = (o: { name?: string | null; title: string; reason?
 export const requestFound = (o: { name?: string | null; title: string; paperId: string }): Email => ({
   kind: "update", ...hero("request-found", "A magnifying glass on a stack of papers"),
   subject: `Found it: ${o.title}`, preheader: "The paper you asked for is on Rewind. Free to read.",
-  eyebrow: "Your request · Found", title: ["You asked.", "We found it."],
+  status: "Request found", done: true, title: ["You asked.", "We found it."],
   lines: [hey(o.name, "The paper you requested is on Rewind now, free to read and download.")],
   rows: [["Paper", o.title]],
   cta: { label: "Open the paper", url: url(`/paper/${o.paperId}`) },
@@ -162,38 +168,40 @@ export const requestFound = (o: { name?: string | null; title: string; paperId: 
 export const welcome = (o: { name?: string | null }): Email => ({
   kind: "update", ...hero("welcome", "Papers, a notebook and a highlighter"),
   subject: `Welcome to Rewind${first(o.name) ? `, ${first(o.name)}` : ""}`, preheader: "Every previous year paper, in one place. Free to read, always.",
-  eyebrow: "Welcome", title: ["Every paper you'll need,", "in one place."],
-  lines: [hey(o.name, "Rewind has previous year papers for school boards, universities, entrance exams and government jobs. Reading is free, always.")],
-  points: [["Find yours.", "Pick your board, then your course and subject."], ["Stuck on a question?", "Ask Revi to explain it, step by step."], ["Keep them close.", "Save papers and they follow you to every device."]],
+  status: "Account created", done: true, title: ["Every paper you'll need,", "in one place."],
+  lines: [hey(o.name, "Rewind has previous year papers for school boards, universities, entrance exams and government jobs, all in one place.")],
+  perks: { title: "Free with your account", items: [["Every paper, free to read", "No paywall, today or later."], ["Revi explains any question", "Step by step, in plain words."],
+    ["Download for offline", "PDFs you can open without internet."], ["Ask for a missing paper", "We look for it and email you when it's up."]] },
   cta: { label: "Find your first paper", url: url("/papers") },
+  note: "Want no ads at all? Rewind Plus starts at ₹29, and never renews on its own.",
   sign: "— Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
 export const confirmEmail = (o: { link: string }): Email => ({
   kind: "essential", ...hero("confirm-email", "A sealed envelope"),
   subject: "Confirm your email to finish signing up", preheader: "One tap and your Rewind account is ready.",
-  eyebrow: "Your account", title: ["One tap and", "you're in."], lines: ["Confirm this is your email address to finish creating your Rewind account."],
+  status: "One step left", title: ["One tap and", "you're in."], lines: ["Confirm this is your email address to finish creating your Rewind account."],
   cta: { label: "Confirm my email", url: o.link }, note: `Button not working? Copy this link into your browser: ${o.link}`,
   why: "You're getting this because this email was used to sign up for Rewind. Not you? You can ignore it.",
 });
 export const signInLink = (o: { link: string }): Email => ({
   kind: "essential", ...hero("sign-in", "A key"),
   subject: "Your Rewind sign-in link", preheader: "It works once, for the next hour.",
-  eyebrow: "Your account", title: ["Here's your", "way back in."], lines: ["Tap below to sign in. The link works once, for the next hour."],
+  status: "Sign-in link", title: ["Here's your", "way back in."], lines: ["Tap below to sign in. The link works once, for the next hour."],
   cta: { label: "Sign in to Rewind", url: o.link }, note: `Didn't ask for this? Ignore it and nothing changes. Button not working? ${o.link}`,
   why: "You're getting this because someone asked to sign in to Rewind with this email.",
 });
 export const resetPassword = (o: { link: string }): Email => ({
   kind: "essential", ...hero("reset-password", "An open padlock and a key"),
   subject: "Reset your Rewind password", preheader: "Choose a new password in under a minute.",
-  eyebrow: "Your account", title: ["Let's get you", "back in."], lines: ["Tap below to choose a new password. If you didn't ask for this, ignore this email and your password stays the same."],
+  status: "Password reset", title: ["Let's get you", "back in."], lines: ["Tap below to choose a new password. If you didn't ask for this, ignore this email and your password stays the same."],
   cta: { label: "Choose a new password", url: o.link }, note: `Button not working? Copy this link into your browser: ${o.link}`,
   why: "You're getting this because a password reset was asked for on this email.",
 });
 export const supportReply = (): Email => ({
   kind: "essential", ...hero("support", "A speech bubble and a paper plane"),
   subject: "We've got your message", preheader: "A real person will reply within 2 working days.",
-  eyebrow: "Rewind support", title: ["Thanks for writing.", "A real person will reply."],
+  status: "Message received", done: true, title: ["Thanks for writing.", "A real person will reply."],
   lines: ["We read every email and reply within 2 working days.", "If it's about a paper, its link helps us move faster. Just reply to this email with it."],
   sign: "— Team Rewind",
   why: "This is an automatic reply to your email to Rewind.",
