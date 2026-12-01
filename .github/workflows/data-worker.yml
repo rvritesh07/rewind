@@ -5,6 +5,7 @@ on:
   workflow_dispatch: {}
   # main, or the "data" branch to put out just the data service ahead of the site (e.g. for testing on the preview)
   push: { branches: [main, data], paths: ["workers/data/**", ".github/workflows/data-worker.yml"] }
+permissions: { contents: write }
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -17,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i -g wrangler@4.164.0 && npm i -D @cloudflare/workers-types@latest --no-save --prefix workers/data >/dev/null 2>&1 || true
-      - run: cd workers/data && wrangler deploy
+      - run: set -o pipefail; cd workers/data && wrangler deploy 2>&1 | tail -25 | tee /tmp/data.log
       - name: Give the service its key (DATA_SYNC_KEY; the service keeps it between deploys, so this is only a refresh)
         env:
           DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
@@ -31,3 +32,9 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           if [ -n "$GROQ_API_KEY" ]; then cd workers/data && printf '%s' "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY; else echo "No GROQ_API_KEY yet: answers come from Cloudflare's free models only"; fi
+      - name: Report to the data-out branch
+        if: always()
+        run: |
+          { echo "commit: $(git rev-parse --short HEAD)"; echo "read step: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://rewind-data.rkritesh2580.workers.dev/ai/read) (401 = there)"; echo "--- log"; cat /tmp/data.log 2>/dev/null; } > /tmp/report.txt
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan data-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin data-out
