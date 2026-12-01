@@ -7,6 +7,19 @@ export const paperTitle = (p: { body: string; body_short: string; body_kind?: st
 // Universities by their full name ("Kolhan University", not "KU"); boards and exams keep the short one students know (CBSE, NEET).
 export const bodyLabel = (lang: string, x: { body: string; body_short: string; body_hi?: string | null; category_id?: string; body_kind?: string }) =>
   lang === "hi" && x.body_hi ? x.body_hi : x.body_kind === "university" || x.category_id === "universities" ? x.body : x.body_short;
+// The short name students search with (SKMU, DU, IGNOU). From the catalog when it has a real short name; otherwise the
+// well-known one below. shortcut: fill these in the admin catalog (body short name) and this list can go.
+const KNOWN_SHORT: Record<string, string> = {
+  "University of Delhi": "DU", "Indira Gandhi National Open University": "IGNOU", "Bhakta Kavi Narsinh Mehta University": "BKNMU",
+  "Birla Institute of Technology, Ranchi": "BIT Mesra", "Uttarakhand Open University": "UOU",
+  "Smt. Nathibai Damodar Thackersey Women's University, Mumbai": "SNDT", "Tamil Nadu Open University, Chennai": "TNOU",
+};
+export const shortOf = (x: { body: string; body_short?: string | null }) => {
+  const s = (x.body_short || "").trim();
+  return s && s.toLowerCase() !== x.body.trim().toLowerCase() ? s : KNOWN_SHORT[x.body.trim()] || null;
+};
+/** "Sido Kanhu Murmu University (SKMU)" — the full name with the short one students type, for headings and text. */
+export const fullAndShort = (x: { body: string; body_short?: string | null }) => { const s = shortOf(x); return s && !x.body.includes(s) ? `${x.body} (${s})` : x.body; };
 // Pick the Hindi name when the language is Hindi and one exists.
 export const loc = (lang: string, en: string, hi?: string | null) => (lang === "hi" && hi ? hi : en);
 

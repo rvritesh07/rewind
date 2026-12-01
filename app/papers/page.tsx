@@ -12,7 +12,9 @@ import { unpackFacets } from "@/lib/facetPack";
 import { requestFromSearch } from "@/lib/paperSearch";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, loc, parseFilters as parse } from "@/lib/util";
+import { bodyLabel, fullAndShort, loc, paperTitle, parseFilters as parse, shortOf } from "@/lib/util";
+import { SITE } from "@/lib/site";
+import type { Facet } from "@/lib/types";
 import type { Filters } from "@/lib/types";
 import { listPaths, type ListPaths } from "@/lib/listPath";
 
@@ -37,15 +39,31 @@ async function labels(f: Filters) {
     program: fb && (f.program || f.subject) ? loc(lang, fb.program, fb.program_hi) : undefined,
     subject: fb && f.subject ? loc(lang, fb.subject, fb.subject_hi) : undefined,
     bodyId: fb?.body_id,
+    // English pages lead with the short name students search with (SKMU, DU); the full name stays alongside
+    short: lang === "en" && fb && (f.body || f.program || f.subject) ? shortOf(fb) : null,
+    full: lang === "en" && fb && (f.body || f.program || f.subject) ? fullAndShort(fb) : undefined,
   };
+}
+type Picks = Pick<Filters, "category" | "body" | "program" | "session" | "subject" | "year">;
+const matchOf = (facets: Facet[], f: Picks) => facets.filter((x) => (!f.category || x.category_id === f.category) && (!f.body || x.body_id === f.body) && (!f.program || x.program_id === f.program)
+  && (!f.session || x.variant === f.session) && (!f.subject || x.subject_id === f.subject) && (!f.year || x.year === f.year));
+/** "15 SKMU BCA question papers, 2019–2025, across 12 subjects." — what this list holds, for search results. */
+function describe(name: string, rows: Facet[], f: Picks) {
+  const n = rows.reduce((a, x) => a + x.n, 0); if (!n) return undefined;
+  const ys = rows.map((x) => x.year).filter(Boolean), lo = Math.min(...ys), hi = Math.max(...ys);
+  const subj = new Set(rows.map((x) => x.subject_id)).size;
+  return `${n.toLocaleString("en-IN")} ${name} question paper${n === 1 ? "" : "s"}${!f.year && ys.length ? (lo === hi ? ` from ${lo}` : `, ${lo}–${hi}`) : ""}${!f.subject && subj > 1 ? `, across ${subj} subjects` : ""}. Read free online or download the PDF.`;
 }
 
 export async function generateMetadata(props: { searchParams: Promise<SP> }): Promise<Metadata> {
   const searchParams = await props.searchParams;
   const f = parse(searchParams);const l = await labels(f);
-  const name = f.q || [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
-  const canon = clean(listPaths(l.facets), f);
-  return { title: name ? `${name} Previous Year Question Papers PDF` : "All Previous Year Question Papers", ...(canon ? { alternates: { canonical: canon } } : {}) };
+  const name = f.q || [l.short || l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
+  const canon = clean(listPaths(l.facets), f) || (Object.values(f).some(Boolean) ? undefined : "/papers");
+  const full = !f.q && l.short && l.full ? [l.full, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") : name;
+  const description = f.q ? undefined : describe(full || "previous year", matchOf(l.facets, f), f);
+  return { title: name ? `${name} Previous Year Question Papers PDF${!f.q && l.short ? ` – ${l.full?.replace(/ \([^)]*\)$/, "")}` : ""}` : "All Previous Year Question Papers",
+    ...(description ? { description } : {}), ...(canon ? { alternates: { canonical: canon } } : {}) };
 }
 
 export default async function PapersPage(props: { searchParams: Promise<SP> }) {
@@ -63,8 +81,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const shownNotes = notes.filter((n) => !f.year || n.year === f.year);
   const hi = l.lang === "hi";
   // how many papers match (exact for finder picks, from the catalog; for a text search, what this page found)
-  const matching = l.facets.filter((x) => (!f.category || x.category_id === f.category) && (!f.body || x.body_id === f.body) && (!f.program || x.program_id === f.program)
-    && (!f.session || x.variant === f.session) && (!f.subject || x.subject_id === f.subject) && (!f.year || x.year === f.year));
+  const matching = matchOf(l.facets, f);
   const total = f.q ? null : matching.reduce((a, x) => a + x.n, 0);
   // the finder's last step led to exactly one paper: open it instead of a list of one (the redirect replaces this
   // address, so Back returns to where the search started)
@@ -76,7 +93,19 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const nothing = !Object.values(f).some(Boolean) && page === 1;
   const popular = nothing ? [...l.facets.reduce((m, x) => { const k = `${x.body_id}|${x.program_id}`; const c = m.get(k); if (c) c.n += x.n; else m.set(k, { body: x.body_id, program: x.program_id, label: ((b, g) => (g.toLowerCase().startsWith(b.toLowerCase()) ? g : `${b} ${g}`))(x.body_short || x.body, loc(l.lang, x.program, x.program_hi)), n: x.n }); return m; }, new Map<string, { body: string; program: string; label: string; n: number }>()).values()]
     .sort((a, b) => b.n - a.n).slice(0, 10) : [];
-  const title = f.q ? `“${f.q}”` : [l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
+  const title = f.q ? `“${f.q}”` : [l.full || l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
+  // for search engines: where this list sits (breadcrumbs) and the papers on it
+  const crumbs = l.bodyId && !f.q ? [
+    { name: l.full || l.body || "", path: P.path({ body: l.bodyId }) },
+    ...(f.program ? [{ name: l.program || "", path: P.path({ body: l.bodyId, program: f.program }) }] : []),
+    ...(f.program && f.subject ? [{ name: l.subject || "", path: P.path({ body: l.bodyId, program: f.program, subject: f.subject }) }] : []),
+  ].filter((c) => c.name && c.path) : [];
+  const ld = !f.q && items.length ? [
+    ...(crumbs.length ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Papers", item: `${SITE.url}/papers` },
+      ...crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 2, name: c.name, ...(i < crumbs.length - 1 ? { item: `${SITE.url}${c.path}` } : {}) }))] }] : []),
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: `${title} Previous Year Question Papers`, ...(total ? { numberOfItems: total } : {}),
+      mainEntity: { "@type": "ItemList", itemListElement: items.slice(0, 30).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE.url}/paper/${p.id}`, name: `${paperTitle(p)} Question Paper` })) } },
+  ] : [];
   const order: (keyof Filters)[] = ["category", "body", "program", "session", "subject", "year", "q"];
   const chips = order.filter((k) => f[k]).map((k) => {
     const next: Filters = { ...f }; const i = order.indexOf(k);
@@ -87,6 +116,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
 
   return (
     <main className="wrap lists">
+      {ld.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
       <div className="ptop"><h1>{title || (hi ? "पेपर" : "Papers")}</h1></div>
       <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
       <div style={{ marginBottom: 20 }} className="finder-host"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} /></div>

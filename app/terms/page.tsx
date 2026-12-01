@@ -3,7 +3,7 @@ import { Cards, InfoPage, Mail, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
 import { FREE, REWARDS } from "@/lib/passRule";
 
-export const metadata = { title: "Terms", description: "The few rules for using Rewind." };
+export const metadata = { alternates: { canonical: "/terms" }, title: "Terms", description: "The few rules for using Rewind." };
 
 export default function Terms() {
   return (

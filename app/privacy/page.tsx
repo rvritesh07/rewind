@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { Cards, InfoPage, Mail, Rows, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Privacy", description: "What Rewind keeps about you, and why." };
+export const metadata = { alternates: { canonical: "/privacy" }, title: "Privacy", description: "What Rewind keeps about you, and why." };
 
 export default function Privacy() {
   return (

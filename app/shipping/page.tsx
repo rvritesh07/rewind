@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { Cards, InfoPage, Mail, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Shipping and delivery", description: "Rewind Plus is delivered online, straight to your account." };
+export const metadata = { alternates: { canonical: "/shipping" }, title: "Shipping and delivery", description: "Rewind Plus is delivered online, straight to your account." };
 
 export default function Shipping() {
   return (

@@ -5,7 +5,7 @@ import { unpackFacets } from "@/lib/facetPack";
 import { SITE } from "@/lib/site";
 import { FREE, REWARDS } from "@/lib/passRule";
 
-export const metadata = { title: "About", description: "Free previous year question papers for Indian students, built by students." };
+export const metadata = { alternates: { canonical: "/about" }, title: "About", description: "Free previous year question papers for Indian students, built by students." };
 
 export default async function About() {
   // live numbers from the catalog (cached; no database read of its own)

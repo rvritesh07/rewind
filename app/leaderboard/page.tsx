@@ -8,7 +8,7 @@ import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderbo
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Weekly, monthly and all time." };
+export const metadata = { alternates: { canonical: "/leaderboard" }, title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Weekly, monthly and all time." };
 
 export default async function LeaderboardPage(props: { searchParams: Promise<{ p?: string }> }) {
   const searchParams = await props.searchParams;

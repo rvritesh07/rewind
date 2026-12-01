@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { getLang } from "@/lib/lang";
 import { getLeaderboard } from "@/lib/leaderboardServer";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Upload a paper", description: "Share a past question paper. We file it under the right board, subject and year, with your name on it." };
+export const metadata = { alternates: { canonical: "/upload" }, title: "Upload a paper", description: "Share a past question paper. We file it under the right board, subject and year, with your name on it." };
 
 // The upload page: the upload box first; beside it (below on phones) what happens next and this week's Paper Hero.
 export default async function UploadPage() {

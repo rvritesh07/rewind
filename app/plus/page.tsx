@@ -3,7 +3,7 @@ import { FREE } from "@/lib/passRule";
 import PlusPlans from "./PlusPlans";
 import "./plus.css";
 
-export const metadata = { title: "Rewind Plus", description: "No ads and no daily limits on Revi and downloads. From ₹29 a month." };
+export const metadata = { alternates: { canonical: "/plus" }, title: "Rewind Plus", description: "No ads and no daily limits on Revi and downloads. From ₹29 a month." };
 
 const PERKS = [
   { t: "No ads", d: "Never see an ad on Rewind." },

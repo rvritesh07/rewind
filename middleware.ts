@@ -12,6 +12,9 @@ export async function middleware(req: NextRequest) {
   // carries saved papers, language and look over — each address keeps its own) and search engines straight there.
   const host = (req.headers.get("host") || "").toLowerCase();
   if (host === "www.rewindpyq.com") return NextResponse.redirect(`https://rewindpyq.com${pathname}${req.nextUrl.search}`, 301);
+  // a preview of the next version (dev-rewind-site.…workers.dev, made by site-preview.yml): works like the real site,
+  // but search engines never index it
+  if (/^[a-z0-9-]+-rewind-site\./.test(host)) { const res = NextResponse.next(); res.headers.set("x-robots-tag", "noindex, nofollow"); return res; }
   if (host.endsWith(".workers.dev") && req.method === "GET" && !pathname.startsWith("/api/") && pathname !== "/moved.html" && pathname !== "/robots.txt") {
     if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram/i.test(ua)) return NextResponse.redirect(`https://rewindpyq.com${pathname}${req.nextUrl.search}`, 301);
     const u = req.nextUrl.clone(); u.pathname = "/moved.html"; u.search = `?to=${encodeURIComponent(pathname + req.nextUrl.search)}`;

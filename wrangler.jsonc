@@ -23,5 +23,7 @@
     // MuPDF/sharp work (uploads, reading a paper's PDF) is done by the Vercel copy, see next.config.mjs rewrites
     "HEAVY_URL": "https://rewind-pyq.vercel.app"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // previews of a version before it goes live (site-preview.yml): dev-rewind-site.rkritesh2580.workers.dev
+  "preview_urls": true
 }

@@ -1,7 +1,7 @@
 import { SITE } from "@/lib/site";
 import { Cards, InfoPage, Section } from "@/components/Info";
 
-export const metadata = { title: "Removal requests", description: "How to ask Rewind to take down a paper you own." };
+export const metadata = { alternates: { canonical: "/removal" }, title: "Removal requests", description: "How to ask Rewind to take down a paper you own." };
 
 // A plain page for anyone who owns a paper on Rewind and wants it taken down. The paper page links here with ?paper=<id>,
 // so the email arrives with the paper's link already filled in.

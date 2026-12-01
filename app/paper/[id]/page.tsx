@@ -16,7 +16,7 @@ import DownloadGate from "@/components/DownloadGate";
 import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, classLabel, fmtSize, loc, paperTitle, slug } from "@/lib/util";
+import { bodyLabel, bodyProgram, classLabel, fmtSize, fullAndShort, loc, paperTitle, shortOf, slug } from "@/lib/util";
 import { SITE, donateOn } from "@/lib/site";
 import { paperQuestions } from "@/lib/paperText";
 import { listPaths } from "@/lib/listPath";
@@ -28,8 +28,10 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   const params = await props.params;
   const p = await getPaper(params.id);
   if (!p) return { title: "Paper not found", robots: { index: false, follow: true } }; // the page itself then shows "not found" (status stays 200 because pages stream)
-  return { title: `${paperTitle(p)} Question Paper PDF${p.has_solutions ? " with Solutions" : ""}`,
-    description: `Download the ${p.body} ${p.program} ${p.subject} ${p.year} (${p.variant}) previous year question paper as a free PDF.`,
+  // the short name students type comes first ("SKMU BCA …"); the full name follows, so both kinds of search match
+  const sh = shortOf(p);
+  return { title: `${bodyProgram(sh || p.body, p.program, " ")} ${p.subject} ${p.year} Question Paper PDF${p.has_solutions ? " with Solutions" : ""}${sh ? ` – ${p.body}` : ""}`,
+    description: `Free PDF of the ${fullAndShort(p)} ${p.program} ${p.subject} ${p.year} question paper${p.variant ? ` (${p.variant})` : ""}. Read it online or download it.`,
     alternates: { canonical: `/paper/${p.id}` },
     // the shared link's card: short and clean (the picture carries the rest)
     openGraph: { siteName: SITE.name, type: "website", locale: "en_IN", title: `${p.subject} ${p.year}`, description: `${p.body_short || p.body} · ${p.program} · Question paper, free PDF` } };
@@ -72,7 +74,7 @@ export default async function PaperPage(
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url } };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: p.category, item: `${SITE.url}/papers?category=${p.category_id}` },
-    { "@type": "ListItem", position: 2, name: p.body_short || p.body, item: `${SITE.url}${toList({ body: p.body_id })}` },
+    { "@type": "ListItem", position: 2, name: fullAndShort(p), item: `${SITE.url}${toList({ body: p.body_id })}` },
     { "@type": "ListItem", position: 3, name: p.program, item: `${SITE.url}${toList({ body: p.body_id, program: p.program_id })}` },
     { "@type": "ListItem", position: 4, name: `${p.subject} ${p.year}` }] };
   const share = paperShare(paperTitle(p), `${SITE.url}/paper/${p.id}`);
@@ -86,12 +88,12 @@ export default async function PaperPage(
         <BackButton to={toList({ body: p.body_id, program: p.program_id })} label={hi ? "वापस" : "Back"} />
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
-          <Link href={toList({ body: p.body_id })}>{p.body_short || bodyLabel(lang, p)}</Link>›
+          <Link href={toList({ body: p.body_id })}>{shortOf(p) || bodyLabel(lang, p)}</Link>›
           <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
         </nav>
         <ShareButton data={share} hi={hi} className="circ" label={hi ? "शेयर करें" : "Share"}>{SHR}</ShareButton>
       </div>
-      <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[p.body_short || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
+      <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[shortOf(p) || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
         {uploader && <p className="upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} b={p.body_id} g={p.program_id} l={classLabel(p.body_short || p.body, loc(lang, p.program, p.program_hi))} />
       {(older || newer) && <nav className="ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
@@ -127,8 +129,8 @@ export default async function PaperPage(
       <section className="section ptext">
         <h2>{hi ? "इस पेपर के बारे में" : "About this paper"}</h2>
         <p>{hi
-          ? `${p.body}${p.body_short ? ` (${p.body_short})` : ""} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} का ${p.year} (${p.variant}) का प्रश्न पत्र। ऑनलाइन पढ़ें या PDF फ़्री में डाउनलोड करें।`
-          : `${p.body}${p.body_short ? ` (${p.body_short})` : ""} ${p.program} ${p.subject} question paper from the ${p.year} exam (${p.variant}). Read it online or download the PDF free.`}</p>
+          ? `${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} का ${p.year} (${p.variant}) का प्रश्न पत्र। ऑनलाइन पढ़ें या PDF फ़्री में डाउनलोड करें।`
+          : `${fullAndShort(p)} ${p.program} ${p.subject} question paper from the ${p.year} exam (${p.variant}). Read it online or download the PDF free.`}</p>
         {qtext && <details><summary>{hi ? `इस पेपर के सवाल (${qtext.length})` : `Questions in this paper (${qtext.length})`}</summary>
           <ol>{qtext.map((q, i) => <li key={i}><b>{q.n ? `Q${q.n.replace(/^Q\.?\s*/i, "")}. ` : ""}</b>{q.text}</li>)}</ol></details>}
       </section>

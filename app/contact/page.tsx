@@ -4,7 +4,7 @@ import { Cards, InfoPage, Mail, Rows, Section } from "@/components/Info";
 import { getLang } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Contact", description: "Reach the Rewind team." };
+export const metadata = { alternates: { canonical: "/contact" }, title: "Contact", description: "Reach the Rewind team." };
 
 // The quickest way for each kind of message, then the inbox for everything else.
 export default async function Contact() {

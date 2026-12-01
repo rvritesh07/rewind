@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { Cards, InfoPage, Mail, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Refunds and cancellation", description: "How cancelling and refunds work for Rewind Plus." };
+export const metadata = { alternates: { canonical: "/refunds" }, title: "Refunds and cancellation", description: "How cancelling and refunds work for Rewind Plus." };
 
 export default function Refunds() {
   return (
