@@ -29,11 +29,12 @@ export async function d1Run(sql: string, params: unknown[] = []) { await d1Batch
 export const marks = (xs: unknown[]) => xs.map(() => "?").join(",");
 export const uuid = () => crypto.randomUUID();
 
-// Cloudflare's free plan allows 5 million D1 rows read a day (resets 00:00 UTC); past it every read fails — the whole
-// site goes down. The data service counts reads as they happen (GET /usage). Batch jobs (crawler, rebuilds) stop at
-// 3.5M so the website always keeps the rest for students.
-export const D1_DAILY_READS = 5_000_000;
-export const D1_CRAWL_STOP = 3_500_000;
+// Cloudflare Workers Paid (since 1 Dec 2026): D1 includes 25 billion rows read and 50 million rows written a month (no
+// daily cap; past that it's $0.001 per million reads and $1 per million writes). The data service counts each day's
+// reads and writes as they happen (GET /usage). Batch jobs (crawler, paper reader, AI reviewer) take a daily share that
+// keeps a month well inside what's included, so Rewind's D1 bill stays at the plan's $5.
+export const D1_DAILY_READS = 800_000_000; // ≈ 25B a month, for the admin's usage view
+export const D1_CRAWL_STOP = 300_000_000;
 export async function d1Usage(): Promise<{ day: string; reads: number; writes: number; top: { tag: string; reads: number; writes: number; calls: number }[] } | null> {
   try {
     const r = await dataFetch(`${API}/usage`, { headers: { "x-sync-key": await syncKey(), "x-from": FROM }, cache: "no-store", signal: AbortSignal.timeout(8000) });
@@ -43,17 +44,15 @@ export async function d1Usage(): Promise<{ day: string; reads: number; writes: n
 /** Rows read today so far (0 when the count can't be had: never blocks work on its own). */
 export async function d1ReadsToday() { return (await d1Usage())?.reads || 0; }
 
-// Writes: 100k rows a day on the free plan, and past it every save fails until 00:00 UTC — sign-ins, Saved, Revi's
-// answers, uploads, notifications. Batch jobs (crawler, paper reader, AI reviewer) stop at 40k as the data service counts
-// them: work it can't see (schema changes, index builds, its own usage counts) and the website's own saves need the rest.
-// On 28 Nov 2026 the crawler alone used up the day by 2:30 pm IST.
-export const D1_DAILY_WRITES = 100_000;
-export const D1_JOB_WRITE_STOP = 40_000;
+// Writes: 50M a month included ≈ 1.6M a day. Jobs stop at 1.2M a day; the rest is the website's own saves (sign-ins,
+// Saved, Revi's answers, uploads) and headroom. (On the free plan, 28 Nov 2026, the crawler used up the old 100k a day.)
+export const D1_DAILY_WRITES = 1_600_000;
+export const D1_JOB_WRITE_STOP = 1_200_000;
 /** For batch jobs: why to stop now (today's reads or writes past the jobs' share), or null to carry on. */
 export async function d1JobStop(): Promise<string | null> {
   const u = await d1Usage(); if (!u) return null; // the count can't be had: never blocks work on its own
-  if (u.reads > D1_CRAWL_STOP) return `${Math.round(u.reads / 1e5) / 10}M of today's 5M database reads used`;
-  if (u.writes > D1_JOB_WRITE_STOP) return `${Math.round(u.writes / 1000)}k of today's 100k database writes used`;
+  if (u.reads > D1_CRAWL_STOP) return `${Math.round(u.reads / 1e6)}M database reads used today (the jobs' daily share)`;
+  if (u.writes > D1_JOB_WRITE_STOP) return `${Math.round(u.writes / 1e5) / 10}M database writes used today (the jobs' daily share)`;
   return null;
 }
 
