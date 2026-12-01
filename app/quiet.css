@@ -408,7 +408,7 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 .info-actions a.main { background: var(--ink); border-color: var(--ink); color: var(--surface) }
 .info-help { display: flex; align-items: center; gap: 14px; margin-top: 44px; padding: 18px 20px; border-radius: 20px; background: color-mix(in srgb, #FFD43B 22%, var(--surface)); border: 1px solid color-mix(in srgb, #FFD43B 55%, var(--line)) }
 .info-help-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #FFD43B; color: #0E1A3A }
-.info-help div { flex: 1; min-width: 0 } .info-help b { display: block; font-size: 15.5px } .info-help span { display: block; font-size: 13.5px; color: var(--ink-2) }
+.info-help div { flex: 1; min-width: 0 } .info-help b { display: block; font-size: 15.5px } .info-help div span { display: block; font-size: 13.5px; color: var(--ink-2) }
 .info-help a { flex: none; height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 11px; background: var(--ink); color: var(--surface) !important; font: 600 14px var(--f-body); text-decoration: none }
 @media (max-width: 420px) { .info-help { flex-wrap: wrap } .info-help a { width: 100%; justify-content: center } }
 .info a:not(.info-card):not(.info-actions a):not(.info-toc a):not(.info-help a) { color: var(--ink); text-underline-offset: 3px }
