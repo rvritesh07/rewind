@@ -10,7 +10,9 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "rewind-site" },
     // the data service (D1, Revi's AI): reached by binding, see lib/dataFetch.ts
-    { "binding": "DATA", "service": "rewind-data" }
+    { "binding": "DATA", "service": "rewind-data" },
+    // uploads and the admin tools (MuPDF, sharp): the rewind-heavy container, see workers/heavy (preview: rewind-heavy-dev)
+    { "binding": "HEAVY", "service": "rewind-heavy", "entrypoint": "Front" }
   ],
   // Next's cache (unstable_cache answers) lives in its own R2 bucket, apart from the papers
   // link-preview pictures are turned into small JPEGs here (lib/og.tsx); sharp can't run on Workers
@@ -22,13 +24,11 @@
     "R2_BUCKET": "rewind-papers",
     // MuPDF/sharp work (uploads, reading a paper's PDF) is done by the Vercel copy, see next.config.mjs rewrites
     "HEAVY_URL": "https://rewind-pyq.vercel.app",
-    // "container": uploads and the admin tools run in the heavy container below; anything else: on the Vercel copy
+    // "container": uploads and the admin tools run in the rewind-heavy container; anything else: on the Vercel copy
     "HEAVY_VIA": "vercel"
   },
-  // the heavy container: the same Next app on plain Node (MuPDF, sharp), woken on demand, asleep after 4 idle minutes
-  "containers": [{ "class_name": "Heavy", "image": "./heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 3 }],
-  "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
-  "migrations": [{ "tag": "heavy-v1", "new_sqlite_classes": ["Heavy"] }],
+  // the heavy container lived here first; it's its own Worker now (workers/heavy), reached by the HEAVY binding above
+  "migrations": [{ "tag": "heavy-v1", "new_sqlite_classes": ["Heavy"] }, { "tag": "heavy-v2", "deleted_classes": ["Heavy"] }],
   "observability": { "enabled": true },
   // previews of a version before it goes live (site-preview.yml): dev-rewind-site.rkritesh2580.workers.dev
   "preview_urls": true

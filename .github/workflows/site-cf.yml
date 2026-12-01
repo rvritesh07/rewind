@@ -37,6 +37,9 @@ jobs:
           rm -rf heavy/app && mkdir -p heavy/app/.next heavy/app/node_modules/@img && cp -r .next/standalone/. heavy/app/ && cp -r .next/static heavy/app/.next/static && cp -r public heavy/app/public
           cp -r node_modules/mupdf node_modules/sharp heavy/app/node_modules/ && cp -r node_modules/@img/. heavy/app/node_modules/@img/ # their WebAssembly and native parts, whole
           echo "heavy app: $(du -sh heavy/app | cut -f1)" | tee -a /tmp/site.log
+      - name: Deploy the heavy container (uploads and admin tools)
+        continue-on-error: true
+        run: npx wrangler deploy -c workers/heavy/wrangler.jsonc 2>&1 | grep -v "^#" | tail -25 | tee -a /tmp/site.log
       - name: Build and publish (the log is kept for the report below)
         run: |
           set -o pipefail

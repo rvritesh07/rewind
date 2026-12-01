@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The heavy container (see worker.ts). Deployed with: npx wrangler deploy -c workers/heavy/wrangler.jsonc
+  "name": "rewind-heavy",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  // the same Next app on plain Node, built by the deploy workflow into heavy/app
+  "containers": [{ "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 3 }],
+  "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }],
+  "observability": { "enabled": true }
+}
