@@ -297,7 +297,7 @@ async function readPage(env: AiEnv, img: string, first = false): Promise<{ rows:
   throw new Error(`no vision model answered: ${errs.join("; ")}`);
 }
 
-// ---- A whole paper for the website's reader (lib/rebuild/ai.ts) once Gemini's free quota is used up: the site sends
+// ---- A whole paper for the website's reader (lib/rebuild/ai.ts, POST /ai/read) once Gemini's free quota is used up: the site sends
 // its own instructions with the page pictures and/or the PDF's text, and gets the vision model's answer back as text.
 export async function readPaper(env: AiEnv, a: { prompt?: string; images?: Array<{ mime?: string; data: string }>; text?: string; max_tokens?: number }) {
   if (!env.AI) throw new Error("no AI binding");
