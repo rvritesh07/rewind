@@ -74,19 +74,25 @@ async function shrink(f: File): Promise<Blob> {
 }
 
 /** paperId: Revi answers that paper. Without it: the student shows Revi their own paper first. */
-// While Revi reads a paper: a few words at a time about what a student does with a paper, one after another, instead
-// of a progress line. Shuffled once, so each read feels a little different.
+// While Revi reads a paper: one short word at a time, the things a student does with a paper. Drawn from the whole
+// list in a fresh random order each round (never the same word twice in a row), so it never feels like a fixed loop.
 const MUSE = {
-  en: ["Flipping through the pages", "Reading between the lines", "Sharpening the pencils", "Underlining what matters", "Thinking like your examiner",
-    "Untangling the tricky ones", "Counting the marks", "Dusting off the textbooks", "Connecting the dots", "Brewing a fresh chai", "Decoding the handwriting",
-    "Lining up the answers", "Checking the syllabus", "Spotting the repeat questions", "Turning the page"],
-  hi: ["पन्ने पलट रहे हैं", "सवालों को समझ रहे हैं", "पेंसिल तेज़ कर रहे हैं", "ज़रूरी बातें रेखांकित कर रहे हैं", "परीक्षक की तरह सोच रहे हैं", "अंक गिन रहे हैं",
-    "किताबें झाड़ रहे हैं", "कड़ियाँ जोड़ रहे हैं", "चाय बना रहे हैं", "लिखावट पढ़ रहे हैं", "उत्तर सजा रहे हैं", "सिलेबस देख रहे हैं"],
+  en: ["Rewinding", "Skimming", "Highlighting", "Underlining", "Cramming", "Revising", "Decoding", "Cross-checking", "Mugging up",
+    "Scribbling", "Doodling", "Bookmarking", "Dog-earing", "Crunching", "Tallying marks", "Untangling", "Recalling", "Rough-working",
+    "Diagramming", "Formula-juggling", "Examiner-guessing", "Syllabus-scanning", "Margin-noting", "Pencil-sharpening", "Chai-sipping",
+    "Pondering", "Connecting dots", "Swotting", "Spotting repeats", "Fast-forwarding"],
+  hi: ["रिवाइंड", "पन्ने पलटना", "रट्टा मारना", "हाइलाइट", "रिवीज़न", "हिसाब-किताब", "रफ़ वर्क", "सवाल सुलझाना", "चाय की चुस्की",
+    "फ़ॉर्मूले याद", "अंक गिनना", "लिखावट पढ़ना", "कड़ियाँ जोड़ना", "दोहराना", "सिलेबस देखना", "परीक्षक जैसा सोचना"],
 };
 function Musing({ hi }: { hi: boolean }) {
-  const [list] = useState(() => [...MUSE[hi ? "hi" : "en"]].sort(() => Math.random() - .5)); const [i, setI] = useState(0);
-  useEffect(() => { const id = setInterval(() => setI((x) => (x + 1) % list.length), 2400); return () => clearInterval(id); }, [list]);
-  return <span className="rv-muse" aria-live="polite"><span key={i}>{list[i]}…</span></span>;
+  const all = MUSE[hi ? "hi" : "en"];
+  const bag = useRef<string[]>([]); const [word, setWord] = useState("");
+  const next = useCallback(() => setWord((prev) => {
+    if (!bag.current.length) { bag.current = [...all].sort(() => Math.random() - .5); if (bag.current[0] === prev) bag.current.push(bag.current.shift()!); }
+    return bag.current.shift()!;
+  }), [all]);
+  useEffect(() => { next(); const id = setInterval(next, 1800); return () => clearInterval(id); }, [next]);
+  return <span className="rv-muse" aria-live="polite"><span key={word}>{word}…</span></span>;
 }
 
 export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: string; lang: Lang; label?: string }) {

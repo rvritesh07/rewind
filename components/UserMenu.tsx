@@ -159,6 +159,11 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
 
         <div className="um-prefs">
           <span className="um-lbl">{t.prefs}</span>
+          {notif !== null && <div className="um-row"><span>{t.notif}</span>
+            <div className="um-seg" role="group" aria-label={t.notif}>
+              <button type="button" aria-pressed={notif} onClick={() => chooseNotif(true)}>{t.nOn}</button>
+              <button type="button" aria-pressed={!notif} onClick={() => chooseNotif(false)}>{t.nOff}</button>
+            </div></div>}
           <div className="um-row"><span>{t.language}</span>
             <div className="um-seg" role="group" aria-label={t.language}>
               <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
@@ -169,11 +174,6 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
               {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]}>
                 <i className={`lk lk-${x || "auto"}`} aria-hidden="true" />{t.lookName[x || "auto"]}</button>)}
             </div></div>
-          {notif !== null && <div className="um-row"><span>{t.notif}</span>
-            <div className="um-seg" role="group" aria-label={t.notif}>
-              <button type="button" aria-pressed={notif} onClick={() => chooseNotif(true)}>{t.nOn}</button>
-              <button type="button" aria-pressed={!notif} onClick={() => chooseNotif(false)}>{t.nOff}</button>
-            </div></div>}
         </div>
 
         {!installed && <div className="um-app sm">
