@@ -39,7 +39,7 @@ jobs:
           echo "heavy app: $(du -sh heavy/app | cut -f1)" | tee -a /tmp/p.log
       - name: Deploy the heavy container (uploads and admin tools)
         continue-on-error: true
-        run: npx wrangler deploy -c workers/heavy/wrangler.jsonc --name rewind-heavy-dev 2>&1 | grep -v "^#" | tail -25 | tee -a /tmp/p.log
+        run: npx wrangler deploy -c workers/heavy/wrangler.jsonc --env dev 2>&1 | grep -v "^#" | tail -25 | tee -a /tmp/p.log
       - name: Build and upload as a preview (not live)
         run: |
           set -o pipefail

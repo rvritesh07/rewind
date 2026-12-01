@@ -8,8 +8,17 @@
   "workers_dev": false,
   "preview_urls": false,
   // the same Next app on plain Node, built by the deploy workflow into heavy/app
-  "containers": [{ "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 3 }],
+  "containers": [{ "name": "rewind-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 3 }],
   "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // the preview's own copy (--env dev), so testing never touches the live container
+  "env": {
+    "dev": {
+      "name": "rewind-heavy-dev",
+      "containers": [{ "name": "rewind-heavy-dev", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 1 }],
+      "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }]
+    }
+  }
 }
