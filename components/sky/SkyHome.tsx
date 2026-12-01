@@ -50,7 +50,6 @@ export function HomeHero({ lang, chips, still = false }: { lang: Lang; chips?: R
   const hi = lang === "hi";
   return (
     <section className="sky-hero">
-      {still ? <div className="sky-scene" aria-hidden="true"><div className="sky-pan" /><div className="meadow-still" /></div> : <SkyScene />}
       <div className="wrap sky-copy">
         <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
         <div className="sky-window">
@@ -58,6 +57,9 @@ export function HomeHero({ lang, chips, still = false }: { lang: Lang; chips?: R
           {chips ?? <ChipsAgain><ChipsHold /></ChipsAgain>}
         </div>
       </div>
+      {/* after the headline in the page, so the grass's drawing script never holds up the headline's first paint (it was
+          the slowest part of Home in PageSpeed); its place on screen is set by CSS, not by this order */}
+      {still ? <div className="sky-scene" aria-hidden="true"><div className="sky-pan" /><div className="meadow-still" /></div> : <SkyScene />}
     </section>
   );
 }

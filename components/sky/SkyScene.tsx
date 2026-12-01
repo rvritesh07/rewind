@@ -75,8 +75,9 @@ export default function SkyScene() {
       if (reduce) return;
       // The wind blows while someone is using the page and dies down after a few quiet seconds (a touch, scroll or mouse
       // move brings it back): drawing thousands of blades every frame kept a phone's processor busy the whole time the
-      // page sat open (PageSpeed: 28 s of blocking work). It also starts only once the page has finished loading.
-      let calmAt = performance.now() + 2500 + 7000, calmT = 0, ready = false;
+      // page sat open (PageSpeed: 28 s of blocking work). It first moves on the first touch, scroll or mouse move after the
+      // page has finished loading.
+      let calmAt = 0, calmT = 0, ready = false; // still until the first touch, scroll or mouse move
       const wake = () => { const was = performance.now() > calmAt; calmAt = performance.now() + 7000; clearTimeout(calmT); calmT = window.setTimeout(check, 7100); if (was && ready) check(); };
       const check = () => {
         const covered = !!document.documentElement.dataset.sheets; // a sheet (Revi, menu, share…) covers the page: rest (components/sheetDrag)
@@ -90,7 +91,7 @@ export default function SkyScene() {
       // effort into opening the next page (the grass's physics run on the same thread and slowed it down)
       const leaving = (e: Event) => { const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null;
         if (e.type === "submit" || (a && a.origin === location.origin && a.pathname !== location.pathname)) ctls.forEach((x) => x.c.stop(true)); };
-      const begin = () => { ready = true; wake(); check(); };
+      const begin = () => { ready = true; check(); };
       const ric = (window as W & { requestIdleCallback?: (f: () => void, o?: object) => number }).requestIdleCallback;
       if (document.readyState === "complete") (ric ? ric(begin, { timeout: 2500 }) : setTimeout(begin, 1500)); else addEventListener("load", () => (ric ? ric(begin, { timeout: 2500 }) : setTimeout(begin, 1500)), { once: true });
       const acts = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
