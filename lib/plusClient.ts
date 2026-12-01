@@ -1,11 +1,11 @@
 "use client";
 // The signed-in student's Plus, kept in this browser so the badge needs no request on every page: asked again at most
-// every 6 hours (or right after a payment). Pages listen with usePlus().
+// every hour (or right after a payment), so a refund shows here within the hour. Pages listen with usePlus().
 import { useEffect, useState } from "react";
 import { auth } from "./authClient";
 
 export type PlusState = { until: number; plan: string | null };
-const KEY = "rw_plus", FRESH = 6 * 3600_000, EV = "rw-plus";
+const KEY = "rw_plus", FRESH = 3600_000, EV = "rw-plus";
 type Saved = PlusState & { uid: string; at: number };
 
 const read = (): Saved | null => { try { return JSON.parse(localStorage.getItem(KEY) || "null") as Saved | null; } catch { return null; } };

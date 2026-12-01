@@ -1,17 +1,30 @@
 import "server-only";
-import { d1All, d1Batch, withTable } from "./d1";
+import { d1All, d1Batch } from "./d1";
 import { macOf } from "./auth";
 import { PLANS, type PlanId } from "./site";
 import { same } from "./plusSign";
+import { plusEnd } from "./plusRule";
 export { hmacHex, same } from "./plusSign";
 
-// Rewind Plus: a one-time payment through Razorpay switches off the daily limits until a date. One row per student in
-// `plus` (read by its key, cached a minute); every payment is kept once in `plus_pay`, so a payment reported twice (the
-// browser and Razorpay's webhook) only ever counts once. Keys come from Cloudflare secrets, never from the code.
-const make = () => d1Batch([
-  { sql: "CREATE TABLE IF NOT EXISTS plus (user_id TEXT PRIMARY KEY, until TEXT NOT NULL, plan TEXT, at TEXT DEFAULT CURRENT_TIMESTAMP)" },
-  { sql: "CREATE TABLE IF NOT EXISTS plus_pay (pay_id TEXT PRIMARY KEY, order_id TEXT, user_id TEXT NOT NULL, plan TEXT, amount INTEGER, test INTEGER, at TEXT DEFAULT CURRENT_TIMESTAMP)" },
-]);
+// Rewind Plus: a one-time payment through Razorpay switches off the daily limits until a date. Every payment is kept
+// once in `plus_pay` (a payment reported twice — the browser and Razorpay's webhook — only counts once); a refund or a
+// lost dispute marks it. `plus` holds each student's end date worked out from the payments that still stand (read by
+// its key, cached a minute). Test-mode payments never count once the live keys are in. Keys come from Cloudflare secrets.
+const make = async () => {
+  await d1Batch([
+    { sql: "CREATE TABLE IF NOT EXISTS plus (user_id TEXT PRIMARY KEY, until TEXT NOT NULL, plan TEXT, test INTEGER, at TEXT DEFAULT CURRENT_TIMESTAMP)" },
+    { sql: "CREATE TABLE IF NOT EXISTS plus_pay (pay_id TEXT PRIMARY KEY, order_id TEXT, user_id TEXT NOT NULL, plan TEXT, amount INTEGER, test INTEGER, refunded INTEGER DEFAULT 0, at TEXT DEFAULT CURRENT_TIMESTAMP)" },
+  ]);
+  // tables made before refunds were tracked get the new columns (each runs alone: one that already exists just fails)
+  for (const sql of ["ALTER TABLE plus ADD COLUMN test INTEGER", "ALTER TABLE plus_pay ADD COLUMN refunded INTEGER DEFAULT 0", "CREATE INDEX IF NOT EXISTS plus_pay_user ON plus_pay (user_id)"])
+    await d1Batch([{ sql }]).catch(() => {});
+};
+/** Runs fn; if the tables or the new columns aren't there yet, makes them and runs it again. */
+async function withPlus<T>(fn: () => Promise<T>): Promise<T> {
+  try { return await fn(); }
+  catch (e) { if (!/no such (table|column)/i.test(String((e as Error)?.message))) throw e; await make(); return fn(); }
+}
+const mode = () => (rzpTest() ? 1 : 0);
 
 export const planOf = (id: unknown) => PLANS.find((p) => p.id === id);
 const keyId = () => (process.env.RAZORPAY_KEY_ID || "").trim();
@@ -38,30 +51,43 @@ const seen = new Map<string, { at: number; until: number; plan: string | null }>
 export async function plusOf(uid: string): Promise<{ until: number; plan: string | null }> {
   const c = seen.get(uid); if (c && Date.now() - c.at < 60_000) return c;
   let until = 0, plan: string | null = null;
-  try { const r = await withTable(() => d1All<{ until: string; plan: string | null }>("SELECT until, plan FROM plus WHERE user_id = ?", [uid]), make); until = r[0] ? Date.parse(r[0].until) || 0 : 0; plan = r[0]?.plan ?? null; }
+  try { const r = await withPlus(() => d1All<{ until: string; plan: string | null }>("SELECT until, plan FROM plus WHERE user_id = ? AND COALESCE(test, 1) = ?", [uid, mode()])); until = r[0] ? Date.parse(r[0].until) || 0 : 0; plan = r[0]?.plan ?? null; }
   catch (e) { console.error("plus", (e as Error).message); }
   seen.set(uid, { at: Date.now(), until, plan }); return { until, plan };
 }
 export const plusUntil = async (uid: string) => (await plusOf(uid)).until;
 /** Everyone on Plus right now (for the leaderboard's badge; the page is cached for 30 minutes). */
 export async function plusNow(): Promise<Set<string>> {
-  try { return new Set((await d1All<{ user_id: string }>("SELECT user_id FROM plus WHERE until > ?", [new Date().toISOString()])).map((r) => r.user_id)); }
+  try { return new Set((await d1All<{ user_id: string }>("SELECT user_id FROM plus WHERE until > ? AND COALESCE(test, 1) = ?", [new Date().toISOString(), mode()])).map((r) => r.user_id)); }
   catch { return new Set(); }
 }
 export const isPlus = async (uid: string) => (await plusUntil(uid)) > Date.now();
 
-/** Records a paid payment once and moves the student's Plus end forward by the plan's days. Returns the new end. */
+/** Works a student's end date out again from their payments that still stand, and saves it. Returns it. */
+async function recompute(uid: string): Promise<number> {
+  const rows = await withPlus(() => d1All<{ at: string; plan: string }>("SELECT at, plan FROM plus_pay WHERE user_id = ? AND COALESCE(refunded, 0) = 0 AND test = ? ORDER BY at", [uid, mode()]));
+  const until = plusEnd(rows.flatMap((r) => { const p = planOf(r.plan); return p ? [{ at: r.at, days: p.days }] : []; }));
+  const plan = rows.length ? rows[rows.length - 1].plan : null;
+  await d1Batch([{ sql: "INSERT INTO plus (user_id, until, plan, test) VALUES (?, ?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET until = excluded.until, plan = excluded.plan, test = excluded.test, at = CURRENT_TIMESTAMP", params: [uid, new Date(until).toISOString(), plan, mode()] }]);
+  seen.delete(uid); return until;
+}
+
+/** Records a paid payment once and works the student's Plus out again. Returns the new end. */
 export async function grantPlus(p: { uid: string; plan: PlanId; payId: string; orderId: string; amount: number }): Promise<number> {
-  const plan = planOf(p.plan); if (!plan) throw new Error("unknown plan");
-  return withTable(async () => {
-    const [ins] = await d1Batch([{ sql: "INSERT INTO plus_pay (pay_id, order_id, user_id, plan, amount, test) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING pay_id", params: [p.payId, p.orderId, p.uid, p.plan, p.amount, rzpTest() ? 1 : 0] }]);
-    if (ins.length) {
-      const cur = await plusUntil(p.uid); seen.delete(p.uid);
-      const until = new Date(Math.max(cur, Date.now()) + plan.days * 86400_000).toISOString();
-      await d1Batch([{ sql: "INSERT INTO plus (user_id, until, plan) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET until = excluded.until, plan = excluded.plan, at = CURRENT_TIMESTAMP", params: [p.uid, until, p.plan] }]);
-    }
-    seen.delete(p.uid); return plusUntil(p.uid);
-  }, make);
+  if (!planOf(p.plan)) throw new Error("unknown plan");
+  await withPlus(() => d1Batch([{ sql: "INSERT INTO plus_pay (pay_id, order_id, user_id, plan, amount, test) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", params: [p.payId, p.orderId, p.uid, p.plan, p.amount, mode()] }]));
+  return recompute(p.uid);
+}
+
+/** A payment refunded in full (or a dispute lost): its days come off at once. Checked with Razorpay, not the message. */
+export async function revoke(payId: string, why: "refund" | "dispute"): Promise<{ uid: string; until: number } | null> {
+  if (why === "refund") {
+    const pay = await rzp<{ amount: number; amount_refunded?: number }>(`/payments/${encodeURIComponent(payId)}`);
+    if ((pay.amount_refunded || 0) < pay.amount) return null; // a partial refund keeps Plus
+  }
+  const r = await withPlus(() => d1All<{ user_id: string }>("UPDATE plus_pay SET refunded = 1 WHERE pay_id = ? RETURNING user_id", [payId]));
+  const uid = r[0]?.user_id; if (!uid) return null;
+  return { uid, until: await recompute(uid) };
 }
 
 /** Checks a payment with Razorpay itself (never trusting the browser): paid, the right amount, for this order. */
@@ -70,7 +96,8 @@ export async function settle(orderId: string, payId: string): Promise<{ uid: str
   type Order = { id: string; amount: number; notes?: { user?: string; plan?: string } };
   const [pay, order] = await Promise.all([rzp<Pay>(`/payments/${encodeURIComponent(payId)}`), rzp<Order>(`/orders/${encodeURIComponent(orderId)}`)]);
   const plan = planOf(order.notes?.plan), uid = order.notes?.user || "";
-  if (!plan || !uid || pay.order_id !== order.id || pay.amount !== order.amount || order.amount !== plan.price * 100) return null;
+  // the order was made by this server (only it has the key), so its amount is the price at the time it was made
+  if (!plan || !uid || pay.order_id !== order.id || pay.amount !== order.amount) return null;
   if (pay.status === "authorized") await rzp(`/payments/${encodeURIComponent(payId)}/capture`, { amount: pay.amount, currency: pay.currency });
   else if (pay.status !== "captured") return null;
   return { uid, until: await grantPlus({ uid, plan: plan.id, payId, orderId, amount: pay.amount }) };
@@ -79,8 +106,9 @@ export async function settle(orderId: string, payId: string): Promise<{ uid: str
 // ---- a small signed cookie, so downloads (plain links, no sign-in header) know about Plus without a database read
 export const PLUS_COOKIE = "rw_p";
 export async function plusCookie(uid: string, until: number) {
-  const v = `${uid}.${until}`;
-  const age = Math.max(0, Math.floor((until - Date.now()) / 1000));
+  // at most 12 hours: after a refund the cookie runs out soon even if this browser never asks again
+  const end = Math.min(until, Date.now() + 12 * 3600_000), v = `${uid}.${end}`;
+  const age = Math.max(0, Math.floor((end - Date.now()) / 1000));
   return `${PLUS_COOKIE}=${v}.${await macOf(`plus:${v}`)}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 }
 export async function plusFromCookie(req: Request): Promise<boolean> {

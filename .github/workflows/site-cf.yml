@@ -48,7 +48,7 @@ jobs:
           echo "DATA_SYNC_KEY length: ${#K}" | tee -a /tmp/site.log
           if [ -n "$K" ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY 2>&1 | tail -2 | tee -a /tmp/site.log; else echo "no DATA_SYNC_KEY in GitHub" | tee -a /tmp/site.log; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
-          for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do v=$(printf '%s' "${!n}" | tr -d '[:space:]'); if [ -n "$v" ]; then echo "::add-mask::$v"; printf '%s' "$v" | npx wrangler secret put "$n" 2>&1 | tail -1; echo "$n length: ${#v}" | tee -a /tmp/site.log; fi; done
+          for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do v=$(printf '%s' "${!n}" | tr -d '[:space:]'); if [ -n "$v" ]; then echo "::add-mask::$v"; printf '%s' "$v" | npx wrangler secret put "$n" 2>&1 | tail -1; echo "$n length: ${#v}" | tee -a /tmp/site.log; [ "$n" = RAZORPAY_KEY_ID ] && echo "razorpay mode: ${v:4:4}" | tee -a /tmp/site.log; fi; done
       - name: Report (pages answering, and the build log) to the site-cf-out branch
         if: always()
         run: |
