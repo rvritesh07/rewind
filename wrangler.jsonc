@@ -12,7 +12,7 @@
     // the data service (D1, Revi's AI): reached by binding, see lib/dataFetch.ts
     { "binding": "DATA", "service": "rewind-data" },
     // uploads and the admin tools (MuPDF, sharp): the rewind-heavy container, see workers/heavy (preview: rewind-heavy-dev)
-    { "binding": "HEAVY", "service": "rewind-heavy", "entrypoint": "Front" }
+    { "binding": "HEAVY_APP", "service": "rewind-heavy", "entrypoint": "Front" }
   ],
   // Next's cache (unstable_cache answers) lives in its own R2 bucket, apart from the papers
   // link-preview pictures are turned into small JPEGs here (lib/og.tsx); sharp can't run on Workers
@@ -27,7 +27,7 @@
     // "container": uploads and the admin tools run in the rewind-heavy container; anything else: on the Vercel copy
     "HEAVY_VIA": "vercel"
   },
-  // the heavy container lived here first; it's its own Worker now (workers/heavy), reached by the HEAVY binding above
+  // the heavy container lived here first; it's its own Worker now (workers/heavy), reached by the HEAVY_APP binding above
   "migrations": [{ "tag": "heavy-v1", "new_sqlite_classes": ["Heavy"] }, { "tag": "heavy-v2", "deleted_classes": ["Heavy"] }],
   "observability": { "enabled": true },
   // previews of a version before it goes live (site-preview.yml): dev-rewind-site.rkritesh2580.workers.dev
