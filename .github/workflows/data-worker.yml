@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i -g wrangler@4.164.0 && npm i -D @cloudflare/workers-types@latest --no-save --prefix workers/data >/dev/null 2>&1 || true
-      - run: set -o pipefail; cd workers/data && wrangler deploy 2>&1 | tail -25 | tee /tmp/data.log
+      - run: set -o pipefail; cd workers/data && wrangler deploy -c wrangler.toml 2>&1 | tail -25 | tee /tmp/data.log
       - name: Give the service its key (DATA_SYNC_KEY; the service keeps it between deploys, so this is only a refresh)
         env:
           DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
@@ -26,12 +26,12 @@ jobs:
           K="$DATA_SYNC_KEY"
           echo "::add-mask::$K"
           [ ${#K} -eq 64 ] || { echo "No key to refresh — the service keeps the one it has."; exit 0; }
-          cd workers/data && printf '%s' "$K" | wrangler secret put SYNC_KEY
+          cd workers/data && printf '%s' "$K" | wrangler secret put SYNC_KEY -c wrangler.toml
       - name: Give the service the Groq key for "Solve with AI" (only if it has been added to GitHub)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
-          if [ -n "$GROQ_API_KEY" ]; then cd workers/data && printf '%s' "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY; else echo "No GROQ_API_KEY yet: answers come from Cloudflare's free models only"; fi
+          if [ -n "$GROQ_API_KEY" ]; then cd workers/data && printf '%s' "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY -c wrangler.toml; else echo "No GROQ_API_KEY yet: answers come from Cloudflare's free models only"; fi
       - name: Report to the data-out branch
         if: always()
         run: |
