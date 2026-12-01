@@ -14,6 +14,7 @@ import { BottomNav } from "@/components/ClientBits";
 import StatusBox from "@/components/StatusBox";
 import Outage from "@/components/Outage";
 import AppShell from "@/components/AppShell";
+import Clarity from "@/components/Clarity";
 import { HumanGate } from "@/components/Turnstile";
 import { SITE } from "@/lib/site";
 import { getCategories, getFacets } from "@/lib/data";
@@ -23,7 +24,8 @@ import { fontVars } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} — Previous Year Question Papers (PYQ) PDF`, template: `%s | ${SITE.name}` },
+  // what students type into Google first, the name last
+  title: { default: `Previous Year Question Papers (PYQ) PDF | ${SITE.name}`, template: `%s | ${SITE.name}` },
   description: SITE.description,
   openGraph: { siteName: SITE.name, type: "website", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
@@ -59,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AiFab lang={lang} />
             <UploadNotices />
             <PushPrompt lang={lang} />
-            <AppShell /><HumanGate /><StatusBox /><Outage />
+            <AppShell /><Clarity /><HumanGate /><StatusBox /><Outage />
         </>
       </body>
     </html>

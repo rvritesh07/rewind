@@ -27,6 +27,9 @@ export default function Privacy() {
           { t: "Fair-use limits", d: "Your IP address is used to stop bulk downloads and spam, and kept for a few days at most." },
         ]} />
       </Section>
+      <Section title="Improving Rewind">
+        <p>We use Microsoft Clarity to see how pages are used (where people tap and scroll) so we can fix what&apos;s confusing. Text you type is hidden from it, and it never gets your name or email. Microsoft&apos;s <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">privacy statement</a> applies.</p>
+      </Section>
       <Section title="Ads">
         <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>. A small cookie counts today&apos;s free downloads.</p>
       </Section>

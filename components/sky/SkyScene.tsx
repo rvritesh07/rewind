@@ -19,11 +19,11 @@ const PROF: Record<string, (u: number) => number> = {
   bokeh: (u) => 0.97 - 0.02 * Math.sin(u * 7),
 };
 
-const GRASS_JS = "/sky/meadow.js?v=5";
+const GRASS_JS = "/sky/meadow.js?v=6";
 const GRASS_NOW = `(function(){try{var c=document.getElementById("rw-hero-grass"),d=document.documentElement;if(!c||!window.RewindMeadow)return;
 function go(){if(window.__rwGrass)return true;if(c.clientWidth<2)return false;
 var small=innerWidth<700,lite=small&&(navigator.hardwareConcurrency||8)<=4,P=function(u){return 0.30-0.12*Math.sin(u*Math.PI*1.05+0.25)-0.045*Math.sin(u*6.1+1.3)};
-var m=RewindMeadow(c,{profile:P,max:lite?4500:small?7000:14000,sparse:small?10:11,blade:small?0.85:1});if(!m)return true;
+var m=RewindMeadow(c,{profile:P,max:lite?3500:small?5000:14000,sparse:small?10:11,blade:small?0.85:1,gap:small?42:30,settle:small?40:90});if(!m)return true;
 m.setMode&&m.setMode(d.dataset.sky||"day");window.__rwGrass={m:m,c:c};d.classList.add("rw-grass");return true}
 if(!go()&&window.ResizeObserver){var ro=new ResizeObserver(function(){if(go())ro.disconnect()});ro.observe(c)}}catch(e){}})();`;
 // (drawn still here; the scene below sets it moving once the page has settled, easing in — started this early, it froze
@@ -68,14 +68,20 @@ export default function SkyScene() {
         const press = undefined;
         const o = bokeh ? { noGround: true, profile: PROF.bokeh, max: small ? 14 : 26, sparse: 1, blade: small ? 2.6 : 3.4, shade: 1.15, wind: 2.6 }
           : fringe ? { noGround: true, press, profile: PROF.fringe, max: 140, sparse: 9, blade: 0.32, shade: 0.75, wind: 2.2 }
-          : { press, profile: PROF[c.dataset.profile || "hill"], max: lite ? 4500 : small ? 7000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8 };
+          : { press, profile: PROF[c.dataset.profile || "hill"], max: lite ? 3500 : small ? 5000 : 14000, sparse: small ? 10 : 11, blade: c.dataset.profile === "hill" ? (small ? 0.85 : 1) : 0.8, gap: small ? 42 : 30, settle: small ? 40 : 90 };
         try { const m = w.RewindMeadow?.(c, o); if (m) { const fixed = c.dataset.mode; m.setMode?.(fixed && mode !== "night" ? fixed : mode); ctls.push({ c: m, el: c, fixed }); } } catch { /* the static fallback stays */ }
       });
       if (ctls.some((x) => (x.el as HTMLElement).classList.contains("hero-meadow"))) html.classList.add("rw-grass");   // only when the live grass really drew; else the painted grass stays
       if (reduce) return;
+      // The wind blows while someone is using the page and dies down after a few quiet seconds (a touch, scroll or mouse
+      // move brings it back): drawing thousands of blades every frame kept a phone's processor busy the whole time the
+      // page sat open (PageSpeed: 28 s of blocking work). It also starts only once the page has finished loading.
+      let calmAt = performance.now() + 2500 + 7000, calmT = 0, ready = false;
+      const wake = () => { const was = performance.now() > calmAt; calmAt = performance.now() + 7000; clearTimeout(calmT); calmT = window.setTimeout(check, 7100); if (was && ready) check(); };
       const check = () => {
         const covered = !!document.documentElement.dataset.sheets; // a sheet (Revi, menu, share…) covers the page: rest (components/sheetDrag)
-        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!document.hidden && !covered && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
+        const calm = !ready || performance.now() > calmAt;
+        ctls.forEach(({ c, el }) => { const r = el.getBoundingClientRect(); (!calm && !document.hidden && !covered && r.bottom > 0 && r.top < innerHeight && r.width > 0) ? c.start() : c.stop(); });
         const hr = hero.getBoundingClientRect(), hv = !document.hidden && hr.bottom > 0;
         if (sky) hv ? sky.start() : sky.stop();
       };
@@ -84,6 +90,13 @@ export default function SkyScene() {
       // effort into opening the next page (the grass's physics run on the same thread and slowed it down)
       const leaving = (e: Event) => { const a = (e.target as Element)?.closest?.("a[href]") as HTMLAnchorElement | null;
         if (e.type === "submit" || (a && a.origin === location.origin && a.pathname !== location.pathname)) ctls.forEach((x) => x.c.stop(true)); };
+      const begin = () => { ready = true; wake(); check(); };
+      const ric = (window as W & { requestIdleCallback?: (f: () => void, o?: object) => number }).requestIdleCallback;
+      if (document.readyState === "complete") (ric ? ric(begin, { timeout: 2500 }) : setTimeout(begin, 1500)); else addEventListener("load", () => (ric ? ric(begin, { timeout: 2500 }) : setTimeout(begin, 1500)), { once: true });
+      const acts = ["pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+      acts.forEach((k) => addEventListener(k, wake, { passive: true }));
+      addEventListener("scroll", wake, { passive: true });
+      cleanup.push(() => { clearTimeout(calmT); acts.forEach((k) => removeEventListener(k, wake)); removeEventListener("scroll", wake); });
       addEventListener("scroll", check, { passive: true }); document.addEventListener("visibilitychange", check); addEventListener("resize", onResize); addEventListener("rw-cover", check); check();
       document.addEventListener("click", leaving, true); document.addEventListener("submit", leaving, true);
       cleanup.push(() => { removeEventListener("scroll", check); document.removeEventListener("visibilitychange", check); removeEventListener("resize", onResize); removeEventListener("rw-cover", check);

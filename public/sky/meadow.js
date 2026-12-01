@@ -153,11 +153,11 @@ window.RewindMeadow=function(canvas,opts){
     gl.bindBuffer(gl.ARRAY_BUFFER,buf.aTheta);gl.bufferSubData(gl.ARRAY_BUFFER,0,thetaArr);
     gl.uniform2f(U.uRes,W,H);gl.uniform1f(U.uT,t);gl.uniform3fv(U.uHaze,P.haze);gl.uniform3fv(U.uLight,P.light);gl.uniform3fv(U.uSheen,P.light);gl.uniform1f(U.uDark,P.dark);
     gl.drawArrays(gl.TRIANGLES,0,nv)}
-  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<30)return; /* 30 frames a second: grass in the wind looks the same, half the work */ var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
+  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<(opts.gap||30))return; /* 30 frames a second (phones 24): grass in the wind looks the same, half the work */ var dt=last?Math.min(0.05,(ts-last)/1000):0.016;last=ts;
     spd+=(goal-spd)*Math.min(1,dt/(goal?0.45:0.3)); /* ~1 s to full motion, ~0.7 s to rest */
     if(!goal&&spd<0.02){spd=0;running=false;cancelAnimationFrame(raf);return}
     sim(dt*spd);draw()}
-  build();for(var w0=0;w0<90;w0++)sim(1/30);draw();       // settle into the breeze before first paint
+  build();for(var w0=0;w0<(opts.settle||90);w0++)sim(1/30);draw();       // settle into the breeze before first paint
   return {wind:function(xs){var sc2=0.7;return windAt((xs-W/2)/(sc2*90),6,t)},setMode:function(m){if(m!==mode){mode=m;build();sim(0);draw()}},start:function(){goal=1;if(running)return;running=true;last=0;raf=requestAnimationFrame(loop)},
     stop:function(now){goal=0;if(now||document.hidden){spd=0;running=false;cancelAnimationFrame(raf)}},resize:function(){build();for(var i=0;i<30;i++)sim(1/30);draw()},step:function(s){for(var i=0;i<Math.round(s*30);i++)sim(1/30);draw()}};
 };
