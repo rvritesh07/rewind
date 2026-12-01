@@ -12,11 +12,12 @@
   "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }],
   "observability": { "enabled": true },
-  // the preview's own copy (--env dev), so testing never touches the live container
+  // the preview's own copy (--env dev), so testing never touches the live container (its container was first made
+  // under the name rewind-heavy-heavy, which it keeps)
   "env": {
     "dev": {
       "name": "rewind-heavy-dev",
-      "containers": [{ "name": "rewind-heavy-dev", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 1 }],
+      "containers": [{ "name": "rewind-heavy-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 1 }],
       "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }]
     }
