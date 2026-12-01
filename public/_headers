@@ -1,0 +1,3 @@
+# pictures used by emails: kept by browsers and mail apps for a week
+/email/*
+  Cache-Control: public, max-age=604800

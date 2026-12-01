@@ -54,7 +54,7 @@ ${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="paddi
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page}"><tr><td align="center" style="padding:28px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:${C.sheet};border-radius:24px;overflow:hidden">
 <tr><td align="center" style="padding:26px 24px 0"><img src="${base}/icons/icon-192.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:6px"> <span style="vertical-align:middle;font:700 16px ${SANS};color:${C.ink};letter-spacing:-.3px">rewind<span style="color:#E5484D">.</span></span></td></tr>
-<tr><td><img src="${base}/email/${e.hero}" width="580" alt="${esc(e.heroAlt)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
+<tr><td><img src="${base}/email/${e.hero}" width="580" height="348" alt="${esc(e.heroAlt)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
 <tr><td class="px" align="center" style="padding:30px 44px 46px">
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 18px"><tr><td style="background:${C.card};border:1px solid ${C.line};border-radius:99px;padding:7px 15px 7px ${e.done ? 8 : 15}px;font:600 13.5px ${SANS};color:${C.ink};white-space:nowrap">${e.done ? `${tick(18)}&nbsp; ` : ""}${esc(e.status)}</td></tr></table>
 <h1 class="h1" style="margin:0 0 18px;font:400 42px/1.08 ${SERIF};color:${C.ink};letter-spacing:-.6px">${esc(t1)}${t2 ? ` <i>${esc(t2)}</i>` : ""}</h1>
