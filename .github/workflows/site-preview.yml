@@ -52,6 +52,6 @@ jobs:
         run: |
           U=https://dev-rewind-site.rkritesh2580.workers.dev
           sleep 10
-          { echo "commit: $(git rev-parse --short HEAD)"; echo "url: $U"; for p in / /pyq/skmu/bca /about; do echo "$p $(curl -s -o /dev/null -w '%{http_code}' "$U$p")"; done; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; echo; echo "--- log"; cat /tmp/p.log; } > /tmp/report.txt 2>&1
+          { echo "commit: $(git rev-parse --short HEAD)"; echo "url: $U"; for p in / /pyq/skmu/bca /about; do echo "$p $(curl -s -o /dev/null -w '%{http_code}' "$U$p")"; done; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; echo "data service read step: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://rewind-data.rkritesh2580.workers.dev/ai/read) (401 = there)"; echo; echo "--- log"; cat /tmp/p.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan preview-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin preview-out
