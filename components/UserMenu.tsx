@@ -16,6 +16,7 @@ import { openNotify, pushOn, pushSupported, turnOff } from "@/lib/push";
 import ShareButton from "./ShareButton";
 import { useSheetDrag } from "./sheetDrag";
 import { SITE_SHARE } from "@/lib/share";
+import { usePlus } from "@/lib/plusClient";
 import { InfoLink, siteInfo, siteNote } from "./SiteInfo";
 
 
@@ -111,6 +112,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     if (user === undefined) return;
     document.cookie = user ? `rw_me=${encodeURIComponent(JSON.stringify({ a: avatar || "", i: initial }))}; path=/; max-age=31536000; samesite=lax` : "rw_me=; path=/; max-age=0; samesite=lax";
   }, [user, avatar, initial]);
+  const plus = usePlus();
   const shown = user === undefined && me ? { signed: true, a: me.a, i: me.i || "" } : { signed: !!user, a: avatar, i: initial };
 
   const av = <span className="um-av" aria-hidden="true">{shown.signed ? (shown.a ? <img src={shown.a} alt="" referrerPolicy="no-referrer" /> : shown.i) : user === undefined ? null : <Ic d={I.user} />}</span>;
@@ -118,12 +120,13 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     <div className="um">
       {/* computers: one pill (menu + picture). Phones: a round menu button on the left and a round picture on the right
           (quiet.css places them); all three open the same menu */}
-      <button ref={btn} type="button" className={`um-btn um-trig${shown.signed ? " in" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className={`um-btn um-trig${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
         <Ic d={I.menu} />
+        {plus && <span className="plus-chip">Plus</span>}
         {av}
       </button>
       <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}><Ic d={I.menu} /></button>
-      <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}`} aria-label={t.account}>{av}</Link>
+      <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-label={plus ? `${t.account} · Plus` : t.account}>{av}</Link>
       {ready && createPortal(<>
       {open && <div ref={scrim} className="um-scrim" aria-hidden="true" onClick={glide} />}
       <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
@@ -132,7 +135,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
           {user ? (
             <Link href="/account" className="um-me">
               <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
-              <span className="um-who"><b>{name}</b><small>{user.email}</small></span>
+              <span className="um-who"><b>{name}{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span>
             </Link>
           ) : (
             <div className="um-guest">

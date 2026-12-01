@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { userOf } from "@/lib/aiServer";
 import { isFullRole, roleOfId } from "@/lib/roles";
-import { planOf, plusCookie, plusUntil, rzp, rzpKeyId, rzpReady, rzpTest } from "@/lib/plus";
+import { planOf, plusCookie, plusOf, rzp, rzpKeyId, rzpReady, rzpTest } from "@/lib/plus";
 import { rateHit } from "@/lib/limits";
 import { SITE } from "@/lib/site";
 
@@ -12,8 +12,8 @@ const no = (error: string, status: number) => NextResponse.json({ error }, { sta
 
 export async function GET(req: Request) {
   const uid = await userOf(req); if (!uid) return no("Sign in", 401);
-  const until = await plusUntil(uid);
-  const res = NextResponse.json({ until: until > Date.now() ? until : 0 }, { headers: { "cache-control": "no-store" } });
+  const { until, plan } = await plusOf(uid);
+  const res = NextResponse.json(until > Date.now() ? { until, plan } : { until: 0 }, { headers: { "cache-control": "no-store" } });
   if (until > Date.now()) res.headers.append("set-cookie", await plusCookie(uid, until));
   return res;
 }

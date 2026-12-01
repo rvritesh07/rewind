@@ -1642,3 +1642,9 @@ body > main { flex: 1 0 auto; width: 100% }
 .out-btn-2 { margin-top: 8px; background: var(--surface-2); color: var(--ink) }
 .out-btn:disabled { opacity: .7; cursor: default }
 @media (prefers-reduced-motion: reduce) { .out { animation: none } }
+
+/* Rewind Plus mark: the sky→sun gradient, like a membership badge */
+.plus-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px; border-radius: 99px; vertical-align: 2px; background: linear-gradient(100deg, #4F8DFF, #7B5CFF 55%, #FF9A3C); color: #fff; font: 700 11px/1 var(--f-body); letter-spacing: .04em; text-transform: none; flex: none }
+.plus-chip.sm { height: 17px; padding: 0 6px; font-size: 10px; margin-left: 6px; vertical-align: 1px }
+.um-btn .plus-chip { margin: 0 2px 0 0 }
+.um-pic.plus { border: 2px solid transparent !important; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(135deg, #4F8DFF, #7B5CFF 55%, #FF9A3C) border-box !important }

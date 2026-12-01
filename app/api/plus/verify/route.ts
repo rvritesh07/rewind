@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { userOf } from "@/lib/aiServer";
-import { hmacHex, plusCookie, rzpReady, same, settle } from "@/lib/plus";
+import { hmacHex, plusCookie, plusOf, rzpReady, same, settle } from "@/lib/plus";
 
 // POST {order, payment, signature} — right after checkout. The signature proves the browser's answer came from Razorpay;
 // the payment itself is then checked with Razorpay before Plus switches on.
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   try {
     const r = await settle(order, pay);
     if (!r || r.uid !== uid) return NextResponse.json({ error: "Payment not verified" }, { status: 400 });
-    const res = NextResponse.json({ until: r.until }, { headers: { "cache-control": "no-store" } });
+    const res = NextResponse.json({ until: r.until, plan: (await plusOf(uid)).plan }, { headers: { "cache-control": "no-store" } });
     res.headers.append("set-cookie", await plusCookie(uid, r.until)); return res;
   } catch (e) { console.error("plus verify", (e as Error).message); return NextResponse.json({ error: "Couldn't confirm the payment yet. If money was taken, Plus switches on within minutes." }, { status: 502 }); }
 }

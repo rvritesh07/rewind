@@ -1,0 +1,42 @@
+"use client";
+// The signed-in student's Plus, kept in this browser so the badge needs no request on every page: asked again at most
+// every 6 hours (or right after a payment). Pages listen with usePlus().
+import { useEffect, useState } from "react";
+import { auth } from "./authClient";
+
+export type PlusState = { until: number; plan: string | null };
+const KEY = "rw_plus", FRESH = 6 * 3600_000, EV = "rw-plus";
+type Saved = PlusState & { uid: string; at: number };
+
+const read = (): Saved | null => { try { return JSON.parse(localStorage.getItem(KEY) || "null") as Saved | null; } catch { return null; } };
+export function savePlus(uid: string, s: PlusState) {
+  try { localStorage.setItem(KEY, JSON.stringify({ ...s, uid, at: Date.now() })); } catch { /* private mode: badge just asks again */ }
+  window.dispatchEvent(new CustomEvent(EV, { detail: s }));
+}
+const active = (s: PlusState | null) => (s && s.until > Date.now() ? s : null);
+
+let asking: Promise<PlusState | null> | null = null;
+async function ask(): Promise<PlusState | null> {
+  const s = (await auth.getSession()).data.session; if (!s) return null;
+  const c = read();
+  if (c && c.uid === s.user.id && Date.now() - c.at < FRESH) return active(c);
+  const r = await fetch("/api/plus", { headers: { authorization: `Bearer ${s.access_token}` } }).catch(() => null);
+  if (!r?.ok) return active(c && c.uid === s.user.id ? c : null);
+  const j = (await r.json()) as { until: number; plan?: string | null };
+  const v = { until: j.until || 0, plan: j.plan ?? null }; savePlus(s.user.id, v); return active(v);
+}
+
+/** Plus right now for whoever is signed in (null: none, or signed out). `force` skips the 6-hour memory. */
+export function usePlus(force = false): PlusState | null {
+  const [s, set] = useState<PlusState | null>(null);
+  useEffect(() => {
+    if (force) { try { localStorage.removeItem(KEY); } catch { /* fine */ } }
+    let live = true;
+    void (asking ??= ask().finally(() => { asking = null; })).then((v) => { if (live) set(v); });
+    const on = (e: Event) => set(active((e as CustomEvent<PlusState>).detail));
+    const out = auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { try { localStorage.removeItem(KEY); } catch { /* fine */ } set(null); } });
+    window.addEventListener(EV, on);
+    return () => { live = false; window.removeEventListener(EV, on); out.data.subscription.unsubscribe(); };
+  }, [force]);
+  return s;
+}

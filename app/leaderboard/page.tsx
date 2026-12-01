@@ -56,13 +56,13 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
                 <li key={r.rank + r.name} className={`p${r.rank <= 3 ? r.rank : 3}`}>
                   <span className={`lb-medal m${Math.min(r.rank, 3)}`} aria-hidden="true">{r.rank}</span>
                   <LbAvatar r={r} />
-                  <b>{r.name}</b><small>{papers(r.papers)}</small>
+                  <b>{r.name}{r.plus && <PlusMark />}</b><small>{papers(r.papers)}</small>
                   {b && period === "all" && <i><BadgeIcon k={b.icon} size={14} /> {hi ? b.hi : b.en}</i>}
                   <span className="lb-step">#{r.rank}</span>
                 </li>); })}
             </ol>
             {rest.length > 0 && <ol className="lb-list" start={4}>
-              {rest.map((r) => <li key={r.rank + r.name}><span className="lb-rk">#{r.rank}</span><LbAvatar r={r} sm /><b>{r.name}</b><span className="lb-n">{papers(r.papers)}</span></li>)}
+              {rest.map((r) => <li key={r.rank + r.name}><span className="lb-rk">#{r.rank}</span><LbAvatar r={r} sm /><b>{r.name}{r.plus && <PlusMark />}</b><span className="lb-n">{papers(r.papers)}</span></li>)}
             </ol>}
           </>)}
           <p className="lb-note">{hi ? "सिर्फ़ अप्रूव्ड पेपर गिने जाते हैं। नाम में पहला नाम और सरनेम का पहला अक्षर दिखता है — ईमेल कभी नहीं।" : "Only approved papers count. We show your first name and last initial — never your email."}</p>
@@ -96,3 +96,6 @@ function LbAvatar({ r, sm = false }: { r: LbRow; sm?: boolean }) {
     </span>
   );
 }
+
+// Students on Plus get a small mark next to their name.
+const PlusMark = () => <span className="plus-chip sm" title="Rewind Plus">Plus</span>;

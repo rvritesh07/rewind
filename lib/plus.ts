@@ -33,14 +33,20 @@ export async function rzp<T>(path: string, body?: unknown): Promise<T> {
 }
 
 // ---- who has Plus
-const seen = new Map<string, { at: number; until: number }>();
-/** Plus end (ms since epoch) for a student, 0 if none. One read by key, remembered for a minute. */
-export async function plusUntil(uid: string): Promise<number> {
-  const c = seen.get(uid); if (c && Date.now() - c.at < 60_000) return c.until;
-  let until = 0;
-  try { const r = await withTable(() => d1All<{ until: string }>("SELECT until FROM plus WHERE user_id = ?", [uid]), make); until = r[0] ? Date.parse(r[0].until) || 0 : 0; }
+const seen = new Map<string, { at: number; until: number; plan: string | null }>();
+/** A student's Plus: end (ms since epoch, 0 if none) and the plan last bought. One read by key, remembered for a minute. */
+export async function plusOf(uid: string): Promise<{ until: number; plan: string | null }> {
+  const c = seen.get(uid); if (c && Date.now() - c.at < 60_000) return c;
+  let until = 0, plan: string | null = null;
+  try { const r = await withTable(() => d1All<{ until: string; plan: string | null }>("SELECT until, plan FROM plus WHERE user_id = ?", [uid]), make); until = r[0] ? Date.parse(r[0].until) || 0 : 0; plan = r[0]?.plan ?? null; }
   catch (e) { console.error("plus", (e as Error).message); }
-  seen.set(uid, { at: Date.now(), until }); return until;
+  seen.set(uid, { at: Date.now(), until, plan }); return { until, plan };
+}
+export const plusUntil = async (uid: string) => (await plusOf(uid)).until;
+/** Everyone on Plus right now (for the leaderboard's badge; the page is cached for 30 minutes). */
+export async function plusNow(): Promise<Set<string>> {
+  try { return new Set((await d1All<{ user_id: string }>("SELECT user_id FROM plus WHERE until > ?", [new Date().toISOString()])).map((r) => r.user_id)); }
+  catch { return new Set(); }
 }
 export const isPlus = async (uid: string) => (await plusUntil(uid)) > Date.now();
 

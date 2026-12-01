@@ -1,15 +1,48 @@
-/* Rewind Plus: two plan cards, the exam pass lit with the sky→sun hairline */
-.plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; max-width: 640px }
-.plan { position: relative; display: grid; gap: 6px; align-content: start; padding: 22px 20px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface) }
+/* Rewind Plus: a quiet pricing page. One hero line, the plans, what's included, the fine print. */
+.px { max-width: 720px; padding-top: 28px; padding-bottom: 56px }
+.px-hero { margin-bottom: 26px }
+.px-hero .plus-chip { margin: 0 0 14px; height: 24px; padding: 0 11px; font-size: 12px }
+.px-hero h1 { margin: 0; font-size: clamp(30px, 6vw, 42px); line-height: 1.08; letter-spacing: -.025em }
+.px-hero p { margin: 10px 0 0; font-size: 16px; color: var(--ink-2); line-height: 1.5 }
+
+.px-status { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; border: 1.5px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #4F8DFF, #7B5CFF 55%, #FF9A3C) border-box }
+.px-status .plus-chip { margin: 0 }
+.px-status b { display: block; font-size: 15px } .px-status small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px }
+
+.plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px }
+.plans.n1 { grid-template-columns: minmax(0, 360px) }
+.plan { position: relative; display: grid; gap: 6px; align-content: start; padding: 24px 22px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface) }
 .plan.best { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(90deg, #9FD0FF, #2F6BEA 60%, #FFC928) border-box }
-.plan-tag { position: absolute; top: -11px; left: 18px; font: 700 11px var(--f-body); letter-spacing: .05em; text-transform: uppercase; background: var(--sun, #FFD43B); color: #2a2000; padding: 3px 9px; border-radius: 7px }
+.plan.mine { border: 1.5px solid #2F6BEA; background: color-mix(in srgb, #2F6BEA 5%, var(--surface)) }
+.plan-tag { position: absolute; top: -11px; left: 20px; font: 700 11px var(--f-body); letter-spacing: .05em; text-transform: uppercase; background: var(--sun, #FFD43B); color: #2a2000; padding: 3px 9px; border-radius: 7px }
+.plan-tag.on { background: #2F6BEA; color: #fff }
 .plan-name { font-size: 15px; font-weight: 600 }
 .plan-price { margin: 2px 0 0; display: flex; align-items: baseline; gap: 4px }
-.plan-price strong { font-size: 32px; font-weight: 700; letter-spacing: -.02em }
+.plan-price strong { font-size: 34px; font-weight: 700; letter-spacing: -.02em }
 .plan-price span { font-size: 14px; color: var(--ink-3) }
-.plan small { font-size: 13px; color: var(--ink-2); line-height: 1.45 }
-.plan-go { margin-top: 10px; height: 44px; border-radius: 12px; border: 0; background: var(--ink); color: var(--surface); font: 600 15px var(--f-body) }
+.plan small { font-size: 13px; color: var(--ink-2); line-height: 1.45; min-height: 19px }
+.plan-go { margin-top: 12px; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 13px; border: 0; background: var(--ink); color: var(--surface); font: 600 15px var(--f-body); text-decoration: none; cursor: pointer; transition: transform .12s ease }
+.plan-go:active:not(:disabled) { transform: scale(.98) }
 .plan-go:disabled { opacity: .55; cursor: default }
 .plan-go[aria-busy="true"] { opacity: .8 }
-.plus-on { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, #2F6BEA 10%, var(--surface)); font-size: 15px; max-width: 640px }
-.plus-msg { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); max-width: 640px }
+.plan-go.cur { background: transparent; color: #2F6BEA; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #2F6BEA 45%, transparent); cursor: default }
+.px-msg { margin: 14px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); font-size: 14px; color: var(--ink-2) }
+
+.px-perks { margin-top: 34px }
+.px-perks h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3) }
+.px-perks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden }
+.px-perks li { display: flex; gap: 14px; align-items: flex-start; padding: 15px 18px } .px-perks li + li { border-top: 1px solid var(--line) }
+.px-perks b { display: block; font-size: 15px } .px-perks small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.45 }
+.px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, #2F6BEA 12%, var(--surface)); color: #2F6BEA }
+.px-fine { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.6 }
+
+/* after paying: confetti and a small card */
+.px-done { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 20px; background: rgb(10 14 30 / .45); animation: px-in .2s ease }
+.px-card { width: min(360px, 100%); padding: 30px 24px 18px; border-radius: 24px; background: var(--surface); text-align: center; display: grid; gap: 8px; animation: px-pop .35s cubic-bezier(.2, 1.4, .4, 1) }
+.px-card h2 { margin: 6px 0 0; font-size: 24px; letter-spacing: -.02em } .px-card p { margin: 0 0 8px; color: var(--ink-2); font-size: 15px }
+.px-tick { justify-self: center; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #4F8DFF, #7B5CFF 55%, #FF9A3C) }
+.px-tick svg { width: 30px; height: 30px }
+.px-later { height: 40px; border: 0; background: none; color: var(--ink-2); font: 500 14px var(--f-body); cursor: pointer }
+@keyframes px-in { from { opacity: 0 } } @keyframes px-pop { from { opacity: 0; transform: scale(.9) } }
+@media (prefers-reduced-motion: reduce) { .px-done, .px-card { animation: none } }

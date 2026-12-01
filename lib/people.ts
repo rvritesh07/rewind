@@ -1,5 +1,6 @@
 import "server-only";
 import { d1All } from "@/lib/d1";
+import { plusNow } from "@/lib/plus";
 
 // What sign-in knows (accounts on D1): who is on the team, and students' names / Google pictures.
 // Counts and papers come from Cloudflare D1. Cached for a minute — the team and names rarely change.
@@ -48,14 +49,14 @@ const ranked = <T extends { papers: number; helped: number }>(xs: T[]) => {
 };
 
 export async function leaderboard(period: string, limit: number, me?: string | null) {
-  const [per, staff, us] = await Promise.all([perUploader(period), staffRoles(), allUsers()]);
+  const [per, staff, us, plus] = await Promise.all([perUploader(period), staffRoles(), allUsers(), plusNow()]);
   const byId = new Map(us.map((u) => [u.id, u]));
   const rows = ranked(per.filter((p) => !staff.has(p.uid) && byId.has(p.uid)))
     .sort((a, b) => b.papers - a.papers || b.helped - a.helped || a.last_at.localeCompare(b.last_at)).slice(0, Math.min(Math.max(limit, 1), 100));
   return rows.map((r) => {
     const u = byId.get(r.uid)!; const w = words(u.name);
     return { rank: r.rank, name: shortName(u.name) || "Rewind student", initials: (w[0]?.[0] || "R").toUpperCase() + (w[1]?.[0] || "").toUpperCase(),
-      avatar: u.pic && GOOGLE_PIC.test(u.pic) ? u.pic : null, papers: r.papers, helped: r.helped, first_at: r.first_at, is_me: !!me && r.uid === me };
+      avatar: u.pic && GOOGLE_PIC.test(u.pic) ? u.pic : null, papers: r.papers, helped: r.helped, first_at: r.first_at, is_me: !!me && r.uid === me, ...(plus.has(r.uid) ? { plus: true } : {}) };
   });
 }
 export async function leaderboardSummary() {
