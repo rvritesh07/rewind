@@ -362,21 +362,17 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 /* info pages (About, Contact, Privacy, Terms, Removal): a title and one line, then short cards and rows */
 /* Info pages: a small sky header with a drawing, "On this page" links, numbered cards, and a help card at the end */
 .info { padding-block: 20px 72px; max-width: 880px }
-.info-top { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; margin-bottom: 26px; padding: 30px 28px; border-radius: 26px; overflow: hidden; color: #fff }
-.info-sky { position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 90% 0%, #BFE2FF 0%, transparent 55%), linear-gradient(160deg, #6FB6FF 0%, #2F6BEA 62%, #1E4FD8 100%) }
-.info-sky::after { content: ""; position: absolute; inset: auto -10% -60% 30%; height: 120%; background: radial-gradient(closest-side, rgb(255 212 59 / .35), transparent); filter: blur(6px) }
-.info-head { flex: 1; min-width: 0; max-width: 560px }
-.info-top h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); font-weight: 650; letter-spacing: -.03em; line-height: 1.08; color: #fff }
-.info-top p { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: rgb(255 255 255 / .88) }
-.info-up { display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 99px; background: rgb(255 255 255 / .18); font: 600 12px var(--f-body); color: #fff; backdrop-filter: blur(6px) }
-.ia { flex: none; width: 168px; height: auto; margin: -6px -8px -10px 0; filter: drop-shadow(0 10px 18px rgb(14 26 58 / .22)) }
-.ia-main { animation: ia-bob 5s ease-in-out infinite; transform-origin: center }
-@keyframes ia-bob { 50% { transform: translateY(-5px) rotate(-1.5deg) } }
-@media (prefers-reduced-motion: reduce) { .ia-main { animation: none } }
-@media (max-width: 600px) {
-  .info-top { flex-direction: column-reverse; align-items: flex-start; padding: 22px 20px 24px; border-radius: 22px; gap: 4px }
-  .ia { width: 118px; margin: -6px 0 0 -6px }
-}
+.info-top { margin-bottom: 26px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--surface) }
+/* the strip of the sky photo, as on the home page's cards; the drawing rises from its bottom edge on the right */
+.info-art { position: relative; height: 132px; background: url(/sky/sky-day.webp) 60% 62% / max(100%, 900px) auto }
+:root[data-theme="dark"] .info-art { background-image: url(/sky/sky-night.webp) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .info-art { background-image: url(/sky/sky-night.webp) } }
+.ia { position: absolute; right: 28px; bottom: 0; width: 176px; height: auto; filter: drop-shadow(0 8px 16px rgb(10 40 90 / .18)) }
+.info-head { padding: 22px 26px 26px; max-width: 640px }
+.info-top h1 { margin: 0; font-size: clamp(26px, 4.4vw, 36px); font-weight: 600; letter-spacing: -.025em; line-height: 1.12 }
+.info-top p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--ink-2) }
+.info-up { display: block; margin-bottom: 8px; font: 500 13px var(--f-body); color: var(--ink-3) }
+@media (max-width: 600px) { .info-art { height: 112px } .ia { width: 150px; right: 18px } .info-head { padding: 18px 20px 22px } }
 .info-toc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -8px -16px 6px; padding: 2px 16px 6px }
 .info-toc::-webkit-scrollbar { display: none }
 @media (min-width: 700px) { .info-toc { flex-wrap: wrap; overflow: visible; margin: -8px 0 6px; padding: 2px 0 6px } }

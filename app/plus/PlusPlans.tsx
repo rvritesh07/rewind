@@ -68,8 +68,10 @@ export default function PlusPlans() {
         const mine = plus?.plan === p.id;
         return (
           <li key={p.id} className={`plan${p.best ? " best" : ""}${mine ? " mine" : ""}`}>
-            {mine ? <span className="plan-tag on">Your plan</span> : p.best && <span className="plan-tag">Exam season</span>}
-            <b className="plan-name">{p.name}</b>
+            <div className="plan-top">
+              <b className="plan-name">{p.name}</b>
+              {mine ? <span className="plan-tag on">Your plan</span> : p.best && <span className="plan-tag">Best value</span>}
+            </div>
             <p className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></p>
             <small>{plus && !mine ? "Adds 3 months after your current plan." : p.note}</small>
             {mine

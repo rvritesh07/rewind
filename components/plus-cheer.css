@@ -9,13 +9,12 @@
   100% { opacity: 0; transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + 75vh)) rotate(var(--r)) scale(var(--s)) }
 }
 .pc-card { position: relative; width: min(370px, 100%); padding: 8px 26px 18px; border-radius: 28px; background: var(--surface); color: var(--ink); text-align: center; display: grid; justify-items: center; gap: 6px; box-shadow: 0 30px 80px -20px rgb(8 14 34 / .6); animation: pc-card .5s cubic-bezier(.2, 1.3, .4, 1) both }
-.pc-badge { width: 200px; height: 150px; margin-bottom: -6px; overflow: visible }
-.pc-glow { transform-origin: 100px 76px; animation: pc-glow 2.4s ease-in-out .3s infinite }
-.pc-rays { transform-origin: 100px 76px; animation: pc-rays .7s cubic-bezier(.2, 1.4, .4, 1) .15s both, pc-spin 14s linear .9s infinite }
-.pc-pop { transform-origin: 100px 76px; animation: pc-pop .6s cubic-bezier(.2, 1.6, .4, 1) .05s both }
-.pc-tick { stroke-dasharray: 60; stroke-dashoffset: 60; animation: pc-draw .45s ease-out .45s forwards }
-.pc-sp { transform-box: fill-box; transform-origin: center; animation: pc-twinkle 1.6s ease-in-out infinite }
-.pc-sp.b { animation-delay: .5s } .pc-sp.c { animation-delay: 1s }
+/* the student's own photo inside the Plus ring (the same sun → blue → sky ring as in the menu), with a tick */
+.pc-me { position: relative; width: 122px; height: 122px; margin: 26px 0 10px; display: grid; place-items: center; animation: pc-pop .6s cubic-bezier(.2, 1.6, .4, 1) .05s both }
+.pc-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) }
+.pc-pic { position: relative; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2F6BEA; color: #fff; font: 700 38px var(--f-body); box-shadow: 0 0 0 3.5px var(--surface) }
+.pc-pic img { width: 100%; height: 100%; object-fit: cover }
+.pc-ok { position: absolute; right: -2px; bottom: 2px; width: 34px; height: 34px; animation: pc-pop .45s cubic-bezier(.2, 1.6, .4, 1) .35s both }
 .pc-chip { margin: 0 0 2px !important }
 .pc-card h2 { margin: 4px 0 0; font-size: 26px; font-weight: 700; letter-spacing: -.03em }
 .pc-card p { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--ink-2) } .pc-card p b { color: var(--ink); font-weight: 600 }
@@ -25,11 +24,7 @@
 @keyframes pc-fade { from { opacity: 0 } }
 @keyframes pc-card { from { opacity: 0; transform: translateY(18px) scale(.92) } }
 @keyframes pc-pop { 0% { transform: scale(0) } 100% { transform: scale(1) } }
-@keyframes pc-rays { from { transform: scale(.4); opacity: 0 } }
-@keyframes pc-spin { to { transform: rotate(360deg) } }
 @keyframes pc-draw { to { stroke-dashoffset: 0 } }
-@keyframes pc-glow { 50% { transform: scale(1.12); opacity: .7 } }
-@keyframes pc-twinkle { 50% { transform: scale(.5) rotate(45deg); opacity: .6 } }
 @media (prefers-reduced-motion: reduce) {
-  .pc-fx { display: none } .pc, .pc-card, .pc-pop, .pc-rays, .pc-glow, .pc-sp { animation: none } .pc-tick { animation: none; stroke-dashoffset: 0 }
+  .pc-fx { display: none } .pc, .pc-card, .pc-me, .pc-ok { animation: none } .pc-tick { animation: none; stroke-dashoffset: 0 }
 }

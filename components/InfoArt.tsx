@@ -1,69 +1,81 @@
-// Small flat illustrations for the info pages, in Rewind's colours: sky blue, sun yellow, white and the navy ink.
-// Pure SVG (no images to load); they float gently in the page's sky header.
+// Small still drawings for the info pages, drawn like the home page's Paper Hero and Contribute cards: soft white
+// shapes on the sky photo, no outlines. Pure SVG, nothing to load.
 export type ArtName = "about" | "privacy" | "terms" | "refunds" | "shipping" | "contact" | "removal";
 
-const INK = "#0E1A3A", SUN = "#FFD43B", SKY = "#9FD0FF", BLUE = "#2F6BEA", W = "#FFFFFF";
-const s = { stroke: INK, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-
-const Cloud = ({ x, y, k = 1, o = 0.9 }: { x: number; y: number; k?: number; o?: number }) => (
-  <path transform={`translate(${x} ${y}) scale(${k})`} opacity={o} fill={W}
-    d="M10 22a10 10 0 0 1 2-19.8A13 13 0 0 1 37 4a9 9 0 0 1 11 9 9 9 0 0 1-1 18H12a10 10 0 0 1-2-9z" />
-);
-const Spark = ({ x, y, k = 1, c = SUN }: { x: number; y: number; k?: number; c?: string }) => (
-  <path transform={`translate(${x} ${y}) scale(${k})`} fill={c} d="M0-9C1-3 3-1 9 0 3 1 1 3 0 9-1 3-3 1-9 0-3-1-1-3 0-9z" />
+const PALE = "#C9D3E6", SOFT = "#DBE7F6", BLUE = "#2F6BEA";
+const W = { fill: "#fff", fillOpacity: 0.95 };
+const line = (c: string, w = 3) => ({ fill: "none", stroke: c, strokeWidth: w, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
+const Bars = ({ x, y, w, gap = 8 }: { x: number; y: number; w: number[]; gap?: number }) => (
+  <g fill={PALE}>{w.map((n, i) => <rect key={i} x={x} y={y + i * gap} width={n} height="3" rx="1.5" />)}</g>
 );
 
+// One clear picture per page, in the home cards' soft white. The one thing that says what the page is about is drawn
+// in the brand blue (the lock, the signature, the money coming back, the tick, the @, the bin's lid…).
 const ART: Record<ArtName, React.ReactNode> = {
+  // a shield with a padlock: your data is kept safe
   privacy: <>
-    <path {...s} fill={W} d="M80 18l38 14v28c0 26-17 44-38 52-21-8-38-26-38-52V32z" />
-    <path fill={SKY} d="M80 30l26 10v20c0 18-11 31-26 37z" opacity=".55" />
-    <rect {...s} fill={SUN} x="64" y="58" width="32" height="26" rx="6" />
-    <path {...s} fill="none" d="M70 58v-6a10 10 0 0 1 20 0v6" />
-    <circle cx="80" cy="69" r="3.5" fill={INK} /><path {...s} d="M80 72v5" />
+    <path {...W} d="M104 8l36 13v25c0 26-16 42-36 50-20-8-36-24-36-50V21z" />
+    <path fill={SOFT} d="M104 18l26 9v19c0 19-11 32-26 39z" />
+    <path {...line(BLUE, 4.5)} d="M95 50v-6a9 9 0 0 1 18 0v6" />
+    <rect x="89" y="49" width="30" height="24" rx="5" fill={BLUE} />
+    <circle cx="104" cy="59" r="3.4" fill="#fff" /><rect x="102.4" y="60" width="3.2" height="7" rx="1.6" fill="#fff" />
   </>,
+  // a page of rules being signed with a pen
   terms: <>
-    <rect {...s} fill={W} x="46" y="16" width="62" height="84" rx="8" transform="rotate(-6 77 58)" />
-    <g {...s} fill="none" transform="rotate(-6 77 58)"><path d="M58 36h38M58 48h38M58 60h26M58 72h32" /></g>
-    <circle {...s} fill={SUN} cx="106" cy="92" r="17" />
-    <path {...s} fill="none" d="M98 92l6 6 10-12" />
+    <g transform="translate(80 10) rotate(-5)">
+      <rect width="56" height="74" rx="6" {...W} />
+      <rect x="10" y="11" width="24" height="5" rx="2.5" fill={SOFT} />
+      <Bars x={10} y={24} w={[36, 30, 36, 24]} />
+      <path {...line(BLUE, 2.6)} d="M10 62c4-6 7-6 8 0s5 4 8-1 5-3 7 1 4 2 8-2" />
+    </g>
+    <g transform="translate(128 70) rotate(-48)">
+      <path fill={PALE} d="M0 0l9-4.5v9z" /><rect x="9" y="-4.5" width="44" height="9" rx="3" fill={BLUE} /><rect x="15" y="-4.5" width="4" height="9" fill="#fff" fillOpacity=".9" />
+    </g>
   </>,
+  // a rupee coin with an arrow turning back around it: money returned
   refunds: <>
-    <circle {...s} fill={SUN} cx="76" cy="64" r="34" />
-    <circle cx="76" cy="64" r="25" fill="none" stroke={INK} strokeWidth="2" opacity=".35" />
-    <text x="76" y="78" textAnchor="middle" fontSize="40" fontWeight="800" fill={INK} fontFamily="system-ui, sans-serif">₹</text>
-    <path stroke={BLUE} strokeWidth="5" strokeLinecap="round" fill="none" d="M120 46a48 48 0 0 1-12 54" />
-    <path fill={BLUE} d="M98 100l14 6-2-15z" />
+    <circle cx="108" cy="54" r="30" {...W} />
+    <circle cx="108" cy="54" r="22" fill="none" stroke={SOFT} strokeWidth="3" />
+    <text x="108" y="64" textAnchor="middle" fontSize="28" fontWeight="700" fill={BLUE} fontFamily="Inter, system-ui, sans-serif">₹</text>
+    <path {...line(BLUE, 4)} d="M66 62a43 43 0 0 0 74 18" />
+    <path fill={BLUE} d="M60 52l4 15 12-9z" />
   </>,
+  // a phone showing a tick, with motion lines: delivered to your account at once
   shipping: <>
-    <path {...s} fill={W} d="M44 82a18 18 0 0 1 4-35 24 24 0 0 1 46-6 17 17 0 0 1 22 16 15 15 0 0 1-2 30H48z" />
-    <path {...s} fill={SUN} d="M84 50L66 78h14l-6 22 22-32H82z" />
+    <g {...line("#fff", 3)} strokeOpacity=".85"><path d="M44 44h22M36 56h30M48 68h18" /></g>
+    <rect x="80" y="12" width="48" height="86" rx="10" {...W} />
+    <rect x="86" y="22" width="36" height="62" rx="4" fill={SOFT} />
+    <circle cx="104" cy="48" r="13" fill={BLUE} />
+    <path {...line("#fff", 3.4)} d="M98 48l4 4 8-9" />
+    <Bars x={92} y={68} w={[24, 16]} gap={7} />
   </>,
+  // an envelope with a letter coming out: write to us
   contact: <>
-    <path stroke={BLUE} strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" fill="none" d="M26 104c18-4 26-14 30-26" />
-    <path {...s} fill={W} d="M40 66l84-40-24 78-22-20z" />
-    <path {...s} fill={SKY} d="M78 84l46-58-58 50z" />
-    <path {...s} fill="none" d="M78 84l-6 22 12-14" />
+    <rect x="80" y="12" width="52" height="46" rx="4" {...W} />
+    <Bars x={90} y={22} w={[32, 26]} />
+    <text x="106" y="52" textAnchor="middle" fontSize="16" fontWeight="700" fill={BLUE} fontFamily="Inter, system-ui, sans-serif">@</text>
+    <path {...W} d="M72 40l34 24 34-24v52a6 6 0 0 1-6 6H78a6 6 0 0 1-6-6z" />
+    <path fill={SOFT} d="M72 92l26-26 8 6 8-6 26 26v0a6 6 0 0 1-6 6H78a6 6 0 0 1-6-6z" />
   </>,
+  // a paper dropping into a bin with its lid open: taken down
   removal: <>
-    <rect {...s} fill={W} x="44" y="18" width="62" height="84" rx="8" />
-    <g {...s} fill="none"><path d="M56 38h38M56 50h38M56 62h24" /></g>
-    <circle {...s} fill={SUN} cx="104" cy="90" r="17" />
-    <path {...s} d="M96 90h16" />
+    <g transform="translate(66 6) rotate(-18)"><rect width="34" height="44" rx="4" {...W} /><Bars x={7} y={9} w={[20, 16, 20, 12]} gap={7} /></g>
+    <g transform="rotate(-14 128 38)"><rect x="98" y="32" width="54" height="7" rx="3.5" fill={BLUE} /><rect x="117" y="26" width="16" height="6" rx="3" fill={BLUE} /></g>
+    <path {...W} d="M100 50h48l-5 48h-38z" />
+    <g {...line(PALE, 3)}><path d="M114 60l1.5 30M124 60v30M134 60l-1.5 30" /></g>
   </>,
+  // a stack of papers under a graduation cap: past papers, for students
   about: <>
-    <path {...s} fill={W} d="M80 40c-14-10-30-12-44-8v62c14-4 30-2 44 8z" />
-    <path {...s} fill={W} d="M80 40c14-10 30-12 44-8v62c-14-4-30-2-44 8z" />
-    <path {...s} fill="none" d="M80 40v62" />
-    <g {...s} fill="none" opacity=".5"><path d="M46 48c9-2 18-1 26 3M46 60c9-2 18-1 26 3M88 51c8-4 17-5 26-3M88 63c8-4 17-5 26-3" /></g>
+    <rect x="70" y="72" width="70" height="12" rx="3" {...W} />
+    <rect x="74" y="60" width="66" height="12" rx="3" fill={SOFT} />
+    <rect x="68" y="84" width="76" height="13" rx="3" {...W} />
+    <g fill={PALE}><rect x="76" y="77" width="40" height="2.6" rx="1.3" /><rect x="76" y="89" width="48" height="2.6" rx="1.3" /></g>
+    <path fill={BLUE} d="M105 18l42 15-42 15-42-15z" />
+    <path fill={BLUE} fillOpacity=".85" d="M84 40v12c0 5 10 9 21 9s21-4 21-9V40l-21 8z" />
+    <path {...line("#fff", 2.2)} strokeOpacity=".9" d="M141 35v15" /><circle cx="141" cy="52" r="3" fill="#fff" />
   </>,
 };
 
 export default function InfoArt({ name }: { name: ArtName }) {
-  return (
-    <svg className="ia" viewBox="0 0 160 124" aria-hidden="true" focusable="false">
-      <Cloud x={2} y={78} k={0.9} o={0.75} /><Cloud x={110} y={6} k={0.7} o={0.6} />
-      <g className="ia-main">{ART[name]}</g>
-      <Spark x={30} y={30} k={0.9} /><Spark x={136} y={70} k={0.6} c={W} /><Spark x={128} y={112} k={0.5} />
-    </svg>
-  );
+  return <svg className="ia" viewBox="0 0 176 100" aria-hidden="true" focusable="false">{ART[name]}</svg>;
 }

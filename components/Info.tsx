@@ -4,20 +4,19 @@ import InfoArt, { type ArtName } from "@/components/InfoArt";
 import { SITE } from "@/lib/site";
 import { slug } from "@/lib/util";
 
-// The site's info pages (About, Contact, Privacy, Terms, Refunds, Shipping, Removal): a small sky header with the title
-// and a drawing, "On this page" links when there are several sections, short cards instead of long paragraphs, and a
+// The site's info pages (About, Contact, Privacy, Terms, Refunds, Shipping, Removal): a header card like the home
+// page's (a strip of the sky photo with a small drawing, then the title), "On this page" links when there are several sections, short cards instead of long paragraphs, and a
 // way to reach us at the end.
 export function InfoPage({ title, lead, updated, art, help = true, children }: { title: string; lead: ReactNode; updated?: string; art?: ArtName; help?: boolean; children: ReactNode }) {
   const toc = Children.toArray(children).flatMap((c) => (isValidElement<{ title?: string }>(c) && c.props.title ? [c.props.title] : []));
   return (
     <main className="wrap info">
       <header className="info-top">
-        <div className="info-sky" aria-hidden="true" />
+        <div className="info-art" aria-hidden="true">{art && <InfoArt name={art} />}</div>
         <div className="info-head">
           {updated && <small className="info-up">Updated {updated}</small>}
           <h1>{title}</h1><p>{lead}</p>
         </div>
-        {art && <InfoArt name={art} />}
       </header>
       {toc.length >= 4 && (
         <nav className="info-toc" aria-label="On this page">

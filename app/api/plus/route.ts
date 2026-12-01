@@ -3,10 +3,10 @@ import { userOf } from "@/lib/aiServer";
 import { isFullRole, roleOfId } from "@/lib/roles";
 import { planOf, plusCookie, plusOf, rzp, rzpKeyId, rzpReady, rzpTest } from "@/lib/plus";
 import { rateHit } from "@/lib/limits";
-import { SITE } from "@/lib/site";
+import { PLUS_ON, SITE } from "@/lib/site";
 
 // GET — the signed-in student's Plus end date (and the cookie downloads use). POST {plan} — a Razorpay order to pay.
-// With test keys only the team can make orders, so nobody gets Plus from a test card.
+// Until Plus opens (PLUS_ON), or while the keys are test keys, only the team can make orders.
 export const dynamic = "force-dynamic";
 const no = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const uid = await userOf(req); if (!uid) return no("Sign in to get Plus.", 401);
   const plan = planOf(((await req.json().catch(() => ({}))) as { plan?: string }).plan); if (!plan) return no("Pick a plan.", 400);
   if (!rzpReady()) return no("Plus isn't open yet.", 503);
-  if (rzpTest() && !isFullRole(await roleOfId(uid))) return no("Plus isn't open yet.", 403);
+  if ((rzpTest() || !PLUS_ON) && !isFullRole(await roleOfId(uid))) return no("Plus isn't open yet.", 403);
   if (!(await rateHit([`plus:order:${uid}`], 3600, 20).catch(() => true))) return no("Too many tries. Please wait a bit.", 429);
   try {
     const o = await rzp<{ id: string; amount: number }>("/orders", { amount: plan.price * 100, currency: "INR", receipt: `plus_${Date.now().toString(36)}`, notes: { user: uid, plan: plan.id } });
