@@ -42,7 +42,7 @@ jobs:
           set -o pipefail
           for i in 1 2; do NODE_OPTIONS=--max-old-space-size=6144 npx opennextjs-cloudflare build 2>&1 | tail -30 | tee -a /tmp/p.log && break; echo "build failed (try $i)" | tee -a /tmp/p.log; done
           npx opennextjs-cloudflare populateCache remote 2>&1 | tail -5 | tee -a /tmp/p.log
-          npx wrangler versions upload --preview-alias dev --message "preview $(git rev-parse --short HEAD)" 2>&1 | grep -v "│\|╵" | tail -30 | tee -a /tmp/p.log
+          npx wrangler versions upload --var HEAVY_VIA:container --preview-alias dev --message "preview $(git rev-parse --short HEAD)" 2>&1 | grep -v "│\|╵" | tail -30 | tee -a /tmp/p.log
       - name: Report to the preview-out branch
         if: always()
         run: |
