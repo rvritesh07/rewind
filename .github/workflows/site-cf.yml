@@ -22,6 +22,7 @@ jobs:
       NEXT_PUBLIC_UPI_ID: ${{ vars.NEXT_PUBLIC_UPI_ID }}
       NEXT_PUBLIC_UPI_NAME: ${{ vars.NEXT_PUBLIC_UPI_NAME }}
       NEXT_PUBLIC_REWARDS: ${{ vars.NEXT_PUBLIC_REWARDS }} # "on": free papers a day, then a short ad (off until the ad account is live)
+      NEXT_PUBLIC_PLUS: ${{ vars.NEXT_PUBLIC_PLUS }} # "on" once Razorpay is live; until then the team tries checkout at /plus?try=1
       NEXT_PUBLIC_AD_REWARDED_UNIT: ${{ vars.NEXT_PUBLIC_AD_REWARDED_UNIT }} # Ad Manager rewarded unit path, e.g. /1234567/rewind_rewarded
       HEAVY_URL: https://rewind-pyq.vercel.app
     steps:
@@ -39,11 +40,15 @@ jobs:
         env:
           DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
         run: |
           K=$(printf '%s' "$DATA_SYNC_KEY" | tr -d '[:space:]'); echo "::add-mask::$K"
           echo "DATA_SYNC_KEY length: ${#K}" | tee -a /tmp/site.log
           if [ -n "$K" ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY 2>&1 | tail -2 | tee -a /tmp/site.log; else echo "no DATA_SYNC_KEY in GitHub" | tee -a /tmp/site.log; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
+          for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do v=$(printf '%s' "${!n}" | tr -d '[:space:]'); if [ -n "$v" ]; then echo "::add-mask::$v"; printf '%s' "$v" | npx wrangler secret put "$n" 2>&1 | tail -1; echo "$n length: ${#v}" | tee -a /tmp/site.log; fi; done
       - name: Report (pages answering, and the build log) to the site-cf-out branch
         if: always()
         run: |

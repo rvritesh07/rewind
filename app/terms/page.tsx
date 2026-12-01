@@ -22,7 +22,7 @@ export default function Terms() {
           { t: "Reading stays free", d: "Opening and reading a paper never costs anything and never shows an ad." },
           { t: "Daily free limits", d: `Each day you get ${FREE.revi} new papers with Revi and ${FREE.dl} downloads free. A paper you've already opened stays yours.` },
           { t: "Short ads, your choice", d: "Past the daily limit, a short ad from Google unlocks one more paper. You can always wait for tomorrow instead." },
-          { t: "Rewind Plus", d: "A small optional subscription (coming soon) for no ads and no daily limits. The price is shown before you pay, and you can cancel anytime." },
+          { t: "Rewind Plus", d: "A small optional one-time payment for no ads and no daily limits. The price is shown before you pay, and it never renews." },
         ]} />
       </Section>}
       <Section title="Uploading papers">

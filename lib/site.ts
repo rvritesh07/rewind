@@ -16,9 +16,12 @@ export const SITE = {
 
 // Rewind Plus (shown on /plus; checkout comes later)
 export const PLANS = [
-  { id: "month", name: "Monthly", price: 29, per: "/month", note: "Renews every month. Cancel anytime.", best: false },
-  { id: "exam", name: "Exam pass", price: 99, per: "/3 months", note: "One payment for 3 months. Never renews.", best: true },
-];
+  { id: "month", name: "Monthly", price: 29, per: "/month", days: 30, note: "One payment for a month. Never renews.", best: false },
+  { id: "exam", name: "Exam pass", price: 99, per: "/3 months", days: 90, note: "One payment for 3 months. Never renews.", best: true },
+] as const;
+export type PlanId = (typeof PLANS)[number]["id"];
+/** Plus checkout: "on" once Razorpay is live (a GitHub variable). Until then only the team can try it, with test keys. */
+export const PLUS_ON = process.env.NEXT_PUBLIC_PLUS === "on";
 export const CURRENT_YEAR = new Date().getFullYear();
 export const YEARS_BACK = 10;
 

@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { SOLVE_MD, solveInput } from "@/lib/revi/prompt";
 import { streamAnswer, streamEnabled } from "@/lib/revi/stream";
 import { hasPass, usePass } from "@/lib/passes";
+import { isPlus } from "@/lib/plus";
 import { REWARDS } from "@/lib/passRule";
 
 // "Solve with AI". The browser only names a paper and a question; the question text always comes from our own copy
@@ -68,7 +69,7 @@ export async function GET(req: Request) {
   try {
     if (up) { const r = await svc<Read>("questions", { paper_id: up }); return r.need_text ? fail("Please upload the paper again.", 410) : NextResponse.json(await withAnswers(up, out(r)), { headers: { "cache-control": "no-store" } }); }
     // 2 new papers a day are free, then an ad (REWARDS on). ?peek=1 (warming a Recent item) never uses up a free one.
-    const pass = REWARDS ? await usePass(`u:${uid}`, "revi", id, sp.get("peek") !== "1") : null;
+    const pass = REWARDS && !(await isPlus(uid)) ? await usePass(`u:${uid}`, "revi", id, sp.get("peek") !== "1") : null;
     if (pass && !pass.ok) return NextResponse.json({ locked: pass }, { headers: { "cache-control": "no-store" } });
     const r = await questionsOf(id, req, uid);
     if (!r.paper) return fail("Paper not found", 404);
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
   const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in to use Revi — it's free.", signin: true }, { status: 401 });
   try {
     if (b.report) { await svc("report", { paper_id: id, qkey }); return NextResponse.json({ ok: true }); }
-    if (REWARDS && b.paper && !(await hasPass(`u:${uid}`, "revi", id))) return NextResponse.json({ error: "locked", locked: true }, { status: 402 });
+    if (REWARDS && b.paper && !(await hasPass(`u:${uid}`, "revi", id)) && !(await isPlus(uid))) return NextResponse.json({ error: "locked", locked: true }, { status: 402 });
     // a student's own upload: its questions were read and saved by /api/ai/upload
     const r = b.upload ? { questions: (await svc<{ questions?: Q[] }>("questions", { paper_id: id })).questions, paper: null } : await questionsOf(id, null);
     const q = r.questions?.find((x) => x.key === qkey); if (!q || (!b.upload && !r.paper)) return fail("Question not found", 404);

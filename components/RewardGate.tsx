@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { watchAd } from "@/lib/rewarded";
 import type { PassKind } from "@/lib/passRule";
+import { PLUS_ON } from "@/lib/site";
 import type { Lang } from "@/lib/i18n";
 import "./reward.css";
 
@@ -33,7 +34,9 @@ export default function RewardGate({ kind, paper, of, lang, icon, auth, onOpen }
       <span className="rg-ico" aria-hidden="true">{icon}</span>
       <b className="rg-h">{kind === "revi" ? t.revi(of) : t.dl(of)}</b>
       <button type="button" className="rg-ad" onClick={watch} disabled={busy} aria-busy={busy}>{Play}{busy ? t.wait : t.ad}</button>
-      <button type="button" className="rg-plus" disabled><span className="rg-tag">Plus</span>{kind === "revi" ? t.plusRevi : t.plusDl}<em>{t.soon}</em></button>
+      {PLUS_ON
+        ? <a className="rg-plus" href="/plus"><span className="rg-tag">Plus</span>{kind === "revi" ? t.plusRevi : t.plusDl}<em>₹29</em></a>
+        : <button type="button" className="rg-plus" disabled><span className="rg-tag">Plus</span>{kind === "revi" ? t.plusRevi : t.plusDl}<em>{t.soon}</em></button>}
       <small className="rg-sub">{t.again}</small>
       {msg && <p className="rg-msg" role="status">{msg}</p>}
     </div>

@@ -39,6 +39,8 @@ export async function verify(token: string): Promise<Claims | null> {
     return c.exp > Date.now() / 1000 ? c : null;
   } catch { return null; }
 }
+/** A short signature made with the sign-in key (for small signed cookies like Plus). */
+export async function macOf(s: string) { return b64(await crypto.subtle.sign("HMAC", await key(), new TextEncoder().encode(s))); }
 export async function claimsOf(req: Request) { const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); return t ? verify(t) : null; }
 
 // ---- accounts

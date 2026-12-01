@@ -10,3 +10,6 @@
 .plan small { font-size: 13px; color: var(--ink-2); line-height: 1.45 }
 .plan-go { margin-top: 10px; height: 44px; border-radius: 12px; border: 0; background: var(--ink); color: var(--surface); font: 600 15px var(--f-body) }
 .plan-go:disabled { opacity: .55; cursor: default }
+.plan-go[aria-busy="true"] { opacity: .8 }
+.plus-on { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: color-mix(in srgb, #2F6BEA 10%, var(--surface)); font-size: 15px; max-width: 640px }
+.plus-msg { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); max-width: 640px }

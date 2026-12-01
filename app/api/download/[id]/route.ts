@@ -6,6 +6,7 @@ import { isR2, r2Signed } from "@/lib/r2";
 import { slug, paperTitle } from "@/lib/util";
 import { downloadLimit } from "@/lib/rateLimit";
 import { usePass, visitorOf } from "@/lib/passes";
+import { plusFromCookie } from "@/lib/plus";
 import { REWARDS } from "@/lib/passRule";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function GET(_req: Request, props: { params: Promise<{ id: string }
   const slow = await downloadLimit(_req);if (slow) return slow;
   // 3 downloads a day are free, then a short ad (REWARDS on): the paper's page opens with the choice
   let cookie: string | undefined;
-  if (REWARDS && !count) {
+  if (REWARDS && !count && !(await plusFromCookie(_req))) {
     const v = visitorOf(_req); cookie = v.cookie;
     if (!(await usePass(v.who, "dl", p.id)).ok) { const r = NextResponse.redirect(new URL(`/paper/${p.id}?gate=dl`, _req.url), 302); if (cookie) r.headers.append("set-cookie", cookie); return r; }
   }

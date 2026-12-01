@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { userOf } from "@/lib/aiServer";
 import { grantAd, usePass, visitorOf } from "@/lib/passes";
+import { isPlus, plusFromCookie } from "@/lib/plus";
 import { REWARDS, type PassKind } from "@/lib/passRule";
 import { UUID } from "@/lib/util";
 
@@ -13,8 +14,8 @@ export async function POST(req: Request) {
   if (!kind || !UUID.test(paper)) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   if (!REWARDS) return NextResponse.json({ ok: true, n: 0, of: 0 });
   let who = "", cookie: string | undefined;
-  if (kind === "revi") { const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in", signin: true }, { status: 401 }); who = `u:${uid}`; }
-  else ({ who, cookie } = visitorOf(req));
+  if (kind === "revi") { const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in", signin: true }, { status: 401 }); if (await isPlus(uid)) return NextResponse.json({ ok: true, via: "plus", n: 0, of: 0 }); who = `u:${uid}`; }
+  else { if (await plusFromCookie(req)) return NextResponse.json({ ok: true, via: "plus", n: 0, of: 0 }); ({ who, cookie } = visitorOf(req)); }
   const res = b.ad
     ? (await grantAd(who, kind as PassKind, paper) ? NextResponse.json({ ok: true, via: "ad" }) : NextResponse.json({ ok: false, error: "Too many today" }, { status: 429 }))
     : NextResponse.json(await usePass(who, kind as PassKind, paper));
