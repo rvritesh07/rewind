@@ -25,7 +25,7 @@
     // MuPDF/sharp work (uploads, reading a paper's PDF) is done by the Vercel copy, see next.config.mjs rewrites
     "HEAVY_URL": "https://rewind-pyq.vercel.app",
     // "container": uploads and the admin tools run in the rewind-heavy container; anything else: on the Vercel copy
-    "HEAVY_VIA": "vercel"
+    "HEAVY_VIA": "container"
   },
   // the heavy container lived here first; it's its own Worker now (workers/heavy), reached by the HEAVY_APP binding above
   "migrations": [{ "tag": "heavy-v1", "new_sqlite_classes": ["Heavy"] }, { "tag": "heavy-v2", "deleted_classes": ["Heavy"] }],
