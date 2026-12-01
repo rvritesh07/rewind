@@ -2,11 +2,10 @@
 // The plans and the Razorpay checkout. Signed out → sign in first. Before Plus opens (PLUS_ON off) the buttons say
 // "Coming soon"; the team can still try the checkout with test keys at /plus?try=1.
 // On Plus: the plan you have shows as "Current plan"; with the exam pass the monthly plan is hidden (it's the longer one).
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
-import Confetti from "@/components/Confetti";
 
 type Rzp = { open: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => Rzp } }
@@ -27,9 +26,6 @@ export default function PlusPlans() {
   const [open, setOpen] = useState(PLUS_ON);
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [msg, setMsg] = useState("");
-  const [won, setWon] = useState<number | null>(null); // just paid: until
-  const [party, setParty] = useState(false);
-  const stop = useCallback(() => setParty(false), []);
 
   useEffect(() => { if (!PLUS_ON && new URLSearchParams(location.search).has("try")) setOpen(true); }, []);
 
@@ -49,7 +45,7 @@ export default function PlusPlans() {
           try {
             const v = await fetch("/api/plus/verify", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${me.token}` }, body: JSON.stringify({ order: p.razorpay_order_id, payment: p.razorpay_payment_id, signature: p.razorpay_signature }) });
             const j = (await v.json()) as { until?: number; plan?: string | null; error?: string };
-            if (v.ok && j.until) { savePlus(me.uid, { until: j.until, plan: j.plan ?? plan }); setWon(j.until); setParty(true); }
+            if (v.ok && j.until) { savePlus(me.uid, { until: j.until, plan: j.plan ?? plan }); } // the celebration (PlusCheer) takes it from here
             else setMsg(j.error || LATE);
           } catch { setMsg(LATE); } finally { setBusy(null); }
         },
@@ -85,18 +81,6 @@ export default function PlusPlans() {
       })}</ul>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
 
-      {party && <Confetti onDone={stop} />}
-      {won && (
-        <div className="px-done" role="dialog" aria-modal="true" aria-labelledby="px-done-h" onClick={() => setWon(null)}>
-          <div className="px-card" onClick={(e) => e.stopPropagation()}>
-            <span className="px-tick" aria-hidden="true">{Check}</span>
-            <h2 id="px-done-h">You&apos;re on Plus</h2>
-            <p>No ads and no daily limits until {day(won)}.</p>
-            <a className="plan-go" href="/">Start studying</a>
-            <button type="button" className="px-later" onClick={() => setWon(null)}>Close</button>
-          </div>
-        </div>
-      )}
     </>
   );
 }

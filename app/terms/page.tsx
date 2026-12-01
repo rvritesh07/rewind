@@ -7,7 +7,7 @@ export const metadata = { title: "Terms", description: "The few rules for using 
 
 export default function Terms() {
   return (
-    <InfoPage title="Terms" updated="30 November 2026" lead="Using Rewind means you agree to these few rules.">
+    <InfoPage art="terms" title="Terms" updated="30 November 2026" lead="Using Rewind means you agree to these few rules.">
       <Section title="Using Rewind">
         <Cards items={[
           { t: "For your own study", d: "Rewind is free for personal exam preparation." },

@@ -360,36 +360,62 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 }
 
 /* info pages (About, Contact, Privacy, Terms, Removal): a title and one line, then short cards and rows */
-.info { padding-block: 32px 72px }
-.info-top { max-width: 640px; margin-bottom: 28px }
-.info-top h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); font-weight: 600; letter-spacing: -.02em }
-.info-top p { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2) }
-.info-top small { display: block; margin-top: 8px; font-size: 13px; color: var(--ink-3) }
-.info-sec { margin-top: 28px }
-.info-sec h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; letter-spacing: -.01em }
-.info-sec > p { max-width: 640px; margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2) }
-.info-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px }
-.info-card { position: relative; display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none }
-.info-card b { font-size: 15px; font-weight: 600 }
+/* Info pages: a small sky header with a drawing, "On this page" links, numbered cards, and a help card at the end */
+.info { padding-block: 20px 72px; max-width: 880px }
+.info-top { position: relative; isolation: isolate; display: flex; align-items: center; gap: 12px; margin-bottom: 26px; padding: 30px 28px; border-radius: 26px; overflow: hidden; color: #fff }
+.info-sky { position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 90% 0%, #BFE2FF 0%, transparent 55%), linear-gradient(160deg, #6FB6FF 0%, #2F6BEA 62%, #1E4FD8 100%) }
+.info-sky::after { content: ""; position: absolute; inset: auto -10% -60% 30%; height: 120%; background: radial-gradient(closest-side, rgb(255 212 59 / .35), transparent); filter: blur(6px) }
+.info-head { flex: 1; min-width: 0; max-width: 560px }
+.info-top h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); font-weight: 650; letter-spacing: -.03em; line-height: 1.08; color: #fff }
+.info-top p { margin: 10px 0 0; font-size: 16px; line-height: 1.55; color: rgb(255 255 255 / .88) }
+.info-up { display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 99px; background: rgb(255 255 255 / .18); font: 600 12px var(--f-body); color: #fff; backdrop-filter: blur(6px) }
+.ia { flex: none; width: 168px; height: auto; margin: -6px -8px -10px 0; filter: drop-shadow(0 10px 18px rgb(14 26 58 / .22)) }
+.ia-main { animation: ia-bob 5s ease-in-out infinite; transform-origin: center }
+@keyframes ia-bob { 50% { transform: translateY(-5px) rotate(-1.5deg) } }
+@media (prefers-reduced-motion: reduce) { .ia-main { animation: none } }
+@media (max-width: 600px) {
+  .info-top { flex-direction: column-reverse; align-items: flex-start; padding: 22px 20px 24px; border-radius: 22px; gap: 4px }
+  .ia { width: 118px; margin: -6px 0 0 -6px }
+}
+.info-toc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -8px -16px 6px; padding: 2px 16px 6px }
+.info-toc::-webkit-scrollbar { display: none }
+@media (min-width: 700px) { .info-toc { flex-wrap: wrap; overflow: visible; margin: -8px 0 6px; padding: 2px 0 6px } }
+.info-toc a { flex: none; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font: 500 13.5px var(--f-body); color: var(--ink-2); text-decoration: none; white-space: nowrap }
+@media (hover: hover) { .info-toc a:hover { border-color: var(--brand); color: var(--brand) } }
+.info-sec { margin-top: 34px; scroll-margin-top: 84px }
+.info-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
+.info-sec h2::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: linear-gradient(#FFD43B, #FFB020) }
+.info-sec > p { max-width: 680px; margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-2) }
+.info-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; counter-reset: ic }
+.info-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: 0 1px 0 rgb(14 26 58 / .03), 0 8px 24px -18px rgb(14 26 58 / .25) }
+.info-card:not(.go)::before { counter-increment: ic; content: counter(ic, decimal-leading-zero); font: 600 12px var(--f-mono, ui-monospace, monospace); letter-spacing: .04em; color: var(--brand); margin-bottom: 4px }
+.info-cards.steps .info-card:not(.go)::before { content: "Step " counter(ic); font-family: var(--f-body); text-transform: uppercase; letter-spacing: .08em; font-size: 11px }
+.info-card b { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em }
 .info-card b, .info-card span { white-space: normal; overflow-wrap: anywhere }
-.info-card span { font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--ink-2) }
-.info-card.go { padding-right: 40px; transition: border-color .15s }
-.info-card.go i { position: absolute; right: 16px; top: 16px; font-style: normal; color: var(--ink-3) }
-@media (hover: hover) { .info-card.go:hover { border-color: var(--ink-3) } }
-.info-rows { margin: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden }
-.info-rows > div { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 16px; padding: 12px 18px }
+.info-card span { font-size: 14px; font-weight: 400; line-height: 1.55; color: var(--ink-2) }
+.info-card.go { padding-right: 52px; transition: border-color .15s, transform .15s }
+.info-card.go i { position: absolute; right: 16px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); font-style: normal; color: var(--ink) }
+@media (hover: hover) { .info-card.go:hover { border-color: var(--brand); transform: translateY(-1px) } }
+.info-rows { margin: 0; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden }
+.info-rows > div { display: grid; grid-template-columns: minmax(140px, 210px) 1fr; gap: 16px; padding: 14px 20px }
 .info-rows > div + div { border-top: 1px solid var(--line) }
-.info-rows dt { font-size: 14px; font-weight: 600 }
-.info-rows dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2) }
-@media (max-width: 560px) { .info-rows > div { grid-template-columns: 1fr; gap: 2px } }
-.info-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 4px; padding: 0; list-style: none }
-.info-stats li { flex: 1 1 140px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
-.info-stats b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -.02em }
+.info-rows dt { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; font-weight: 600 }
+.info-rows dt::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6FB6FF; translate: 0 -1px }
+.info-rows dd { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2) }
+@media (max-width: 560px) { .info-rows > div { grid-template-columns: 1fr; gap: 3px } .info-rows dd { padding-left: 17px } }
+.info-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 4px; padding: 0; list-style: none }
+.info-stats li { padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface) }
+.info-stats b { display: block; font-size: 28px; font-weight: 650; letter-spacing: -.03em; color: var(--brand) }
 .info-stats span { font-size: 13px; color: var(--ink-3) }
 .info-actions { display: flex; flex-wrap: wrap; gap: 10px }
-.info-actions a { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 10px; font: 600 14px var(--f-body); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
+.info-actions a { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 12px; font: 600 14.5px var(--f-body); text-decoration: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
 .info-actions a.main { background: var(--ink); border-color: var(--ink); color: var(--surface) }
-.info a:not(.info-card):not(.info-actions a) { color: var(--ink); text-underline-offset: 3px }
+.info-help { display: flex; align-items: center; gap: 14px; margin-top: 44px; padding: 18px 20px; border-radius: 20px; background: color-mix(in srgb, #FFD43B 22%, var(--surface)); border: 1px solid color-mix(in srgb, #FFD43B 55%, var(--line)) }
+.info-help-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #FFD43B; color: #0E1A3A }
+.info-help div { flex: 1; min-width: 0 } .info-help b { display: block; font-size: 15.5px } .info-help span { display: block; font-size: 13.5px; color: var(--ink-2) }
+.info-help a { flex: none; height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 11px; background: var(--ink); color: var(--surface) !important; font: 600 14px var(--f-body); text-decoration: none }
+@media (max-width: 420px) { .info-help { flex-wrap: wrap } .info-help a { width: 100%; justify-content: center } }
+.info a:not(.info-card):not(.info-actions a):not(.info-toc a):not(.info-help a) { color: var(--ink); text-underline-offset: 3px }
 
 /* page-shaped loading placeholders (components/Skeleton): theme colours, a soft shimmer, shown after a short pause so
    fast loads never flash them */

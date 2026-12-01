@@ -18,12 +18,12 @@ export default async function Removal(props: { searchParams: Promise<{ paper?: s
   ].join("\n");
   const mail = `mailto:${SITE.removals}?subject=${encodeURIComponent("Removal request" + (id ? ` · ${id}` : ""))}&body=${encodeURIComponent(body)}`;
   return (
-    <InfoPage title="Removal requests" lead="If a paper on Rewind is yours and you don't want it here, we'll take it down.">
+    <InfoPage art="removal" title="Removal requests" lead="If a paper on Rewind is yours and you don't want it here, we'll take it down.">
       <Section title="How it works">
-        <Cards items={[
-          { t: "1 · Email us", d: "The button below writes the email for you." },
-          { t: "2 · Tell us what's yours", d: "The paper's link, who you are, and what you own — your scan, typed copy or watermark." },
-          { t: "3 · We take it down", d: "We reply by email and remove the paper once the request checks out." },
+        <Cards steps items={[
+          { t: "Email us", d: "The button below writes the email for you." },
+          { t: "Tell us what's yours", d: "The paper's link, who you are, and what you own — your scan, typed copy or watermark." },
+          { t: "We take it down", d: "We reply by email and remove the paper once the request checks out." },
         ]} />
         <div className="info-actions" style={{ marginTop: 16 }}><a className="main" href={mail}>Email a removal request</a></div>
       </Section>

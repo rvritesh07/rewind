@@ -10,7 +10,7 @@ export const metadata = { title: "Contact", description: "Reach the Rewind team.
 export default async function Contact() {
   const lang = await getLang();
   return (
-    <InfoPage title="Contact" lead="Pick what you need — most things have a quicker way than email.">
+    <InfoPage art="contact" help={false} title="Contact" lead="Pick what you need — most things have a quicker way than email.">
       <Section>
         <Cards items={[
           { t: "A paper is wrong or won't open", d: "Use “Something wrong with this paper?” at the bottom of that paper's page." },

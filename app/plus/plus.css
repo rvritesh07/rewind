@@ -6,7 +6,7 @@
 .px-hero p { margin: 10px 0 0; font-size: 16px; color: var(--ink-2); line-height: 1.5 }
 
 .px-status { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; border: 1.5px solid transparent;
-  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #4F8DFF, #7B5CFF 55%, #FF9A3C) border-box }
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #9FD0FF, #2F6BEA 55%, #FFD43B) border-box }
 .px-status .plus-chip { margin: 0 }
 .px-status b { display: block; font-size: 15px } .px-status small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px }
 
@@ -36,13 +36,3 @@
 .px-perks b { display: block; font-size: 15px } .px-perks small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.45 }
 .px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, #2F6BEA 12%, var(--surface)); color: #2F6BEA }
 .px-fine { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.6 }
-
-/* after paying: confetti and a small card */
-.px-done { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 20px; background: rgb(10 14 30 / .45); animation: px-in .2s ease }
-.px-card { width: min(360px, 100%); padding: 30px 24px 18px; border-radius: 24px; background: var(--surface); text-align: center; display: grid; gap: 8px; animation: px-pop .35s cubic-bezier(.2, 1.4, .4, 1) }
-.px-card h2 { margin: 6px 0 0; font-size: 24px; letter-spacing: -.02em } .px-card p { margin: 0 0 8px; color: var(--ink-2); font-size: 15px }
-.px-tick { justify-self: center; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #4F8DFF, #7B5CFF 55%, #FF9A3C) }
-.px-tick svg { width: 30px; height: 30px }
-.px-later { height: 40px; border: 0; background: none; color: var(--ink-2); font: 500 14px var(--f-body); cursor: pointer }
-@keyframes px-in { from { opacity: 0 } } @keyframes px-pop { from { opacity: 0; transform: scale(.9) } }
-@media (prefers-reduced-motion: reduce) { .px-done, .px-card { animation: none } }

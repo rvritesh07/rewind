@@ -1643,8 +1643,9 @@ body > main { flex: 1 0 auto; width: 100% }
 .out-btn:disabled { opacity: .7; cursor: default }
 @media (prefers-reduced-motion: reduce) { .out { animation: none } }
 
-/* Rewind Plus mark: the sky→sun gradient, like a membership badge */
-.plus-chip { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px; border-radius: 99px; vertical-align: 2px; background: linear-gradient(100deg, #4F8DFF, #7B5CFF 55%, #FF9A3C); color: #fff; font: 700 11px/1 var(--f-body); letter-spacing: .04em; text-transform: none; flex: none }
-.plus-chip.sm { height: 17px; padding: 0 6px; font-size: 10px; margin-left: 6px; vertical-align: 1px }
+/* Rewind Plus mark, in Rewind's colours: the brand blue with a sun-yellow spark, like the logo */
+.plus-chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px 0 6px; margin-left: 8px; border-radius: 99px; vertical-align: 2px; background: linear-gradient(100deg, #1E4FD8, #4F8DFF); color: #fff; font: 700 11px/1 var(--f-body); letter-spacing: .03em; text-transform: none; flex: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18) }
+.plus-chip::before { content: ""; width: 9px; height: 9px; background: #FFD43B; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%) }
+.plus-chip.sm { height: 17px; padding: 0 6px 0 5px; font-size: 10px; margin-left: 6px; vertical-align: 1px } .plus-chip.sm::before { width: 8px; height: 8px }
 .um-btn .plus-chip { margin: 0 2px 0 0 }
-.um-pic.plus { border: 2px solid transparent !important; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(135deg, #4F8DFF, #7B5CFF 55%, #FF9A3C) border-box !important }
+.um-btn.plus .um-av, .um-pic.plus { border: 2px solid transparent !important; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box !important }

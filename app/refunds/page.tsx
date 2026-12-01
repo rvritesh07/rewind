@@ -6,7 +6,7 @@ export const metadata = { title: "Refunds and cancellation", description: "How c
 
 export default function Refunds() {
   return (
-    <InfoPage title="Refunds and cancellation" updated="1 December 2026" lead="Plus is a one-time payment that never renews. Here is exactly how refunds work.">
+    <InfoPage art="refunds" title="Refunds and cancellation" updated="1 December 2026" lead="Plus is a one-time payment that never renews. Here is exactly how refunds work.">
       <Section title="Cancelling">
         <p>Both plans are one payment: a month or 3 months of Plus. Nothing renews or charges you again, so there is nothing to cancel.</p>
       </Section>

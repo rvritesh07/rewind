@@ -17,6 +17,7 @@ import ShareButton from "./ShareButton";
 import { useSheetDrag } from "./sheetDrag";
 import { SITE_SHARE } from "@/lib/share";
 import { usePlus } from "@/lib/plusClient";
+import PlusCheer from "./PlusCheer";
 import { InfoLink, siteInfo, siteNote } from "./SiteInfo";
 
 
@@ -127,6 +128,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
       </button>
       <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}><Ic d={I.menu} /></button>
       <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-label={plus ? `${t.account} · Plus` : t.account}>{av}</Link>
+      {ready && plus && createPortal(<PlusCheer />, document.body)}
       {ready && createPortal(<>
       {open && <div ref={scrim} className="um-scrim" aria-hidden="true" onClick={glide} />}
       <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
