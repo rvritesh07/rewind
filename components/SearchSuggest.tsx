@@ -11,6 +11,7 @@ import type { Lang } from "@/lib/i18n";
 import { loc } from "@/lib/util";
 import { findGroups, groups, makeIndex } from "@/lib/paperSearch";
 import { listPaths } from "@/lib/listPath";
+import { readClass } from "@/lib/myClass";
 
 type Sug = { key: string; label: string; sub: string; href: string; n: number };
 
@@ -34,7 +35,11 @@ export function useSuggestions(q: string, lang: Lang): Sug[] {
         sub: `${pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`}${year ? ` · ${year}` : ""}`, // "JAM", not "JAM · JAM"
         href: (!year && paths?.path({ body: g.body_id, program: g.program_id, subject: g.subject_id })) || `/papers?body=${g.body_id}&program=${g.program_id}&subject=${g.subject_id}${year ? `&year=${year}` : ""}` });
     }
-    return [...m.values()].sort((a, b) => b.score - a.score || b.n - a.n).slice(0, 7);
+    // the student's own board and class first (set on Home), then the rest by how well they match
+    // (only matches nearly as good as the best one move up, so a typo never buries what was really typed)
+    const all = [...m.values()], top = Math.max(0, ...all.map((x) => x.score)), my = readClass();
+    const own = (x: { key: string; score: number }) => (!my || x.score < top * 0.6 || !x.key.startsWith(`${my.b}|`) ? 0 : x.key.startsWith(`${my.b}|${my.g}|`) ? 2 : 1);
+    return all.sort((a, b) => own(b) - own(a) || b.score - a.score || b.n - a.n).slice(0, 7);
   }, [idx, q, lang, paths]);
 }
 
