@@ -125,7 +125,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
           {user ? (
             <Link href="/account" className="um-me">
               <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
-              <span className="um-who"><b>{name}{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span>
+              <span className="um-who"><b><span className="um-name">{name}</span>{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span>
             </Link>
           ) : (
             <div className="um-guest">

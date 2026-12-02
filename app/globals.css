@@ -743,7 +743,8 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 .um-me:hover { background: var(--surface-2) }
 }
 .um-me .um-av { grid-row: span 2 }
-.um-who { min-width: 0 } .um-who b { display: block; font-weight: 700; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize }
+.um-who { min-width: 0 } .um-who b { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; font-size: 1rem; text-transform: capitalize }
+.um-who b .um-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .um-who b .plus-chip { flex: none } /* a long name shortens; the Plus badge always shows */
 .um-who small { display: block; font-size: .8rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .um-guest { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center }
 .um-guest b { font-size: 1.02rem } .um-guest p { font-size: .84rem; color: var(--ink-2); line-height: 1.4; margin-top: 2px }
@@ -787,10 +788,17 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
   .um-scrim { display: block; position: fixed; inset: 0; z-index: 79; background: rgb(8 14 32 / calc(.45 * var(--sheet-dim, 1))); animation: umfade .25s ease-out }
   @keyframes umfade { from { opacity: 0 } }
   /* phones: the menu is a drawer that slides in from the left edge, full height, swiped back to close */
-  .um-panel { position: fixed; left: 0; right: auto !important; top: 0 !important; bottom: 0; width: min(86vw, 360px); max-height: none; height: 100dvh; border: 0; border-radius: 0 24px 24px 0;
+  .um-panel { position: fixed; left: 0; right: auto !important; top: 0 !important; bottom: 0; width: min(86vw, 360px); max-height: none; height: 100dvh; border: 0; border-radius: 0;
     padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: umin .34s cubic-bezier(.32,.72,0,1); box-shadow: 12px 0 40px -12px rgba(14,26,58,.35) }
   @keyframes umin { from { transform: translateX(-100%) } }
   .um-grip { display: none }
+  /* in the drawer every row stays inside it: the switches shrink to fit, and Look puts its four choices on their own
+     line under the label, side by side */
+  .um-panel .um-row { min-width: 0 } .um-panel .um-seg { min-width: 0; flex-shrink: 1 }
+  .um-panel .um-seg button { white-space: nowrap; padding: 7px 10px }
+  .um-panel .um-look-row { flex-direction: column; align-items: stretch; gap: 8px }
+  .um-panel .um-seg.um-look { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .um-panel .um-seg.um-look button { justify-content: center; padding: 8px 2px; min-width: 0 }
   .um-x { display: grid }
   .um-guest { padding-right: 34px } .um-signin { margin-right: -34px }
   .um-list a { padding: 13px 12px; font-size: 1rem }
