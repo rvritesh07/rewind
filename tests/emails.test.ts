@@ -6,7 +6,7 @@ import { SAMPLES, codeEmail, renderEmail, renderText, uploadDeclined } from "../
 test("every email renders with its picture, title and a plain-text copy", () => {
   for (const [k, e] of Object.entries(SAMPLES)) {
     const h = renderEmail(e, "https://x.test");
-    assert.ok((e.hero ? h.includes(`https://x.test/email/${e.hero}`) : !h.includes("/email/")) && h.includes(e.status), k);
+    assert.ok(!!e.hero && h.includes(`https://x.test/email/${e.hero}`) && (e.code ? h.includes(e.code.value) : h.includes(e.status)), k);
     assert.ok(h.includes("rewind<span") && h.includes("Unsubscribe"), k);
     assert.ok(renderText(e).includes(e.title[0]), k);
   }
