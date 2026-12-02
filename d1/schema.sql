@@ -76,3 +76,10 @@ CREATE TRIGGER IF NOT EXISTS cv_body_add AFTER INSERT ON bodies BEGIN UPDATE cat
 CREATE TRIGGER IF NOT EXISTS cv_body_edit AFTER UPDATE ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
 CREATE TRIGGER IF NOT EXISTS cv_body_del AFTER DELETE ON bodies BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
 CREATE TRIGGER IF NOT EXISTS cv_cat_edit AFTER UPDATE ON categories BEGIN UPDATE catalog_version SET v = v + 1 WHERE id = 1; END;
+
+-- Duplicates (scripts/dupes.ts, lib/dupes): a copy merged into another is unpublished and its address forwards to the
+-- paper kept (the paper page looks here when a paper isn't found or isn't published)
+CREATE TABLE IF NOT EXISTS paper_merges (from_id TEXT PRIMARY KEY, to_id TEXT NOT NULL, score REAL, how TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+-- pairs that are probably one paper, for an admin to decide (Admin → Duplicates): a = the copy that would stay
+CREATE TABLE IF NOT EXISTS paper_dupes (a TEXT NOT NULL, b TEXT NOT NULL, score REAL NOT NULL, how TEXT, status TEXT NOT NULL DEFAULT 'open', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY (a, b));
+CREATE INDEX IF NOT EXISTS paper_dupes_open ON paper_dupes(status);

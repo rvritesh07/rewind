@@ -1,0 +1,26 @@
+name: Duplicates
+# The same question paper published twice (scripts/dupes.ts): sure ones are merged (the copy's address forwards to the
+# paper kept), likely ones go to Admin → Duplicates. Weekly; a change to the check runs a report-only pass first.
+on:
+  schedule: [{ cron: "23 22 * * 0" }]   # Sundays, 03:53 India time
+  push: { branches: [preview], paths: [scripts/dupes.ts, lib/dupes.ts] }
+  workflow_dispatch:
+    inputs:
+      dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: true }
+      max: { description: "At most this many merges", default: "300" }
+concurrency: { group: dupes, cancel-in-progress: false }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/dupes.ts ${{ (github.event_name == 'push' || inputs.dry) && '--dry' || '' }} ${{ inputs.max || '300' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: dupes-report, path: dupes-report.json, if-no-files-found: ignore, retention-days: 14 }
