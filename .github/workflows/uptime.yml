@@ -4,7 +4,10 @@ name: Site check
 # phone (the ntfy app, topic below) and an issue on this repo; when it's back, another push and the issue closes itself.
 on:
   schedule: [{ cron: "4,34 * * * *" }]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      site: { description: "Site to check", default: "https://rewindpyq.com" }
+      send: { description: "Also send a test email through Cloudflare (yes/no)", default: "no" }
 permissions: { issues: write, contents: read }
 concurrency: { group: uptime, cancel-in-progress: false }
 jobs:
@@ -12,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      SITE: "https://rewindpyq.com"
+      SITE: "${{ inputs.site || 'https://rewindpyq.com' }}"
       NTFY: "https://ntfy.sh/rewind-2cbebe7b0c38"
       GH_TOKEN: "${{ github.token }}"
       GH_REPO: "${{ github.repository }}"
@@ -34,7 +37,7 @@ jobs:
           done
           ok=""
           for try in 1 2; do
-            code=$(curl -s -o /tmp/deep -w "%{http_code}" --max-time 40 -H "x-sync-key: $KEY" "$SITE/api/health" || echo 000)
+            code=$(curl -s -o /tmp/deep -w "%{http_code}" --max-time 40 -H "x-sync-key: $KEY" "$SITE/api/health${{ inputs.send == 'yes' && '?send=1' || '' }}" || echo 000)
             [ "$code" = "200" ] && { ok=1; break; }
             sleep 20
           done

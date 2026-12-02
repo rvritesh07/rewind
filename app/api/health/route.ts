@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { d1One, isSyncKey } from "@/lib/d1";
 import { emailCode, sign, useCode, verify } from "@/lib/auth";
 import { r2Signed } from "@/lib/r2";
-import { mailOn } from "@/lib/mail";
+import { mailProbe } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 // The deep check the uptime job runs (.github/workflows/uptime.yml), behind the sync key: the database answers, an email
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
     const head = await r.text();
     if (!r.ok || !head.startsWith("%PDF")) throw new Error(`answered ${r.status}`);
   });
-  await step("email", async () => { if (!mailOn()) throw new Error("no way to send"); });
+  await step("email", async () => { const m = await mailProbe(new URL(req.url).searchParams.has("send")); if (m === "none") throw new Error("no way to send"); out.mailer = m; });
   const ok = Object.values(out).every((v) => v.startsWith("ok"));
   return NextResponse.json({ ok, ...out }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }

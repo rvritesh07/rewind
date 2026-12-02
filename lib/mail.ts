@@ -10,6 +10,13 @@ import { codeEmail, renderEmail, renderText, type Email } from "@/lib/emailTempl
 // the same email goes through Brevo (BREVO_API_KEY). MAIL_FROM is the sender; with no way to send, sign-in says so.
 type Mailer = { send(m: object): Promise<{ messageId: string }> };
 const cfMail = () => (globalThis as unknown as Record<symbol, { env?: { EMAIL?: Mailer } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.EMAIL;
+/** For the health check: which way email would go out now, and (send: true) whether Cloudflare takes a test email. */
+export async function mailProbe(send = false) {
+  const cf = cfMail(); if (!cf) return process.env.BREVO_API_KEY ? "brevo only (no Cloudflare binding)" : "none";
+  if (!send) return "cloudflare";
+  try { const r = await cf.send({ to: SITE.email, from: { email: process.env.MAIL_FROM!, name: "Rewind check" }, subject: "Rewind email check", text: "Cloudflare Email Sending works." }); return `cloudflare sent ${r.messageId}`; }
+  catch (e) { throw new Error(`cloudflare refused: ${(e as { code?: string }).code || (e as Error).message}`); }
+}
 export const mailOn = () => Boolean(process.env.MAIL_FROM && (cfMail() || process.env.BREVO_API_KEY));
 
 
