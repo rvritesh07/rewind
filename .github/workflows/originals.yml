@@ -3,7 +3,7 @@ name: Originals
 # new uploads; a paper is decided once (an admin can change it).
 on:
   schedule: [{ cron: "37 21 * * *" }]   # daily, 03:07 India time
-  push: { branches: [preview], paths: [scripts/originals.ts, lib/rebuild/thirdParty.ts] }   # a change to the check: a report-only run first
+  push: { branches: [preview], paths: [scripts/originals.ts, lib/rebuild/thirdParty.ts, .github/workflows/originals.yml] }   # a change to the check: a report-only run first
   workflow_dispatch:
     inputs:
       dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: false }

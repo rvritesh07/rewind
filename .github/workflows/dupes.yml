@@ -3,7 +3,7 @@ name: Duplicates
 # paper kept), likely ones go to Admin → Duplicates. Weekly; a change to the check runs a report-only pass first.
 on:
   schedule: [{ cron: "23 22 * * 0" }]   # Sundays, 03:53 India time
-  push: { branches: [preview], paths: [scripts/dupes.ts, lib/dupes.ts] }
+  push: { branches: [preview], paths: [scripts/dupes.ts, lib/dupes.ts, .github/workflows/dupes.yml] }
   workflow_dispatch:
     inputs:
       dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: true }
