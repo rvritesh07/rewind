@@ -36,11 +36,12 @@ async function main() {
   }
 
   // control: papers from a coaching site (waiting in the Inbox) must come out marked, or the check can't be trusted
-  const control = await d1All<{ id: string; file_path: string }>("SELECT id, file_path FROM crawl_items WHERE file_path LIKE 'r2/%' AND (url LIKE '%collegedekho%' OR url LIKE '%selfstudys%' OR url LIKE '%jagranjosh%') LIMIT 4").catch(() => []);
+  const control = await d1All<{ id: string; file_path: string | null; url: string }>("SELECT id, file_path, url FROM crawl_items WHERE (url LIKE '%collegedekho%' OR url LIKE '%selfstudys%' OR url LIKE '%jagranjosh%') AND url LIKE '%.pdf%' LIMIT 4").catch(() => []);
   let caught = 0;
   for (const c of control) {
     try {
-      const pdf = await readFile(null, c.file_path); const { lines } = await pdfLines(pdf); const text = lines.map((l) => l.text).join("\n");
+      const pdf = c.file_path?.startsWith("r2/") ? await readFile(null, c.file_path) : new Uint8Array(await (await fetch(c.url, { signal: AbortSignal.timeout(30_000) })).arrayBuffer());
+      const { lines } = await pdfLines(pdf); const text = lines.map((l) => l.text).join("\n");
       const t = text.replace(/\s/g, "").length > 400 ? thirdPartyMarks(text) : null;
       const a = await aiLooks(await firstPageThumb(pdf, 1200));
       console.log(`control ${c.id}: text ${t ? JSON.stringify(t) : "(scan)"} · ai ${a ? `${a.other} (${a.what})` : "no answer"}`);
