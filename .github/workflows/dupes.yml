@@ -8,6 +8,7 @@ on:
     inputs:
       dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: true }
       max: { description: "At most this many merges", default: "300" }
+permissions: { contents: write }
 concurrency: { group: dupes, cancel-in-progress: false }
 jobs:
   scan:
@@ -20,7 +21,13 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/dupes.ts ${{ (github.event_name == 'push' || inputs.dry) && '--dry' || '' }} ${{ inputs.max || '300' }}
+      - run: set -o pipefail; node --conditions=react-server --import tsx scripts/dupes.ts ${{ (github.event_name == 'push' || inputs.dry) && '--dry' || '' }} ${{ inputs.max || '300' }} 2>&1 | tee /tmp/log.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: dupes-report, path: dupes-report.json, if-no-files-found: ignore, retention-days: 14 }
+      - name: Report to the dupes-out branch
+        if: always()
+        run: |
+          cp dupes-report.json /tmp/report.json 2>/dev/null || echo "[]" > /tmp/report.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan dupes-out && git rm -rqf . && cp /tmp/report.json report.json && tail -200 /tmp/log.txt > log.txt && git add report.json log.txt && git commit -qm report && git push -qf origin dupes-out

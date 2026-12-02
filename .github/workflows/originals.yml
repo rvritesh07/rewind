@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: false }
+permissions: { contents: write }
 concurrency: { group: originals, cancel-in-progress: false }
 jobs:
   check:
@@ -19,7 +20,13 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/originals.ts ${{ (inputs.dry || github.event_name == 'push') && '--dry' || '' }}
+      - run: set -o pipefail; node --conditions=react-server --import tsx scripts/originals.ts ${{ (inputs.dry || github.event_name == 'push') && '--dry' || '' }} 2>&1 | tee /tmp/log.txt
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: originals-report, path: originals-report.json, if-no-files-found: ignore, retention-days: 14 }
+      - name: Report to the originals-out branch
+        if: always()
+        run: |
+          cp originals-report.json /tmp/report.json 2>/dev/null || echo "[]" > /tmp/report.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan originals-out && git rm -rqf . && cp /tmp/report.json report.json && tail -200 /tmp/log.txt > log.txt && git add report.json log.txt && git commit -qm report && git push -qf origin originals-out
