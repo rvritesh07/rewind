@@ -149,10 +149,15 @@ export function HeaderBack({ lang }: { lang: Lang }) {
 
 /** A paper's first-page picture for lists; if it can't be drawn, a plain page icon instead (never a broken image). */
 export function PaperThumb({ id, fallback, wide = false, first = false }: { id: string; fallback: React.ReactNode; wide?: boolean; first?: boolean }) {
-  const [bad, setBad] = useState(false); const ref = useRef<HTMLImageElement>(null);
-  // a picture that failed before the page woke up never fires onError again: check it once on mount
-  useEffect(() => { const i = ref.current; if (i && i.complete && i.naturalWidth === 0) setBad(true); }, []);
-  return bad ? <>{fallback}</> : <img ref={ref} src={`/api/thumb/${id}${wide ? "?v=card2" : ""}`} alt="" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async" width={wide ? 480 : 44} height={wide ? 336 : 58} onError={() => setBad(true)} />;
+  const [bad, setBad] = useState(false); const [wait, setWait] = useState(false); const ref = useRef<HTMLImageElement>(null);
+  // a picture that failed before the page woke up never fires onError again: check it once on mount. One still on its way
+  // fades in when it lands (a picture already there is simply shown, so the first cards never wait for the page's script)
+  useEffect(() => { const i = ref.current; if (!i) return; if (i.complete) { if (i.naturalWidth === 0) setBad(true); else i.classList.add("th-in"); } else setWait(true); }, []);
+  if (bad) return <>{fallback}</>;
+  const img = <img ref={ref} src={`/api/thumb/${id}${wide ? "?v=card2" : ""}`} alt="" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : undefined} decoding="async" width={wide ? 480 : 44} height={wide ? 336 : 58}
+    className={wait ? "th-wait" : undefined} onLoad={(e) => e.currentTarget.classList.add("th-in")} onError={() => setBad(true)} />;
+  // the card's picture: a soft glow drifts behind it while it loads (components/thumb.css)
+  return wide ? <><i className="th-glow" aria-hidden="true" />{img}</> : img;
 }
 
 /** The paper's bottom bar on phones (download, save). Steps aside while the page's own download button is on screen,

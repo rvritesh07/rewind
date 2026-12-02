@@ -35,8 +35,8 @@ export default function Prefs({ lang, onNotify }: { lang: Lang; onNotify?: () =>
       </div></div>
     <div className="um-row um-look-row"><span>{t.look}</span>
       <div className="um-seg um-look" role="group" aria-label={t.look}>
-        {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]}>
-          <i className={`lk lk-${x || "auto"}`} aria-hidden="true" />{t.lookName[x || "auto"]}</button>)}
+        {([null, "day", "sunset", "night"] as LookPick[]).map((x) => <button key={x || "auto"} type="button" aria-pressed={look === x} onClick={() => chooseLook(x)} title={t.lookTip[x || "auto"]} aria-label={t.lookName[x || "auto"]}>
+          <i className={`lk lk-${x || "auto"}`} aria-hidden="true" /><span>{t.lookName[x || "auto"]}</span></button>)}
       </div></div>
   </>;
 }

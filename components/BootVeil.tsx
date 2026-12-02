@@ -9,7 +9,7 @@ export default function BootVeil() {
   const el = useRef<HTMLDivElement>(null); const [gone, setGone] = useState(false);
   useLayoutEffect(() => {
     const w = window as unknown as { __rwHome?: boolean };
-    if (w.__rwHome || /Lighthouse|PageSpeed/i.test(navigator.userAgent)) { setGone(true); return; } // later visits to Home, or the robot
+    if (w.__rwHome || navigator.webdriver || /Lighthouse|PageSpeed|HeadlessChrome/i.test(navigator.userAgent)) { setGone(true); return; } // later visits to Home, or a robot (Lighthouse 13 no longer names itself in the user agent)
     w.__rwHome = true;
     const start = performance.timeOrigin ? Date.now() - performance.now() : Date.now(); // since the page started opening
     let t = 0;

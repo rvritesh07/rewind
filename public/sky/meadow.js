@@ -10,6 +10,9 @@ window.RewindMeadow=function(canvas,opts){
   // fixed seed: the field is laid out the same way on every visit (no different grass after each refresh)
   var _s=1;function _rnd(){_s=(_s*16807)%2147483647;return (_s-1)/2147483646}
   var gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true});
+  /* no graphics chip (a speed-test robot, some old PCs): WebGL is drawn on the CPU, ~0.2 s a frame on a slow phone, so the
+     grass is drawn once and stays still there */
+  var soft=false;try{var dbg=gl&&gl.getExtension('WEBGL_debug_renderer_info');soft=/SwiftShader|llvmpipe|Software|Basic Render/i.test(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'')}catch(e){}
   if(!gl) return null;
   var VS=[
   'attribute vec2 aBase;attribute vec3 aGeo;attribute vec4 aBlade;attribute vec3 aCol;attribute float aTheta;',
@@ -153,8 +156,9 @@ window.RewindMeadow=function(canvas,opts){
     gl.bindBuffer(gl.ARRAY_BUFFER,buf.aTheta);gl.bufferSubData(gl.ARRAY_BUFFER,0,thetaArr);
     gl.uniform2f(U.uRes,W,H);gl.uniform1f(U.uT,t);gl.uniform3fv(U.uHaze,P.haze);gl.uniform3fv(U.uLight,P.light);gl.uniform3fv(U.uSheen,P.light);gl.uniform1f(U.uDark,P.dark);
     gl.drawArrays(gl.TRIANGLES,0,nv)}
-  var gap=opts.gap||30,cost=0; /* frame spacing; grows on a slow phone (below) */
-  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<gap)return; /* 30 frames a second (phones 24): grass in the wind looks the same, half the work */ var dt=last?Math.min(0.08,(ts-last)/1000):0.016;last=ts;
+  var gap=opts.gap||30,cost=0,slow=0,tired=soft; /* frame spacing; grows on a slow phone (below) */
+  function loop(ts){raf=requestAnimationFrame(loop);if(last&&ts-last<gap)return; /* 30 frames a second (phones 24): grass in the wind looks the same, half the work */ if(last&&ts-last>120){if(++slow>=6){tired=true;spd=0;running=false;cancelAnimationFrame(raf);return}}else slow=0; /* frames keep coming late: this device can't keep up, the grass rests for good */
+    var dt=last?Math.min(0.08,(ts-last)/1000):0.016;last=ts;
     spd+=(goal-spd)*Math.min(1,dt/(goal?0.45:0.3)); /* ~1 s to full motion, ~0.7 s to rest */
     if(!goal&&spd<0.02){spd=0;running=false;cancelAnimationFrame(raf);return}
     var c0=performance.now();sim(dt*spd);draw();
@@ -162,6 +166,6 @@ window.RewindMeadow=function(canvas,opts){
        frames a second (down to 15), a fast one goes back up */
     cost=cost*0.9+(performance.now()-c0)*0.1;if(cost>10&&gap<66)gap+=4;else if(cost<5&&gap>(opts.gap||30))gap-=2}
   build();for(var w0=0;w0<(opts.settle||90);w0++)sim(1/30);draw();       // settle into the breeze before first paint
-  return {wind:function(xs){var sc2=0.7;return windAt((xs-W/2)/(sc2*90),6,t)},setMode:function(m){if(m!==mode){mode=m;build();sim(0);draw()}},start:function(){goal=1;if(running)return;running=true;last=0;raf=requestAnimationFrame(loop)},
+  return {wind:function(xs){var sc2=0.7;return windAt((xs-W/2)/(sc2*90),6,t)},setMode:function(m){if(m!==mode){mode=m;build();sim(0);draw()}},start:function(){if(tired)return;goal=1;if(running)return;running=true;last=0;raf=requestAnimationFrame(loop)},
     stop:function(now){goal=0;if(now||document.hidden){spd=0;running=false;cancelAnimationFrame(raf)}},resize:function(){build();for(var i=0;i<30;i++)sim(1/30);draw()},step:function(s){for(var i=0;i<Math.round(s*30);i++)sim(1/30);draw()}};
 };

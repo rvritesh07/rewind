@@ -792,8 +792,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
     padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: umin .34s cubic-bezier(.32,.72,0,1); box-shadow: 12px 0 40px -12px rgba(14,26,58,.35) }
   @keyframes umin { from { transform: translateX(-100%) } }
   .um-grip { display: none }
-  /* in the drawer every row stays inside it: the switches shrink to fit, and Look puts its four choices on their own
-     line under the label, side by side */
+  /* in the drawer every row stays inside it: the switches shrink to fit */
   .um-panel .um-row { min-width: 0; flex-wrap: wrap; row-gap: 8px } .um-panel .um-seg { min-width: 0; flex-shrink: 1; max-width: 100% } /* large phone text: the switch drops under its label instead of spilling out */
   .um-panel .um-seg button { white-space: nowrap; padding: 5px 9px }
   .um-x { display: grid }
@@ -1663,4 +1662,14 @@ body > main { flex: 1 0 auto; width: 100% }
 .um-seg button { padding: 5px 9px; border-radius: 8px; font-size: .78rem }
 .um-seg.um-look button { gap: 4px; padding: 5px 7px; font-size: .74rem; white-space: nowrap }
 .um-look .lk { width: 10px; height: 10px }
-.um-look-row { flex-wrap: wrap; row-gap: 8px } /* only if a very large phone text size can't fit it */
+/* Look sits beside its label on every screen: on a phone the choices not picked show only their colour dot (the name is
+   in the tooltip and for screen readers), the picked one shows its name too */
+.um-row.um-look-row { flex-wrap: nowrap }
+.um-look-row > span { flex: none }
+.um-seg.um-look { flex-shrink: 0; max-width: none }
+@media (max-width: 700px) {
+  .um-seg.um-look button { padding: 6px 8px }
+  .um-seg.um-look button:not([aria-pressed="true"]) span { display: none }
+  .um-seg.um-look button[aria-pressed="true"] { padding: 6px 10px 6px 8px }
+  .um-look .lk { width: 13px; height: 13px }
+}
