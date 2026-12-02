@@ -7,9 +7,10 @@ button.pv-page { display: block; padding: 0; border: 0; font: inherit; color: in
 .pv-fail { display: grid; justify-items: center; gap: 12px; padding: 36px 16px; text-align: center }
 .pv-fail .pv-msg { display: block; margin: 0 }
 
-.rd { position: fixed; inset: 0; z-index: 250; display: grid; grid-template-rows: auto 1fr auto; background: #1b1e24; color: #fff; animation: rd-in .22s ease-out }
+/* one column exactly the screen's width: a long title gets "…" instead of widening the reader (it pushed the paper off a phone) */
+.rd { position: fixed; inset: 0; z-index: 250; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: #1b1e24; color: #fff; animation: rd-in .22s ease-out }
 @keyframes rd-in { from { opacity: 0 } }
-.rd-top { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; background: #15181e }
+.rd-top { min-width: 0; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; background: #15181e }
 .rd-btn { flex: none; width: 42px; height: 42px; border-radius: 50%; border: 0; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer }
 .rd-btn:active { background: #2a2f39 }
 .rd-title { flex: 1; min-width: 0; font: 600 .92rem var(--f-body, inherit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }

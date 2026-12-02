@@ -119,7 +119,7 @@ function Reader({ doc, sizes, start, title, hi, onClose }: { doc: Doc; sizes: nu
 
   // page width at 100%: the screen's width less a small margin, at most a comfortable reading width on computers
   useEffect(() => {
-    const fit = () => { const w = sc.current?.clientWidth || innerWidth; setBase(Math.min(w - 16, 920)); };
+    const fit = () => { const w = Math.min(sc.current?.clientWidth || innerWidth, document.documentElement.clientWidth || innerWidth); setBase(Math.min(w - 16, 920)); };
     fit(); addEventListener("resize", fit); return () => removeEventListener("resize", fit);
   }, []);
   // jump to the page that was tapped
