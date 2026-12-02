@@ -786,9 +786,11 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
   .um-btn { height: 38px; padding: 0 3px 0 9px; gap: 6px } .um-av { width: 30px; height: 30px }
   .um-scrim { display: block; position: fixed; inset: 0; z-index: 79; background: rgb(8 14 32 / calc(.45 * var(--sheet-dim, 1))); animation: umfade .25s ease-out }
   @keyframes umfade { from { opacity: 0 } }
-  .um-panel { position: fixed; left: 0; right: 0 !important; bottom: 0; top: auto !important; width: auto; max-height: 88vh; border-radius: 24px 24px 0 0; padding: 6px 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: umup .42s cubic-bezier(.32,.72,0,1) }
-  @keyframes umup { from { transform: translateY(100%) } }
-  .um-grip { display: block; width: 40px; height: 5px; border-radius: 99px; background: var(--line); margin: 4px auto 6px }
+  /* phones: the menu is a drawer that slides in from the left edge, full height, swiped back to close */
+  .um-panel { position: fixed; left: 0; right: auto !important; top: 0 !important; bottom: 0; width: min(86vw, 360px); max-height: none; height: 100dvh; border: 0; border-radius: 0 24px 24px 0;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px)); animation: umin .34s cubic-bezier(.32,.72,0,1); box-shadow: 12px 0 40px -12px rgba(14,26,58,.35) }
+  @keyframes umin { from { transform: translateX(-100%) } }
+  .um-grip { display: none }
   .um-x { display: grid }
   .um-guest { padding-right: 34px } .um-signin { margin-right: -34px }
   .um-list a { padding: 13px 12px; font-size: 1rem }
@@ -893,6 +895,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 .ac-sec { padding: 20px 22px }
 .ac-sec h2 { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; margin-bottom: 10px }
 .ac-count { font-family: var(--f-mono); font-size: .75rem; padding: 1px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2) }
+.ac-count.sk { display: inline-block; width: 28px; height: 18px; padding: 0; animation: lbsk 1.2s ease-in-out infinite } /* the count, while it loads the first time */
 .ac-empty { color: var(--ink-2); font-size: .92rem } .ac-empty a { color: var(--brand); font-weight: 600 }
 .ac-list { list-style: none; margin: 0; padding: 0; display: grid }
 .ac-list li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line) } .ac-list li:first-child { border-top: 0 }
@@ -1216,7 +1219,7 @@ html, body { overflow-x: clip }
 .um-app.sm .um-app-btn { border-radius: 8px } /* 10px into a 16px card: half its radius */
 .um-app.sm .um-app-btn { height: 32px; padding: 0 12px; font-size: .85rem; box-shadow: none } .um-app.sm .um-tip { color: var(--ink-2) }
 .um-app.sm small { display: none } .um-app.sm b { font-size: .9rem }
-@media (max-width: 640px) { .um-list .um-dup { display: none } .um-panel { max-height: 86dvh } }
+@media (max-width: 640px) { .um-list .um-dup { display: none } }
 
 /* one reading font for labels, chips and fine print (the typewriter font stays only in paper illustrations and code) */
 :is(.fnote, .yc, .fchip, .ac-since, .aside h3, .footer h4, .um-lbl, .field label, .col h3, .cc-t small, .srow .nm span, .mono, .upb-kicker, .upb-meta) { font-family: var(--f-body) }

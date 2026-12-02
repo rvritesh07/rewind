@@ -65,7 +65,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     setTip((x) => (x ? "" : ios ? "ios" : "other"));
   };
   const btn = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLDivElement>(null); const scrim = useRef<HTMLDivElement>(null);
-  // phones: a bottom sheet, pulled down to close
+  // phones: a drawer from the left edge (where the menu button is), swiped back to close
 
   useEffect(() => {
     const sb = supabase(); if (!sb) { setUser(null); return; } startSync();
@@ -79,7 +79,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     place(); window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true });
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place); };
   }, [open]);
-  const { close: glide } = useSheetDrag(panel, panel, () => setOpen(false), open, () => scrim.current);
+  const { close: glide } = useSheetDrag(panel, panel, () => setOpen(false), open, () => scrim.current, "left");
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;

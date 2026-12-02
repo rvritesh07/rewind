@@ -94,7 +94,12 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   const notSure = () => setSure(false);
   useEffect(() => { if (!sure) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") setSure(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [sure]);
   const fresh = useRef(false); // a sign-in happened on this page
-  useEffect(() => { if (!sb || !user) return; db.rpc("my_uploads").then(({ data }) => setUps((data || []) as Up[])); }, [sb, user]);
+  // the papers you shared: last visit's list shows at once (kept in this browser), then the fresh one replaces it
+  useEffect(() => {
+    if (!sb || !user) return; const k = `rw_ups:${user.id}`;
+    try { const c = JSON.parse(localStorage.getItem(k) || "null") as Up[] | null; if (c) setUps(c); } catch { /* private mode */ }
+    db.rpc("my_uploads").then(({ data, error }) => { if (error) return; const v = (data || []) as Up[]; setUps(v); try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or private */ } });
+  }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string; paper_id: string | null; reason: string | null };
   const [reqs, setReqs] = useState<Rq[]>([]);
   const reqCall = async (init: RequestInit = {}) => { const tok = (await sb?.auth.getSession())?.data.session?.access_token || ""; return fetch("/api/requests", { ...init, cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` } }); };
@@ -221,7 +226,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
 
       {/* folded by default so the page stays short; tap to open */}
       <details className="ac-card ac-sec ac-fold">
-        <summary><h2>{t.ups}</h2>{ups && ups.length > 0 && <span className="ac-count">{ups.length}</span>}<i aria-hidden="true" /></summary>
+        <summary><h2>{t.ups}</h2>{ups === null ? <span className="ac-count sk" aria-hidden="true" /> : ups.length > 0 && <span className="ac-count">{ups.length}</span>}<i aria-hidden="true" /></summary>
         {ups === null ? <p className="hint">…</p> : !ups.length ? <p className="ac-empty">{t.upsNone} <Link href="/upload">{t.upNow}</Link></p> : (
           <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`} prefetch={false}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
         )}

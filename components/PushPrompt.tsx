@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "@/components/Link";
+import { toast } from "@/components/StatusBox";
 import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
 import { supabase } from "@/lib/supabase";
 import "./pushprompt.css";
@@ -53,7 +54,8 @@ export default function PushPrompt({ lang }: { lang: string }) {
     navigator.permissions?.query({ name: "notifications" as PermissionName }).then((p) => { perm = p; p.onchange = again; }).catch(() => {});
     return () => { document.removeEventListener("visibilitychange", again); if (perm) perm.onchange = null; };
   }, [view, start]);
-  useEffect(() => { if (view !== "on") return; const id = setTimeout(() => setView(""), 2500); return () => clearTimeout(id); }, [view]);
+  // switched on: said with a toast from the top (like every other confirmation), not this card
+  useEffect(() => { if (view !== "on") return; toast({ text: t.done, kind: "ok" }); setView(""); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!view) return null;
   const close = () => { later(); setView(""); };

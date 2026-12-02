@@ -35,7 +35,12 @@ export function usePlus(force = false): PlusState | null | undefined {
     let live = true;
     void (asking ??= ask().finally(() => { asking = null; })).then((v) => { if (live) set(v); });
     const on = (e: Event) => set(active((e as CustomEvent<PlusState>).detail));
-    const out = auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") { try { localStorage.removeItem(KEY); } catch { /* fine */ } set(null); } });
+    // signing out clears it; signing in (another account, or the same one again) asks at once, so the Plus ring and
+    // badge are there as soon as the account is
+    const out = auth.onAuthStateChange((ev) => {
+      if (ev === "SIGNED_OUT") { try { localStorage.removeItem(KEY); } catch { /* fine */ } set(null); }
+      else if (ev === "SIGNED_IN") void (asking ??= ask().finally(() => { asking = null; })).then((v) => { if (live) set(v); });
+    });
     window.addEventListener(EV, on);
     return () => { live = false; window.removeEventListener(EV, on); out.data.subscription.unsubscribe(); };
   }, [force]);

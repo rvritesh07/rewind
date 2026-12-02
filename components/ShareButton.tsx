@@ -2,6 +2,7 @@
 // One "Share" button for the whole site. Phones (and laptops that support it) get their own share sheet, so people can
 // pick any app — WhatsApp, Instagram, Telegram, Gmail, Nearby Share… Elsewhere a small Rewind sheet offers the
 // common apps and "Copy link".
+import { toast } from "./StatusBox";
 import { useEffect, useRef, useState } from "react";
 import { useSheetDrag } from "./sheetDrag";
 import { createPortal } from "react-dom";
@@ -37,7 +38,7 @@ export default function ShareButton({ data, className, label, hi = false, childr
   const copy = async () => {
     try { await navigator.clipboard.writeText(data.url); }
     catch { const i = document.createElement("input"); i.value = data.url; document.body.appendChild(i); i.select(); document.execCommand("copy"); i.remove(); }
-    setCopied(true); setTimeout(() => setOpen(false), 900);
+    setCopied(true); setTimeout(() => setOpen(false), 600); toast({ text: hi ? "लिंक कॉपी हुआ" : "Link copied", kind: "ok" });
   };
   const t = encodeURIComponent(data.text), u = encodeURIComponent(data.url);
   const apps: [string, string, string][] = [

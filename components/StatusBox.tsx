@@ -1,9 +1,16 @@
 "use client";
 // What is happening after a tap. While something loads ("Searching papers…", "Opening paper…") the page dims and
 // blurs a little and a small card in the middle says so; it goes once the new page has really drawn (not just its
-// grey placeholder). A done message ("✓ Saved to your list") is a small note at the bottom that doesn't block anything.
-// Anything can show one with say(); taps on paper links, download links and search forms show theirs on their own.
+// grey placeholder). Everything else (a done message like "Saved to your list", a paper that went live, "Link copied")
+// is a toast: it drops in from the top like a phone's own notification, says it, and goes by itself (or swipe it up).
+// Anything can show one with toast() (or say(…, { ok: true })); taps on paper links, download links and search forms
+// show their busy message on their own.
 import { useEffect, useRef, useState } from "react";
+import Link from "@/components/Link";
+
+export type Toast = { text: string; sub?: string; kind?: "ok" | "info" | "warn"; href?: string; act?: string; ms?: number };
+/** A toast from the top. Several in a row wait their turn. href + act: a small button in it (View, Why…). */
+export function toast(t: Toast) { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<Toast>("rw:toast", { detail: t })); }
 
 type Msg = { text: string; ok?: boolean; nav?: boolean; ms?: number };
 const hi = () => typeof document !== "undefined" && document.documentElement.lang === "hi";
@@ -22,7 +29,9 @@ export default function StatusBox() {
     const clear = () => { timers.current.forEach((t) => { clearTimeout(t); clearInterval(t); }); timers.current = []; };
     const off = () => { clear(); setShown(false); };
     const on = (e: Event) => {
-      const d = (e as CustomEvent<Msg>).detail; clear(); setM(d);
+      const d = (e as CustomEvent<Msg>).detail;
+      if (d.ok) { toast({ text: d.text, kind: "ok", ms: d.ms }); return; } // a confirmation is a toast
+      clear(); setM(d);
       // a busy message waits 150 ms, so a quick tap never flashes it; a confirmation shows at once
       timers.current.push(window.setTimeout(() => setShown(true), d.ok ? 0 : 150));
       // the new address alone isn't enough: wait until its placeholder (.sk-page / .rw-loading) has been replaced
@@ -45,9 +54,39 @@ export default function StatusBox() {
     return () => { clear(); removeEventListener("rw:status", on); removeEventListener("rw:status-off", off); document.removeEventListener("click", click, true); document.removeEventListener("submit", submit); };
   }, []);
   const busy = !!m && !m.ok;
-  return (
+  return (<>
     <div className={`sbox${shown ? " on" : ""}${busy ? " busy" : " ok"}`} role="status" aria-live="polite" onClick={busy ? () => setShown(false) : undefined}>
       {m && <div className="sbox-card">{busy ? <i aria-hidden="true" /> : "✓ "}{m.text}</div>}
+    </div>
+    <Toaster />
+  </>);
+}
+
+const ICON: Record<NonNullable<Toast["kind"]>, React.ReactNode> = {
+  ok: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  info: <><path d="M12 11v6" /><path d="M12 7.5v.01" /></>,
+  warn: <><path d="M12 7v6" /><path d="M12 16.5v.01" /></>,
+};
+// one toast at a time, the next after it; each drops in, stays a moment (longer with a button), and slides back up
+function Toaster() {
+  const [q, setQ] = useState<(Toast & { id: number })[]>([]); const [on, setOn] = useState(false);
+  const cur = q[0]; const y0 = useRef<number | null>(null);
+  useEffect(() => { let n = 0; const f = (e: Event) => { const d = (e as CustomEvent<Toast>).detail; setQ((x) => [...x.slice(0, 5), { ...d, id: ++n }]); };
+    addEventListener("rw:toast", f); return () => removeEventListener("rw:toast", f); }, []);
+  const next = () => { setOn(false); window.setTimeout(() => setQ((x) => x.slice(1)), 260); };
+  useEffect(() => {
+    if (!cur) return; const a = requestAnimationFrame(() => setOn(true));
+    const t = window.setTimeout(next, cur.ms ?? (cur.href ? 5000 : cur.sub ? 4200 : 2200));
+    return () => { cancelAnimationFrame(a); clearTimeout(t); };
+  }, [cur?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!cur) return null;
+  const k = cur.kind || "ok";
+  return (
+    <div className={`tst ${k}${on ? " on" : ""}`} role="status" aria-live="polite"
+      onPointerDown={(e) => { y0.current = e.clientY; }} onPointerUp={(e) => { if (y0.current !== null && e.clientY - y0.current < -14) next(); y0.current = null; }}>
+      <span className="tst-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{ICON[k]}</svg></span>
+      <span className="tst-t"><b>{cur.text}</b>{cur.sub && <small>{cur.sub}</small>}</span>
+      {cur.href && <Link className="tst-a" href={cur.href} onClick={next}>{cur.act || "View"}</Link>}
     </div>
   );
 }
