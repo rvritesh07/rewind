@@ -11,6 +11,13 @@ database_id = "24cc7b81-02f4-4693-9fc9-60c19760531e"
 # free open models for "Solve with AI" (10,000 free neurons a day)
 [ai]
 binding = "AI"
+# paper PDFs and their second copy (src/mirror.ts)
+[[r2_buckets]]
+binding = "PAPERS"
+bucket_name = "rewind-papers"
+[[r2_buckets]]
+binding = "PAPERS_BACKUP"
+bucket_name = "rewind-papers-backup"
 [observability]
 enabled = true
 [vars]

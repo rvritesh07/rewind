@@ -1,11 +1,12 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
+import { mirror, type MirrorEnv } from "./mirror";
 import { announceDue, runStmts, sweep, withTables } from "./store";
 import { day, flush, sqlTag, tracked } from "./usage";
 import { facets } from "./facets";
 import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
-interface Env extends AiEnv { SYNC_KEY?: string; SITE_URL?: string }
+interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BOOLS = ["memory_based", "has_solutions", "published", "has_content", "verified", "active"];
@@ -129,6 +130,7 @@ export default {
     const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
     if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
+    ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     ctx.waitUntil(new Promise((r) => setTimeout(r, 20_000)).then(() => flush(raw)));
   },
 };

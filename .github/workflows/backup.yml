@@ -26,3 +26,24 @@ jobs:
       - run: mkdir -p backup && cd backup && zip -qr ../rewind-backup.zip . && cd .. && ls -la rewind-backup.zip
       - uses: actions/upload-artifact@v5
         with: { name: "rewind-backup-${{ github.run_number }}", path: rewind-backup.zip, retention-days: 90 }
+      # practice restore: load this backup into a throwaway database and check the main tables came back whole
+      - name: Practice restore
+        run: |
+          set -e
+          DB=rewind-restore-check
+          wrangler d1 delete $DB -y >/dev/null 2>&1 || true
+          wrangler d1 create $DB --location weur >/dev/null
+          ID=$(wrangler d1 info $DB --json | python3 -c 'import sys,json; print(json.load(sys.stdin)["uuid"])')
+          printf 'name = "restore-check"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "%s"\ndatabase_id = "%s"\n' "$DB" "$ID" > /tmp/restore.toml
+          trap 'wrangler d1 delete $DB -y >/dev/null 2>&1 || true' EXIT
+          wrangler d1 execute $DB --remote --config /tmp/restore.toml --file backup/d1-rewind-db.sql -y >/dev/null
+          bad=""
+          for t in papers users bodies subjects saved_papers team; do
+            a=$(wrangler d1 execute rewind-db --remote --config d1/wrangler.toml --json --command "SELECT COUNT(*) n FROM $t" | python3 -c 'import sys,json; print(json.load(sys.stdin)[0]["results"][0]["n"])')
+            b=$(wrangler d1 execute $DB --remote --config /tmp/restore.toml --json --command "SELECT COUNT(*) n FROM $t" | python3 -c 'import sys,json; print(json.load(sys.stdin)[0]["results"][0]["n"])')
+            echo "$t: live $a, restored $b"
+            # rows added between the backup and this check are fine; fewer than 99% means the backup is missing data
+            [ "$b" -ge $(( a * 99 / 100 )) ] || bad="$bad $t"
+          done
+          [ -z "$bad" ] || { echo "Restore came back short:$bad"; curl -s -H "Title: Rewind backup restore failed" -H "Tags: warning" -d "Tables short:$bad" https://ntfy.sh/rewind-2cbebe7b0c38 >/dev/null; exit 1; }
+          echo "Restore check passed."
