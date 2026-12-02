@@ -795,10 +795,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
   /* in the drawer every row stays inside it: the switches shrink to fit, and Look puts its four choices on their own
      line under the label, side by side */
   .um-panel .um-row { min-width: 0; flex-wrap: wrap; row-gap: 8px } .um-panel .um-seg { min-width: 0; flex-shrink: 1; max-width: 100% } /* large phone text: the switch drops under its label instead of spilling out */
-  .um-panel .um-seg button { white-space: nowrap; padding: 7px 10px }
-  .um-panel .um-look-row { flex-direction: column; align-items: stretch; gap: 8px }
-  .um-panel .um-seg.um-look { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
-  .um-panel .um-seg.um-look button { justify-content: center; padding: 8px 2px; min-width: 0 }
+  .um-panel .um-seg button { white-space: nowrap; padding: 5px 9px }
   .um-x { display: grid }
   .um-guest { padding-right: 34px } .um-signin { margin-right: -34px }
   .um-list a { padding: 13px 12px; font-size: 1rem }
@@ -1660,3 +1657,10 @@ body > main { flex: 1 0 auto; width: 100% }
 .plus-chip.sm { height: 17px; padding: 0 6px 0 5px; font-size: 10px; margin-left: 6px; vertical-align: 1px } .plus-chip.sm::before { width: 8px; height: 8px }
 .um-btn .plus-chip { margin: 0 2px 0 0 }
 .um-btn.plus .um-av, .um-pic.plus { border: 2px solid transparent !important; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box !important }
+
+/* the three switches (notifications, language, look): compact, each on one line beside its label, the same height */
+.um-seg { padding: 2px; border-radius: 10px }
+.um-seg button { padding: 5px 9px; border-radius: 8px; font-size: .78rem }
+.um-seg.um-look button { gap: 4px; padding: 5px 7px; font-size: .74rem; white-space: nowrap }
+.um-look .lk { width: 10px; height: 10px }
+.um-look-row { flex-wrap: wrap; row-gap: 8px } /* only if a very large phone text size can't fit it */

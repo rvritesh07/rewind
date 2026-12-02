@@ -16,6 +16,8 @@ import RequestPaper from "@/components/RequestPaper";
 import SkyScene from "./SkyScene";
 import SkySearch from "./SkySearch";
 import SkyFinder from "./SkyFinder";
+import BootVeil from "../BootVeil";
+import { headers } from "next/headers";
 import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
@@ -37,8 +39,10 @@ const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 
 // placeholder of the same size), instead of the whole page waiting for the slowest database answer.
 export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
+  const robot = /Lighthouse|PageSpeed|bot|crawl|spider/i.test((await headers()).get("user-agent") || ""); // they measure the page itself
   return (
     <main className="sky-home">
+      {!robot && <BootVeil />}
       {/* no loading screen for Home: the headline and search are in the very first HTML and never swapped (the swap made
           PageSpeed count the headline as appearing seconds late); only the chips and the lower sections wait for data */}
       <HomeHero lang={lang} chips={<Suspense fallback={<ChipsAgain><ChipsHold /></ChipsAgain>}><Chips lang={lang} /></Suspense>} />

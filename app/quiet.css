@@ -490,9 +490,5 @@ html[data-ui="sky"] .big-search:focus-within, html[data-ui="sky"] main:not(.sky-
 .ac-links > a, .ac-links > .ac-link-btn { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border: 0; background: none; font: 600 15px var(--f-body); color: var(--ink); text-decoration: none; text-align: left; cursor: pointer }
 .ac-links > * + * { border-top: 1px solid var(--line) !important }
 .ac-links i { flex: none; width: 18px; height: 18px; background: var(--ink-3); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat }
-/* the look switch in the account card: its label above, the four choices across the full width, each on one line */
-.ac-prefs .um-look-row { flex-direction: column; align-items: stretch; gap: 8px }
-.ac-prefs .um-seg.um-look { display: grid; grid-template-columns: repeat(4, 1fr) }
-.ac-prefs .um-seg.um-look button { justify-content: center; white-space: nowrap; padding: 8px 4px }
 .ac-info { display: flex; flex-wrap: wrap; gap: 2px 4px; padding-top: 10px; border-top: 1px solid var(--line) }
 .ac-info a { padding: 6px 8px 6px 0; font: 500 13px var(--f-body); color: var(--ink-2); text-decoration: none }

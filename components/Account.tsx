@@ -113,7 +113,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   useEffect(() => {
     if (!sb) { setUser(null); return; } startSync();
     sb.auth.getUser().then(({ data }) => setUser(data.user ?? null));
-    const { data: sub } = sb.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_IN") fresh.current = true; setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
+    const { data: sub } = sb.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_IN") { fresh.current = true; veil(); /* the loading screen covers the page before the account view can flash */ } setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
     if (/type=recovery/.test(window.location.hash)) setMode("reset");
     return () => { sub.subscription.unsubscribe(); };
   }, [sb]);
@@ -130,7 +130,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   useEffect(() => { nextPath(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // just signed in (password, Google, or an email link): straight to where they were going, else the home page.
   // Opening this page while already signed in still shows the account.
-  useEffect(() => { if (user && mode !== "reset" && mode !== "change") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } veil(n || "/"); router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user && mode !== "reset" && mode !== "change") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;

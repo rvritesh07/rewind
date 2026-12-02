@@ -1,6 +1,5 @@
-.veil { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg); animation: veil-in .18s ease-out }
+.veil { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--bg) }
 .veil.out { opacity: 0; transition: opacity .25s ease }
-@keyframes veil-in { from { opacity: 0 } }
 .veil-mark { filter: drop-shadow(0 6px 16px rgba(16, 24, 40, .10)); animation: veil-float 1.8s ease-in-out infinite }
 .veil-mark .vc { fill: none; stroke: #16181D; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; animation: veil-rew .9s cubic-bezier(.4, 0, .2, 1) infinite }
 .veil-mark .vc.a { animation-delay: .15s }
@@ -8,3 +7,8 @@
 @keyframes veil-rew { 0% { transform: translateX(6px); opacity: 0 } 35% { opacity: 1 } 70% { opacity: 1 } 100% { transform: translateX(-6px); opacity: 0 } }
 @keyframes veil-float { 50% { transform: translateY(-3px) } }
 @media (prefers-reduced-motion: reduce) { .veil-mark, .veil-mark .vc { animation: none } }
+/* the first open of Home (a link, a refresh): there from the very first paint, gone as soon as the page is ready; without
+   JavaScript it still leaves on its own */
+.veil.boot { z-index: 300; animation: veil-gone .3s ease 2.6s forwards }
+.veil.boot.out { animation: none }
+@keyframes veil-gone { to { opacity: 0; visibility: hidden } }
