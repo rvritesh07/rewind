@@ -56,16 +56,26 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   const [tap, setTap] = useState<string | null>(null);
   useEffect(() => setTap(null), [real]);
   const path = tap ?? real; const go = (h: string) => () => setTap(h);
+  // the tabs' loading screens are fetched ahead only once the page has loaded and gone quiet, so the first load never
+  // waits on them (they competed with it in PageSpeed)
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: object) => number }).requestIdleCallback;
+    const later = () => (ric ? ric(() => setWarm(true), { timeout: 4000 }) : setTimeout(() => setWarm(true), 2500));
+    if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
+    return () => removeEventListener("load", later);
+  }, []);
+  const ahead = warm ? undefined : false;
   return (
     <nav className="bnav" aria-label="App">
-      {/* the other tabs fetch only their loading screen ahead (Next's default for a page built per visit: the layout and
-          loading.tsx, not the page), so a tap switches at once instead of waiting ~0.3 s for the server first */}
+      {/* the other tabs fetch only their loading screen ahead, after the page has loaded (Next's default for a page built per
+          visit: the layout and loading.tsx, not the page), so a tap switches at once instead of waiting ~0.3 s for the server */}
       {/* Home is fetched ahead in full (once, kept a few minutes): coming back to it is the tap students make most, and
           its loading screen flashed every time */}
       <NextLink href="/" prefetch onClick={go("/")} className={path === "/" ? "on" : ""}><IHome />{t.home}</NextLink>
-      <NextLink href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</NextLink>
-      <NextLink href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</NextLink>
-      <NextLink href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</NextLink>
+      <NextLink href="/papers" prefetch={ahead} onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</NextLink>
+      <NextLink href="/saved" prefetch={ahead} onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</NextLink>
+      <NextLink href="/upload" prefetch={ahead} onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</NextLink>
     </nav>
   );
 }
