@@ -93,7 +93,7 @@ export async function pdfPages(bytes: Uint8Array, onProgress: Progress): Promise
   return out;
 }
 
-// Compressed page images for the AI reader. Kept under ~3.2 MB in total so the request stays within the server limit.
+// Compressed page images for the AI reader, at most ~8 MB in all (sharper pages read better; the old 3.2 MB cap was Vercel's request limit).
 export function pagesToJpeg(pages: HTMLCanvasElement[]): Array<{ mime: string; data: string }> {
   const enc = (w: number, q: number) => pages.map((c) => {
     const s = Math.min(1, w / c.width); const t = document.createElement("canvas"); t.width = Math.round(c.width * s); t.height = Math.round(c.height * s);
@@ -101,7 +101,7 @@ export function pagesToJpeg(pages: HTMLCanvasElement[]): Array<{ mime: string; d
     return { mime: "image/jpeg", data: t.toDataURL("image/jpeg", q).split(",")[1] };
   });
   for (const [w, q] of [[1700, 0.82], [1500, 0.78], [1280, 0.72], [1150, 0.62], [1000, 0.52], [900, 0.45]] as const) {
-    const im = enc(w, q); if (im.reduce((a, x) => a + x.data.length, 0) < 3_200_000) return im;
+    const im = enc(w, q); if (im.reduce((a, x) => a + x.data.length, 0) < 8_000_000) return im;
   }
   return enc(800, 0.4);
 }

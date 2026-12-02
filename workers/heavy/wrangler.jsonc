@@ -8,7 +8,7 @@
   "workers_dev": false,
   "preview_urls": false,
   // the same Next app on plain Node, built by the deploy workflow into heavy/app
-  "containers": [{ "name": "rewind-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 3 }],
+  "containers": [{ "name": "rewind-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-2", "max_instances": 4 }],
   "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }],
   "observability": { "enabled": true },
@@ -17,7 +17,7 @@
   "env": {
     "dev": {
       "name": "rewind-heavy-dev",
-      "containers": [{ "name": "rewind-heavy-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 1 }],
+      "containers": [{ "name": "rewind-heavy-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 4 }],
       "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }]
     }

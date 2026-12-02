@@ -16,7 +16,7 @@ const Scanner = dynamic(() => import("./scan/Scanner"), { ssr: false });
 type Step = "prepare" | "upload" | "ai" | "file";
 type State = "wait" | "busy" | "published" | "duplicate" | "review" | "error" | "cancelled";
 type Job = {
-  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>; scanned?: boolean; // scanned: pages from the camera scanner, already straightened
+  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>; scanned?: boolean; bodyId?: string; // bodyId: the admin's "these papers are from" // scanned: pages from the camera scanner, already straightened
   state: State; msg: string; where?: string; paperId?: string | null;
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
   received?: boolean; // the server has the paper: it finishes it even if the student leaves
@@ -71,6 +71,14 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const LIMIT = admin ? 3 : 1;
   const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card
   const [scanning, setScanning] = useState(false);
+  // admin: where a batch of papers is from, for the ones that don't print their university / board (most college papers)
+  const [from, setFrom] = useState(""); const [bodyList, setBodyList] = useState<{ id: string; name: string }[]>([]);
+  const fromRef = useRef(""); fromRef.current = bodyList.find((b) => b.name === from)?.id || "";
+  useEffect(() => {
+    if (!admin || !sb) return;
+    sb.from("bodies").select("id,name,short_name").eq("active", true).order("name").then(({ data }) =>
+      setBodyList(((data || []) as { id: string; name: string; short_name: string | null }[]).map((b) => ({ id: b.id, name: b.short_name ? `${b.name} (${b.short_name})` : b.name }))));
+  }, [admin, sb]);
   useEffect(() => { try { localStorage.removeItem("rw-up-body"); } catch { /* private mode */ } }, []); // the old "which university" choice, no longer asked
   useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
@@ -90,7 +98,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
     for (const k of keys) { stopped.current.add(k); xhrs.current.get(k)?.abort(); }
     setJobs((j) => j.map((x) => (keys.includes(x.key) && x.state === "wait" ? { ...x, state: "cancelled", msg: "Cancelled" } : x)));
   }, []);
-  const newJob = (p: Partial<Job> & Pick<Job, "name" | "kind">): Job => ({ key: uid(), files: [], state: "wait", msg: "Waiting", pct: 0, step: "prepare", ...p });
+  const newJob = (p: Partial<Job> & Pick<Job, "name" | "kind">): Job => ({ key: uid(), files: [], state: "wait", msg: "Waiting", pct: 0, step: "prepare", bodyId: fromRef.current || undefined, ...p });
 
   const add = async (list: FileList | null) => {
     if (!list) return; const files = Array.from(list); const nj: Job[] = [];
@@ -141,7 +149,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       }
       const send = (payload: object) => {
         stop();
-        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...payload });
+        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...(job.bodyId ? { bodyId: job.bodyId } : {}), ...payload });
         const t = Date.now(); let total = body.length;
         show({ step: "upload", pct: 10, msg: "Uploading", detail: `0 KB of ${mb(total)}` });
         return post(token, body, {
@@ -229,6 +237,10 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files, scanned: true })]);
       }} />}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
+      {admin && <label className="up-from"><span>From</span>
+        <input list="up-bodies" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="University / board, if the papers don't print it" />
+        <datalist id="up-bodies">{bodyList.map((b) => <option key={b.id} value={b.name} />)}</datalist>
+        {from && !fromRef.current && <small>Pick one from the list</small>}</label>}
 
       {admin && sum.all > 1 && (
         <div className="up-sum">

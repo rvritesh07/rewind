@@ -3,10 +3,11 @@
 // hands each such request here with its own settings, so the container uses the site's secrets and none are kept
 // twice. Woken on demand, asleep after 4 idle minutes. Deployed by site-cf.yml (rewind-heavy) and site-preview.yml
 // (rewind-heavy-dev, for the preview address).
-import { Container, getContainer } from "@cloudflare/containers";
+import { Container, getRandom } from "@cloudflare/containers";
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 type Env = { HEAVY: DurableObjectNamespace<Heavy> };
+const COPIES = 4; // = max_instances in wrangler.jsonc
 
 export class Heavy extends Container<Env> {
   defaultPort = 3000;
@@ -19,7 +20,8 @@ export class Heavy extends Container<Env> {
 
 export class Front extends WorkerEntrypoint<Env> {
   serve(req: Request, vars: Record<string, string>) {
-    return getContainer(this.env.HEAVY, "heavy").serve(req, vars);
+    // spread over the copies: one copy handled every upload in turn, so a batch of papers queued behind each other
+    return getRandom(this.env.HEAVY, COPIES).then((c) => c.serve(req, vars));
   }
 }
 
