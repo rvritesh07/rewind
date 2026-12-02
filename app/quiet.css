@@ -315,12 +315,12 @@ html[data-ui="sky"] .plist:has(.pr-card) { background: none; border: 0; border-r
 .pr-card .pr-a { flex-direction: column; align-items: stretch; gap: 0; padding: 0; height: 100% }
 .pr-wide { position: relative; display: block; aspect-ratio: 10 / 7; overflow: hidden; background: #fff; border-bottom: 1px solid var(--line) }
 .pr-wide img { width: 100%; height: 100%; object-fit: contain; object-position: top center; display: block } /* never cut the sides of the page */
-/* while a card's picture loads: two soft sky-coloured lights drift under a slow sheen (like a picture being developed),
+/* while a card's picture loads: soft lights in the app's colours (sun yellow on the cream page, a breath of navy) drift under a slow sheen (like a picture being developed),
    then the page fades in from a slight blur on top. Only transform and opacity move, so it costs the phone nothing. */
 .pr-wide img { position: relative; z-index: 1 }
 .th-glow { position: absolute; inset: 0; overflow: hidden; background: var(--surface-2) }
-.th-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side at 32% 40%, color-mix(in srgb, var(--brand) 20%, var(--brand-soft)), transparent),
-  radial-gradient(closest-side at 70% 62%, color-mix(in srgb, var(--sun) 40%, transparent), transparent), radial-gradient(closest-side at 55% 25%, color-mix(in srgb, var(--brand) 8%, var(--brand-soft)), transparent);
+.th-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side at 32% 40%, color-mix(in srgb, var(--sun) 22%, transparent), transparent),
+  radial-gradient(closest-side at 70% 62%, color-mix(in srgb, var(--sun) 42%, transparent), transparent), radial-gradient(closest-side at 55% 22%, color-mix(in srgb, var(--brand) 6%, transparent), transparent);
   filter: blur(18px); animation: th-drift 3.2s ease-in-out infinite alternate; will-change: transform }
 .th-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.32) 50%, transparent 65%);
   transform: translateX(-100%); animation: th-sheen 1.8s ease-in-out infinite; will-change: transform }
