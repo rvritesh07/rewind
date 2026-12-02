@@ -16,7 +16,6 @@ import RequestPaper from "@/components/RequestPaper";
 import SkyScene from "./SkyScene";
 import SkySearch from "./SkySearch";
 import SkyFinder from "./SkyFinder";
-import MyClass from "./MyClass";
 import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
@@ -103,7 +102,6 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
       <section className="sky-sec sky-browse"><div className="wrap">
         <div className="sky-head"><div><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
           <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
-        <MyClass lang={lang} />
         <SkyFinder cats={cats} lang={lang} />
         <div className="sky-req"><RequestPaper lang={lang} /></div>
         <RecentStrip lang={lang} />
