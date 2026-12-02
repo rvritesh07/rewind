@@ -20,6 +20,7 @@ export default function DownloadPdf({ id, name, label, auto = false }: { id: str
     try {
       await document.fonts.ready;
       await drawPdf(clone, name);
+      dispatchEvent(new Event("rw:downloaded")); // "was this the right paper?" (PaperFeedback)
       ensureHuman().then(() => fetch(`/api/download/${id}?count=1`, { cache: "no-store" })).catch(() => {}); // download counter
     } catch {
       window.print(); // very old browser: fall back to the system "Save as PDF"

@@ -13,6 +13,7 @@ import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, se
 import { fileUrl } from "@/lib/supabase";
 import PdfPages from "@/components/PdfPages";
 import DownloadGate from "@/components/DownloadGate";
+import PaperFeedback from "@/components/PaperFeedback";
 import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
@@ -83,6 +84,7 @@ export default async function PaperPage(
   return (
     <main className="wrap">
       <DownloadGate paper={p.id} file={!!url} lang={lang} />
+      <PaperFeedback paper={p.id} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
       <div className="ptopbar">
         <BackButton to={toList({ body: p.body_id, program: p.program_id })} label={hi ? "वापस" : "Back"} />

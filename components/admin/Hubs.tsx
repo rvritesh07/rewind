@@ -1,6 +1,6 @@
 "use client";
 // Admin screens that bring several older sections under one roof:
-// - Inbox: papers to check, combined PDFs to split, students' requests, failed items, and history
+// - Inbox: papers to check, combined PDFs to split, students' requests, their feedback and crashes, failed items, and history
 // - Add papers: one drop area; Rewind picks the upload mode from what was dropped (and you can change it)
 // - Catalog: boards & courses, categories, year notes, import
 import { useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import { Inbox } from "./Crawler";
 import ToSplit from "./ToSplit";
 import Requests from "./Requests";
 import AiDone from "./AiDone";
+import Feedback from "./Feedback";
 import SmartUpload from "../SmartUpload";
 import CombinedUpload from "./CombinedUpload";
 import Catalog from "./Catalog";
@@ -28,7 +29,7 @@ const useView = <K extends string>(keys: readonly K[], first: K): [K, (k: K) => 
   return [v, set];
 };
 
-const INBOX = ["check", "ai", "split", "requests", "failed", "history"] as const;
+const INBOX = ["check", "ai", "split", "requests", "feedback", "failed", "history"] as const;
 type InboxView = (typeof INBOX)[number];
 export function InboxHub({ role }: { role: string }) {
   const [view, setView] = useView<InboxView>(INBOX, "check");
@@ -47,12 +48,12 @@ export function InboxHub({ role }: { role: string }) {
     count(); addEventListener("rw:inbox", count); return () => removeEventListener("rw:inbox", count);
   }, []);
   const full = role === "owner" || role === "admin";
-  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["requests", "Requests", n.requests], ["failed", "Failed", n.failed], ["history", "History"]] as const)
-    .filter(([k]) => full || k !== "split");
+  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["requests", "Requests", n.requests], ["feedback", "Feedback"], ["failed", "Failed", n.failed], ["history", "History"]] as const)
+    .filter(([k]) => full || (k !== "split" && k !== "feedback"));
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <Seg list={list} value={view} set={setView} label="Inbox" />
-      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "requests" ? <Requests />
+      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "requests" ? <Requests /> : view === "feedback" ? <Feedback />
         : view === "failed" ? <Inbox key="failed" statuses={["error"]} /> : <Inbox key="history" statuses={["published", "rejected", "skipped"]} />}
     </div>
   );
