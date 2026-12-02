@@ -8,9 +8,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
 
-export type Toast = { text: string; sub?: string; kind?: "ok" | "info" | "warn"; href?: string; act?: string; ms?: number };
+export type Toast = { text: string; sub?: string; kind?: "ok" | "info" | "warn" | "wait"; href?: string; act?: string; ms?: number; replace?: boolean };
 /** A toast from the top. Several in a row wait their turn. href + act: a small button in it (View, Why…). */
 export function toast(t: Toast) { if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<Toast>("rw:toast", { detail: t })); }
+/** Take the toast away now (and any waiting): what it said no longer holds. replace: true in toast() swaps it in place. */
+export const toastOff = () => { if (typeof window !== "undefined") window.dispatchEvent(new Event("rw:toast-off")); };
 
 type Msg = { text: string; ok?: boolean; nav?: boolean; ms?: number };
 const hi = () => typeof document !== "undefined" && document.documentElement.lang === "hi";
@@ -66,14 +68,21 @@ const ICON: Record<NonNullable<Toast["kind"]>, React.ReactNode> = {
   ok: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   info: <><path d="M12 11v6" /><path d="M12 7.5v.01" /></>,
   warn: <><path d="M12 7v6" /><path d="M12 16.5v.01" /></>,
+  wait: null,
 };
 // one toast at a time, the next after it; each drops in, stays a moment (longer with a button), and slides back up
 function Toaster() {
   const [q, setQ] = useState<(Toast & { id: number })[]>([]); const [on, setOn] = useState(false);
   const cur = q[0]; const y0 = useRef<number | null>(null);
-  useEffect(() => { let n = 0; const f = (e: Event) => { const d = (e as CustomEvent<Toast>).detail; setQ((x) => [...x.slice(0, 5), { ...d, id: ++n }]); };
-    addEventListener("rw:toast", f); return () => removeEventListener("rw:toast", f); }, []);
-  const next = () => { setOn(false); window.setTimeout(() => setQ((x) => x.slice(1)), 260); };
+  const next = () => { const id = cur?.id; setOn(false); window.setTimeout(() => setQ((x) => (x[0]?.id === id ? x.slice(1) : x)), 260); };
+  useEffect(() => {
+    let n = 0;
+    // replace: the one on screen changes its words in place ("Turning on…" → "Notifications are on")
+    const f = (e: Event) => { const d = (e as CustomEvent<Toast>).detail; setQ((x) => (d.replace ? [{ ...d, id: ++n }] : [...x.slice(0, 5), { ...d, id: ++n }])); };
+    const off = () => { setOn(false); window.setTimeout(() => setQ([]), 260); };
+    addEventListener("rw:toast", f); addEventListener("rw:toast-off", off);
+    return () => { removeEventListener("rw:toast", f); removeEventListener("rw:toast-off", off); };
+  }, []);
   useEffect(() => {
     if (!cur) return; const a = requestAnimationFrame(() => setOn(true));
     const t = window.setTimeout(next, cur.ms ?? (cur.href ? 5000 : cur.sub ? 4200 : 2200));
@@ -84,7 +93,7 @@ function Toaster() {
   return (
     <div className={`tst ${k}${on ? " on" : ""}`} role="status" aria-live="polite"
       onPointerDown={(e) => { y0.current = e.clientY; }} onPointerUp={(e) => { if (y0.current !== null && e.clientY - y0.current < -14) next(); y0.current = null; }}>
-      <span className="tst-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{ICON[k]}</svg></span>
+      <span className="tst-ico" aria-hidden="true">{k === "wait" ? <i className="tst-spin" /> : <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{ICON[k]}</svg>}</span>
       <span className="tst-t"><b>{cur.text}</b>{cur.sub && <small>{cur.sub}</small>}</span>
       {cur.href && <Link className="tst-a" href={cur.href} onClick={next}>{cur.act || "View"}</Link>}
     </div>

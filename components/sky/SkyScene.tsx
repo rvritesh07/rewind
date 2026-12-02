@@ -32,11 +32,24 @@ if(!go()&&window.ResizeObserver){var ro=new ResizeObserver(function(){if(go())ro
 // size yet when this runs; it then draws the moment the hero is shown — before that frame is painted — so the painted
 // stand-in grass never flashes up first.
 
+// the header's fades off until two frames have been drawn
+const snap = (html: HTMLElement) => { html.classList.add("rw-snap"); requestAnimationFrame(() => requestAnimationFrame(() => html.classList.remove("rw-snap"))); };
+
 export default function SkyScene() {
   const root = useRef<HTMLDivElement>(null);
   // Coming back to Home inside the app (bottom bar), the page isn't loaded again, so the inline script below never runs:
   // the painted grass showed first and the live grass replaced it a moment later, a visible jump. The grass script is
   // already on the phone then, so draw the live grass before the first frame, the same way the inline script does.
+  // Coming back to Home inside the app, the header (which stays on screen between pages) must be in its see-through,
+  // white-text look in the very first frame. Set here, before the frame is drawn, and with its fades switched off for
+  // two frames: otherwise the dark logo of the page before showed over the sky and faded to white (the same on the way
+  // out). Scrolling on Home still fades it as before.
+  useLayoutEffect(() => {
+    const html = document.documentElement; snap(html);
+    const k = Math.min(1, Math.max(0, scrollY / 140));
+    html.classList.add("sky-home-on"); html.style.setProperty("--hdr", k.toFixed(3)); html.classList.toggle("sky-top", k < 0.45);
+    return () => { snap(html); html.classList.remove("sky-top", "sky-home-on"); html.style.removeProperty("--hdr"); };
+  }, []);
   useLayoutEffect(() => {
     if ((window as W & { __rwGrass?: unknown }).__rwGrass || !(window as W).RewindMeadow) return;
     try { new Function(GRASS_NOW)(); } catch { /* the painted grass stays and the effect below takes over */ }

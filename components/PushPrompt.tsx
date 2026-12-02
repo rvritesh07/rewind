@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "@/components/Link";
-import { toast } from "@/components/StatusBox";
+import { toast, toastOff } from "@/components/StatusBox";
 import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
 import { supabase } from "@/lib/supabase";
 import "./pushprompt.css";
@@ -42,7 +42,7 @@ export default function PushPrompt({ lang }: { lang: string }) {
   // Turn on (here or Menu → Notifications): the phone's Allow box first, straight from the tap, then the arrival check
   const start = useCallback(async () => {
     const r = turnOn(token); setView("wait"); const v = await r;
-    setView(v === "off" ? "" : v);
+    if (v === "off") toastOff(); setView(v === "off" ? "" : v);
   }, [token]);
   useEffect(() => { const f = () => { void start(); }; addEventListener("rw-notify", f); return () => removeEventListener("rw-notify", f); }, [start]);
   // back from the browser's or phone's settings: try again on its own, so they see "Notifications are on" at once
@@ -54,13 +54,17 @@ export default function PushPrompt({ lang }: { lang: string }) {
     navigator.permissions?.query({ name: "notifications" as PermissionName }).then((p) => { perm = p; p.onchange = again; }).catch(() => {});
     return () => { document.removeEventListener("visibilitychange", again); if (perm) perm.onchange = null; };
   }, [view, start]);
-  // switched on: said with a toast from the top (like every other confirmation), not this card
-  useEffect(() => { if (view !== "on") return; toast({ text: t.done, kind: "ok" }); setView(""); }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Turning on…" and "Notifications are on" are toasts from the top, like every other message: the first turns into
+  // the second in place; anything that needs a choice (blocked, signed out…) takes the toast away and shows its card
+  useEffect(() => {
+    if (view === "wait") toast({ text: t.wait, kind: "wait", ms: 20000, replace: true });
+    else if (view === "on") { toast({ text: t.done, kind: "ok", replace: true }); setView(""); }
+    else if (view) toastOff();
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!view) return null;
   const close = () => { later(); setView(""); };
   const bell = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />{(view === "blocked" || view === "hidden") && <path d="M3 3l18 18" />}</svg>;
-  const tick = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
   const turnOnBtn = (label: string) => <button type="button" className="pp-on" onClick={() => void start()}>{label}</button>;
   const card: Record<Exclude<View, "" | "off">, { title: string; text?: string; acts?: React.ReactNode }> = {
     ask: { title: t.t, text: t.s, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button>{turnOnBtn(t.on)}</> },
@@ -72,15 +76,12 @@ export default function PushPrompt({ lang }: { lang: string }) {
     hidden: { title: t.hidden, text: hiddenHow(hi), acts: <button type="button" className="pp-on" onClick={close}>OK</button> },
     failed: { title: t.failed, text: t.failedS, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button>{turnOnBtn(t.again)}</> },
   };
-  const c = card[view as keyof typeof card]; if (!c) return null;
-  const quiet = view === "on" || view === "wait";
+  const c = card[view as keyof typeof card]; if (!c || view === "wait" || view === "on") return null;
   return (
-    <div className={`pp pp-v-${view}${view === "on" ? " pp-done" : ""}`} role={quiet ? "status" : "dialog"} aria-live="polite" aria-label={c.title}>
-      <span className="pp-ic">{view === "on" ? tick : bell}</span>
-      {quiet ? <b className="pp-t">{c.title}</b> : <>
-        <div className="pp-txt"><b className="pp-t">{c.title}</b>{c.text && <span>{c.text}</span>}</div>
-        {c.acts && <div className="pp-acts">{c.acts}</div>}
-      </>}
+    <div className={`pp pp-v-${view}`} role="dialog" aria-live="polite" aria-label={c.title}>
+      <span className="pp-ic">{bell}</span>
+      <div className="pp-txt"><b className="pp-t">{c.title}</b>{c.text && <span>{c.text}</span>}</div>
+      {c.acts && <div className="pp-acts">{c.acts}</div>}
     </div>
   );
 }

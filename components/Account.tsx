@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { donateOn, PLUS_ON, SITE } from "@/lib/site";
 import { usePlus } from "@/lib/plusClient";
 import Prefs from "./Prefs";
+import { Bar } from "./Skeleton";
 import PlusOffer from "./PlusOffer";
 import ShareButton from "./ShareButton";
 import { SITE_SHARE } from "@/lib/share";
@@ -74,6 +75,21 @@ const T = {
 const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>;
 
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
+
+// While the account loads (the page itself, or checking who is signed in): the account's own outline — the profile
+// card and the folded sections in their places — shown at once, so it turns into the account without a blank moment,
+// a fade, or anything moving
+export function AccountSkeleton() {
+  return (
+    <main className="wrap acct2 ac-in" aria-busy="true" aria-label="Loading">
+      <div className="ac-card ac-me2"><div className="ac-me-row">
+        <span className="ac-av" style={{ background: "var(--surface-2)", boxShadow: "none" }} />
+        <div className="ac-id" style={{ display: "grid", gap: 9, paddingTop: 6 }}><Bar w="58%" h={20} /><Bar w="72%" h={12} /><Bar w="40%" h={11} /></div>
+      </div></div>
+      {["46%", "38%", "34%"].map((w, i) => <div key={i} className="ac-card ac-sec ac-fold"><div style={{ display: "flex", alignItems: "center", padding: "16px 20px" }}><Bar w={w} h={23} r={8} /></div></div>)}
+    </main>
+  );
+}
 
 export default function Account({ lang, google, mode: start, signedIn = false }: { lang: Lang; google: boolean; mode: "signup" | "signin"; signedIn?: boolean }) {
   const t = T[lang]; const sb = supabase(); const router = useRouter();
@@ -200,7 +216,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   );
 
   // still checking: a signed-out visitor (the server's hint) sees the sign-in form straight away instead of a blank card
-  if (user === undefined && (signedIn || !sb)) return <main className="wrap acct2"><div className="ac-card ac-wait" aria-busy="true" /></main>;
+  if (user === undefined && (signedIn || !sb)) return <AccountSkeleton />;
 
   if (user && mode !== "reset") return (
     <main className="wrap acct2 ac-in">
