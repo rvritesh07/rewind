@@ -8,12 +8,13 @@ import { codeEmail, renderEmail, renderText, type Email } from "@/lib/emailTempl
 // Rewind's emails to students (sign-in codes, Plus, papers; designs in lib/emailTemplates). They go out through Cloudflare
 // Email Sending (the EMAIL binding, wrangler.jsonc); if that refuses or isn't there (the heavy container, a daily cap),
 // the same email goes through Brevo (BREVO_API_KEY). MAIL_FROM is the sender; with no way to send, sign-in says so.
+let cfLast = ""; // why Cloudflare last refused an email (shown by /api/status), so a fallback to Brevo is visible
 type Mailer = { send(m: object): Promise<{ messageId: string }> };
 const cfMail = () => (globalThis as unknown as Record<symbol, { env?: { EMAIL?: Mailer } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.EMAIL;
 /** For the health check: which way email would go out now, and (send: true) whether Cloudflare takes a test email. */
 export async function mailProbe(send = false) {
   const cf = cfMail(); if (!cf) return process.env.BREVO_API_KEY ? "brevo only (no Cloudflare binding)" : "none";
-  if (!send) return "cloudflare";
+  if (!send) return cfLast ? `cloudflare (last refusal: ${cfLast})` : "cloudflare";
   try { const r = await cf.send({ to: SITE.email, from: { email: process.env.MAIL_FROM!, name: "Rewind check" }, subject: "Rewind email check", text: "Cloudflare Email Sending works." }); return `cloudflare sent ${r.messageId}`; }
   catch (e) { throw new Error(`cloudflare refused: ${(e as { code?: string }).code || (e as Error).message}`); }
 }
@@ -57,7 +58,7 @@ export async function sendEmail(to: string, e: Email) {
     catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "E_RECIPIENT_SUPPRESSED") return; // this address bounced or marked us as spam: don't push it through another door
-      console.error("cf mail", code || (err as Error).message);
+      console.error("cf mail", code || (err as Error).message); cfLast = `${code || ""} ${(err as Error).message || ""}`.trim().slice(0, 160);
       if (!process.env.BREVO_API_KEY) throw new Error("We couldn't send the email. Please try again in a minute.");
     }
   }
