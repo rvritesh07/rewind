@@ -1,5 +1,6 @@
 // Finds the same question paper published twice (lib/dupes) across the whole catalogue:
-//   1. the same file uploaded twice: same size at the same university/board, and the same bytes;
+//   1. the same file uploaded twice: same size at the same university/board, the same bytes, under the same course (one
+//      file under two courses is a paper they share, and stays on both);
 //   2. the same printed questions: the paper's text (typed-out version, or the text the readers got from its PDF)
 //      compared with every other paper's (MinHash pairs, then an exact comparison).
 // "same" (same university/board, year, set and language; nearly identical) → merged: the better copy stays, the other
@@ -15,12 +16,12 @@ import { readFile } from "./siteFiles";
 async function main() {
   const DRY = process.argv.includes("--dry");
   const MAX_MERGES = Number(process.argv.find((a) => /^\d+$/.test(a)) || 300);
-  type P = Side & { title: string; file_path: string | null; file_size: number | null; created_at: string; origin: string | null; has_content: number; marks: string | null; rid: number };
+  type P = Side & { program_id: string; title: string; file_path: string | null; file_size: number | null; created_at: string; origin: string | null; has_content: number; marks: string | null; rid: number };
 
   // every published paper, a page at a time by rowid
   const papers: P[] = []; let after = 0;
   for (;;) {
-    const page = await d1All<P>(`SELECT p.rowid AS rid, p.id, g.body_id, p.year, p.variant, p.language, p.file_path, p.file_size, p.created_at, p.origin,
+    const page = await d1All<P>(`SELECT p.rowid AS rid, p.id, g.body_id, s.program_id, p.year, p.variant, p.language, p.file_path, p.file_size, p.created_at, p.origin,
         p.content IS NOT NULL AS has_content, json_extract(p.content, '$.marks') AS marks, b.name || ' · ' || g.name || ' · ' || s.name || ' · ' || p.year || ' · ' || p.variant AS title
       FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
       WHERE p.published AND p.rowid > ? ORDER BY p.rowid LIMIT 1000`, [after]);
@@ -62,6 +63,8 @@ async function main() {
     for (const p of group) { try { hashOf.set(p.id, createHash("sha256").update(await readFile(null, p.file_path!)).digest("hex")); } catch { /* skip */ } }
     for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) {
       const x = group[i], y = group[j]; if (!hashOf.get(x.id) || hashOf.get(x.id) !== hashOf.get(y.id)) continue;
+    // one file under two courses is a paper they share (e.g. a commission's common General Studies paper), not a copy
+    if (x.program_id !== y.program_id) continue;
       const sameExam = x.year === y.year && x.variant.toLowerCase() === y.variant.toLowerCase() && x.language === y.language;
       if (!pairs.some((p) => (p.a === x.id && p.b === y.id) || (p.a === y.id && p.b === x.id))) pairs.push({ a: x.id, b: y.id, score: 1, how: "same file", verdict: sameExam ? "same" : "check" });
     }
