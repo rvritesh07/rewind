@@ -11,7 +11,8 @@ import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
 import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
-import PdfPages from "@/components/PdfPages";
+import PdfPages, { OriginalButton } from "@/components/PdfPages";
+import { ScanDoc } from "@/components/PaperViews";
 import AdSlot from "@/components/AdSlot";
 import DownloadGate from "@/components/DownloadGate";
 import PaperFeedback from "@/components/PaperFeedback";
@@ -104,8 +105,16 @@ export default async function PaperPage(
         {newer ? <Link href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link> : <span />}
       </nav>}
       <div className="pbody">
-        {content ? (
-          <div className="viewer has-doc"><AdSlot spot="A" name="Above the paper" /><PaperViews p={p} c={content} /><AdSlot spot="B" name="Below the paper" /></div>
+        {content && content.show === "original" && url ? (
+          // retyped, but the original has no other website's mark: the original goes in front
+          <div className="viewer has-pdf"><AdSlot spot="A" name="Above the paper" /><PdfPages src={url} title={`${paperTitle(p)} question paper`} hi={lang === "hi"} /><AdSlot spot="B" name="Below the paper" /></div>
+        ) : content && content.show === "original" && content.scan?.length ? (
+          <div className="viewer has-doc"><AdSlot spot="A" name="Above the paper" /><ScanDoc c={content} /><AdSlot spot="B" name="Below the paper" /></div>
+        ) : content ? (
+          <div className="viewer has-doc"><AdSlot spot="A" name="Above the paper" />
+            {/* the retype in front; the pages it was typed from one tap away (not when they carry another website's mark) */}
+            {!content.marks?.length && (url || content.scan?.length) ? <div className="pd-origbar"><OriginalButton src={url || undefined} scan={url ? undefined : content.scan} title={`${paperTitle(p)} question paper`} hi={lang === "hi"} /></div> : null}
+            <PaperViews p={p} c={content} /><AdSlot spot="B" name="Below the paper" /></div>
         ) : url ? (
           <div className="viewer has-pdf">
             <AdSlot spot="A" name="Above the paper" />

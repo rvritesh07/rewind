@@ -61,7 +61,7 @@ export default function PdfPages({ src, title, hi = false }: { src: string; titl
         <button type="button" className="pv-full" onClick={() => setFull(1)}>{FULL}{fullLabel}</button></div>
       {sizes.map((r, i) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} onOpen={() => setFull(i + 1)} />)}
       <button type="button" className="pv-full pv-full-end" onClick={() => setFull(1)}>{FULL}{fullLabel}</button>
-      {full !== null && <Reader doc={doc} sizes={sizes} start={full} title={title} hi={hi} onClose={() => setFull(null)} />}
+      {full !== null && <Reader page={pdfPage(doc)} sizes={sizes} start={full} title={title} hi={hi} onClose={() => setFull(null)} />}
     </div>);
 }
 
@@ -99,7 +99,8 @@ function PageCanvas({ doc, n, ratio, total, onOpen }: { doc: Doc; n: number; rat
 const ZMIN = 1, ZMAX = 4;
 const clampZ = (z: number) => Math.min(ZMAX, Math.max(ZMIN, z));
 
-function Reader({ doc, sizes, start, title, hi, onClose }: { doc: Doc; sizes: number[]; start: number; title: string; hi: boolean; onClose: () => void }) {
+type PageFn = (n: number, w: number, root: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
+function Reader({ page: pageOf, sizes, start, title, hi, onClose }: { page: PageFn; sizes: number[]; start: number; title: string; hi: boolean; onClose: () => void }) {
   const sc = useRef<HTMLDivElement>(null); const col = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1); const zr = useRef(1); // zr: the zoom right now (mid-pinch), zoom: the settled one (redraws)
   const [base, setBase] = useState(0); // the page width at 100%
@@ -184,14 +185,14 @@ function Reader({ doc, sizes, start, title, hi, onClose }: { doc: Doc; sizes: nu
       </div>
       <div ref={sc} className="rd-sc">
         <div ref={col} className="rd-col" style={{ width: base ? `${base * zr.current}px` : "100%" }}>
-          {base > 0 && sizes.map((r, i) => <ReaderPage key={i} doc={doc} n={i + 1} ratio={r} w={base * zoom} root={sc} />)}
+          {base > 0 && sizes.map((r, i) => <div key={i} className="rd-slot" style={{ aspectRatio: `1 / ${r}` }}>{pageOf(i + 1, base * zoom, sc)}</div>)}
         </div>
       </div>
       <AdSlot spot="C" name="Inside the full-screen reader" className="in-reader" />
     </div>);
 }
 
-function ReaderPage({ doc, n, ratio, w, root }: { doc: Doc; n: number; ratio: number; w: number; root: React.RefObject<HTMLDivElement | null> }) {
+function ReaderPage({ doc, n, w, root }: { doc: Doc; n: number; w: number; root: React.RefObject<HTMLDivElement | null> }) {
   const box = useRef<HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null);
   const [drawn, setDrawn] = useState(false); const at = useRef(0); // the width it was last drawn at
   useEffect(() => {
@@ -204,7 +205,41 @@ function ReaderPage({ doc, n, ratio, w, root }: { doc: Doc; n: number; ratio: nu
     return () => io.disconnect();
   }, [doc, n, w, root]);
   return (
-    <div ref={box} className={`rd-page${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }}>
+    <div ref={box} className={`rd-page${drawn ? " on" : ""}`}>
       <canvas ref={cv} aria-label={`Page ${n}`} />
     </div>);
+}
+const pdfPage = (doc: Doc): PageFn => (n, w, root) => <ReaderPage doc={doc} n={n} w={w} root={root} />;
+
+/** Opens a PDF by its address (the same way the paper page does: after the background human check). */
+async function openPdf(src: string, onPct?: (p: number) => void): Promise<{ doc: Doc; sizes: number[] }> {
+  await ensureHuman();
+  const pdfjs = await loadPdfReader() as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  const task = pdfjs.getDocument({ url: src, isEvalSupported: false }); task.onProgress = (p) => { if (p.total && onPct) onPct(Math.round((p.loaded / p.total) * 100)); };
+  const doc = await task.promise; const sizes: number[] = [];
+  for (let i = 1; i <= doc.numPages; i++) { const v = (await doc.getPage(i)).getViewport({ scale: 1 }); sizes.push(v.height / v.width); }
+  return { doc, sizes };
+}
+
+/** "View original" on a retyped paper: the pages it was typed from, in the same full-screen reader — never handed to
+ *  the phone's own PDF viewer. `src`: the original PDF; `scan`: its clean page pictures (when no PDF was kept). */
+export function OriginalButton({ src, scan, title, hi = false }: { src?: string; scan?: { src: string; w: number; h: number }[]; title: string; hi?: boolean }) {
+  const [open, setOpen] = useState(false); const [st, setSt] = useState<"" | "load" | "fail">("");
+  const [pdf, setPdf] = useState<{ doc: Doc; sizes: number[] } | null>(null);
+  const go = async () => {
+    if (!src || pdf) { setOpen(true); return; }
+    setSt("load");
+    try { setPdf(await openPdf(src)); setSt(""); setOpen(true); } catch { setSt("fail"); }
+  };
+  useEffect(() => () => pdf?.doc.destroy(), [pdf]);
+  const label = hi ? "मूल पेपर देखें" : "View original";
+  const what = `${title} · ${hi ? "मूल" : "original"}`;
+  return (<>
+    <button type="button" className="pv-full pv-orig" onClick={go} disabled={st === "load"} aria-busy={st === "load"}>{FULL}{st === "load" ? (hi ? "खुल रहा है…" : "Opening…") : st === "fail" ? (hi ? "फिर कोशिश करें" : "Try again") : label}</button>
+    {open && pdf && <Reader page={pdfPage(pdf.doc)} sizes={pdf.sizes} start={1} title={what} hi={hi} onClose={() => setOpen(false)} />}
+    {open && !pdf && scan?.length ? <Reader sizes={scan.map((x) => x.h / Math.max(1, x.w))} start={1} title={what} hi={hi} onClose={() => setOpen(false)}
+      // eslint-disable-next-line @next/next/no-img-element
+      page={(n) => <div className="rd-page on"><img src={scan[n - 1].src} alt={`Page ${n}`} loading="lazy" decoding="async" /></div>} /> : null}
+  </>);
 }

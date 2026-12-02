@@ -67,7 +67,7 @@ async function post(token: string, body: string, on: { up: (sent: number, total:
 export default function SmartUpload({ admin = false, signedIn, initial }: { admin?: boolean; signedIn?: boolean; initial?: File[] }) {
   const sb = supabase();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
+  const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(true); const [unzipping, setUnzipping] = useState("");
   const running = useRef(new Set<string>()); const stopped = useRef(new Set<string>()); const xhrs = useRef(new Map<string, XMLHttpRequest>()); const keepRef = useRef(keep); keepRef.current = keep;
   const LIMIT = admin ? 5 : 1; // admin batches: five papers at a time (the heavy container has four copies)
   const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card

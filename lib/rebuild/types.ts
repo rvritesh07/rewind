@@ -34,5 +34,7 @@ export type PaperContent = {
   figLog?: string;           // what happened while cutting out figures (for the admin / debugging)
   figuresUnconfirmed?: number; // diagrams the AI saw but no drawing on the page confirmed — needs a person
   scan?: ScanPage[];         // "Original (clean scan)": only for papers with figures
+  show?: "original" | "retype"; // which goes in front on the paper page (scripts/originals.ts): the original when it has no other site's mark
+  marks?: string[];          // other websites' marks found on the original (then it isn't shown)
   quality?: { questions: number; marksTotal: number; marksMatch: boolean | null; garbled: boolean; figures: number; score: number; notes: string[] };
 };

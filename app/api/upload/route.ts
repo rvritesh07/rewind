@@ -118,8 +118,9 @@ export async function POST(req: Request) {
             try { const n = await cropFigures(sb, content, images); log.push(`cropped:${n}`); break; }
             catch (e) { log.push(`crop error:${(e as Error).message}`); }
           }
-          // papers with figures also get the original pages, cleaned like a scanner app — the exact diagrams, one tap away
-          if (hasFigureHints(content) || summaryFigs(content)) {
+          // every paper keeps its original pages, cleaned like a scanner app: "View original" on the paper page, and the
+          // original in front when it carries no other website's mark (scripts/originals.ts)
+          {
             try { const sc = await makeScan(sb, images); content.scan = sc; log.push(`scan:${sc.length}p/${sc.reduce((a, x) => a + (x.kb || 0), 0)}KB`); }
             catch (e) { log.push(`scan error:${(e as Error).message}`); }
           }
@@ -206,7 +207,6 @@ export async function POST(req: Request) {
   }
 }
 
-const summaryFigs = (c: PaperContent) => JSON.stringify(c.sections).includes('"src":');
 type Res = { http: number; body: Record<string, unknown> };
 const J = (body: object): Res => ({ http: 200, body: body as Record<string, unknown> });
 const E = (http: number, error: string): Res => ({ http, body: { error } });

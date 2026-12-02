@@ -1,0 +1,25 @@
+name: Originals
+# Retyped papers: the original goes in front when it carries no other website's mark (scripts/originals.ts). Daily, for
+# new uploads; a paper is decided once (an admin can change it).
+on:
+  schedule: [{ cron: "37 21 * * *" }]   # daily, 03:07 India time
+  push: { branches: [preview], paths: [scripts/originals.ts, lib/rebuild/thirdParty.ts] }   # a change to the check: a report-only run first
+  workflow_dispatch:
+    inputs:
+      dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: false }
+concurrency: { group: originals, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/originals.ts ${{ (inputs.dry || github.event_name == 'push') && '--dry' || '' }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: originals-report, path: originals-report.json, if-no-files-found: ignore, retention-days: 14 }
