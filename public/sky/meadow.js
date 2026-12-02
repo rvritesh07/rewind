@@ -13,6 +13,7 @@ window.RewindMeadow=function(canvas,opts){
   /* no graphics chip (a speed-test robot, some old PCs): WebGL is drawn on the CPU, ~0.2 s a frame on a slow phone, so the
      grass is drawn once and stays still there */
   var soft=false;try{var dbg=gl&&gl.getExtension('WEBGL_debug_renderer_info');soft=/SwiftShader|llvmpipe|Software|Basic Render/i.test(dbg?gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'')}catch(e){}
+  if(soft)document.documentElement.classList.add('rw-soft'); /* components/veil.css: no loading screen there either */
   if(!gl) return null;
   var VS=[
   'attribute vec2 aBase;attribute vec3 aGeo;attribute vec4 aBlade;attribute vec3 aCol;attribute float aTheta;',

@@ -40,7 +40,7 @@ const T = {
     ups: "Papers you shared", upsNone: "You haven't shared a paper yet.", upNow: "Upload a paper →", live: "Live", review: "In review",
     recent: "Recently viewed", recentNone: "Papers you open will show up here.",
     danger: "Delete account", dangerS: "This removes your account and saved list for good. Papers you shared stay on Rewind, without your name.", typeDel: "Type DELETE to confirm", delBtn: "Delete my account", deleted: "Your account was deleted.",
-    sureT: "Delete your account?", sureS: "This can't be undone. Your account, saved papers and notifications are removed for good.", sureYes: "Delete", keep: "Cancel",
+    sureT: "Delete your account?", sureS: "This can't be undone. All the data linked to your account will be deleted.", sureYes: "Delete", keep: "Cancel",
     err: {
       creds: "Wrong email or password.", exists: "An account with this email already exists. Sign in instead.", confirm: "Please confirm your email first — check your inbox.",
       short: "Password must be at least 8 characters.", rate: "Too many tries. Please wait a minute and try again.", email: "Please enter a valid email.", generic: "Something went wrong. Please try again.",
@@ -64,7 +64,7 @@ const T = {
     ups: "आपके शेयर किए पेपर", upsNone: "आपने अभी तक कोई पेपर शेयर नहीं किया।", upNow: "पेपर अपलोड करें →", live: "लाइव", review: "जाँच में",
     recent: "हाल में देखे गए", recentNone: "आप जो पेपर खोलेंगे, वो यहाँ दिखेंगे।",
     danger: "अकाउंट डिलीट करें", dangerS: "इससे आपका अकाउंट और सेव लिस्ट हमेशा के लिए हट जाएगी। आपके शेयर किए पेपर बिना नाम के रहेंगे।", typeDel: "कन्फ़र्म करने के लिए DELETE लिखें", delBtn: "मेरा अकाउंट डिलीट करें", deleted: "आपका अकाउंट डिलीट हो गया।",
-    sureT: "अपना अकाउंट डिलीट करें?", sureS: "यह वापस नहीं हो सकता। आपका अकाउंट, सेव किए पेपर और नोटिफ़िकेशन हमेशा के लिए हट जाएँगे।", sureYes: "डिलीट करें", keep: "रद्द करें",
+    sureT: "अपना अकाउंट डिलीट करें?", sureS: "यह वापस नहीं हो सकता। आपके अकाउंट से जुड़ा सारा डेटा डिलीट हो जाएगा।", sureYes: "डिलीट करें", keep: "रद्द करें",
     err: {
       creds: "ईमेल या पासवर्ड गलत है।", exists: "इस ईमेल से अकाउंट पहले से है। साइन इन करें।", confirm: "पहले अपना ईमेल कन्फ़र्म करें — इनबॉक्स देखें।",
       short: "पासवर्ड कम से कम 8 अक्षर का हो।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल डालें।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।",

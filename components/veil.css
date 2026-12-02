@@ -12,3 +12,6 @@
 .veil.boot { z-index: 300; animation: veil-gone .3s ease 2.6s forwards }
 .veil.boot.out { animation: none }
 @keyframes veil-gone { to { opacity: 0; visibility: hidden } }
+/* no graphics chip (set by public/sky/meadow.js before the first paint): the speed-test robot, or a PC drawing on its CPU —
+   the page shows at once instead */
+.rw-soft .veil.boot { display: none }

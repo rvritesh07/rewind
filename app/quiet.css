@@ -318,19 +318,18 @@ html[data-ui="sky"] .plist:has(.pr-card) { background: none; border: 0; border-r
 /* while a card's picture loads: two soft sky-coloured lights drift under a slow sheen (like a picture being developed),
    then the page fades in from a slight blur on top. Only transform and opacity move, so it costs the phone nothing. */
 .pr-wide img { position: relative; z-index: 1 }
-.th-glow { position: absolute; inset: 0; overflow: hidden; background: #f3f5fa }
-.th-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side at 32% 40%, rgba(120,165,235,.42), transparent),
-  radial-gradient(closest-side at 70% 62%, rgba(255,170,130,.34), transparent), radial-gradient(closest-side at 55% 25%, rgba(180,150,230,.26), transparent);
+.th-glow { position: absolute; inset: 0; overflow: hidden; background: var(--surface-2) }
+.th-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side at 32% 40%, color-mix(in srgb, var(--brand) 22%, transparent), transparent),
+  radial-gradient(closest-side at 70% 62%, color-mix(in srgb, var(--sun) 45%, transparent), transparent), radial-gradient(closest-side at 55% 25%, color-mix(in srgb, var(--brand-soft) 90%, transparent), transparent);
   filter: blur(18px); animation: th-drift 3.2s ease-in-out infinite alternate; will-change: transform }
-.th-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.65) 50%, transparent 65%);
+.th-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.32) 50%, transparent 65%);
   transform: translateX(-100%); animation: th-sheen 1.8s ease-in-out infinite; will-change: transform }
 @keyframes th-drift { from { transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1) } to { transform: translate3d(6%, 5%, 0) rotate(18deg) scale(1.12) } }
 @keyframes th-sheen { to { transform: translateX(100%) } }
 .pr-wide img.th-wait { opacity: 0; transform: scale(1.03) }
 .pr-wide img.th-wait.th-in { opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1) }
 .pr-wide .th-glow:has(+ img.th-in)::before, .pr-wide .th-glow:has(+ img.th-in)::after { animation: none; opacity: 0; transition: opacity .6s } /* landed: the lights rest */
-html[data-theme="dark"] .th-glow { background: #1a2133 }
-html[data-theme="dark"] .th-glow::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.08) 50%, transparent 65%) }
+html[data-theme="dark"] .th-glow::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.04) 50%, transparent 65%) }
 @media (prefers-reduced-motion: reduce) { .th-glow::before, .th-glow::after { animation: none } .pr-wide img.th-wait { transform: none } }
 .pr-head { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 10px; color: #0B0F19; text-align: center; font-family: var(--nf-tinos), "Times New Roman", serif; background: #fff; overflow: hidden }
 .pr-head b { font-size: 10px; letter-spacing: .05em; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }

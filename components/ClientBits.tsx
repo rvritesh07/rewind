@@ -58,12 +58,14 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   const path = tap ?? real; const go = (h: string) => () => setTap(h);
   return (
     <nav className="bnav" aria-label="App">
-      {/* Home alone is fetched ahead (once, kept a few minutes): coming back to it is the tap students make most, and
+      {/* the other tabs fetch only their loading screen ahead (Next's default for a page built per visit: the layout and
+          loading.tsx, not the page), so a tap switches at once instead of waiting ~0.3 s for the server first */}
+      {/* Home is fetched ahead in full (once, kept a few minutes): coming back to it is the tap students make most, and
           its loading screen flashed every time */}
       <NextLink href="/" prefetch onClick={go("/")} className={path === "/" ? "on" : ""}><IHome />{t.home}</NextLink>
-      <Link href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</Link>
-      <Link href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</Link>
-      <Link href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</Link>
+      <NextLink href="/papers" onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</NextLink>
+      <NextLink href="/saved" onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</NextLink>
+      <NextLink href="/upload" onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</NextLink>
     </nav>
   );
 }
