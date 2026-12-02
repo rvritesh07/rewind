@@ -75,6 +75,9 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   // admin: where a batch of papers is from, for the ones that don't print their university / board (most college papers)
   const [from, setFrom] = useState(""); const [bodyList, setBodyList] = useState<{ id: string; name: string }[]>([]);
   const fromRef = useRef(""); fromRef.current = bodyList.find((b) => b.name === from)?.id || "";
+  // admin: dropped papers wait here until Start, so "From" can be set first (it used to start at once, before it was picked)
+  const [go, setGo] = useState(!admin);
+  const start = () => { const id = fromRef.current; setJobs((j) => j.map((x) => (x.state === "wait" ? { ...x, bodyId: id || undefined } : x))); setGo(true); };
   useEffect(() => {
     if (!admin) return; // (supabase() here is the sign-in client only; the catalogue comes from lib/db/client)
     db.from("bodies").select("id,name,short_name").eq("active", true).order("name").then(({ data }) =>
@@ -120,6 +123,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
     if (imgs.length) nj.push(newJob({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos · one paper`, kind: "images", files: imgs.slice(0, 40) }));
     const other = files.filter((f) => !isZip(f) && !isPdf(f.name, f.type) && !isImg(f.name, f.type)).length;
     if (other) nj.push(newJob({ name: `${other} other file${other > 1 ? "s" : ""}`, kind: "pdf", state: "error", msg: "Only PDFs, photos" + (admin ? " or ZIPs" : "") }));
+    if (admin && nj.some((x) => x.state === "wait")) setGo(false);
     setJobs((j) => [...j, ...nj]);
   };
   // files handed over from admin "Add papers" (dropped there first)
@@ -192,14 +196,14 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
     } finally { clearInterval(creep); xhrs.current.delete(job.key); }
   }, [admin, sb, patch]);
 
-  useEffect(() => { // start waiting jobs, up to LIMIT at a time
-    if (!session) return;
+  useEffect(() => { // start waiting jobs, up to LIMIT at a time (admin: once Start is pressed)
+    if (!session || !go) return;
     const free = LIMIT - running.current.size; if (free <= 0) return;
     for (const job of jobs.filter((j) => j.state === "wait" && !running.current.has(j.key)).slice(0, free)) {
       running.current.add(job.key);
       run(job, session.access_token).finally(() => { running.current.delete(job.key); setJobs((j) => [...j]); });
     }
-  }, [jobs, session, run, LIMIT]);
+  }, [jobs, session, run, LIMIT, go]);
 
   const sum = useMemo(() => {
     const c = { all: jobs.length, done: 0, published: 0, review: 0, duplicate: 0, error: 0, cancelled: 0, received: 0 };
@@ -242,6 +246,10 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         <input list="up-bodies" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="University / board, if the papers don't print it" />
         <datalist id="up-bodies">{bodyList.map((b) => <option key={b.id} value={b.name} />)}</datalist>
         {from && !fromRef.current && <small>Pick one from the list</small>}</label>}
+      {admin && !go && jobs.some((j) => j.state === "wait") && (
+        <button type="button" className="btn btn-primary up-start" onClick={start} disabled={!!from && !fromRef.current}>
+          Start {jobs.filter((j) => j.state === "wait").length} paper{jobs.filter((j) => j.state === "wait").length === 1 ? "" : "s"}{fromRef.current ? ` · ${from.replace(/\s*\(.*\)$/, "")}` : ""}
+        </button>)}
 
       {admin && sum.all > 1 && (
         <div className="up-sum">

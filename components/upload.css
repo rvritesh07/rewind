@@ -105,3 +105,4 @@
 
 /* the camera scanner is for phones and tablets */
 @media (hover: hover) and (pointer: fine) { .up-scan { display: none } }
+.up-start { justify-self: start; min-height: 44px }
