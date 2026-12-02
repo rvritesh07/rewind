@@ -3,7 +3,8 @@ import ShareButton from "@/components/ShareButton";
 import AiHelper from "@/components/AiHelper";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { d1One } from "@/lib/d1";
 import PaperCard from "@/components/PaperCard";
 import { BackButton, PaperBar, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
@@ -46,7 +47,12 @@ export default async function PaperPage(
   const searchParams = await props.searchParams;
   const params = await props.params;
   const p = await getPaper(params.id);
-  if (!p) notFound();
+  if (!p) {
+    // a copy merged into another (scripts/dupes.ts): its address forwards to the paper kept. One read, only for papers not found.
+    const m = /^[0-9a-f-]{36}$/.test(params.id) ? await d1One<{ to_id: string }>("SELECT to_id FROM paper_merges WHERE from_id = ?", [params.id]).catch(() => null) : null;
+    if (m?.to_id) permanentRedirect(`/paper/${m.to_id}`);
+    notFound();
+  }
   const lang = await getLang();const t = DICT[lang];
   const P = listPaths(unpackFacets(await getFacetsPacked()));
   const toList = (ids: { body: string; program?: string }) => P.path(ids) || `/papers?body=${ids.body}${ids.program ? `&program=${ids.program}` : ""}`;

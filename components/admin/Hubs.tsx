@@ -11,6 +11,7 @@ import ToSplit from "./ToSplit";
 import Requests from "./Requests";
 import AiDone from "./AiDone";
 import Feedback from "./Feedback";
+import Duplicates from "./Duplicates";
 import SmartUpload from "../SmartUpload";
 import CombinedUpload from "./CombinedUpload";
 import Catalog from "./Catalog";
@@ -29,7 +30,7 @@ const useView = <K extends string>(keys: readonly K[], first: K): [K, (k: K) => 
   return [v, set];
 };
 
-const INBOX = ["check", "ai", "split", "requests", "feedback", "failed", "history"] as const;
+const INBOX = ["check", "ai", "split", "dupes", "requests", "feedback", "failed", "history"] as const;
 type InboxView = (typeof INBOX)[number];
 export function InboxHub({ role }: { role: string }) {
   const [view, setView] = useView<InboxView>(INBOX, "check");
@@ -48,12 +49,12 @@ export function InboxHub({ role }: { role: string }) {
     count(); addEventListener("rw:inbox", count); return () => removeEventListener("rw:inbox", count);
   }, []);
   const full = role === "owner" || role === "admin";
-  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["requests", "Requests", n.requests], ["feedback", "Feedback"], ["failed", "Failed", n.failed], ["history", "History"]] as const)
-    .filter(([k]) => full || (k !== "split" && k !== "feedback"));
+  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["dupes", "Duplicates"], ["requests", "Requests", n.requests], ["feedback", "Feedback"], ["failed", "Failed", n.failed], ["history", "History"]] as const)
+    .filter(([k]) => full || (k !== "split" && k !== "feedback" && k !== "dupes"));
   return (
     <div style={{ display: "grid", gap: 14 }}>
       <Seg list={list} value={view} set={setView} label="Inbox" />
-      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "requests" ? <Requests /> : view === "feedback" ? <Feedback />
+      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "dupes" ? <Duplicates /> : view === "requests" ? <Requests /> : view === "feedback" ? <Feedback />
         : view === "failed" ? <Inbox key="failed" statuses={["error"]} /> : <Inbox key="history" statuses={["published", "rejected", "skipped"]} />}
     </div>
   );

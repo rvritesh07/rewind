@@ -4,6 +4,8 @@
 // signature from the set so 11,000 papers can be paired up quickly (lsh), and only likely pairs are compared exactly.
 // Used by scripts/dupes.ts (the whole catalogue) and the upload route (a new paper against its university's papers).
 
+/** The printed words of a typed-out paper (its stored JSON): question, title and note text, no field names. */
+export const textOf = (json: string) => [...json.matchAll(/"(?:text|title|note)"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\n/g, " ")).join(" ");
 /** Lowercase words only: numbering, punctuation, marks and spacing differ between copies, the wording doesn't. */
 export function words(text: string): string[] {
   return text.toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").split(" ")

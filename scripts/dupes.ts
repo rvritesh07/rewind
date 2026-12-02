@@ -10,8 +10,9 @@
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { d1All, d1Batch } from "../lib/d1";
-import { lsh, overlap, pieces, signature, verdict, type Side } from "../lib/dupes";
+import { lsh, overlap, pieces, signature, textOf, verdict, type Side } from "../lib/dupes";
 import { readFile } from "./siteFiles";
+import { mergePaper } from "../lib/mergePaper";
 
 async function main() {
   const DRY = process.argv.includes("--dry");
@@ -32,10 +33,9 @@ async function main() {
 
   // text of each paper: the typed-out version first, else the readers' text
   const text = new Map<string, string>();
-  const strings = (json: string) => [...json.matchAll(/"(?:text|title|note)"\s*:\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1].replace(/\\n/g, " ")).join(" ");
   for (let a = 0; ; ) {
     const page = await d1All<{ rid: number; id: string; content: string }>("SELECT rowid AS rid, id, content FROM papers WHERE published AND content IS NOT NULL AND rowid > ? ORDER BY rowid LIMIT 200", [a]);
-    if (!page.length) break; for (const r of page) text.set(r.id, strings(r.content)); a = page[page.length - 1].rid;
+    if (!page.length) break; for (const r of page) text.set(r.id, textOf(r.content)); a = page[page.length - 1].rid;
   }
   try {
     for (let a = 0; ; ) {
@@ -83,13 +83,7 @@ async function main() {
     report.push({ verdict: pr.verdict, score: pr.score, how: pr.how, keep: `${keep.title} (${keep.id})`, drop: `${drop.title} (${drop.id})` });
     if (pr.verdict === "same" && merged < MAX_MERGES) {
       merged++; gone.add(drop.id);
-      if (!DRY) await d1Batch([
-        { sql: "UPDATE papers SET published = 0 WHERE id = ?", params: [drop.id] },
-        { sql: "INSERT OR REPLACE INTO paper_merges (from_id, to_id, score, how) VALUES (?, ?, ?, ?)", params: [drop.id, keep.id, pr.score, pr.how] },
-        { sql: "UPDATE paper_merges SET to_id = ? WHERE to_id = ?", params: [keep.id, drop.id] },
-        { sql: "INSERT OR IGNORE INTO saved_papers (user_id, paper_id, created_at) SELECT user_id, ?, created_at FROM saved_papers WHERE paper_id = ?", params: [keep.id, drop.id] },
-        { sql: "DELETE FROM saved_papers WHERE paper_id = ?", params: [drop.id] },
-      ]);
+        if (!DRY) await mergePaper(keep.id, drop.id, pr.score, pr.how);
     } else if (pr.verdict === "check" || pr.verdict === "same") {
       const [a, b] = [keep.id, drop.id]; if (done.has(`${a}|${b}`) || done.has(`${b}|${a}`)) continue;
       toCheck++;

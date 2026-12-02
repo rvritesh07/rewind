@@ -8,6 +8,8 @@ import { NextResponse } from "next/server";
 import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { coreClient } from "@/lib/coreDb";
+import { d1All } from "@/lib/d1";
+import { overlap, pieces, textOf, verdict } from "@/lib/dupes";
 import { deletePaperFiles } from "@/lib/paperFiles";
 import { parsePaper, scoreContent } from "@/lib/rebuild/parse";
 import { aiEnabled, findFigures, readWithAI } from "@/lib/rebuild/ai";
@@ -181,6 +183,9 @@ export async function POST(req: Request) {
   const summary = summary0();
   function summary0() { return { where: [id.bodyLabel, id.programName, id.subjectName, id.year, id.variant !== "Main exam" ? id.variant : null].filter(Boolean).join(" · "), questions: q.questions, score: q.score, figures: JSON.stringify(content!.sections).split('"src":').length - 1 }; }
   if (good) {
+    // the same paper under another name (a different subject spelling or course): already on the site
+    const twin = id.body_id && id.year ? await sameAs(id.body_id, id.year, id.variant, id.language, content).catch(() => null) : null;
+    if (twin) return J({ status: "duplicate", paperId: twin, ...summary });
     try {
       const subject_id = await ensureCatalog(sb, id);
       const row = { subject_id, year: id.year, variant: id.variant, language: id.language, content, origin: "upload", verified: false, uploaded_by: uid, ...(filePath ? { file_path: filePath, file_size: fileSize || null } : {}) };
@@ -246,6 +251,20 @@ async function ensureCatalog(sb: SupabaseClient, id: Identity): Promise<string> 
 }
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status });
+
+/** A published paper at the same university / board, year, set and language with nearly the same printed text
+ *  (lib/dupes): the upload is that paper again. Reads only that university's papers of that year. */
+async function sameAs(bodyId: string, year: number, variant: string, language: string, c: PaperContent): Promise<string | null> {
+  const mine = pieces(textOf(JSON.stringify(c))); if (mine.size < 40) return null;
+  const rows = await d1All<{ id: string; variant: string; language: string; content: string | null; text: string | null }>(
+    `SELECT p.id, p.variant, p.language, p.content, t.text FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
+     LEFT JOIN paper_text t ON t.id = p.id WHERE g.body_id = ? AND p.year = ? AND p.published LIMIT 400`, [bodyId, year]);
+  for (const r of rows) {
+    const body = r.content ? textOf(r.content) : r.text || ""; const theirs = pieces(body);
+    if (verdict({ id: "", body_id: bodyId, year, variant, language, pieces: mine.size }, { id: r.id, body_id: bodyId, year, variant: r.variant, language: r.language, pieces: theirs.size }, overlap(mine, theirs)) === "same") return r.id;
+  }
+  return null;
+}
 
 /** Where this student's latest published upload was filed: university and course (three small lookups by id). */
 async function lastPlace(sb: SupabaseClient, uid: string): Promise<{ body_id: string; program: string | null } | null> {
