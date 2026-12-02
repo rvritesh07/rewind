@@ -1,4 +1,5 @@
 "use client";
+import { veil } from "./RouteVeil";
 import { db } from "@/lib/db/client";
 import SignInFlow from "./auth/SignInFlow";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
@@ -129,7 +130,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   useEffect(() => { nextPath(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // just signed in (password, Google, or an email link): straight to where they were going, else the home page.
   // Opening this page while already signed in still shows the account.
-  useEffect(() => { if (user && mode !== "reset" && mode !== "change") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user && mode !== "reset" && mode !== "change") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } veil(n || "/"); router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;

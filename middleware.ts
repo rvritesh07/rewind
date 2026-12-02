@@ -15,6 +15,8 @@ export async function middleware(req: NextRequest) {
   // a preview of the next version (dev-rewind-site.…workers.dev, made by site-preview.yml): works like the real site,
   // but search engines never index it
   if (/^[a-z0-9-]+-rewind-site\./.test(host)) { const res = NextResponse.next(); res.headers.set("x-robots-tag", "noindex, nofollow"); return res; }
+  // the site check (uptime.yml) opens pages here on purpose: Bot Fight Mode on rewindpyq.com stops GitHub's machines
+  if (host.endsWith(".workers.dev") && req.headers.get("x-site-check")) { const res = NextResponse.next(); res.headers.set("x-robots-tag", "noindex, nofollow"); return res; }
   if (host.endsWith(".workers.dev") && req.method === "GET" && !pathname.startsWith("/api/") && pathname !== "/moved.html" && pathname !== "/robots.txt") {
     if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram/i.test(ua)) return NextResponse.redirect(`https://rewindpyq.com${pathname}${req.nextUrl.search}`, 301);
     const u = req.nextUrl.clone(); u.pathname = "/moved.html"; u.search = `?to=${encodeURIComponent(pathname + req.nextUrl.search)}`;

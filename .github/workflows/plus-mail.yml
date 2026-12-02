@@ -11,4 +11,4 @@ jobs:
       - env: { KEY: "${{ secrets.DATA_SYNC_KEY }}" }
         run: |
           K=$(printf '%s' "$KEY" | tr -d '[:space:]'); echo "::add-mask::$K"
-          curl -sS -X POST -H "authorization: Bearer $K" -w '\nstatus %{http_code}\n' https://rewindpyq.com/api/cron/plus-mail
+          curl -sS -X POST -H "authorization: Bearer $K" -w '\nstatus %{http_code}\n' https://rewind-site.rkritesh2580.workers.dev/api/cron/plus-mail

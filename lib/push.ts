@@ -65,15 +65,10 @@ export async function turnOn(token?: () => Promise<string | undefined>): Promise
   if (p !== "granted") return "dismissed"; // the box was closed, or Chrome only showed its small bell
   const tk = await token?.().catch(() => undefined);
   if (!tk) return "signin"; // notifications are per account: allowed now, linked as soon as they sign in
-  // "on" only when one really arrives: the server sends "Notifications are on" and the app's worker reports it.
-  // Allowed but nothing arrives within ~12 s = the phone itself is hiding the browser's notifications.
-  const arrived = new Promise<boolean>((res) => {
-    const t = setTimeout(() => { navigator.serviceWorker.removeEventListener("message", f); res(false); }, 12_000);
-    const f = (e: MessageEvent) => { if (e.data?.type === "push-hello") { clearTimeout(t); navigator.serviceWorker.removeEventListener("message", f); res(true); } };
-    navigator.serviceWorker.addEventListener("message", f); navigator.serviceWorker.startMessages();
-  });
-  if (!(await subscribe(tk, true).catch(() => false))) return "failed";
-  return (await arrived) ? "on" : "hidden";
+  // no test notification any more: a "Notifications are on" push the moment they're switched on read as a real update.
+  // The first real message is the one about their paper.
+  if (!(await subscribe(tk).catch(() => false))) return "failed";
+  return "on";
 }
 /** Switch off for this phone: stop the subscription here and on the server. */
 export async function turnOff() {

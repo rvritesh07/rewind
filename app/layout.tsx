@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import AiFab from "@/components/AiFab";
 import UploadNotices from "@/components/UploadNotices";
@@ -14,6 +15,7 @@ import { BottomNav } from "@/components/ClientBits";
 import StatusBox from "@/components/StatusBox";
 import ErrorReport from "@/components/ErrorReport";
 import AskNps from "@/components/AskNps";
+import RouteVeil from "@/components/RouteVeil";
 import Outage from "@/components/Outage";
 import AppShell from "@/components/AppShell";
 import Clarity from "@/components/Clarity";
@@ -67,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AiFab lang={lang} />
             <UploadNotices />
             <PushPrompt lang={lang} />
-            <AppShell /><Clarity /><ErrorReport /><AskNps lang={lang} /><HumanGate /><StatusBox /><Outage />
+            <AppShell /><Clarity /><ErrorReport /><AskNps lang={lang} /><Suspense fallback={null}><RouteVeil /></Suspense><HumanGate /><StatusBox /><Outage />
         </>
       </body>
     </html>

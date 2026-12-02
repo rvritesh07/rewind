@@ -9,13 +9,27 @@ type Front = { serve(req: Request, vars: Record<string, string>): Promise<Respon
 type Env = Record<string, unknown> & { HEAVY_APP: Front; HEAVY_VIA?: string };
 const HEAVY = /^\/api\/(upload|ai\/upload|admin\/bundle|admin\/crawl|admin\/retype|cron\/crawl)(\/|$)/;
 
+// a paper card's picture that hasn't been drawn yet: the container draws it now (app/api/thumb-draw) instead of the card
+// waiting for the next GitHub run
+const THUMB = /^\/api\/thumb\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const strings = (env: Env) => Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => typeof e[1] === "string"));
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext) {
-    if (env.HEAVY_VIA === "container" && HEAVY.test(new URL(req.url).pathname)) {
-      const vars = Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => typeof e[1] === "string"));
-      const r = await env.HEAVY_APP.serve(req, vars);
+    const path = new URL(req.url).pathname;
+    if (env.HEAVY_VIA === "container" && HEAVY.test(path)) {
+      const r = await env.HEAVY_APP.serve(req, strings(env));
       const out = new Response(r.body, r); out.headers.set("x-served-by", "heavy"); return out;
     }
-    return site.fetch(req, env, ctx);
+    const res = await site.fetch(req, env, ctx);
+    const m = THUMB.exec(path);
+    if (m && res.status === 404 && env.HEAVY_VIA === "container" && typeof env.DATA_SYNC_KEY === "string") {
+      try {
+        const draw = new Request(new URL(`/api/thumb-draw/${m[1]}`, req.url), { method: "POST", headers: { "x-sync-key": env.DATA_SYNC_KEY.trim() } });
+        const r = await env.HEAVY_APP.serve(draw, strings(env));
+        if (r.ok) return new Response(r.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable", "x-served-by": "heavy" } });
+      } catch (e) { console.error("thumb draw", (e as Error).message); }
+    }
+    return res;
   },
 };

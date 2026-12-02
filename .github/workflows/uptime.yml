@@ -30,7 +30,7 @@ jobs:
           for path in "/" "/papers" "/papers?q=physics" "/api/status" "/sitemap.xml"; do
             ok=""
             for try in 1 2; do
-              code=$(curl -s -o /tmp/body -w "%{http_code}" --max-time 25 "$SITE$path" || echo 000)
+              code=$(curl -s -o /tmp/body -w "%{http_code}" --max-time 25 -H "x-site-check: 1" "$SITE$path" || echo 000)
               if [ "$code" = "200" ] && [ "$(wc -c </tmp/body)" -gt 10 ] && ! grep -q '"ok":false' /tmp/body; then ok=1; break; fi
               sleep 20
             done
