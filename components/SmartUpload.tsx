@@ -1,5 +1,5 @@
 "use client";
-import { db } from "@/lib/db/client";
+import { fetchAll } from "./admin/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import Link from "@/components/Link";
@@ -73,16 +73,23 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card
   const [scanning, setScanning] = useState(false);
   // admin: where a batch of papers is from, for the ones that don't print their university / board (most college papers)
-  const [from, setFrom] = useState(""); const [bodyList, setBodyList] = useState<{ id: string; name: string }[]>([]);
-  const fromRef = useRef(""); fromRef.current = bodyList.find((b) => b.name === from)?.id || "";
+  type B = { id: string; name: string; short_name: string | null; category_id: string };
+  const [cats, setCats] = useState<{ id: string; name: string }[]>([]); const [bodyList, setBodyList] = useState<B[]>([]);
+  const [cat, setCat] = useState(""); const [q, setQ] = useState(""); const [fromId, setFromId] = useState("");
+  const fromRef = useRef(""); fromRef.current = fromId;
+  const fromName = bodyList.find((b) => b.id === fromId)?.name || "";
+  const inCat = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return bodyList.filter((b) => b.category_id === cat && (!t || b.name.toLowerCase().includes(t) || (b.short_name || "").toLowerCase().includes(t)));
+  }, [bodyList, cat, q]);
   // admin: dropped papers wait here until Start, so "From" can be set first (it used to start at once, before it was picked)
   const [go, setGo] = useState(!admin);
   const start = () => { const id = fromRef.current; setJobs((j) => j.map((x) => (x.state === "wait" ? { ...x, bodyId: id || undefined } : x))); setGo(true); };
-  useEffect(() => {
-    if (!admin) return; // (supabase() here is the sign-in client only; the catalogue comes from lib/db/client)
-    db.from("bodies").select("id,name,short_name").eq("active", true).order("name").then(({ data }) =>
-      setBodyList(((data || []) as { id: string; name: string; short_name: string | null }[]).map((b) => ({ id: b.id, name: b.short_name ? `${b.name} (${b.short_name})` : b.name }))), () => {});
-  }, [admin]);
+  useEffect(() => { // the site's own lists: boards, entrance exams, universities, govt jobs… and what's in each
+    if (!admin || !sb) return;
+    Promise.all([fetchAll<{ id: string; name: string }>(sb, "categories", "id,name", "sort"), fetchAll<B>(sb, "bodies", "id,name,short_name,category_id")])
+      .then(([c, b]) => { setCats(c); setBodyList(b); setCat((x) => x || c.find((k) => /univers/i.test(k.name))?.id || c[0]?.id || ""); }).catch(() => {});
+  }, [admin, sb]);
   useEffect(() => { try { localStorage.removeItem("rw-up-body"); } catch { /* private mode */ } }, []); // the old "which university" choice, no longer asked
   useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
@@ -242,13 +249,21 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files, scanned: true })]);
       }} />}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
-      {admin && <label className="up-from"><span>From</span>
-        <input list="up-bodies" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="University / board, if the papers don't print it" />
-        <datalist id="up-bodies">{bodyList.map((b) => <option key={b.id} value={b.name} />)}</datalist>
-        {from && !fromRef.current && <small>Pick one from the list</small>}</label>}
+      {admin && <div className="up-from" role="group" aria-label="Where these papers are from">
+        <span>From</span>
+        <div className="up-from-pick">
+          <select value={cat} onChange={(e) => { setCat(e.target.value); setFromId(""); setQ(""); }} aria-label="Type">{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the list" />
+          <select value={fromId} onChange={(e) => setFromId(e.target.value)} aria-label="University, board or exam">
+            <option value="">{inCat.length ? `Choose (${inCat.length})` : "Nothing matches"}</option>
+            {inCat.map((b) => <option key={b.id} value={b.id}>{b.short_name ? `${b.name} (${b.short_name})` : b.name}</option>)}
+          </select>
+        </div>
+        <small>Used only for papers that don't print it themselves.</small>
+      </div>}
       {admin && !go && jobs.some((j) => j.state === "wait") && (
-        <button type="button" className="btn btn-primary up-start" onClick={start} disabled={!!from && !fromRef.current}>
-          Start {jobs.filter((j) => j.state === "wait").length} paper{jobs.filter((j) => j.state === "wait").length === 1 ? "" : "s"}{fromRef.current ? ` · ${from.replace(/\s*\(.*\)$/, "")}` : ""}
+        <button type="button" className="btn btn-primary up-start" onClick={start}>
+          Start {jobs.filter((j) => j.state === "wait").length} paper{jobs.filter((j) => j.state === "wait").length === 1 ? "" : "s"}{fromName ? ` · ${fromName}` : ""}
         </button>)}
 
       {admin && sum.all > 1 && (

@@ -17,7 +17,9 @@
 .up-keep { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--ink-2); justify-self: start }
 .up-keep input { width: 16px; height: 16px; accent-color: var(--brand) }
 .up-from { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; font-size: .88rem; color: var(--ink-2) }
-.up-from input { min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit }
+.up-from-pick { display: grid; grid-template-columns: minmax(120px, auto) minmax(90px, 1fr) minmax(0, 2fr); gap: 8px; min-width: 0 }
+.up-from :is(input, select) { min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit }
+@media (max-width: 640px) { .up-from-pick { grid-template-columns: 1fr 1fr } .up-from-pick select:last-child { grid-column: 1 / -1 } }
 .up-from small { grid-column: 2; color: var(--ink-3) }
 
 .up-sum { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px }
