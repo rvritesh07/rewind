@@ -18,12 +18,13 @@ export type Email = {
   kind: Kind;
   subject: string;
   preheader: string; // the grey line inboxes show after the subject
-  hero: string; // a render in /public/email (1160x696 PNG on the sheet colour, edges fading out)
-  heroAlt: string;
+  hero?: string; // a render in /public/email (1160x696 PNG on the sheet colour, edges fading out); none on code emails
+  heroAlt?: string;
   status: string; // what happened, in a pill above the headline: "Payment received · ₹29"
   done?: boolean; // a tick in the pill
   title: [plain: string, italic?: string]; // the second part is set in italics
   lines: string[];
+  code?: { value: string; label: string; expires: string }; // a one-time code, big and alone, like Google's own
   perks?: { title: string; items: Row[] }; // what you get (welcome, Plus)
   rowsHead?: Row; // a heading for the facts card: ["Receipt", date]
   rows?: Row[]; // the facts card
@@ -43,6 +44,12 @@ ${head}${e.rows.map(([k, v], i) => `<tr><td style="padding:${i ? 13 : 17}px 22px
 ${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="padding:${i ? 14 : 12}px 0 ${i === e.perks!.items.length - 1 ? 20 : 0}px 22px">${tick(20)}</td><td style="padding:${i ? 14 : 12}px 22px ${i === e.perks!.items.length - 1 ? 20 : 0}px 10px;text-align:left;font:14px/1.5 ${SANS};color:${C.ink2}"><b style="display:block;font:600 15px/1.4 ${SANS};color:${C.ink}">${esc(k)}</b>${esc(t)}</td></tr>`).join("\n")}</table>` : "";
   const cta = e.cta ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:34px auto 0"><tr><td style="background:${C.btn};border-radius:99px">
 <a href="${esc(e.cta.url)}" style="display:inline-block;padding:16px 30px;font:600 15px ${SANS};color:${C.btnInk};text-decoration:none;border-radius:99px">${esc(e.cta.label)}</a></td></tr></table>` : "";
+  // the digits are one plain run of text, so Gmail recognises the code (its "Copy code" card) and phones can copy it
+  const code = e.code ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:28px auto 0;background:${C.card};border:1px solid ${C.line};border-radius:18px;border-collapse:separate"><tr><td align="center" style="padding:18px 34px 20px">
+<p style="margin:0;font:600 12px ${SANS};letter-spacing:1.2px;text-transform:uppercase;color:${C.ink3}">${esc(e.code.label)}</p>
+<p style="margin:8px 0 0;padding-left:9px;font:700 40px/1.15 ${SANS};letter-spacing:9px;color:${C.ink};font-variant-numeric:tabular-nums">${esc(e.code.value)}</p>
+</td></tr></table>
+<p style="margin:14px 0 0;font:13.5px ${SANS};color:${C.ink3}">${esc(e.code.expires)}</p>` : "";
   const note = e.note ? `<p style="margin:22px auto 0;max-width:420px;text-align:center;font:13px/1.65 ${SANS};color:${C.ink3}">${esc(e.note)}</p>` : "";
   const sign = e.sign ? `<p style="margin:30px 0 0;text-align:center;font:italic 19px ${SERIF};color:${C.ink2}">${esc(e.sign)}</p>` : "";
   const [t1, t2] = e.title;
@@ -54,12 +61,12 @@ ${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="paddi
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page}"><tr><td align="center" style="padding:28px 10px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:${C.sheet};border-radius:24px;overflow:hidden">
 <tr><td align="center" style="padding:26px 24px 0"><img src="${base}/icons/icon-192.png" width="24" height="24" alt="" style="vertical-align:middle;border-radius:6px"> <span style="vertical-align:middle;font:700 16px ${SANS};color:${C.ink};letter-spacing:-.3px">rewind<span style="color:#E5484D">.</span></span></td></tr>
-<tr><td><img src="${base}/email/${e.hero}" width="580" height="348" alt="${esc(e.heroAlt)}" style="display:block;width:100%;height:auto;border:0"></td></tr>
-<tr><td class="px" align="center" style="padding:30px 44px 46px">
+${e.hero ? `<tr><td><img src="${base}/email/${e.hero}" width="580" height="348" alt="${esc(e.heroAlt || "")}" style="display:block;width:100%;height:auto;border:0"></td></tr>` : ""}
+<tr><td class="px" align="center" style="padding:${e.hero ? 30 : 40}px 44px 46px">
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto 18px"><tr><td style="background:${C.card};border:1px solid ${C.line};border-radius:99px;padding:7px 15px 7px ${e.done ? 8 : 15}px;font:600 13.5px ${SANS};color:${C.ink};white-space:nowrap">${e.done ? `${tick(18)}&nbsp; ` : ""}${esc(e.status)}</td></tr></table>
 <h1 class="h1" style="margin:0 0 18px;font:400 42px/1.08 ${SERIF};color:${C.ink};letter-spacing:-.6px">${esc(t1)}${t2 ? ` <i>${esc(t2)}</i>` : ""}</h1>
 ${e.lines.map((l) => `<p style="margin:0 auto 12px;max-width:440px;font:16px/1.65 ${SANS};color:${C.ink2}">${esc(l)}</p>`).join("\n")}
-${rows}${perks}${cta}${note}${sign}
+${code}${rows}${perks}${cta}${note}${sign}
 </td></tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px"><tr><td align="center" style="padding:30px 30px 10px;font:12.5px/1.8 ${SANS};color:${C.ink3}">
 <span style="font:italic 18px ${SERIF};color:${C.ink2}">Every previous year paper, in one place.</span><br>
@@ -72,7 +79,7 @@ ${esc(`${SITE.name} · ${SITE.address}`)}${e.kind === "essential" ? `<br><span s
 
 /** The same email as plain text (some inboxes and every spam filter like having both). */
 export function renderText(e: Email, unsub = `${SITE.url}/account`): string {
-  return [e.status, "", e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.rows || []).map(([k, v]) => `${k}: ${v}`), ...(e.perks ? ["", `${e.perks.title}:`, ...e.perks.items.map(([k, t]) => `• ${k}. ${t}`)] : []),
+  return [e.status, "", e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.code ? ["", `${e.code.label}: ${e.code.value}`, e.code.expires] : []), ...(e.rows || []).map(([k, v]) => `${k}: ${v}`), ...(e.perks ? ["", `${e.perks.title}:`, ...e.perks.items.map(([k, t]) => `• ${k}. ${t}`)] : []),
     ...(e.cta ? ["", `${e.cta.label}: ${e.cta.url}`] : []), ...(e.note ? ["", e.note] : []), ...(e.sign ? ["", e.sign] : []), "", "—", `${SITE.name} · ${SITE.url}`, e.why, `Unsubscribe: ${unsub}`].join("\n");
 }
 
@@ -177,27 +184,29 @@ export const welcome = (o: { name?: string | null }): Email => ({
   sign: "— Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
-export const confirmEmail = (o: { link: string }): Email => ({
-  kind: "essential", ...hero("confirm-email", "A sealed envelope"),
-  subject: "Confirm your email to finish signing up", preheader: "One tap and your Rewind account is ready.",
-  status: "One step left", title: ["One tap and", "you're in."], lines: ["Confirm this is your email address to finish creating your Rewind account."],
-  cta: { label: "Confirm my email", url: o.link }, note: `Button not working? Copy this link into your browser: ${o.link}`,
-  why: "You're getting this because this email was used to sign up for Rewind. Not you? You can ignore it.",
-});
-export const signInLink = (o: { link: string }): Email => ({
-  kind: "essential", ...hero("sign-in", "A key"),
-  subject: "Your Rewind sign-in link", preheader: "It works once, for the next hour.",
-  status: "Sign-in link", title: ["Here's your", "way back in."], lines: ["Tap below to sign in. The link works once, for the next hour."],
-  cta: { label: "Sign in to Rewind", url: o.link }, note: `Didn't ask for this? Ignore it and nothing changes. Button not working? ${o.link}`,
-  why: "You're getting this because someone asked to sign in to Rewind with this email.",
-});
-export const resetPassword = (o: { link: string }): Email => ({
-  kind: "essential", ...hero("reset-password", "An open padlock and a key"),
-  subject: "Reset your Rewind password", preheader: "Choose a new password in under a minute.",
-  status: "Password reset", title: ["Let's get you", "back in."], lines: ["Tap below to choose a new password. If you didn't ask for this, ignore this email and your password stays the same."],
-  cta: { label: "Choose a new password", url: o.link }, note: `Button not working? Copy this link into your browser: ${o.link}`,
-  why: "You're getting this because a password reset was asked for on this email.",
-});
+// ---- one-time codes (sign up, sign in, password reset): the code in the subject too, so a phone's notification shows it
+const CODE = {
+  en: {
+    label: "Your verification code", expires: "Expires in 10 minutes. Works once.", note: "Never share this code. Didn't ask for it? Ignore this email and nothing changes.",
+    signup: { subject: (c: string) => `${c} is your Rewind verification code`, status: "Verify your email", title: ["Almost", "there."], line: "Enter this code on Rewind to verify your email and finish signing up.", why: "You're getting this because this email was used to sign up for Rewind." },
+    magic: { subject: (c: string) => `${c} is your Rewind sign-in code`, status: "Sign-in code", title: ["Your way", "back in."], line: "Enter this code on Rewind to sign in.", why: "You're getting this because someone asked to sign in to Rewind with this email." },
+    recovery: { subject: (c: string) => `${c} is your Rewind password reset code`, status: "Password reset", title: ["Choose a new", "password."], line: "Enter this code on Rewind to choose a new password. Your current one keeps working until you do.", why: "You're getting this because a password reset was asked for on this email." },
+  },
+  hi: {
+    label: "आपका वेरिफ़िकेशन कोड", expires: "10 मिनट तक, सिर्फ़ एक बार चलेगा।", note: "यह कोड किसी से शेयर न करें। अगर आपने नहीं माँगा, तो इस ईमेल को अनदेखा करें।",
+    signup: { subject: (c: string) => `${c} आपका Rewind वेरिफ़िकेशन कोड है`, status: "ईमेल वेरिफ़ाई करें", title: ["बस एक", "कदम।"], line: "ईमेल वेरिफ़ाई करके साइन अप पूरा करने के लिए यह कोड Rewind पर डालें।", why: "यह ईमेल इसलिए आया क्योंकि इस पते से Rewind पर साइन अप किया गया।" },
+    magic: { subject: (c: string) => `${c} आपका Rewind साइन-इन कोड है`, status: "साइन-इन कोड", title: ["आपका साइन-इन", "कोड।"], line: "साइन इन करने के लिए यह कोड Rewind पर डालें।", why: "यह ईमेल इसलिए आया क्योंकि इस पते से Rewind में साइन इन माँगा गया।" },
+    recovery: { subject: (c: string) => `${c} आपका Rewind पासवर्ड रीसेट कोड है`, status: "पासवर्ड रीसेट", title: ["नया पासवर्ड", "चुनें।"], line: "नया पासवर्ड चुनने के लिए यह कोड Rewind पर डालें। तब तक पुराना पासवर्ड चलता रहेगा।", why: "यह ईमेल इसलिए आया क्योंकि इस पते पर पासवर्ड रीसेट माँगा गया।" },
+  },
+};
+export const codeEmail = (o: { kind: "signup" | "magic" | "recovery"; code: string; hi?: boolean }): Email => {
+  const L = o.hi ? CODE.hi : CODE.en, k = L[o.kind];
+  return {
+    kind: "essential", subject: k.subject(o.code), preheader: `${L.label}: ${o.code}. ${L.expires}`,
+    status: k.status, title: k.title as [string, string], lines: [k.line],
+    code: { value: o.code, label: L.label, expires: L.expires }, note: L.note, why: k.why,
+  };
+};
 export const supportReply = (): Email => ({
   kind: "essential", ...hero("support", "A speech bubble and a paper plane"),
   subject: "We've got your message", preheader: "A real person will reply within 2 working days.",
@@ -218,8 +227,9 @@ export const SAMPLES: Record<string, Email> = {
   "upload-declined": uploadDeclined({ name: "Ritesh Kumar", title: "IMG_2041.jpg", reason: "Part of the page was cut off in the photo." }),
   "request-found": requestFound({ name: "Ritesh Kumar", title: "SKMU BCA Computer Graphics 2025", paperId: "x" }),
   welcome: welcome({ name: "Ritesh Kumar" }),
-  "confirm-email": confirmEmail({ link: "https://rewindpyq.com/verify?t=sample" }),
-  "sign-in": signInLink({ link: "https://rewindpyq.com/verify?t=sample" }),
-  "reset-password": resetPassword({ link: "https://rewindpyq.com/verify?t=sample" }),
+  "code-signup": codeEmail({ kind: "signup", code: "482913" }),
+  "code-sign-in": codeEmail({ kind: "magic", code: "482913" }),
+  "code-reset": codeEmail({ kind: "recovery", code: "482913" }),
+  "code-reset-hi": codeEmail({ kind: "recovery", code: "482913", hi: true }),
   support: supportReply(),
 };

@@ -3,17 +3,12 @@ import { SITE } from "@/lib/site";
 import { d1All, d1Run } from "@/lib/d1";
 import { macOf } from "@/lib/auth";
 import { same } from "@/lib/plusSign";
-import { confirmEmail, renderEmail, renderText, resetPassword, signInLink, type Email } from "@/lib/emailTemplates";
+import { codeEmail, renderEmail, renderText, type Email } from "@/lib/emailTemplates";
 
 // Rewind's emails to students (sign-in links, Plus, papers; designs in lib/emailTemplates) through Brevo. Needs BREVO_API_KEY and
 // MAIL_FROM (an address verified in Brevo) in Vercel's settings; without them email sign-in steps say so plainly.
 export const mailOn = () => Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
 
-const T = {
-  signup: { en: ["Confirm your email for Rewind", "Confirm your email", "Tap below to finish creating your Rewind account.", "Confirm email"], hi: ["Rewind के लिए अपना ईमेल कन्फ़र्म करें", "ईमेल कन्फ़र्म करें", "अपना Rewind अकाउंट बनाने के लिए नीचे टैप करें।", "ईमेल कन्फ़र्म करें"] },
-  magic: { en: ["Your Rewind sign-in link", "Sign in to Rewind", "Tap below to sign in. The link works once, for an hour.", "Sign in"], hi: ["आपका Rewind साइन-इन लिंक", "Rewind में साइन इन करें", "साइन इन करने के लिए नीचे टैप करें। लिंक एक बार, एक घंटे तक चलेगा।", "साइन इन"] },
-  recovery: { en: ["Reset your Rewind password", "Choose a new password", "Tap below to set a new password. If you didn't ask for this, ignore this email.", "Set new password"], hi: ["अपना Rewind पासवर्ड रीसेट करें", "नया पासवर्ड चुनें", "नया पासवर्ड सेट करने के लिए नीचे टैप करें। अगर आपने यह नहीं माँगा, तो इसे अनदेखा करें।", "नया पासवर्ड सेट करें"] },
-};
 
 /** Sends one of Rewind's emails (lib/emailTemplates) through Brevo, as HTML with a plain-text copy. */
 // ---- unsubscribe: a signed link per address. Updates (reminders, paper news, welcome) stop; receipts and sign-in
@@ -64,9 +59,8 @@ export async function mailUser(uid: string | null | undefined, make: (name: stri
   } catch (e) { console.error("mail", (e as Error).message); }
 }
 
-export async function sendLink(to: string, kind: keyof typeof T, url: string, lang = "en") {
+/** A 6-digit code for signing up, signing in or resetting a password (lib/auth emailCode). */
+export async function sendCode(to: string, kind: "signup" | "magic" | "recovery", code: string, lang = "en") {
   if (!mailOn()) throw new Error("Email sign-in isn't available right now — please continue with Google.");
-  const e = kind === "signup" ? confirmEmail({ link: url }) : kind === "magic" ? signInLink({ link: url }) : resetPassword({ link: url });
-  if (lang === "hi") { const [subject, title, body, cta] = T[kind].hi; Object.assign(e, { subject, title: [title], lines: [body], cta: { label: cta, url } }); }
-  await sendEmail(to, e);
+  await sendEmail(to, codeEmail({ kind, code, hi: lang === "hi" }));
 }

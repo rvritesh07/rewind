@@ -1,6 +1,6 @@
 // The browser half of Rewind's own sign-in (server: app/api/auth). It answers the same calls the old sign-in client
 // did — getSession, onAuthStateChange, signInWithPassword, signUp, signInWithOtp, resetPasswordForEmail, resend,
-// updateUser, signInWithIdToken, signOut — so the sign-in screens and the rest of the site work unchanged.
+// updateUser, signInWithIdToken, signOut, plus verifyOtp for the 6-digit email codes — so the sign-in screens and the rest of the site work unchanged.
 // It also: signs in from an email link (?rw_auth=…), and turns a session from the old service into a Rewind one once.
 
 type Meta = { full_name?: string; avatar_url?: string };
@@ -82,6 +82,12 @@ export const auth = {
   },
   async resend(o: { type: string; email: string; options?: { emailRedirectTo?: string; captchaToken?: string } }) {
     const r = await call("resend", { type: o.type, email: o.email, redirectTo: o.options?.emailRedirectTo, captchaToken: o.options?.captchaToken, lang: lang() }); return { data: {}, error: r.error ?? null };
+  },
+  /** The 6-digit code from an email. A password-reset code signs in as "PASSWORD_RECOVERY", so the screen asks for the new one. */
+  async verifyOtp(o: { email: string; token: string; type: string }) {
+    const type = o.type === "signup" || o.type === "recovery" ? o.type : "magic";
+    const r = await call("verify", { email: o.email, code: o.token, type }); done(r.session, type === "recovery" ? "PASSWORD_RECOVERY" : "SIGNED_IN");
+    return { data: { session: r.session ?? null, user: r.session?.user ?? null }, error: r.error ?? null };
   },
   async updateUser(o: { password?: string; data?: Meta }) {
     await start(); if (!current) return { data: { user: null }, error: { message: "Please sign in again." } };

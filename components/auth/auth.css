@@ -116,3 +116,18 @@
 /* an error never widens the page on a phone (a long word or link wraps inside the box) */
 .si-err, .si-ok, .si-ferr { overflow-wrap: anywhere; min-width: 0 }
 .ac-gsi { max-width: 100%; overflow: hidden }
+
+/* the code from the email: six boxes drawn over one real input (so paste and autofill just work) */
+.si-code { position: relative; display: block }
+.si-code input { position: absolute; inset: 0; width: 100%; height: 58px; opacity: 0; font-size: 16px; color: transparent; caret-color: transparent; border: 0; z-index: 1; cursor: text }
+.si-cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px }
+.si-cells i { display: grid; place-items: center; height: 58px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: 700 1.5rem/1 var(--f-body, inherit); font-style: normal; font-variant-numeric: tabular-nums; transition: border-color .15s, box-shadow .15s }
+.si-code:focus-within .si-cells i.at { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft) }
+.si-code:focus-within .si-cells i.at:empty::after { content: ""; width: 2px; height: 24px; border-radius: 1px; background: var(--brand); animation: si-caret 1s steps(1) infinite }
+@keyframes si-caret { 50% { opacity: 0 } }
+.si-code.bad .si-cells i { border-color: var(--danger); background: color-mix(in srgb, var(--danger-soft) 55%, var(--surface)) }
+.si-code.bad:focus-within .si-cells i.at { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent) }
+@media (max-width: 380px) { .si-cells { gap: 6px } .si-cells i { height: 52px; font-size: 1.3rem } .si-code input { height: 52px } }
+a.si-ghost { display: inline-flex; align-items: center; justify-content: center; text-decoration: none }
+.si-link:disabled { color: var(--ink-3); cursor: default }
+@media (prefers-reduced-motion: reduce) { .si-code .si-cells i.at:empty::after { animation: none } }

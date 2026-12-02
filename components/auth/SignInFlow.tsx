@@ -1,7 +1,7 @@
 "use client";
 // Sign in / create account, one step at a time (like Google or Duolingo): Google first, or an email → then exactly the
-// next thing that email needs — its password, "use Google", or a name + password for a new account. Email links,
-// password reset and "set a new password" live here too. Used on /account and on /admin.
+// next thing that email needs — its password, "use Google", or a name + password for a new account. Email codes
+// (confirm, sign in, password reset) and "set a new password" live here too. Used on /account and on /admin.
 import { useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import GoogleSignIn from "../GoogleSignIn";
@@ -9,8 +9,9 @@ import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
 import AuthSky from "./AuthSky";
 import { setStepBack } from "../ClientBits";
+import { toast } from "../StatusBox";
 
-type Step = "start" | "password" | "create" | "google" | "forgot" | "check" | "reset";
+type Step = "start" | "password" | "create" | "google" | "forgot" | "code" | "reset";
 type Lang = "en" | "hi";
 const T = {
   en: {
@@ -18,51 +19,55 @@ const T = {
     newHere: "New to Rewind?", haveAcc: "Already have an account?", toUp: "Create account", toIn: "Sign in",
     adminT: "Sign in to Rewind admin", adminS: "Use the account the owner added to the team.",
     google: "Continue with Google", or: "or", email: "Email address", cont: "Continue",
-    pwT: "Welcome back", pwS: "Enter your password.", pass: "Password", show: "Show", hide: "Hide", forgot: "Forgot password?", signin: "Sign in", link: "Email me a sign-in link instead",
+    pwT: "Welcome back", pwS: "Enter your password.", pass: "Password", show: "Show", hide: "Hide", forgot: "Forgot password?", signin: "Sign in", link: "Email me a sign-in code instead",
     newT: "Create your account", newS: "Just your name and a password.", name: "Your name", newPass: "Create a password", create: "Create account",
     gT: "This account uses Google", gS: "You signed up with Google — continue with it to get in.", orPw: "Set a password instead",
-    fgT: "Reset your password", fgS: "We'll email you a link to choose a new one.", send: "Send reset link",
-    chkT: "Check your email", chkS: (e: string) => `We sent a link to ${e}. Open it on this device to continue.`, openMail: (p: string) => `Open ${p}`, resend: "Resend", resendIn: (s: number) => `Resend in ${s}s`, resent: "Sent again.", spam: "Not there? Check spam or promotions.",
-    rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in",
+    fgT: "Reset your password", chgT: "Change your password", fgS: "We'll email you a code to choose a new one.", send: "Send code", cancel: "Cancel",
+    chkT: "Check your email", chkS: "Enter the 6-digit code we just sent.", codeL: "6-digit code", verify: "Continue", openMail: (p: string) => `Open ${p}`, resend: "Resend code", resendIn: (s: number) => `Resend in ${s}s`, resent: "New code sent.", spam: "Not there? Check spam or promotions.",
+    rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in", saved: "Password changed",
     change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
     fine: "We never share your email.",
-    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", busy: "Rewind is busy right now. Please try again in a little while.", cap: "Just a second — finishing a quick security check. Tap again." },
+    err: { creds: "That password isn't right. Try again or reset it.", exists: "This email already has an account — sign in instead.", confirm: "Confirm your email first — check your inbox.", short: "Use at least 8 characters.", rate: "Too many tries. Wait a minute and try again.", email: "Enter a valid email address.", name: "Tell us your name.", generic: "Something went wrong. Please try again.", busy: "Rewind is busy right now. Please try again in a little while.", cap: "Just a second — finishing a quick security check. Tap again.",
+      badCode: "That code isn't right. Check the email and try again.", expired: "That code has expired. Tap Resend code for a new one.", tries: "Too many wrong codes. Wait a while, then ask for a new one." },
   },
   hi: {
     startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "साइन इन करें या अकाउंट बनाएँ", upS: "दोनों के लिए एक ही ईमेल। मुफ़्त, बस कुछ ही पल में।",
     newHere: "Rewind पर नए हैं?", haveAcc: "पहले से अकाउंट है?", toUp: "अकाउंट बनाएँ", toIn: "साइन इन",
     adminT: "Rewind एडमिन में साइन इन", adminS: "वही अकाउंट इस्तेमाल करें जो ओनर ने टीम में जोड़ा है।",
     google: "Google से जारी रखें", or: "या", email: "ईमेल पता", cont: "आगे बढ़ें",
-    pwT: "फिर से स्वागत है", pwS: "साइन इन के लिए पासवर्ड डालें।", pass: "पासवर्ड", show: "दिखाएँ", hide: "छिपाएँ", forgot: "पासवर्ड भूल गए?", signin: "साइन इन", link: "इसकी जगह साइन-इन लिंक ईमेल करें",
+    pwT: "फिर से स्वागत है", pwS: "साइन इन के लिए पासवर्ड डालें।", pass: "पासवर्ड", show: "दिखाएँ", hide: "छिपाएँ", forgot: "पासवर्ड भूल गए?", signin: "साइन इन", link: "इसकी जगह साइन-इन कोड ईमेल करें",
     newT: "अपना अकाउंट बनाएँ", newS: "बस आपका नाम और एक पासवर्ड।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
     gT: "यह अकाउंट Google से है", gS: "आपने Google से साइन अप किया था — उसी से जारी रखें।", orPw: "इसकी जगह पासवर्ड बनाएँ",
-    fgT: "पासवर्ड रीसेट करें", fgS: "नया पासवर्ड चुनने का लिंक हम ईमेल करेंगे।", send: "रीसेट लिंक भेजें",
-    chkT: "अपना ईमेल देखें", chkS: (e: string) => `हमने ${e} पर लिंक भेजा है। आगे बढ़ने के लिए इसी डिवाइस पर खोलें।`, openMail: (p: string) => `${p} खोलें`, resend: "फिर से भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "फिर से भेज दिया।", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
-    rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें",
+    fgT: "पासवर्ड रीसेट करें", chgT: "पासवर्ड बदलें", fgS: "नया पासवर्ड चुनने का कोड हम ईमेल करेंगे।", send: "कोड भेजें", cancel: "रद्द करें",
+    chkT: "अपना ईमेल देखें", chkS: "अभी भेजा गया 6 अंकों का कोड डालें।", codeL: "6 अंकों का कोड", verify: "आगे बढ़ें", openMail: (p: string) => `${p} खोलें`, resend: "कोड फिर भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "नया कोड भेज दिया।", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
+    rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें", saved: "पासवर्ड बदल गया",
     change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
     fine: "आपका ईमेल किसी से शेयर नहीं होता।",
-    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", busy: "Rewind अभी व्यस्त है। थोड़ी देर बाद फिर कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।" },
+    err: { creds: "पासवर्ड सही नहीं है। फिर कोशिश करें या रीसेट करें।", exists: "इस ईमेल से अकाउंट पहले से है — साइन इन करें।", confirm: "पहले ईमेल कन्फ़र्म करें — इनबॉक्स देखें।", short: "कम से कम 8 अक्षर रखें।", rate: "बहुत बार कोशिश हुई। एक मिनट रुककर फिर करें।", email: "सही ईमेल पता डालें।", name: "अपना नाम बताएँ।", generic: "कुछ गड़बड़ हुई। फिर से कोशिश करें।", busy: "Rewind अभी व्यस्त है। थोड़ी देर बाद फिर कोशिश करें।", cap: "एक सेकंड — सुरक्षा जाँच पूरी हो रही है। फिर से टैप करें।",
+      badCode: "यह कोड सही नहीं है। ईमेल देखकर फिर डालें।", expired: "यह कोड पुराना हो गया। नया कोड मँगाएँ।", tries: "बहुत बार गलत कोड डाला गया। थोड़ी देर बाद नया कोड मँगाएँ।" },
   },
 };
 
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 const MAIL: Array<[RegExp, string, string]> = [[/@(gmail|googlemail)\.com$/i, "Gmail", "https://mail.google.com/mail/u/0/#search/rewind"], [/@(outlook|hotmail|live)\./i, "Outlook", "https://outlook.live.com/mail/"], [/@yahoo\./i, "Yahoo Mail", "https://mail.yahoo.com/"]];
 
-export default function SignInFlow({ sb, lang = "en", google = true, redirect = "/account", admin = false, reset = false, intent: startIntent = "signin", onEdgeMsg, onDone }: {
-  sb: SupabaseClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; intent?: "signin" | "signup"; onEdgeMsg?: string; onDone?: () => void;
+export default function SignInFlow({ sb, lang = "en", google = true, redirect = "/account", admin = false, reset = false, intent: startIntent = "signin", change, onEdgeMsg, onDone }: {
+  sb: SupabaseClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; intent?: "signin" | "signup";
+  change?: string; // a signed-in student changing their password: their email, straight to "send a code"
+  onEdgeMsg?: string; onDone?: () => void;
 }) {
   const t = T[lang] || T.en;
-  const [step, setStep] = useState<Step>(reset ? "reset" : "start");
+  const [step, setStep] = useState<Step>(reset ? "reset" : change ? "forgot" : "start");
   const [intent, setIntent] = useState<"signin" | "signup">(admin ? "signin" : startIntent); // only changes the wording: the email decides the path
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
-  const [email, setEmail] = useState(""); const [name, setName] = useState(""); const [pass, setPass] = useState("");
+  const [email, setEmail] = useState(change || ""); const [name, setName] = useState(""); const [pass, setPass] = useState(""); const [code, setCode] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>(onEdgeMsg || ""); const [ok, setOk] = useState(""); const [shake, setShake] = useState(0);
   const [cap, setCap] = useState(""); const [capKey, setCapKey] = useState(0);
   const [sentKind, setSentKind] = useState<"signup" | "magic" | "reset">("magic"); const [wait, setWait] = useState(0);
   const field = useRef<HTMLInputElement | null>(null); const passRef = useRef<HTMLInputElement | null>(null);
-  type At = "email" | "pass" | "name" | "";
+  type At = "email" | "pass" | "name" | "code" | "";
   const [at, setAt] = useState<At>(""); // which field the error belongs to: it shows right under that field
 
   useEffect(() => { if (reset) setStep("reset"); }, [reset]);
@@ -74,16 +79,17 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
   const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
+  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setWait(30); go("code"); };
   // no back arrow inside the card: the header's Back steps back through the flow (forgot → password → email), then leaves
-  const prev: Partial<Record<Step, Step>> = { password: "start", create: "start", google: "start", forgot: "password", check: "start" };
+  const prev: Partial<Record<Step, Step>> = change ? { code: "forgot" } : { password: "start", create: "start", google: "start", forgot: "password", code: "start" };
   useEffect(() => { const to = prev[step]; setStepBack(to ? () => { go(to, true); return true; } : null); return () => setStepBack(null); }); // eslint-disable-line react-hooks/exhaustive-deps
   // a wrong answer: the field itself turns red and shakes, the phone buzzes briefly (Android), and the message sits under it
   const fail = (m: string, where?: At) => {
-    const w: At = where ?? (m === t.err.creds || m === t.err.short ? "pass" : m === t.err.email ? "email" : m === t.err.name ? "name" : "");
+    const w: At = where ?? (m === t.err.creds || m === t.err.short ? "pass" : m === t.err.email ? "email" : m === t.err.name ? "name" : m === t.err.badCode || m === t.err.expired || m === t.err.tries ? "code" : "");
     setErr(m); setAt(w); setShake((n) => n + 1);
     try { navigator.vibrate?.([35, 45, 35]); } catch { /* not supported */ }
     const el = w === "pass" ? (passRef.current || field.current) : w ? field.current : null;
-    el?.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-6px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 380, easing: "ease-out" });
+    (w === "code" ? el?.parentElement : el)?.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-6px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 380, easing: "ease-out" });
     if (w && finePointer()) el?.focus({ preventScroll: true });
   };
   const clear = () => { if (err) { setErr(""); setAt(""); } };
@@ -91,6 +97,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;
+    if (s.includes("invalid code")) return t.err.badCode;
+    if (s.includes("code expired")) return t.err.expired;
+    if (s.includes("wrong codes")) return t.err.tries;
     if (s.includes("already registered") || s.includes("already exists")) return t.err.exists;
     if (s.includes("not confirmed")) return t.err.confirm;
     if (s.includes("at least") || s.includes("password should")) return t.err.short;
@@ -116,21 +125,32 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     if (!r.ok) { go("password"); return; } // can't tell: ask for the password; "email me a link" still works
     go(!d.exists ? (admin ? "password" : "create") : d.password ? "password" : d.google ? "google" : "password");
   }, false); };
-  const signIn = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: capOpt }); if (error) throw error; }); };
+  const signIn = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: capOpt });
+    if (error && /not confirmed/i.test(error.message)) return sent("signup"); // the right password: a code to confirm the email is on its way
+    if (error) throw error;
+  }); };
   const signUp = (e: React.FormEvent) => { e.preventDefault(); if (!name.trim()) return fail(t.err.name); if (pass.length < 8) return fail(t.err.short); run(async () => {
     const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { full_name: name.trim() }, emailRedirectTo: here(), ...capOpt } });
     if (error) throw error;
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("already registered");
-    if (!data.session) { setSentKind("signup"); setWait(30); go("check"); }
+    if (!data.session) sent("signup");
   }); };
-  const magic = () => run(async () => { const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } }); if (error) throw error; setSentKind("magic"); setWait(30); go("check"); });
-  const forgot = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt }); if (error) throw error; setSentKind("reset"); setWait(30); go("check"); }); };
-  const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); onDone?.(); }, false); };
+  const magic = () => run(async () => { const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } }); if (error) throw error; sent("magic"); });
+  const forgot = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt }); if (error) throw error; sent("reset"); }); };
+  // the code from the email: a password-reset code goes on to "choose a new password"; the others sign in
+  const verify = (c: string) => run(async () => {
+    const type = sentKind === "reset" ? "recovery" : sentKind === "signup" ? "signup" : "magiclink";
+    const { error } = await sb.auth.verifyOtp({ email: email.trim(), token: c, type });
+    if (error) { setCode(""); throw error; }
+    if (type === "recovery") { setPass(""); go("reset"); }
+  }, false);
+  const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); toast({ text: t.saved, kind: "ok" }); onDone?.(); }, false); };
   const resend = () => run(async () => {
     const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: here(), ...capOpt } })
       : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt })
       : await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } });
-    if (r.error) throw r.error; setOk(t.resent); setWait(30);
+    if (r.error) throw r.error; setCode(""); setOk(t.resent); setWait(30);
   });
 
   const s = strength(pass);
@@ -142,10 +162,19 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     </span>
   );
   const mail = MAIL.find(([re]) => re.test(email));
-  const chip = (
-    <button type="button" className="si-chip" onClick={() => { setPass(""); go("start", true); }} aria-label={`${email} — ${t.change}`}>
+  const chip = change ? <span className="si-chip"><span className="si-chip-av" aria-hidden>{(email[0] || "?").toUpperCase()}</span><span className="si-chip-mail">{email}</span></span> : (
+    <button type="button" className="si-chip" onClick={() => { setPass(""); setCode(""); go("start", true); }} aria-label={`${email} — ${t.change}`}>
       <span className="si-chip-av" aria-hidden>{(email[0] || "?").toUpperCase()}</span><span className="si-chip-mail">{email}</span><span className="si-chip-x">{t.change}</span>
     </button>
+  );
+  // six boxes over one real input: typing, pasting a whole code (even with spaces) and phone autofill all work; the 6th digit sends it
+  const codeBox = (
+    <label className={`si-code ${at === "code" ? "bad" : ""}`}>
+      <input ref={field} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" value={code} readOnly={busy} aria-label={t.codeL} aria-invalid={at === "code"}
+        onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); clear(); if (v.length === 6) verify(v); }} />
+      <span className="si-cells" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={i === Math.min(code.length, 5) ? "at" : ""}>{code[i] || ""}</i>)}</span>
+      {fieldErr("code")}
+    </label>
   );
   const passInput = (label: string, auto: string, meter: boolean) => (
     <label className="si-field">
@@ -209,16 +238,16 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     <button type="button" className="si-ghost" onClick={() => go("forgot")}>{t.orPw}</button>
   </>);
   else if (step === "forgot") body = (<>
-    <h1>{t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
+    <h1>{change ? t.chgT : t.fgT}</h1><p className="si-sub">{t.fgS}</p>{chip}
     <form onSubmit={forgot} className="si-form">{primary(t.send)}</form>
+    {change && <button type="button" className="si-link" onClick={onDone}>{t.cancel}</button>}
   </>);
-  else if (step === "check") body = (<>
-    <div className="si-mail" aria-hidden><span className="si-env" /><span className="si-letter" /><span className="si-env-flap" /></div>
-    <h1>{t.chkT}</h1><p className="si-sub">{t.chkS(email)}</p>
-    {mail && <a className="si-btn" href={mail[2]} target="_blank" rel="noopener">{t.openMail(mail[1])}</a>}
-    <button type="button" className={mail ? "si-ghost" : "si-btn"} disabled={busy || wait > 0} onClick={resend}>{wait > 0 ? t.resendIn(wait) : t.resend}</button>
+  else if (step === "code") body = (<>
+    <h1>{t.chkT}</h1><p className="si-sub">{t.chkS}</p>{chip}
+    <form onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verify(code); else fail(t.err.badCode, "code"); }} className="si-form" noValidate>{codeBox}{primary(t.verify)}</form>
+    {mail && <a className="si-ghost" href={mail[2]} target="_blank" rel="noopener">{t.openMail(mail[1])}</a>}
+    <button type="button" className="si-link" disabled={busy || wait > 0} onClick={resend}>{wait > 0 ? t.resendIn(wait) : t.resend}</button>
     <p className="si-fine">{t.spam}</p>
-    <button type="button" className="si-link" onClick={() => go("start", true)}>{t.change} {t.email.toLowerCase()}</button>
   </>);
   else body = (<>
     <h1>{t.rsT}</h1><p className="si-sub">{t.rsS}</p>

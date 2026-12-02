@@ -1,6 +1,6 @@
 import "server-only";
 import bcrypt from "bcryptjs";
-import { d1All, d1One, d1Run } from "@/lib/d1";
+import { d1All, d1Batch, d1One, d1Run } from "@/lib/d1";
 
 // Rewind's own sign-in, on Cloudflare D1. Accounts keep the ids they had (so saves, uploads and the team still match),
 // passwords keep their bcrypt hashes (so everyone's password still works), and a session is a signed token the
@@ -56,19 +56,42 @@ export async function createUser(u: { email: string; password?: string; full_nam
 }
 export const signedIn = (id: string) => d1Run("UPDATE users SET last_sign_in_at = ? WHERE id = ?", [new Date().toISOString(), id]).catch(() => {});
 
-// ---- one-time email links (confirm, sign-in link, password reset): only a hash is stored; good for 1 hour
+// ---- one-time email links (before codes): only a hash was stored, good for 1 hour and one use
 const hashHex = async (t: string) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).toString("hex");
-export async function linkToken(userId: string, kind: "signup" | "magic" | "recovery") {
-  const t = b64(crypto.getRandomValues(new Uint8Array(32)));
-  await d1Run("INSERT INTO auth_links (hash, user_id, kind, expires_at) VALUES (?, ?, ?, ?)", [await hashHex(t), userId, kind, new Date(Date.now() + 3600_000).toISOString()]);
-  return t;
-}
 export async function useLink(t: string) {
   const h = await hashHex(t);
   const r = await d1All<{ user_id: string; kind: string; expires_at: string }>("DELETE FROM auth_links WHERE hash = ? RETURNING user_id, kind, expires_at", [h]);
   const row = r[0]; if (!row || row.expires_at < new Date().toISOString()) return null;
   return row;
 }
+
+// ---- one-time email codes (confirm, sign in, password reset): 6 digits, good for 10 minutes and one use. They live
+// beside the links; only a keyed hash of the code is kept, and asking for a new code cancels the last one (and any
+// link) of that kind. Wrong guesses are capped per account in the auth route.
+export type CodeKind = "signup" | "magic" | "recovery";
+export const CODE_MINUTES = 10;
+/** A uniform 6-digit code (no modulo bias). */
+export function sixDigits() {
+  const a = new Uint32Array(1);
+  do crypto.getRandomValues(a); while (a[0] >= 4_294_000_000); // the largest multiple of a million under 2^32
+  return String(a[0] % 1_000_000).padStart(6, "0");
+}
+const codeHash = (userId: string, kind: CodeKind, code: string) => macOf(`code:${userId}:${kind}:${code}`);
+export async function emailCode(userId: string, kind: CodeKind) {
+  const code = sixDigits();
+  await d1Batch([
+    { sql: "DELETE FROM auth_links WHERE user_id = ? AND kind = ?", params: [userId, kind] },
+    { sql: "INSERT INTO auth_links (hash, user_id, kind, expires_at) VALUES (?, ?, ?, ?)", params: [await codeHash(userId, kind, code), userId, kind, new Date(Date.now() + CODE_MINUTES * 60_000).toISOString()] },
+  ]);
+  return code;
+}
+/** Uses up a code: "ok", "expired" (right code, too late) or "wrong". */
+export async function useCode(userId: string, kind: CodeKind, code: string): Promise<"ok" | "expired" | "wrong"> {
+  if (!/^\d{6}$/.test(code)) return "wrong";
+  const r = await d1All<{ expires_at: string }>("DELETE FROM auth_links WHERE hash = ? AND user_id = ? AND kind = ? RETURNING expires_at", [await codeHash(userId, kind, code), userId, kind]);
+  return !r[0] ? "wrong" : r[0].expires_at < new Date().toISOString() ? "expired" : "ok";
+}
+export const dropCodes = (userId: string, kind: CodeKind) => d1Run("DELETE FROM auth_links WHERE user_id = ? AND kind = ?", [userId, kind]);
 
 // ---- Google: check the ID token Google's button gave the browser (signature, audience, expiry, nonce)
 type Jwk = JsonWebKey & { kid: string };
@@ -91,9 +114,9 @@ export async function verifyGoogle(idToken: string, rawNonce: string) {
   return c;
 }
 
-// ---- who may send email links: a few per address per hour, more per network
-export async function tooMany(keys: string[], max: number) {
-  const bucket = new Date().toISOString().slice(0, 13); // this hour
+// ---- who may send email codes and links: a few per address per hour, more per network
+export async function tooMany(keys: string[], max: number, per: "hour" | "day" = "hour") {
+  const bucket = new Date().toISOString().slice(0, per === "day" ? 10 : 13); // this hour (or today)
   const rows = await d1All<{ n: number }>(`INSERT INTO auth_rate (k, bucket, n) VALUES ${keys.map(() => "(?, ?, 1)").join(",")} ON CONFLICT (k, bucket) DO UPDATE SET n = n + 1 RETURNING n`, keys.flatMap((k) => [k, bucket])).catch(() => []);
   return rows.some((r) => r.n > max);
 }

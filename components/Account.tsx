@@ -19,7 +19,7 @@ import { SITE_SHARE } from "@/lib/share";
 import type { Lang } from "@/lib/i18n";
 import { startSync } from "@/lib/savedSync";
 
-type Mode = "signup" | "signin" | "forgot" | "reset" | "check";
+type Mode = "signup" | "signin" | "forgot" | "reset" | "check" | "change";
 const T = {
   en: {
     upT: "Create your free account", upS: "Save papers and find them on any device.",
@@ -129,7 +129,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   useEffect(() => { nextPath(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // just signed in (password, Google, or an email link): straight to where they were going, else the home page.
   // Opening this page while already signed in still shows the account.
-  useEffect(() => { if (user && mode !== "reset") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (user && mode !== "reset" && mode !== "change") { const n = nextPath(); if (n || fresh.current) { fresh.current = false; try { sessionStorage.removeItem("rw-next"); } catch { /* ignore */ } router.replace(n || "/"); } } }, [user, mode, router]); // eslint-disable-line react-hooks/exhaustive-deps
   const friendly = (m: string) => {
     const s = m.toLowerCase();
     if (s.includes("invalid login")) return t.err.creds;
@@ -202,7 +202,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   // still checking: a signed-out visitor (the server's hint) sees the sign-in form straight away instead of a blank card
   if (user === undefined && (signedIn || !sb)) return <main className="wrap acct2"><div className="ac-card ac-wait" aria-busy="true" /></main>;
 
-  if (user && mode !== "reset") return (
+  if (user && mode !== "reset" && mode !== "change") return (
     <main className="wrap acct2 ac-in">
       <div className="ac-card ac-me2">
         <div className="ac-me-row">
@@ -255,6 +255,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
         <div className="ac-prefs"><Prefs lang={lang} /></div>
         <nav className="ac-links" aria-label={lang === "hi" ? "और" : "More"}>
           <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}<i aria-hidden="true" /></Link>
+          <button type="button" className="ac-link-btn" onClick={() => { setMsg(null); setMode("change"); scrollTo(0, 0); }}>{lang === "hi" ? "पासवर्ड बदलें" : "Change password"}<i aria-hidden="true" /></button>
           <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
           {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
         </nav>
@@ -284,7 +285,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   if (!sb) return null;
   return (
     <main className="si-page">
-      <SignInFlow sb={sb} lang={lang === "hi" ? "hi" : "en"} google={google} intent={start === "signup" ? "signup" : "signin"} reset={mode === "reset"} redirect="/account" onEdgeMsg={msg?.kind === "err" ? msg.text : undefined} onDone={() => setMode("signin")} />
+      <SignInFlow sb={sb} lang={lang === "hi" ? "hi" : "en"} google={google} intent={start === "signup" ? "signup" : "signin"} reset={mode === "reset"} change={mode === "change" && user ? user.email : undefined} redirect="/account" onEdgeMsg={msg?.kind === "err" ? msg.text : undefined} onDone={() => setMode("signin")} />
     </main>
   );
 }
