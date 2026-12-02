@@ -1,4 +1,5 @@
 "use client";
+import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import Link from "@/components/Link";
@@ -75,10 +76,10 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const [from, setFrom] = useState(""); const [bodyList, setBodyList] = useState<{ id: string; name: string }[]>([]);
   const fromRef = useRef(""); fromRef.current = bodyList.find((b) => b.name === from)?.id || "";
   useEffect(() => {
-    if (!admin || !sb) return;
-    sb.from("bodies").select("id,name,short_name").eq("active", true).order("name").then(({ data }) =>
-      setBodyList(((data || []) as { id: string; name: string; short_name: string | null }[]).map((b) => ({ id: b.id, name: b.short_name ? `${b.name} (${b.short_name})` : b.name }))));
-  }, [admin, sb]);
+    if (!admin) return; // (supabase() here is the sign-in client only; the catalogue comes from lib/db/client)
+    db.from("bodies").select("id,name,short_name").eq("active", true).order("name").then(({ data }) =>
+      setBodyList(((data || []) as { id: string; name: string; short_name: string | null }[]).map((b) => ({ id: b.id, name: b.short_name ? `${b.name} (${b.short_name})` : b.name }))), () => {});
+  }, [admin]);
   useEffect(() => { try { localStorage.removeItem("rw-up-body"); } catch { /* private mode */ } }, []); // the old "which university" choice, no longer asked
   useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
