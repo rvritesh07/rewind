@@ -61,14 +61,14 @@ async function post(token: string, body: string, on: { up: (sent: number, total:
 }
 
 // Drop papers in — we read them, retype them, work out board / course / subject / year and file them.
-// Admins can drop many PDFs or a ZIP of them; those run three at a time.
+// Admins can drop many PDFs or a ZIP of them; those run five at a time.
 /** signedIn: the server's hint (rw_me cookie), so the first paint already has the right shape — no jump when the session is read. */
 export default function SmartUpload({ admin = false, signedIn, initial }: { admin?: boolean; signedIn?: boolean; initial?: File[] }) {
   const sb = supabase();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(false); const [unzipping, setUnzipping] = useState("");
   const running = useRef(new Set<string>()); const stopped = useRef(new Set<string>()); const xhrs = useRef(new Map<string, XMLHttpRequest>()); const keepRef = useRef(keep); keepRef.current = keep;
-  const LIMIT = admin ? 3 : 1;
+  const LIMIT = admin ? 5 : 1; // admin batches: five papers at a time (the heavy container has four copies)
   const [ask, setAsk] = useState<"no" | "show" | "on">("no"); // the one-time "turn on notifications" card
   const [scanning, setScanning] = useState(false);
   // admin: where a batch of papers is from, for the ones that don't print their university / board (most college papers)

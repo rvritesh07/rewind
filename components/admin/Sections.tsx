@@ -329,7 +329,7 @@ export function Uploader({ initial }: { initial?: File[] } = {}) {
   const b = bodies.find((x) => x.id === body); const pr = programs.find((x) => x.id === program);
   const upload = async () => {
     if (!program) { setMsg({ ok: false, t: "Pick the board/exam and class/course first." }); return; }
-    setRunning(true); setMsg(null); let ok = 0; const made = new Map<string, Subject>();
+    setRunning(true); setMsg(null); let ok = 0; const made = new Map<string, Subject>(); const todo: { it: QItem; s: Subject }[] = [];
     for (const it of queue.filter((x) => x.state === "ready")) {
       if (!it.subject) { patch(it.key, { state: "error", msg: "Pick a subject" }); continue; }
       let s = subjects.find((x) => x.id === it.subject);
@@ -343,15 +343,21 @@ export function Uploader({ initial }: { initial?: File[] } = {}) {
         }
       }
       if (!s) { patch(it.key, { state: "error", msg: "Pick a subject" }); continue; }
+      todo.push({ it, s });
+    }
+    // the subjects are settled one by one above (a new one is made once); the files then go up four at a time
+    const one = async ({ it, s }: { it: QItem; s: Subject }) => {
       const v = `${variant.trim() || "Main exam"}${it.set ? ` · ${it.set}` : ""}`;
       patch(it.key, { state: "busy", msg: "Uploading…" });
       const path = `${slug(b?.short_name || b?.name || "body")}/${it.year}/${slug(pr?.name || "")}-${slug(s.code || s.name)}-${slug(v)}-${crypto.randomUUID().slice(0, 8)}.pdf`;
       let stored: string;
-      try { stored = await uploadPaperFile(sb, path, it.file); } catch (e) { patch(it.key, { state: "error", msg: (e as Error).message }); continue; }
+      try { stored = await uploadPaperFile(sb, path, it.file); } catch (e) { patch(it.key, { state: "error", msg: (e as Error).message }); return; }
       const ins = await db.from("papers").insert({ subject_id: s.id, year: Number(it.year), variant: v, language, memory_based: memory, has_solutions: solutions, file_path: stored, file_size: it.file.size });
-      if (ins.error) { await removePaperFiles(sb, [stored]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? `Already on the site: ${s.name} · ${it.year} · ${v}` : ins.error.message }); continue; }
+      if (ins.error) { await removePaperFiles(sb, [stored]); patch(it.key, { state: "error", msg: ins.error.code === "23505" ? `Already on the site: ${s.name} · ${it.year} · ${v}` : ins.error.message }); return; }
       ok++; patch(it.key, { state: "done", msg: "Published" });
-    }
+    };
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => { while (next < todo.length) await one(todo[next++]); }));
     if (made.size) setSubjects((o) => [...o, ...[...made.values()].filter((m) => !o.some((x) => x.id === m.id))]);
     setRunning(false); setMsg({ ok: ok > 0, t: ok ? `${ok} paper${ok > 1 ? "s" : ""} published. They are live now.` : "Nothing was uploaded. Check the rows below." });
   };
