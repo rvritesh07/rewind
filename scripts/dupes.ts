@@ -71,7 +71,10 @@ async function main() {
   }
 
   // which copy stays: the one with its own PDF and no other website's mark, then the older one (its address is the known one)
-  const worth = (p: P) => (p.file_path ? 2 : 0) + (!p.marks || p.marks === "[]" ? 1 : 0);
+  // a real course name ("B.Sc.", "B.Tech", "UG (FYUGP)") and a full subject name beat the half-read ones ("Phy", "KK", "Sem-V")
+  const realCourse = (t: string) => /\b([bm]\.?\s?(a|sc|com|ed|tech|ca|ba|pharm|e|lib)\b\.?|ug|pg|diploma|ph\.?\s?d|class|std|engineer|officer|exam|paper)/i.test(t.split(" · ")[1] || "") && !/^(sem|kk)\b/i.test(t.split(" · ")[1] || "");
+  const fullSubject = (t: string) => { const sj = (t.split(" · ")[2] || "").replace(/\s*\(.*?\)/g, ""); return sj.length >= 5 && !/^(kk|ug)\b/i.test(sj); };
+  const worth = (p: P) => (realCourse(p.title) ? 4 : 0) + (fullSubject(p.title) ? 2 : 0) + (p.file_path ? 1 : 0) + (!p.marks || p.marks === "[]" ? 1 : 0);
   const keepOf = (x: P, y: P) => (worth(x) !== worth(y) ? (worth(x) > worth(y) ? [x, y] : [y, x]) : x.created_at <= y.created_at ? [x, y] : [y, x]);
   let done = new Set<string>(); try { done = new Set((await d1All<{ a: string; b: string }>("SELECT a, b FROM paper_dupes")).map((r) => `${r.a}|${r.b}`)); } catch { /* table not there yet */ }
 
