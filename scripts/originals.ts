@@ -6,7 +6,7 @@
 //     another website's name, logo or address. If it can't answer, nothing changes (the retype stays).
 //   DATA_SYNC_KEY=… node --conditions=react-server --import tsx scripts/originals.ts [--dry]
 import { writeFileSync } from "node:fs";
-import { d1All, d1Run } from "../lib/d1";
+import { d1All, d1One, d1Run } from "../lib/d1";
 import { pdfLines } from "../lib/rebuild/extract";
 import { firstPageThumb } from "../lib/crawler/pdfsplit";
 import { thirdPartyMarks } from "../lib/rebuild/thirdParty";
@@ -48,8 +48,18 @@ async function main() {
       if ((t && t.length) || a?.other) caught++;
     } catch (e) { console.warn("control", c.id, (e as Error).message); }
   }
-  console.log(`control: ${caught} of ${control.length} coaching-site papers caught`);
-  if (control.length && caught < control.length / 2) { console.error("the check missed most coaching-site papers: nothing is changed"); process.exit(1); }
+  console.log(`control: ${caught} of ${control.length} coaching-site papers caught (they may be the boards' own files, unmarked)`);
+  // a page that certainly has a mark: a real paper's first page with a coaching site's watermark and footer stamped on.
+  // If the AI doesn't see that, its "clean" answers mean nothing: stop without changing anything.
+  const sharp = (await import("sharp")).default;
+  const sample = await d1One<{ file_path: string }>("SELECT file_path FROM papers WHERE published AND content IS NOT NULL AND file_path LIKE 'r2/%' LIMIT 1");
+  if (sample) {
+    const page = await firstPageThumb(await readFile(null, sample.file_path), 1200); const m = await sharp(page).metadata(); const W = m.width || 1200, H = m.height || 1600;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><text x="50%" y="50%" font-size="${Math.round(W / 11)}" fill="rgba(120,120,120,0.45)" text-anchor="middle" font-family="sans-serif" transform="rotate(-35 ${W / 2} ${H / 2})">studyhub-papers.com</text><text x="50%" y="${H - 30}" font-size="${Math.round(W / 40)}" fill="#333" text-anchor="middle" font-family="sans-serif">Downloaded from www.studyhub-papers.com · Join our Telegram for more papers</text></svg>`;
+    const marked = await sharp(page).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 80 }).toBuffer();
+    const t = await aiLooks(marked); console.log(`control (stamped page): ai ${t ? `${t.other} (${t.what})` : "no answer"}`);
+    if (!t?.other) { console.error("the AI didn't see a stamped watermark: its answers can't be trusted, nothing is changed"); process.exit(1); }
+  }
   const rows = await d1All<Row>(`SELECT id, file_path, json_extract(content, '$.show') AS show, json_extract(content, '$.scan[0].src') AS scan0
     FROM papers WHERE published AND content IS NOT NULL AND (file_path LIKE 'r2/%' OR json_extract(content, '$.scan[0].src') IS NOT NULL)`);
   console.log(`${rows.length} retyped papers have an original to check`);
