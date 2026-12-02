@@ -175,7 +175,6 @@ function Reader({ doc, sizes, start, title, hi, onClose }: { doc: Doc; sizes: nu
     s.addEventListener("scroll", on, { passive: true }); return () => { s.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
   }, []);
 
-  const step = (k: number) => { zoomTo(zr.current * k); zoomDone(); };
   return (
     <div className="rd" role="dialog" aria-modal="true" aria-label={title}>
       <div className="rd-top">
@@ -187,11 +186,6 @@ function Reader({ doc, sizes, start, title, hi, onClose }: { doc: Doc; sizes: nu
         <div ref={col} className="rd-col" style={{ width: base ? `${base * zr.current}px` : "100%" }}>
           {base > 0 && sizes.map((r, i) => <ReaderPage key={i} doc={doc} n={i + 1} ratio={r} w={base * zoom} root={sc} />)}
         </div>
-      </div>
-      <div className="rd-zoom" aria-label={hi ? "ज़ूम" : "Zoom"}>
-        <button type="button" onClick={() => step(1 / 1.5)} aria-label={hi ? "छोटा करें" : "Zoom out"}>−</button>
-        <button type="button" className="rd-pct" onClick={() => { zoomTo(1); zoomDone(); }} aria-label={hi ? "पूरी चौड़ाई" : "Fit width"}>{Math.round(zoom * 100)}%</button>
-        <button type="button" onClick={() => step(1.5)} aria-label={hi ? "बड़ा करें" : "Zoom in"}>+</button>
       </div>
       <AdSlot spot="C" name="Inside the full-screen reader" className="in-reader" />
     </div>);
