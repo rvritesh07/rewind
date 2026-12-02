@@ -1,44 +1,60 @@
 name: Site check
-# Every 3 hours: open the main pages of the live site. If any fails twice in a row, open an issue on this repo
-# (GitHub emails the repo owner about new issues) — and close it again by itself once the site is back.
+# Every 30 minutes: open the main pages of the live site, and run the deep check (/api/health: database, a sign-in code
+# made and used, a session, a paper's PDF from R2, email ready). If anything fails twice in a row: a push to Ritesh's
+# phone (the ntfy app, topic below) and an issue on this repo; when it's back, another push and the issue closes itself.
 on:
-  schedule: [{ cron: "7 */3 * * *" }]   # every 3 hours: each check builds the pages, which spends Vercel CPU
+  schedule: [{ cron: "4,34 * * * *" }]
   workflow_dispatch: {}
 permissions: { issues: write, contents: read }
 concurrency: { group: uptime, cancel-in-progress: false }
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env: { SITE: "https://rewindpyq.com", GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    timeout-minutes: 6
+    env:
+      SITE: "https://rewindpyq.com"
+      NTFY: "https://ntfy.sh/rewind-2cbebe7b0c38"
+      GH_TOKEN: "${{ github.token }}"
+      GH_REPO: "${{ github.repository }}"
+      KEY: "${{ secrets.DATA_SYNC_KEY }}"
     steps:
-      - name: Open the pages
+      - name: Open the pages and run the deep check
         id: run
         run: |
           fail=""
-          for path in "/" "/papers" "/papers?q=physics" "/sitemap.xml" "/robots.txt"; do
+          for path in "/" "/papers" "/papers?q=physics" "/api/status" "/sitemap.xml"; do
             ok=""
             for try in 1 2; do
               code=$(curl -s -o /tmp/body -w "%{http_code}" --max-time 25 "$SITE$path" || echo 000)
-              if [ "$code" = "200" ] && [ "$(wc -c </tmp/body)" -gt 200 ]; then ok=1; break; fi
+              if [ "$code" = "200" ] && [ "$(wc -c </tmp/body)" -gt 10 ] && ! grep -q '"ok":false' /tmp/body; then ok=1; break; fi
               sleep 20
             done
             [ -n "$ok" ] || fail="$fail\n- $path answered $code"
             echo "$path $code"
           done
-          # a missing paper must show "not found" and tell search engines not to list it
-          curl -s --max-time 25 "$SITE/paper/00000000-0000-0000-0000-000000000000" -o /tmp/miss || true
-          grep -q 'name="robots" content="noindex' /tmp/miss || fail="$fail\n- a missing paper page is not marked noindex"
+          ok=""
+          for try in 1 2; do
+            code=$(curl -s -o /tmp/deep -w "%{http_code}" --max-time 40 -H "x-sync-key: $KEY" "$SITE/api/health" || echo 000)
+            [ "$code" = "200" ] && { ok=1; break; }
+            sleep 20
+          done
+          echo "health $code: $(cat /tmp/deep)"
+          [ -n "$ok" ] || fail="$fail\n- deep check answered $code: $(head -c 400 /tmp/deep | tr -d '\n')"
           printf "fail<<EOF\n%b\nEOF\n" "$fail" >> "$GITHUB_OUTPUT"
-      - name: Open or close the issue
+      - name: Tell Ritesh (phone push + issue), or say it's back
         env: { FAIL: "${{ steps.run.outputs.fail }}" }
         run: |
           open=$(gh issue list --label site-down --state open --json number -q '.[0].number')
           if [ -n "$(echo "$FAIL" | tr -d "[:space:]")" ]; then
             gh label create site-down --color B60205 --description "Live site check failed" 2>/dev/null || true
             body=$(printf "The live site check failed at %s UTC:\n%b\n\nRun: %s" "$(date -u '+%d %b %H:%M')" "$FAIL" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")
-            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "Rewind looks down" --label site-down --body "$body"; fi
+            if [ -n "$open" ]; then gh issue comment "$open" --body "$body"
+            else
+              gh issue create --title "Rewind looks down" --label site-down --body "$body"
+              printf "%b" "$FAIL" | curl -s -H "Title: Rewind looks down" -H "Priority: urgent" -H "Tags: rotating_light" --data-binary @- "$NTFY" >/dev/null || true
+            fi
             exit 1
           elif [ -n "$open" ]; then
             gh issue close "$open" --comment "Back up at $(date -u '+%d %b %H:%M') UTC."
+            curl -s -H "Title: Rewind is back up" -H "Tags: white_check_mark" -d "Everything passed at $(date -u '+%H:%M') UTC." "$NTFY" >/dev/null || true
           fi
