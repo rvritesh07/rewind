@@ -26,6 +26,16 @@ async function confirmed(u: User) {
   const id = u.id; after(() => mailUser(id, (name) => welcome({ name })));
   return (await findById(u.id))!;
 }
+/** Before any email with a code goes out: one a minute and 5 an hour (10 a day) per address, 20 an hour (50 a day) per
+ *  network, and 2,000 a day for the whole site (a flood can't run up the email bill or hurt our sending name).
+ *  Returns the message to show, or "" when it may go. */
+async function codeLimit(req: Request, email: string) {
+  const ip = ipOf(req);
+  if (await tooMany([`cd:e:${email}`], 1, "minute")) return "Please wait a minute before asking for another code.";
+  if ((await tooMany([`ml:e:${email}`], 5)) || (await tooMany([`ml:ip:${ip}`], 20))) return SLOW;
+  if ((await tooMany([`md:e:${email}`], 10, "day")) || (await tooMany([`md:ip:${ip}`], 50, "day")) || (await tooMany(["md:all"], 2000, "day"))) return "Too many codes today. Please try again tomorrow, or continue with Google.";
+  return "";
+}
 async function human(req: Request, b: B) {
   if (!turnstileOn()) return true;
   return !!b.captchaToken && (await verifyTurnstile(b.captchaToken, ipOf(req))).ok;
@@ -43,7 +53,7 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         const u = await findByEmail(email);
         if (!u || !(await checkPassword(String(b.password || ""), u.password_hash))) return fail("Invalid login credentials");
         if (!u.email_confirmed_at) { // the right password, but the email was never confirmed: send a code to finish that
-          if (mailOn() && !(await tooMany([`ml:e:${email}`], 5))) await sendCode(email, "signup", await emailCode(u.id, "signup"), b.lang);
+          if (mailOn() && !(await codeLimit(req, email))) await sendCode(email, "signup", await emailCode(u.id, "signup"), b.lang);
           return fail("Email not confirmed");
         }
         return ok(u);
@@ -55,6 +65,7 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         // per address too: each sign-up mails a link, so nobody can flood someone's inbox from many networks
         if ((await tooMany([`su:ip:${ipOf(req)}`], 10)) || (await tooMany([`su:e:${email}`], 5))) return fail(SLOW, 429);
         if (!mailOn()) return fail("Email sign-up isn't available right now — please continue with Google.");
+        { const slow = await codeLimit(req, email); if (slow) return fail(slow, 429); }
         const have = await findByEmail(email);
         if (have?.email_confirmed_at) return NextResponse.json({ user: { ...view(have), identities: [] } }); // "already registered", like before
         const u = have || (await createUser({ email, password: String(b.password), full_name: String(b.name || "").trim().slice(0, 80) || null }));
@@ -65,7 +76,7 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
       case "magic": case "reset": case "resend": {
         if (!EMAIL.test(email)) return fail("Unable to validate email address: invalid format");
         if (!(await human(req, b))) return fail("captcha verification failed");
-        if ((await tooMany([`ml:e:${email}`], 5)) || (await tooMany([`ml:ip:${ipOf(req)}`], 20))) return fail("For security purposes, you can only request this after 60 seconds", 429);
+        { const slow = await codeLimit(req, email); if (slow) return fail(slow, 429); }
         let u = await findByEmail(email);
         if (a === "magic" && !u && b.shouldCreateUser) u = await createUser({ email });
         if (!u) return NextResponse.json({ ok: true }); // never says whether an address has an account

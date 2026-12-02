@@ -80,7 +80,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
   const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
-  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setCodeOk(false); setWait(30); go("code"); };
+  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setCodeOk(false); setWait(60); go("code"); };
   // no back arrow inside the card: the header's Back steps back through the flow (forgot → password → email), then leaves
   const prev: Partial<Record<Step, Step>> = change ? { code: "forgot" } : { password: "start", create: "start", google: "start", forgot: "password", code: "start" };
   useEffect(() => { const to = prev[step]; setStepBack(to ? () => { go(to, true); return true; } : null); return () => setStepBack(null); }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -101,6 +101,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     if (s.includes("invalid code")) return t.err.badCode;
     if (s.includes("code expired")) return t.err.expired;
     if (s.includes("wrong codes")) return t.err.tries;
+    if (s.includes("tomorrow") || s.includes("wait a minute")) return lang === "hi" ? (s.includes("tomorrow") ? "आज बहुत कोड माँगे गए। कल फिर कोशिश करें या Google से जारी रखें।" : "नया कोड माँगने से पहले एक मिनट रुकें।") : m;
     if (s.includes("already registered") || s.includes("already exists")) return t.err.exists;
     if (s.includes("not confirmed")) return t.err.confirm;
     if (s.includes("at least") || s.includes("password should")) return t.err.short;
@@ -154,7 +155,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: here(), ...capOpt } })
       : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt })
       : await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } });
-    if (r.error) throw r.error; setCode(""); setOk(t.resent); setWait(30);
+    if (r.error) throw r.error; setCode(""); setOk(t.resent); setWait(60);
   });
 
   const s = strength(pass);

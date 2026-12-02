@@ -3,10 +3,10 @@ name: AI reviewer
 # Publishes what the paper itself confirms, rejects non-papers and answer keys, skips copies, and leaves the rest for a
 # person with a note. Every decision can be undone from the Inbox ("Done by AI").
 on:
-  schedule: [{ cron: "5 11 * * *" }]   # daily after the crawl and the paper pictures (~4:35 pm IST)
+  schedule: [{ cron: "5 */4 * * *" }]   # every 4 hours (Gemini's free quota first, then Cloudflare's model): ~1,000 papers a day
   workflow_dispatch:
     inputs:
-      max: { description: "How many Inbox papers to look at", default: "200" }
+      max: { description: "How many Inbox papers to look at", default: "180" }
       dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: false }
 concurrency: { group: ai-review, cancel-in-progress: false }
 jobs:
@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
@@ -22,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/ai-review.ts ${{ inputs.max || '200' }} ${{ inputs.dry && '--dry' || '' }}
+      - run: node --conditions=react-server --import tsx scripts/ai-review.ts ${{ inputs.max || '180' }} ${{ inputs.dry && '--dry' || '' }}
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: ai-review-report, path: ai-review-report.json, if-no-files-found: ignore, retention-days: 14 }

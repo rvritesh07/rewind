@@ -115,8 +115,8 @@ export async function verifyGoogle(idToken: string, rawNonce: string) {
 }
 
 // ---- who may send email codes and links: a few per address per hour, more per network
-export async function tooMany(keys: string[], max: number, per: "hour" | "day" = "hour") {
-  const bucket = new Date().toISOString().slice(0, per === "day" ? 10 : 13); // this hour (or today)
+export async function tooMany(keys: string[], max: number, per: "minute" | "hour" | "day" = "hour") {
+  const bucket = new Date().toISOString().slice(0, per === "day" ? 10 : per === "minute" ? 16 : 13); // this minute, hour or day
   const rows = await d1All<{ n: number }>(`INSERT INTO auth_rate (k, bucket, n) VALUES ${keys.map(() => "(?, ?, 1)").join(",")} ON CONFLICT (k, bucket) DO UPDATE SET n = n + 1 RETURNING n`, keys.flatMap((k) => [k, bucket])).catch(() => []);
   return rows.some((r) => r.n > max);
 }

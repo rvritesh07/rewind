@@ -16,6 +16,7 @@ import { d1All, d1JobStop, d1One } from "../lib/d1";
 import { pdfLines } from "../lib/rebuild/extract";
 import { decide, type Decision, type Opt } from "../lib/review/decide";
 import { placeWithAI } from "../lib/review/place";
+import { firstPageThumb } from "../lib/crawler/pdfsplit";
 import type { PaperContent } from "../lib/rebuild/types";
 import { readFile } from "./siteFiles";
 
@@ -83,9 +84,9 @@ const now = () => new Date().toISOString();
         if (!text) { if (bytes.length > 15 * 1024 * 1024) { out({ action: "left", why: "scanned PDF too large for the AI" }); continue; } pdf = bytes; }
       } catch (e) { out({ action: "left", why: `could not open the file: ${(e as Error).message}` }); continue; }
     }
-    const ai = await placeWithAI({ clues, programs, text, pdf });
+    const ai = await placeWithAI({ clues, programs, text, pdf, page: pdf ? () => firstPageThumb(pdf!, 1400) : undefined });
     if ("error" in ai) {
-      if (ai.quota) { console.log(`AI limit reached for today (${ai.error}); the rest next run`); break; }
+      if (ai.quota && /workers-ai: (HTTP 429|.*(limit|quota|neuron))/i.test(ai.error)) { console.log(`AI limits reached for today (${ai.error}); the rest next run`); break; }
       out({ action: "left", why: `AI error: ${ai.error.slice(0, 150)}` }); continue;
     }
     // the paper it looked like, for the "same paper?" question

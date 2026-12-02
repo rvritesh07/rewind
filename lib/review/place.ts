@@ -1,7 +1,8 @@
 import "server-only";
 // One short AI look at a paper waiting in the Inbox: is it a real question paper (no answers), and which year, course
 // and subject does it print? The course is picked from the board's own list, so it can't invent one. Text of the first
-// pages when the PDF has it (cheap); otherwise the PDF itself. lib/review/decide turns the answer into an action.
+// pages when the PDF has it (cheap); otherwise the PDF itself (Gemini) or its first page as a picture (Cloudflare).
+// lib/review/decide turns the answer into an action.
 import type { AiRead, Opt } from "./decide";
 
 const KEY = () => process.env.GEMINI_API_KEY || process.env.rewind_API_Key || process.env.REWIND_API_KEY;
@@ -24,8 +25,39 @@ Answer from what is PRINTED on the paper, mainly its first page:
 - confidence: 0 to 1, how sure you are that year, course and subject are all right.
 - note: one short sentence on what you saw.`;
 
-export async function placeWithAI(input: { clues: string; programs: Opt[]; text?: string; pdf?: Uint8Array }, budgetMs = 60_000): Promise<AiRead | { error: string; quota?: boolean }> {
-  const key = KEY(); if (!key) return { error: "no AI key set" };
+let geminiOut = 0;
+type Raw = { isQuestionPaper?: boolean; hasAnswers?: boolean; year?: number; course?: string; subject?: string; confidence?: number; note?: string };
+const toRead = (o: Raw, programs: Opt[]): AiRead => {
+  const programId = o.course && programs.some((p) => p.id === o.course) ? o.course : null; // only ids from the list count
+  return { isQuestionPaper: o.isQuestionPaper !== false, hasAnswers: !!o.hasAnswers, year: Number.isInteger(o.year) ? o.year! : null, programId,
+    subject: (o.subject || "").trim() || null, confidence: Math.max(0, Math.min(1, Number(o.confidence) || 0)), note: String(o.note || "").slice(0, 200) };
+};
+
+/** Gemini first; when its free daily quota is used up (or it fails), the same question to Cloudflare's own model
+ *  (Workers AI through the data service, POST /ai/read) with the text, or a picture of the first page. */
+export async function placeWithAI(input: { clues: string; programs: Opt[]; text?: string; pdf?: Uint8Array; page?: () => Promise<Uint8Array> }, budgetMs = 60_000): Promise<AiRead | { error: string; quota?: boolean }> {
+  const g = geminiOut > Date.now() ? { error: "Gemini's free quota is used up for now", quota: true } : await placeWithGemini(input, budgetMs);
+  if (!("error" in g)) return g;
+  if (g.quota) geminiOut = Date.now() + 3600_000; // don't ask it again for an hour
+  const c = await placeOnCloudflare(input).catch((e) => ({ error: `workers-ai: ${(e as Error).message}` }));
+  return "error" in c ? { error: `${g.error} | ${c.error}`, quota: g.quota } : c;
+}
+async function placeOnCloudflare(input: { clues: string; programs: Opt[]; text?: string; page?: () => Promise<Uint8Array> }): Promise<AiRead | { error: string }> {
+  const api = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
+  const key = (process.env.DATA_SYNC_KEY || "").trim(); if (!key) return { error: "workers-ai: no key" };
+  const images = !input.text && input.page ? [{ mime: "image/jpeg", data: Buffer.from(await input.page()).toString("base64") }] : [];
+  if (!input.text && !images.length) return { error: "workers-ai: nothing to read" };
+  const ask = `${prompt(input.clues, input.programs)}
+Reply with ONLY one JSON object with exactly these keys: {"isQuestionPaper": true, "hasAnswers": false, "year": 2023, "course": "", "subject": "", "confidence": 0.9, "note": ""}`;
+  const r = await fetch(`${api}/ai/read`, { method: "POST", signal: AbortSignal.timeout(90_000), headers: { "content-type": "application/json", "x-sync-key": key },
+    body: JSON.stringify({ prompt: ask, images, text: input.text?.slice(0, 12_000), max_tokens: 600 }) });
+  const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
+  if (!r.ok || !j.text) return { error: `workers-ai: ${j.error || `HTTP ${r.status}`}` };
+  const a = j.text.indexOf("{"), b = j.text.lastIndexOf("}");
+  try { return toRead(JSON.parse(j.text.slice(a, b + 1)) as Raw, input.programs); } catch { return { error: "workers-ai: answer was not JSON" }; }
+}
+async function placeWithGemini(input: { clues: string; programs: Opt[]; text?: string; pdf?: Uint8Array }, budgetMs: number): Promise<AiRead | { error: string; quota?: boolean }> {
+  const key = KEY(); if (!key) return { error: "no AI key set", quota: true };
   const parts: object[] = [];
   if (input.text) parts.push({ text: `The paper's text (first pages):\n${input.text.slice(0, 12_000)}` });
   else if (input.pdf) parts.push({ inline_data: { mime_type: "application/pdf", data: Buffer.from(input.pdf).toString("base64") } });
@@ -47,10 +79,7 @@ export async function placeWithAI(input: { clues: string; programs: Opt[]; text?
         continue;
       }
       const txt = (j?.candidates?.[0]?.content?.parts || []).filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text || "").join("");
-      const o = JSON.parse(txt) as { isQuestionPaper?: boolean; hasAnswers?: boolean; year?: number; course?: string; subject?: string; confidence?: number; note?: string };
-      const programId = o.course && input.programs.some((p) => p.id === o.course) ? o.course : null; // only ids from the list count
-      return { isQuestionPaper: o.isQuestionPaper !== false, hasAnswers: !!o.hasAnswers, year: Number.isInteger(o.year) ? o.year! : null, programId,
-        subject: (o.subject || "").trim() || null, confidence: Math.max(0, Math.min(1, Number(o.confidence) || 0)), note: String(o.note || "").slice(0, 200) };
+      return toRead(JSON.parse(txt) as Raw, input.programs);
     } catch (e) { errs.push(`${m}: ${(e as Error).name === "AbortError" ? "took too long" : (e as Error).message}`); }
     finally { clearTimeout(t); }
   }
