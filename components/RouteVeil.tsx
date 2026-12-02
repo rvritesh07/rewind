@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import "./veil.css";
+import { adDemo } from "@/lib/adDemo";
 
 /** to: where we're going (skipped when that's this very page: nothing would load). */
 export const veil = (to?: string) => {
@@ -21,6 +22,7 @@ export default function RouteVeil() {
     const on = () => { since.current = Date.now(); where.current = `${location.pathname}?${location.search.slice(1)}`; setSt("in"); };
     addEventListener("rw:veil", on); return () => removeEventListener("rw:veil", on);
   }, []);
+  useEffect(() => { if (q.includes("ads=")) adDemo(); }, [q]); // ?ads=demo / ?ads=off on any page (lib/adDemo)
   useEffect(() => { if (st === "in" && here !== where.current) leave(); }, [here, st]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (st !== "in") return; const t = setTimeout(leave, MAX); return () => clearTimeout(t); }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!st) return null;
