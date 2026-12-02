@@ -6,7 +6,7 @@ const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
 // papers' card pictures: the last 300 shown (~6–12 MB), so cards scrolled back to, reopened or seen offline show at once
 const THUMBS = `${V}-thumbs`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
-const SKY_FILES = ["/sky/meadow.js?v=5",
+const SKY_FILES = ["/sky/meadow.js?v=8",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp", "/sky/meadow-day-m.webp", "/sky/meadow-sunset-m.webp", "/sky/meadow-night-m.webp"];
 const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
@@ -48,8 +48,13 @@ self.addEventListener("fetch", (e) => {
   // sky scene: answer from the device at once, refresh the copy in the background (stale-while-revalidate)
   if (url.pathname.startsWith("/sky/")) {
     e.respondWith(caches.open(SKY).then(async (c) => {
-      const hit = await c.match(req, { ignoreSearch: true });
-      const net = fetch(req).then((r) => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit);
+      // a new version of a file (meadow.js?v=8) is fetched, and older versions of it are dropped; an older copy is used
+      // only when offline
+      const hit = await c.match(req), old = hit ? null : await c.match(req, { ignoreSearch: true });
+      const net = fetch(req).then(async (r) => {
+        if (r.ok) { for (const k of await c.keys()) if (new URL(k.url).pathname === url.pathname && k.url !== req.url) await c.delete(k); await c.put(req, r.clone()); }
+        return r;
+      }).catch(() => hit || old);
       if (hit) { e.waitUntil(net); return hit; }
       return net;
     }));
