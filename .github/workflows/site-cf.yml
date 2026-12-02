@@ -63,6 +63,6 @@ jobs:
         if: always()
         run: |
           U=https://rewindpyq.com
-          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
+          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; sleep 25; echo "heavy again: $(curl -s -w ' [%{http_code}]' -X POST "$U/api/admin/crawl" | head -c 300)"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan site-cf-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin site-cf-out
