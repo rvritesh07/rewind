@@ -319,8 +319,8 @@ html[data-ui="sky"] .plist:has(.pr-card) { background: none; border: 0; border-r
    then the page fades in from a slight blur on top. Only transform and opacity move, so it costs the phone nothing. */
 .pr-wide img { position: relative; z-index: 1 }
 .th-glow { position: absolute; inset: 0; overflow: hidden; background: var(--surface-2) }
-.th-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side at 32% 40%, color-mix(in srgb, var(--brand) 22%, transparent), transparent),
-  radial-gradient(closest-side at 70% 62%, color-mix(in srgb, var(--sun) 45%, transparent), transparent), radial-gradient(closest-side at 55% 25%, color-mix(in srgb, var(--brand-soft) 90%, transparent), transparent);
+.th-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side at 32% 40%, color-mix(in srgb, var(--brand) 20%, var(--brand-soft)), transparent),
+  radial-gradient(closest-side at 70% 62%, color-mix(in srgb, var(--sun) 40%, transparent), transparent), radial-gradient(closest-side at 55% 25%, color-mix(in srgb, var(--brand) 8%, var(--brand-soft)), transparent);
   filter: blur(18px); animation: th-drift 3.2s ease-in-out infinite alternate; will-change: transform }
 .th-glow::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.32) 50%, transparent 65%);
   transform: translateX(-100%); animation: th-sheen 1.8s ease-in-out infinite; will-change: transform }
