@@ -27,13 +27,13 @@ async function confirmed(u: User) {
   return (await findById(u.id))!;
 }
 /** Before any email with a code goes out: one a minute and 5 an hour (10 a day) per address, 20 an hour (50 a day) per
- *  network, and 2,000 a day for the whole site (a flood can't run up the email bill or hurt our sending name).
+ *  network, and 5,000 a day for the whole site (a flood can't run up the email bill or hurt our sending name).
  *  Returns the message to show, or "" when it may go. */
 async function codeLimit(req: Request, email: string) {
   const ip = ipOf(req);
   if (await tooMany([`cd:e:${email}`], 1, "minute")) return "Please wait a minute before asking for another code.";
   if ((await tooMany([`ml:e:${email}`], 5)) || (await tooMany([`ml:ip:${ip}`], 20))) return SLOW;
-  if ((await tooMany([`md:e:${email}`], 10, "day")) || (await tooMany([`md:ip:${ip}`], 50, "day")) || (await tooMany(["md:all"], 2000, "day"))) return "Too many codes today. Please try again tomorrow, or continue with Google.";
+  if ((await tooMany([`md:e:${email}`], 10, "day")) || (await tooMany([`md:ip:${ip}`], 50, "day")) || (await tooMany(["md:all"], 5000, "day"))) return "Too many codes today. Please try again tomorrow, or continue with Google.";
   return "";
 }
 async function human(req: Request, b: B) {
