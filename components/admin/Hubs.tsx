@@ -65,9 +65,10 @@ const MODES: readonly (readonly [Mode, string, string])[] = [
   ["bulk", "Official PDFs, one paper each", "Pick the board once. They go live as they are."],
   ["combined", "One PDF with many papers", "Cut into single papers and filed one by one."],
 ];
-// a quick guess from the files themselves: pictures → AI; one long PDF → combined; otherwise official PDFs
+// a quick guess from the files themselves: pictures or a ZIP → AI; one long PDF → combined; otherwise official PDFs
 async function guess(files: File[]): Promise<Mode> {
   if (files.some((f) => f.type.startsWith("image/"))) return "smart";
+  if (files.some((f) => /\.zip$/i.test(f.name) || /zip/.test(f.type))) return "smart"; // a ZIP is usually mixed (courses, semesters, years): the AI sorts each paper
   const pdfs = files.filter((f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
   if (files.length === 1 && pdfs.length === 1) {
     try {
