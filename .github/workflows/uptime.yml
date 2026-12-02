@@ -2,6 +2,8 @@ name: Site check
 # Every 30 minutes: open the main pages of the live site, and run the deep check (/api/health: database, a sign-in code
 # made and used, a session, a paper's PDF from R2, email ready). If anything fails twice in a row: a push to Ritesh's
 # phone (the ntfy app, topic below) and an issue on this repo; when it's back, another push and the issue closes itself.
+# The checks go to the site's workers.dev address: Cloudflare's Bot Fight Mode on rewindpyq.com challenges GitHub's
+# machines (real visitors aren't affected). rewindpyq.com itself is checked only for answering at all.
 on:
   schedule: [{ cron: "4,34 * * * *" }]
   workflow_dispatch:
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      SITE: "${{ inputs.site || 'https://rewindpyq.com' }}"
+      SITE: "${{ inputs.site || 'https://rewind-site.rkritesh2580.workers.dev' }}"
       NTFY: "https://ntfy.sh/rewind-2cbebe7b0c38"
       GH_TOKEN: "${{ github.token }}"
       GH_REPO: "${{ github.repository }}"
@@ -35,6 +37,10 @@ jobs:
             [ -n "$ok" ] || fail="$fail\n- $path answered $code"
             echo "$path $code"
           done
+          # the real address answers (a Cloudflare "Just a moment" check for robots counts as answering)
+          code=$(curl -s -o /tmp/edge -w "%{http_code}" --max-time 25 https://rewindpyq.com/ || echo 000)
+          { [ "$code" = "200" ] || { [ "$code" = "403" ] && grep -q "Just a moment" /tmp/edge; }; } || fail="$fail\n- rewindpyq.com answered $code"
+          echo "rewindpyq.com $code"
           ok=""
           for try in 1 2; do
             code=$(curl -s -o /tmp/deep -w "%{http_code}" --max-time 40 -H "x-sync-key: $KEY" "$SITE/api/health${{ inputs.send == 'yes' && '?send=1' || '' }}" || echo 000)
