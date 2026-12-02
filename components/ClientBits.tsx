@@ -1,5 +1,4 @@
 "use client";
-import { veil } from "@/components/RouteVeil";
 import NextLink from "next/link";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -73,7 +72,7 @@ export function BigSearch({ lang, initial = "" }: { lang: Lang; initial?: string
   const router = useRouter(); const t = DICT[lang];
   const sb = useSuggestBox(lang, (h) => { pickSay(h); router.push(h); }); const [touched, setTouched] = useState(false); const q = touched ? sb.q : initial;
   return (
-    <form className="big-search" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) { const to = `/papers?q=${encodeURIComponent(q.trim())}`; veil(to); router.push(to); } }}>
+    <form className="big-search" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/papers?q=${encodeURIComponent(q.trim())}`); }}>
       <ISearch /><label className="sr" htmlFor="bq">{t.search}</label>
       <input id="bq" type="search" value={q} onChange={(e) => { setTouched(true); sb.setQ(e.target.value); }} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" placeholder={t.sph} enterKeyHint="search" />
       <SuggestList q={touched ? q : ""} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); pickSay(x.href); router.push(x.href); }} />

@@ -1,5 +1,5 @@
 "use client";
-// A moment of calm between screens: after signing in and after a search, the page is covered by the site's own background
+// A moment of calm between screens: after signing in, the page is covered by the site's own background
 // with Rewind's mark rewinding in the middle, while the next page loads behind it; it fades away as soon as that page
 // is in (at least ~0.7 s so it never just flickers, at most 4 s). veil() starts it.
 import { useEffect, useRef, useState } from "react";

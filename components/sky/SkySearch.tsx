@@ -1,5 +1,4 @@
 "use client";
-import { veil } from "@/components/RouteVeil";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
@@ -23,7 +22,7 @@ export default function SkySearch({ lang }: { lang: Lang }) {
   return (
     <>
       <div className="sky-greet">{greet}</div>
-      <form className="sky-ask" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) { const to = `/papers?q=${encodeURIComponent(q.trim())}`; veil(to); router.push(to); } }}>
+      <form className="sky-ask" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/papers?q=${encodeURIComponent(q.trim())}`); }}>
         <label className="sr" htmlFor="sky-q">{hi ? "पेपर खोजें" : "Search papers"}</label>
         <input id="sky-q" type="search" value={q} onChange={(e) => sb.setQ(e.target.value)} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" enterKeyHint="search" placeholder={hi ? "जैसे Physics 2025" : "e.g. Physics 2025"} />
         <SuggestList q={q} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); pickSay(x.href); router.push(x.href); }} />
