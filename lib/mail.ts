@@ -5,9 +5,12 @@ import { macOf } from "@/lib/auth";
 import { same } from "@/lib/plusSign";
 import { codeEmail, renderEmail, renderText, type Email } from "@/lib/emailTemplates";
 
-// Rewind's emails to students (sign-in links, Plus, papers; designs in lib/emailTemplates) through Brevo. Needs BREVO_API_KEY and
-// MAIL_FROM (an address verified in Brevo) in Vercel's settings; without them email sign-in steps say so plainly.
-export const mailOn = () => Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM);
+// Rewind's emails to students (sign-in codes, Plus, papers; designs in lib/emailTemplates). They go out through Cloudflare
+// Email Sending (the EMAIL binding, wrangler.jsonc); if that refuses or isn't there (the heavy container, a daily cap),
+// the same email goes through Brevo (BREVO_API_KEY). MAIL_FROM is the sender; with no way to send, sign-in says so.
+type Mailer = { send(m: object): Promise<{ messageId: string }> };
+const cfMail = () => (globalThis as unknown as Record<symbol, { env?: { EMAIL?: Mailer } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.EMAIL;
+export const mailOn = () => Boolean(process.env.MAIL_FROM && (cfMail() || process.env.BREVO_API_KEY));
 
 
 /** Sends one of Rewind's emails (lib/emailTemplates) through Brevo, as HTML with a plain-text copy. */
@@ -38,12 +41,23 @@ async function optedOut(email: string) {
 export async function sendEmail(to: string, e: Email) {
   if (!mailOn()) throw new Error("Email isn't set up.");
   if (e.kind === "update" && (await optedOut(to))) return; // they asked not to get these
-  const u = await unsubLinks(to);
+  const u = await unsubLinks(to), name = SITE.name || "Rewind";
+  const html = renderEmail(e, SITE.url, u.page), text = renderText(e, u.page);
+  const headers = { "List-Unsubscribe": `<${u.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+  const cf = cfMail();
+  if (cf) {
+    try { await cf.send({ to, from: { email: process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return; }
+    catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "E_RECIPIENT_SUPPRESSED") return; // this address bounced or marked us as spam: don't push it through another door
+      console.error("cf mail", code || (err as Error).message);
+      if (!process.env.BREVO_API_KEY) throw new Error("We couldn't send the email. Please try again in a minute.");
+    }
+  }
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": process.env.BREVO_API_KEY!, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name: SITE.name || "Rewind", email: process.env.MAIL_FROM }, replyTo: { email: SITE.support, name: SITE.name || "Rewind" },
-      to: [{ email: to }], subject: e.subject, htmlContent: renderEmail(e, SITE.url, u.page), textContent: renderText(e, u.page),
-      headers: { "List-Unsubscribe": `<${u.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } }),
+    body: JSON.stringify({ sender: { name, email: process.env.MAIL_FROM }, replyTo: { email: SITE.support, name },
+      to: [{ email: to }], subject: e.subject, htmlContent: html, textContent: text, headers }),
     signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) { console.error("brevo", r.status, (await r.text()).slice(0, 200)); throw new Error("We couldn't send the email. Please try again in a minute."); }
