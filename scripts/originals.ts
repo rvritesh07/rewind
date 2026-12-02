@@ -29,34 +29,48 @@ async function main() {
           body: JSON.stringify({ prompt: PROMPT, images: [{ mime: "image/jpeg", data: Buffer.from(jpeg).toString("base64") }], max_tokens: 200 }) });
         const j = (await r.json().catch(() => ({}))) as { text?: string };
         const a = j.text?.indexOf("{") ?? -1, b = j.text?.lastIndexOf("}") ?? -1;
-        if (r.ok && a >= 0 && b > a) { const o = JSON.parse(j.text!.slice(a, b + 1)); return { other: !!o.other, what: String(o.what || "").slice(0, 120) }; }
+        if (r.ok && a >= 0 && b > a) { const o = JSON.parse(j.text!.slice(a, b + 1)); if (typeof o.other === "boolean") return { other: o.other, what: String(o.what || "").slice(0, 120) }; } // only a clear yes/no counts
       } catch { /* try once more */ }
     }
     return null;
   }
 
+  // control: papers from a coaching site (waiting in the Inbox) must come out marked, or the check can't be trusted
+  const control = await d1All<{ id: string; file_path: string }>("SELECT id, file_path FROM crawl_items WHERE file_path LIKE 'r2/%' AND (url LIKE '%collegedekho%' OR url LIKE '%selfstudys%' OR url LIKE '%jagranjosh%') LIMIT 4").catch(() => []);
+  let caught = 0;
+  for (const c of control) {
+    try {
+      const pdf = await readFile(null, c.file_path); const { lines } = await pdfLines(pdf); const text = lines.map((l) => l.text).join("\n");
+      const t = text.replace(/\s/g, "").length > 400 ? thirdPartyMarks(text) : null;
+      const a = await aiLooks(await firstPageThumb(pdf, 1200));
+      console.log(`control ${c.id}: text ${t ? JSON.stringify(t) : "(scan)"} · ai ${a ? `${a.other} (${a.what})` : "no answer"}`);
+      if ((t && t.length) || a?.other) caught++;
+    } catch (e) { console.warn("control", c.id, (e as Error).message); }
+  }
+  console.log(`control: ${caught} of ${control.length} coaching-site papers caught`);
+  if (control.length && caught < control.length / 2) { console.error("the check missed most coaching-site papers: nothing is changed"); process.exit(1); }
   const rows = await d1All<Row>(`SELECT id, file_path, json_extract(content, '$.show') AS show, json_extract(content, '$.scan[0].src') AS scan0
     FROM papers WHERE published AND content IS NOT NULL AND (file_path LIKE 'r2/%' OR json_extract(content, '$.scan[0].src') IS NOT NULL)`);
   console.log(`${rows.length} retyped papers have an original to check`);
   const report: object[] = []; let shown = 0, kept = 0, unsure = 0;
   for (const p of rows) {
     if (p.show) continue; // decided before (or by an admin)
-    let marks: string[] | null = null, how = "";
+    let marks: string[] | null = null, how = "", seen = "";
     try {
       if (p.file_path?.startsWith("r2/")) {
         const pdf = await readFile(null, p.file_path);
         const { lines } = await pdfLines(pdf); const text = lines.map((l) => l.text).join("\n");
         if (text.replace(/\s/g, "").length > 400) { marks = thirdPartyMarks(text); how = "text"; }
-        else { const a = await aiLooks(await firstPageThumb(pdf, 1200)); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai"; } }
+        else { const a = await aiLooks(await firstPageThumb(pdf, 1200)); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai"; seen = a.what; } }
       } else if (p.scan0) {
         const r = await fetch(`${SITE}${p.scan0}`, { headers: { "x-site-check": "1" } });
-        if (r.ok) { const a = await aiLooks(new Uint8Array(await r.arrayBuffer())); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai (clean pages)"; } }
+        if (r.ok) { const a = await aiLooks(new Uint8Array(await r.arrayBuffer())); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai (clean pages)"; seen = a.what; } }
       }
     } catch (e) { console.warn(p.id, (e as Error).message); }
     if (!marks) { unsure++; report.push({ id: p.id, result: "unsure" }); continue; }
     const show = marks.length ? "retype" : "original"; show === "original" ? shown++ : kept++;
-    report.push({ id: p.id, how, show, marks });
-    console.log(`${p.id} ${how}: ${show}${marks.length ? ` (${marks.join(", ")})` : ""}`);
+    report.push({ id: p.id, how, show, marks, seen });
+    console.log(`${p.id} ${how}: ${show}${marks.length ? ` (${marks.join(", ")})` : ""}${seen ? ` · saw: ${seen}` : ""}`);
     if (!DRY) await d1Run("UPDATE papers SET content = json_set(content, '$.show', ?, '$.marks', json(?)) WHERE id = ?", [show, JSON.stringify(marks), p.id]);
   }
   writeFileSync("originals-report.json", JSON.stringify(report, null, 1));
