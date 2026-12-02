@@ -176,7 +176,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     <label className={`si-code ${at === "code" ? "bad" : ""} ${codeOk ? "ok" : busy && code.length === 6 ? "wait" : ""}`}>
       <input ref={field} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" value={code} readOnly={busy || codeOk} aria-label={t.codeL} aria-invalid={at === "code"}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); clear(); if (v.length === 6) verify(v); }} />
-      <span className="si-cells" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--k": 2.5 - i, "--d": `${i * 45}ms` } as React.CSSProperties} className={i === Math.min(code.length, 5) ? "at" : ""}>{code[i] && <b key={code[i]}>{code[i]}</b>}</i>)}</span>
+      <span className="si-cells" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--k": 2.5 - i, "--d": `${i * 45}ms` } as React.CSSProperties} className={i === Math.min(code.length, 5) ? "at" : ""}>{code[i] && <b className={i === code.length - 1 && !codeOk ? "new" : undefined}>{code[i]}</b>}</i>)}</span>
       {codeOk && <span className="si-tick" role="status" aria-label="✓"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>}
       {fieldErr("code")}
     </label>

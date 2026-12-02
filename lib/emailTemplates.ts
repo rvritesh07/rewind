@@ -45,9 +45,9 @@ ${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="paddi
   const cta = e.cta ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:34px auto 0"><tr><td style="background:${C.btn};border-radius:99px">
 <a href="${esc(e.cta.url)}" style="display:inline-block;padding:16px 30px;font:600 15px ${SANS};color:${C.btnInk};text-decoration:none;border-radius:99px">${esc(e.cta.label)}</a></td></tr></table>` : "";
   // the digits are one plain run of text, so Gmail recognises the code (its "Copy code" card) and phones can copy it
-  const code = e.code ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 0;background:${C.card};border:1px solid ${C.line};border-radius:18px;border-collapse:separate"><tr><td align="center" style="padding:18px 34px 20px">
+  const code = e.code ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 0;background:${C.card};border:1px solid ${C.line};border-radius:18px;border-collapse:separate"><tr><td align="center" style="padding:16px 22px 18px">
 <p style="margin:0;font:600 12px ${SANS};letter-spacing:1.2px;text-transform:uppercase;color:${C.ink3}">${esc(e.code.label)}</p>
-<p style="margin:8px 0 0;padding-left:9px;font:700 40px/1.15 ${SANS};letter-spacing:9px;color:${C.ink};font-variant-numeric:tabular-nums">${[...e.code.value].map((d, i) => `<span class="d d${i}">${esc(d)}</span>`).join("")}</p>
+<p style="margin:8px 0 0;padding-left:6px;font:700 34px/1.15 ${SANS};letter-spacing:6px;color:${C.ink};font-variant-numeric:tabular-nums;white-space:nowrap">${[...e.code.value].map((d, i) => `<span class="d d${i}">${esc(d)}</span>`).join("")}</p>
 </td></tr></table>` : "";
   const expires = e.code ? `<p style="margin:8px 0 0;font:13.5px ${SANS};color:${C.ink3}">${esc(e.code.expires)}</p>` : "";
   const note = e.note ? `<p style="margin:22px auto 0;max-width:420px;text-align:center;font:13px/1.65 ${SANS};color:${C.ink3}">${esc(e.note)}</p>` : "";
