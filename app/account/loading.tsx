@@ -1,3 +1,2 @@
-import { AccountSkeleton } from "@/components/Account";
-// shaped like the account itself (components/Account), and there at once: no blank moment before it
-export default function Loading() { return <AccountSkeleton />; }
+import { Page, Rows, Title } from "@/components/Skeleton";
+export default function Loading() { return <Page narrow><Title sub={false} /><Rows n={4} /></Page>; }

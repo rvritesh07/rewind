@@ -181,7 +181,6 @@ html.sky-home-on .header::before {content:"";position:absolute;inset:0;z-index:-
 html.sky-home-on .header::after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,20,52,.38),rgba(6,20,52,0));opacity:calc(1 - var(--hdr,1));transition:opacity .25s linear}
 html.sky-home-on .header .logo, html.sky-home-on .header .nav a, html.sky-home-on .header .um-btn, html.sky-home-on .header .hd-right>a {transition:color .35s ease,background-color .35s ease,border-color .35s ease,text-shadow .35s ease}
 html.sky-top .header .logo, html.sky-top .header .nav a {color:#fff;text-shadow:0 1px 8px rgba(0,20,60,.35)}
-html.rw-snap .header, html.rw-snap .header *, html.rw-snap .header::before, html.rw-snap .header::after {transition:none!important} /* arriving on / leaving Home: no fade (SkyScene) */
 html.sky-top .header .nav a {font-weight:600;font-size:.98rem}@media (hover: hover) {html.sky-top .header .nav a:hover {background:rgba(255,255,255,.18);color:#fff}}
 html.sky-top .header .um-btn, html.sky-top .header .hd-right>a {background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
 /* ===== low-camera scene: the card stands in the meadow, and a few out-of-focus blades right at the lens give depth ===== */
