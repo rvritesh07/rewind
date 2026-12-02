@@ -1,0 +1,26 @@
+/* ===== ad demo mode (lib/adDemo, components/AdSlot): where banners would sit, and a pretend rewarded ad ===== */
+.ad-slot { display: grid; gap: 4px; margin: 12px auto; width: 100%; max-width: 728px }
+.ad-tag { justify-self: start; font: 700 .62rem/1 var(--f-body, inherit); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); background: var(--surface-2); padding: 3px 6px; border-radius: 4px }
+.ad-box { height: 100px; border-radius: 10px; border: 1px dashed var(--line-2, #cfcbbf); display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; padding: 8px;
+  background: repeating-linear-gradient(135deg, var(--surface) 0 10px, var(--surface-2) 10px 20px); color: var(--ink-2) }
+.ad-box b { font: 700 1.05rem var(--f-body, inherit); color: var(--ink) } .ad-box span { font-size: .86rem } .ad-box small { font-size: .72rem; color: var(--ink-3) }
+@media (min-width: 760px) { .ad-box { height: 90px } }
+/* inside the full-screen reader: a strip pinned to the bottom */
+.ad-slot.in-reader { margin: 0; max-width: none; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); background: #15181e }
+.ad-slot.in-reader .ad-tag { background: #2a2f39; color: #9aa3b5 } .ad-slot.in-reader .ad-box { height: 56px; background: repeating-linear-gradient(135deg, #1d2129 0 10px, #232833 10px 20px); border-color: #3a404c; color: #b8c0d0 }
+.ad-slot.in-reader .ad-box b { color: #fff } .ad-slot.in-reader .ad-box small { display: none }
+
+.ad-rw { position: fixed; inset: 0; z-index: 400; background: #0b0d12; color: #fff; display: grid; grid-template-rows: auto 1fr auto; animation: ad-in .2s ease-out }
+@keyframes ad-in { from { opacity: 0 } }
+.ad-rw-top { display: flex; align-items: center; gap: 10px; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px }
+.ad-rw .ad-tag { background: #262b35; color: #aab3c5 }
+.ad-rw-t { flex: 1; font: 600 .9rem var(--f-body, inherit); font-variant-numeric: tabular-nums }
+.ad-rw-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #262b35; color: #fff; font-size: 1rem; cursor: pointer }
+.ad-rw-mid { display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; padding: 20px; color: #aab3c5; font-size: .95rem }
+.ad-rw-art { display: flex; gap: 10px } .ad-rw-art i { width: 54px; height: 54px; border-radius: 14px; background: linear-gradient(135deg, #FFD43B, #ff9e6b); animation: ad-bob 1.2s ease-in-out infinite alternate }
+.ad-rw-art i:nth-child(2) { animation-delay: .2s; background: linear-gradient(135deg, #9cc8f5, #3d7be0) } .ad-rw-art i:nth-child(3) { animation-delay: .4s; background: linear-gradient(135deg, #b9a7ea, #6a577e) }
+@keyframes ad-bob { to { transform: translateY(-10px) } }
+.ad-rw-bar { height: 4px; background: #262b35; margin-bottom: env(safe-area-inset-bottom, 0px) } .ad-rw-bar i { display: block; height: 100%; width: 0; background: #FFD43B; animation: ad-fill 5s linear forwards }
+@keyframes ad-fill { to { width: 100% } }
+.ad-rw.done .ad-rw-x { background: #FFD43B; color: #1a1400 }
+@media (prefers-reduced-motion: reduce) { .ad-rw-art i { animation: none } }

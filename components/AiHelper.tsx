@@ -12,6 +12,7 @@ import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
 import RewardGate from "./RewardGate";
+import { adDemo, demoGateOnce } from "@/lib/adDemo";
 import { REWARDS, type Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
 const Md = dynamic(() => import("./revi/Md"), { ssr: false, loading: () => <p className="rv-mdwait" aria-hidden="true"><i /><i /><i /></p> });
@@ -157,6 +158,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     if (!ctl.current.signal.aborted) setState("error");
   }, [api]);
   const load = useCallback(async () => {
+    // ad demo mode: the first paper opened in Revi shows the "free papers used" choice, so the ad step can be tried
+    if (paperId && adDemo() && demoGateOnce(`revi:${paperId}`)) { setLocked({ ok: false, n: 2, of: 2 }); setState("idle"); return; }
     setState("loading"); setErr(""); setProg(null);
     try { await poll(`/api/ai?paper=${paperId}`); } catch { if (!ctl.current.signal.aborted) setState("error"); }
   }, [paperId, poll]);

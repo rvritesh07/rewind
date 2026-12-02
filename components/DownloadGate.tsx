@@ -6,12 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { REWARDS, FREE } from "@/lib/passRule";
 import type { Lang } from "@/lib/i18n";
 import RewardGate from "./RewardGate";
+import { adDemo, demoGateOnce } from "@/lib/adDemo";
 
 const Dl = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>;
 const X = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>;
 
 /** For retyped papers (the PDF is made in the browser): true = go ahead. Opens the sheet when none are left. */
 export async function mayDownload(paper: string): Promise<boolean> {
+  // ad demo mode: the first download of each paper shows the ad choice, so it can be tried at once
+  if (adDemo()) { if (demoGateOnce(`dl:${paper}`)) { dispatchEvent(new CustomEvent("rw:dl-gate")); return false; } return true; }
   if (!REWARDS) return true;
   try {
     const j = await (await fetch("/api/pass", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "dl", paper }) })).json();
@@ -23,7 +26,7 @@ export async function mayDownload(paper: string): Promise<boolean> {
 export default function DownloadGate({ paper, file, lang }: { paper: string; file: boolean; lang: Lang }) {
   const [open, setOpen] = useState(false); const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!REWARDS) return;
+    if (!REWARDS && !adDemo()) return;
     const u = new URL(location.href);
     if (u.searchParams.get("gate") === "dl") { u.searchParams.delete("gate"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); setOpen(true); }
     const show = () => setOpen(true); addEventListener("rw:dl-gate", show);
@@ -39,7 +42,7 @@ export default function DownloadGate({ paper, file, lang }: { paper: string; fil
     if (!open) return; box.current?.querySelector<HTMLButtonElement>(".rg-ad")?.focus();
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k);
   }, [open]);
-  if (!REWARDS || !open) return null;
+  if ((!REWARDS && !adDemo()) || !open) return null;
   const go = () => { setOpen(false); location.href = file ? `/api/download/${paper}` : `/paper/${paper}?dl=1`; };
   return (
     <div className="rg-wrap" onClick={() => setOpen(false)}>

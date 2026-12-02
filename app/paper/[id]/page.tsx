@@ -12,6 +12,7 @@ import { IDl } from "@/components/Icons";
 import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/supabase";
 import PdfPages from "@/components/PdfPages";
+import AdSlot from "@/components/AdSlot";
 import DownloadGate from "@/components/DownloadGate";
 import PaperFeedback from "@/components/PaperFeedback";
 import DownloadPdf from "@/components/DownloadPdf";
@@ -104,10 +105,12 @@ export default async function PaperPage(
       </nav>}
       <div className="pbody">
         {content ? (
-          <div className="viewer has-doc"><PaperViews p={p} c={content} /></div>
+          <div className="viewer has-doc"><AdSlot spot="A" name="Above the paper" /><PaperViews p={p} c={content} /><AdSlot spot="B" name="Below the paper" /></div>
         ) : url ? (
           <div className="viewer has-pdf">
-            <PdfPages src={url} title={`${paperTitle(p)} question paper`} openLabel={lang === "hi" ? "मूल PDF खोलें" : "Open the original PDF"} hi={lang === "hi"} />
+            <AdSlot spot="A" name="Above the paper" />
+            <PdfPages src={url} title={`${paperTitle(p)} question paper`} hi={lang === "hi"} />
+            <AdSlot spot="B" name="Below the paper" />
           </div>
         ) : null}
         <aside className="aside">

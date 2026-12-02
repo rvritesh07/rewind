@@ -7,6 +7,8 @@ import type { PassKind } from "@/lib/passRule";
 import { PLUS_ON } from "@/lib/site";
 import type { Lang } from "@/lib/i18n";
 import "./reward.css";
+import "./ads.css";
+import { adDemo } from "@/lib/adDemo";
 
 const T = {
   en: { revi: (n: number) => `${n} free papers used today`, dl: (n: number) => `${n} free downloads used today`, ad: "Watch a short ad", wait: "Loading ad…",
@@ -25,6 +27,7 @@ export default function RewardGate({ kind, paper, of, lang, icon, auth, onOpen }
     if (busy) return; setBusy(true); setMsg("");
     try {
       if ((await watchAd()) === "closed") { setMsg(t.skip); return; }
+      if (adDemo()) { onOpen(); return; } // demo: unlocked here only, nothing counted on the server
       const r = await fetch("/api/pass", { method: "POST", headers: { "content-type": "application/json", ...(auth ? await auth() : {}) }, body: JSON.stringify({ kind, paper, ad: true }) });
       if (r.ok) onOpen(); else setMsg(t.err);
     } catch { setMsg(t.err); } finally { setBusy(false); }

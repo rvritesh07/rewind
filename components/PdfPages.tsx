@@ -1,23 +1,28 @@
 "use client";
-// The paper's PDF drawn as plain pages inside the page (pdf.js), instead of the browser's built-in PDF box:
+// The paper's PDF drawn as plain pages inside the page (pdf.js), never handed to the phone's own PDF viewer (whose
+// menu has "Download" and "Save as PDF", around the free-download limit):
 //  - works on phones (most phone browsers can't show a PDF inside a page at all),
-//  - scrolling scrolls the page, not a small box, and pinch-zoom works like on any page,
-//  - no drawing/editing toolbar to get lost in.
+//  - scrolling scrolls the page, and a tap on a page (or "Full screen") opens Rewind's own reader: the paper alone on a
+//    dark screen, pinch or double-tap to zoom, the page number as you go, Back to close — like a phone's PDF app.
 // Pages are drawn only when they come near the screen, so a 70-page paper doesn't freeze a cheap phone.
-// It still waits for the background human check before asking for the file. If anything fails, the old built-in viewer
-// and an "open the PDF" link take over.
-import { useEffect, useRef, useState } from "react";
+// It still waits for the background human check before asking for the file. If anything fails, "Try again".
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import { loadPdfReader } from "@/lib/pdfReader";
+import AdSlot from "./AdSlot";
+import "./reader.css";
 
 type Doc = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy: () => void };
 type PdfPage = { getViewport: (o: { scale: number }) => { width: number; height: number }; render: (o: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> }; cleanup: () => void };
 
-export default function PdfPages({ src, title, openLabel, hi = false }: { src: string; title: string; openLabel: string; hi?: boolean }) {
+const FULL = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>;
+
+export default function PdfPages({ src, title, hi = false }: { src: string; title: string; hi?: boolean }) {
   const [doc, setDoc] = useState<Doc | null>(null);
   const [sizes, setSizes] = useState<number[]>([]); // height / width of each page
   const [state, setState] = useState<"wait" | "load" | "ok" | "fail">("wait");
-  const [pct, setPct] = useState(0);
+  const [pct, setPct] = useState(0); const [tryN, setTryN] = useState(0);
+  const [full, setFull] = useState<number | null>(null); // the reader is open at this page
   useEffect(() => {
     let live = true; let d: Doc | null = null;
     (async () => {
@@ -36,14 +41,12 @@ export default function PdfPages({ src, title, openLabel, hi = false }: { src: s
       }
     })().catch(() => { if (live) setState("fail"); });
     return () => { live = false; d?.destroy(); };
-  }, [src]);
+  }, [src, tryN]);
 
   if (state === "fail") return (
     <div className="pv-fail">
-      {/* computers can show the PDF itself; phone browsers mostly can't inside a page, so they get the message and the button */}
-      <iframe src={`${src}#view=FitH`} title={title} loading="lazy" />
-      <p className="pv-msg">{hi ? "पेपर यहाँ नहीं दिख सका। इसे अपने फ़ोन के PDF व्यूअर में खोलें।" : "The paper couldn't be shown here. Open it in your phone's PDF viewer instead."}</p>
-      <a className="pv-open" href={src} target="_blank" rel="noopener">{openLabel} ↗</a>
+      <p className="pv-msg">{hi ? "पेपर नहीं खुल सका। इंटरनेट देखकर फिर कोशिश करें।" : "The paper didn't open. Check your connection and try again."}</p>
+      <button type="button" className="pv-full" onClick={() => { setState("wait"); setPct(0); setTryN((n) => n + 1); }}>{hi ? "फिर कोशिश करें" : "Try again"}</button>
     </div>);
   if (state !== "ok" || !doc) return (
     <div className="pv-wait" role="status" aria-busy="true" aria-label="Loading the paper">
@@ -51,51 +54,163 @@ export default function PdfPages({ src, title, openLabel, hi = false }: { src: s
       <div className="pv-bar"><i style={{ width: `${state === "load" ? Math.max(pct, 8) : 3}%` }} /></div>
       <p className="pv-pct">{hi ? "पेपर खुल रहा है" : "Loading paper"}{state === "load" && pct > 0 ? ` · ${pct}%` : "…"}</p>
     </div>);
+  const fullLabel = hi ? "फ़ुल स्क्रीन" : "Full screen";
   return (
     <div className="pv" role="region" aria-label={title}>
-      <div className="pv-top"><span>{sizes.length} {hi ? "पेज" : sizes.length === 1 ? "page" : "pages"}</span><a href={src} target="_blank" rel="noopener">{openLabel} ↗</a></div>
-      {sizes.map((r, i) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} />)}
-      <a className="pv-open" href={src} target="_blank" rel="noopener">{openLabel} ↗</a>
+      <div className="pv-top"><span>{sizes.length} {hi ? "पेज" : sizes.length === 1 ? "page" : "pages"}</span>
+        <button type="button" className="pv-full" onClick={() => setFull(1)}>{FULL}{fullLabel}</button></div>
+      {sizes.map((r, i) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} onOpen={() => setFull(i + 1)} />)}
+      <button type="button" className="pv-full pv-full-end" onClick={() => setFull(1)}>{FULL}{fullLabel}</button>
+      {full !== null && <Reader doc={doc} sizes={sizes} start={full} title={title} hi={hi} onClose={() => setFull(null)} />}
     </div>);
 }
 
-function PageCanvas({ doc, n, ratio, total }: { doc: Doc; n: number; ratio: number; total: number }) {
-  const box = useRef<HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null);
+/** Draws page n of the paper into a canvas `w` CSS pixels wide (× screen sharpness, capped near 8 MP so a cheap phone
+ *  keeps its memory). Draws off screen first and swaps in, so there's never a blank flash. */
+async function drawPage(doc: Doc, n: number, c: HTMLCanvasElement, w: number) {
+  const pg = await doc.getPage(n); const dpr = Math.min(2, window.devicePixelRatio || 1); const base = pg.getViewport({ scale: 1 });
+  let scale = (w * dpr) / base.width; const px = base.width * base.height * scale * scale;
+  if (px > 8e6) scale *= Math.sqrt(8e6 / px);
+  const vp = pg.getViewport({ scale }); const off = document.createElement("canvas"); off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
+  await pg.render({ canvasContext: off.getContext("2d")!, viewport: vp }).promise; pg.cleanup();
+  c.width = off.width; c.height = off.height; c.getContext("2d")!.drawImage(off, 0, 0);
+}
+
+function PageCanvas({ doc, n, ratio, total, onOpen }: { doc: Doc; n: number; ratio: number; total: number; onOpen: () => void }) {
+  const box = useRef<HTMLButtonElement>(null); const cv = useRef<HTMLCanvasElement>(null);
   const [drawn, setDrawn] = useState(false);
   useEffect(() => {
-    const el = box.current; if (!el) return; let done = false, zoom = 1, busy = false;
-    // draw at the screen's sharpness × the pinch-zoom, capped (about 8 MP a page) so a cheap phone keeps its memory
-    const draw = async (z: number) => {
-      if (busy) return; busy = true;
-      try {
-        const pg = await doc.getPage(n); const w = el.clientWidth || 600;
-        const dpr = Math.min(2, window.devicePixelRatio || 1); const base = pg.getViewport({ scale: 1 });
-        let scale = (w * dpr * z) / base.width; const px = base.width * base.height * scale * scale;
-        if (px > 8e6) scale *= Math.sqrt(8e6 / px);
-        const vp = pg.getViewport({ scale });
-        const c = cv.current!; const off = document.createElement("canvas"); off.width = Math.floor(vp.width); off.height = Math.floor(vp.height);
-        await pg.render({ canvasContext: off.getContext("2d")!, viewport: vp }).promise; pg.cleanup();
-        c.width = off.width; c.height = off.height; c.getContext("2d")!.drawImage(off, 0, 0); zoom = z; setDrawn(true); // swap in when ready: no blank flash
-      } finally { busy = false; }
-    };
+    const el = box.current; if (!el) return; let done = false;
     const io = new IntersectionObserver(async (es) => {
       if (done || !es.some((e) => e.isIntersecting)) return; done = true; io.disconnect();
-      try { await draw(1); } catch { done = false; }
+      try { await drawPage(doc, n, cv.current!, el.clientWidth || 600); setDrawn(true); } catch { done = false; }
     }, { rootMargin: "800px 0px" });
     io.observe(el);
-    // pinch-zoomed in: redraw the pages on screen sharper once the fingers stop
-    const vv = window.visualViewport; let t = 0;
-    const onZoom = () => { clearTimeout(t); t = window.setTimeout(() => {
-      const z = Math.min(3, Math.max(1, Math.round((vv?.scale || 1) * 2) / 2)); if (!done || z <= zoom) return;
-      const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) return;
-      draw(z).catch(() => {});
-    }, 250); };
-    vv?.addEventListener("resize", onZoom);
-    return () => { io.disconnect(); vv?.removeEventListener("resize", onZoom); clearTimeout(t); };
+    return () => io.disconnect();
   }, [doc, n]);
   return (
-    <div ref={box} className={`pv-page${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }}>
-      <canvas ref={cv} aria-label={`Page ${n} of ${total}`} />
+    <button type="button" ref={box} className={`pv-page${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }} onClick={onOpen} aria-label={`Page ${n} of ${total}, open full screen`}>
+      <canvas ref={cv} aria-hidden="true" />
       <span className="pv-n">{n} / {total}</span>
+    </button>);
+}
+
+// ---- the full-screen reader --------------------------------------------------------------------------------------
+const ZMIN = 1, ZMAX = 4;
+const clampZ = (z: number) => Math.min(ZMAX, Math.max(ZMIN, z));
+
+function Reader({ doc, sizes, start, title, hi, onClose }: { doc: Doc; sizes: number[]; start: number; title: string; hi: boolean; onClose: () => void }) {
+  const sc = useRef<HTMLDivElement>(null); const col = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1); const zr = useRef(1); // zr: the zoom right now (mid-pinch), zoom: the settled one (redraws)
+  const [base, setBase] = useState(0); // the page width at 100%
+  const [page, setPage] = useState(start);
+  const total = sizes.length;
+
+  // open: own the screen, Back closes (a history step), Esc closes; the page underneath stops scrolling
+  const closing = useRef(onClose); closing.current = onClose;
+  useEffect(() => {
+    history.pushState({ ...(history.state || {}), rwReader: 1 }, "");
+    const pop = () => closing.current(); addEventListener("popstate", pop);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") history.back(); }; addEventListener("keydown", key);
+    const html = document.documentElement; const was = html.style.overflow; html.style.overflow = "hidden"; html.dataset.sheets = "reader";
+    return () => { removeEventListener("popstate", pop); removeEventListener("keydown", key); html.style.overflow = was; delete html.dataset.sheets; };
+  }, []);
+  const close = () => history.back();
+
+  // page width at 100%: the screen's width less a small margin, at most a comfortable reading width on computers
+  useEffect(() => {
+    const fit = () => { const w = sc.current?.clientWidth || innerWidth; setBase(Math.min(w - 16, 920)); };
+    fit(); addEventListener("resize", fit); return () => removeEventListener("resize", fit);
+  }, []);
+  // jump to the page that was tapped
+  useEffect(() => {
+    if (!base) return; const el = col.current?.children[start - 1] as HTMLElement | undefined;
+    if (el && sc.current) sc.current.scrollTop = el.offsetTop - 8;
+  }, [base, start]);
+
+  // zoom to z keeping the point (cx, cy) on screen (relative to the scroller) where it is
+  const zoomTo = useCallback((z: number, cx?: number, cy?: number) => {
+    const s = sc.current, c = col.current; if (!s || !c || !base) return;
+    z = clampZ(z); const k = z / zr.current; if (Math.abs(k - 1) < 0.001) return;
+    const px = cx ?? s.clientWidth / 2, py = cy ?? s.clientHeight / 2;
+    const x = s.scrollLeft + px, y = s.scrollTop + py;
+    zr.current = z; c.style.width = `${base * z}px`;
+    s.scrollLeft = x * k - px; s.scrollTop = y * k - py;
+  }, [base]);
+  // after a zoom settles: redraw the pages sharp at the new size
+  const settle = useRef(0);
+  const zoomDone = useCallback(() => { clearTimeout(settle.current); settle.current = window.setTimeout(() => setZoom(zr.current), 180); }, []);
+
+  // two fingers: pinch to zoom around the fingers; one quick double tap: 2× there, or back to fit
+  useEffect(() => {
+    const s = sc.current; if (!s) return;
+    let pinch: { d: number; z: number } | null = null; let lastTap = 0, tapX = 0, tapY = 0, moved = false;
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const mid = (t: TouchList) => { const r = s.getBoundingClientRect(); return [(t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top]; };
+    const ts = (e: TouchEvent) => { moved = false; if (e.touches.length === 2) { pinch = { d: dist(e.touches), z: zr.current }; } };
+    const tm = (e: TouchEvent) => { moved = true; if (pinch && e.touches.length === 2) { e.preventDefault(); const [mx, my] = mid(e.touches); zoomTo(pinch.z * (dist(e.touches) / pinch.d), mx, my); } };
+    const te = (e: TouchEvent) => {
+      if (pinch && e.touches.length < 2) { pinch = null; zoomDone(); return; }
+      if (moved || e.changedTouches.length !== 1 || e.touches.length) return;
+      const t = e.changedTouches[0], now = Date.now(), r = s.getBoundingClientRect();
+      if (now - lastTap < 300 && Math.hypot(t.clientX - tapX, t.clientY - tapY) < 30) {
+        e.preventDefault(); lastTap = 0; zoomTo(zr.current > 1.3 ? 1 : 2, t.clientX - r.left, t.clientY - r.top); zoomDone();
+      } else { lastTap = now; tapX = t.clientX; tapY = t.clientY; }
+    };
+    // computers: Ctrl/⌘ + wheel (and a trackpad pinch) zooms
+    const wh = (e: WheelEvent) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = s.getBoundingClientRect(); zoomTo(zr.current * Math.exp(-e.deltaY / 300), e.clientX - r.left, e.clientY - r.top); zoomDone(); };
+    s.addEventListener("touchstart", ts, { passive: true }); s.addEventListener("touchmove", tm, { passive: false });
+    s.addEventListener("touchend", te, { passive: false }); s.addEventListener("wheel", wh, { passive: false });
+    return () => { s.removeEventListener("touchstart", ts); s.removeEventListener("touchmove", tm); s.removeEventListener("touchend", te); s.removeEventListener("wheel", wh); };
+  }, [zoomTo, zoomDone]);
+
+  // which page is in view (the one covering the screen's upper third)
+  useEffect(() => {
+    const s = sc.current, c = col.current; if (!s || !c) return; let raf = 0;
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const y = s.scrollTop + s.clientHeight / 3; let n = 1;
+      for (let i = 0; i < c.children.length; i++) { if ((c.children[i] as HTMLElement).offsetTop <= y) n = i + 1; else break; }
+      setPage(n);
+    }); };
+    s.addEventListener("scroll", on, { passive: true }); return () => { s.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
+  }, []);
+
+  const step = (k: number) => { zoomTo(zr.current * k); zoomDone(); };
+  return (
+    <div className="rd" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="rd-top">
+        <button type="button" className="rd-btn" onClick={close} aria-label={hi ? "बंद करें" : "Close"}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
+        <b className="rd-title">{title}</b>
+        <span className="rd-n" aria-live="polite">{page} / {total}</span>
+      </div>
+      <div ref={sc} className="rd-sc">
+        <div ref={col} className="rd-col" style={{ width: base ? `${base * zr.current}px` : "100%" }}>
+          {base > 0 && sizes.map((r, i) => <ReaderPage key={i} doc={doc} n={i + 1} ratio={r} w={base * zoom} root={sc} />)}
+        </div>
+      </div>
+      <div className="rd-zoom" aria-label={hi ? "ज़ूम" : "Zoom"}>
+        <button type="button" onClick={() => step(1 / 1.5)} aria-label={hi ? "छोटा करें" : "Zoom out"}>−</button>
+        <button type="button" className="rd-pct" onClick={() => { zoomTo(1); zoomDone(); }} aria-label={hi ? "पूरी चौड़ाई" : "Fit width"}>{Math.round(zoom * 100)}%</button>
+        <button type="button" onClick={() => step(1.5)} aria-label={hi ? "बड़ा करें" : "Zoom in"}>+</button>
+      </div>
+      <AdSlot spot="C" name="Inside the full-screen reader" className="in-reader" />
+    </div>);
+}
+
+function ReaderPage({ doc, n, ratio, w, root }: { doc: Doc; n: number; ratio: number; w: number; root: React.RefObject<HTMLDivElement | null> }) {
+  const box = useRef<HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null);
+  const [drawn, setDrawn] = useState(false); const at = useRef(0); // the width it was last drawn at
+  useEffect(() => {
+    const el = box.current; if (!el) return; let busy = false;
+    const io = new IntersectionObserver(async (es) => {
+      if (busy || !es.some((e) => e.isIntersecting) || Math.abs(at.current - w) < 2) return; busy = true;
+      try { await drawPage(doc, n, cv.current!, w); at.current = w; setDrawn(true); } catch { /* next time it comes into view */ } finally { busy = false; }
+    }, { root: root.current, rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [doc, n, w, root]);
+  return (
+    <div ref={box} className={`rd-page${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }}>
+      <canvas ref={cv} aria-label={`Page ${n}`} />
     </div>);
 }

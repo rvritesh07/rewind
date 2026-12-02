@@ -2,6 +2,7 @@
 // that tap, never with the page. "none" = no ad could be shown (no ad unit set, ad blocker, slow network, nothing to
 // show): the paper is unlocked anyway, so a student is never stuck behind a button that does nothing.
 type Out = "granted" | "closed" | "none";
+import { adDemo, demoRewarded } from "./adDemo";
 const UNIT = process.env.NEXT_PUBLIC_AD_REWARDED_UNIT || "";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -16,6 +17,7 @@ function loadGpt(): Promise<boolean> {
 }
 
 export async function watchAd(): Promise<Out> {
+  if (adDemo()) return demoRewarded(document.documentElement.lang === "hi"); // ad demo mode: a pretend ad, nothing from Google
   if (!UNIT || !(await loadGpt())) return "none";
   const g = (window as any).googletag;
   return new Promise<Out>((res) => {
