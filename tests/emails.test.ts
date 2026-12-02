@@ -18,6 +18,6 @@ test("what a student typed can't break the email", () => {
 test("a code email shows the code as one run of digits, in the subject and the text copy too", () => {
   for (const kind of ["signup", "magic", "recovery"] as const) {
     const e = codeEmail({ kind, code: "070511" });
-    assert.ok(e.subject.startsWith("070511 ") && renderEmail(e).includes(">070511</p>") && renderText(e).includes("Your verification code: 070511"), kind);
+    assert.ok(e.subject.startsWith("070511 ") && renderEmail(e).replace(/<\/?span[^>]*>/g, "").includes(">070511</p>") && renderText(e).includes("Your verification code: 070511"), kind);
   }
 });

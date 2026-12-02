@@ -10,6 +10,7 @@ import "./auth.css";
 import AuthSky from "./AuthSky";
 import { setStepBack } from "../ClientBits";
 import { toast } from "../StatusBox";
+import type { auth } from "@/lib/authClient";
 
 type Step = "start" | "password" | "create" | "google" | "forgot" | "code" | "reset";
 type Lang = "en" | "hi";
@@ -60,7 +61,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const [step, setStep] = useState<Step>(reset ? "reset" : change ? "forgot" : "start");
   const [intent, setIntent] = useState<"signin" | "signup">(admin ? "signin" : startIntent); // only changes the wording: the email decides the path
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
-  const [email, setEmail] = useState(change || ""); const [name, setName] = useState(""); const [pass, setPass] = useState(""); const [code, setCode] = useState("");
+  const [email, setEmail] = useState(change || ""); const [name, setName] = useState(""); const [pass, setPass] = useState(""); const [code, setCode] = useState(""); const [codeOk, setCodeOk] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>(onEdgeMsg || ""); const [ok, setOk] = useState(""); const [shake, setShake] = useState(0);
@@ -79,7 +80,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
   const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
-  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setWait(30); go("code"); };
+  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setCodeOk(false); setWait(30); go("code"); };
   // no back arrow inside the card: the header's Back steps back through the flow (forgot → password → email), then leaves
   const prev: Partial<Record<Step, Step>> = change ? { code: "forgot" } : { password: "start", create: "start", google: "start", forgot: "password", code: "start" };
   useEffect(() => { const to = prev[step]; setStepBack(to ? () => { go(to, true); return true; } : null); return () => setStepBack(null); }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -139,11 +140,14 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const magic = () => run(async () => { const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } }); if (error) throw error; sent("magic"); });
   const forgot = (e: React.FormEvent) => { e.preventDefault(); run(async () => { const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt }); if (error) throw error; sent("reset"); }); };
   // the code from the email: a password-reset code goes on to "choose a new password"; the others sign in
+  // the right code: the six boxes glow, slide into one and turn into a tick, then the page moves on (HOLD ms)
+  const HOLD = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 250 : 1100;
   const verify = (c: string) => run(async () => {
     const type = sentKind === "reset" ? "recovery" : sentKind === "signup" ? "signup" : "magiclink";
-    const { error } = await sb.auth.verifyOtp({ email: email.trim(), token: c, type });
+    const { error } = await (sb.auth as unknown as typeof auth).verifyOtp({ email: email.trim(), token: c, type, options: { hold: HOLD } });
     if (error) { setCode(""); throw error; }
-    if (type === "recovery") { setPass(""); go("reset"); }
+    setCodeOk(true); try { navigator.vibrate?.(18); } catch { /* not supported */ }
+    if (type === "recovery") setTimeout(() => { setCodeOk(false); setPass(""); go("reset"); }, HOLD);
   }, false);
   const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); toast({ text: t.saved, kind: "ok" }); onDone?.(); }, false); };
   const resend = () => run(async () => {
@@ -169,10 +173,11 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   );
   // six boxes over one real input: typing, pasting a whole code (even with spaces) and phone autofill all work; the 6th digit sends it
   const codeBox = (
-    <label className={`si-code ${at === "code" ? "bad" : ""}`}>
-      <input ref={field} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" value={code} readOnly={busy} aria-label={t.codeL} aria-invalid={at === "code"}
+    <label className={`si-code ${at === "code" ? "bad" : ""} ${codeOk ? "ok" : busy && code.length === 6 ? "wait" : ""}`}>
+      <input ref={field} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" value={code} readOnly={busy || codeOk} aria-label={t.codeL} aria-invalid={at === "code"}
         onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); clear(); if (v.length === 6) verify(v); }} />
-      <span className="si-cells" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={i === Math.min(code.length, 5) ? "at" : ""}>{code[i] || ""}</i>)}</span>
+      <span className="si-cells" aria-hidden>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ "--k": 2.5 - i, "--d": `${i * 45}ms` } as React.CSSProperties} className={i === Math.min(code.length, 5) ? "at" : ""}>{code[i] && <b key={code[i]}>{code[i]}</b>}</i>)}</span>
+      {codeOk && <span className="si-tick" role="status" aria-label="✓"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>}
       {fieldErr("code")}
     </label>
   );

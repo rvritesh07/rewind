@@ -84,9 +84,12 @@ export const auth = {
     const r = await call("resend", { type: o.type, email: o.email, redirectTo: o.options?.emailRedirectTo, captchaToken: o.options?.captchaToken, lang: lang() }); return { data: {}, error: r.error ?? null };
   },
   /** The 6-digit code from an email. A password-reset code signs in as "PASSWORD_RECOVERY", so the screen asks for the new one. */
-  async verifyOtp(o: { email: string; token: string; type: string }) {
+  // options.hold: wait that long before telling the page (so the "code accepted" animation can play first)
+  async verifyOtp(o: { email: string; token: string; type: string; options?: { hold?: number } }) {
     const type = o.type === "signup" || o.type === "recovery" ? o.type : "magic";
-    const r = await call("verify", { email: o.email, code: o.token, type }); done(r.session, type === "recovery" ? "PASSWORD_RECOVERY" : "SIGNED_IN");
+    const r = await call("verify", { email: o.email, code: o.token, type });
+    const tell = () => done(r.session, type === "recovery" ? "PASSWORD_RECOVERY" : "SIGNED_IN");
+    if (r.session && o.options?.hold) setTimeout(tell, o.options.hold); else tell();
     return { data: { session: r.session ?? null, user: r.session?.user ?? null }, error: r.error ?? null };
   },
   async updateUser(o: { password?: string; data?: Meta }) {

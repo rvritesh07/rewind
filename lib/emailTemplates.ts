@@ -47,7 +47,7 @@ ${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="paddi
   // the digits are one plain run of text, so Gmail recognises the code (its "Copy code" card) and phones can copy it
   const code = e.code ? `<table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:18px auto 0;background:${C.card};border:1px solid ${C.line};border-radius:18px;border-collapse:separate"><tr><td align="center" style="padding:18px 34px 20px">
 <p style="margin:0;font:600 12px ${SANS};letter-spacing:1.2px;text-transform:uppercase;color:${C.ink3}">${esc(e.code.label)}</p>
-<p style="margin:8px 0 0;padding-left:9px;font:700 40px/1.15 ${SANS};letter-spacing:9px;color:${C.ink};font-variant-numeric:tabular-nums">${esc(e.code.value)}</p>
+<p style="margin:8px 0 0;padding-left:9px;font:700 40px/1.15 ${SANS};letter-spacing:9px;color:${C.ink};font-variant-numeric:tabular-nums">${[...e.code.value].map((d, i) => `<span class="d d${i}">${esc(d)}</span>`).join("")}</p>
 </td></tr></table>` : "";
   const expires = e.code ? `<p style="margin:8px 0 0;font:13.5px ${SANS};color:${C.ink3}">${esc(e.code.expires)}</p>` : "";
   const note = e.note ? `<p style="margin:22px auto 0;max-width:420px;text-align:center;font:13px/1.65 ${SANS};color:${C.ink3}">${esc(e.note)}</p>` : "";
@@ -55,7 +55,7 @@ ${e.perks.items.map(([k, t], i) => `<tr><td width="34" valign="top" style="paddi
   const [t1, t2] = e.title;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${esc(e.subject)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<style>@media (max-width:480px){.px{padding-left:22px!important;padding-right:22px!important}.h1{font-size:36px!important}.h1c{font-size:30px!important}.pg{padding:8px 6px!important}}</style></head>
+<style>.d{display:inline-block;animation:rw-rise .55s cubic-bezier(.2,.9,.3,1.25) both}.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}@keyframes rw-rise{from{opacity:0;transform:translateY(14px)}}@media (prefers-reduced-motion:reduce){.d{animation:none}}@media (max-width:480px){.px{padding-left:22px!important;padding-right:22px!important}.h1{font-size:36px!important}.h1c{font-size:30px!important}.pg{padding:8px 6px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.page}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(e.preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.page}"><tr><td class="pg" align="center" style="padding:24px 10px">
