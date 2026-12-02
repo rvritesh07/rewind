@@ -12,51 +12,54 @@ import { firstPageThumb } from "../lib/crawler/pdfsplit";
 import { thirdPartyMarks } from "../lib/rebuild/thirdParty";
 import { readFile, SITE } from "./siteFiles";
 
-const DRY = process.argv.includes("--dry");
-const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
-type Row = { id: string; file_path: string | null; show: string | null; scan0: string | null };
+async function main() {
+  const DRY = process.argv.includes("--dry");
+  const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
+  type Row = { id: string; file_path: string | null; show: string | null; scan0: string | null };
 
-const PROMPT = `This is the first page of an Indian exam question paper. Is there any mark of a website or company other than the
-exam's own board / university / commission on it: a watermark, a logo, a website address, a "downloaded from" line, a
-Telegram/WhatsApp/YouTube handle, a coaching institute's name? The exam body's own name, logo, seal or website does not count.
-Reply with ONLY JSON: {"other": true or false, "what": "what you saw, a few words"}`;
+  const PROMPT = `This is the first page of an Indian exam question paper. Is there any mark of a website or company other than the
+  exam's own board / university / commission on it: a watermark, a logo, a website address, a "downloaded from" line, a
+  Telegram/WhatsApp/YouTube handle, a coaching institute's name? The exam body's own name, logo, seal or website does not count.
+  Reply with ONLY JSON: {"other": true or false, "what": "what you saw, a few words"}`;
 
-async function aiLooks(jpeg: Uint8Array): Promise<{ other: boolean; what: string } | null> {
-  for (let i = 0; i < 2; i++) {
-    try {
-      const r = await fetch(`${API}/ai/read`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": (process.env.DATA_SYNC_KEY || "").trim() },
-        body: JSON.stringify({ prompt: PROMPT, images: [{ mime: "image/jpeg", data: Buffer.from(jpeg).toString("base64") }], max_tokens: 200 }) });
-      const j = (await r.json().catch(() => ({}))) as { text?: string };
-      const a = j.text?.indexOf("{") ?? -1, b = j.text?.lastIndexOf("}") ?? -1;
-      if (r.ok && a >= 0 && b > a) { const o = JSON.parse(j.text!.slice(a, b + 1)); return { other: !!o.other, what: String(o.what || "").slice(0, 120) }; }
-    } catch { /* try once more */ }
-  }
-  return null;
-}
-
-const rows = await d1All<Row>(`SELECT id, file_path, json_extract(content, '$.show') AS show, json_extract(content, '$.scan[0].src') AS scan0
-  FROM papers WHERE published AND content IS NOT NULL AND (file_path LIKE 'r2/%' OR json_extract(content, '$.scan[0].src') IS NOT NULL)`);
-console.log(`${rows.length} retyped papers have an original to check`);
-const report: object[] = []; let shown = 0, kept = 0, unsure = 0;
-for (const p of rows) {
-  if (p.show) continue; // decided before (or by an admin)
-  let marks: string[] | null = null, how = "";
-  try {
-    if (p.file_path?.startsWith("r2/")) {
-      const pdf = await readFile(null, p.file_path);
-      const { lines } = await pdfLines(pdf); const text = lines.map((l) => l.text).join("\n");
-      if (text.replace(/\s/g, "").length > 400) { marks = thirdPartyMarks(text); how = "text"; }
-      else { const a = await aiLooks(await firstPageThumb(pdf, 1200)); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai"; } }
-    } else if (p.scan0) {
-      const r = await fetch(`${SITE}${p.scan0}`, { headers: { "x-site-check": "1" } });
-      if (r.ok) { const a = await aiLooks(new Uint8Array(await r.arrayBuffer())); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai (clean pages)"; } }
+  async function aiLooks(jpeg: Uint8Array): Promise<{ other: boolean; what: string } | null> {
+    for (let i = 0; i < 2; i++) {
+      try {
+        const r = await fetch(`${API}/ai/read`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": (process.env.DATA_SYNC_KEY || "").trim() },
+          body: JSON.stringify({ prompt: PROMPT, images: [{ mime: "image/jpeg", data: Buffer.from(jpeg).toString("base64") }], max_tokens: 200 }) });
+        const j = (await r.json().catch(() => ({}))) as { text?: string };
+        const a = j.text?.indexOf("{") ?? -1, b = j.text?.lastIndexOf("}") ?? -1;
+        if (r.ok && a >= 0 && b > a) { const o = JSON.parse(j.text!.slice(a, b + 1)); return { other: !!o.other, what: String(o.what || "").slice(0, 120) }; }
+      } catch { /* try once more */ }
     }
-  } catch (e) { console.warn(p.id, (e as Error).message); }
-  if (!marks) { unsure++; report.push({ id: p.id, result: "unsure" }); continue; }
-  const show = marks.length ? "retype" : "original"; show === "original" ? shown++ : kept++;
-  report.push({ id: p.id, how, show, marks });
-  console.log(`${p.id} ${how}: ${show}${marks.length ? ` (${marks.join(", ")})` : ""}`);
-  if (!DRY) await d1Run("UPDATE papers SET content = json_set(content, '$.show', ?, '$.marks', json(?)) WHERE id = ?", [show, JSON.stringify(marks), p.id]);
+    return null;
+  }
+
+  const rows = await d1All<Row>(`SELECT id, file_path, json_extract(content, '$.show') AS show, json_extract(content, '$.scan[0].src') AS scan0
+    FROM papers WHERE published AND content IS NOT NULL AND (file_path LIKE 'r2/%' OR json_extract(content, '$.scan[0].src') IS NOT NULL)`);
+  console.log(`${rows.length} retyped papers have an original to check`);
+  const report: object[] = []; let shown = 0, kept = 0, unsure = 0;
+  for (const p of rows) {
+    if (p.show) continue; // decided before (or by an admin)
+    let marks: string[] | null = null, how = "";
+    try {
+      if (p.file_path?.startsWith("r2/")) {
+        const pdf = await readFile(null, p.file_path);
+        const { lines } = await pdfLines(pdf); const text = lines.map((l) => l.text).join("\n");
+        if (text.replace(/\s/g, "").length > 400) { marks = thirdPartyMarks(text); how = "text"; }
+        else { const a = await aiLooks(await firstPageThumb(pdf, 1200)); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai"; } }
+      } else if (p.scan0) {
+        const r = await fetch(`${SITE}${p.scan0}`, { headers: { "x-site-check": "1" } });
+        if (r.ok) { const a = await aiLooks(new Uint8Array(await r.arrayBuffer())); if (a) { marks = a.other ? [a.what || "a mark"] : []; how = "ai (clean pages)"; } }
+      }
+    } catch (e) { console.warn(p.id, (e as Error).message); }
+    if (!marks) { unsure++; report.push({ id: p.id, result: "unsure" }); continue; }
+    const show = marks.length ? "retype" : "original"; show === "original" ? shown++ : kept++;
+    report.push({ id: p.id, how, show, marks });
+    console.log(`${p.id} ${how}: ${show}${marks.length ? ` (${marks.join(", ")})` : ""}`);
+    if (!DRY) await d1Run("UPDATE papers SET content = json_set(content, '$.show', ?, '$.marks', json(?)) WHERE id = ?", [show, JSON.stringify(marks), p.id]);
+  }
+  writeFileSync("originals-report.json", JSON.stringify(report, null, 1));
+  console.log(`done: ${shown} show the original, ${kept} keep the retype (another site's mark), ${unsure} couldn't be checked${DRY ? " (dry run: nothing changed)" : ""}`);
 }
-writeFileSync("originals-report.json", JSON.stringify(report, null, 1));
-console.log(`done: ${shown} show the original, ${kept} keep the retype (another site's mark), ${unsure} couldn't be checked${DRY ? " (dry run: nothing changed)" : ""}`);
+main().catch((e) => { console.error(e); process.exit(1); });
