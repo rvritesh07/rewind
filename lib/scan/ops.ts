@@ -1,6 +1,7 @@
 // The scanner's jobs, as plain functions (run in the worker, or here when workers aren't available).
 import { findPaper, refineQuad, type Found, type Q4 } from "./detect-core";
-import { enhancePixels, rotatePixels, sharpenPixels, shrink, warpPixels, type Img, type Look } from "./image-core";
+import { enhancePixels, levelPixels, rotatePixels, sharpenPixels, shrink, warpPixels, type Img, type Look } from "./image-core";
+import { uprightOf } from "./paper";
 
 export type Job =
   | { op: "detect"; img: Img }
@@ -24,7 +25,11 @@ export function run(j: Exclude<Job, { op: "align" }>): { out: unknown; transfer:
   }
   if (quad && !j.exact) { const m = shrink(j.img, 960); quad = refineQuad(m.data, m.width, m.height, quad); }
   const q = quad || FULL;
-  const flat = rotatePixels(warpPixels(j.img, q), j.rot); const out = sharpenPixels(enhancePixels(flat, j.look));
+  let flat = warpPixels(j.img, q);
+  // a fresh scan: level a slight tilt and turn a sideways or upside-down page upright (a hand-set crop or turn stays as set)
+  if (!j.exact && !j.rot) { const up = uprightOf(shrink(flat, 520)); flat = rotatePixels(levelPixels(flat, up.angle), up.quarter); }
+  else flat = rotatePixels(flat, j.rot);
+  const out = sharpenPixels(enhancePixels(flat, j.look));
   const res: PageOut = { quad: q, found, flat, out };
   return { out: res, transfer: [flat.data.buffer, out.data.buffer] };
 }

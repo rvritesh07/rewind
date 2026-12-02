@@ -124,6 +124,21 @@ export function sharpenPixels(src: Img, amount = 0.7): Img {
   return { data: D, width: w, height: h };
 }
 
+/** Levels a slightly tilted page: turns it by `deg` (the angle lib/scan/paper uprightOf finds) about its centre, same
+ *  size, the corners that come in filled white. */
+export function levelPixels(src: Img, deg: number): Img {
+  if (!deg) return src;
+  const { width: w, height: h, data: S } = src, t = (deg * Math.PI) / 180, c = Math.cos(t), si = Math.sin(t);
+  const D = new Uint8ClampedArray(w * h * 4).fill(255), cx = w / 2, cy = h / 2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const u = x - cx, v = y - cy, sx = u * c - v * si + cx, sy = u * si + v * c + cy;
+    if (sx < 0 || sy < 0 || sx >= w - 1 || sy >= h - 1) continue;
+    const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0, a = (y0 * w + x0) * 4, b = a + 4, e = a + w * 4, f = e + 4, o = (y * w + x) * 4;
+    for (let k = 0; k < 3; k++) D[o + k] = S[a + k] * (1 - fx) * (1 - fy) + S[b + k] * fx * (1 - fy) + S[e + k] * (1 - fx) * fy + S[f + k] * fx * fy;
+  }
+  return { data: D, width: w, height: h };
+}
+
 /** Turns an image by quarter turns, clockwise. */
 export function rotatePixels(src: Img, quarter: number): Img {
   const t = ((quarter % 4) + 4) % 4; if (!t) return src;

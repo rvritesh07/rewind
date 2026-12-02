@@ -144,12 +144,19 @@ export async function POST(req: Request) {
   const idIn = content.by === "ai" ? [...idLines, ...lines.slice(0, 30)] : [...lines];
   const bodies = (await sb.from("bodies").select("id,category_id,name,short_name,name_hi").eq("active", true)).data as CatBody[] || [];
   let id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] });
-  const hint = hintBodyId ? bodies.find((b) => b.id === hintBodyId) : undefined;
+  // what the student picked, else where their own last published upload went: a student almost always uploads from
+  // their own university and course, and college papers rarely print the university (it sent most uploads to the Inbox)
+  const mem = !hintBodyId && !isAdmin ? await lastPlace(sb, uid).catch(() => null) : null;
+  const hint = hintBodyId ? bodies.find((b) => b.id === hintBodyId) : mem ? bodies.find((b) => b.id === mem.body_id) : undefined;
   if (hint && !id.body_id && !id.newBody) { idIn.unshift({ text: hint.name, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] }); }
   if (id.body_id) {
     const programs = (await sb.from("programs").select("id,body_id,name").eq("body_id", id.body_id)).data as CatProgram[] || [];
     const subjects = programs.length ? ((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data as CatSubject[] || []) : [];
     id = identify(idIn, content, fileName, { bodies, programs, subjects });
+    // no course printed either: their last course at this university
+    if (mem && id.body_id === mem.body_id && !id.program_id && !id.programName && !m.course && mem.program) {
+      idIn.unshift({ text: mem.program, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs, subjects });
+    }
   }
   if (content.by === "ai") { // what the paper states about itself beats guesses from the layout
     if (!id.subject_id && m.subject) id.subjectName = m.subject.replace(/\s*\(?\b\d{3,}\b\)?\s*$/, "").trim();
@@ -239,4 +246,13 @@ async function ensureCatalog(sb: SupabaseClient, id: Identity): Promise<string> 
 }
 
 const err = (status: number, error: string) => NextResponse.json({ error }, { status });
+
+/** Where this student's latest published upload was filed: university and course (three small lookups by id). */
+async function lastPlace(sb: SupabaseClient, uid: string): Promise<{ body_id: string; program: string | null } | null> {
+  const { data: p } = await sb.from("papers").select("subject_id").eq("uploaded_by", uid).eq("origin", "upload").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (!p?.subject_id) return null;
+  const { data: sj } = await sb.from("subjects").select("program_id").eq("id", p.subject_id).maybeSingle(); if (!sj?.program_id) return null;
+  const { data: pr } = await sb.from("programs").select("body_id,name").eq("id", sj.program_id).maybeSingle(); if (!pr?.body_id) return null;
+  return { body_id: String(pr.body_id), program: pr.name ? String(pr.name) : null };
+}
 

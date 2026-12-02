@@ -9,6 +9,7 @@ import type { Found, Q4 } from "@/lib/scan/detect-core";
 import type { Img } from "@/lib/scan/image-core";
 import type { PageOut } from "@/lib/scan/ops";
 import { job, stopWorker } from "@/lib/scan/client";
+import { paperLike, sigDiff } from "@/lib/scan/paper";
 import "./scanner.css";
 
 const MAX = 16;
@@ -47,6 +48,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   // live tracking (refs: these change many times a second and never re-render)
   const target = useRef<Q4 | null>(null); const shown = useRef<Q4 | null>(null); const seen = useRef(0); const fade = useRef(0);
   const hist = useRef<{ at: number; q: Q4 }[]>([]); const lockAt = useRef(0); const armed = useRef(true); const shotQ = useRef<Q4 | null>(null); const lostAt = useRef(0);
+  const sig = useRef<number[] | null>(null); const shotSig = useRef<number[] | null>(null); const coolUntil = useRef(0); // what the page in view looks like; the one just taken; a short rest after each picture
   const shooting = useRef(false); const autoRef = useRef(auto); autoRef.current = auto; const phaseRef = useRef<Phase>("search");
   const go = (p: Phase) => { if (phaseRef.current !== p) { phaseRef.current = p; setPhase(p); } };
 
@@ -118,6 +120,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
       } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
     } catch { img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height }; }
     armed.current = false; shotQ.current = fresh; hist.current = []; lockAt.current = 0;
+    shotSig.current = sig.current; coolUntil.current = performance.now() + 1500; // a moment to turn the page
     setJustShot(true); setTimeout(() => setJustShot(false), 1600);
     // the camera is free again at once; the page is straightened and cleaned in the background
     shooting.current = false;
@@ -156,7 +159,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         if (v && v.videoWidth && !document.hidden) {
           const W = 256, H = Math.round((v.videoHeight / v.videoWidth) * W);
           if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
-          sx.drawImage(v, 0, 0, W, H); const d = sx.getImageData(0, 0, W, H);
+          sx.drawImage(v, 0, 0, W, H); const d = sx.getImageData(0, 0, W, H); const keep = new Uint8ClampedArray(d.data); // the worker takes d
           let f = await job<Found | null>({ op: "detect", img: { data: d.data, width: W, height: H } }, [d.data.buffer]).catch(() => null);
           // the edge finder isn't sure: the corner model has a look at the same frame (at most twice a second)
           if ((!f || f.score < 0.6) && performance.now() - lastAlign > 500) {
@@ -164,6 +167,8 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
             const a = await job<Found | null>({ op: "align", img: { data: d2.data, width: W, height: H } }, [d2.data.buffer]).catch(() => null);
             if (a) f = { quad: a.quad, score: Math.max(0.66, Math.min(0.9, a.score)) };
           }
+          // only a printed sheet counts: not a screen, a book cover, a table edge or a blank wall
+          if (f) { const pl = paperLike({ data: keep, width: W, height: H }, f.quad); if (pl.ok) sig.current = pl.sig; else f = null; }
           if (stop) return; react(f);
         }
         await new Promise((r) => setTimeout(r, Math.max(16, 90 - (performance.now() - t0))));
@@ -172,7 +177,8 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     loop(); return () => { stop = true; };
   }, [view, cam]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Auto capture: the page is taken as soon as it has been seen in the same place for about a third of a second.
+  // Auto capture: a printed page held in the same place for about half a second is taken; after each picture there's a
+// short rest, and the next one waits for a different page (what's printed changed, or the page left the view).
   // A hand-held phone always shakes a little, so "the same place" allows a few percent of the view; one missed
   // frame doesn't start the wait again. (A phone finds edges 3–5 times a second.)
   const react = (f: Found | null) => {
@@ -185,14 +191,16 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
       return;
     }
     lostAt.current = 0; target.current = f.quad; seen.current = now;
-    if (!armed.current && shotQ.current && maxMove(f.quad, shotQ.current) > 0.09) armed.current = true; // a different page
+    // a different page: what's printed changed (moving the same page around doesn't count)
+    if (!armed.current && shotSig.current && sig.current && sigDiff(sig.current, shotSig.current) > 0.07) armed.current = true;
     if (!armed.current && !shotQ.current) armed.current = true;
-    hist.current.push({ at: now, q: f.quad }); hist.current = hist.current.filter((h) => now - h.at < 600);
-    const still = hist.current.length >= 2 && now - hist.current[0].at >= 280 && hist.current.every((h) => maxMove(h.q, f.quad) < 0.035);
-    if (still && f.score >= 0.65 && armed.current && autoRef.current && !shooting.current && pagesRef.current.length < MAX) {
+    hist.current.push({ at: now, q: f.quad }); hist.current = hist.current.filter((h) => now - h.at < 800);
+    // held still for about half a second, then "Got it" shows for a moment before the picture: calm, never a burst
+    const still = hist.current.length >= 3 && now - hist.current[0].at >= 520 && hist.current.every((h) => maxMove(h.q, f.quad) < 0.03);
+    if (still && f.score >= 0.65 && armed.current && now >= coolUntil.current && autoRef.current && !shooting.current && pagesRef.current.length < MAX) {
       if (!lockAt.current) lockAt.current = now; go("lock");
-      if (now - lockAt.current > 150) { lockAt.current = 0; void shoot(); }
-    } else { lockAt.current = 0; go(armed.current ? "track" : "wait"); }
+      if (now - lockAt.current > 350) { lockAt.current = 0; void shoot(); }
+    } else { lockAt.current = 0; go(armed.current && now >= coolUntil.current ? "track" : "wait"); }
   };
 
   // ---- the outline glides toward the latest detection, every display frame
