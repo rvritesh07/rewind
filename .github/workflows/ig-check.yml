@@ -29,7 +29,11 @@ jobs:
           b "me (instagram api)" https://graph.instagram.com/v23.0/me --data-urlencode "fields=user_id,username"
           b "conversations (instagram api)" https://graph.instagram.com/v23.0/me/conversations --data-urlencode "fields=id,updated_time"
           b "subscribed apps (instagram api)" https://graph.instagram.com/v23.0/me/subscribed_apps
-          b "me (facebook api)" https://graph.facebook.com/v23.0/me
+          b "me (facebook api)" https://graph.facebook.com/v23.0/me --data-urlencode "fields=id,name,username,user_id"
+          b "account (facebook api)" https://graph.facebook.com/v23.0/$IG --data-urlencode "fields=id,username"
+          b "conversations (facebook api)" https://graph.facebook.com/v23.0/$IG/conversations --data-urlencode "platform=instagram" --data-urlencode "fields=id,updated_time"
+          b "subscribed apps (facebook api)" https://graph.facebook.com/v23.0/$IG/subscribed_apps
+          b "permissions" https://graph.facebook.com/v23.0/me/permissions
           echo "== helper log (last messages and replies)" >> /tmp/log.txt
           curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/ig/log | head -c 6000 >> /tmp/log.txt
           cat /tmp/log.txt
