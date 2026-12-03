@@ -19,8 +19,8 @@ export const STYLE = (scene) => `Candid 35mm film photograph, Kodak Portra 400, 
 const BRIEFS = [
   { id: "meet", scene: "A young Indian woman college student, laughing softly as she reads a printed question paper, sitting on a hostel bed beside a window, warm late-afternoon window light on her face, a plain pale-green wall above her",
     light: "Meet Rewind.", bold: "Every PYQ paper,\nin one place.", card: { kind: "search", text: "Search any subject or paper code" } },
-  { id: "free", scene: "Two Indian college friends sitting on worn stone steps, one pointing at a printed paper and smiling, the other leaning in, warm golden-hour sun from the side, a plain sunlit wall behind and above them",
-    light: "Free to read.", bold: "Built by students,\nfor students.", card: { kind: "stat", big: "11,000+", sub: "question papers · boards · universities · govt jobs" } },
+  { id: "free", scene: "Two Indian college friends sitting on worn stone steps, one pointing at a printed paper and smiling, the other leaning in, warm golden-hour sun from the side, a plain sunlit wall behind them filling the top half, framed from a few steps away so their heads sit below the middle of the frame",
+    light: "Free to read.", bold: "Built by students,\nfor students.", card: { kind: "stat", big: "11,000+", sub: "question papers · boards · universities · govt jobs" }, cardAt: "bottom" },
   { id: "ask", scene: "A young Indian man at a roadside chai stall at dusk, mid-laugh while talking to a friend just out of frame, holding a small clay kulhad, a warm bulb lighting his face, a deep blue evening sky filling the top half of the frame",
     light: "Paper not here yet?", bold: "Tell us. We'll find it.", card: { kind: "found", title: "Request a paper", sub: "We'll tell you when it's added", plus: true } },
 ];
@@ -59,16 +59,16 @@ h1{margin-top:64px;font-size:84px;line-height:1.04;letter-spacing:-.035em;font-w
 .found{display:flex;align-items:center;gap:24px;padding:28px 40px 28px 28px}.found .dot{width:64px;height:64px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:700}
 .found .dot.plus{background:#141B34}.stat{padding:30px 40px}.stat b{display:block;font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1}.stat small{display:block;margin-top:8px;font-size:26px;color:#545C73}
 .found b{display:block;font-size:34px;font-weight:700}.found small{font-size:26px;color:#545C73}
-.foot{margin-top:auto;font-size:34px;font-weight:500;opacity:.95}
+.foot .card{margin:0 0 36px}.foot{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;font-size:34px;font-weight:500;opacity:.95}
 </style></head><body><div class="p"><div class="ph"></div><div class="c">
 <div class="brand">${MARK}<span>rewind<i>.</i></span></div>
-<h1>${esc(b.light).replaceAll("\n", "<br>")}<b>${esc(b.bold).replaceAll("\n", "<br>")}</b></h1>${card(b.card)}
-<div class="foot">rewindpyq.com</div></div></div></body></html>`;
+<h1>${esc(b.light).replaceAll("\n", "<br>")}<b>${esc(b.bold).replaceAll("\n", "<br>")}</b></h1>${b.cardAt === "bottom" ? "" : card(b.card)}
+<div class="foot">${b.cardAt === "bottom" ? card(b.card) : ""}rewindpyq.com</div></div></div></body></html>`;
 
 async function main() {
   const out = process.argv[2] || "."; const briefs = process.argv[3] && existsSync(process.argv[3]) ? JSON.parse(readFileSync(process.argv[3], "utf8")) : BRIEFS;
   const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
-  for (const b of briefs) {
+  for (const b of briefs.filter((x) => !process.env.ONLY || process.env.ONLY.split(",").includes(x.id))) {
     for (let k = 1; k <= 2; k++) { // two photos per post, to choose from
       try {
         const { b64, model } = await photo(STYLE(b.scene));
