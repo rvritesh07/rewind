@@ -18,7 +18,7 @@ export function readable(text: string) {
 /** A question worth showing as text: a real number, real words (not misread scan noise or Hindi split apart by a
  *  broken font: "परी ा ी"), not the "10.15 a.m. reading time" line. */
 export function cleanQuestion(n: string, text: string) {
-  if (!/^[1-9]\d{0,2}[a-z]?$/i.test(n.replace(/^Q\.?\s*/i, "")) || text.length < 25 || /^\d+\s*(a\.m|p\.m|बजे)/i.test(text)) return false;
+  if (!/^[1-9]\d{0,2}[a-z]?$/i.test(n.replace(/^Q\.?\s*/i, "")) || text.length < 25 || !/^[\p{L}"'‘“(]/u.test(text) || /^\d+\s*(a\.m|p\.m|बजे)/i.test(text)) return false;
   if (/(^|\s)[\u093E-\u094D\u0962\u0963]/.test(text) || ODD.test(text)) { ODD.lastIndex = 0; return false; }
   const t = text.split(/\s+/).filter(Boolean);
   const word = (w: string) => /^[("'‘“]?(\p{Script=Latin}[\p{Script=Latin}'’-]*|[\u0900-\u0963\u0966-\u097F]+|\d+[.)]?)[.,;:?!)'’”]*$/u.test(w) && !/\d\p{L}|\p{L}\d/u.test(w);

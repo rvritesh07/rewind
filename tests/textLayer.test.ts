@@ -20,5 +20,6 @@ test("only clean questions are listed", () => {
   assert.equal(cleanQuestion("4", "En€.g ahil.bl€ in auels i! sloEd as :"), false);
   assert.equal(cleanQuestion("10", "30 बजे िक परी ा ी के वि न-प को प गे और इस अव ि के दौरान"), false);
   assert.equal(cleanQuestion("10", "15 a.m. to 10.30 a.m., the candidates will read the question paper only"), false);
+  assert.equal(cleanQuestion("1", "386 350 370 Assume that the vapor phase behaves ideally"), false);
   assert.equal(cleanQuestion("0", "5 mm. The circular scale has 100 divisions and for one full rotation"), false);
 });
