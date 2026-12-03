@@ -1,5 +1,5 @@
 name: Instagram check
-# Report only: does the Instagram key (secret IG_ACCESS_TOKEN) work, which account is it, and may it publish?
+# Report only: do the Instagram keys (IG_ACCESS_TOKEN for posts, IG_BOT_TOKEN for the DM helper) work, which account is it, and may it publish?
 # Never prints the key; writes ids, names and status codes to the ig-out branch.
 on:
   workflow_dispatch: {}
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 5
     env:
       T: ${{ secrets.IG_ACCESS_TOKEN }}
+      B: ${{ secrets.IG_BOT_TOKEN }}
+      K: ${{ secrets.DATA_SYNC_KEY }}
     steps:
       - uses: actions/checkout@v5
       - name: Ask Meta who the key belongs to
@@ -22,6 +24,14 @@ jobs:
           q "instagram account" https://graph.facebook.com/v23.0/$IG --data-urlencode "fields=id,username,followers_count,media_count"
           q "publishing limit" https://graph.facebook.com/v23.0/$IG/content_publishing_limit --data-urlencode "fields=quota_usage,config"
           q "token permissions" https://graph.facebook.com/v23.0/me/permissions
+          B=$(printf '%s' "$B" | tr -d '[:space:]'); echo "== helper key length: ${#B}" >> /tmp/log.txt
+          b() { echo "== helper: $1" >> /tmp/log.txt; curl -s -m 30 -G "$2" --data-urlencode "access_token=$B" "${@:3}" | sed "s/$B/[key]/g" | head -c 1200 >> /tmp/log.txt; echo >> /tmp/log.txt; }
+          b "me (instagram api)" https://graph.instagram.com/v23.0/me --data-urlencode "fields=user_id,username"
+          b "conversations (instagram api)" https://graph.instagram.com/v23.0/me/conversations --data-urlencode "fields=id,updated_time"
+          b "subscribed apps (instagram api)" https://graph.instagram.com/v23.0/me/subscribed_apps
+          b "me (facebook api)" https://graph.facebook.com/v23.0/me
+          echo "== helper log (last messages and replies)" >> /tmp/log.txt
+          curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/ig/log | head -c 6000 >> /tmp/log.txt
           cat /tmp/log.txt
       - name: Report to the ig-out branch
         if: always()
