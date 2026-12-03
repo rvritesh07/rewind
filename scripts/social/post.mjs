@@ -1,0 +1,77 @@
+// Rewind's Instagram posts: an AI photo (Cloudflare FLUX.2 through the data service, POST /ai/image) under a fixed
+// layout: the « mark and "rewind", a two-part headline, one real piece of the app, and the site's address. The text is
+// set by us, never drawn by the image model, so it is always sharp and spelled right.
+//   node scripts/social/post.mjs <outDir> [briefs.json]   (DATA_SYNC_KEY; Playwright's Chromium installed)
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { chromium } from "playwright";
+
+const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
+const KEY = (process.env.DATA_SYNC_KEY || "").trim();
+const FONT = (w) => `node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-${w}-normal.woff2`;
+
+// the house photo style: every scene is written into it, so all posts look like one family
+export const STYLE = (scene) => `Candid documentary photograph, shot on 35mm film. ${scene}. Real Indian students, natural unposed moment, warm natural light, soft film grain, muted earthy colours, shallow depth of field, gentle haze. The upper third of the frame is calm and uncluttered (wall, sky or soft shadow) so text can sit there. No text, no letters, no logos, no watermarks, no phone screens facing the camera. Photorealistic, editorial, premium magazine quality.`;
+
+const BRIEFS = [
+  { id: "search", scene: "A young woman college student sits cross-legged on a hostel bed at night, printed exam papers spread around her, a warm desk lamp lighting her face from the side, dark room behind",
+    light: "Every PYQ paper.", bold: "In one place.", card: { kind: "search", text: "SKMU BCA Physics 2025" } },
+  { id: "countdown", scene: "A young man studies at a long wooden table in an old college library at golden hour, sunlight through tall windows, dust in the light, stacks of papers beside him",
+    light: "Boards in 60 days?", bold: "Start with last year's paper.", card: { kind: "papers", rows: [["Physics", "CBSE · Class 12", "2025"], ["Physics", "CBSE · Class 12", "2024"], ["Physics", "CBSE · Class 12", "2023"]] } },
+  { id: "request", scene: "A college student stands at a roadside chai stall in the early evening, holding a small clay cup, looking off-frame thoughtfully, blurred street lights and steam behind",
+    light: "Can't find your paper?", bold: "Ask. We'll find it.", card: { kind: "found", title: "We found your paper", sub: "SKMU · BA Hindi · 2024" } },
+];
+
+async function photo(prompt) {
+  if (process.env.MOCK_PHOTO) return { b64: readFileSync(process.env.MOCK_PHOTO).toString("base64"), model: "mock" }; // layout checks without the image model
+  const r = await fetch(`${API}/ai/image`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": KEY }, body: JSON.stringify({ prompt, width: 1080, height: 1350 }) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.image) throw new Error(`image: ${j.error || r.status}`);
+  return { b64: j.image, model: j.model };
+}
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const MARK = `<svg viewBox="0 0 36 36" width="64" height="64"><circle cx="18" cy="18" r="17" fill="#FFD43B"/><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function card(c) {
+  if (c.kind === "search") return `<div class="card search"><span>${esc(c.text)}</span><i><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></div>`;
+  if (c.kind === "papers") return `<div class="card list">${c.rows.map(([s, d, y]) => `<div class="row"><div><b>${esc(s)}</b><small>${esc(d)}</small></div><em>${esc(y)}</em></div>`).join("")}</div>`;
+  return `<div class="card found"><span class="dot"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></div></div>`;
+}
+const page = (b, img) => `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;font-weight:500;src:url(${FONT(500)})}@font-face{font-family:B;font-weight:700;src:url(${FONT(700)})}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;font-family:B,sans-serif;color:#fff}
+.p{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0D1224 url(data:image/png;base64,${img}) center/cover}
+.p:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,28,.62) 0%,rgba(8,12,28,.28) 38%,rgba(8,12,28,0) 58%,rgba(8,12,28,.45) 100%)}
+.c{position:absolute;inset:0;padding:96px 92px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.03em}.brand i{font-style:normal;color:#F2685B}
+h1{margin-top:64px;font-size:84px;line-height:1.04;letter-spacing:-.035em;font-weight:500;text-shadow:0 2px 30px rgba(0,0,0,.25)}h1 b{display:block;font-weight:700}
+.card{margin-top:52px;align-self:flex-start;background:rgba(255,255,255,.94);color:#141B34;border-radius:30px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
+.search{display:flex;align-items:center;gap:40px;padding:22px 22px 22px 36px;font-size:36px;font-weight:500}.search i{font-style:normal;width:68px;height:68px;border-radius:50%;background:#141B34;color:#fff;display:grid;place-items:center;font-size:34px}
+.list{padding:14px 30px;width:620px}.row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #E4E1D8}.row:last-child{border:0}
+.row b{display:block;font-size:32px;font-weight:700}.row small{font-size:24px;color:#545C73}.row em{font-style:normal;font-size:28px;font-weight:700;background:#FFF4C7;padding:8px 18px;border-radius:999px}
+.found{display:flex;align-items:center;gap:24px;padding:28px 40px 28px 28px}.found .dot{width:64px;height:64px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:700}
+.found b{display:block;font-size:34px;font-weight:700}.found small{font-size:26px;color:#545C73}
+.foot{margin-top:auto;font-size:34px;font-weight:500;opacity:.95}
+</style></head><body><div class="p"><div class="c">
+<div class="brand">${MARK}<span>rewind<i>.</i></span></div>
+<h1>${esc(b.light)}<b>${esc(b.bold)}</b></h1>${card(b.card)}
+<div class="foot">rewindpyq.com</div></div></div></body></html>`;
+
+async function main() {
+  const out = process.argv[2] || "."; const briefs = process.argv[3] && existsSync(process.argv[3]) ? JSON.parse(readFileSync(process.argv[3], "utf8")) : BRIEFS;
+  const browser = await chromium.launch(); const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+  for (const b of briefs) {
+    for (let k = 1; k <= 2; k++) { // two photos per post, to choose from
+      try {
+        const { b64, model } = await photo(STYLE(b.scene));
+        writeFileSync(`${out}/${b.id}-${k}-photo.png`, Buffer.from(b64, "base64"));
+        writeFileSync(`${process.cwd()}/.post.html`, page(b, b64)); // next to node_modules, so the font paths resolve
+        await pg.goto(`file://${process.cwd()}/.post.html`, { waitUntil: "load" });
+        await pg.evaluate(() => document.fonts.ready);
+        await pg.screenshot({ path: `${out}/${b.id}-${k}.jpg`, type: "jpeg", quality: 92 });
+        console.log(b.id, k, "made with", model);
+      } catch (e) { console.log(b.id, k, "failed:", e.message); }
+    }
+  }
+  await browser.close();
+}
+main().catch((e) => { console.error(e); process.exit(1); });
