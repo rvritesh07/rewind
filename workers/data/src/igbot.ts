@@ -128,6 +128,13 @@ export async function igRoute(req: Request, env: BotEnv, url: URL, search: Searc
   return json({ error: "not found" }, 404);
 }
 
+/** The student's own recent message with this text, read from our conversation with them (null if there's none). */
+async function dmFrom(env: BotEnv, sender: string, text: string): Promise<Row | null> {
+  const msgs = (c: Row) => (((c.messages as Row | undefined)?.data as Row[]) || []);
+  const j = await anyWay(env, (who) => `${who}/conversations`, { platform: "instagram", user_id: sender, fields: "messages.limit(10){id,message,from}" });
+  return ((j.data as Row[]) || []).flatMap(msgs).find((x) => String((x.from as Row | undefined)?.id) === sender && String(x.message || "").trim() === text.trim()) || null;
+}
+
 /** Answers what's waiting (from the webhook right away, and from the cron for anything missed). */
 export async function answerNew(env: BotEnv, search: Search) {
   if (!botKey(env)) return;
@@ -149,8 +156,9 @@ async function answer(env: BotEnv, search: Search, m: { id: string; kind: string
   const done = (status: string, intent: string | null, reply: string | null) =>
     env.DB.prepare("UPDATE ig_inbox SET status = ?, intent = ?, reply = ? WHERE id = ?").bind(status, intent, reply, m.id).run();
   // 1) read it back from Instagram: it's real, it's ours, and this is what it says
-  const real = await anyWay(env, () => m.id, { fields: m.kind === "dm" ? "message,from" : "text,from" });
-  const text = String(real.message ?? real.text ?? "").slice(0, 1000); const from = real.from as Row | undefined;
+  // (a DM's id in the webhook isn't the id the API reads it by, so a DM is found in the student's conversation instead)
+  const real = m.kind === "dm" ? await dmFrom(env, m.sender, m.text) : await anyWay(env, () => m.id, { fields: "text,from" });
+  const text = String(real?.message ?? real?.text ?? "").slice(0, 1000); const from = real?.from as Row | undefined;
   if (!text || String(from?.id || "") !== m.sender) return done("ignored", null, null);
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM ig_inbox WHERE sender = ? AND status = 'answered' AND at > ?")
     .bind(m.sender, new Date(Date.now() - 3600_000).toISOString()).first<{ n: number }>();
