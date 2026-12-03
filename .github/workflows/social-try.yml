@@ -1,5 +1,5 @@
 name: Social sample posts
-# Makes sample Instagram posts (2 photos each) (scripts/social/post.mjs) into the social-out branch. Posts nothing.
+# Makes every post of the series (scripts/social/post.mjs, PREVIEW) into the social-out branch to look at. Posts nothing.
 on:
   workflow_dispatch: {}
   push: { branches: [preview], paths: [.github/workflows/social-try.yml, scripts/social/**] }
@@ -7,7 +7,7 @@ permissions: { contents: write }
 jobs:
   samples:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
     steps:
@@ -16,8 +16,8 @@ jobs:
         with: { node-version: 22 }
       - run: mkdir -p /tmp/out
       # its own small folder: the site's dependencies aren't needed for this
-      - run: mkdir -p /tmp/sw && cp scripts/social/post.mjs /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 2>&1 | tail -3
-      - run: cd /tmp/sw && ONLY=meet PER=3 PW_CHANNEL=chrome node post.mjs /tmp/out 2>&1 | tee -a /tmp/out/log.txt
+      - run: mkdir -p /tmp/sw && cp scripts/social/post.mjs scripts/social/series.json /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 @fontsource/instrument-serif@5.3.0 2>&1 | tail -3
+      - run: cd /tmp/sw && PREVIEW=1 PER=3 PW_CHANNEL=chrome node post.mjs /tmp/out 2>&1 | tee -a /tmp/out/log.txt
       - name: Report to the social-out branch
         if: always()
         run: |

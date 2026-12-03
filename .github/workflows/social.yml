@@ -1,0 +1,19 @@
+name: Instagram post
+# Daily at 6:15 pm IST: makes the next post (scripts/social/post.mjs) and hands it to the data service, which posts it
+# to @rewindpyq at 7:30 pm. Ritesh gets the picture on his phone first, with a Skip button.
+on:
+  schedule: [{ cron: "45 12 * * *" }]
+  workflow_dispatch: {}
+permissions: { contents: read }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: mkdir -p /tmp/out /tmp/sw && cp scripts/social/post.mjs scripts/social/series.json /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 @fontsource/instrument-serif@5.3.0 2>&1 | tail -3
+      - run: cd /tmp/sw && PER=3 PW_CHANNEL=chrome node post.mjs /tmp/out

@@ -32,6 +32,11 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           if [ -n "$GROQ_API_KEY" ]; then cd workers/data && printf '%s' "$GROQ_API_KEY" | wrangler secret put GROQ_API_KEY -c wrangler.toml; else echo "No GROQ_API_KEY yet: answers come from Cloudflare's free models only"; fi
+      - name: Give the service the Instagram key (posts to @rewindpyq; only if it has been added to GitHub)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -n "$IG_ACCESS_TOKEN" ]; then cd workers/data && printf '%s' "$IG_ACCESS_TOKEN" | tr -d '[:space:]' | wrangler secret put IG_ACCESS_TOKEN -c wrangler.toml; else echo "No IG_ACCESS_TOKEN: nothing is posted"; fi
       - name: Report to the data-out branch
         if: always()
         run: |

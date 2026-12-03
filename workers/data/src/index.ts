@@ -8,8 +8,9 @@ import { facets } from "./facets";
 import { siteCheck } from "./sitecheck";
 import { readPdfs, type ReadEnv } from "./readpdf";
 import { image as aiImage } from "./image";
+import { publishDue, socialRoute } from "./social";
 import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
-interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string }
+interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string; IG_ACCESS_TOKEN?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BOOLS = ["memory_based", "has_solutions", "published", "has_content", "verified", "active"];
@@ -137,6 +138,8 @@ export default {
     // the site check, every 10 minutes (src/sitecheck.ts)
     if (env.SYNC_KEY && new Date().getUTCMinutes() % 10 < 5) ctx.waitUntil(siteCheck(raw, env.SYNC_KEY).catch((e) => console.error("site check", (e as Error).message)));
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
+    // Instagram posts whose time has come (src/social.ts)
+    ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));
     // typed PDFs into text (src/readpdf.ts)
     ctx.waitUntil(readPdfs({ ...env, DB: raw } as unknown as ReadEnv).catch((e) => console.error("read pdfs", (e as Error).message)));
     ctx.waitUntil(new Promise((r) => setTimeout(r, 20_000)).then(() => flush(raw)));
@@ -153,6 +156,7 @@ async function handle(req: Request, env: Env, url: URL, t: { tag: string }): Pro
       const list = await env.DB.prepare("SELECT tag, reads, writes, calls FROM d1_usage WHERE day = ? ORDER BY reads DESC").bind(d).all<{ tag: string; reads: number; writes: number; calls: number }>().then((r) => r.results || []).catch(() => []);
       return json({ day: d, reads: list.reduce((a, x) => a + x.reads, 0), writes: list.reduce((a, x) => a + x.writes, 0), top: list.slice(0, 40) });
     }
+    { const s = await socialRoute(req, env, url); if (s) { t.tag = "social"; return s; } }
     if (url.pathname === "/health") return json({ ok: true, papers: (await env.DB.prepare("SELECT COUNT(*) AS n FROM papers").first<{ n: number }>())?.n });
     if (url.pathname === "/sync" && req.method === "POST") {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);

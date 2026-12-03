@@ -1,0 +1,55 @@
+[
+  { "id": "launch-01-meet", "layout": "stack",
+    "scene": "An ordinary young Indian woman college student in a simple kurta, smiling to herself as she reads a printed question paper, sitting low on a narrow hostel bed by an open window, warm late-afternoon light from the side, a large plain, slightly stained pale-green wall",
+    "light": "Meet Rewind.", "bold": "Every PYQ paper,\nin one place.",
+    "card": { "kind": "search", "text": "Search any subject or paper code" },
+    "caption": "Meet Rewind. Every previous year question paper, in one place: school boards, universities, entrance exams and govt jobs.\n\nFree to read. No sign-up needed.\n\n🔗 rewindpyq.com\n\n#PYQ #PreviousYearPapers #ExamPrep #Students #Rewind" },
+
+  { "id": "launch-02-free", "layout": "bottom",
+    "scene": "Two ordinary Indian college friends in plain shirts sitting on worn stone steps, one pointing at a printed paper, the other leaning in and grinning, seen from the side a few steps away, warm golden-hour sun",
+    "light": "Free to read.", "bold": "Built by students,\nfor students.",
+    "card": { "kind": "stat", "big": "11,000+", "sub": "question papers · boards · universities · govt jobs" },
+    "caption": "Rewind is free to read. Always.\n\nWe're a small team of students who were tired of hunting for PYQs across ten different websites. So we put them in one place.\n\n🔗 rewindpyq.com\n\n#PYQ #CollegeLife #ExamSeason #StudentLife #Rewind" },
+
+  { "id": "launch-03-ask", "layout": "agent",
+    "scene": "An ordinary young Indian man at a roadside chai stall at dusk, mid-laugh while talking to a friend just out of frame, holding a small clay kulhad, a warm bulb lighting his face, a deep blue evening sky",
+    "light": "Paper not here yet?", "bold": "Tell us. We'll find it.",
+    "card": { "kind": "agent", "title": "Finding your paper", "steps": ["Searching 11,000+ papers", "Checking SKMU · BA Hindi · 2024", "Added. We'll let you know"] },
+    "caption": "Can't find your paper on Rewind? Request it.\n\nTell us the university or board, course and subject. We'll look for it and notify you the moment it's added.\n\n🔗 rewindpyq.com\n\n#PYQ #University #ExamPrep #Rewind" },
+
+  { "id": "launch-04-boards", "layout": "chip",
+    "scene": "An ordinary Indian school girl of about seventeen in a plain school uniform, writing in a notebook at a small wooden study table by a window in the early morning, soft cool daylight, a plain whitewashed wall",
+    "chips": ["Boards", "University", "Govt jobs"],
+    "light": "CBSE, ICSE, state boards.", "bold": "Every year.\nEvery subject.",
+    "card": { "kind": "list", "rows": [["Physics", "CBSE · Class 12", "2025"], ["Mathematics", "CBSE · Class 12", "2025"], ["Chemistry", "CBSE · Class 12", "2024"]] },
+    "caption": "Class 10 or Class 12? Rewind has board papers year by year: CBSE, ICSE and state boards.\n\nStart with last year's paper. It's the best mock test there is.\n\n🔗 rewindpyq.com\n\n#BoardExams #CBSE #Class12 #Class10 #PYQ #Rewind" },
+
+  { "id": "launch-05-night", "layout": "serif",
+    "scene": "An ordinary young Indian man college student revising on a rooftop terrace at night under a single bare bulb, sitting on a plastic chair with printed papers on his knee, looking up thoughtfully, deep dark night sky",
+    "light": "The night before the exam,", "bold": "everything in one place.",
+    "caption": "The night before the exam is not the time to search ten websites.\n\nEvery PYQ for your course, in one place. Read it online or save it for offline.\n\n🔗 rewindpyq.com\n\n#ExamNight #PYQ #StudyMotivation #Rewind" },
+
+  { "id": "launch-06-uni", "layout": "center",
+    "scene": "An ordinary young Indian woman college student walking alone down a long, quiet, sunlit college corridor with arches, holding a few papers, seen from a distance, warm morning light and long shadows",
+    "light": "Your university.", "bold": "Your semester.\nYour paper.",
+    "caption": "Not just boards. Rewind has university papers too, sorted by course and semester.\n\nBCA, BA, B.Sc, B.Com and more. Find yours.\n\n🔗 rewindpyq.com\n\n#University #CollegeStudents #PYQ #Semester #Rewind" },
+
+  { "id": "launch-07-share", "layout": "stack",
+    "scene": "An ordinary young Indian man college student at a cluttered hostel desk photographing a printed question paper with his phone held flat above it (the back of the phone faces the camera), soft lamp light, a plain wall with a few old posters",
+    "light": "Have last year's paper?", "bold": "Share it.\nHelp your juniors.",
+    "card": { "kind": "found", "title": "Your paper is live", "sub": "SKMU · BCA · 2024 · You're #3 this week" },
+    "caption": "Got an old question paper lying around? Snap it and share it on Rewind.\n\nWe clean it up, check it, and publish it, with your name on it. Every paper helps a junior.\n\n🔗 rewindpyq.com/upload\n\n#PaperHero #PYQ #Juniors #Rewind" },
+
+  { "id": "launch-08-offline", "layout": "bottom",
+    "scene": "An ordinary young Indian woman student reading a printed paper by the open window of a moving train, wind in her hair, soft daylight, green fields blurred outside",
+    "light": "No internet?", "bold": "Your saved papers\nstill open.",
+    "card": { "kind": "list", "rows": [["English Core", "CBSE · Class 12", "Saved"], ["Hindi Kavita", "SKMU · BA", "Saved"]] },
+    "caption": "Save a paper once, read it anywhere. On the train, in the hostel, in the exam hall corridor. Your saved papers open even without internet.\n\n🔗 rewindpyq.com\n\n#StudyAnywhere #PYQ #Offline #Rewind" },
+
+  { "id": "launch-09-revi", "layout": "chip",
+    "scene": "Two ordinary Indian college friends at a library table, one explaining something to the other with a pen, both smiling, soft window light, tall plain bookshelves blurred behind",
+    "chips": ["Paper", "Revi"],
+    "light": "Stuck on a question?", "bold": "Revi explains it,\nstep by step.",
+    "card": { "kind": "chat", "q": "Explain Q4(b) simply", "a": "Sure! Start with Ohm's law: V = IR…" },
+    "caption": "Stuck on a question in an old paper? Ask Revi, Rewind's study helper. It explains the answer step by step, in plain words.\n\n🔗 rewindpyq.com\n\n#StudySmart #PYQ #ExamPrep #Rewind" }
+]
