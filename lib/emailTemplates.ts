@@ -170,6 +170,17 @@ export const requestFound = (o: { name?: string | null; title: string; paperId: 
   cta: { label: "Open the paper", url: url(`/paper/${o.paperId}`) },
   why: "You're getting this because you asked Rewind for this paper.",
 });
+export const requestNotFound = (o: { name?: string | null; title: string; reason?: string | null }): Email => ({
+  kind: "update", ...hero("request-found", "A magnifying glass on a stack of papers"),
+  subject: `About your request: ${o.title}`, preheader: "We looked, but couldn't find this one.",
+  status: "Not found", title: ["We looked everywhere.", "Not this one, sorry."],
+  lines: [hey(o.name, "We searched for the paper you asked for, but couldn't find a copy to put on Rewind."),
+    ...(o.reason ? [`A note from the team: ${o.reason}`] : []),
+    "If you or a friend has it, sharing it helps every student after you."],
+  rows: [["Paper", o.title]],
+  cta: { label: "Share a paper", url: url("/upload") },
+  why: "You're getting this because you asked Rewind for this paper.",
+});
 
 // ---- Account
 export const welcome = (o: { name?: string | null }): Email => ({
@@ -228,6 +239,7 @@ export const SAMPLES: Record<string, Email> = {
   "paper-live": paperLive({ name: "Ritesh Kumar", title: "Software Engineering", detail: "SKMU · BCA · 2025", paperId: "x", rank: 3 }),
   "upload-declined": uploadDeclined({ name: "Ritesh Kumar", title: "IMG_2041.jpg", reason: "Part of the page was cut off in the photo." }),
   "request-found": requestFound({ name: "Ritesh Kumar", title: "SKMU BCA Computer Graphics 2025", paperId: "x" }),
+  "request-not-found": requestNotFound({ name: "Ritesh Kumar", title: "Sanskrit Ba 2026 · SKMU · Semester 1", reason: "That couldn't be found :)" }),
   welcome: welcome({ name: "Ritesh Kumar" }),
   "code-signup": codeEmail({ kind: "signup", code: "482913" }),
   "code-sign-in": codeEmail({ kind: "magic", code: "482913" }),
