@@ -159,5 +159,7 @@ export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | nul
         {!done && <div className="pf-sk-rows"><i /><i /><i /><i /></div>}
       </div>);
   }
+  // no catalog (offline, or it didn't load): one calm line in the finder's place; it fills in by itself once back online
+  if (!facets.length) return <div className="pf pf-off" role="status">{props.lang === "hi" ? "आप ऑफ़लाइन हैं। पेपर चुनने के लिए इंटरनेट से जुड़ें।" : "You're offline. Connect to pick your paper."}</div>;
   return <SkyFinderInner {...props} facets={facets} />;
 }

@@ -19,8 +19,13 @@ export function useCatalog(given?: Facet[] | PackedFacets | null, when = true): 
   const [f, setF] = useState<Facet[] | null>(() => (given ? unpackFacets(given) : ready));
   useEffect(() => {
     if (f || !when) return; let live = true;
-    load().catch(() => new Promise<Facet[]>((res) => setTimeout(() => res(load()), 2000))).then((x) => { if (live) setF(x); }).catch(() => { if (live) setF([]); });
+    // offline, it doesn't wait 2 s to retry: it fails at once (an empty catalog) and tries again when the phone is back online
+    load().catch(() => (navigator.onLine ? new Promise<Facet[]>((res) => setTimeout(() => res(load()), 2000)) : Promise.reject())).then((x) => { if (live) setF(x); }).catch(() => { if (live) setF([]); });
     return () => { live = false; };
   }, [f, when]);
+  useEffect(() => {
+    if (!f || f.length) return;
+    const back = () => setF(null); addEventListener("online", back); return () => removeEventListener("online", back);
+  }, [f]);
   return f;
 }

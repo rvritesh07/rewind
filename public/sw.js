@@ -1,5 +1,5 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v11";
+const V = "rw-v12";
 const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
 // paper PDFs: the last papers opened, and the saved ones (kept apart so opening new papers never pushes saved ones out)
 const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
@@ -27,7 +27,18 @@ async function dropNonPdf() {
   for (const n of [FILES, SAVED_FILES]) { const c = await caches.open(n); for (const k of await c.keys()) { const r = await c.match(k); if (r && !isPdf(r)) await c.delete(k); } }
 }
 
-async function trim(name, max) { const c = await caches.open(name); const ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }
+// keeps the newest `max`; the app's own pages (SHELL: home, saved, the offline page) are never dropped (they once were,
+// after 80 papers, and offline taps then got the browser's "site can't be reached")
+async function trim(name, max) {
+  const c = await caches.open(name); const ks = (await c.keys()).filter((k) => !SHELL.includes(new URL(k.url).pathname));
+  for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]);
+}
+// the last answer for a page: its kept copy, the offline page, or (if even that is missing) a plain one, never nothing
+const OFFLINE_TEXT = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:system-ui;display:grid;place-items:center;min-height:90vh;text-align:center"><div><h1>You\'re offline</h1><p><a href="/saved">Open saved papers</a></p></div>';
+async function keptPage(path) {
+  const c = await caches.open(PAGES);
+  return (await c.match(path)) || (await c.match("/offline.html")) || new Response(OFFLINE_TEXT, { headers: { "content-type": "text/html; charset=utf-8" } });
+}
 
 self.addEventListener("fetch", (e) => {
   const req = e.request; if (req.method !== "GET") return;
@@ -66,15 +77,12 @@ self.addEventListener("fetch", (e) => {
       try {
         const r = await fetch(req);
         // the server itself failing (not a missing page): the kept copy of this page, else the "back soon" page
-        if (r.status >= 500) { const c = await caches.open(PAGES); return (await c.match(url.pathname)) || (await c.match("/offline.html")) || r; }
+        if (r.status >= 500) return keptPage(url.pathname);
         if (r.ok && (url.pathname === "/" || url.pathname === "/saved" || url.pathname.startsWith("/paper/"))) {
           const c = await caches.open(PAGES); c.put(url.pathname, r.clone()); trim(PAGES, 80);
         }
         return r;
-      } catch {
-        const c = await caches.open(PAGES);
-        return (await c.match(url.pathname)) || (await c.match("/offline.html"));
-      }
+      } catch { return keptPage(url.pathname); }
     })());
   }
 });

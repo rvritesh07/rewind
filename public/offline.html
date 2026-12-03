@@ -1,10 +1,54 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · Rewind</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#F4F7FD;color:#0E1A3A;padding:24px;text-align:center}
-.c{max-width:360px}.i{width:64px;height:64px;border-radius:16px;background:#FFD43B;display:grid;place-items:center;margin:0 auto 18px;font-size:30px;font-weight:800}
-a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:12px;background:#141414;color:#fff;text-decoration:none;font-weight:700}p{color:#4B5877;line-height:1.5}</style></head>
-<body><div class="c"><div class="i">«</div><h1 id="h">You're offline</h1><p id="p">Papers you saved or opened before are still here. Connect to the internet to find new ones.</p><a href="/saved">Open saved papers</a></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F6F4EE"><title>Offline · Rewind</title>
+<!-- Shown by the service worker (public/sw.js) for a page this phone hasn't kept, when it's offline or Rewind's server
+     doesn't answer. Served at the address that was asked for, so it says what needs the internet (search, upload) and
+     keeps the app's tabs, so the student can still move to Home and Saved. Back online, it opens the page by itself. -->
+<style>
+:root{--bg:#F6F4EE;--surface:#fff;--ink:#141B34;--ink-2:#545C73;--ink-3:#8A90A2;--line:#E4E1D8;--sun:#FFD43B;--pill:#FFE9A0;--pen:#D9452F}
+html.dark{--bg:#0D1224;--surface:#151C33;--ink:#E8EDFA;--ink-2:#A3AECB;--ink-3:#6D7898;--line:#243154;--pill:rgba(255,212,59,.18);--pen:#FF7A64}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{min-height:100dvh;display:grid;place-items:center;padding:24px 24px calc(120px + env(safe-area-inset-bottom,0px));text-align:center}
+.c{max-width:340px}.i{width:56px;height:56px;border-radius:16px;background:var(--sun);color:#141B34;display:grid;place-items:center;margin:0 auto 18px}
+h1{font-size:1.35rem;margin:0 0 8px;letter-spacing:-.01em}p{margin:0;color:var(--ink-2);line-height:1.5;font-size:.95rem}
+.b{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:.92rem}
+.w{margin-top:14px;font-size:.8rem;color:var(--ink-3)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:70px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 30px -12px rgba(14,26,58,.25)}
+nav a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;text-decoration:none;font-size:12px;font-weight:500;color:var(--ink-3);-webkit-tap-highlight-color:transparent}
+nav a.on{color:var(--ink)}nav a.on::before{content:"";position:absolute;z-index:-1;top:4px;left:50%;width:56px;height:30px;margin-left:-28px;border-radius:999px;background:var(--pill)}
+nav svg{width:22px;height:30px;padding:4px 0}
+@media (min-width:900px){nav{left:50%;right:auto;width:420px;transform:translateX(-50%)}}
+</style>
+<script>try{var c=document.cookie.match(/(?:^|; )look=(day|sunset|night)/);if(c?c[1]==="night":matchMedia("(prefers-color-scheme: dark)").matches&&!c)document.documentElement.className="dark"}catch(e){}</script>
+</head><body>
+<main><div class="c">
+  <div class="i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/><path d="M3 3l18 18"/></svg></div>
+  <h1 id="h">You're offline</h1>
+  <p id="p">Your saved papers still open without internet.</p>
+  <a class="b" href="/saved">Open saved papers</a>
+  <p class="w" id="w" aria-live="polite">This page opens by itself when you're back online.</p>
+</div></main>
+<nav aria-label="App">
+  <a href="/" data-p="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="/papers" data-p="/papers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="/saved" data-p="/saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</a>
+  <a href="/upload" data-p="/upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 20h14"/></svg>Upload</a>
+</nav>
 <script>
-/* online but Rewind's server doesn't answer: say so, and come back on its own once it does */
-if (navigator.onLine) { document.getElementById("h").textContent = "We'll be right back"; document.getElementById("p").textContent = "Even servers need a study break. Hang tight — this page picks up the moment we're back. Your saved papers are still here.";
-  setInterval(function () { fetch("/api/status", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { if (j.ok) location.reload(); }).catch(function () {}); }, 20000); }
+(function(){
+  var p=location.pathname,hi=/(?:^|; )lang=hi/.test(document.cookie),$=function(i){return document.getElementById(i)};
+  var T=hi?{off:"आप ऑफ़लाइन हैं",s:"सर्च के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।",u:"अपलोड के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।",g:"सेव किए पेपर बिना इंटरनेट के खुलते हैं।",b:"सेव किए पेपर खोलें",w:"इंटरनेट आते ही यह पेज अपने-आप खुल जाएगा।",down:"हम थोड़ी देर में लौटेंगे",dp:"सर्वर अभी जवाब नहीं दे रहा। सेव किए पेपर अब भी खुलते हैं।",t:["होम","खोजें","सेव","अपलोड"]}
+    :{off:"You're offline",s:"Search needs the internet. Your saved papers still open without it.",u:"Uploading needs the internet. Your saved papers still open without it.",g:"Your saved papers still open without internet.",b:"Open saved papers",w:"This page opens by itself when you're back online.",down:"We'll be right back",dp:"Rewind's server isn't answering just now. Your saved papers still open.",t:["Home","Search","Saved","Upload"]};
+  if(hi)document.documentElement.lang="hi";
+  var tabs=document.querySelectorAll("nav a");
+  for(var i=0;i<tabs.length;i++){var a=tabs[i],k=a.getAttribute("data-p");a.lastChild.textContent=T.t[i];
+    if(k==="/"?p==="/":p.indexOf(k)===0){a.className="on";a.setAttribute("aria-current","page")}}
+  document.querySelector(".b").textContent=T.b;$("w").textContent=T.w;
+  function show(){var on=navigator.onLine;
+    $("h").textContent=on?T.down:T.off;
+    $("p").textContent=on?T.dp:p.indexOf("/papers")===0||p.indexOf("/pyq")===0?T.s:p.indexOf("/upload")===0?T.u:T.g;}
+  show();
+  // back online (or the server answers again): open the page that was asked for
+  function retry(){fetch("/api/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)location.reload()}).catch(function(){})}
+  addEventListener("online",function(){show();retry()});addEventListener("offline",show);
+  setInterval(function(){if(navigator.onLine)retry()},15000);
+})();
 </script></body></html>

@@ -55,7 +55,10 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   // the tapped tab lights up at once, not when the next page has finished loading (that delay made the pill jump)
   const [tap, setTap] = useState<string | null>(null);
   useEffect(() => setTap(null), [real]);
-  const path = tap ?? real; const go = (h: string) => () => setTap(h);
+  const path = tap ?? real;
+  // offline, the app can't fetch the next tab's page, and used to wait for that to fail before showing anything: open it
+  // straight away instead, so the service worker answers with the kept page or the offline page
+  const go = (h: string) => (e: { preventDefault(): void }) => { setTap(h); if (!navigator.onLine) { e.preventDefault(); location.assign(h); } };
   // the tabs' loading screens are fetched ahead only once the page has loaded and gone quiet, so the first load never
   // waits on them (they competed with it in PageSpeed)
   const [warm, setWarm] = useState(false);

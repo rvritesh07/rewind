@@ -315,6 +315,7 @@ html.rw-grass .sky-hero .meadow-still {opacity:0}
 
 /* finder placeholder while the catalog loads */
 .pf-wait {display:grid;gap:12px}
+.pf-off {padding:18px 4px;color:var(--ink-2);font-size:.92rem;text-align:center}
 .pf-sk.fld {height:56px;border-radius:16px;background:var(--sk-card);border:1px solid var(--sk-line)}
 .pf-sk-rows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
 .pf-sk-rows i {height:62px;border-radius:13px;background:linear-gradient(90deg,var(--sk-card) 0,rgba(255,255,255,.55) 50%,var(--sk-card) 100%) 0 0/200% 100%;border:1px solid var(--sk-line);animation:pfShimmer 1.2s linear infinite}
