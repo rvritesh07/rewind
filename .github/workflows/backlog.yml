@@ -3,7 +3,7 @@ name: Backlog report
 # + Cloudflare's GraphQL count of neurons). Writes to the backlog-out branch.
 on:
   workflow_dispatch: {}
-  push: { branches: [preview], paths: [scripts/backlog.ts, scripts/cfread-test.ts, .github/workflows/backlog.yml] }
+  push: { branches: [preview], paths: [scripts/backlog.ts, scripts/cfread-test.ts, lib/rebuild/textLayer.ts, .github/workflows/backlog.yml] }
 permissions: { contents: write }
 jobs:
   report:
