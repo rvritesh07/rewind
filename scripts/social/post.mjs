@@ -11,7 +11,7 @@ const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers
 const KEY = (process.env.DATA_SYNC_KEY || "").trim();
 const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
 const HERE = new URL(".", import.meta.url).pathname;
-const SERIES = JSON.parse(readFileSync(`${HERE}series.json`, "utf8"));
+let SERIES = JSON.parse(readFileSync(`${HERE}series.json`, "utf8"));
 const FONT = (pkg, file) => `node_modules/@fontsource/${pkg}/files/${file}.woff2`;
 
 // ---- the photo -------------------------------------------------------------------------------------------------
@@ -140,6 +140,12 @@ async function make(b, out, pg) {
 const publishAt = () => { const d = new Date(); d.setUTCHours(14, 0, 0, 0); if (d.getTime() < Date.now() + 30 * 60_000) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString(); };
 
 async function main() {
+  // live numbers from Rewind (never hard-coded): {papers} in a post's text becomes e.g. "12,000+"
+  const live = await (await fetch(`${API}/social/stats`)).json();
+  if (!(live.papers > 0)) throw new Error("couldn't read the live paper count");
+  const fill = (v) => typeof v === "string" ? v.replaceAll("{papers}", `${(Math.floor(live.papers / 1000) * 1000).toLocaleString("en-IN")}+`)
+    : Array.isArray(v) ? v.map(fill) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fill(x)])) : v;
+  SERIES = fill(SERIES);
   const out = process.argv[2] || "."; const preview = !!process.env.PREVIEW;
   const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
   let todo = SERIES.filter((b) => !only || only.includes(b.id) || only.includes(b.id.replace(/^launch-\d+-/, "")));

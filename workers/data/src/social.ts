@@ -38,6 +38,11 @@ export async function socialRoute(req: Request, env: SocialEnv, url: URL): Promi
     await env.DB.prepare(TABLE).run();
     return json({ posts: (await env.DB.prepare("SELECT id, status, publish_at, error FROM social_posts ORDER BY created_at DESC LIMIT 60").all()).results || [] });
   }
+  if (url.pathname === "/social/stats" && req.method === "GET") { // live numbers for the posts' text
+    // shortcut: counts the papers table (~12k reads), fine once a day from the post job; a stored count if it's ever hot
+    const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM papers WHERE published").first<{ n: number }>();
+    return json({ papers: r?.n || 0 });
+  }
   if (url.pathname === "/social/upload" && req.method === "POST") {
     if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
     if (!env.PAPERS) return json({ error: "no storage" }, 503);
