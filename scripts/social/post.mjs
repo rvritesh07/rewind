@@ -17,7 +17,7 @@ export const STYLE = (scene) => `Candid 35mm film photograph, Kodak Portra 400, 
 
 // the launch series: Rewind is new, so the first posts introduce it (what it is, that it's free, that students shape it)
 const BRIEFS = [
-  { id: "meet", scene: "An ordinary young Indian woman college student in a simple kurta, smiling to herself as she reads a printed question paper, sitting on a narrow hostel bed by an open window, seen from across the small room, warm late-afternoon light coming in from the side, a plain, slightly stained pale-green wall above her",
+  { id: "meet", scene: "An ordinary young Indian woman college student in a simple kurta, smiling to herself as she reads a printed question paper, sitting low on a narrow hostel bed by an open window, a wide shot from across the small room so she fills only the bottom third of the frame and her head is well below the middle, warm late-afternoon light coming in from the side, a large plain, slightly stained pale-green wall filling everything above her",
     light: "Meet Rewind.", bold: "Every PYQ paper,\nin one place.", card: { kind: "search", text: "Search any subject or paper code" } },
   { id: "free", scene: "Two ordinary Indian college friends in plain shirts sitting on worn stone steps, one pointing at a printed paper, the other leaning in and grinning, seen from the side a few steps away, warm golden-hour sun, a plain sunlit wall behind them filling the top half, framed from a few steps away so their heads sit below the middle of the frame",
     light: "Free to read.", bold: "Built by students,\nfor students.", card: { kind: "stat", big: "11,000+", sub: "question papers · boards · universities · govt jobs" }, cardAt: "bottom" },
