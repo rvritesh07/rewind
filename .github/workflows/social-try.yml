@@ -1,0 +1,22 @@
+name: Social image try-out
+# Report only: which image models the Gemini key can use, and one test picture from each (social-out branch).
+on:
+  workflow_dispatch: {}
+  push: { branches: [preview], paths: [.github/workflows/social-try.yml, scripts/social/**] }
+permissions: { contents: write }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: mkdir -p /tmp/out && node scripts/social/try.mjs /tmp/out 2>&1 | tee /tmp/out/log.txt
+      - name: Report to the social-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan social-out && git rm -rqf . && cp /tmp/out/* . && git add -A && git commit -qm report && git push -qf origin social-out
