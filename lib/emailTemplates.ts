@@ -190,19 +190,21 @@ const CODE = {
     label: "Your verification code", expires: "Expires in 10 minutes. Works once.", note: "Never share this code. Didn't ask for it? Ignore this email and nothing changes.",
     signup: { subject: (c: string) => `${c} is your Rewind verification code`, status: "Verify your email", title: ["Verify your", "email."], line: "Enter this code on Rewind to verify your email and finish signing up.", why: "You're getting this because this email was used to sign up for Rewind." },
     magic: { subject: (c: string) => `${c} is your Rewind sign-in code`, status: "Sign-in code", title: ["Your sign-in", "code."], line: "Enter this code on Rewind to sign in.", why: "You're getting this because someone asked to sign in to Rewind with this email." },
+    admin: { subject: (c: string) => `${c} confirms an admin action on Rewind`, status: "Admin action", title: ["Confirm this", "admin action."], line: "Someone signed in to your admin account asked to delete a student's account. Enter this code only if that was you.", why: "You're getting this because a protected action was started in Rewind's admin." },
     recovery: { subject: (c: string) => `${c} is your Rewind password reset code`, status: "Password reset", title: ["Reset your", "password."], line: "Enter this code on Rewind to choose a new password. Your current one keeps working until you do.", why: "You're getting this because a password reset was asked for on this email." },
   },
   hi: {
     label: "आपका वेरिफ़िकेशन कोड", expires: "10 मिनट तक, सिर्फ़ एक बार चलेगा।", note: "यह कोड किसी से शेयर न करें। अगर आपने नहीं माँगा, तो इस ईमेल को अनदेखा करें।",
     signup: { subject: (c: string) => `${c} आपका Rewind वेरिफ़िकेशन कोड है`, status: "ईमेल वेरिफ़ाई करें", title: ["अपना ईमेल", "वेरिफ़ाई करें।"], line: "ईमेल वेरिफ़ाई करके साइन अप पूरा करने के लिए यह कोड Rewind पर डालें।", why: "यह ईमेल इसलिए आया क्योंकि इस पते से Rewind पर साइन अप किया गया।" },
     magic: { subject: (c: string) => `${c} आपका Rewind साइन-इन कोड है`, status: "साइन-इन कोड", title: ["आपका साइन-इन", "कोड।"], line: "साइन इन करने के लिए यह कोड Rewind पर डालें।", why: "यह ईमेल इसलिए आया क्योंकि इस पते से Rewind में साइन इन माँगा गया।" },
+    admin: { subject: (c: string) => `${c} confirms an admin action on Rewind`, status: "Admin action", title: ["Confirm this", "admin action."], line: "Someone signed in to your admin account asked to delete a student's account. Enter this code only if that was you.", why: "You're getting this because a protected action was started in Rewind's admin." },
     recovery: { subject: (c: string) => `${c} आपका Rewind पासवर्ड रीसेट कोड है`, status: "पासवर्ड रीसेट", title: ["अपना पासवर्ड", "रीसेट करें।"], line: "नया पासवर्ड चुनने के लिए यह कोड Rewind पर डालें। तब तक पुराना पासवर्ड चलता रहेगा।", why: "यह ईमेल इसलिए आया क्योंकि इस पते पर पासवर्ड रीसेट माँगा गया।" },
   },
 };
-export const codeEmail = (o: { kind: "signup" | "magic" | "recovery"; code: string; hi?: boolean }): Email => {
+export const codeEmail = (o: { kind: "signup" | "magic" | "recovery" | "admin"; code: string; hi?: boolean }): Email => {
   const L = o.hi ? CODE.hi : CODE.en, k = L[o.kind];
   return {
-    kind: "essential", ...hero(o.kind === "signup" ? "confirm-email" : o.kind === "magic" ? "sign-in" : "reset-password", ""), subject: k.subject(o.code), preheader: `${L.label}: ${o.code}. ${L.expires}`,
+    kind: "essential", ...hero(o.kind === "signup" ? "confirm-email" : o.kind === "magic" || o.kind === "admin" ? "sign-in" : "reset-password", ""), subject: k.subject(o.code), preheader: `${L.label}: ${o.code}. ${L.expires}`,
     status: k.status, title: k.title as [string, string], lines: [k.line],
     code: { value: o.code, label: L.label, expires: L.expires }, note: L.note, why: k.why,
   };

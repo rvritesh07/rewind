@@ -82,7 +82,7 @@ export async function mailUser(uid: string | null | undefined, make: (name: stri
 }
 
 /** A 6-digit code for signing up, signing in or resetting a password (lib/auth emailCode). */
-export async function sendCode(to: string, kind: "signup" | "magic" | "recovery", code: string, lang = "en") {
+export async function sendCode(to: string, kind: "signup" | "magic" | "recovery" | "admin", code: string, lang = "en") {
   if (!mailOn()) throw new Error("Email sign-in isn't available right now — please continue with Google.");
   await sendEmail(to, codeEmail({ kind, code, hi: lang === "hi" }));
 }

@@ -68,7 +68,7 @@ export async function useLink(t: string) {
 // ---- one-time email codes (confirm, sign in, password reset): 6 digits, good for 10 minutes and one use. They live
 // beside the links; only a keyed hash of the code is kept, and asking for a new code cancels the last one (and any
 // link) of that kind. Wrong guesses are capped per account in the auth route.
-export type CodeKind = "signup" | "magic" | "recovery";
+export type CodeKind = "signup" | "magic" | "recovery" | "admin"; // admin: re-confirms a destructive admin action (Admin → Students)
 export const CODE_MINUTES = 10;
 /** A uniform 6-digit code (no modulo bias). */
 export function sixDigits() {

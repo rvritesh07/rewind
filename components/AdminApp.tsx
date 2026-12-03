@@ -9,6 +9,7 @@ import Activity from "./admin/Activity";
 import Searches from "./admin/Searches";
 import Notify from "./admin/Notify";
 import Team from "./admin/Team";
+import Students from "./admin/Students";
 import SignInFlow from "./auth/SignInFlow";
 import { Manager } from "./admin/Sections";
 
@@ -18,7 +19,7 @@ const GROUPS = [
   { name: "Needs you", tabs: [["inbox", "Inbox", "Everything that needs a person: papers to check, combined PDFs, students' requests and failures."]] },
   { name: "Papers", tabs: [["upload", "Add papers", "One place for every upload. Rewind works out the rest."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites Rewind checks every day."]] },
   { name: "Site", tabs: [["catalog", "Catalog", "Boards, universities and exams with their courses and subjects; categories, year notes and imports."]] },
-  { name: "Students", tabs: [["notify", "Notifications", "Send a short announcement to students' phones: everyone, or one university or course."], ["searches", "Insights", "What students type into search, and what found nothing."]] },
+  { name: "Students", tabs: [["students", "Students & Plus", "Every account, whether it's on Plus, and what it paid. Owner and admins only."], ["notify", "Notifications", "Send a short announcement to students' phones: everyone, or one university or course."], ["searches", "Insights", "What students type into search, and what found nothing."]] },
   { name: "Team", tabs: [["team", "Team", "Who else can work here, with what role, and what everyone did."]] },
 ] as const;
 // older addresses (/admin?tab=split …) open their new home
@@ -117,7 +118,7 @@ export default function AdminApp() {
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
             <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
-            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
+            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "students" ? <Students /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
               : tab === "manage" ? <Manager /> : <CatalogHub />}
           </section>
         </div>
