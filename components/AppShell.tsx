@@ -25,6 +25,9 @@ export default function AppShell() {
     const onPrompt = (e: Event) => { e.preventDefault(); window.__rwInstall = e as Window["__rwInstall"]; window.dispatchEvent(new Event("rw-installable")); };
     window.addEventListener("beforeinstallprompt", onPrompt);
     if (!("serviceWorker" in navigator)) return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    // once the page has settled: every built file this visit loaded, so the worker keeps them for offline
+    const keep = () => navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: "keep-assets", list: performance.getEntriesByType("resource").map((x) => new URL(x.name).pathname).filter((p) => p.startsWith("/_next/static/")) })).catch(() => {});
+    setTimeout(keep, 8000);
     const cacheSaved = () => navigator.serviceWorker.ready.then((r) => {
       const saved = readSaved(); r.active?.postMessage({ type: "cache-pages", paths: saved.map((id) => `/paper/${id}`) });
       if (saved.length) setTimeout(() => { loadPdfReader().catch(() => {}); }, 3000); // the PDF reader, so saved papers open offline

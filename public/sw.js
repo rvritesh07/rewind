@@ -1,5 +1,5 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v14";
+const V = "rw-v15";
 // built files (/_next/static/…) have their content's hash in their names, so they're kept across versions in one cache
 // that never resets: a kept page always finds its styles and scripts (a version change once emptied it, and the kept
 // home page then showed offline without any styling)
@@ -37,7 +37,9 @@ self.addEventListener("activate", (e) => {
 // A kept page's styles and scripts, fetched now if they aren't kept yet, so the page looks right offline.
 async function keepAssets(html) {
   const st = await caches.open(STATIC);
-  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\\\s<>]+\.(?:js|css)/g) || [])].slice(0, 80);
+  // the <script>/<link> tags, and the page's own scripts named only in Next's inline data ("static/chunks/…", no
+  // leading /_next/): those were missed, so an offline page loaded without them and showed "Something went wrong"
+  const assets = [...new Set((html.match(/(?:\/_next\/)?static\/(?:chunks|css)\/[^"'\\\s<>]+\.(?:js|css)/g) || []).map((a) => "/_next/" + a.replace(/^\/_next\//, "")))].slice(0, 150);
   await Promise.all(assets.map(async (a) => { if (!(await st.match(a))) await fetch(a).then((r) => r.ok && st.put(a, r)).catch(() => {}); }));
 }
 // Before the fix below, a paper fetched before the visitor's quick check got the check page back and kept it as the
@@ -160,6 +162,8 @@ async function keepSavedFiles(paths) {
 // the app asks us to keep saved papers ready for offline reading
 self.addEventListener("message", (e) => {
   const d = e.data || {};
+  // the app's own scripts this visit loaded (some before this worker was in charge): kept for offline
+  if (d.type === "keep-assets" && Array.isArray(d.list)) e.waitUntil(keepAssets(d.list.filter((x) => typeof x === "string").join(" ")).catch(() => {}));
   if (d.type === "cache-pages" && Array.isArray(d.paths)) {
     e.waitUntil(caches.open(PAGES).then((c) => Promise.all(d.paths.slice(0, 60).map((p) => c.match(p).then((hit) => hit || fetch(p, { credentials: "same-origin" }).then((r) => r.ok && c.put(p, r)).catch(() => {})))))
       .then(() => keepSavedFiles(d.paths)).catch(() => {}));
