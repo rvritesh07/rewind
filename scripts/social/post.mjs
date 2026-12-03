@@ -12,13 +12,14 @@ const FONT = (w) => `node_modules/@fontsource/bricolage-grotesque/files/bricolag
 // the house photo style: every scene is written into it, so all posts look like one family
 export const STYLE = (scene) => `Candid documentary photograph, shot on 35mm film. ${scene}. Real Indian students, natural unposed moment, warm natural light, soft film grain, muted earthy colours, shallow depth of field, gentle haze. The upper third of the frame is calm and uncluttered (wall, sky or soft shadow) so text can sit there. No text, no letters, no logos, no watermarks, no phone screens facing the camera. Photorealistic, editorial, premium magazine quality.`;
 
+// the launch series: Rewind is new, so the first posts introduce it (what it is, that it's free, that students shape it)
 const BRIEFS = [
-  { id: "search", scene: "A young woman college student sits cross-legged on a hostel bed at night, printed exam papers spread around her, a warm desk lamp lighting her face from the side, dark room behind",
-    light: "Every PYQ paper.", bold: "In one place.", card: { kind: "search", text: "SKMU BCA Physics 2025" } },
-  { id: "countdown", scene: "A young man studies at a long wooden table in an old college library at golden hour, sunlight through tall windows, dust in the light, stacks of papers beside him",
-    light: "Boards in 60 days?", bold: "Start with last year's paper.", card: { kind: "papers", rows: [["Physics", "CBSE · Class 12", "2025"], ["Physics", "CBSE · Class 12", "2024"], ["Physics", "CBSE · Class 12", "2023"]] } },
-  { id: "request", scene: "A college student stands at a roadside chai stall in the early evening, holding a small clay cup, looking off-frame thoughtfully, blurred street lights and steam behind",
-    light: "Can't find your paper?", bold: "Ask. We'll find it.", card: { kind: "found", title: "We found your paper", sub: "SKMU · BA Hindi · 2024" } },
+  { id: "meet", scene: "A young woman college student sits cross-legged on a hostel bed at night, printed exam papers spread around her, a warm desk lamp lighting her face from the side, dark room behind",
+    light: "Meet Rewind.", bold: "Every PYQ paper,\nin one place.", card: { kind: "search", text: "Search any subject or paper code" } },
+  { id: "free", scene: "Three college friends sit together on the steps outside an old college building at golden hour, laughing, notebooks and papers on their laps, warm sunlight",
+    light: "Free to read.", bold: "Built by students,\nfor students.", card: { kind: "stat", big: "11,000+", sub: "question papers · boards · universities · govt jobs" } },
+  { id: "ask", scene: "A college student stands at a roadside chai stall in the early evening, holding a small clay cup, looking off-frame thoughtfully, blurred street lights and steam behind",
+    light: "Paper not here yet?", bold: "Tell us. We'll find it.", card: { kind: "found", title: "Request a paper", sub: "We'll tell you when it's added", plus: true } },
 ];
 
 async function photo(prompt) {
@@ -34,7 +35,8 @@ const MARK = `<svg viewBox="0 0 36 36" width="64" height="64"><circle cx="18" cy
 function card(c) {
   if (c.kind === "search") return `<div class="card search"><span>${esc(c.text)}</span><i><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></div>`;
   if (c.kind === "papers") return `<div class="card list">${c.rows.map(([s, d, y]) => `<div class="row"><div><b>${esc(s)}</b><small>${esc(d)}</small></div><em>${esc(y)}</em></div>`).join("")}</div>`;
-  return `<div class="card found"><span class="dot"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><div><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></div></div>`;
+  if (c.kind === "stat") return `<div class="card stat"><b>${esc(c.big)}</b><small>${esc(c.sub)}</small></div>`;
+  return `<div class="card found"><span class="dot${c.plus ? " plus" : ""}"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${c.plus ? "M12 5v14M5 12h14" : "m5 12.5 4.5 4.5L19 7.5"}"/></svg></span><div><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></div></div>`;
 }
 const page = (b, img) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:B;font-weight:500;src:url(${FONT(500)})}@font-face{font-family:B;font-weight:700;src:url(${FONT(700)})}
@@ -49,11 +51,12 @@ h1{margin-top:64px;font-size:84px;line-height:1.04;letter-spacing:-.035em;font-w
 .list{padding:14px 30px;width:620px}.row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #E4E1D8}.row:last-child{border:0}
 .row b{display:block;font-size:32px;font-weight:700}.row small{font-size:24px;color:#545C73}.row em{font-style:normal;font-size:28px;font-weight:700;background:#FFF4C7;padding:8px 18px;border-radius:999px}
 .found{display:flex;align-items:center;gap:24px;padding:28px 40px 28px 28px}.found .dot{width:64px;height:64px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:700}
+.found .dot.plus{background:#141B34}.stat{padding:30px 40px}.stat b{display:block;font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1}.stat small{display:block;margin-top:8px;font-size:26px;color:#545C73}
 .found b{display:block;font-size:34px;font-weight:700}.found small{font-size:26px;color:#545C73}
 .foot{margin-top:auto;font-size:34px;font-weight:500;opacity:.95}
 </style></head><body><div class="p"><div class="c">
 <div class="brand">${MARK}<span>rewind<i>.</i></span></div>
-<h1>${esc(b.light)}<b>${esc(b.bold)}</b></h1>${card(b.card)}
+<h1>${esc(b.light).replaceAll("\n", "<br>")}<b>${esc(b.bold).replaceAll("\n", "<br>")}</b></h1>${card(b.card)}
 <div class="foot">rewindpyq.com</div></div></div></body></html>`;
 
 async function main() {
