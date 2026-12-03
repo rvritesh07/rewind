@@ -10,7 +10,7 @@ import { pushSupported, subscribe } from "@/lib/push";
 // route writes one when a paper was already here or couldn't be used (kept on Cloudflare D1, via /api/notices).
 // This shows the unseen ones: checked when the app opens or comes back to the screen, every 20 s for a while after
 // an upload, and every 2 minutes otherwise while it's open.
-type Notice = { id: string; kind: "published" | "duplicate" | "improved" | "rejected"; paper_id: string | null; title: string | null; detail: string | null; created_at: string };
+type Notice = { id: string; kind: "published" | "duplicate" | "improved" | "rejected" | "request-found" | "request-dismissed"; paper_id: string | null; title: string | null; detail: string | null; created_at: string };
 type Stats = { papers_all: number; rank_all: number | null; rank_week: number | null };
 
 const PENDING_MS = 15 * 60_000; // after an upload, check every 20 s for a while
@@ -36,7 +36,11 @@ export default function UploadNotices() {
           sub: rank ? `You're #${rank} ${stats?.rank_week ? "this week" : "overall"} · ${stats!.papers_all} shared` : "Thank you, students can use it now.",
           href: pub.length === 1 && pub[0].paper_id ? `/paper/${pub[0].paper_id}` : "/leaderboard", act: pub.length === 1 && pub[0].paper_id ? "View" : "Ranks" });
       }
-      for (const n of other.slice(0, 3)) toast(n.kind === "rejected"
+      for (const n of other.slice(0, 3)) toast(n.kind === "request-found"
+        ? { kind: "ok", text: `We found it: ${n.title || "the paper you asked for"}`, sub: "The paper you asked for is on Rewind now.", ...(n.paper_id ? { href: `/paper/${n.paper_id}`, act: "View" } : {}) }
+        : n.kind === "request-dismissed"
+        ? { kind: "info", text: `Couldn't find ${n.title ? `“${n.title}”` : "your paper"}`, sub: n.detail || "We looked everywhere. If you have it, sharing it helps everyone.", href: "/upload", act: "Share" }
+        : n.kind === "rejected"
         ? { kind: "warn", text: `Couldn't publish ${n.title ? `“${n.title}”` : "your upload"}`, sub: n.detail || "It may not be a question paper, or it was hard to read. A clear, full-page copy usually works.", href: "/upload", act: "Retry" }
         : { kind: "info", text: n.kind === "duplicate" ? `Already on Rewind: ${n.title || "your paper"}` : `Your copy made ${n.title || "a paper"} clearer`,
           sub: n.kind === "duplicate" ? "Thank you! Only new papers count toward your ranking." : "It replaced the copy we had. Thank you", ...(n.paper_id ? { href: `/paper/${n.paper_id}`, act: "View" } : {}) });

@@ -1,6 +1,6 @@
 import webpush from "web-push";
 import { mailUser } from "@/lib/mail";
-import { paperLive, uploadDeclined } from "@/lib/emailTemplates";
+import { paperLive, requestFound, requestNotFound, uploadDeclined } from "@/lib/emailTemplates";
 import { logStaff } from "@/lib/roles";
 import { SITE } from "@/lib/site";
 import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
@@ -44,6 +44,9 @@ export async function addNotice(n: { user_id: string; kind: string; paper_id?: s
   // and an email, for the two that matter most: the paper went live, or it couldn't be published
   if (n.kind === "published") await mailUser(n.user_id, (name) => paperLive({ name, title: n.title || "Your paper", detail: n.detail, paperId: n.paper_id }));
   else if (n.kind === "rejected") await mailUser(n.user_id, (name) => uploadDeclined({ name, title: n.title || "Your upload", reason: n.detail }));
+  // a paper they asked for: found (with the paper) or not found (with the team's reason)
+  else if (n.kind === "request-found" && n.paper_id) await mailUser(n.user_id, (name) => requestFound({ name, title: n.title || "Your paper", paperId: n.paper_id! }));
+  else if (n.kind === "request-dismissed") await mailUser(n.user_id, (name) => requestNotFound({ name, title: n.title || "Your request", reason: n.detail }));
   return id;
 }
 
@@ -53,6 +56,8 @@ export function message(p: Payload) {
   const what = [p.title, p.detail].filter(Boolean).join(" · ") || "Your paper";
   if (p.kind === "published") return { title: "Your paper is published", body: p.rank_week ? `${what}\nYou're #${p.rank_week} this week` : what, url: p.paper_id ? `/paper/${p.paper_id}` : "/leaderboard", lb: true };
   if (p.kind === "duplicate") return { title: "Already on Rewind", body: `${what} was already here. Thanks!`, url: p.paper_id ? `/paper/${p.paper_id}` : "/upload", lb: false };
+  if (p.kind === "request-found") return { title: "We found your paper", body: what, url: p.paper_id ? `/paper/${p.paper_id}` : "/account", lb: false };
+  if (p.kind === "request-dismissed") return { title: "Couldn't find your paper", body: [p.title, p.detail].filter(Boolean).join("\n") || "Your request", url: "/account", lb: false };
   if (p.kind === "improved") return { title: "Thanks for the clearer copy", body: `${what} now uses your upload.`, url: p.paper_id ? `/paper/${p.paper_id}` : "/", lb: false };
   return { title: "Couldn't publish your paper", body: `${p.title || "Your upload"} — try a clear, full-page copy.`, url: "/upload", lb: false };
 }

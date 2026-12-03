@@ -1,6 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { mailUser } from "@/lib/mail";
-import { requestFound, requestNotFound } from "@/lib/emailTemplates";
+import { addNotice } from "@/lib/pushServer";
 import { getPaper } from "@/lib/data";
 import { paperTitle } from "@/lib/util";
 import { d1All, d1Batch, d1One, d1Run, marks } from "@/lib/d1";
@@ -53,14 +52,15 @@ export async function PATCH(req: Request) {
   // students whose request this answers for the first time hear about it by email
   const fresh = st === "done" && pid ? await withCols(() => d1All<{ user_id: string | null }>(`SELECT DISTINCT user_id FROM paper_requests WHERE id IN (${marks(ids)}) AND status <> 'done' AND user_id IS NOT NULL`, ids)).catch(() => []) : [];
   // a dismissal is told by email too, once per request, with the team's reason
-  const told = st === "dismissed" ? await withCols(() => d1All<{ user_id: string; subject: string; year: number | null; body: string | null; course: string | null; semester: string | null }>(`SELECT user_id, subject, year, body, course, semester FROM paper_requests WHERE id IN (${marks(ids)}) AND status <> 'dismissed' AND user_id IS NOT NULL`, ids)).catch(() => []) : [];
+  const told = st === "dismissed" ? await withCols(() => d1All<{ user_id: string; subject: string; year: number | null; body: string | null; course: string | null; semester: string | null }>(`SELECT DISTINCT user_id, subject, year, body, course, semester FROM paper_requests WHERE id IN (${marks(ids)}) AND status <> 'dismissed' AND user_id IS NOT NULL`, ids)).catch(() => []) : [];
   await withCols(() => d1Run(`UPDATE paper_requests SET status = ?, paper_id = ?, reason = ? WHERE id IN (${marks(ids)})`, [st, st === "done" ? pid : null, reason, ...ids]));
   if (fresh.length && pid) {
     const p = await getPaper(pid).catch(() => null); const title = p ? paperTitle(p) : "Your paper";
-    after(() => Promise.all(fresh.map((r) => mailUser(r.user_id, (name) => requestFound({ name, title, paperId: pid })))));
+    // a phone notification, a note in the app and an email (lib/pushServer addNotice)
+    after(() => Promise.all(fresh.map((r) => addNotice({ user_id: r.user_id!, kind: "request-found", paper_id: pid, title }).catch((e) => console.error("request notice", (e as Error).message)))));
   }
-  if (told.length) after(() => Promise.all(told.map((r) => mailUser(r.user_id, (name) => requestNotFound({ name, reason,
-    title: [[r.subject, r.year].filter(Boolean).join(" "), r.body, r.course, r.semester ? `Semester ${r.semester}` : ""].filter(Boolean).join(" · ") })))));
+  if (told.length) after(() => Promise.all(told.map((r) => addNotice({ user_id: r.user_id, kind: "request-dismissed", detail: reason,
+    title: [[r.subject, r.year].filter(Boolean).join(" "), r.body, r.course, r.semester ? `Semester ${r.semester}` : ""].filter(Boolean).join(" · ") }).catch((e) => console.error("request notice", (e as Error).message)))));
   return NextResponse.json({ ok: true });
 }
 
