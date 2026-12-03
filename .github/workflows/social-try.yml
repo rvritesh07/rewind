@@ -2,7 +2,7 @@ name: Social sample posts
 # Makes every post of the series (scripts/social/post.mjs, PREVIEW) into the social-out branch to look at. Posts nothing.
 on:
   workflow_dispatch: {}
-  push: { branches: [preview], paths: [.github/workflows/social-try.yml, scripts/social/**] }
+  push: { branches: [preview], paths: [.github/workflows/social-try.yml] }
 permissions: { contents: write }
 jobs:
   samples:

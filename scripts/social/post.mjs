@@ -36,7 +36,7 @@ const photo = (prompt) => process.env.MOCK_PHOTO ? { image: readFileSync(process
 const CHECK = (room) => `You are a strict photo editor. Look at this photo and reply with ONLY JSON: {"real": 0-10, "problems": "", "clear": true}.
 - real: how much it looks like a real film photograph of real people (10) rather than an AI image (0). Lower it for waxy or plastic skin, perfect symmetrical faces, extra or broken fingers, melted objects, garbled text, a glossy stock-photo look.
 - problems: a few words naming anything wrong, or "".
-- clear: true if this part of the photo is plain enough for big text to sit on it: ${room}`;
+- clear: true only if this part of the photo is plain enough for big text to sit on it, with no face or head in it: ${room}`;
 async function judge(b64, room) {
   try {
     const j = await call("/ai/read", { prompt: CHECK(room), images: [{ mime: "image/png", data: b64 }], max_tokens: 300 });
@@ -111,7 +111,7 @@ h1{margin-top:60px;font-size:82px;line-height:1.04;letter-spacing:-.035em;font-w
 .chat{margin-top:48px;align-self:flex-start;display:flex;flex-direction:column;gap:16px;max-width:760px}
 .chat .q{align-self:flex-end;background:#fff;color:#141B34;font-size:32px;padding:22px 32px;border-radius:30px 30px 8px 30px}
 .chat .a{display:flex;gap:16px;align-items:flex-end}.chat .a > span:last-child{background:rgba(16,20,34,.45);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:30px;padding:22px 30px;border-radius:30px 30px 30px 8px}
-.foot{margin-top:auto;font-size:34px;font-weight:500;opacity:.95}
+.foot{margin-top:auto;font-size:34px;font-weight:500;opacity:.95;text-shadow:0 1px 14px rgba(0,0,0,.45)}
 .c > div[style] .foot{margin-top:40px}.c > div[style] h1{margin-top:44px}
 .center{align-items:center;text-align:center}.center h1.big{margin-top:auto;font-size:104px;font-weight:700;line-height:1;letter-spacing:-.045em}.center .foot{margin-top:auto}
 .serif{align-items:center;justify-content:center;text-align:center}.serif h1{margin-top:180px;font-family:S,serif;font-weight:400;font-size:92px;line-height:1.05;letter-spacing:-.01em}
