@@ -34,6 +34,10 @@ jobs:
           b "conversations (facebook api)" https://graph.facebook.com/v23.0/$IG/conversations --data-urlencode "platform=instagram" --data-urlencode "fields=id,updated_time"
           b "subscribed apps (facebook api)" https://graph.facebook.com/v23.0/$IG/subscribed_apps
           b "permissions" https://graph.facebook.com/v23.0/me/permissions
+          M=aWdfZAG1faXRlbToxOklHTWVzc2FnZAUlEOjE3ODQxNDQ1ODM3NTg4OTY3OjM0MDI4MjM2Njg0MTcxMDMwMTI0NDI1OTg1NzAzNDYyNzE3NDMwMDozMzEzNjQ4NzIwNTMwNjIzMzcyOTI1MDA3ODk3NTA2NjExMgZDZD
+          b "message by id" https://graph.facebook.com/v23.0/$M --data-urlencode "fields=id,message,from"
+          b "message by id, plain" https://graph.facebook.com/v23.0/$M
+          b "conversation messages" https://graph.facebook.com/v23.0/$IG/conversations --data-urlencode "platform=instagram" --data-urlencode "fields=participants,messages.limit(3){id,message,from}"
           echo "== helper log (last messages and replies)" >> /tmp/log.txt
           curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/ig/log | head -c 6000 >> /tmp/log.txt
           cat /tmp/log.txt
