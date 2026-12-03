@@ -1,0 +1,31 @@
+name: Instagram check
+# Report only: does the Instagram key (secret IG_ACCESS_TOKEN) work, which account is it, and may it publish?
+# Never prints the key; writes ids, names and status codes to the ig-out branch.
+on:
+  workflow_dispatch: {}
+  push: { branches: [preview], paths: [.github/workflows/ig-check.yml] }
+permissions: { contents: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      T: ${{ secrets.IG_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ask Meta who the key belongs to
+        run: |
+          T=$(printf '%s' "$T" | tr -d '[:space:]')
+          echo "key length: ${#T}" > /tmp/log.txt
+          q() { echo "== $1" >> /tmp/log.txt; curl -s -m 30 -G "$2" --data-urlencode "access_token=$T" "${@:3}" | sed "s/$T/[key]/g" | head -c 1500 >> /tmp/log.txt; echo >> /tmp/log.txt; }
+          q "instagram /me" https://graph.instagram.com/v23.0/me --data-urlencode "fields=user_id,username,account_type"
+          q "facebook /me" https://graph.facebook.com/v23.0/me --data-urlencode "fields=id,name"
+          q "facebook pages with instagram" https://graph.facebook.com/v23.0/me/accounts --data-urlencode "fields=name,instagram_business_account{id,username}"
+          q "facebook token permissions" https://graph.facebook.com/v23.0/me/permissions
+          q "facebook businesses" https://graph.facebook.com/v23.0/me/businesses --data-urlencode "fields=id,name"
+          cat /tmp/log.txt
+      - name: Report to the ig-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ig-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin ig-out
