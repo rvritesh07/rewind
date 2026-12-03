@@ -13,13 +13,13 @@ const FONT = (w) => `node_modules/@fontsource/bricolage-grotesque/files/bricolag
 // the house photo style, from what makes the big brands' photos feel real (ChatGPT, Claude, Airbnb ads): one person (or
 // two), a natural expression with the face shown, one simple light source, a plain background (wall, sky, ceiling)
 // filling the top, few props, real film colour (lifted blacks, soft highlights, grain), framing a little imperfect
-export const STYLE = (scene) => `Candid 35mm film photograph, Kodak Portra 400, 50mm lens at f/2. ${scene}. Natural, relaxed, genuine expression, face clearly visible, not posing for the camera. One soft natural light source. Simple uncluttered composition with very few objects; the background is plain (bare wall, sky or ceiling) and fills the top half of the frame; the person is in the lower half. Muted, slightly faded colours, low contrast, soft highlights, lifted shadows, fine natural film grain, a little softness, slightly imperfect framing, like a real photo by a documentary photographer. Not a stock photo, not glossy, no HDR, no oversharpening. No text, letters, logos or watermarks.`;
+export const STYLE = (scene) => `Candid 35mm film photograph, Kodak Portra 400, 50mm lens at f/2. ${scene}. Natural, relaxed, genuine expression, face visible but not a close-up: a medium-wide shot, the person turned three-quarters, caught mid-moment. Real skin texture with pores and uneven tone, slightly messy hair, everyday cotton clothes with creases, an ordinary-looking person rather than a model, asymmetrical natural smile, no perfect teeth. One soft natural light source. Simple uncluttered composition with very few objects; the background is plain (bare wall, sky or ceiling) and fills the top half of the frame; the person is in the lower half. Muted, slightly faded colours, low contrast, soft highlights, lifted shadows, fine natural film grain, a little softness, slightly imperfect framing, like a real photo by a documentary photographer. Not a stock photo, not glossy, no HDR, no oversharpening. No text, letters, logos or watermarks.`;
 
 // the launch series: Rewind is new, so the first posts introduce it (what it is, that it's free, that students shape it)
 const BRIEFS = [
-  { id: "meet", scene: "A young Indian woman college student, laughing softly as she reads a printed question paper, sitting on a hostel bed beside a window, warm late-afternoon window light on her face, a plain pale-green wall above her",
+  { id: "meet", scene: "An ordinary young Indian woman college student in a simple kurta, smiling to herself as she reads a printed question paper, sitting on a narrow hostel bed by an open window, seen from across the small room, warm late-afternoon light coming in from the side, a plain, slightly stained pale-green wall above her",
     light: "Meet Rewind.", bold: "Every PYQ paper,\nin one place.", card: { kind: "search", text: "Search any subject or paper code" } },
-  { id: "free", scene: "Two Indian college friends sitting on worn stone steps, one pointing at a printed paper and smiling, the other leaning in, warm golden-hour sun from the side, a plain sunlit wall behind them filling the top half, framed from a few steps away so their heads sit below the middle of the frame",
+  { id: "free", scene: "Two ordinary Indian college friends in plain shirts sitting on worn stone steps, one pointing at a printed paper, the other leaning in and grinning, seen from the side a few steps away, warm golden-hour sun, a plain sunlit wall behind them filling the top half, framed from a few steps away so their heads sit below the middle of the frame",
     light: "Free to read.", bold: "Built by students,\nfor students.", card: { kind: "stat", big: "11,000+", sub: "question papers · boards · universities · govt jobs" }, cardAt: "bottom" },
   { id: "ask", scene: "A young Indian man at a roadside chai stall at dusk, mid-laugh while talking to a friend just out of frame, holding a small clay kulhad, a warm bulb lighting his face, a deep blue evening sky filling the top half of the frame",
     light: "Paper not here yet?", bold: "Tell us. We'll find it.", card: { kind: "found", title: "Request a paper", sub: "We'll tell you when it's added", plus: true } },
@@ -45,9 +45,9 @@ const page = (b, img) => `<!doctype html><html><head><meta charset="utf-8"><styl
 @font-face{font-family:B;font-weight:500;src:url(${FONT(500)})}@font-face{font-family:B;font-weight:700;src:url(${FONT(700)})}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;font-family:B,sans-serif;color:#fff}
 .p{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0D1224}
-.ph{position:absolute;inset:0;background:url(data:image/png;base64,${img}) center/cover;filter:saturate(.88) contrast(.94) brightness(1.02)}
+.ph{position:absolute;inset:0;background:url(data:image/png;base64,${img}) center/cover;filter:saturate(.86) contrast(.93) brightness(1.02) blur(.35px)}
 .p:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.30) 0%,rgba(10,10,10,.10) 34%,rgba(10,10,10,0) 50%)}
-.p:after{content:"";position:absolute;inset:0;z-index:2;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.p:after{content:"";position:absolute;inset:0;z-index:2;opacity:.24;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .c{z-index:3}
 .c{position:absolute;inset:0;padding:96px 92px;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.03em}.brand i{font-style:normal;color:#F2685B}
@@ -69,7 +69,7 @@ async function main() {
   const out = process.argv[2] || "."; const briefs = process.argv[3] && existsSync(process.argv[3]) ? JSON.parse(readFileSync(process.argv[3], "utf8")) : BRIEFS;
   const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
   for (const b of briefs.filter((x) => !process.env.ONLY || process.env.ONLY.split(",").includes(x.id))) {
-    for (let k = 1; k <= 2; k++) { // two photos per post, to choose from
+    for (let k = 1; k <= (Number(process.env.PER) || 2); k++) { // photos per post, to choose from
       try {
         const { b64, model } = await photo(STYLE(b.scene));
         writeFileSync(`${out}/${b.id}-${k}-photo.png`, Buffer.from(b64, "base64"));
