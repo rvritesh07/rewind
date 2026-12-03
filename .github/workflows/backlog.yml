@@ -19,7 +19,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node --conditions=react-server --import tsx scripts/backlog.ts 2>&1 | tee /tmp/log.txt
-      - run: node --conditions=react-server --import tsx scripts/cfread-test.ts 25 2>&1 | tee -a /tmp/log.txt
+      - run: node --conditions=react-server --import tsx scripts/cfread-test.ts 60 2>&1 | tee -a /tmp/log.txt
       - name: Workers AI use, last 7 days (neurons per day and model)
         run: |
           S=$(date -u -d '7 days ago' +%Y-%m-%dT00:00:00Z); E=$(date -u +%Y-%m-%dT%H:%M:%SZ)

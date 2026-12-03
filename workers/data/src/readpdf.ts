@@ -34,7 +34,7 @@ export async function readPdfs(env: ReadEnv, budgetMs = 40_000) {
       s.read++;
       const md = r?.format === "error" ? "" : (r?.data || "");
       if (md.replace(/\s+/g, "").length < 300) continue; // a scan (no text inside): the OCR readers' job
-      const { lines, pages } = mdLines(md); const c = parsePaper(lines, pages); c.by = "rules"; c.reader = "cloudflare";
+      const { lines, pages } = mdLines(cfMarkdown(md, p.id)); const c = parsePaper(lines, pages); c.by = "rules"; c.reader = "cloudflare";
       const q = c.quality!;
       if (!(q.score >= GOOD && q.questions >= 3 && !q.garbled)) continue; // weak: the GitHub readers may do better
       await env.DB.batch([
@@ -50,5 +50,11 @@ export async function readPdfs(env: ReadEnv, budgetMs = 40_000) {
   }
   await save(env, s);
 }
+/** Cloudflare's PDF markdown as the readers' markdown: its "Page N" headings become page breaks; its own wrapper
+ *  headings (the file name, "Contents", "Metadata") aren't the paper's text. */
+export const cfMarkdown = (md: string, id: string) => md.split("\n").map((l) => {
+  const pg = l.match(/^#{1,6}\s*Page\s+(\d+)\s*$/i); if (pg) return `{${Number(pg[1]) - 1}}${"-".repeat(48)}`;
+  return /^#{1,6}\s*(Contents|Metadata)\s*$/i.test(l) || l.trim() === `# ${id}.pdf` ? "" : l;
+}).join("\n");
 const save = (env: ReadEnv, s: State) =>
   env.DB.prepare("INSERT INTO d1_meta (k, v) VALUES ('cfread', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(s)).run();
