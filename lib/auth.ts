@@ -1,6 +1,7 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { d1All, d1Batch, d1One, d1Run } from "@/lib/d1";
+import { banOf } from "@/lib/bans";
 
 // Rewind's own sign-in, on Cloudflare D1. Accounts keep the ids they had (so saves, uploads and the team still match),
 // passwords keep their bcrypt hashes (so everyone's password still works), and a session is a signed token the
@@ -41,7 +42,11 @@ export async function verify(token: string): Promise<Claims | null> {
 }
 /** A short signature made with the sign-in key (for small signed cookies like Plus). */
 export async function macOf(s: string) { return b64(await crypto.subtle.sign("HMAC", await key(), new TextEncoder().encode(s))); }
-export async function claimsOf(req: Request) { const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); return t ? verify(t) : null; }
+/** The signed-in student, or null. A suspended account (lib/bans) counts as signed out everywhere. */
+export async function claimsOf(req: Request) {
+  const t = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, ""); const c = t ? await verify(t) : null;
+  return c && !(await banOf(c.sub)) ? c : null;
+}
 
 // ---- accounts
 export const findByEmail = (email: string) => d1One<User>("SELECT * FROM users WHERE email = ?", [email.trim().toLowerCase()]);

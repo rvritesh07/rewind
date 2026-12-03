@@ -1,5 +1,5 @@
 /* Admin → Students & Plus: a calm spreadsheet in the site's colours */
-.st { display: grid; gap: 14px; min-width: 0 }
+.st-root { display: grid; gap: 14px; min-width: 0 }
 .st-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
 .st-cards div { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface) }
 .st-cards b { font: 650 1.45rem var(--f-body, inherit); font-variant-numeric: tabular-nums; color: var(--ink) } .st-cards span { font-size: .8rem; color: var(--ink-3) }
@@ -14,9 +14,14 @@
 .st-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; color: var(--ink) }
 .st-table tbody tr { cursor: pointer } .st-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent) }
 .st-table tbody tr:hover td, .st-table tbody tr:focus-visible td { background: var(--brand-soft) } .st-table tbody tr:focus-visible { outline: none }
-.st .n { text-align: right } .st-mail { max-width: 280px; overflow: hidden; text-overflow: ellipsis }
+.st-root .n { text-align: right } .st-mail { max-width: 280px; overflow: hidden; text-overflow: ellipsis }
 .st-dim { color: var(--ink-3) } .st-empty { text-align: center; color: var(--ink-3); padding: 28px }
 .st-tag { margin-left: 6px; font: 600 .68rem var(--f-body, inherit); color: var(--ink-3); background: var(--surface-2); padding: 1px 6px; border-radius: 6px }
+.st-ban { color: var(--pen, #D9452F); background: color-mix(in srgb, var(--pen, #D9452F) 12%, transparent) }
+.st-banned { margin-top: 16px; display: grid; gap: 3px; padding: 12px 14px; border-radius: 12px; font-size: .88rem; background: color-mix(in srgb, var(--pen, #D9452F) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--pen, #D9452F) 30%, var(--line)) }
+.st-banned b { color: var(--pen, #D9452F) }
+.st-len { display: flex; flex-wrap: wrap } .st-len button { flex: 1 1 auto }
+.st-modal textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; resize: vertical; min-width: 0 }
 .st-plus { font-weight: 600; color: var(--ok, #138A4B) }
 .st-pages { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--ink-2) }
 .st-err { margin: 0; color: var(--pen, #D9452F); font-size: .88rem }
@@ -32,7 +37,7 @@
 .st-mono { font-family: ui-monospace, monospace; font-size: .78rem; color: var(--ink-2) }
 .st-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem }
 .st-danger { margin-top: 26px; display: grid; gap: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--pen, #D9452F) 40%, var(--line)); border-radius: 12px }
-.st-danger div { display: grid; gap: 4px } .st-danger span { font-size: .84rem; color: var(--ink-2) }
+.st-danger div { display: grid; gap: 4px } .st-danger span { font-size: .84rem; color: var(--ink-2) } .st-danger + .st-danger { margin-top: 10px }
 .st-del { background: var(--pen, #D9452F); color: #fff; border: 0 } .st-del:disabled { opacity: .45 }
 .st-modal-wrap { position: fixed; inset: 0; z-index: 160; background: rgba(10,16,40,.45); display: grid; place-items: center; padding: 16px }
 .st-modal { width: min(440px, 100%); background: var(--surface); border-radius: 18px; padding: 22px; display: grid; gap: 12px; box-shadow: 0 24px 60px -20px rgba(8,14,32,.5) }

@@ -1,11 +1,12 @@
 import { NextResponse, after } from "next/server";
-import { checkPassword, claimsOf, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, useLink, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
+import { checkPassword, claimsOf, verify, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, useLink, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
 import { mailOn, mailUser, sendCode } from "@/lib/mail";
 import { welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
 import { turnstileOn, verifyTurnstile } from "@/lib/human";
 import { createClient } from "@supabase/supabase-js";
 import { publicError } from "@/lib/publicError";
+import { banOf, Banned } from "@/lib/bans";
 
 // Rewind's own sign-in (see lib/auth.ts). Errors use the same wording the old sign-in service used, so the sign-in
 // screens show the same friendly messages. Every answer that signs someone in carries { session }.
@@ -17,7 +18,7 @@ const fail = (message: string, status = 400) => NextResponse.json({ error: { mes
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 const view = (u: User) => ({ id: u.id, email: u.email, email_confirmed_at: u.email_confirmed_at, created_at: u.created_at, user_metadata: { full_name: u.full_name || undefined, avatar_url: u.avatar_url || undefined }, identities: [{ provider: u.google_sub ? "google" : "email" }] });
-async function session(u: User) { const { token, claims } = await sign(u); void signedIn(u.id); return { access_token: token, expires_at: claims.exp, user: view(u) }; }
+async function session(u: User) { const until = await banOf(u.id); if (until) throw new Banned(until); const { token, claims } = await sign(u); void signedIn(u.id); return { access_token: token, expires_at: claims.exp, user: view(u) }; }
 const ok = async (u: User) => NextResponse.json({ session: await session(u) }, { headers: { "cache-control": "no-store" } });
 /** A code or link proved the email is theirs: confirm it (a new account also gets its welcome email). */
 async function confirmed(u: User) {
@@ -115,7 +116,7 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         }
         return ok(u);
       }
-      case "refresh": { const c = await claimsOf(req); if (!c) return fail("Please sign in again.", 401); const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401); }
+      case "refresh": { const c = await verify((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")); /* not claimsOf: a suspended student is told why */ if (!c) return fail("Please sign in again.", 401); const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401); }
       case "update": { // new password (after a reset link) or a new display name
         const c = await claimsOf(req); if (!c) return fail("Please sign in again.", 401);
         if (await tooMany([`up:u:${c.sub}`], 10)) return fail(SLOW, 429);
@@ -135,5 +136,5 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
       }
       default: return fail("Unknown action", 404);
     }
-  } catch (e) { return fail(publicError(e, `auth ${a}`), 503); }
+  } catch (e) { return e instanceof Banned ? fail(e.message, 401) : fail(publicError(e, `auth ${a}`), 503); }
 }

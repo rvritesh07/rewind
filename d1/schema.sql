@@ -83,3 +83,4 @@ CREATE TABLE IF NOT EXISTS paper_merges (from_id TEXT PRIMARY KEY, to_id TEXT NO
 -- pairs that are probably one paper, for an admin to decide (Admin → Duplicates): a = the copy that would stay
 CREATE TABLE IF NOT EXISTS paper_dupes (a TEXT NOT NULL, b TEXT NOT NULL, score REAL NOT NULL, how TEXT, status TEXT NOT NULL DEFAULT 'open', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), PRIMARY KEY (a, b));
 CREATE INDEX IF NOT EXISTS paper_dupes_open ON paper_dupes(status);
+CREATE TABLE IF NOT EXISTS user_bans (user_id TEXT PRIMARY KEY, until TEXT NOT NULL, reason TEXT, by_id TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));

@@ -5,10 +5,13 @@ import { personOf, roleOf, isFullRole } from "@/lib/roles";
 import { isAdminUser } from "@/lib/people";
 import { sendCode } from "@/lib/mail";
 import { deleteAccount } from "@/lib/accounts";
+import { BANS, ban, unban, untilFor, LENGTHS, type Length } from "@/lib/bans";
 
 // Admin → Students: every account, its Plus status and payments. Owner and admins only; nothing is cached anywhere.
 //   GET ?q=&f=all|active|plus|paid&page=   the list (50 a page) and the totals
 //   GET ?id=                               one student: their payments, uploads and saves
+//   POST {action: "suspend", id, len: 1d|7d|30d|forever, reason}  suspends the account (lib/bans); a note for the team
+//   POST {action: "unsuspend", id}         lifts it. Both reversible, so a confirmation box is enough (no code); audited.
 //   POST {action: "code"}                  a one-time code to the admin's own email, to confirm a deletion
 //   POST {action: "delete", id, email, code}  deletes the account (lib/accounts): the student's email typed again and
 //                                          the admin's code, both required; written to admin_audit either way
@@ -21,7 +24,7 @@ const AUDIT = "CREATE TABLE IF NOT EXISTS admin_audit (id INTEGER PRIMARY KEY AU
 const PLUS = ["CREATE TABLE IF NOT EXISTS plus (user_id TEXT PRIMARY KEY, until TEXT NOT NULL, plan TEXT, test INTEGER, at TEXT DEFAULT CURRENT_TIMESTAMP)",
   "CREATE TABLE IF NOT EXISTS plus_pay (pay_id TEXT PRIMARY KEY, order_id TEXT, user_id TEXT NOT NULL, plan TEXT, amount INTEGER, test INTEGER, refunded INTEGER DEFAULT 0, at TEXT DEFAULT CURRENT_TIMESTAMP)"];
 let made = false;
-const tables = async () => { if (!made) { for (const t of [AUDIT, ...PLUS]) await d1Run(t); made = true; } };
+const tables = async () => { if (!made) { for (const t of [AUDIT, BANS, ...PLUS]) await d1Run(t); made = true; } };
 async function admin(req: Request) {
   const p = await personOf(req); if (!p) return null;
   return isFullRole(await roleOf(p)) ? p : null;
@@ -42,7 +45,8 @@ export async function GET(req: Request) {
     const uploads = await d1All("SELECT p.id, s.name AS subject, p.year, p.published, p.created_at FROM papers p JOIN subjects s ON s.id = p.subject_id WHERE p.uploaded_by = ? ORDER BY p.created_at DESC LIMIT 30", [id]);
     const saved = await d1One<{ n: number }>("SELECT COUNT(*) AS n FROM saved_papers WHERE user_id = ?", [id]);
     const admin = await isAdminUser(id);
-    return NextResponse.json({ user, plus: plus || null, pays, uploads, saved: saved?.n || 0, admin }, NO);
+    const susp = await d1One("SELECT until, reason, at FROM user_bans WHERE user_id = ? AND until > strftime('%Y-%m-%dT%H:%M:%fZ','now')", [id]);
+    return NextResponse.json({ user, plus: plus || null, pays, uploads, saved: saved?.n || 0, admin, ban: susp || null }, NO);
   }
   const q = (u.searchParams.get("q") || "").trim().toLowerCase().slice(0, 80); const f = u.searchParams.get("f") || "all";
   const page = Math.max(0, Math.min(1000, Number(u.searchParams.get("page")) || 0));
@@ -50,15 +54,16 @@ export async function GET(req: Request) {
   if (q) { where.push("(lower(u.email) LIKE ? OR lower(COALESCE(u.full_name, '')) LIKE ?)"); args.push(`%${q}%`, `%${q}%`); }
   if (f === "active") where.push("u.last_sign_in_at >= datetime('now', '-30 days')");
   if (f === "plus") where.push("pl.until > strftime('%Y-%m-%dT%H:%M:%fZ','now') AND COALESCE(pl.test, 0) = 0");
+  if (f === "banned") where.push("bn.until > strftime('%Y-%m-%dT%H:%M:%fZ','now')");
   if (f === "paid") where.push("EXISTS (SELECT 1 FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0)");
   const W = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const rows = await d1All(`SELECT u.id, u.email, u.full_name, u.created_at, u.last_sign_in_at, u.email_confirmed_at IS NOT NULL AS confirmed,
-      pl.plan, pl.until, pl.test,
+      pl.plan, pl.until, pl.test, CASE WHEN bn.until > strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN bn.until END AS banned,
       (SELECT COUNT(*) FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0 AND COALESCE(x.refunded, 0) = 0) AS pays,
       (SELECT COALESCE(SUM(amount), 0) FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0 AND COALESCE(x.refunded, 0) = 0) AS paid,
       (SELECT COUNT(*) FROM papers p WHERE p.uploaded_by = u.id AND p.published) AS uploads
-    FROM users u LEFT JOIN plus pl ON pl.user_id = u.id ${W} ORDER BY u.created_at DESC LIMIT 50 OFFSET ?`, [...args, page * 50]);
-  const [n] = await d1All<{ n: number }>(`SELECT COUNT(*) AS n FROM users u LEFT JOIN plus pl ON pl.user_id = u.id ${W}`, args);
+    FROM users u LEFT JOIN plus pl ON pl.user_id = u.id LEFT JOIN user_bans bn ON bn.user_id = u.id ${W} ORDER BY u.created_at DESC LIMIT 50 OFFSET ?`, [...args, page * 50]);
+  const [n] = await d1All<{ n: number }>(`SELECT COUNT(*) AS n FROM users u LEFT JOIN plus pl ON pl.user_id = u.id LEFT JOIN user_bans bn ON bn.user_id = u.id ${W}`, args);
   const [t] = await d1All(`SELECT COUNT(*) AS users,
       SUM(created_at >= datetime('now', '-7 days')) AS new7,
       SUM(last_sign_in_at >= datetime('now', '-30 days')) AS active30,
@@ -71,7 +76,19 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const a = await admin(req); if (!a) return NextResponse.json({ error: "not allowed" }, { status: 403 });
   await tables();
-  const b = (await req.json().catch(() => null)) as { action?: string; id?: string; email?: string; code?: string } | null;
+  const b = (await req.json().catch(() => null)) as { action?: string; id?: string; email?: string; code?: string; len?: string; reason?: string } | null;
+  if (b?.action === "suspend" || b?.action === "unsuspend") {
+    if (!UUID.test(String(b.id))) return NextResponse.json({ error: "bad id" }, { status: 400 });
+    const t = await d1One<{ email: string }>("SELECT email FROM users WHERE id = ?", [b.id!]);
+    if (!t) return NextResponse.json({ error: "This account no longer exists." }, { status: 404 });
+    if (b.action === "unsuspend") { await unban(b.id!); await audit(a, "unsuspend", b.id!, t.email, "lifted"); return NextResponse.json({ ok: true }, NO); }
+    if (b.id === a.id || (await isAdminUser(b.id!))) { await audit(a, "suspend", b.id!, t.email, "refused: admin account"); return NextResponse.json({ error: "Team accounts can't be suspended. Remove their role first." }, { status: 403 }); }
+    if (!(String(b.len) in LENGTHS)) return NextResponse.json({ error: "Pick how long." }, { status: 400 });
+    const reason = String(b.reason || "").trim().slice(0, 300); if (!reason) return NextResponse.json({ error: "Write why, for the team's record." }, { status: 400 });
+    const until = untilFor(b.len as Length);
+    await ban(b.id!, until, reason, a.id); await audit(a, "suspend", b.id!, t.email, `until ${until}: ${reason}`);
+    return NextResponse.json({ ok: true, until }, NO);
+  }
   if (b?.action === "code") {
     if (await tooMany([`ac:${a.id}`], 5)) return NextResponse.json({ error: "Too many codes this hour. Please wait a little." }, { status: 429 });
     const me = await d1One<{ email: string }>("SELECT email FROM users WHERE id = ?", [a.id]); if (!me) return NextResponse.json({ error: "not allowed" }, { status: 403 });
