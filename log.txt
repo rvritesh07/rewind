@@ -1,0 +1,36 @@
+launch-01-meet photo 1: real 8/10, text area busy (slight waxy skin texture)
+launch-01-meet photo 2: real 9/10
+launch-01-meet photo 3: real 9/10
+launch-01-meet: made with photo 2
+launch-02-free photo 1: real 4/10 (waxy skin, unnatural lighting, plastic texture, slightly distorted hands)
+launch-02-free photo 2 failed: /ai/image: today's image allowance is used
+launch-02-free photo 3 failed: /ai/image: today's image allowance is used
+launch-02-free: no photo good enough, nothing made
+launch-03-ask photo 1 failed: /ai/image: today's image allowance is used
+launch-03-ask photo 2 failed: /ai/image: today's image allowance is used
+launch-03-ask photo 3 failed: /ai/image: today's image allowance is used
+launch-03-ask: no photo good enough, nothing made
+launch-04-boards photo 1 failed: /ai/image: today's image allowance is used
+launch-04-boards photo 2 failed: /ai/image: today's image allowance is used
+launch-04-boards photo 3 failed: /ai/image: today's image allowance is used
+launch-04-boards: no photo good enough, nothing made
+launch-05-night photo 1 failed: /ai/image: today's image allowance is used
+launch-05-night photo 2 failed: /ai/image: today's image allowance is used
+launch-05-night photo 3 failed: /ai/image: today's image allowance is used
+launch-05-night: no photo good enough, nothing made
+launch-06-uni photo 1 failed: /ai/image: today's image allowance is used
+launch-06-uni photo 2 failed: /ai/image: today's image allowance is used
+launch-06-uni photo 3 failed: /ai/image: today's image allowance is used
+launch-06-uni: no photo good enough, nothing made
+launch-07-share photo 1 failed: /ai/image: today's image allowance is used
+launch-07-share photo 2 failed: /ai/image: today's image allowance is used
+launch-07-share photo 3 failed: /ai/image: today's image allowance is used
+launch-07-share: no photo good enough, nothing made
+launch-08-offline photo 1 failed: /ai/image: today's image allowance is used
+launch-08-offline photo 2 failed: /ai/image: today's image allowance is used
+launch-08-offline photo 3 failed: /ai/image: today's image allowance is used
+launch-08-offline: no photo good enough, nothing made
+launch-09-revi photo 1 failed: /ai/image: today's image allowance is used
+launch-09-revi photo 2 failed: /ai/image: today's image allowance is used
+launch-09-revi photo 3 failed: /ai/image: today's image allowance is used
+launch-09-revi: no photo good enough, nothing made
