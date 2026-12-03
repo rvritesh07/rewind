@@ -19,6 +19,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node --conditions=react-server --import tsx scripts/backlog.ts 2>&1 | tee /tmp/log.txt
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
       - run: node --conditions=react-server --import tsx scripts/cfread-test.ts 60 2>&1 | tee -a /tmp/log.txt
       - name: Workers AI use, last 7 days (neurons per day and model)
         run: |
