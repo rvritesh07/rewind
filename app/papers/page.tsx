@@ -23,6 +23,9 @@ type SP = { [k: string]: string | string[] | undefined };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 // only a board / course / subject picked: the list has a readable address (/pyq/skmu/bca), see lib/listPath
 const idsOnly = (f: Filters) => !!f.body && Object.entries(f).every(([k, v]) => !v || k === "body" || k === "program" || k === "subject");
+/** A course or subject picked without its board (old links: /papers?program=…) gets its board, so it has one address. */
+const withBody = (facets: Facet[], f: Filters): Filters => f.body || !(f.program || f.subject) ? f
+  : { ...f, body: facets.find((x) => (f.subject ? x.subject_id === f.subject : x.program_id === f.program))?.body_id };
 const clean = (P: ListPaths, f: Filters, page = 1) => { const c = idsOnly(f) ? P.path(f) : null; return c ? `${c}${page > 1 ? `?page=${page}` : ""}` : null; };
 const href = (f: Filters, page = 1, P?: ListPaths) => { const c = P && clean(P, f, page); if (c) return c; const p = new URLSearchParams(); Object.entries(f).forEach(([k, v]) => v && p.set(k, String(v))); if (page > 1) p.set("page", String(page)); const s = p.toString(); return `/papers${s ? `?${s}` : ""}`; };
 
@@ -59,7 +62,7 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
   const searchParams = await props.searchParams;
   const f = parse(searchParams);const l = await labels(f);
   const name = f.q || [l.short || l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
-  const canon = clean(listPaths(l.facets), f) || (Object.values(f).some(Boolean) ? undefined : "/papers");
+  const canon = clean(listPaths(l.facets), withBody(l.facets, f)) || (Object.values(f).some(Boolean) ? undefined : "/papers");
   const full = !f.q && l.short && l.full ? [l.full, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") : name;
   const description = f.q ? undefined : describe(full || "previous year", matchOf(l.facets, f), f);
   return { title: name ? `${name} Previous Year Question Papers PDF${!f.q && l.short ? ` – ${l.full?.replace(/ \([^)]*\)$/, "")}` : ""}` : "All Previous Year Question Papers",
@@ -81,8 +84,8 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const f = parse(searchParams);
   const page = Math.max(1, Number(one(searchParams.page)) || 1);
   // the old address of a board / course / subject list moves for good to its readable one (search engines follow)
-  const P = listPaths(unpackFacets(await getFacetsPacked()));
-  if (!one(searchParams._clean)) { const c = clean(P, f, page); if (c) permanentRedirect(c); }
+  const facets = unpackFacets(await getFacetsPacked()); const P = listPaths(facets);
+  if (!one(searchParams._clean)) { const c = clean(P, withBody(facets, f), page); if (c) permanentRedirect(c); }
   const [{ items, hasMore, total: found }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
   const t = DICT[l.lang];
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];

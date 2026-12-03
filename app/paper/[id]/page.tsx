@@ -99,7 +99,7 @@ export default async function PaperPage(
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
           <Link href={toList({ body: p.body_id })}>{shortOf(p) || bodyLabel(lang, p)}</Link>›
-          <Link href={`/papers?program=${p.program_id}`}>{loc(lang, p.program, p.program_hi)}</Link>
+          <Link href={toList({ body: p.body_id, program: p.program_id })}>{loc(lang, p.program, p.program_hi)}</Link>
         </nav>
         <ShareButton data={share} hi={hi} className="circ" label={hi ? "शेयर करें" : "Share"}>{SHR}</ShareButton>
       </div>
