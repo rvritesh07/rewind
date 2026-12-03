@@ -57,7 +57,10 @@ export default async function PaperPage(
   const P = listPaths(unpackFacets(await getFacetsPacked()));
   const toList = (ids: { body: string; program?: string }) => P.path(ids) || `/papers?body=${ids.body}${ids.program ? `&program=${ids.program}` : ""}`;
   const [related, uploader, sameYear] = await Promise.all([getRelated(p.id, 40), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
-  const [content, qtext] = await Promise.all([p.has_content ? getPaperContent(p.id) : null, p.has_content ? null : paperQuestions(p.id)]);
+  const [content, aiText] = await Promise.all([p.has_content ? getPaperContent(p.id) : null, p.has_content ? null : paperQuestions(p.id)]);
+  // the questions as text below the paper, for search engines and screen readers, whenever the paper itself shows as a
+  // PDF: the AI reader's list, or the typed-out version kept behind an original that's shown in front
+  const qtext = aiText || (content?.show === "original" ? content.sections.flatMap((x) => x.questions).filter((q) => q.text?.trim()).slice(0, 80).map((q) => ({ n: q.n || "", text: q.text.trim() })) : null);
   const url = p.file_path ? fileUrl(p.file_path) : null;
   // every other paper of this subject, newest first; when a year has more than one paper (MCQ booklet, written paper,
   // Term I, a stream…) the chip says which one

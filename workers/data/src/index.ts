@@ -6,6 +6,7 @@ import { announceDue, runStmts, sweep, withTables } from "./store";
 import { day, flush, sqlTag, tracked } from "./usage";
 import { facets } from "./facets";
 import { siteCheck } from "./sitecheck";
+import { readPdfs, type ReadEnv } from "./readpdf";
 import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string }
 type Row = Record<string, unknown>;
@@ -126,7 +127,8 @@ export default {
     try { return await handle(req, { ...env, DB: tracked(raw, () => t.tag) } as Env, url, t); }
     finally { ctx.waitUntil(flush(raw)); }
   },
-  // every 5 minutes (wrangler.toml): scheduled announcements that are due, the hourly sweep, the R2 mirror, the site check
+  // every 5 minutes (wrangler.toml): scheduled announcements that are due, the hourly sweep, the R2 mirror, the site check,
+  // reading typed PDFs into text
   async scheduled(_c: unknown, env: Env, ctx: Ctx) {
     const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
     if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
@@ -134,6 +136,8 @@ export default {
     // the site check, every 10 minutes (src/sitecheck.ts)
     if (env.SYNC_KEY && new Date().getUTCMinutes() % 10 < 5) ctx.waitUntil(siteCheck(raw, env.SYNC_KEY).catch((e) => console.error("site check", (e as Error).message)));
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
+    // typed PDFs into text (src/readpdf.ts)
+    ctx.waitUntil(readPdfs({ ...env, DB: raw } as unknown as ReadEnv).catch((e) => console.error("read pdfs", (e as Error).message)));
     ctx.waitUntil(new Promise((r) => setTimeout(r, 20_000)).then(() => flush(raw)));
   },
 };
