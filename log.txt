@@ -1,0 +1,98 @@
+inbox by status: [{"status":"new","n":25501},{"status":"published","n":8745},{"status":"review","n":6951},{"status":"skipped","n":1860},{"status":"rejected","n":756},{"status":"error","n":670},{"status":"split","n":347}]
+inbox waiting, by why (top 12): [{"why":"class/course not recognised, year not found","n":1679},{"why":"Waiting for approval","n":1546},{"why":"class/course not recognised","n":785},{"why":"year not found","n":609},{"why":"class/course not recognised, looks like a paper already on t","n":163},{"why":"Retyped — check before publishing: subject not recognised; q","n":97},{"why":"Retyped — check before publishing: quality 65/100; marks add","n":51},{"why":"looks like a paper already on the site (/paper/43950c6d-21cf","n":47},{"why":"Retyped — check before publishing: subject not recognised","n":47},{"why":"looks like a paper already on the site (/paper/0427334a-f840","n":41},{"why":"looks like a paper already on the site (/paper/7bcf1718-a763","n":38},{"why":"looks like a paper already on the site (/paper/289fd478-f274","n":37}]
+published papers: [{"n":11297,"typed":894,"pdf":10492}]
+PDFs not read into text yet: [{"n":10257}]
+Cloudflare PDF reading so far (workers/data/src/readpdf.ts): [{"v":"{\"after\":282,\"pass\":0,\"read\":144,\"retype\":2,\"below\":6,\"text\":31,\"scan\":105}"}]
+Why the AI reviewer left papers for a person (2 days): [{"why":"AI checked: course: the link and the paper point to different courses · looks like a paper","n":27},{"why":"AI checked: subject: the link says \"BPAE-144\", the paper says \"SOCIAL POLICIES AND ADMINIS","n":3},{"why":"AI checked: subject: the link says \"BHIE-143\", the paper says \"HISTORY OF ENVIRONMENT\" · l","n":3},{"why":"AI checked: subject: the link says \"MMPC-19\", the paper says \"TOTAL QUALITY MANAGEMENT\" · ","n":2},{"why":"AI checked: subject: the link says \"BSOG-176\", the paper says \"ECONOMY AND SOCIETY\" · look","n":2},{"why":"AI checked: subject: the link says \"BSOE-145\", the paper says \"RELIGION AND SOCIETY\" · loo","n":2},{"why":"AI checked: subject: the link says \"BSOC-132\", the paper says \"SOCIOLOGY OF INDIA\" · looks","n":2},{"why":"AI checked: subject: the link says \"BPYG-172\", the paper says \"PHILOSOPHY OF RELIGION\" · l","n":2},{"why":"AI checked: subject: the link says \"BPSC-132\", the paper says \"INDIAN GOVERNMENT AND POLIT","n":2},{"why":"AI checked: subject: the link says \"BPCS-187\", the paper says \"MANAGING HUMAN RESOURCES\" ·","n":2},{"why":"AI checked: subject: the link says \"BPCC-132\", the paper says \"INTRODUCTION TO SOCIAL PSYC","n":2},{"why":"AI checked: subject: the link says \"BPAE-143\", the paper says \"ADMINISTRATIVE SYSTEM IN BR","n":2},{"why":"AI checked: subject: the link says \"BPAE-141\", the paper says \"RIGHT TO INFORMATION\" · loo","n":2},{"why":"AI checked: subject: the link says \"BHIE-142\", the paper says \"HISTORY OF MODERN EAST ASIA","n":2},{"why":"AI checked: subject: the link says \"BANE-143\", the paper says \"TRIBAL CULTURES OF INDIA\" ·","n":2}]
+Paper requests, last 2 days: [{"id":"cb1c8b71","created_at":"2026-12-03T13:07:47.404Z","status":"dismissed","reason":"Couldn't find it anywhere","signed_in":0,"verified":0,"opted_out":null,"subject":"Test"},{"id":"3d6057e2","created_at":"2026-12-03T13:02:44.263Z","status":"dismissed","reason":"Nhi mil rha ye paper","signed_in":0,"verified":0,"opted_out":null,"subject":"Test"},{"id":"fed2b5bf","created_at":"2026-12-03T03:32:30.674Z","status":"dismissed","reason":"Sorry, this paper couldn't be find :)","signed_in":0,"verified":0,"opted_out":null,"subject":"Sanskrit Ba"}]
+AI reviewer decisions per day (7 days): [{"day":"2026-11-29","status":"published","n":109},{"day":"2026-11-29","status":"review","n":90},{"day":"2026-11-29","status":"skipped","n":1},{"day":"2026-12-01","status":"published","n":113},{"day":"2026-12-01","status":"review","n":79},{"day":"2026-12-01","status":"skipped","n":8},{"day":"2026-12-02","status":"published","n":29},{"day":"2026-12-02","status":"review","n":74},{"day":"2026-12-02","status":"skipped","n":6},{"day":"2026-12-03","status":"published","n":16},{"day":"2026-12-03","status":"review","n":112},{"day":"2026-12-03","status":"skipped","n":4}]
+crawler finds per day (7 days): [{"day":"2026-11-26","n":7605},{"day":"2026-11-27","n":399},{"day":"2026-11-28","n":3042},{"day":"2026-11-29","n":1249},{"day":"2026-11-30","n":4536},{"day":"2026-12-01","n":7928},{"day":"2026-12-02","n":4672},{"day":"2026-12-03","n":3094}]
+papers published per day (7 days): [{"day":"2026-11-26","n":168},{"day":"2026-11-27","n":275},{"day":"2026-11-28","n":740},{"day":"2026-11-29","n":592},{"day":"2026-11-30","n":66},{"day":"2026-12-01","n":1502},{"day":"2026-12-02","n":746},{"day":"2026-12-03","n":140}]
+none · Medical Science Paper I 2017
+none · Work Superintendent- Agriculture- Soil Conservation Unit 2015
+text · Foundation Course in English 2022 · score 40 · 0 q
+text · BT504 Molecular Genetics & Pharmacogenomics 2024 · score 50 · 0 q
+none · Science 2026
+text · AR103 History of Indian Architecture 2025 · score 50 · 0 q
+none · Management Paper I 2023
+text · Tibetan 2025 · score 50 · 0 q
+none · Alankarshastra 2022
+below · BSOG-171 Indian Society : Images and Realities 2023 · score 65 · 8 q
+   e.g. Q1. Discuss the various approaches to study Indian civilization. | Q2. Discuss the idea of India as imagined by the nationalists.
+none · Economics 2022
+none · Electrical Engineering Paper I 2019
+none · Assistant Professor - Information Technolo0gy- Technical Education -Engineering Dcolleges 2016
+none · Decoding Union Budgets 2025
+below · MCS-220 Web Technologies 2022 · score 65 · 5 q
+   e.g. Q1. What is J2EE ? Briefly J2EE architecture. Explain servlet architecture. Also briefly explain the use of servlet with the help of an example. | Q2. What is a design pattern ? Explain the advantages of using a design pattern in enterprise applications development, with the help of an exam
+none · Statistics Paper IV 2019
+none · Psychology 2023
+retype · MAHI-606 History 2025 · score 100 · 13 q
+none · Mathematics 2026
+none · BCS-12 Basic Mathematics 2022
+below · MMPB-6 2023 · score 65 · 8 q
+   e.g. Q1. Discuss the structure of board and explain the role of directors in implementing good corporate governance practices. | Q2. List down important recommendations of the following national committees on corporate governance :
+none · Chemistry Paper I 2021
+text · AR152 History of Architecture (Western) 2023 · score 50 · 0 q
+none · Maithili (Compulsory) 2025
+text · MCS-024 Object Oriented Technologies and Java Programming 2023 · score 65 · 5 q
+text · History of Modern Europe I 2023 · score 40 · 0 q
+none · Geology 2013
+text · English Literature of the Romantic Period 2022 · score 40 · 0 q
+text · Xxx Cost Accounting-2 (Core) [7 pages] 2022 · score 40 · 0 q
+text · AR201 Climatology 2024 · score 50 · 0 q
+text · Question Paper 2017 · score 55 · 2 q
+text · BE403 Plant & Agricultural Biotechnology 2022 · score 50 · 0 q
+below · MAHI-507 History 2025 · score 65 · 13 q
+   e.g. Q3. Discuss the significance of Herodotus in the context of ancient historiography traditions. izkphu bfrgkl ys[ku ijaijk ds lanHkZ esa gsjksMsV | Q5. Biography and History. thoudFkk vkSj bfrgklA
+none · Mechanical Engineering Paper II 2024
+none · English 2024
+text · Physiological Psychology (Introduction) 2022 · score 40 · 0 q
+Syntax Error (68096): Missing 'endstream' or incorrect stream length
+Syntax Error (132779): Missing 'endstream' or incorrect stream length
+Syntax Error (192274): Missing 'endstream' or incorrect stream length
+Syntax Error (250742): Missing 'endstream' or incorrect stream length
+Syntax Error (314514): Missing 'endstream' or incorrect stream length
+Syntax Error (367070): Missing 'endstream' or incorrect stream length
+Syntax Error (415164): Missing 'endstream' or incorrect stream length
+Syntax Error (467728): Missing 'endstream' or incorrect stream length
+Syntax Error (520048): Missing 'endstream' or incorrect stream length
+Syntax Error (576995): Missing 'endstream' or incorrect stream length
+Syntax Error (628628): Missing 'endstream' or incorrect stream length
+Syntax Error (677579): Missing 'endstream' or incorrect stream length
+Syntax Error (726608): Missing 'endstream' or incorrect stream length
+Syntax Error (781361): Missing 'endstream' or incorrect stream length
+none · English Language and Literature 2026
+none · Geophysics Paper III 2019
+none · Vishisht Vidhya Ka Adhyan 2022
+none · Hindi A 2026
+none · Kannada Literature Paper II 2023
+below · Tangkhul 2025 · score 60 · 41 q
+   e.g. Q1. Mikahai tuikhumkhahi ningkachang eina pālaga khangahanbing chi mashungmeithui kaji A, B, C kala D li phākhuida ngahānkālu. Mikumo hi ringphā | Q2. Mikahai tuikhumkhahi ningkachang eina pālaga khangahanbing chi mashungmeithui kaji A, B, C kala D li phākhuida ngahānkālu. Ihaona zingkum ak
+none · Marathi Literature Paper II 2023
+retype · English Core 2026 · score 80 · 16 q
+none · Surveyor Gr - II - Survey and Land Records 2016
+retype · Biochemistry, Cytology, Instrumentation Biology, Genetics, Fundamental Processes 2022 · score 80 · 5 q
+below · Lepcha 2023 · score 65 · 17 q
+   e.g. Q2. I. II. III. IV. V. VI. VII. VIII. IX. X. XI. XII. XIII. XIV. XV. XVI. XVII. | Q3. (14 1=14) I. II. III. IV. V. VI. VII. VIII. IX. X. XI. XII. XIII. XIV. XV. XVI. (5 2=10)
+text · BE331 Advanced Algorithm Techniques and Communication 2022 · score 50 · 0 q
+none · Geology Paper I 2025
+none · Rural Extension - Methods of Ext Education (Core-9) 2022
+below · BCS55 Business Communication 2023 · score 65 · 4 q
+   e.g. Q1. Read the following passage and answer the questions given below it :
+Whether you are leading a team at work, captaining your local sports te | Q2. Write short notes on any two of the following :
+none · BCOLA-138 Business Communication 2022
+below · BANE-147 2023 · score 65 · 9 q
+   e.g. Q1. Discuss the meaning, aim, scope and expanding horizons of urban anthropology. | Q2. Examine the emerging approaches to the study of city.
+Syntax Error (40722): Bad block header in flate stream
+Syntax Error (56283): Bad block header in flate stream
+none · 2023 KK(Sem-6)- Hindi (DSE-3) 2023
+none · Lok Sahitya-6 Sangya ane Svaroop (Core) 2022
+none · Animal Husbandry and Veterinary Science Paper II 2012
+none · Science Urdu Version 2023
+text · Hindi – Anuvaad : Kala Evam Taknik 2022 · score 35 · 2 q
+text · Issues in Twentieth Century World History Paper I 2021 · score 60 · 11 q
+none · Mathematics Basic Urdu Version 2022
+
+60 papers: 3 typed out, 8 PDF + questions as text, 16 text only, 33 scans or unreadable
+{"data":{"viewer":{"accounts":[{"aiInferenceAdaptiveGroups":[{"count":48,"dimensions":{"date":"2026-11-26","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":21992,"totalNeurons":1650.4604396820068,"totalOutputTokens":16938}},{"count":125,"dimensions":{"date":"2026-11-26","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":68866,"totalNeurons":694.0999102592468,"totalOutputTokens":5567}},{"count":2812,"dimensions":{"date":"2026-11-27","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":1310464,"totalNeurons":12936.280089378357,"totalOutputTokens":107909}},{"count":34,"dimensions":{"date":"2026-11-27","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":14533,"totalNeurons":1219.9247398376465,"totalOutputTokens":12051}},{"count":40,"dimensions":{"date":"2026-11-28","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":3749,"totalNeurons":47.6363639831543,"totalOutputTokens":497}},{"count":17,"dimensions":{"date":"2026-11-28","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":0,"totalNeurons":0,"totalOutputTokens":0}},{"count":519,"dimensions":{"date":"2026-11-28","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":162204,"totalNeurons":11181.242450714111,"totalOutputTokens":103693}},{"count":193,"dimensions":{"date":"2026-11-29","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":112201,"totalNeurons":8560.986547470093,"totalOutputTokens":83938}},{"count":10,"dimensions":{"date":"2026-11-30","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":5624,"totalNeurons":451.0490417480469,"totalOutputTokens":4409}},{"count":62,"dimensions":{"date":"2026-11-30","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":39978,"totalNeurons":714.1545233726501,"totalOutputTokens":13105}},{"count":100,"dimensions":{"date":"2026-12-01","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":63910,"totalNeurons":774.8817753791809,"totalOutputTokens":8389}},{"count":3917,"dimensions":{"date":"2026-12-01","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":2259114,"totalNeurons":150538.61232566833,"totalOutputTokens":1774682}},{"count":579,"dimensions":{"date":"2026-12-02","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":483475,"totalNeurons":10075.463424682617,"totalOutputTokens":213022}},{"count":2650,"dimensions":{"date":"2026-12-02","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":1541169,"totalNeurons":101943.21645736694,"totalOutputTokens":1193620}},{"count":84,"dimensions":{"date":"2026-12-03","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":37612,"totalNeurons":379.98180389404297,"totalOutputTokens":1726}},{"count":368,"dimensions":{"date":"2026-12-03","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":217237,"totalNeurons":5763.503327400001,"totalOutputTokens":66504}}]}]}},"errors":null}
