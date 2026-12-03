@@ -42,23 +42,36 @@ function cfText(r: unknown): string {
 }
 
 /** Ask the models in order until one gives usable JSON. */
-async function ask(env: AiEnv, msgs: Msg[], maxTokens: number): Promise<{ data: Row; model: string }> {
-  const errs: string[] = [];
-  for (const m of MODELS) {
+// Background jobs (the crawler naming the papers in a combined PDF) ask a simple question many times a day: they use the
+// smaller model with little reasoning, and Cloudflare's paid model only up to a daily count (BG_DAILY), so the jobs can
+// never run the bill (or the Workers spend cap that keeps the website up) out. Students' requests are never capped.
+const BG_DAILY = 1500;
+let budgetTable = false;
+async function bgAllowed(env: AiEnv, kind: string): Promise<boolean> {
+  try {
+    if (!budgetTable) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_budget (day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind))").run(); budgetTable = true; }
+    const r = await env.DB.prepare("INSERT INTO ai_budget (day, kind, n) VALUES (?, ?, 1) ON CONFLICT (day, kind) DO UPDATE SET n = n + 1 RETURNING n").bind(new Date().toISOString().slice(0, 10), kind).first<{ n: number }>();
+    return (r?.n ?? 0) <= BG_DAILY;
+  } catch { return true; } // the counter itself failing must not stop anything
+}
+async function ask(env: AiEnv, msgs: Msg[], maxTokens: number, bg?: string): Promise<{ data: Row; model: string }> {
+  const errs: string[] = []; const effort = bg ? "low" : "medium";
+  for (const m of bg ? MODELS.filter((x) => !(x.via === "cf" && x.name === "gpt-oss-120b")) : MODELS) {
     try {
       let text = "";
       if (m.via === "groq") {
         if (!env.GROQ_API_KEY) continue;
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST", headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" },
-          body: JSON.stringify({ model: m.id, messages: msgs, temperature: 0.2, max_completion_tokens: maxTokens, reasoning_effort: "medium", response_format: { type: "json_object" } }),
+          body: JSON.stringify({ model: m.id, messages: msgs, temperature: 0.2, max_completion_tokens: maxTokens, reasoning_effort: effort, response_format: { type: "json_object" } }),
         });
         if (!r.ok) { errs.push(`${m.via}/${m.name} ${r.status}`); continue; }
         const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
         text = j.choices?.[0]?.message?.content || "";
       } else {
         if (!env.AI) continue;
-        text = cfText(await env.AI.run(m.id, { instructions: msgs[0].content, input: msgs[1].content, reasoning: { effort: "medium" } }));
+        if (bg && !(await bgAllowed(env, bg))) { errs.push("cf: today's background allowance is used"); continue; }
+        text = cfText(await env.AI.run(m.id, { instructions: msgs[0].content, input: msgs[1].content, reasoning: { effort } }));
       }
       const data = parse(text);
       if (data) return { data, model: `${m.name}@${m.via}` };
@@ -329,6 +342,7 @@ the page just continues the previous paper's questions. Reply with ONLY a JSON o
 export async function head(env: AiEnv, a: { text?: string; image?: string }) {
   if (a.image) {
     if (!env.AI) throw new Error("no AI binding");
+    if (!(await bgAllowed(env, "head"))) throw new Error("today's background AI allowance is used");
     const errs: string[] = [];
     for (const m of VISION) {
       try {
@@ -341,6 +355,6 @@ export async function head(env: AiEnv, a: { text?: string; image?: string }) {
   }
   const text = String(a.text || "").slice(0, 2500);
   if (!text.trim()) return { head: { new_paper: false } };
-  const { data, model } = await ask(env, [{ role: "system", content: HEAD.replace("You are looking at the top of one page", "You are given the text at the top of one page") }, { role: "user", content: text }], 800);
+  const { data, model } = await ask(env, [{ role: "system", content: HEAD.replace("You are looking at the top of one page", "You are given the text at the top of one page") }, { role: "user", content: text }], 800, "head");
   return { head: data, model };
 }

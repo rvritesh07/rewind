@@ -1,11 +1,11 @@
 name: Site check
-# Every 30 minutes: open the main pages of the live site, and run the deep check (/api/health: database, a sign-in code
+# Every 6 hours, as a backup to the data service's 10-minute check (workers/data/src/sitecheck.ts): open the main pages of the live site, and run the deep check (/api/health: database, a sign-in code
 # made and used, a session, a paper's PDF from R2, email ready). If anything fails twice in a row: a push to Ritesh's
 # phone (the ntfy app, topic below) and an issue on this repo; when it's back, another push and the issue closes itself.
 # The checks go to the site's workers.dev address: Cloudflare's Bot Fight Mode on rewindpyq.com challenges GitHub's
 # machines (real visitors aren't affected). rewindpyq.com itself is checked only for answering at all.
 on:
-  schedule: [{ cron: "4,34 * * * *" }]
+  schedule: [{ cron: "4 */6 * * *" }]   # a backup every 6 hours: the main check runs every 10 minutes in the data service (workers/data/src/sitecheck.ts)
   workflow_dispatch:
     inputs:
       site: { description: "Site to check", default: "https://rewindpyq.com" }

@@ -35,6 +35,6 @@ jobs:
       - name: Report to the data-out branch
         if: always()
         run: |
-          { echo "commit: $(git rev-parse --short HEAD)"; echo "read step: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://rewind-data.rkritesh2580.workers.dev/ai/read) (401 = there)"; echo "--- log"; cat /tmp/data.log 2>/dev/null; } > /tmp/report.txt
+          { echo "commit: $(git rev-parse --short HEAD)"; echo "read step: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://rewind-data.rkritesh2580.workers.dev/ai/read) (401 = there)"; echo "groq key: ${{ secrets.GROQ_API_KEY != '' && 'set' || 'not set (Cloudflare models only)' }}"; echo "--- log"; cat /tmp/data.log 2>/dev/null; } > /tmp/report.txt
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan data-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin data-out
