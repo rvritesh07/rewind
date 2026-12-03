@@ -10,21 +10,24 @@ const KEY = (process.env.DATA_SYNC_KEY || "").trim();
 const FONT = (w) => `node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-${w}-normal.woff2`;
 
 // the house photo style: every scene is written into it, so all posts look like one family
-export const STYLE = (scene) => `Candid documentary photograph, shot on 35mm film. ${scene}. Real Indian students, natural unposed moment, warm natural light, soft film grain, muted earthy colours, shallow depth of field, gentle haze. The upper third of the frame is calm and uncluttered (wall, sky or soft shadow) so text can sit there. No text, no letters, no logos, no watermarks, no phone screens facing the camera. Photorealistic, editorial, premium magazine quality.`;
+// the house photo style, from what makes the big brands' photos feel real (ChatGPT, Claude, Airbnb ads): one person (or
+// two), a natural expression with the face shown, one simple light source, a plain background (wall, sky, ceiling)
+// filling the top, few props, real film colour (lifted blacks, soft highlights, grain), framing a little imperfect
+export const STYLE = (scene) => `Candid 35mm film photograph, Kodak Portra 400, 50mm lens at f/2. ${scene}. Natural, relaxed, genuine expression, face clearly visible, not posing for the camera. One soft natural light source. Simple uncluttered composition with very few objects; the background is plain (bare wall, sky or ceiling) and fills the top half of the frame; the person is in the lower half. Muted, slightly faded colours, low contrast, soft highlights, lifted shadows, fine natural film grain, a little softness, slightly imperfect framing, like a real photo by a documentary photographer. Not a stock photo, not glossy, no HDR, no oversharpening. No text, letters, logos or watermarks.`;
 
 // the launch series: Rewind is new, so the first posts introduce it (what it is, that it's free, that students shape it)
 const BRIEFS = [
-  { id: "meet", scene: "A young woman college student sits cross-legged on a hostel bed at night, printed exam papers spread around her, a warm desk lamp lighting her face from the side, dark room behind",
+  { id: "meet", scene: "A young Indian woman college student, laughing softly as she reads a printed question paper, sitting on a hostel bed beside a window, warm late-afternoon window light on her face, a plain pale-green wall above her",
     light: "Meet Rewind.", bold: "Every PYQ paper,\nin one place.", card: { kind: "search", text: "Search any subject or paper code" } },
-  { id: "free", scene: "Three college friends sit together on the steps outside an old college building at golden hour, laughing, notebooks and papers on their laps, warm sunlight",
+  { id: "free", scene: "Two Indian college friends sitting on worn stone steps, one pointing at a printed paper and smiling, the other leaning in, warm golden-hour sun from the side, a plain sunlit wall behind and above them",
     light: "Free to read.", bold: "Built by students,\nfor students.", card: { kind: "stat", big: "11,000+", sub: "question papers · boards · universities · govt jobs" } },
-  { id: "ask", scene: "A college student stands at a roadside chai stall in the early evening, holding a small clay cup, looking off-frame thoughtfully, blurred street lights and steam behind",
+  { id: "ask", scene: "A young Indian man at a roadside chai stall at dusk, mid-laugh while talking to a friend just out of frame, holding a small clay kulhad, a warm bulb lighting his face, a deep blue evening sky filling the top half of the frame",
     light: "Paper not here yet?", bold: "Tell us. We'll find it.", card: { kind: "found", title: "Request a paper", sub: "We'll tell you when it's added", plus: true } },
 ];
 
 async function photo(prompt) {
   if (process.env.MOCK_PHOTO) return { b64: readFileSync(process.env.MOCK_PHOTO).toString("base64"), model: "mock" }; // layout checks without the image model
-  const r = await fetch(`${API}/ai/image`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": KEY }, body: JSON.stringify({ prompt, width: 1080, height: 1350 }) });
+  const r = await fetch(`${API}/ai/image`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": KEY }, body: JSON.stringify({ prompt, width: 1080, height: 1350, model: process.env.IMAGE_MODEL || "@cf/black-forest-labs/flux-2-dev" }) });
   const j = await r.json().catch(() => ({}));
   if (!j.image) throw new Error(`image: ${j.error || r.status}`);
   return { b64: j.image, model: j.model };
@@ -41,12 +44,15 @@ function card(c) {
 const page = (b, img) => `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:B;font-weight:500;src:url(${FONT(500)})}@font-face{font-family:B;font-weight:700;src:url(${FONT(700)})}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;font-family:B,sans-serif;color:#fff}
-.p{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0D1224 url(data:image/png;base64,${img}) center/cover}
-.p:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,28,.62) 0%,rgba(8,12,28,.28) 38%,rgba(8,12,28,0) 58%,rgba(8,12,28,.45) 100%)}
+.p{position:relative;width:1080px;height:1350px;overflow:hidden;background:#0D1224}
+.ph{position:absolute;inset:0;background:url(data:image/png;base64,${img}) center/cover;filter:saturate(.88) contrast(.94) brightness(1.02)}
+.p:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.30) 0%,rgba(10,10,10,.10) 34%,rgba(10,10,10,0) 50%)}
+.p:after{content:"";position:absolute;inset:0;z-index:2;opacity:.16;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.c{z-index:3}
 .c{position:absolute;inset:0;padding:96px 92px;display:flex;flex-direction:column}
 .brand{display:flex;align-items:center;gap:18px;font-weight:700;font-size:40px;letter-spacing:-.03em}.brand i{font-style:normal;color:#F2685B}
 h1{margin-top:64px;font-size:84px;line-height:1.04;letter-spacing:-.035em;font-weight:500;text-shadow:0 2px 30px rgba(0,0,0,.25)}h1 b{display:block;font-weight:700}
-.card{margin-top:52px;align-self:flex-start;background:rgba(255,255,255,.94);color:#141B34;border-radius:30px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
+.card{margin-top:52px;align-self:flex-start;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#141B34;border-radius:30px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
 .search{display:flex;align-items:center;gap:40px;padding:22px 22px 22px 36px;font-size:36px;font-weight:500}.search i{font-style:normal;width:68px;height:68px;border-radius:50%;background:#141B34;color:#fff;display:grid;place-items:center;font-size:34px}
 .list{padding:14px 30px;width:620px}.row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #E4E1D8}.row:last-child{border:0}
 .row b{display:block;font-size:32px;font-weight:700}.row small{font-size:24px;color:#545C73}.row em{font-style:normal;font-size:28px;font-weight:700;background:#FFF4C7;padding:8px 18px;border-radius:999px}
@@ -54,7 +60,7 @@ h1{margin-top:64px;font-size:84px;line-height:1.04;letter-spacing:-.035em;font-w
 .found .dot.plus{background:#141B34}.stat{padding:30px 40px}.stat b{display:block;font-size:72px;font-weight:700;letter-spacing:-.03em;line-height:1}.stat small{display:block;margin-top:8px;font-size:26px;color:#545C73}
 .found b{display:block;font-size:34px;font-weight:700}.found small{font-size:26px;color:#545C73}
 .foot{margin-top:auto;font-size:34px;font-weight:500;opacity:.95}
-</style></head><body><div class="p"><div class="c">
+</style></head><body><div class="p"><div class="ph"></div><div class="c">
 <div class="brand">${MARK}<span>rewind<i>.</i></span></div>
 <h1>${esc(b.light).replaceAll("\n", "<br>")}<b>${esc(b.bold).replaceAll("\n", "<br>")}</b></h1>${card(b.card)}
 <div class="foot">rewindpyq.com</div></div></div></body></html>`;
