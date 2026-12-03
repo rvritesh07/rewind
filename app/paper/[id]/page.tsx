@@ -78,7 +78,7 @@ export default async function PaperPage(
     ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
     : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl /><span>{t.download}</span></>} auto={cls !== "sm" && (searchParams.dl === "1" || searchParams.print === "1")} />;
   // who the file comes from, said plainly
-  const source = p.has_content ? null : p.origin === "third_party" ? (hi ? "दूसरी वेबसाइट की कॉपी (स्कैन)" : "Copy from another website (scan)") : p.origin === "upload" ? (hi ? "एक स्टूडेंट ने शेयर किया" : "Shared by a student") : (hi ? "आधिकारिक (बोर्ड / यूनिवर्सिटी की वेबसाइट से)" : "Official (from the board / university website)");
+  const source = p.has_content && content?.show !== "original" ? null : p.origin === "third_party" ? (hi ? "दूसरी वेबसाइट की कॉपी (स्कैन)" : "Copy from another website (scan)") : p.origin === "upload" ? (hi ? "एक स्टूडेंट ने शेयर किया" : "Shared by a student") : (hi ? "आधिकारिक (बोर्ड / यूनिवर्सिटी की वेबसाइट से)" : "Official (from the board / university website)");
   // for search engines: what this page is
   const ld = { "@context": "https://schema.org", "@type": "LearningResource", name: `${paperTitle(p)} Question Paper`, learningResourceType: "Question paper",
     educationalLevel: p.program, about: p.subject, inLanguage: p.language, datePublished: String(p.year), isAccessibleForFree: true,
