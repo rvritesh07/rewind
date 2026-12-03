@@ -173,7 +173,7 @@ export const requestFound = (o: { name?: string | null; title: string; paperId: 
 export const requestNotFound = (o: { name?: string | null; title: string; reason?: string | null }): Email => ({
   kind: "update", ...hero("request-found", "A magnifying glass on a stack of papers"),
   subject: `About your request: ${o.title}`, preheader: "We looked, but couldn't find this one.",
-  status: "Not found", title: ["We looked everywhere.", "Not this one, sorry."],
+  status: "Not found", title: ["We looked everywhere.", "This one couldn't be found. Sorry."],
   lines: [hey(o.name, "We searched for the paper you asked for, but couldn't find a copy to put on Rewind."),
     ...(o.reason ? [`A note from the team: ${o.reason}`] : []),
     "If you or a friend has it, sharing it helps every student after you."],
