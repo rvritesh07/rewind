@@ -37,6 +37,11 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
           if [ -n "$IG_ACCESS_TOKEN" ]; then cd workers/data && printf '%s' "$IG_ACCESS_TOKEN" | tr -d '[:space:]' | wrangler secret put IG_ACCESS_TOKEN -c wrangler.toml; else echo "No IG_ACCESS_TOKEN: nothing is posted"; fi
+      - name: Give the service the Instagram helper's key (DMs and comments; only if it has been added to GitHub)
+        env:
+          IG_BOT_TOKEN: ${{ secrets.IG_BOT_TOKEN }}
+        run: |
+          if [ -n "$IG_BOT_TOKEN" ]; then cd workers/data && printf '%s' "$IG_BOT_TOKEN" | tr -d '[:space:]' | wrangler secret put IG_BOT_TOKEN -c wrangler.toml; else echo "No IG_BOT_TOKEN: the helper uses IG_ACCESS_TOKEN"; fi
       - name: Report to the data-out branch
         if: always()
         run: |

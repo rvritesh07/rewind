@@ -11,11 +11,12 @@
 // notification) stops all replies.
 import { ask, type AiEnv } from "./ai";
 
-export interface BotEnv extends AiEnv { SYNC_KEY?: string; IG_ACCESS_TOKEN?: string }
+export interface BotEnv extends AiEnv { SYNC_KEY?: string; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string }
 type Row = Record<string, unknown>;
 type Search = (db: D1Database, a: Row) => Promise<Row[]>;
 const IG = "17841445837588967"; // @rewindpyq
 const GRAPH = "https://graph.facebook.com/v23.0";
+const IGRAPH = "https://graph.instagram.com/v23.0"; // for keys made with Instagram login
 const BASE = "https://rewind-data.rkritesh2580.workers.dev";
 const SITE = "https://rewindpyq.com";
 const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
@@ -54,12 +55,23 @@ async function sig(key: string, what: string) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(what)))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function graph(env: BotEnv, path: string, params: Record<string, string> = {}, method = "GET", token?: string) {
-  const q = new URLSearchParams({ ...params, access_token: token || (env.IG_ACCESS_TOKEN || "").trim() });
-  const r = await fetch(method === "GET" ? `${GRAPH}/${path}?${q}` : `${GRAPH}/${path}`, method === "GET" ? {} : { method, body: q });
+async function graph(env: BotEnv, path: string, params: Record<string, string> = {}, method = "GET", token?: string, host = GRAPH) {
+  const q = new URLSearchParams({ ...params, access_token: token || botKey(env) });
+  const r = await fetch(method === "GET" ? `${host}/${path}?${q}` : `${host}/${path}`, method === "GET" ? {} : { method, body: q });
   const j = (await r.json().catch(() => ({}))) as Row & { error?: { message?: string } };
   if (!r.ok || j.error) throw new Error(j.error?.message || `HTTP ${r.status}`);
   return j;
+}
+const botKey = (env: BotEnv) => (env.IG_BOT_TOKEN || env.IG_ACCESS_TOKEN || "").trim();
+/** The same call by each route Meta offers, until one works: our key on the Facebook and the Instagram API, then the
+ *  linked Facebook Page's key (keys made with Facebook login). The first error is kept if none works. */
+async function anyWay(env: BotEnv, path: (who: string) => string, params: Record<string, string>, method = "GET") {
+  const errs: string[] = [];
+  for (const host of [GRAPH, IGRAPH]) {
+    try { return await graph(env, path(IG), params, method, undefined, host); } catch (e) { errs.push((e as Error).message); }
+  }
+  try { const p = await pageOf(env); return await graph(env, path(p.id), params, method, p.token); } catch (e) { errs.push((e as Error).message); }
+  throw new Error(errs.join(" | ").slice(0, 300));
 }
 // Messages go out through the Facebook Page linked to @rewindpyq, with the Page's own key (asked for with ours)
 let page: { id: string; token: string } | null = null;
@@ -118,7 +130,7 @@ export async function igRoute(req: Request, env: BotEnv, url: URL, search: Searc
 
 /** Answers what's waiting (from the webhook right away, and from the cron for anything missed). */
 export async function answerNew(env: BotEnv, search: Search) {
-  if (!env.IG_ACCESS_TOKEN) return;
+  if (!botKey(env)) return;
   await env.DB.prepare(TABLE).run();
   const state = await env.DB.prepare("SELECT v FROM d1_meta WHERE k = 'igbot'").first<{ v: string }>().catch(() => null);
   if (state?.v === "paused") return;
@@ -137,9 +149,7 @@ async function answer(env: BotEnv, search: Search, m: { id: string; kind: string
   const done = (status: string, intent: string | null, reply: string | null) =>
     env.DB.prepare("UPDATE ig_inbox SET status = ?, intent = ?, reply = ? WHERE id = ?").bind(status, intent, reply, m.id).run();
   // 1) read it back from Instagram: it's real, it's ours, and this is what it says
-  const real = m.kind === "dm"
-    ? await graph(env, m.id, { fields: "message,from" }, "GET", (await pageOf(env)).token)
-    : await graph(env, m.id, { fields: "text,from,media" });
+  const real = await anyWay(env, () => m.id, { fields: m.kind === "dm" ? "message,from" : "text,from" });
   const text = String(real.message ?? real.text ?? "").slice(0, 1000); const from = real.from as Row | undefined;
   if (!text || String(from?.id || "") !== m.sender) return done("ignored", null, null);
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM ig_inbox WHERE sender = ? AND status = 'answered' AND at > ?")
@@ -175,23 +185,20 @@ async function answer(env: BotEnv, search: Search, m: { id: string; kind: string
   let reply = String((await ask(env, [{ role: "system", content: WRITE }, { role: "user", content: brief }], 800)).data.reply || "").trim().slice(0, 900);
   if (!reply) throw new Error("no reply written");
   if (m.kind === "dm") {
-    const p = await pageOf(env);
-    await graph(env, `${p.id}/messages`, { recipient: JSON.stringify({ id: m.sender }), message: JSON.stringify({ text: reply }), messaging_type: "RESPONSE" }, "POST", p.token);
+    await anyWay(env, (who) => `${who}/messages`, { recipient: JSON.stringify({ id: m.sender }), message: JSON.stringify({ text: reply }) }, "POST");
   } else {
     // a comment: a short public reply, and the full answer as a private DM (Instagram allows one per comment)
     const pub = intent === "paper" ? "Sent you the details in DM 📩" : intent === "thanks" ? "Thank you! 💛" : "Replied in your DM 📩";
-    if (intent !== "thanks") {
-      const p = await pageOf(env);
-      await graph(env, `${p.id}/messages`, { recipient: JSON.stringify({ comment_id: m.id }), message: JSON.stringify({ text: reply }) }, "POST", p.token);
-    } else reply = pub;
-    await graph(env, `${m.id}/replies`, { message: pub }, "POST");
+    if (intent !== "thanks") await anyWay(env, (who) => `${who}/messages`, { recipient: JSON.stringify({ comment_id: m.id }), message: JSON.stringify({ text: reply }) }, "POST");
+    else reply = pub;
+    await anyWay(env, () => `${m.id}/replies`, { message: pub }, "POST");
   }
   await done("answered", intent, reply);
 }
 
-/** Once a day from the cron: make sure the Page sends us its Instagram messages (cheap, and repairs itself). */
+/** Every hour from the cron: make sure @rewindpyq sends us its messages and comments (cheap, and repairs itself). */
 export async function igSubscribe(env: BotEnv) {
-  if (!env.IG_ACCESS_TOKEN) return;
-  const p = await pageOf(env);
-  await graph(env, `${p.id}/subscribed_apps`, { subscribed_fields: "messages,feed" }, "POST", p.token);
+  if (!botKey(env)) return;
+  await anyWay(env, (who) => `${who}/subscribed_apps`, { subscribed_fields: "messages,comments,feed" }, "POST")
+    .catch(() => anyWay(env, (who) => `${who}/subscribed_apps`, { subscribed_fields: "messages,comments" }, "POST"));
 }
