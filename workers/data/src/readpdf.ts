@@ -9,10 +9,10 @@
 import { judgeTextLayer } from "../../../lib/rebuild/textLayer";
 
 export interface ReadEnv { DB: D1Database; PAPERS?: R2Bucket; AI: { toMarkdown: (f: { name: string; blob: Blob }[], o?: object) => Promise<{ format: string; data?: string; error?: string }[]> } }
-type State = { after: number; pass: number; read: number; retype: number; below: number; text: number; scan: number };
-const PER_RUN = 12, MAX_BYTES = 15_000_000;
+type State = { after: number; pass: number; read: number; retype: number; below: number; text: number; scan: number; err?: string };
+const PER_RUN = 8, MAX_BYTES = 15_000_000;
 
-export async function readPdfs(env: ReadEnv, budgetMs = 40_000) {
+export async function readPdfs(env: ReadEnv, budgetMs = 20_000) {
   if (!env.PAPERS) return;
   const row = await env.DB.prepare("SELECT v FROM d1_meta WHERE k = 'cfread'").first<{ v: string }>().catch(() => null);
   const s: State = { after: 0, pass: 0, read: 0, retype: 0, below: 0, text: 0, scan: 0, ...(row ? JSON.parse(row.v) : {}) };
@@ -26,10 +26,11 @@ export async function readPdfs(env: ReadEnv, budgetMs = 40_000) {
   for (const p of list) {
     if (Date.now() - start > budgetMs) break; // the rest next run
     s.after = p.rid;
-    if (p.file_size && p.file_size > MAX_BYTES) continue;
     try {
+      if (p.file_size && p.file_size > MAX_BYTES) continue;
       const obj = await env.PAPERS.get(p.file_path.slice(3)); if (!obj) continue;
-      const [r] = await env.AI.toMarkdown([{ name: `${p.id}.pdf`, blob: new Blob([await obj.arrayBuffer()], { type: "application/pdf" }) }], { conversionOptions: { pdf: { metadata: false } } });
+      const out = await env.AI.toMarkdown([{ name: `${p.id}.pdf`, blob: new Blob([await obj.arrayBuffer()], { type: "application/pdf" }) }], { conversionOptions: { pdf: { metadata: false } } });
+      const r = Array.isArray(out) ? out[0] : (out as unknown as { format: string; data?: string; error?: string });
       s.read++;
       const md = r?.format === "error" ? "" : (r?.data || "");
       const { use, c } = judgeTextLayer(md);
@@ -43,9 +44,9 @@ export async function readPdfs(env: ReadEnv, budgetMs = 40_000) {
         // only if it still has no typed-out version (an upload or another reader may have done it meanwhile)
         ...(use === "text" ? [] : [env.DB.prepare("UPDATE papers SET content = ? WHERE id = ? AND content IS NULL").bind(JSON.stringify(c), p.id)]),
       ]);
-    } catch (e) { console.error("read pdf", p.id, (e as Error).message); }
+    } catch (e) { s.err = `${p.id}: ${(e as Error).message}`.slice(0, 200); console.error("read pdf", s.err); }
+    finally { await save(env, s); } // after each paper: a run cut short by the cron's time limit still moves on
   }
-  await save(env, s);
 }
 const save = (env: ReadEnv, s: State) =>
   env.DB.prepare("INSERT INTO d1_meta (k, v) VALUES ('cfread', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(s)).run();
