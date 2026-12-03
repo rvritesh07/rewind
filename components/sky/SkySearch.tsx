@@ -9,9 +9,14 @@ export default function SkySearch({ lang }: { lang: Lang }) {
   const router = useRouter(); const hi = lang === "hi";
   // the home screen's height is fixed once (and on turning the phone), not on every resize: when the keyboard opens
   // the screen gets shorter, and a screen-tall hero would shrink and push the search window up and down
+  // (a resize while nothing is being typed in is the app's own bars settling: that one is followed)
   useEffect(() => {
     const set = () => document.documentElement.style.setProperty("--hero-h", `${window.innerHeight}px`);
-    set(); const turn = () => setTimeout(set, 300); addEventListener("orientationchange", turn); return () => removeEventListener("orientationchange", turn);
+    const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+    const resize = () => { if (!typing()) set(); };
+    set(); const turn = () => setTimeout(set, 300);
+    addEventListener("orientationchange", turn); addEventListener("resize", resize);
+    return () => { removeEventListener("orientationchange", turn); removeEventListener("resize", resize); };
   }, []);
   const sb = useSuggestBox(lang, (h) => { pickSay(h); router.push(h); }); const q = sb.q;
   // the greeting follows the clock. All versions are in the page and the right one is shown before the first paint

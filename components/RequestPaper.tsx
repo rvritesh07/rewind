@@ -1,6 +1,6 @@
 "use client";
 // "Can't find your paper? Request it" — tells the admin exactly what students are looking for.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import { authHeader } from "./feedbackSend";
 import { offerNotify } from "@/lib/push";
@@ -10,6 +10,9 @@ type Pre = { body?: string; course?: string; semester?: string; subject?: string
 export default function RequestPaper({ lang, pre = {}, open: start = false }: { lang: Lang; pre?: Pre; open?: boolean }) {
   const hi = lang === "hi";
   const [open, setOpen] = useState(start); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false); const [err, setErr] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  // the long form becomes a short "Request received": bring it into view, so it isn't left above the screen
+  useEffect(() => { if (sent) box.current?.scrollIntoView({ block: "center", behavior: "smooth" }); }, [sent]);
   const [hp, setHp] = useState(""); // honeypot: hidden field only bots fill in
   const [f, setF] = useState({ body: pre.body || "", course: pre.course || "", semester: pre.semester || "", subject: pre.subject || "", year: pre.year || "", note: "" });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -25,7 +28,7 @@ export default function RequestPaper({ lang, pre = {}, open: start = false }: { 
     } catch { ok = false; }
     setBusy(false); if (!ok) setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); else { setSent(true); offerNotify("request"); }
   };
-  if (sent) return <div className="rq rq-done"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
+  if (sent) return <div ref={box} className="rq rq-done" role="status"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
   if (!open) return (
     <button type="button" className="rq rq-cta" onClick={() => setOpen(true)}>
       <span className="rq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>

@@ -29,7 +29,8 @@ export default function AppShell() {
       const saved = readSaved(); r.active?.postMessage({ type: "cache-pages", paths: saved.map((id) => `/paper/${id}`) });
       if (saved.length) setTimeout(() => { loadPdfReader().catch(() => {}); }, 3000); // the PDF reader, so saved papers open offline
     }).catch(() => {});
-    navigator.serviceWorker.register("/sw.js").then(cacheSaved).catch(() => {});
+    // updateViaCache "none": a new worker is looked for on every visit, never from the browser's cache
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then((r) => { r.update().catch(() => {}); return cacheSaved(); }).catch(() => {});
     window.addEventListener("rw-saved", cacheSaved);
     return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("rw-saved", cacheSaved); };
   }, []);

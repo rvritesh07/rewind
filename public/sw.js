@@ -1,5 +1,5 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v13";
+const V = "rw-v14";
 // built files (/_next/static/…) have their content's hash in their names, so they're kept across versions in one cache
 // that never resets: a kept page always finds its styles and scripts (a version change once emptied it, and the kept
 // home page then showed offline without any styling)
@@ -15,7 +15,10 @@ const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(Promise.all([
-    caches.open(PAGES).then((c) => c.addAll(SHELL)).then(() => Promise.all(["/", "/saved"].map((p) => caches.match(p, { cacheName: PAGES }).then((r) => r && r.text()).then((h) => h && keepAssets(h)).catch(() => {})))),
+    // each page on its own, and never failing the install: one page refused (a slow network, Cloudflare's bot check on
+    // a phone's shared address) used to stop the whole update, leaving phones on an old worker for good
+    caches.open(PAGES).then((c) => Promise.all(SHELL.map((p) => c.add(p).catch(() => {}))))
+      .then(() => Promise.all(["/", "/saved"].map((p) => caches.match(p, { cacheName: PAGES }).then((r) => r && r.text()).then((h) => h && keepAssets(h)).catch(() => {})))),
     caches.open(SKY).then((c) => c.addAll(SKY_FILES)).catch(() => {}),   // never block install on these
     caches.open(STATIC).then((c) => c.add("/pdf.worker.min.js")).catch(() => {}), // the PDF reader needs it offline too
   ]).then(() => self.skipWaiting()));

@@ -2,7 +2,7 @@
 import NextLink from "next/link";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { say, hush, pickSay } from "./StatusBox";
+import { say, hush, pickSay, toast } from "./StatusBox";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "@/components/Link";
 import { DICT, type Lang } from "@/lib/i18n";
@@ -58,7 +58,15 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   const path = tap ?? real;
   // offline, the app can't fetch the next tab's page, and used to wait for that to fail before showing anything: open it
   // straight away instead, so the service worker answers with the kept page or the offline page
-  const go = (h: string) => (e: { preventDefault(): void }) => { setTap(h); if (!navigator.onLine) { e.preventDefault(); location.assign(h); } };
+  // Home and Saved open from the phone's copy; Search and Upload need the internet, so they say so right here
+  // (a toast) instead of leaving the page
+  const go = (h: string) => (e: { preventDefault(): void }) => {
+    if (navigator.onLine) { setTap(h); return; }
+    e.preventDefault();
+    if (h === "/" || h === "/saved") { setTap(h); location.assign(h); return; }
+    const hi = lang === "hi";
+    toast({ kind: "warn", text: hi ? "आप ऑफ़लाइन हैं" : "You're offline", sub: h === "/upload" ? (hi ? "अपलोड के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।" : "Uploading needs the internet. Your saved papers still open.") : (hi ? "सर्च के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।" : "Search needs the internet. Your saved papers still open."), href: "/saved", act: hi ? "सेव" : "Saved" });
+  };
   // the tabs' loading screens are fetched ahead only once the page has loaded and gone quiet, so the first load never
   // waits on them (they competed with it in PageSpeed)
   const [warm, setWarm] = useState(false);
@@ -69,6 +77,14 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
     return () => removeEventListener("load", later);
   }, []);
   const ahead = warm ? undefined : false;
+  // typing on a phone: the tab bar steps aside, so it doesn't ride on top of the keyboard and cover the form
+  useEffect(() => {
+    const field = (t: EventTarget | null) => t instanceof HTMLElement && (/^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test((t as HTMLInputElement).type)));
+    const on = (e: FocusEvent) => { if (field(e.target)) document.documentElement.classList.add("typing"); };
+    const off = (e: FocusEvent) => { if (field(e.target) && !field(e.relatedTarget)) document.documentElement.classList.remove("typing"); };
+    addEventListener("focusin", on); addEventListener("focusout", off);
+    return () => { removeEventListener("focusin", on); removeEventListener("focusout", off); };
+  }, []);
   return (
     <nav className="bnav" aria-label="App">
       {/* the other tabs fetch only their loading screen ahead, after the page has loaded (Next's default for a page built per
