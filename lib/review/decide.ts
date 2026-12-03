@@ -6,7 +6,7 @@ import { cleanSubjectName, subjectKey } from "../subjectName";
 
 export type Opt = { id: string; name: string };
 /** What the AI read on the paper (lib/review/place). */
-export type AiRead = { isQuestionPaper: boolean; hasAnswers: boolean; year: number | null; programId: string | null; subject: string | null; confidence: number; note: string };
+export type AiRead = { isQuestionPaper: boolean; hasAnswers: boolean; year: number | null; programId: string | null; subject: string | null; code?: string | null; confidence: number; note: string };
 /** What the crawler / upload already worked out (crawl_items.suggested). */
 export type Known = { program_id?: string | null; subject_id?: string | null; subject_name?: string | null; year?: number | null };
 /** A paper already on the site that this one looked like (the crawler's "looks like /paper/…" note). */
@@ -19,6 +19,8 @@ export const MIN_CONFIDENCE = 0.75;
 /** "3680-BSc-Anatomy …", "6611-BBA–Business Accounting": the paper code and course a university puts in front of its file names. */
 const stripCode = (s: string) => s.replace(/^\s*\d{3,6}\s*[-–]\s*(?:[A-Za-z.]{2,6}\s*[-–]\s*)?/, "").trim() || s;
 
+/** A paper code on its own ("BPAE-144", "MMPC 19", "CC-5"): what some boards (IGNOU) name their papers by. */
+const codeKey = (s: string | null | undefined) => { const m = (s || "").trim().match(/^([A-Za-z]{2,6})\s*[-–]?\s*0*(\d{1,4})([A-Za-z]?)$/); return m ? `${m[1]}${m[2]}${m[3]}`.toUpperCase() : null; };
 /** Same subject, allowing for spelling and extra words ("Maths" / "Mathematics", "Hindi" / "Hindi (Elective)"). */
 export function sameSubject(a: string, b: string) {
   const x = subjectKey(a), y = subjectKey(b);
@@ -48,10 +50,14 @@ export function decide(k: Known, ai: AiRead, ctx: { subjectsOf: (programId: stri
   const subjects = ctx.subjectsOf(program_id);
   const guessed = k.subject_id ? subjects.find((s) => s.id === k.subject_id)?.name || null : k.subject_name ? stripCode(k.subject_name) : null;
   const read = ai.subject?.trim() || null;
-  if (guessed && read && !sameSubject(guessed, read)) return { action: "keep", why: `subject: the link says "${guessed}", the paper says "${read}"` };
-  const name = cleanSubjectName(guessed || read || "") || guessed || read || "";
+  // the link names the paper only by its code: the code printed on the paper settles it (the printed title is then the name)
+  const byCode = !!codeKey(guessed) && codeKey(guessed) === codeKey(ai.code);
+  if (guessed && read && !byCode && !sameSubject(guessed, read)) return { action: "keep", why: `subject: the link says "${guessed}", the paper says "${read}"` };
+  // by code: "BPAE-144 Social Policies and Administration", the way these papers are named on the site
+  const name = byCode && read ? `${guessed} ${cleanSubjectName(read) || read}` : cleanSubjectName(guessed || read || "") || guessed || read || "";
   if (!name) return { action: "keep", why: "no subject printed on the paper" };
-  const hit = (k.subject_id && subjects.find((s) => s.id === k.subject_id)) || subjects.find((s) => subjectKey(s.name) === subjectKey(name)) || null;
+  const hit = (k.subject_id && subjects.find((s) => s.id === k.subject_id)) || subjects.find((s) => subjectKey(s.name) === subjectKey(name))
+    || (byCode ? subjects.find((s) => codeKey(s.name.split(/\s+/)[0]) === codeKey(guessed)) : null) || null;
   if (!hit && !ctx.canCreateSubject) return { action: "keep", why: `new subject "${name}" (this source doesn't add subjects by itself)` };
 
   // looked like a paper already on the site: the same subject and year is the same paper; anything else is a different one

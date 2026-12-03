@@ -42,3 +42,9 @@ test("the code in front of a file name is not part of the subject", () => {
   const d = decide({ subject_name: "3680-BSc-Mathematics" }, ai(), ctx); assert.equal(d.action === "publish" && d.subject_id, "s1");
   const n = decide({ subject_name: "6611-BBA–Statistics" }, ai({ subject: "STATISTICS" }), ctx); assert.equal(n.action === "publish" && n.subject_name, "Statistics");
 });
+test("a paper named only by its code: the printed code settles the subject", () => {
+  const d = decide({ program_id: "p1", subject_name: "BPAE-144" }, ai({ subject: "SOCIAL POLICIES AND ADMINISTRATION", code: "BPAE 144" }), ctx);
+  assert.equal(d.action, "publish"); assert.equal(d.action === "publish" && d.subject_name.startsWith("BPAE-144 "), true);
+  assert.equal(decide({ program_id: "p1", subject_name: "BPAE-144" }, ai({ subject: "SOCIAL POLICIES", code: "BPAE-145" }), ctx).action, "keep");
+  assert.equal(decide({ program_id: "p1", subject_name: "BPAE-144" }, ai({ subject: "SOCIAL POLICIES" }), ctx).action, "keep");
+});

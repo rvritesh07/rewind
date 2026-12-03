@@ -7,7 +7,7 @@ import type { AiRead, Opt } from "./decide";
 
 const KEY = () => process.env.GEMINI_API_KEY || process.env.rewind_API_Key || process.env.REWIND_API_KEY;
 const S = { type: "STRING" }, B = { type: "BOOLEAN" }, I = { type: "INTEGER" }, N = { type: "NUMBER" };
-const SCHEMA = { type: "OBJECT", properties: { isQuestionPaper: B, hasAnswers: B, year: I, course: S, subject: S, confidence: N, note: S }, required: ["isQuestionPaper", "hasAnswers", "confidence", "note"] };
+const SCHEMA = { type: "OBJECT", properties: { isQuestionPaper: B, hasAnswers: B, year: I, course: S, subject: S, code: S, confidence: N, note: S }, required: ["isQuestionPaper", "hasAnswers", "confidence", "note"] };
 
 const prompt = (clues: string, programs: Opt[]) => `You check one Indian exam paper before it is filed on a website of previous-year question papers.
 What the website already knows (from the link it was found under, may be wrong or missing):
@@ -22,15 +22,16 @@ Answer from what is PRINTED on the paper, mainly its first page:
 - year: the year of the exam as printed ("March 2019" → 2019; "Dec 2018 / Jan 2019" → 2019). Omit it if no year is printed.
 - course: the id from the list above that this paper belongs to, or "" if none fits.
 - subject: the subject or paper title as printed, without the paper code.
+- code: the paper or course code as printed next to the title ("BPAE-144", "MMPC-019", "CC-5"), or "" if none.
 - confidence: 0 to 1, how sure you are that year, course and subject are all right.
 - note: one short sentence on what you saw.`;
 
 let geminiOut = 0;
-type Raw = { isQuestionPaper?: boolean; hasAnswers?: boolean; year?: number; course?: string; subject?: string; confidence?: number; note?: string };
+type Raw = { isQuestionPaper?: boolean; hasAnswers?: boolean; year?: number; course?: string; subject?: string; code?: string; confidence?: number; note?: string };
 const toRead = (o: Raw, programs: Opt[]): AiRead => {
   const programId = o.course && programs.some((p) => p.id === o.course) ? o.course : null; // only ids from the list count
   return { isQuestionPaper: o.isQuestionPaper !== false, hasAnswers: !!o.hasAnswers, year: Number.isInteger(o.year) ? o.year! : null, programId,
-    subject: (o.subject || "").trim() || null, confidence: Math.max(0, Math.min(1, Number(o.confidence) || 0)), note: String(o.note || "").slice(0, 200) };
+    subject: (o.subject || "").trim() || null, code: (o.code || "").trim() || null, confidence: Math.max(0, Math.min(1, Number(o.confidence) || 0)), note: String(o.note || "").slice(0, 200) };
 };
 
 /** Gemini first; when its free daily quota is used up (or it fails), the same question to Cloudflare's own model
@@ -48,7 +49,7 @@ async function placeOnCloudflare(input: { clues: string; programs: Opt[]; text?:
   const images = !input.text && input.page ? [{ mime: "image/jpeg", data: Buffer.from(await input.page()).toString("base64") }] : [];
   if (!input.text && !images.length) return { error: "workers-ai: nothing to read" };
   const ask = `${prompt(input.clues, input.programs)}
-Reply with ONLY one JSON object with exactly these keys: {"isQuestionPaper": true, "hasAnswers": false, "year": 2023, "course": "", "subject": "", "confidence": 0.9, "note": ""}`;
+Reply with ONLY one JSON object with exactly these keys: {"isQuestionPaper": true, "hasAnswers": false, "year": 2023, "course": "", "subject": "", "code": "", "confidence": 0.9, "note": ""}`;
   const r = await fetch(`${api}/ai/read`, { method: "POST", signal: AbortSignal.timeout(90_000), headers: { "content-type": "application/json", "x-sync-key": key },
     body: JSON.stringify({ prompt: ask, images, text: input.text?.slice(0, 12_000), max_tokens: 600 }) });
   const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
