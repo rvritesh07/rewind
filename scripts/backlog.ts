@@ -1,5 +1,5 @@
 // How big the paper backlog is and how fast it moves (report only, changes nothing): the admin Inbox by status, PDFs
-// not yet read into text, and what the AI reviewer decided per day this week. Run by .github/workflows/backlog.yml,
+// not yet read into text (and how far the Cloudflare reader has got), and what the AI reviewer decided per day this week. Run by .github/workflows/backlog.yml,
 // which adds Cloudflare's own count of Workers AI use (neurons) for the cost per paper.
 //   DATA_SYNC_KEY=… node --conditions=react-server --import tsx scripts/backlog.ts
 import { d1All } from "../lib/d1";
