@@ -8,12 +8,21 @@ import { mdLines } from "./markdown";
 import { parsePaper } from "./parse";
 import type { PaperContent } from "./types";
 
-const ODD = /[~{}¥§¤|\\^`¡¿•■□�]/g;
+const ODD = /[~{}¥§¤|\\^`¡¿•■□�€]/g;
 /** Real words, not a legacy font's codes ("~~f.:1-mftl~tR") or a broken encoding. */
 export function readable(text: string) {
   const s = text.replace(/\s+/g, ""); if (s.length < 300) return false;
   const odd = (s.match(ODD) || []).length / s.length, letters = (s.match(/\p{L}/gu) || []).length / s.length;
   return odd < 0.01 && letters > 0.6;
+}
+/** A question worth showing as text: a real number, real words (not misread scan noise or Hindi split apart by a
+ *  broken font: "परी ा ी"), not the "10.15 a.m. reading time" line. */
+export function cleanQuestion(n: string, text: string) {
+  if (!/^[1-9]\d{0,2}[a-z]?$/i.test(n.replace(/^Q\.?\s*/i, "")) || text.length < 25 || /^\d+\s*(a\.m|p\.m|बजे)/i.test(text)) return false;
+  if (/(^|\s)[\u093E-\u094D\u0962\u0963]/.test(text) || ODD.test(text)) { ODD.lastIndex = 0; return false; }
+  const t = text.split(/\s+/).filter(Boolean);
+  const word = (w: string) => /^[("'‘“]?(\p{Script=Latin}[\p{Script=Latin}'’-]*|[\u0900-\u0963\u0966-\u097F]+|\d+[.)]?)[.,;:?!)'’”]*$/u.test(w) && !/\d\p{L}|\p{L}\d/u.test(w);
+  return t.filter(word).length / t.length >= 0.85;
 }
 export function judgeTextLayer(md: string): { use: "retype" | "below" | "text" | null; c: PaperContent | null } {
   // Cloudflare's "Page N" headings → page breaks; its wrapper headings aren't the paper's text
@@ -24,6 +33,11 @@ export function judgeTextLayer(md: string): { use: "retype" | "below" | "text" |
   const q = c.quality!;
   if (q.garbled || q.questions < 3) return { use: "text", c };
   if (q.score >= 70) return { use: "retype", c };
-  if (q.score >= 55) { c.show = "original"; return { use: "below", c }; }
+  if (q.score >= 55) {
+    // the PDF stays in front; below it, only the questions that read cleanly
+    const kept = c.sections.flatMap((x) => x.questions).filter((x) => cleanQuestion(x.n, x.text.trim()));
+    if (kept.length < 3) return { use: "text", c };
+    c.sections = [{ questions: kept }]; c.show = "original"; return { use: "below", c };
+  }
   return { use: "text", c };
 }
