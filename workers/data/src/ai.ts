@@ -54,7 +54,7 @@ async function bgAllowed(env: AiEnv, kind: string): Promise<boolean> {
     return (r?.n ?? 0) <= BG_DAILY;
   } catch { return true; } // the counter itself failing must not stop anything
 }
-async function ask(env: AiEnv, msgs: Msg[], maxTokens: number, bg?: string): Promise<{ data: Row; model: string }> {
+export async function ask(env: AiEnv, msgs: Msg[], maxTokens: number, bg?: string): Promise<{ data: Row; model: string }> {
   const errs: string[] = []; const effort = bg ? "low" : "medium";
   for (const m of bg ? MODELS.filter((x) => !(x.via === "cf" && x.name === "gpt-oss-120b")) : MODELS) {
     try {

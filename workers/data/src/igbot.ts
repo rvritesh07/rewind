@@ -1,0 +1,197 @@
+// Rewind's Instagram helper: answers students' DMs and comments on @rewindpyq by itself, from Rewind's real data.
+//   GET  /ig/hook   Meta's one-time check when the webhook is set up (echoes hub.challenge for our verify token)
+//   POST /ig/hook   Meta tells us about a new DM or comment → kept in D1 (ig_inbox), answered right away
+// Nothing in a webhook is trusted: before answering, the message or comment is read back from Instagram's API with our
+// own key, so a forged call can't make us message anyone. (That's why we don't need the Meta app secret.)
+// What a student gets: a paper they ask for → its link(s) from our search; not there yet → a paper request is filed and
+// they're told so; help with the app → a short answer from FACTS; thanks → a short reply; a complaint, a wrong paper or
+// anything unclear → no guessing: Ritesh gets a phone notification and answers himself. Spam gets nothing.
+// Limits: Instagram lets us reply within 24 h of the student's message (we reply in seconds), one private DM per
+// comment; we answer one person at most 6 times an hour. `paused` in d1_meta 'igbot' (a signed link in every
+// notification) stops all replies.
+import { ask, type AiEnv } from "./ai";
+
+export interface BotEnv extends AiEnv { SYNC_KEY?: string; IG_ACCESS_TOKEN?: string }
+type Row = Record<string, unknown>;
+type Search = (db: D1Database, a: Row) => Promise<Row[]>;
+const IG = "17841445837588967"; // @rewindpyq
+const GRAPH = "https://graph.facebook.com/v23.0";
+const BASE = "https://rewind-data.rkritesh2580.workers.dev";
+const SITE = "https://rewindpyq.com";
+const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
+const VERIFY = "rewindpyq-ig-hook"; // not a secret: Meta echoes it back once when the webhook is set up
+const TABLE = "CREATE TABLE IF NOT EXISTS ig_inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, sender TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', intent TEXT, reply TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))";
+const PER_HOUR = 6;
+
+const FACTS = `Rewind (${SITE}) is a free website/app with previous year question papers (PYQs) for Indian students: school boards
+(CBSE, ICSE, state boards), universities (sorted by course and semester) and govt job exams. Reading is free, no sign-up.
+- Search: ${SITE}/papers. A paper's page opens it online; it can be downloaded.
+- Saved papers open even offline (tap the bookmark on a paper; Saved tab).
+- Upload/share an old paper: ${SITE}/upload (we check it and publish it with the uploader's name; leaderboard at ${SITE}/leaderboard).
+- Request a missing paper: on ${SITE}/papers ("Request a paper"); we look for it and notify you.
+- Revi: Rewind's study helper, explains a paper's questions step by step (free with an account, a few papers a day).
+- Install: open ${SITE} in Chrome → "Add to Home screen". Hindi: switch language on the site.
+We never share answers to exams in progress, never sell anything in DMs, and never ask for passwords or money.`;
+
+const SORT = `You sort messages a student sent to Rewind's Instagram (an Indian previous-year-question-paper site). Reply with ONLY JSON:
+{"intent":"paper|app|thanks|human|spam","query":"","body":"","course":"","semester":"","subject":"","year":"","lang":"en|hi|hinglish","name":""}
+- paper: they want a question paper or ask if one (or a question in one) is available. query = 2-6 search words in English
+  that a paper title would contain (board/university short name, course, subject, paper code, year), e.g. "skmu bca 2024",
+  "cbse class 12 physics 2025". Also fill body/course/semester/subject/year with what they said ("" if not said).
+- app: a question about how Rewind works (download, offline, upload, Revi, account, install, language).
+- thanks: thanks, praise, greetings with no question.
+- human: a complaint, a wrong or broken paper, a business/collab message, anything personal or sensitive, or you're unsure.
+- spam: promotion, scams, gibberish, abuse.
+lang: the language they wrote in (Hindi in Devanagari = hi, Hindi in Latin letters = hinglish). name: their first name if they gave it.`;
+
+const WRITE = `You write Rewind's Instagram reply to a student. Rules: warm, short (max 400 characters), like a helpful senior;
+write in the student's language (hi = Hindi in Devanagari, hinglish = Hindi in Latin letters, en = English); use only the FACTS
+and RESULTS given, never invent a paper, link, number or feature; links exactly as given; no hashtags, at most one emoji;
+never give exam answers. Reply with ONLY JSON: {"reply":"..."}`;
+
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+async function sig(key: string, what: string) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(what)))].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function graph(env: BotEnv, path: string, params: Record<string, string> = {}, method = "GET", token?: string) {
+  const q = new URLSearchParams({ ...params, access_token: token || (env.IG_ACCESS_TOKEN || "").trim() });
+  const r = await fetch(method === "GET" ? `${GRAPH}/${path}?${q}` : `${GRAPH}/${path}`, method === "GET" ? {} : { method, body: q });
+  const j = (await r.json().catch(() => ({}))) as Row & { error?: { message?: string } };
+  if (!r.ok || j.error) throw new Error(j.error?.message || `HTTP ${r.status}`);
+  return j;
+}
+// Messages go out through the Facebook Page linked to @rewindpyq, with the Page's own key (asked for with ours)
+let page: { id: string; token: string } | null = null;
+async function pageOf(env: BotEnv) {
+  if (page) return page;
+  const j = await graph(env, "me/accounts", { fields: "id,access_token,instagram_business_account" });
+  const p = ((j.data as Row[]) || []).find((x) => (x.instagram_business_account as Row | undefined)?.id === IG);
+  if (!p) throw new Error("no Facebook Page linked to @rewindpyq");
+  return (page = { id: String(p.id), token: String(p.access_token) });
+}
+const notify = (title: string, body: string, actions?: string) =>
+  fetch(NTFY, { method: "POST", headers: { Title: title, Tags: "speech_balloon", ...(actions ? { Actions: actions } : {}) }, body: body.slice(0, 900) }).catch(() => undefined);
+
+export async function igRoute(req: Request, env: BotEnv, url: URL, search: Search, later: (p: Promise<unknown>) => void): Promise<Response | null> {
+  if (!url.pathname.startsWith("/ig/")) return null;
+  if (url.pathname === "/ig/hook" && req.method === "GET") {
+    const ok = url.searchParams.get("hub.mode") === "subscribe" && url.searchParams.get("hub.verify_token") === VERIFY;
+    return new Response(ok ? url.searchParams.get("hub.challenge") || "" : "no", { status: ok ? 200 : 403 });
+  }
+  if (url.pathname === "/ig/hook" && req.method === "POST") {
+    const b = (await req.json().catch(() => null)) as { object?: string; entry?: Row[] } | null;
+    if (!b || b.object !== "instagram" || !Array.isArray(b.entry)) return new Response("ok");
+    const items: { id: string; kind: string; sender: string; text: string }[] = [];
+    for (const e of b.entry.slice(0, 20)) {
+      for (const m of ((e.messaging as Row[]) || []).slice(0, 20)) {
+        const msg = m.message as Row | undefined; const from = String((m.sender as Row | undefined)?.id || "");
+        if (!msg?.mid || msg.is_echo || from === IG || typeof msg.text !== "string") continue;
+        items.push({ id: String(msg.mid).slice(0, 200), kind: "dm", sender: from, text: msg.text.slice(0, 1000) });
+      }
+      for (const c of ((e.changes as Row[]) || []).slice(0, 20)) {
+        const v = c.value as Row | undefined; const from = String((v?.from as Row | undefined)?.id || "");
+        if (c.field !== "comments" || !v?.id || from === IG || typeof v.text !== "string") continue;
+        items.push({ id: String(v.id).slice(0, 200), kind: "comment", sender: from, text: v.text.slice(0, 1000) });
+      }
+    }
+    if (items.length) {
+      await env.DB.prepare(TABLE).run();
+      await env.DB.batch(items.map((i) => env.DB.prepare("INSERT INTO ig_inbox (id, kind, sender, text) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO NOTHING").bind(i.id, i.kind, i.sender, i.text)));
+      later(answerNew(env, search).catch((e) => console.error("ig bot", (e as Error).message)));
+    }
+    return new Response("ok"); // Meta wants a quick 200; the answering happens after
+  }
+  if (url.pathname === "/ig/pause" && req.method === "GET") { // the stop / start link in Ritesh's notifications
+    const on = url.searchParams.get("on") === "1";
+    if (!env.SYNC_KEY || url.searchParams.get("s") !== (await sig(env.SYNC_KEY, `igbot:${on ? "on" : "off"}`))) return new Response("This link isn't valid.", { status: 403 });
+    await env.DB.prepare("INSERT INTO d1_meta (k, v) VALUES ('igbot', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(on ? "on" : "paused").run();
+    return new Response(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px system-ui;padding:40px;text-align:center">${on ? "The Instagram helper is answering again." : "Paused. The Instagram helper won't answer anyone until you turn it back on."}</body>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+  }
+  if (url.pathname === "/ig/log" && req.method === "GET") { // for checking: the last messages and what was answered
+    if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
+    await env.DB.prepare(TABLE).run();
+    return json({ items: (await env.DB.prepare("SELECT id, kind, status, intent, text, reply, error, at FROM ig_inbox ORDER BY at DESC LIMIT 50").all()).results || [] });
+  }
+  return json({ error: "not found" }, 404);
+}
+
+/** Answers what's waiting (from the webhook right away, and from the cron for anything missed). */
+export async function answerNew(env: BotEnv, search: Search) {
+  if (!env.IG_ACCESS_TOKEN) return;
+  await env.DB.prepare(TABLE).run();
+  const state = await env.DB.prepare("SELECT v FROM d1_meta WHERE k = 'igbot'").first<{ v: string }>().catch(() => null);
+  if (state?.v === "paused") return;
+  const list = (await env.DB.prepare("SELECT id, kind, sender, text FROM ig_inbox WHERE status = 'new' AND at > ? ORDER BY at LIMIT 5")
+    .bind(new Date(Date.now() - 20 * 3600_000).toISOString()).all<{ id: string; kind: string; sender: string; text: string }>()).results || [];
+  for (const m of list) {
+    // claim it, so the webhook and the cron never answer the same message twice
+    const c = await env.DB.prepare("UPDATE ig_inbox SET status = 'working' WHERE id = ? AND status = 'new'").bind(m.id).run();
+    if (!c.meta.changes) continue;
+    try { await answer(env, search, m); }
+    catch (e) { await env.DB.prepare("UPDATE ig_inbox SET status = 'failed', error = ? WHERE id = ?").bind((e as Error).message.slice(0, 300), m.id).run(); }
+  }
+}
+
+async function answer(env: BotEnv, search: Search, m: { id: string; kind: string; sender: string; text: string }) {
+  const done = (status: string, intent: string | null, reply: string | null) =>
+    env.DB.prepare("UPDATE ig_inbox SET status = ?, intent = ?, reply = ? WHERE id = ?").bind(status, intent, reply, m.id).run();
+  // 1) read it back from Instagram: it's real, it's ours, and this is what it says
+  const real = m.kind === "dm"
+    ? await graph(env, m.id, { fields: "message,from" }, "GET", (await pageOf(env)).token)
+    : await graph(env, m.id, { fields: "text,from,media" });
+  const text = String(real.message ?? real.text ?? "").slice(0, 1000); const from = real.from as Row | undefined;
+  if (!text || String(from?.id || "") !== m.sender) return done("ignored", null, null);
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM ig_inbox WHERE sender = ? AND status = 'answered' AND at > ?")
+    .bind(m.sender, new Date(Date.now() - 3600_000).toISOString()).first<{ n: number }>();
+  if ((recent?.n || 0) >= PER_HOUR) return done("limited", null, null);
+
+  // 2) what do they want?
+  const s = (await ask(env, [{ role: "system", content: SORT }, { role: "user", content: text }], 600)).data;
+  const intent = ["paper", "app", "thanks", "human", "spam"].includes(String(s.intent)) ? String(s.intent) : "human";
+  if (intent === "spam") return done("ignored", intent, null);
+  const who = String(from?.username || from?.name || "");
+  if (intent === "human") {
+    const pause = env.SYNC_KEY ? `, view, Pause the helper, ${BASE}/ig/pause?on=0&s=${await sig(env.SYNC_KEY, "igbot:off")}` : "";
+    await notify(`Instagram ${m.kind === "dm" ? "DM" : "comment"} needs you`, `@${who || m.sender}: ${text}`, `view, Open Instagram, https://www.instagram.com/direct/inbox/${pause}`);
+  }
+
+  // 3) the facts for the reply: real papers from our search, or a request filed for them
+  let results = "";
+  if (intent === "paper") {
+    const q = String(s.query || "").replace(/[^\p{L}\p{N} .-]/gu, " ").trim().slice(0, 80);
+    const found = q ? (await search(env.DB, { p_q: q, p_limit: 3 }).catch(() => [])) : [];
+    if (found.length) results = `Found on Rewind:\n${found.map((r) => `- ${r.body_short} · ${r.program} · ${r.subject} · ${r.year}${r.variant && r.variant !== "main" ? ` (${r.variant})` : ""}: ${SITE}/paper/${r.id}`).join("\n")}\nMore: ${SITE}/papers?q=${encodeURIComponent(q)}`;
+    else {
+      const subject = String(s.subject || q || "").slice(0, 120);
+      if (subject) await env.DB.prepare("INSERT INTO paper_requests (id, user_id, body, course, semester, subject, year, note, status) VALUES (?, NULL, ?, ?, ?, ?, ?, ?, 'open')")
+        .bind(crypto.randomUUID(), String(s.body || "").slice(0, 120) || null, String(s.course || "").slice(0, 80) || null, String(s.semester || "").slice(0, 40) || null, subject, String(s.year || "").slice(0, 20) || null, `From Instagram @${who || m.sender}: ${text}`.slice(0, 500)).run().catch(() => undefined);
+      results = `Not on Rewind yet. We've filed a request for it and the team will look for it. They can also request it on ${SITE}/papers to get notified when it's added, or check ${SITE}/papers?q=${encodeURIComponent(q)} again later.`;
+    }
+  } else if (intent === "human") results = "The team has been told and will reply personally soon. Just thank them and say that.";
+
+  // 4) write it, in their language, and send it
+  const brief = `FACTS:\n${FACTS}\n\nRESULTS:\n${results || "(none)"}\n\nINTENT: ${intent}\nLANGUAGE: ${s.lang || "en"}\nNAME: ${s.name || ""}\nTHEY WROTE (${m.kind}): ${text}`;
+  let reply = String((await ask(env, [{ role: "system", content: WRITE }, { role: "user", content: brief }], 800)).data.reply || "").trim().slice(0, 900);
+  if (!reply) throw new Error("no reply written");
+  if (m.kind === "dm") {
+    const p = await pageOf(env);
+    await graph(env, `${p.id}/messages`, { recipient: JSON.stringify({ id: m.sender }), message: JSON.stringify({ text: reply }), messaging_type: "RESPONSE" }, "POST", p.token);
+  } else {
+    // a comment: a short public reply, and the full answer as a private DM (Instagram allows one per comment)
+    const pub = intent === "paper" ? "Sent you the details in DM 📩" : intent === "thanks" ? "Thank you! 💛" : "Replied in your DM 📩";
+    if (intent !== "thanks") {
+      const p = await pageOf(env);
+      await graph(env, `${p.id}/messages`, { recipient: JSON.stringify({ comment_id: m.id }), message: JSON.stringify({ text: reply }) }, "POST", p.token);
+    } else reply = pub;
+    await graph(env, `${m.id}/replies`, { message: pub }, "POST");
+  }
+  await done("answered", intent, reply);
+}
+
+/** Once a day from the cron: make sure the Page sends us its Instagram messages (cheap, and repairs itself). */
+export async function igSubscribe(env: BotEnv) {
+  if (!env.IG_ACCESS_TOKEN) return;
+  const p = await pageOf(env);
+  await graph(env, `${p.id}/subscribed_apps`, { subscribed_fields: "messages,feed" }, "POST", p.token);
+}

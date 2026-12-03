@@ -9,6 +9,7 @@ import { siteCheck } from "./sitecheck";
 import { readPdfs, type ReadEnv } from "./readpdf";
 import { image as aiImage } from "./image";
 import { publishDue, socialRoute } from "./social";
+import { answerNew, igRoute, igSubscribe } from "./igbot";
 import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
 interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string; IG_ACCESS_TOKEN?: string }
 type Row = Record<string, unknown>;
@@ -126,6 +127,8 @@ export default {
     const url = new URL(req.url); const raw = env.DB;
     const from = (req.headers.get("x-from") || (req.headers.get("x-sync-key") ? "key" : "open")).replace(/[^a-z0-9:_-]/gi, "").slice(0, 20);
     const t = { tag: `${from}:${url.pathname.replace(/^\//, "").replace(/\//g, ":")}` };
+    // Instagram's webhook (src/igbot.ts): answered after the quick 200, so it needs ctx
+    if (url.pathname.startsWith("/ig/")) { t.tag = "igbot"; const r = await igRoute(req, { ...env, DB: tracked(raw, () => t.tag) }, url, search, (p) => ctx.waitUntil(p)); if (r) { ctx.waitUntil(flush(raw)); return r; } }
     try { return await handle(req, { ...env, DB: tracked(raw, () => t.tag) } as Env, url, t); }
     finally { ctx.waitUntil(flush(raw)); }
   },
@@ -140,6 +143,9 @@ export default {
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     // Instagram posts whose time has come (src/social.ts)
     ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));
+    // Instagram DMs and comments the webhook didn't get to (src/igbot.ts); the Page's subscription once a day
+    ctx.waitUntil(answerNew({ ...env, DB: raw }, search).catch((e) => console.error("ig bot", (e as Error).message)));
+    if (new Date().getUTCHours() === 3 && new Date().getUTCMinutes() < 5) ctx.waitUntil(igSubscribe({ ...env, DB: raw }).catch((e) => console.error("ig subscribe", (e as Error).message)));
     // typed PDFs into text (src/readpdf.ts)
     ctx.waitUntil(readPdfs({ ...env, DB: raw } as unknown as ReadEnv).catch((e) => console.error("read pdfs", (e as Error).message)));
     ctx.waitUntil(new Promise((r) => setTimeout(r, 20_000)).then(() => flush(raw)));
