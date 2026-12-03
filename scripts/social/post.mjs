@@ -61,7 +61,7 @@ h1{margin-top:64px;font-size:84px;line-height:1.04;letter-spacing:-.035em;font-w
 
 async function main() {
   const out = process.argv[2] || "."; const briefs = process.argv[3] && existsSync(process.argv[3]) ? JSON.parse(readFileSync(process.argv[3], "utf8")) : BRIEFS;
-  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); // GitHub's runners already have Chrome const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+  const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}); const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
   for (const b of briefs) {
     for (let k = 1; k <= 2; k++) { // two photos per post, to choose from
       try {
