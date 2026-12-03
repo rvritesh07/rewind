@@ -23,3 +23,17 @@ test("webhook: setup check, and only students' messages and comments are kept", 
   assert.deepEqual(db.kept, [["m1", "dm", "111", "bca sem 4 2024 paper hai?"], ["c1", "comment", "222", "physics 2025?"]]);
   assert.equal(later.length, 1);
 });
+
+test("a whole semester asked for → the site's list of it", async () => {
+  const { semOf, topCourse, courseList } = await import("../workers/data/src/igbot");
+  assert.equal(semOf("6"), 6); assert.equal(semOf("Sem VI"), 6); assert.equal(semOf("6th sem"), 6); assert.equal(semOf("Semester 4"), 4); assert.equal(semOf(""), 0);
+  const p = (s: string, v: string) => ({ body_id: "b1", program_id: "g1", body_short: "SKMU", program: "BCA", subject: s, variant: v });
+  const found = [p("Computer Graphics", "Semester 6"), p("Data Mining", "Semester 6"), { ...p("Other", "Main exam"), program_id: "g2" }];
+  const top = topCourse(found)!; assert.equal(top.program_id, "g1");
+  const vs = [{ variant: "Semester 6", n: 9 }, { variant: "Semester 4", n: 7 }];
+  const l = courseList(top, vs, "6", true)!;
+  assert.equal(l.n, 9); assert.equal(l.label, "SKMU BCA Semester 6"); assert.match(l.url, /papers\?body=b1&program=g1&session=Semester\+6$/);
+  assert.equal(courseList(top, vs, "", true)!.n, 16);  // the whole course
+  assert.equal(courseList(top, vs, "6", false), null); // one subject asked: single papers
+  assert.equal(courseList(top, vs, "2", true), null);  // a semester we don't have
+});

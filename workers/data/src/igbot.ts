@@ -48,7 +48,8 @@ lang: the language they wrote in (Hindi in Devanagari = hi, Hindi in Latin lette
 const WRITE = `You write Rewind's Instagram reply to a student. Rules: warm, short (max 400 characters), like a helpful senior;
 write in the student's language (hi = Hindi in Devanagari, hinglish = Hindi in Latin letters, en = English); use only the FACTS
 and RESULTS given, never invent a paper, link, number or feature; links exactly as given; no hashtags, at most one emoji;
-never give exam answers. Reply with ONLY JSON: {"reply":"..."}`;
+never give exam answers. If RESULTS has a WHOLE LIST link, lead with it (it's what they asked for) and mention at most 2 single
+papers. Reply with ONLY JSON: {"reply":"..."}`;
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 async function sig(key: string, what: string) {
@@ -128,6 +129,24 @@ export async function igRoute(req: Request, env: BotEnv, url: URL, search: Searc
   return json({ error: "not found" }, 404);
 }
 
+// "Semester 6", "Sem VI", "6th sem" → 6
+const ROMAN: Record<string, number> = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+export const semOf = (t: string) => { const m = String(t).toLowerCase().match(/\b(\d{1,2}|i{1,3}|iv|vi{0,3}|ix|x)(?:st|nd|rd|th)?\b/); return m ? Number(m[1]) || ROMAN[m[1]] || 0 : 0; };
+/** The board + course most of the found papers belong to (when they mostly agree). */
+export function topCourse(found: Row[]) {
+  const n = new Map<string, number>(); for (const r of found) { const k = `${r.body_id}|${r.program_id}`; n.set(k, (n.get(k) || 0) + 1); }
+  const [k, c] = [...n].sort((a, b) => b[1] - a[1])[0] || ["", 0];
+  return c >= 2 && c >= found.length / 2 ? found.find((r) => `${r.body_id}|${r.program_id}` === k)! : null;
+}
+/** The site's list page for that course (and semester, if asked and we have it), when the student asked broadly. */
+export function courseList(top: Row, variants: { variant: string; n: number }[], semester: string, broad: boolean) {
+  if (!broad) return null;
+  const want = semOf(semester); const v = want ? variants.find((x) => /sem/i.test(x.variant) && semOf(x.variant) === want) : undefined;
+  if (want && !v) return null; // that semester isn't on Rewind: show what search found instead
+  const params = new URLSearchParams({ body: String(top.body_id), program: String(top.program_id), ...(v ? { session: v.variant } : {}) });
+  return { url: `${SITE}/papers?${params}`, n: v ? v.n : variants.reduce((a, x) => a + x.n, 0), variant: v?.variant, label: [top.body_short, top.program, v?.variant].filter(Boolean).join(" ") };
+}
+
 /** The student's own recent message with this text, read from our conversation with them (null if there's none). */
 async function dmFrom(env: BotEnv, sender: string, text: string): Promise<Row | null> {
   const msgs = (c: Row) => (((c.messages as Row | undefined)?.data as Row[]) || []);
@@ -178,8 +197,18 @@ async function answer(env: BotEnv, search: Search, m: { id: string; kind: string
   let results = "";
   if (intent === "paper") {
     const q = String(s.query || "").replace(/[^\p{L}\p{N} .-]/gu, " ").trim().slice(0, 80);
-    const found = q ? (await search(env.DB, { p_q: q, p_limit: 3 }).catch(() => [])) : [];
-    if (found.length) results = `Found on Rewind:\n${found.map((r) => `- ${r.body_short} · ${r.program} · ${r.subject} · ${r.year}${r.variant && r.variant !== "main" ? ` (${r.variant})` : ""}: ${SITE}/paper/${r.id}`).join("\n")}\nMore: ${SITE}/papers?q=${encodeURIComponent(q)}`;
+    const found = q ? (await search(env.DB, { p_q: q, p_limit: 40 }).catch(() => [])) : [];
+    if (found.length) {
+      // a whole course or semester asked for → the site's list of all of them, not one paper
+      const top = topCourse(found);
+      const variants = top ? ((await env.DB.prepare("SELECT variant, COUNT(*) AS n FROM paper_catalog WHERE published AND body_id = ? AND program_id = ? GROUP BY variant")
+        .bind(top.body_id, top.program_id).all<{ variant: string; n: number }>()).results || []) : [];
+      const list = top ? courseList(top, variants, String(s.semester || ""), !String(s.subject || "").trim()) : null;
+      const shown = list?.variant ? found.filter((r) => r.variant === list.variant) : found;
+      results = [list ? `WHOLE LIST (give this link first): ${list.label} (${list.n} papers): ${list.url}` : "",
+        `${list ? "A few of them" : "Found on Rewind"}:\n${shown.slice(0, 3).map((r) => `- ${r.body_short} · ${r.program} · ${r.subject} · ${r.year}${r.variant && !/^main exam$/i.test(String(r.variant)) ? ` (${r.variant})` : ""}: ${SITE}/paper/${r.id}`).join("\n")}`,
+        list ? "" : `More: ${SITE}/papers?q=${encodeURIComponent(q)}`].filter(Boolean).join("\n");
+    }
     else {
       const subject = String(s.subject || q || "").slice(0, 120);
       if (subject) await env.DB.prepare("INSERT INTO paper_requests (id, user_id, body, course, semester, subject, year, note, status) VALUES (?, NULL, ?, ?, ?, ?, ?, ?, 'open')")
