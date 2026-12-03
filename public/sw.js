@@ -1,6 +1,9 @@
 // Rewind service worker: makes the site installable and keeps saved / recently opened papers readable offline.
-const V = "rw-v12";
-const PAGES = `${V}-pages`, STATIC = `${V}-static`, SKY = `${V}-sky`;
+const V = "rw-v13";
+// built files (/_next/static/…) have their content's hash in their names, so they're kept across versions in one cache
+// that never resets: a kept page always finds its styles and scripts (a version change once emptied it, and the kept
+// home page then showed offline without any styling)
+const PAGES = `${V}-pages`, STATIC = "rw-static", SKY = `${V}-sky`;
 // paper PDFs: the last papers opened, and the saved ones (kept apart so opening new papers never pushes saved ones out)
 const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
 // papers' card pictures: the last 300 shown (~6–12 MB), so cards scrolled back to, reopened or seen offline show at once
@@ -12,14 +15,28 @@ const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(Promise.all([
-    caches.open(PAGES).then((c) => c.addAll(SHELL)),
+    caches.open(PAGES).then((c) => c.addAll(SHELL)).then(() => Promise.all(["/", "/saved"].map((p) => caches.match(p, { cacheName: PAGES }).then((r) => r && r.text()).then((h) => h && keepAssets(h)).catch(() => {})))),
     caches.open(SKY).then((c) => c.addAll(SKY_FILES)).catch(() => {}),   // never block install on these
     caches.open(STATIC).then((c) => c.add("/pdf.worker.min.js")).catch(() => {}), // the PDF reader needs it offline too
   ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => !k.startsWith(V)).map((k) => caches.delete(k)))).then(dropNonPdf).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) {
+      if (k.startsWith(V) || k === STATIC) continue;
+      // an older version's built files move into the lasting cache before it goes
+      if (k.endsWith("-static")) { const old = await caches.open(k), st = await caches.open(STATIC); for (const q of await old.keys()) if (!(await st.match(q))) { const r = await old.match(q); if (r) await st.put(q, r); } }
+      await caches.delete(k);
+    }
+    await trim(STATIC, 600); await dropNonPdf(); await self.clients.claim();
+  })());
 });
+// A kept page's styles and scripts, fetched now if they aren't kept yet, so the page looks right offline.
+async function keepAssets(html) {
+  const st = await caches.open(STATIC);
+  const assets = [...new Set(html.match(/\/_next\/static\/[^"'\\\s<>]+\.(?:js|css)/g) || [])].slice(0, 80);
+  await Promise.all(assets.map(async (a) => { if (!(await st.match(a))) await fetch(a).then((r) => r.ok && st.put(a, r)).catch(() => {}); }));
+}
 // Before the fix below, a paper fetched before the visitor's quick check got the check page back and kept it as the
 // paper, so that paper showed the check page forever (verify → back to the kept page → verify…). Drop any such copy.
 const isPdf = (r) => /pdf/i.test(r.headers.get("content-type") || "");
@@ -80,6 +97,7 @@ self.addEventListener("fetch", (e) => {
         if (r.status >= 500) return keptPage(url.pathname);
         if (r.ok && (url.pathname === "/" || url.pathname === "/saved" || url.pathname.startsWith("/paper/"))) {
           const c = await caches.open(PAGES); c.put(url.pathname, r.clone()); trim(PAGES, 80);
+          e.waitUntil(r.clone().text().then(keepAssets).catch(() => {})); // and what it needs to look right offline
         }
         return r;
       } catch { return keptPage(url.pathname); }
