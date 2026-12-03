@@ -1,0 +1,31 @@
+name: Backlog report
+# Report only: how big the paper backlog is, how fast it moves, and what Workers AI costs per paper (scripts/backlog.ts
+# + Cloudflare's GraphQL count of neurons). Writes to the backlog-out branch.
+on:
+  workflow_dispatch: {}
+  push: { branches: [preview], paths: [scripts/backlog.ts, .github/workflows/backlog.yml] }
+permissions: { contents: write }
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ACC: bba53556a95653618ac05564040fcb97
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/backlog.ts 2>&1 | tee /tmp/log.txt
+      - name: Workers AI use, last 7 days (neurons per day and model)
+        run: |
+          S=$(date -u -d '7 days ago' +%Y-%m-%dT00:00:00Z); E=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          Q="{ viewer { accounts(filter: {accountTag: \\\"$ACC\\\"}) { aiInferenceAdaptiveGroups(limit: 200, filter: {datetime_geq: \\\"$S\\\", datetime_leq: \\\"$E\\\"}, orderBy: [date_ASC]) { count sum { totalNeurons totalInputTokens totalOutputTokens } dimensions { date modelId } } } } }"
+          curl -s https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" -d "{\"query\": \"$Q\"}" | head -c 6000 | tee -a /tmp/log.txt; echo >> /tmp/log.txt
+      - name: Report to the backlog-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan backlog-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin backlog-out

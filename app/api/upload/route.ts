@@ -22,7 +22,9 @@ import type { Line } from "@/lib/rebuild/extract";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-const DAILY_LIMIT = 30; // per student per 24 h; admins are not limited
+// no daily total any more (uploads run on Rewind's own Cloudflare container, not Vercel's free CPU hours); only a
+// per-person guard against a script or a stuck phone sending the same thing over and over. Admins are not limited.
+const HOURLY_LIMIT = 15;
 const noStore = (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" });
 
 // A signed-in student or admin sends the text lines of one paper (read in their browser: PDF text or OCR).
@@ -43,12 +45,12 @@ export async function POST(req: Request) {
   const fileName = String(body.fileName || "Uploaded paper").slice(0, 200);
 
   if (!isAdmin) {
-    const since = new Date(Date.now() - 86_400_000).toISOString();
+    const since = new Date(Date.now() - 3_600_000).toISOString();
     const [a, b] = await Promise.all([
       sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("uploaded_by", u.user.id).gte("created_at", since),
       sb.from("papers").select("id", { count: "exact", head: true }).eq("uploaded_by", u.user.id).gte("created_at", since),
     ]);
-    if ((a.count || 0) + (b.count || 0) >= DAILY_LIMIT) return err(429, `You can upload ${DAILY_LIMIT} papers a day. Thank you — please come back tomorrow.`);
+    if ((a.count || 0) + (b.count || 0) >= HOURLY_LIMIT) return err(429, `That's ${HOURLY_LIMIT} papers in the last hour — thank you! Please wait a little before the next one.`);
   }
   const filePath = isAdmin && body.filePath ? String(body.filePath) : null; // only admins may keep the original file
 
