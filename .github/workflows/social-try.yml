@@ -16,8 +16,8 @@ jobs:
         with: { node-version: 22 }
       - run: mkdir -p /tmp/out
       # its own small folder: the site's dependencies aren't needed for this
-      - run: mkdir -p /tmp/sw && cp scripts/social/post.mjs /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 2>&1 | tail -3 && npx playwright install --with-deps chromium 2>&1 | tail -3
-      - run: cd /tmp/sw && node post.mjs /tmp/out 2>&1 | tee -a /tmp/out/log.txt
+      - run: mkdir -p /tmp/sw && cp scripts/social/post.mjs /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 2>&1 | tail -3
+      - run: cd /tmp/sw && PW_CHANNEL=chrome node post.mjs /tmp/out 2>&1 | tee -a /tmp/out/log.txt
       - name: Report to the social-out branch
         if: always()
         run: |
