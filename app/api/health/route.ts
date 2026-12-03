@@ -29,6 +29,6 @@ export async function GET(req: Request) {
     if (!r.ok || !head.startsWith("%PDF")) throw new Error(`answered ${r.status}`);
   });
   await step("email", async () => { const m = await mailProbe(new URL(req.url).searchParams.has("send")); if (m === "none") throw new Error("no way to send"); out.mailer = m; });
-  const ok = Object.values(out).every((v) => v.startsWith("ok"));
+  const ok = Object.entries(out).every(([k, v]) => k === "mailer" || v.startsWith("ok")); // "mailer" says which way email goes, not a step
   return NextResponse.json({ ok, ...out }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }
