@@ -1,5 +1,5 @@
 name: Social sample posts
-# Makes sample Instagram posts (scripts/social/post.mjs) into the social-out branch. Posts nothing.
+# Makes sample Instagram posts (2 photos each) (scripts/social/post.mjs) into the social-out branch. Posts nothing.
 on:
   workflow_dispatch: {}
   push: { branches: [preview], paths: [.github/workflows/social-try.yml, scripts/social/**] }
