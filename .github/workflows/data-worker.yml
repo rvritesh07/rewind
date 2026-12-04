@@ -47,6 +47,8 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           if [ -n "$NTFY_TOPIC" ]; then cd workers/data && printf '%s' "$NTFY_TOPIC" | tr -d '[:space:]' | wrangler secret put NTFY_TOPIC -c wrangler.toml; else echo "No NTFY_TOPIC: no phone pushes"; fi
+          # a test push on the first deploy with this step (only when this workflow file changes)
+          if [ -n "$NTFY_TOPIC" ] && [ "${{ github.event_name }}" = push ]; then curl -s -o /dev/null -w "test push: %{http_code}\n" -H "Title: Rewind notifications" -H "Tags: white_check_mark" -d "Your new private channel works." "https://ntfy.sh/$(printf '%s' "$NTFY_TOPIC" | tr -d '[:space:]')"; fi
       - name: Report to the data-out branch
         if: always()
         run: |
