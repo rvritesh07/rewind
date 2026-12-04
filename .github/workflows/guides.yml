@@ -1,0 +1,25 @@
+name: Guides
+# Makes one guide a day from Rewind's own data (scripts/guides.ts) as "pending"; Ritesh gets it on his phone with
+# Preview / Publish / Skip. By hand: "samples" makes one of each kind, opened on the dev site.
+on:
+  schedule: [{ cron: "20 4 * * *" }] # 9:50 am in India
+  workflow_dispatch:
+    inputs:
+      samples: { description: "One of each kind, links to the dev site", type: boolean, default: true }
+  push: { branches: [preview], paths: [scripts/guides-samples.txt] }
+concurrency: { group: guides, cancel-in-progress: false }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      SITE_URL: https://rewindpyq.com
+      PREVIEW: ${{ (github.event_name == 'push' || inputs.samples) && '1' || '' }}
+      GUIDE_SITE: ${{ (github.event_name == 'push' || inputs.samples) && 'https://dev-rewind-site.rkritesh2580.workers.dev' || 'https://rewindpyq.com' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/guides.ts

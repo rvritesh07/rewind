@@ -28,6 +28,7 @@ export default function Footer({ cats, facets, lang }: { cats: Category[]; facet
         {siteInfo(lang).slice(0, 1).map((l) => <InfoLink key={l.href} {...l} />)}
         <Link className="fl-wide" href="/upload">{lang === "hi" ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
         <Link className="fl-wide" href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}</Link>
+        <Link className="fl-wide" href="/guides">{lang === "hi" ? "गाइड" : "Guides"}</Link>
         {donateOn() && <Link className="fl-wide" href="/support">{lang === "hi" ? "सपोर्ट करें" : "Support Rewind"}</Link>}
         {siteInfo(lang).slice(1).map((l) => <InfoLink key={l.href} {...l} />)}
       </nav>
