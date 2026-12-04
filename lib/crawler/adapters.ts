@@ -193,4 +193,37 @@ export async function treeDiscover(s: Source, until: number, log: (m: string) =>
   return { links, state, note: `Folders: ${pages} read, ${links.length} paper link(s)${stopped ? `; paused — ${stopped.slice(0, 80)}` : state.queue.length ? `; ${state.queue.length} folder(s) left for the next run` : "; whole tree read"}` };
 }
 
-export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover, tree: treeDiscover };
+// "github": a public GitHub repository of question papers (students' collections, e.g. VIT's CAT/FAT papers). One call to
+// GitHub's API lists every file; each PDF is read from raw.githubusercontent.com. The paper's name is its course folder
+// (the first folder under cfg.root: "all papers/Calculus/bhopal/MAT1011 CAT1.pdf" → "Calculus"), and the whole folder trail
+// plus the file name go in the heading and row text, so session (CAT 1 / FAT) and year rules can read them. Listed again
+// every cfg.rewalkDays (7) for new uploads; papers already seen are skipped by the crawler itself.
+type GhState = { cfg?: { repo?: string; branch?: string; root?: string; rewalkDays?: number }; listedAt?: number | null };
+export function githubLinks(s: Source, cfg: NonNullable<GhState["cfg"]>, paths: string[]): Link[] {
+  const linkRe = new RegExp(s.link_pattern, "i"); const skipRe = s.exclude_pattern ? new RegExp(s.exclude_pattern, "i") : null;
+  const keepRe = s.include_pattern ? new RegExp(s.include_pattern, "i") : null; const root = cfg.root || "";
+  const links: Link[] = [];
+  for (const p of paths) {
+    if (!p.startsWith(root) || !linkRe.test(p)) continue;
+    const parts = p.slice(root.length).split("/"); const file = parts.pop() || ""; if (!file) continue;
+    const course = clean(parts[0] || file.replace(/\.pdf$/i, "")); const heading = parts.join(" > ");
+    if ((skipRe && skipRe.test(p)) || (keepRe && !keepRe.test(p))) continue;
+    links.push({ url: `https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch || "main"}/${p.split("/").map(encodeURIComponent).join("/")}`,
+      link_text: course.slice(0, 300), row_text: `${file} · ${heading}`.slice(0, 300), heading: heading.slice(0, 300) });
+  }
+  return links;
+}
+export async function githubDiscover(s: Source, _until: number, log: (m: string) => void = () => {}): Promise<Discovered> {
+  const prev = (s.adapter_state || {}) as GhState; const cfg = prev.cfg || {};
+  if (!cfg.repo || !/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) throw new Error("github reader: cfg.repo (owner/name) is missing");
+  const days = cfg.rewalkDays ?? 7;
+  if (prev.listedAt && Date.now() - prev.listedAt < days * 86400_000) return { links: [], state: prev, note: `Repository listed ${Math.floor((Date.now() - prev.listedAt) / 86400_000)} day(s) ago; listed again after ${days}` };
+  const r = await fetch(`https://api.github.com/repos/${cfg.repo}/git/trees/${encodeURIComponent(cfg.branch || "main")}?recursive=1`, { headers: { accept: "application/vnd.github+json", "user-agent": "RewindPYQ-crawler" } });
+  if (!r.ok) throw new Error(`GitHub said ${r.status}`);
+  const j = (await r.json()) as { tree?: { path: string; type: string }[]; truncated?: boolean };
+  const links = githubLinks(s, cfg, (j.tree || []).filter((t) => t.type === "blob").map((t) => t.path));
+  log(`${s.name}: ${links.length} paper(s) in ${cfg.repo}${j.truncated ? " (list cut short by GitHub)" : ""}`);
+  return { links, state: { ...prev, cfg, listedAt: Date.now() }, note: `${cfg.repo}: ${links.length} paper link(s)` };
+}
+
+export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover, tree: treeDiscover, github: githubDiscover };

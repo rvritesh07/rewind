@@ -21,12 +21,49 @@ export type Def = {
   auto_publish?: boolean; enabled?: boolean; mode?: "file" | "rebuild";
   adapter?: string; adapter_cfg?: Record<string, unknown>; // a site reader (lib/crawler/adapters.ts) and its settings
   exam_from_heading?: boolean;  // file each paper under the exam named in its heading (made when new) — commissions
+  aliases?: string[];           // other names the body may already have in the catalogue (SQL "ilike" patterns)
   create?: { category_id: string; short_name: string; name_hi?: string; state?: string; website?: string }; // add the body when missing
 };
 
 const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|scheme|brochure|poster|notice|circular|date[ _-]?sheet|time[ _-]?table|result|admit|prospectus|mock)";
 
+// VIT (Vellore Institute of Technology): VIT doesn't publish its papers; students keep them in public GitHub repositories.
+// CAT 1 / CAT 2 (mid-semester) and FAT (final) papers, filed under the course folder's name. The year comes from the file
+// name ("WIN 2020", "FALL19", "2K19"); a paper without one waits in the Inbox. Tutorials, solutions and notes are skipped.
+const VIT_EXCLUDE = EXCLUDE.slice(0, -1) + "|tutorial|assignment|solution|answer|\\bnotes?\\b|lab[ _-]?(manual|record)|digital[ _-]?assignment|\\bDA\\b|\\.md$)";
+const VIT_SESSIONS = [
+  { match: "(?<!\\d)(20[12]\\d)(?!\\d)", year: "$1" }, { match: "\\b2K(\\d\\d)\\b", year: "20$1" },
+  { match: "\\b(FALL|WIN(?:TER)?|SUMMER)[ _-]?'?(\\d\\d)(?!\\d)", year: "20$2" },
+  { match: "\\bCAT[ _-]?(1|I)\\b", variant: "CAT 1" }, { match: "\\bCAT[ _-]?(2|II)\\b", variant: "CAT 2" },
+  { match: "\\bFAT\\b", variant: "FAT" }, { match: "\\bquiz", variant: "Quiz" },
+];
+const VIT = { body: "Vellore Institute of Technology", aliases: ["Vellore Institute of Technology%", "VIT University%", "VIT, Vellore%"],
+  create: { category_id: "universities", short_name: "VIT", state: "Tamil Nadu", website: "https://vit.ac.in" } };
+
 export const SOURCES: Def[] = [
+  {
+    ...VIT,
+    name: "VIT B.Tech CAT/FAT papers — students' collection (github.com/puneet-chandna/VIT-PYQPs-Paaji, CC0)",
+    url: "https://github.com/puneet-chandna/VIT-PYQPs-Paaji",
+    adapter: "github", adapter_cfg: { repo: "puneet-chandna/VIT-PYQPs-Paaji", branch: "main", root: "all papers/" },
+    link_pattern: "\\.pdf$", exclude_pattern: VIT_EXCLUDE, min_year: 2018,
+    programs: [{ name: "B.Tech", level: "ug", match: "." }], default_program: "B.Tech",
+    variant_rules: VIT_SESSIONS, default_variant: "Exam",
+    // "DBMS ( Database management systems)" → "Database management systems"; "( .Net Programming)" → ".Net Programming"
+    subject_rules: [{ match: "^\\s*(?:[A-Z.]{2,6}(?:\\s+or\\s+[A-Z.]{2,6})?)?\\s*\\(\\s*(.{4,}?)\\s*\\)\\s*$", subject: "$1" }],
+    auto_publish: true, enabled: true, // CC0 (public domain): the files are filed as they are
+  },
+  {
+    ...VIT,
+    name: "VIT MCA CAT/FAT papers — students' collection (github.com/CodeVinayak/VIT-MCA-Papers)",
+    url: "https://github.com/CodeVinayak/VIT-MCA-Papers",
+    adapter: "github", adapter_cfg: { repo: "CodeVinayak/VIT-MCA-Papers", branch: "main", root: "" },
+    link_pattern: "\\.pdf$", exclude_pattern: VIT_EXCLUDE + "|research paper", min_year: 2018,
+    programs: [{ name: "MCA", level: "pg", match: "." }], default_program: "MCA",
+    variant_rules: VIT_SESSIONS, default_variant: "Exam",
+    subject_rules: [{ match: "^\\[([A-Z0-9]+)\\]\\s*(.+)$", subject: "$2" }],
+    mode: "rebuild", auto_publish: true, enabled: true, // no licence on the repository: questions retyped, the file isn't stored
+  },
   {
     body: "Indira Gandhi National Open University",
     name: "IGNOU term-end papers (webservices.ignou.ac.in) — all schools",
@@ -409,12 +446,13 @@ export const SOURCES: Def[] = [
 ];
 
 // ---- save them
-const sb = coreClient(null);
+const sb = process.argv[1]?.endsWith("sources.ts") ? coreClient(null) : (null as never);
 const one = async <T>(q: PromiseLike<{ data: T | null; error: { message: string } | null }>) => { const r = await q; if (r.error) throw new Error(r.error.message); return r.data; };
 async function main() {
   const only = process.argv.slice(2);
   for (const d of SOURCES.filter((x) => !only.length || only.some((o) => x.url.includes(o)))) {
     let body = await one(sb.from("bodies").select("id,name").eq("name", d.body).maybeSingle()) as { id: string } | null;
+    for (const a of d.aliases || []) if (!body) body = await one(sb.from("bodies").select("id,name").ilike("name", a).limit(1).maybeSingle()) as { id: string } | null;
     if (!body && d.create) { // a new exam body in the catalogue, shaped like the others in its section
       const like = await one(sb.from("bodies").select("kind").eq("category_id", d.create.category_id).limit(1).maybeSingle()) as { kind: string } | null;
       body = (await one(sb.from("bodies").insert({ category_id: d.create.category_id, kind: like?.kind || "board", name: d.body, short_name: d.create.short_name, name_hi: d.create.name_hi || null, state: d.create.state || null, website: d.create.website || null, source: "crawler", active: true }).select("id").single())) as { id: string };
@@ -447,4 +485,4 @@ async function main() {
     console.log(`${have ? "updated" : "added"} ${d.name} (${progIds.size} courses)`);
   }
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1]?.endsWith("sources.ts")) main().catch((e) => { console.error(e); process.exit(1); }); // not when imported (tests)
