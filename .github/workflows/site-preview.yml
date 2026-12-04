@@ -34,6 +34,7 @@ jobs:
         run: |
           set -o pipefail
           for i in 1 2 3; do STANDALONE=1 HEAVY_URL= NODE_OPTIONS=--max-old-space-size=6144 npx next build 2>&1 | tail -12 | tee -a /tmp/p.log && break; echo "build failed (try $i, Google Fonts often times out)" | tee -a /tmp/p.log; sleep 20; done
+          test -f .next/standalone/server.js || { echo "the build failed 3 times: the heavy container keeps its last good version" | tee -a /tmp/site.log; exit 1; }
           rm -rf heavy/app && mkdir -p heavy/app/.next heavy/app/node_modules/@img && cp -r .next/standalone/. heavy/app/ && cp -r .next/static heavy/app/.next/static && cp -r public heavy/app/public
           cp -r node_modules/mupdf node_modules/sharp heavy/app/node_modules/ && cp -r node_modules/@img/. heavy/app/node_modules/@img/ # their WebAssembly and native parts, whole
           echo "heavy app: $(du -sh heavy/app | cut -f1)" | tee -a /tmp/p.log

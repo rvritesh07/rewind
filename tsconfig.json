@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "workers", "heavy"]
+  "exclude": ["node_modules", "workers", "heavy", "tests/igbot.test.ts"]
 }
