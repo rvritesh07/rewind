@@ -4,6 +4,7 @@ on:
   workflow_dispatch: {}
   push: { branches: [main], paths: [scripts/sources.ts, .github/workflows/add-sources.yml] }
 concurrency: { group: try-sources, cancel-in-progress: false }
+permissions: { contents: write }
 jobs:
   add:
     runs-on: ubuntu-latest
@@ -15,5 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/sources.ts
-      - run: node --conditions=react-server --import tsx scripts/try-sources.ts
+      - run: node --conditions=react-server --import tsx scripts/sources.ts 2>&1 | tee /tmp/log.txt
+      - run: node --conditions=react-server --import tsx scripts/try-sources.ts 2>&1 | tee -a /tmp/log.txt
+      - name: Report to the sources-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan sources-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin sources-out
