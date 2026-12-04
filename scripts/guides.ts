@@ -129,6 +129,11 @@ async function main() {
   const slugs = new Set(had.map((g) => g.slug));
   const subjects = new Set(had.filter((g) => g.kind === "repeated").map((g) => String(g.subject_id)));
   const bodies = new Set(had.filter((g) => g.kind === "university").map((g) => String(g.body_id)));
+  if (process.env.LIST) { // just say what's there (with Ritesh's preview links)
+    for (const g of await d1All<{ slug: string; title: string; status: string; data: string }>("SELECT slug, title, status, data FROM guides ORDER BY created_at DESC LIMIT 20"))
+      console.log(`${g.status}: ${g.title}\n  ${SITE}/guides/${g.slug}?k=${guideSig(g.slug, "view")}\n  intro: ${String(JSON.parse(g.data).intro).slice(0, 300)}`);
+    return;
+  }
   const pending = had.length - (await d1All("SELECT slug FROM guides WHERE status <> 'pending'")).length;
   if (!process.env.PREVIEW && pending >= 5) { console.log(`${pending} guides are waiting for a check: none made today`); return; }
   const kinds: (() => Promise<Draft | null>)[] = process.env.PREVIEW ? [() => seasonHub(slugs), () => repeated(subjects), () => university(bodies)]

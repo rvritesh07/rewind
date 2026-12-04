@@ -6,8 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       samples: { description: "One of each kind, links to the dev site", type: boolean, default: true }
-  push: { branches: [preview], paths: [scripts/guides-samples.txt] }
+  push: { branches: [preview], paths: [scripts/guides-samples.txt, scripts/guides-list.txt] }
 concurrency: { group: guides, cancel-in-progress: false }
+permissions: { contents: write }
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -16,10 +17,16 @@ jobs:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       SITE_URL: https://rewindpyq.com
       PREVIEW: ${{ (github.event_name == 'push' || inputs.samples) && '1' || '' }}
+      LIST: ${{ github.event_name == 'push' && contains(join(github.event.commits.*.message, ' '), '[list]') && '1' || '' }}
       GUIDE_SITE: ${{ (github.event_name == 'push' || inputs.samples) && 'https://dev-rewind-site.rkritesh2580.workers.dev' || 'https://rewindpyq.com' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/guides.ts
+      - run: node --conditions=react-server --import tsx scripts/guides.ts 2>&1 | tee /tmp/log.txt
+      - name: Report to the guides-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan guides-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin guides-out
