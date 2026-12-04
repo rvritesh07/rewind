@@ -137,7 +137,9 @@ async function make(b, out, pg) {
 }
 
 // 7:30 pm in India, the evening after the post is made (the job runs at 6:15 pm)
-const publishAt = () => { const d = new Date(); d.setUTCHours(14, 0, 0, 0); if (d.getTime() < Date.now() + 30 * 60_000) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString(); };
+// NOW=1 (run by hand): a couple of minutes from now, just time enough for the Skip button
+const publishAt = () => process.env.NOW === "1" ? new Date(Date.now() + 2 * 60_000).toISOString() : publishAtEvening();
+const publishAtEvening = () => { const d = new Date(); d.setUTCHours(14, 0, 0, 0); if (d.getTime() < Date.now() + 30 * 60_000) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString(); };
 
 async function main() {
   // live numbers from Rewind (never hard-coded): {papers} in a post's text becomes e.g. "12,000+"
@@ -161,7 +163,7 @@ async function main() {
     const caption = `${b.caption}\n\n(Photo: AI-generated)`; const when = publishAt();
     const up = await call("/social/upload", { id: b.id, image: readFileSync(file).toString("base64"), caption, publish_at: when });
     // the heads-up on Ritesh's phone: the picture, the time, and a Skip button
-    await fetch(NTFY, { method: "POST", headers: { Title: "Today's Instagram post (7:30 pm)", Tags: "camera", Attach: up.image, Actions: `view, Skip this post, ${up.skip}` }, body: b.caption.split("\n")[0] });
+    await fetch(NTFY, { method: "POST", headers: { Title: process.env.NOW === "1" ? "Instagram post going out in ~5 minutes" : "Today's Instagram post (7:30 pm)", Tags: "camera", Attach: up.image, Actions: `view, Skip this post, ${up.skip}` }, body: b.caption.split("\n")[0] });
     console.log(`${b.id}: handed over, goes out at ${when}`);
   }
   await browser.close();
