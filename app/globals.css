@@ -314,13 +314,12 @@ body::before { background: var(--bg) }
 .srow .nm span { font-family: var(--f-mono); font-size: .72rem }
 .chips { padding-block: 6px }
 .yc { position: relative; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-family: var(--f-mono); font-weight: 600; font-size: .86rem; padding: 6px 11px; transition: border-color .15s }
-.yc::before { content: ""; position: absolute; inset: -5px -6px; border: 2px solid var(--pen); border-radius: 50% 45% 55% 48%; opacity: 0; transform: rotate(-4deg) scale(.9); transition: opacity .2s, transform .2s }
+/* hover: the app's soft yellow highlight (like the selected tab), no hand-drawn ring */
+.yc { transition: background-color .15s, border-color .15s, transform .15s }
 @media (hover: hover) {
-.yc:hover { background: var(--surface); color: var(--ink); border-color: var(--ink-3) }
+.yc:hover { background: color-mix(in srgb, var(--sun) 22%, var(--surface)); color: var(--ink); border-color: color-mix(in srgb, var(--sun) 70%, var(--line)); transform: translateY(-1px) }
 }
-@media (hover: hover) {
-.yc:hover::before { opacity: 1; transform: rotate(-4deg) scale(1) }
-}
+.yc:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
 .yc.new { background: color-mix(in srgb, var(--sun) 45%, var(--surface)); border-color: color-mix(in srgb, var(--sun) 80%, var(--line)); color: var(--ink) }
 .yc.new::after { content: "NEW"; position: absolute; top: -9px; right: -8px; width: auto; height: auto; padding: 0 5px; font-size: .55rem; line-height: 1.6; border: 0; border-radius: 4px; background: var(--pen); color: #fff }
 .yc.no { text-decoration: line-through; text-decoration-color: var(--pen) }
