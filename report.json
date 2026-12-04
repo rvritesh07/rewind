@@ -1,0 +1,1871 @@
+[
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/5/1 (d78a95fd-7d46-4f3c-b71d-f0e6b9e9edbe)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/5/3 (9046d0e0-75d1-43f2-9360-e3e48901daf4)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/5/1 (d78a95fd-7d46-4f3c-b71d-f0e6b9e9edbe)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/5/2 (2b966e8f-0916-449d-90c8-f9fbc7e2a55e)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/5/2 (2b966e8f-0916-449d-90c8-f9fbc7e2a55e)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/5/3 (9046d0e0-75d1-43f2-9360-e3e48901daf4)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Physics · 2020 · Semester 6 (31700a16-8df6-41c6-b6bf-4506d28048b4)",
+  "drop": "Sido Kanhu Murmu University · B.Sc. · Physics (DSE-3) · 2020 · Semester 6 (86b0c0b8-4ae7-414f-a27a-e74a19c180c4)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/3/1 (6f939716-39ea-49c4-be0d-e5ee37feef09)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/3/1 (d6d55569-3fa6-4511-8164-f2ea7d563546)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 12 · Sindhi · 2023 · Main exam (d0c5a2e0-165a-44a6-a6d0-398f4f0d2b4b)",
+  "drop": "Central Board of Secondary Education · Class 12 · Sindhi · 2026 · Main exam (27940a06-e0a4-419d-9439-435e7e9bcac1)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 12 · Spanish · 2023 · Main exam (f530b3b6-dc94-4295-bcbc-78f55ec93176)",
+  "drop": "Central Board of Secondary Education · Class 12 · Spanish · 2026 · Main exam (057e0934-db54-4008-b0fa-829601f74aa9)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/1/1 (e095e259-9291-43c3-bfdb-accce5b6a9ff)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/1/1 (e9bfb059-db18-406c-87da-6fca89f77739)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/1/3 (2881b9d7-d2a1-468b-bd2a-a99a81841b4d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/1/3 (62fa875d-9105-4e64-9860-157efaf9d3d0)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/1 (be018082-341b-400a-ac8c-41b0f803e1ca)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/2/1 (924c90fd-074b-4850-a4b4-2b711432f713)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/3 (0ed32518-4360-457a-b165-90d5c4d9a95a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/2/3 (58f77a51-7de2-4273-b270-00bc55a98075)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/3/3 (19528487-5bbf-4a1d-a1fe-a4b1f82d1e7d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/3/3 (5b9166ca-baac-44de-a2e6-e86d2e271761)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/3/2 (e7740a13-1bfd-4ae2-88f4-2a26805dabad)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/3/2 (3a67adcd-dd6a-4efc-8d26-8d45708b7344)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/2 (0027bdeb-6772-413b-b3fd-e0a306524a65)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/2/2 (a283ae76-0523-4c11-a937-19187eb80fd5)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/1/2 (426e70de-fbf3-4019-ab74-d19389c7fa4d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/1/2 (abab87ba-42fc-44ae-8050-ff3bbf0383fe)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper IV · 2018 · Main exam (691e0fbc-730c-4b09-a2f1-79807aef88fb)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper IV · 2018 · TSP area (abf94539-3d44-4079-9cc0-e2af9168e025)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper III · 2018 · Main exam (b01de43d-386b-49f5-b4c0-0ac491b54aeb)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper III · 2018 · TSP area (8c718406-0905-4e11-842a-e9a32cedeeff)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper II · 2018 · Main exam (4015c772-a848-448f-a7fb-1c39259d2e62)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper II · 2018 · TSP area (e675c439-0353-403f-997a-d74dc87abd10)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper I · 2018 · Main exam (9ca48c4e-ceb5-41ba-af5e-48b822409333)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper I · 2018 · TSP area (01c45e2c-8221-4a48-a925-bff558dc3ef6)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Preliminary) · General Knowledge and General Science · 2018 · Main exam (29a97b91-8bd1-4698-a63b-62864bf4c22d)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Preliminary) · General Knowledge and General Science · 2018 · TSP area (cce0b7da-b85e-4cf8-a52f-b9ebf7a26cd0)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "West Bengal Joint Entrance Examinations Board · PUBDET (Presidency University UG) · Philosophy · 2017 · Main exam (6ae6775c-4d3f-4424-8934-39fa93acf51f)",
+  "drop": "West Bengal Joint Entrance Examinations Board · PUBDET (Presidency University UG) · Performing Arts · 2018 · Main exam (3c346c80-8cb6-427e-95c5-6011136cecee)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Sido Kanhu Murmu University · UG · P Sc · 2023 · Semester 1 (c693cc47-21b8-4ef4-b6f8-145226f32b22)",
+  "drop": "Sido Kanhu Murmu University · UG · P Sc · 2023 · Semester 1 (3595247b-1248-4b3c-88a1-04f7bbf19213)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Sido Kanhu Murmu University · Hist · History · 2023 · Semester 1 (56356552-197e-426f-aeb4-a633cdd11b82)",
+  "drop": "Sido Kanhu Murmu University · Hist · History · 2023 · Semester 1 (2f729bdc-3031-43ef-88d5-e72775aeecf5)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Sido Kanhu Murmu University · Core-VI · Political Science · 2022 · Semester 3 (4c7d28f0-6773-4597-9694-4b7e59009184)",
+  "drop": "Sido Kanhu Murmu University · Core-VI · Political Science · 2022 · Semester 3 (12a5d272-f4a6-40ec-b9f1-48959abbefa1)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Science Urdu Version · 2023 · Main exam · Set 47/2/2 (217f9c95-8643-4762-bf1f-e8e8b1b7221e)",
+  "drop": "Central Board of Secondary Education · Class 10 · Science for VI Urdu Version · 2023 · Main exam · Set 47/B/5 (1d8a9f4c-4381-4c9d-ae77-763c1bd6fb2e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2025 · Main exam · Set 2/1/2 (0ce1e8d0-6ebe-4229-b58a-adbd687313e2)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2025 · Main exam · Set 2/1/3 (d2a66900-a342-462f-a97e-d8404fd0ce60)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/5/2 (30491209-7c39-44a3-ad55-23b7c3802b1a)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/5/3 (f676214e-e854-4461-8bb1-300031d4a64a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/6/2 (1550a950-cc84-4441-9f4e-e07957d1a7ec)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/6/3 (a4a7c9e2-5175-4e2c-ae23-c376b0e6d769)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/2/2 (9728de74-b3ee-41b0-b424-862e0d51373f)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/2/3 (5479fe04-91e1-48c4-9e07-678e596a725f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/6/1 (c1cd9c7b-f722-4260-908d-b6bd31c600c4)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/6/2 (1550a950-cc84-4441-9f4e-e07957d1a7ec)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/5/2 (1c9a27e0-b009-4aab-9f92-ce5f34cfe900)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/5/3 (bea33758-4f1d-4a4f-9900-87dbde0b39a9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/2/1 (c103b099-1240-4352-a7a2-efb78db2a9bc)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/2/3 (5479fe04-91e1-48c4-9e07-678e596a725f)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · BCA · Prog. Fund. Using C++ · 2017 · Semester 1 (eadc5dcc-e65d-4b1a-ab45-574f656ef65a)",
+  "drop": "Sido Kanhu Murmu University · BCA · Programming Fundamentals Using C++ · 2017 · Semester 1 (226c6f59-e26e-4435-b33d-626e508b1350)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/7/1 (83125a78-03eb-4199-ae5a-d1fab2f1b2d7)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/7/3 (fb06a927-94d6-4994-bb10-289b0a676d61)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/5/1 (a32ce217-a79b-4924-9b77-810cc88a361f)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/5/3 (f676214e-e854-4461-8bb1-300031d4a64a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/5/1 (a32ce217-a79b-4924-9b77-810cc88a361f)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/5/2 (30491209-7c39-44a3-ad55-23b7c3802b1a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/6/1 (c1cd9c7b-f722-4260-908d-b6bd31c600c4)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/6/3 (a4a7c9e2-5175-4e2c-ae23-c376b0e6d769)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.A. · History · 2022 · Semester 3 (0a045dc9-a6b6-4e93-a6ba-7a66d8bbd2f6)",
+  "drop": "Sido Kanhu Murmu University · Core-V · History · 2022 · Semester 3 (063dc598-747e-4ef3-9ad2-43a890276826)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/1 (5b800e14-8c7b-4920-8427-e19fd6364fe6)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/2 (aadbf3ef-a12e-44f7-b77f-9126db36420a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2026 · Main exam · Set 2/2/1 (2c3ec7a6-8081-46c5-a0a4-5446f40abe1b)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2026 · Main exam · Set 2/2/2 (244ec2c3-6e4c-426b-b78d-33b9a8f56b28)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/3/2 (008eea77-c5f8-46e1-9df3-d9388e3e7f3d)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/3/3 (f8971726-7272-4ba1-8964-191736ad0e2d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/4/2 (e906ac22-3fc9-4397-9b2f-a3f2502a477d)",
+  "drop": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/4/3 (d426bad5-542f-403a-beb6-4a4fbb85f26e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/1/1 (4468c41e-d58e-4975-be37-d3663099a343)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/1/3 (a3d69970-f024-4151-9ba1-d81cb9ab9e73)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/4/2 (75132ef7-3601-4f7a-9347-22159685b09b)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/4/3 (ab3b9343-affb-485c-baf2-a234340f7ad1)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/7/2 (b7d988bd-883b-47c1-af31-c30e82b83fea)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/7/3 (bccb2d51-8354-43b5-a98e-6d888207b93b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/3/1 (325bbd6c-2bb6-4654-a3cd-0ffb92b2240f)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/3/3 (f8971726-7272-4ba1-8964-191736ad0e2d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/3/1 (325bbd6c-2bb6-4654-a3cd-0ffb92b2240f)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/3/2 (008eea77-c5f8-46e1-9df3-d9388e3e7f3d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/1/2 (a91adc7f-3761-43dc-b631-b90538558c87)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/1/3 (a3d69970-f024-4151-9ba1-d81cb9ab9e73)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.A. · History (CORE-3) · 2022 · Semester 2 (0c32c460-6aa8-424d-afa7-393645e7ea5e)",
+  "drop": "Sido Kanhu Murmu University · Core-III · History · 2022 · Semester 2 (5a020a1a-c3b9-4408-847d-255707e5564b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · SEC · Sec : Spoken English · 2023 · Semester 3 (f8db3eaa-6872-47a4-8577-e6f9fcac58c1)",
+  "drop": "Sido Kanhu Murmu University · SEC · SPOKEN ENGLISH · 2023 · Semester 3 (fa1d666f-50cb-4a04-a813-51ca99bf2274)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/1 (4c4022e3-e633-40e7-badc-3003110de807)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/2 (151b7c01-d2a4-49bb-a0e7-efe436464022)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/1 (4c4022e3-e633-40e7-badc-3003110de807)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/3 (a3b928af-6e18-473e-ac37-9c6232c62bb7)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Jharkhand University of Technology · B.Tech · Engineerign Physics (BSP01) · 2023 · Semester 1 (64fe9e85-6eb9-4f11-8cc1-07c18dad062b)",
+  "drop": "Jharkhand University of Technology · B.Tech · Engineering Physics (BSP01) · 2023 · Semester 1 (8f856d9d-0aca-4354-8648-415c069762d0)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/7/1 (9252a402-3a9a-4c18-9b5c-c6bf0355eaeb)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/7/3 (f96d4dba-5229-49e9-8f46-b44f8c044274)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/4/1 (83f285ce-113a-4c16-bb92-d3cd49127aff)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/4/3 (ab3b9343-affb-485c-baf2-a234340f7ad1)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/6/1 (0e033c23-0897-4f77-b691-20671048f8ec)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/6/3 (46d38714-351b-4701-a63e-7ac217c53a11)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.89,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.89,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/5/1 (8cfd6fcd-b32b-49e2-875a-363825b72f5c)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/5/2 (1c9a27e0-b009-4aab-9f92-ce5f34cfe900)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.89,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/4/2 (d1fba6e6-2bb8-49dc-b998-2d98a3aa5c71)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/4/3 (e723a9d6-2070-4139-ba8e-c69c96dff6ab)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.89,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/6/1 (c45fb07f-f860-444f-97f7-97756b496c90)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/6/3 (86921bb0-c11a-4193-b190-c398ac286605)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.89,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/7/1 (9252a402-3a9a-4c18-9b5c-c6bf0355eaeb)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/7/2 (b22bdb9e-b9a6-42cd-86e8-fe0bc36ff80d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.89,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/5/1 (8cfd6fcd-b32b-49e2-875a-363825b72f5c)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/5/3 (bea33758-4f1d-4a4f-9900-87dbde0b39a9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2026 · Main exam · Set 2/5/1 (2944c6f0-56f6-49f4-bbe1-f5ca1124bbda)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2026 · Main exam · Set 2/5/2 (0cfca84a-2618-4de8-889a-e263c5d10b5e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.A. · English (CORE-13) · 2021 · Semester 6 (f0fab536-17c5-474e-8852-e433f6bac228)",
+  "drop": "Sido Kanhu Murmu University · B.A. · English · 2021 · Semester 6 (85acb8e5-c2c1-4a05-b33b-e2eb848d680a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/6/2 (df0cc481-be93-4978-a191-f4e7cb6382b3)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/6/3 (46d38714-351b-4701-a63e-7ac217c53a11)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/6/1 (0e033c23-0897-4f77-b691-20671048f8ec)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/6/2 (df0cc481-be93-4978-a191-f4e7cb6382b3)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Russian · 2025 · Main exam (21061223-60e7-4b6f-ae89-33d32767bb49)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Limboo · 2023 · Main exam (ec0f987c-1d45-47ef-bcd1-0c37b4acc9df)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Chemistry (CORE-3) · 2022 · Semester 2 (79d5ee7c-f71a-4b87-a672-311ef56da4ca)",
+  "drop": "Sido Kanhu Murmu University · Core-III · Chemistry · 2022 · Semester 2 (942efa8b-afd8-4604-8177-3e6b711b8bd0)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.88,
+  "how": "text",
+  "keep": "Jharkhand University of Technology · B.Tech · Mathematics-I (BSC-101) · 2022 · Semester 1 (bb82e1f7-e0bc-4667-b6dd-f3f2ae96a4ca)",
+  "drop": "Jharkhand University of Technology · B.Tech · Mathematics-I (BSC101) · 2022 · Semester 1 (c800b496-6b82-4cc2-9dc4-48abc673dbea)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.87,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/7/2 (7ea9b527-f90d-413e-9335-87849c753ad7)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/7/3 (fe8c1d41-f022-4bff-ac9b-3a3dc84c2369)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.87,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Political Science · 2025 · Main exam · Set 59/4/2 (cd746e52-7282-4aa7-ae0a-c4c7f7debe4e)",
+  "drop": "Central Board of Secondary Education · Class 12 · Political Science · 2025 · Main exam · Set 59/4/3 (d112e3c7-7ba0-4001-a41c-cd809a38593c)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.87,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/7/2 (b22bdb9e-b9a6-42cd-86e8-fe0bc36ff80d)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/7/3 (f96d4dba-5229-49e9-8f46-b44f8c044274)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.87,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Rai · 2022 · Main exam (eda48555-2fa3-480a-a8fa-e1c8aec254cc)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.87,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Tibetan · 2023 · Main exam (37364295-a477-458e-9ee0-fadd8094cd31)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.86,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Tibetan · 2025 · Main exam (03ba44f6-fbfb-45e8-9849-1fcccec10805)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhoti · 2025 · Main exam (8e641b63-a5ff-4994-8fe0-8e66c06d79b9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.86,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2025 · Main exam (08d0da73-de56-4b33-8168-b00be5bbb504)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2025 · Main exam (2d55d46c-4954-4d1a-b89a-6c75d504c716)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.86,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/3/2 (2a215b3a-a773-429f-bb47-e1a9da4a0deb)",
+  "drop": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/3/3 (86af9075-240b-4afc-ae4c-938498aef715)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.86,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/2/1 (c103b099-1240-4352-a7a2-efb78db2a9bc)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/2/2 (9728de74-b3ee-41b0-b424-862e0d51373f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.86,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2023 · Main exam (d4b24599-5615-4ec7-9e8a-22586cea854d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.86,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Chemistry (CORE-6) · 2022 · Semester 3 (b54d0f6c-1974-4034-9c6a-26bc90a45cb5)",
+  "drop": "Sido Kanhu Murmu University · Core-VI · Chemistry · 2022 · Semester 3 (27ef409e-8f2b-4d9b-92a9-f4a3d783081c)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "National Entrance Screening Test · NEST · Question Paper · 2015 · Main exam (b4a87d41-056d-4d76-ad35-1acbbb7746b2)",
+  "drop": "National Entrance Screening Test · NEST · Question Paper · 2014 · Main exam (8b10dbc1-c7cc-43c5-bdfe-5c107a87a5eb)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/1/2 (a28ef983-88ce-426c-bc76-c9e17b3cdba1)",
+  "drop": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/1/3 (16b96745-3ad9-4125-8ba6-d5070a595910)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/1/1 (4efa1735-fc6c-418e-b2e3-e8bb2fcef379)",
+  "drop": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/1/2 (a28ef983-88ce-426c-bc76-c9e17b3cdba1)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/1/1 (4efa1735-fc6c-418e-b2e3-e8bb2fcef379)",
+  "drop": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/1/3 (16b96745-3ad9-4125-8ba6-d5070a595910)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/2 (151b7c01-d2a4-49bb-a0e7-efe436464022)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/3 (a3b928af-6e18-473e-ac37-9c6232c62bb7)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/3/1 (6bf75c43-d7da-4dbe-a434-292937880be2)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/3/2 (d17fffbc-1083-4c9e-9f17-d31eb49ffd51)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2025 · Main exam (c455e6b3-2305-4e13-b7f7-f144aaca4ff7)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)",
+  "drop": "Central Board of Secondary Education · Class 10 · Russian · 2024 · Main exam (21c2c61a-60ae-4b62-8e9a-342cdaf0c9f2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Gurung · 2022 · Main exam (07720037-aade-4128-9b6a-1830a9e65803)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Russian · 2025 · Main exam (736e8666-9c67-4885-8d9f-3dbdce8eb4dd)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Tibetan · 2025 · Main exam (03ba44f6-fbfb-45e8-9849-1fcccec10805)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Lepcha · 2025 · Main exam (8cac6a2e-4a44-4d57-9425-62ffdda95621)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Kashmiri · 2022 · Main exam (133f1201-bd86-42ed-a724-560cabad83c8)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/4/1 (83f285ce-113a-4c16-bb92-d3cd49127aff)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/4/2 (75132ef7-3601-4f7a-9347-22159685b09b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.85,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhoti · 2025 · Main exam (8e641b63-a5ff-4994-8fe0-8e66c06d79b9)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Mathematics · 2019 · Semester 2 (fd190dcf-c4fb-4104-926f-bfb67da84838)",
+  "drop": "Sido Kanhu Murmu University · UG · Math · 2019 · Semester 2 (b2dace02-d058-4ea6-93e3-28b8df0fe72e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/3/1 (83f72e8b-7538-4053-8076-36863a388136)",
+  "drop": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/3/2 (2a215b3a-a773-429f-bb47-e1a9da4a0deb)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/3/1 (83f72e8b-7538-4053-8076-36863a388136)",
+  "drop": "Central Board of Secondary Education · Class 10 · Social Science · 2025 · Main exam · Set 32/3/3 (86af9075-240b-4afc-ae4c-938498aef715)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2023 · Main exam (8e365b1d-8a7d-4e6e-bd0f-f8e3e0aa35bd)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/4/1 (ade46bf8-82b2-4152-965a-853aa585ef10)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/4/3 (6d0f06b0-b10e-4ca0-aad9-8c8bb3b4de58)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/5/1 (2e3913d5-7bbe-434b-b2d3-4ac15237de44)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/5/3 (5c67273a-f401-44a8-a2f7-c7342c2d6bde)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.A. · History · 2022 · Semester 3 (0a045dc9-a6b6-4e93-a6ba-7a66d8bbd2f6)",
+  "drop": "Sido Kanhu Murmu University · B.A. · History (CORE-5) · 2022 · Semester 3 (caccf41b-46ae-430a-8059-a0eb8d5d6946)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/1/2 (a1bf3355-ba37-4341-93fd-410f154aaf77)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/1/3 (c012e052-504c-42bf-86a2-cf823e0b4a62)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/2 (151b7c01-d2a4-49bb-a0e7-efe436464022)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/2 (aadbf3ef-a12e-44f7-b77f-9126db36420a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Rai · 2022 · Main exam (eda48555-2fa3-480a-a8fa-e1c8aec254cc)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kashmiri · 2023 · Main exam (9e4d8b14-b177-42e3-aa7a-1716e97ed18a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Japanese · 2023 · Main exam (03f47ab5-b816-48ca-a76c-08553592d40b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Limboo · 2023 · Main exam (79421e8f-7020-48e5-bfa5-7d75017f83cc)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2022 · Main exam (386f8959-26a3-4f84-bd21-ad1f0ee68611)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/7/1 (0572419c-786e-49cc-b67a-e6e11324ca18)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/7/2 (b7d988bd-883b-47c1-af31-c30e82b83fea)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.84,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Chemistry · 2025 · Main exam · Set 56/4/1 (2bc59433-15b1-41d2-bbf2-e3880dafb3ab)",
+  "drop": "Central Board of Secondary Education · Class 12 · Chemistry · 2025 · Main exam · Set 56/4/2 (6667e90c-bb69-43a5-850a-08538a6aea26)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Political Science · 2025 · Main exam · Set 59/5/2 (80cd20c1-dfab-4bba-805c-a73134818677)",
+  "drop": "Central Board of Secondary Education · Class 12 · Political Science · 2025 · Main exam · Set 59/5/3 (ed5c0abe-7029-49cb-a3ff-0f63b5fe1796)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/3/1 (4dac86c5-fa8e-4c97-994c-01659b4e92a3)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/3/2 (0d50bea5-5032-4af3-9dc8-9e89ef7e939a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/4/1 (b715a44b-aa80-4443-ae60-cd45e344fe37)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/4/2 (d1fba6e6-2bb8-49dc-b998-2d98a3aa5c71)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "West Bengal Joint Entrance Examinations Board · JELET (Lateral Entry) · Pharmacy · 2023 · Main exam (203be25f-b4f2-4b5b-a9f2-b08ebfca5de1)",
+  "drop": "West Bengal Joint Entrance Examinations Board · JELET (Lateral Entry) · Paper I (Engineering & Technology, BSc) · 2023 · Main exam (4a3e22fe-f777-40b7-b750-360e7b2f40b4)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/4/2 (eb3abe09-da8b-435e-8590-a5f7b3289f60)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/4/3 (6d0f06b0-b10e-4ca0-aad9-8c8bb3b4de58)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/4/1 (6e14bf6b-bba8-4682-b0ca-08625e15d68a)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/4/3 (c35b2835-ea0c-43c3-88b7-5734b7d90a40)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/6/1 (c45fb07f-f860-444f-97f7-97756b496c90)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/6/2 (9f32603f-5dad-4445-b76d-96298a2ef6d4)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/3/1 (6bf75c43-d7da-4dbe-a434-292937880be2)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/3/3 (1c17f510-3de6-4d9c-9f21-6ea4cb3004bd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/5/2 (df412d65-f321-431b-a5a1-aa787b33dda8)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/5/3 (5c67273a-f401-44a8-a2f7-c7342c2d6bde)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/3 (a3b928af-6e18-473e-ac37-9c6232c62bb7)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/2 (aadbf3ef-a12e-44f7-b77f-9126db36420a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/7/1 (5f6fdbb0-4573-49c9-8545-bec2b4f90d6b)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/7/2 (7ea9b527-f90d-413e-9335-87849c753ad7)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · UG (FYUGP) · Digital Education (SEC-1) · 2023 · Semester 1 (1de10836-89de-4ffe-bf04-8efae27c3f6a)",
+  "drop": "Sido Kanhu Murmu University · SEC · Digital Education · 2023 · Semester 1 (4fcceefa-a250-4b0f-86da-68b3e9e79c36)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Limboo · 2022 · Main exam (774e6608-dc69-4453-9c09-40cc72f49dd1)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/1 (4c4022e3-e633-40e7-badc-3003110de807)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/1 (5b800e14-8c7b-4920-8427-e19fd6364fe6)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/1 (4c4022e3-e633-40e7-badc-3003110de807)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/2 (aadbf3ef-a12e-44f7-b77f-9126db36420a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/2 (151b7c01-d2a4-49bb-a0e7-efe436464022)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/1 (5b800e14-8c7b-4920-8427-e19fd6364fe6)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/3 (a3b928af-6e18-473e-ac37-9c6232c62bb7)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/1 (5b800e14-8c7b-4920-8427-e19fd6364fe6)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/7/1 (5f6fdbb0-4573-49c9-8545-bec2b4f90d6b)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/7/3 (fe8c1d41-f022-4bff-ac9b-3a3dc84c2369)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/3/2 (d17fffbc-1083-4c9e-9f17-d31eb49ffd51)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2022 · Main exam · Set 2/3/3 (1c17f510-3de6-4d9c-9f21-6ea4cb3004bd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.83,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/7/1 (0572419c-786e-49cc-b67a-e6e11324ca18)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/7/3 (bccb2d51-8354-43b5-a98e-6d888207b93b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/3/2 (0d50bea5-5032-4af3-9dc8-9e89ef7e939a)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/3/3 (83d8942a-b01b-4be4-a415-36d09cf07040)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/5/1 (744fb07b-7366-4736-a689-5fd722625587)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/5/2 (3c06d86c-befa-457b-abf3-98c311990c7f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/4/1 (ade46bf8-82b2-4152-965a-853aa585ef10)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/4/2 (eb3abe09-da8b-435e-8590-a5f7b3289f60)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/6/2 (9f32603f-5dad-4445-b76d-96298a2ef6d4)",
+  "drop": "Central Board of Secondary Education · Class 12 · History · 2025 · Main exam · Set 61/6/3 (86921bb0-c11a-4193-b190-c398ac286605)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/1/1 (4468c41e-d58e-4975-be37-d3663099a343)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/1/2 (a91adc7f-3761-43dc-b631-b90538558c87)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Lepcha · 2025 · Main exam (8cac6a2e-4a44-4d57-9425-62ffdda95621)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhoti · 2025 · Main exam (8e641b63-a5ff-4994-8fe0-8e66c06d79b9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Limboo · 2022 · Main exam (774e6608-dc69-4453-9c09-40cc72f49dd1)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Rai · 2022 · Main exam (eda48555-2fa3-480a-a8fa-e1c8aec254cc)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Gurung · 2022 · Main exam (07720037-aade-4128-9b6a-1830a9e65803)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Biology · 2022 · Main exam · Set 57/5/1 (1fa46fdd-e64c-485f-b0a3-73df801e9fa0)",
+  "drop": "Central Board of Secondary Education · Class 12 · Biology · 2022 · Main exam · Set 57/5/2 (6800b29f-3fc9-4357-bdb2-96bc0fc5134e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2022 · Main exam (386f8959-26a3-4f84-bd21-ad1f0ee68611)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Russian · 2025 · Main exam (21061223-60e7-4b6f-ae89-33d32767bb49)",
+  "drop": "Central Board of Secondary Education · Class 10 · Russian · 2026 · Main exam (096f49e3-81d2-464a-8ed1-85d43b160228)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.82,
+  "how": "text",
+  "keep": "National Entrance Screening Test · NEST · Question Paper · 2016 · Main exam (798c1527-8403-4c17-a75c-06b246050dcf)",
+  "drop": "National Entrance Screening Test · NEST · Question Paper · 2014 · Main exam (8b10dbc1-c7cc-43c5-bdfe-5c107a87a5eb)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/6/2 (592b7127-dcfa-47cf-ab32-cf2daff307fd)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/6/3 (02329fd4-0453-4664-82cc-1b1e72080b19)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/5/2 (ce66bd20-8bd7-48b7-8d98-ba7625bb60a5)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/5/3 (386058ac-be41-4c7c-96cc-6ce14a31d821)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/3/1 (4dac86c5-fa8e-4c97-994c-01659b4e92a3)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/3/3 (83d8942a-b01b-4be4-a415-36d09cf07040)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/7/1 (95ed602f-c5f7-4a1d-aee8-1925eadf6faa)",
+  "drop": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/7/3 (0f58f588-1733-4c89-b178-7759e03d031b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/6/1 (70152912-4200-4925-9a2c-5ff9d41c76fc)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/6/3 (02329fd4-0453-4664-82cc-1b1e72080b19)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2024 · Main exam (5fcd076c-3b16-4e8d-b768-5724dc9dd988)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2024 · Main exam (5fcd076c-3b16-4e8d-b768-5724dc9dd988)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhutia · 2024 · Main exam (1faa8573-fa65-4dd0-9599-1878f9257bdb)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/5/1 (2e3913d5-7bbe-434b-b2d3-4ac15237de44)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/5/2 (df412d65-f321-431b-a5a1-aa787b33dda8)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/7/1 (067b7635-349c-439f-acd9-1f4efaf72f65)",
+  "drop": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/7/3 (4a182597-7c16-4fb1-b4ce-2c1fe5c1cee9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2023 · Main exam (8e365b1d-8a7d-4e6e-bd0f-f8e3e0aa35bd)",
+  "drop": "Central Board of Secondary Education · Class 12 · Tibetan · 2023 · Main exam (37364295-a477-458e-9ee0-fadd8094cd31)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/4/1 (b715a44b-aa80-4443-ae60-cd45e344fe37)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2025 · Main exam · Set 1/4/3 (e723a9d6-2070-4139-ba8e-c69c96dff6ab)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.81,
+  "how": "text",
+  "keep": "Common Entrance Examination for Design · CEED · Question Paper · 2024 · Main exam (e1637663-b317-4806-82ed-a76f8a005ee2)",
+  "drop": "Common Entrance Examination for Design · CEED · Question Paper · 2021 · Main exam (9d214ffb-c976-43d2-807b-4123d9d8febd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/5/1 (e8b857f4-14a6-46f1-a83c-fa643e655870)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/5/2 (ce66bd20-8bd7-48b7-8d98-ba7625bb60a5)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/2/1 (238a7d09-548d-402e-a845-f6bb1ba497b9)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/2/2 (29961b36-56c4-4f06-a46c-5b7a79ea6a01)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/5/1 (744fb07b-7366-4736-a689-5fd722625587)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/5/3 (f15c50f0-1944-4bba-91e2-372580ca1408)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kashmiri · 2022 · Main exam (133f1201-bd86-42ed-a724-560cabad83c8)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/4/1 (8336e4ac-8cc1-450b-986a-5160d63b291a)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/4/3 (a3ab4514-5d4d-4e19-addd-9ead66c9f338)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "National Entrance Screening Test · NEST · Question Paper · 2017 · Main exam (0166b022-95de-4252-b22a-6887ba335a12)",
+  "drop": "National Entrance Screening Test · NEST · Question Paper · 2016 · Main exam (798c1527-8403-4c17-a75c-06b246050dcf)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Tibetan · 2025 · Main exam (03ba44f6-fbfb-45e8-9849-1fcccec10805)",
+  "drop": "Central Board of Secondary Education · Class 12 · Lepcha · 2025 · Main exam (8cac6a2e-4a44-4d57-9425-62ffdda95621)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/4/2 (311dfedd-70f0-4a04-874d-5b1a997806b4)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/4/3 (a3ab4514-5d4d-4e19-addd-9ead66c9f338)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/6/2 (03a29290-1da8-44dd-83f8-913cde900a84)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/6/3 (8491aaae-806e-4925-a640-afa47b4e1a0e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/6/1 (7c0b8af6-b168-479e-b8d9-5b7733aa6124)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/6/2 (03a29290-1da8-44dd-83f8-913cde900a84)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Chemistry · 2025 · Main exam · Set 56/4/1 (2bc59433-15b1-41d2-bbf2-e3880dafb3ab)",
+  "drop": "Central Board of Secondary Education · Class 12 · Chemistry · 2025 · Main exam · Set 56/4/3 (292b8dab-28c5-4067-a760-aedbbe4d136a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/1 (5b800e14-8c7b-4920-8427-e19fd6364fe6)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/3 (53b9ff78-4b08-4cbc-86ec-df30c7265192)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/2 (aadbf3ef-a12e-44f7-b77f-9126db36420a)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/3 (53b9ff78-4b08-4cbc-86ec-df30c7265192)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.8,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/7/1 (95ed602f-c5f7-4a1d-aee8-1925eadf6faa)",
+  "drop": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/7/2 (5fd49bab-a6cb-4cfc-b3bd-204058c747ab)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Tibetan · 2024 · Main exam (b67e219d-e3dd-4371-b68d-ac8c1cc9807a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Hindi A · 2023 · Main exam · Set 3/6/1 (4131ccc0-2e76-4477-a001-4be40d2cbf3b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Hindi A · 2023 · Main exam · Set 3/6/2 (79fffadd-f88c-43ec-a26c-9a6cea85c89b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Limboo · 2025 · Main exam (58117dcc-ea60-45c1-8381-ec25f0ae8fd2)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhutia · 2025 · Main exam (7bca6aa5-eace-46f4-9fa5-9a2470377f91)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)",
+  "drop": "Central Board of Secondary Education · Class 12 · Lepcha · 2024 · Main exam (785894e7-50b1-4248-9456-0e80d7fd2cfe)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2024 · Main exam (5fcd076c-3b16-4e8d-b768-5724dc9dd988)",
+  "drop": "Central Board of Secondary Education · Class 12 · Lepcha · 2024 · Main exam (785894e7-50b1-4248-9456-0e80d7fd2cfe)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)",
+  "drop": "Central Board of Secondary Education · Class 12 · Limboo · 2024 · Main exam (d054cf9b-292b-4df2-88ef-adc71ce5966b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Gurung · 2022 · Main exam (07720037-aade-4128-9b6a-1830a9e65803)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Limboo · 2022 · Main exam (774e6608-dc69-4453-9c09-40cc72f49dd1)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2022 · Main exam (386f8959-26a3-4f84-bd21-ad1f0ee68611)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/4/1 (8336e4ac-8cc1-450b-986a-5160d63b291a)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2023 · Main exam · Set 1/4/2 (311dfedd-70f0-4a04-874d-5b1a997806b4)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/6/1 (7c0b8af6-b168-479e-b8d9-5b7733aa6124)",
+  "drop": "Central Board of Secondary Education · Class 12 · Accountancy · 2025 · Main exam · Set 67/6/3 (8491aaae-806e-4925-a640-afa47b4e1a0e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/1/1 (4f8f510b-7a8a-423b-a6e1-d8375e78bfe2)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/1/2 (3e79ad98-3031-44ec-8a95-c0aa92249e0e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.79,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Mathematics (202) · 2018 · Semester 2 (f1df6992-4250-4c4d-baa5-4377dc1fe1fa)",
+  "drop": "Sido Kanhu Murmu University · B.Sc. · Math · 2018 · Semester 2 (30c226c9-f9f5-459d-b4c3-8f3c5b13f536)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/5/1 (e8b857f4-14a6-46f1-a83c-fa643e655870)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/5/3 (386058ac-be41-4c7c-96cc-6ce14a31d821)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 12 · Tibetan · 2024 · Main exam (b67e219d-e3dd-4371-b68d-ac8c1cc9807a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2025 · Main exam (c455e6b3-2305-4e13-b7f7-f144aaca4ff7)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhoti · 2025 · Main exam (8e641b63-a5ff-4994-8fe0-8e66c06d79b9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2022 · Main exam · Set 430/1/1 (13d1de80-7a47-47c3-9a64-6313a6dd390d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2022 · Main exam · Set 430/1/3 (1dc9ae2e-3d15-48a7-93b3-675f4dfb5d19)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/5/2 (3c06d86c-befa-457b-abf3-98c311990c7f)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/5/3 (f15c50f0-1944-4bba-91e2-372580ca1408)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/4/2 (9b32017a-af6b-4f79-9827-2cfa23c659c1)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/4/3 (c35b2835-ea0c-43c3-88b7-5734b7d90a40)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/4/1 (6e14bf6b-bba8-4682-b0ca-08625e15d68a)",
+  "drop": "Central Board of Secondary Education · Class 12 · Geography · 2025 · Main exam · Set 64/4/2 (9b32017a-af6b-4f79-9827-2cfa23c659c1)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/6/1 (70152912-4200-4925-9a2c-5ff9d41c76fc)",
+  "drop": "Central Board of Secondary Education · Class 10 · English Language and Literature · 2023 · Main exam · Set 2/6/2 (592b7127-dcfa-47cf-ab32-cf2daff307fd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2025 · Main exam (08d0da73-de56-4b33-8168-b00be5bbb504)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2026 · Main exam (c5600a3f-c4da-4a25-a527-f77a0c2bbc55)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2024 · Main exam (1faa8573-fa65-4dd0-9599-1878f9257bdb)",
+  "drop": "Central Board of Secondary Education · Class 12 · Lepcha · 2024 · Main exam (785894e7-50b1-4248-9456-0e80d7fd2cfe)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhutia · 2024 · Main exam (1faa8573-fa65-4dd0-9599-1878f9257bdb)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2025 · Main exam (c455e6b3-2305-4e13-b7f7-f144aaca4ff7)",
+  "drop": "Central Board of Secondary Education · Class 10 · Tamang · 2026 · Main exam (7247ba9b-12ba-4fde-a343-122c31ce809a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/4/1 (cdd58714-e2de-4d39-af08-f47bd851acb5)",
+  "drop": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/4/2 (e906ac22-3fc9-4397-9b2f-a3f2502a477d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2023 · Main exam (8e365b1d-8a7d-4e6e-bd0f-f8e3e0aa35bd)",
+  "drop": "Central Board of Secondary Education · Class 10 · Limboo · 2023 · Main exam (ec0f987c-1d45-47ef-bcd1-0c37b4acc9df)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2023 · Main exam (8e365b1d-8a7d-4e6e-bd0f-f8e3e0aa35bd)",
+  "drop": "Central Board of Secondary Education · Class 12 · Japanese · 2023 · Main exam (03f47ab5-b816-48ca-a76c-08553592d40b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.78,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2023 · Main exam (8e365b1d-8a7d-4e6e-bd0f-f8e3e0aa35bd)",
+  "drop": "Central Board of Secondary Education · Class 12 · Limboo · 2023 · Main exam (79421e8f-7020-48e5-bfa5-7d75017f83cc)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2025 · Main exam (c455e6b3-2305-4e13-b7f7-f144aaca4ff7)",
+  "drop": "Central Board of Secondary Education · Class 12 · Tibetan · 2025 · Main exam (03ba44f6-fbfb-45e8-9849-1fcccec10805)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kashmiri · 2022 · Main exam (133f1201-bd86-42ed-a724-560cabad83c8)",
+  "drop": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Chemistry · 2025 · Main exam · Set 56/5/2 (9daa6024-4c1f-4bb4-a6c1-9c2dc5416c7a)",
+  "drop": "Central Board of Secondary Education · Class 12 · Chemistry · 2025 · Main exam · Set 56/5/3 (41751746-d1a9-432f-bcd2-56659d386601)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Mathematics · 2018 · Semester 2 (08f94d70-b106-423f-9717-6af796528c94)",
+  "drop": "Sido Kanhu Murmu University · B.Sc. · Mathematics (202) · 2018 · Semester 2 (f1df6992-4250-4c4d-baa5-4377dc1fe1fa)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Gurung · 2022 · Main exam (07720037-aade-4128-9b6a-1830a9e65803)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Gurung · 2022 · Main exam (07720037-aade-4128-9b6a-1830a9e65803)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Limboo · 2022 · Main exam (774e6608-dc69-4453-9c09-40cc72f49dd1)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Limboo · 2022 · Main exam (774e6608-dc69-4453-9c09-40cc72f49dd1)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)",
+  "drop": "Central Board of Secondary Education · Class 10 · Rai · 2022 · Main exam (eda48555-2fa3-480a-a8fa-e1c8aec254cc)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)",
+  "drop": "Central Board of Secondary Education · Class 10 · Rai · 2022 · Main exam (eda48555-2fa3-480a-a8fa-e1c8aec254cc)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Tamang · 2026 · Main exam (7247ba9b-12ba-4fde-a343-122c31ce809a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2025 · Main exam (c455e6b3-2305-4e13-b7f7-f144aaca4ff7)",
+  "drop": "Central Board of Secondary Education · Class 12 · Russian · 2025 · Main exam (736e8666-9c67-4885-8d9f-3dbdce8eb4dd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/1/1 (4f8f510b-7a8a-423b-a6e1-d8375e78bfe2)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2024 · Main exam · Set 1/1/3 (c9383376-6786-469c-8c90-f345fb79232b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Science · 2025 · Main exam · Set 31/3/1 (ffc91990-4090-4f78-a59c-205e0e08c358)",
+  "drop": "Central Board of Secondary Education · Class 10 · Science · 2025 · Main exam · Set 31/3/3 (230e6f46-d6e0-4607-8a49-540a58a67a93)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/7/2 (5fd49bab-a6cb-4cfc-b3bd-204058c747ab)",
+  "drop": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/7/3 (0f58f588-1733-4c89-b178-7759e03d031b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "National Entrance Screening Test · NEST · Question Paper · 2016 · Main exam (798c1527-8403-4c17-a75c-06b246050dcf)",
+  "drop": "National Entrance Screening Test · NEST · Question Paper · 2015 · Main exam (b4a87d41-056d-4d76-ad35-1acbbb7746b2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.77,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Gurung · 2024 · Main exam (ca02f9d4-ab39-463d-95a0-81e4e023f9fe)",
+  "drop": "Central Board of Secondary Education · Class 12 · Lepcha · 2024 · Main exam (785894e7-50b1-4248-9456-0e80d7fd2cfe)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bhutia · 2022 · Main exam (a33904e4-ef18-4057-a8a6-634f65b9ca0a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bhutia · 2024 · Main exam (1fbf4651-65f6-4e02-b297-e0446f3ac821)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Lepcha · 2024 · Main exam (785894e7-50b1-4248-9456-0e80d7fd2cfe)",
+  "drop": "Central Board of Secondary Education · Class 12 · Limboo · 2024 · Main exam (d054cf9b-292b-4df2-88ef-adc71ce5966b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Manipuri · 2025 · Main exam (c455e6b3-2305-4e13-b7f7-f144aaca4ff7)",
+  "drop": "Central Board of Secondary Education · Class 12 · Lepcha · 2025 · Main exam (8cac6a2e-4a44-4d57-9425-62ffdda95621)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 12 · Tibetan · 2024 · Main exam (b67e219d-e3dd-4371-b68d-ac8c1cc9807a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)",
+  "drop": "Central Board of Secondary Education · Class 12 · Tibetan · 2024 · Main exam (b67e219d-e3dd-4371-b68d-ac8c1cc9807a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/6/1 (c3ccda3e-f73b-4d77-9e4b-131b857593e1)",
+  "drop": "Central Board of Secondary Education · Class 12 · Physics · 2025 · Main exam · Set 55/6/2 (09a36c08-547c-4c09-a2d6-062f29226421)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Limboo · 2023 · Main exam (79421e8f-7020-48e5-bfa5-7d75017f83cc)",
+  "drop": "Central Board of Secondary Education · Class 12 · Japanese · 2023 · Main exam (03f47ab5-b816-48ca-a76c-08553592d40b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2022 · Main exam (386f8959-26a3-4f84-bd21-ad1f0ee68611)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kashmiri · 2022 · Main exam (133f1201-bd86-42ed-a724-560cabad83c8)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Rai · 2022 · Main exam (eda48555-2fa3-480a-a8fa-e1c8aec254cc)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Limboo · 2024 · Main exam (2ea39e39-85f2-45ae-b126-b2342fbae044)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Manipuri · 2022 · Main exam (962a2640-46e0-4c1f-bae7-289e89a02d0b)",
+  "drop": "Central Board of Secondary Education · Class 10 · Limboo · 2024 · Main exam (2ea39e39-85f2-45ae-b126-b2342fbae044)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Limboo · 2024 · Main exam (2ea39e39-85f2-45ae-b126-b2342fbae044)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2022 · Main exam (55e9eaab-ef4b-4207-9c05-4b1b53716036)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2022 · Main exam (386f8959-26a3-4f84-bd21-ad1f0ee68611)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/1 (be018082-341b-400a-ac8c-41b0f803e1ca)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/3 (0ed32518-4360-457a-b165-90d5c4d9a95a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Limboo · 2025 · Main exam (58117dcc-ea60-45c1-8381-ec25f0ae8fd2)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Tibetan · 2024 · Main exam (b67e219d-e3dd-4371-b68d-ac8c1cc9807a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2023 · Main exam (4ab8aedb-f1ff-4bae-96d0-3a7e25bac531)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)",
+  "drop": "Central Board of Secondary Education · Class 12 · Tibetan · 2024 · Main exam (b67e219d-e3dd-4371-b68d-ac8c1cc9807a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/1 (4c4022e3-e633-40e7-badc-3003110de807)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/3 (53b9ff78-4b08-4cbc-86ec-df30c7265192)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/2 (151b7c01-d2a4-49bb-a0e7-efe436464022)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/3 (53b9ff78-4b08-4cbc-86ec-df30c7265192)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kokborok · 2025 · Main exam (af304140-fb64-41dc-a43d-a702c3795ffe)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2025 · Main exam (7bca6aa5-eace-46f4-9fa5-9a2470377f91)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2025 · Main exam (7bca6aa5-eace-46f4-9fa5-9a2470377f91)",
+  "drop": "Central Board of Secondary Education · Class 12 · Bhoti · 2025 · Main exam (8e641b63-a5ff-4994-8fe0-8e66c06d79b9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Science · 2025 · Main exam · Set 31/1/2 (42f00827-9981-49b9-aad3-60d6e1269942)",
+  "drop": "Central Board of Secondary Education · Class 10 · Science · 2025 · Main exam · Set 31/1/3 (f95ac4ea-49c8-4741-ba70-79f6700bedd7)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2024 · Main exam (973f5b83-a659-4f3d-bd06-2091131f8b66)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bhutia · 2024 · Main exam (1fbf4651-65f6-4e02-b297-e0446f3ac821)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.76,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2022 · Main exam (386f8959-26a3-4f84-bd21-ad1f0ee68611)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kashmiri · 2022 · Main exam (133f1201-bd86-42ed-a724-560cabad83c8)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course A · 2022 · Main exam (7621bdf5-2591-4a35-bdb0-cc7c33449bb9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhutia · 2024 · Main exam (1faa8573-fa65-4dd0-9599-1878f9257bdb)",
+  "drop": "Central Board of Secondary Education · Class 12 · Limboo · 2024 · Main exam (d054cf9b-292b-4df2-88ef-adc71ce5966b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/4/1 (cdd58714-e2de-4d39-af08-f47bd851acb5)",
+  "drop": "Central Board of Secondary Education · Class 12 · Economics · 2025 · Main exam · Set 58/4/3 (d426bad5-542f-403a-beb6-4a4fbb85f26e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2022 · Main exam (37534119-6316-4321-afac-e03585450b27)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bahasa Melayu · 2023 · Main exam (8e365b1d-8a7d-4e6e-bd0f-f8e3e0aa35bd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Kashmiri · 2022 · Main exam (133f1201-bd86-42ed-a724-560cabad83c8)",
+  "drop": "Central Board of Secondary Education · Class 10 · Urdu Course B · 2022 · Main exam (4d7eb404-01c7-4a0c-9d79-084f908598a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Jharkhand University of Technology · B.Tech · Database Management Systems IT · 2024 · Semester 4 (60e22102-fb3e-4530-901d-c4c9a1d1e671)",
+  "drop": "Jharkhand University of Technology · B.Tech · Database Management Systems IT (IT-401) · 2023 · Semester 4 (5ad0d969-8bb6-42d6-850a-e14f1443d5dd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/2/3 (a3b928af-6e18-473e-ac37-9c6232c62bb7)",
+  "drop": "Central Board of Secondary Education · Class 12 · English Core · 2022 · Main exam · Set 1/4/3 (53b9ff78-4b08-4cbc-86ec-df30c7265192)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Russian · 2026 · Main exam (096f49e3-81d2-464a-8ed1-85d43b160228)",
+  "drop": "Central Board of Secondary Education · Class 10 · Thai · 2025 · Main exam (16015fcc-4d4b-44ce-992f-0dbaf2f075a2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.75,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Bhoti · 2025 · Main exam (8e641b63-a5ff-4994-8fe0-8e66c06d79b9)",
+  "drop": "Central Board of Secondary Education · Class 10 · Bhutia · 2026 · Main exam (480ecb47-ffd4-440e-9e2b-9e5e74988683)"
+ }
+]
