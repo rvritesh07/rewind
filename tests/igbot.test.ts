@@ -37,3 +37,13 @@ test("a whole semester asked for → the site's list of it", async () => {
   assert.equal(courseList(top, vs, "6", false), null); // one subject asked: single papers
   assert.equal(courseList(top, vs, "2", true), null);  // a semester we don't have
 });
+
+test("webhook: a voice note and a photo are kept to be answered; reactions are not", async () => {
+  const db = fakeDb(); const env = { DB: db } as never;
+  const body = { object: "instagram", entry: [{ messaging: [
+    { sender: { id: "111" }, message: { mid: "v1", attachments: [{ type: "audio", payload: { url: "https://cdn.example/a.mp4" } }] } },
+    { sender: { id: "111" }, message: { mid: "p1", attachments: [{ type: "image", payload: { url: "https://cdn.example/a.jpg" } }] } },
+    { sender: { id: "111" }, reaction: { mid: "x", reaction: "love" } }] }] };
+  await igRoute(new Request("https://x/ig/hook", { method: "POST", body: JSON.stringify(body) }), env, new URL("https://x/ig/hook"), async () => [], (p) => { (p as Promise<unknown>).catch(() => {}); });
+  assert.deepEqual(db.kept, [["v1", "dm", "111", "[voice] https://cdn.example/a.mp4"], ["p1", "dm", "111", "[photo]"]]);
+});

@@ -23,6 +23,7 @@ const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
 const VERIFY = "rewindpyq-ig-hook"; // not a secret: Meta echoes it back once when the webhook is set up
 const TABLE = "CREATE TABLE IF NOT EXISTS ig_inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, sender TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', intent TEXT, reply TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))";
 const PER_HOUR = 6;
+const VOICE = "[voice] ", PHOTO = "[photo]"; // how a voice note / photo is kept in ig_inbox until it's answered
 
 const FACTS = `Rewind (${SITE}) is a free website/app with previous year question papers (PYQs) for Indian students: school boards
 (CBSE, ICSE, state boards), universities (sorted by course and semester) and govt job exams. Reading is free, no sign-up.
@@ -99,8 +100,12 @@ export async function igRoute(req: Request, env: BotEnv, url: URL, search: Searc
     for (const e of b.entry.slice(0, 20)) {
       for (const m of ((e.messaging as Row[]) || []).slice(0, 20)) {
         const msg = m.message as Row | undefined; const from = String((m.sender as Row | undefined)?.id || "");
-        if (!msg?.mid || msg.is_echo || from === IG || typeof msg.text !== "string") continue;
-        items.push({ id: String(msg.mid).slice(0, 200), kind: "dm", sender: from, text: msg.text.slice(0, 1000) });
+        if (!msg?.mid || msg.is_echo || from === IG) continue;
+        // a voice note is written out (transcribed) before answering; a photo gets a "please type it" reply
+        const att = ((msg.attachments as Row[]) || [])[0]; const url = String((att?.payload as Row | undefined)?.url || "");
+        const text = typeof msg.text === "string" && msg.text.trim() ? msg.text.slice(0, 1000)
+          : att?.type === "audio" && /^https:\/\//.test(url) ? `${VOICE}${url}`.slice(0, 1000) : att?.type === "image" ? PHOTO : "";
+        if (text) items.push({ id: String(msg.mid).slice(0, 200), kind: "dm", sender: from, text });
       }
       for (const c of ((e.changes as Row[]) || []).slice(0, 20)) {
         const v = c.value as Row | undefined; const from = String((v?.from as Row | undefined)?.id || "");
@@ -150,8 +155,21 @@ export function courseList(top: Row, variants: { variant: string; n: number }[],
 /** The student's own recent message with this text, read from our conversation with them (null if there's none). */
 async function dmFrom(env: BotEnv, sender: string, text: string): Promise<Row | null> {
   const msgs = (c: Row) => (((c.messages as Row | undefined)?.data as Row[]) || []);
-  const j = await anyWay(env, (who) => `${who}/conversations`, { platform: "instagram", user_id: sender, fields: "messages.limit(10){id,message,from}" });
-  return ((j.data as Row[]) || []).flatMap(msgs).find((x) => String((x.from as Row | undefined)?.id) === sender && String(x.message || "").trim() === text.trim()) || null;
+  const j = await anyWay(env, (who) => `${who}/conversations`, { platform: "instagram", user_id: sender, fields: "messages.limit(10){id,message,from,attachments,created_time}" });
+  const mine = ((j.data as Row[]) || []).flatMap(msgs).filter((x) => String((x.from as Row | undefined)?.id) === sender);
+  if (!text.startsWith(VOICE) && text !== PHOTO) return mine.find((x) => String(x.message || "").trim() === text.trim()) || null;
+  // a voice note or photo has no text to match: their newest message with an attachment, from the last hour
+  const hit = mine.find((x) => !String(x.message || "").trim() && (x.attachments as Row | undefined) && Date.now() - Date.parse(String(x.created_time)) < 3600_000);
+  return hit ? { ...hit, message: text } : null;
+}
+/** A voice note written out by Cloudflare's speech-to-text (Whisper); "" if it can't be heard. */
+async function transcribe(env: BotEnv, url: string) {
+  if (!env.AI) return "";
+  const r = await fetch(url); if (!r.ok) return "";
+  const buf = new Uint8Array(await r.arrayBuffer()); if (buf.length > 10_000_000) return "";
+  let bin = ""; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+  const out = (await env.AI.run("@cf/openai/whisper-large-v3-turbo", { audio: btoa(bin) }).catch(() => null)) as { text?: string } | null;
+  return String(out?.text || "").trim().slice(0, 1000);
 }
 
 /** Answers what's waiting (from the webhook right away, and from the cron for anything missed). */
@@ -177,14 +195,20 @@ async function answer(env: BotEnv, search: Search, m: { id: string; kind: string
   // 1) read it back from Instagram: it's real, it's ours, and this is what it says
   // (a DM's id in the webhook isn't the id the API reads it by, so a DM is found in the student's conversation instead)
   const real = m.kind === "dm" ? await dmFrom(env, m.sender, m.text) : await anyWay(env, () => m.id, { fields: "text,from" });
-  const text = String(real?.message ?? real?.text ?? "").slice(0, 1000); const from = real?.from as Row | undefined;
+  let text = String(real?.message ?? real?.text ?? "").slice(0, 1000); const from = real?.from as Row | undefined;
   if (!text || String(from?.id || "") !== m.sender) return done("ignored", null, null);
+  const voice = text.startsWith(VOICE);
+  if (voice) {
+    text = await transcribe(env, text.slice(VOICE.length));
+    await env.DB.prepare("UPDATE ig_inbox SET text = ? WHERE id = ?").bind(`(voice) ${text || "couldn't hear it"}`.slice(0, 1000), m.id).run();
+  }
   const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM ig_inbox WHERE sender = ? AND status = 'answered' AND at > ?")
     .bind(m.sender, new Date(Date.now() - 3600_000).toISOString()).first<{ n: number }>();
   if ((recent?.n || 0) >= PER_HOUR) return done("limited", null, null);
 
   // 2) what do they want?
-  const s = (await ask(env, [{ role: "system", content: SORT }, { role: "user", content: text }], 600)).data;
+  const media = text === PHOTO || (voice && !text); // a photo, or a voice note we couldn't hear: ask them to type it
+  const s = media ? { intent: "app", lang: "hinglish" } as Row : (await ask(env, [{ role: "system", content: SORT }, { role: "user", content: text }], 600)).data;
   const intent = ["paper", "app", "thanks", "human", "spam"].includes(String(s.intent)) ? String(s.intent) : "human";
   if (intent === "spam") return done("ignored", intent, null);
   const who = String(from?.username || from?.name || "");
@@ -215,10 +239,11 @@ async function answer(env: BotEnv, search: Search, m: { id: string; kind: string
         .bind(crypto.randomUUID(), String(s.body || "").slice(0, 120) || null, String(s.course || "").slice(0, 80) || null, String(s.semester || "").slice(0, 40) || null, subject, String(s.year || "").slice(0, 20) || null, `From Instagram @${who || m.sender}: ${text}`.slice(0, 500)).run().catch(() => undefined);
       results = `Not on Rewind yet. We've filed a request for it and the team will look for it. They can also request it on ${SITE}/papers to get notified when it's added, or check ${SITE}/papers?q=${encodeURIComponent(q)} again later.`;
     }
-  } else if (intent === "human") results = "The team has been told and will reply personally soon. Just thank them and say that.";
+  } else if (media) results = `They sent a ${voice ? "voice note we couldn't make out" : "photo"}. We can't ${voice ? "hear that one" : "read photos in DMs yet"}: ask them kindly to type the board/university, course, semester, subject and year, and we'll find the paper.`;
+  else if (intent === "human") results = "The team has been told and will reply personally soon. Just thank them and say that.";
 
   // 4) write it, in their language, and send it
-  const brief = `FACTS:\n${FACTS}\n\nRESULTS:\n${results || "(none)"}\n\nINTENT: ${intent}\nLANGUAGE: ${s.lang || "en"}\nNAME: ${s.name || ""}\nTHEY WROTE (${m.kind}): ${text}`;
+  const brief = `FACTS:\n${FACTS}\n\nRESULTS:\n${results || "(none)"}\n\nINTENT: ${intent}\nLANGUAGE: ${s.lang || "en"}\nNAME: ${s.name || ""}\nTHEY ${voice ? "SAID (voice note, written out)" : "WROTE"} (${m.kind}): ${media ? "(no text)" : text}`;
   let reply = String((await ask(env, [{ role: "system", content: WRITE }, { role: "user", content: brief }], 800)).data.reply || "").trim().slice(0, 900);
   if (!reply) throw new Error("no reply written");
   if (m.kind === "dm") {
