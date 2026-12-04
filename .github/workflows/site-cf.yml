@@ -54,12 +54,13 @@ jobs:
           RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
           RAZORPAY_KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
           RAZORPAY_WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }} # the phone-push topic (a secret: anyone who knows it can read the pushes)
         run: |
           K=$(printf '%s' "$DATA_SYNC_KEY" | tr -d '[:space:]'); echo "::add-mask::$K"
           echo "DATA_SYNC_KEY length: ${#K}" | tee -a /tmp/site.log
           if [ -n "$K" ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY 2>&1 | tail -2 | tee -a /tmp/site.log; else echo "no DATA_SYNC_KEY in GitHub" | tee -a /tmp/site.log; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
-          for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do v=$(printf '%s' "${!n}" | tr -d '[:space:]'); if [ -n "$v" ]; then echo "::add-mask::$v"; printf '%s' "$v" | npx wrangler secret put "$n" 2>&1 | tail -1; echo "$n length: ${#v}" | tee -a /tmp/site.log; if [ "$n" = RAZORPAY_KEY_ID ]; then echo "razorpay mode: ${v:4:4}" | tee -a /tmp/site.log; fi; fi; done
+          for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET NTFY_TOPIC; do v=$(printf '%s' "${!n}" | tr -d '[:space:]'); if [ -n "$v" ]; then echo "::add-mask::$v"; printf '%s' "$v" | npx wrangler secret put "$n" 2>&1 | tail -1; echo "$n length: ${#v}" | tee -a /tmp/site.log; if [ "$n" = RAZORPAY_KEY_ID ]; then echo "razorpay mode: ${v:4:4}" | tee -a /tmp/site.log; fi; fi; done
       - name: Report (pages answering, and the build log) to the site-cf-out branch
         if: always()
         run: |

@@ -1,7 +1,7 @@
 name: Site check
 # Every 6 hours, as a backup to the data service's 10-minute check (workers/data/src/sitecheck.ts): open the main pages of the live site, and run the deep check (/api/health: database, a sign-in code
 # made and used, a session, a paper's PDF from R2, email ready). If anything fails twice in a row: a push to Ritesh's
-# phone (the ntfy app, topic below) and an issue on this repo; when it's back, another push and the issue closes itself.
+# phone (the ntfy app, topic in the NTFY_TOPIC secret) and an issue on this repo; when it's back, another push and the issue closes itself.
 # The checks go to the site's workers.dev address: Cloudflare's Bot Fight Mode on rewindpyq.com challenges GitHub's
 # machines (real visitors aren't affected). rewindpyq.com itself is checked only for answering at all.
 on:
@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 6
     env:
       SITE: "${{ inputs.site || 'https://rewind-site.rkritesh2580.workers.dev' }}"
-      NTFY: "https://ntfy.sh/rewind-2cbebe7b0c38"
+      NTFY: https://ntfy.sh/${{ secrets.NTFY_TOPIC }} # a secret: anyone who knows the topic can read the pushes
       GH_TOKEN: "${{ github.token }}"
       GH_REPO: "${{ github.repository }}"
       KEY: "${{ secrets.DATA_SYNC_KEY }}"

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const TABLE = "CREATE TABLE IF NOT EXISTS client_errors (hash TEXT PRIMARY KEY, message TEXT NOT NULL, stack TEXT, path TEXT, ua TEXT, n INTEGER NOT NULL DEFAULT 1, first_at TEXT NOT NULL, last_at TEXT NOT NULL)";
 let made = false;
 const table = async () => { if (!made) { await d1Run(TABLE); made = true; } };
-const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
+const topic = () => (process.env.NTFY_TOPIC || "").trim(); // a secret: anyone who knows it can read the pushes
 const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("cf-connecting-ip") || "unknown";
 
 export async function POST(req: Request) {
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   await table();
   const r = await d1All<{ n: number }>("INSERT INTO client_errors (hash, message, stack, path, ua, first_at, last_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (hash) DO UPDATE SET n = n + 1, last_at = excluded.last_at, path = excluded.path, ua = excluded.ua RETURNING n", [hash, message, stack, path, ua, now, now]);
   if (r[0]?.n === 1 && !(await tooMany(["er:push"], 10))) // a new kind of crash: tell Ritesh (at most 10 an hour)
-    await fetch(NTFY, { method: "POST", headers: { Title: "New error on Rewind", Tags: "warning" }, body: `${message}\non ${path}`, signal: AbortSignal.timeout(5000) }).catch(() => {});
+    if (/^[\w-]{8,64}$/.test(topic())) await fetch(`https://ntfy.sh/${topic()}`, { method: "POST", headers: { Title: "New error on Rewind", Tags: "warning" }, body: `${message}\non ${path}`, signal: AbortSignal.timeout(5000) }).catch(() => {});
   return new NextResponse(null, { status: 204 });
 }
 

@@ -10,6 +10,7 @@
 // comment; we answer one person at most 6 times an hour. `paused` in d1_meta 'igbot' (a signed link in every
 // notification) stops all replies.
 import { ask, type AiEnv } from "./ai";
+import { ntfy } from "./ntfy";
 
 export interface BotEnv extends AiEnv { SYNC_KEY?: string; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string }
 type Row = Record<string, unknown>;
@@ -19,7 +20,6 @@ const GRAPH = "https://graph.facebook.com/v23.0";
 const IGRAPH = "https://graph.instagram.com/v23.0"; // for keys made with Instagram login
 const BASE = "https://rewind-data.rkritesh2580.workers.dev";
 const SITE = "https://rewindpyq.com";
-const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
 const VERIFY = "rewindpyq-ig-hook"; // not a secret: Meta echoes it back once when the webhook is set up
 const TABLE = "CREATE TABLE IF NOT EXISTS ig_inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, sender TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', intent TEXT, reply TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))";
 const PER_HOUR = 6;
@@ -85,7 +85,7 @@ async function pageOf(env: BotEnv) {
   return (page = { id: String(p.id), token: String(p.access_token) });
 }
 const notify = (title: string, body: string, actions?: string) =>
-  fetch(NTFY, { method: "POST", headers: { Title: title, Tags: "speech_balloon", ...(actions ? { Actions: actions } : {}) }, body: body.slice(0, 900) }).catch(() => undefined);
+  ntfy({ headers: { Title: title, Tags: "speech_balloon", ...(actions ? { Actions: actions } : {}) }, body: body.slice(0, 900) });
 
 export async function igRoute(req: Request, env: BotEnv, url: URL, search: Search, later: (p: Promise<unknown>) => void): Promise<Response | null> {
   if (!url.pathname.startsWith("/ig/")) return null;

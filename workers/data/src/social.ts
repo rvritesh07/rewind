@@ -5,6 +5,8 @@
 //   GET  /social/skip?id=&s=  Ritesh's "don't post this one" link (signed; from the phone notification)
 // The 5-minute cron publishes a pending post once its time comes, through Instagram's official API (the
 // IG_ACCESS_TOKEN secret: a system-user key that doesn't expire).
+import { ntfy } from "./ntfy";
+
 export interface SocialEnv { DB: D1Database; PAPERS?: R2Bucket; SYNC_KEY?: string; IG_ACCESS_TOKEN?: string }
 const IG = "17841445837588967"; // @rewindpyq
 const GRAPH = "https://graph.facebook.com/v23.0";
@@ -86,6 +88,6 @@ export async function publishDue(env: SocialEnv) {
     await env.DB.prepare("UPDATE social_posts SET status = 'posted', media_id = ? WHERE id = ?").bind(String(m.id), p.id).run();
   } catch (e) {
     await env.DB.prepare("UPDATE social_posts SET status = 'failed', error = ? WHERE id = ?").bind((e as Error).message.slice(0, 300), p.id).run();
-    await fetch("https://ntfy.sh/rewind-2cbebe7b0c38", { method: "POST", headers: { Title: "Instagram post failed", Tags: "warning" }, body: `${p.id}: ${(e as Error).message.slice(0, 200)}` }).catch(() => undefined);
+    await ntfy({ headers: { Title: "Instagram post failed", Tags: "warning" }, body: `${p.id}: ${(e as Error).message.slice(0, 200)}` }).catch(() => undefined);
   }
 }

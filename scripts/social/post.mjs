@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 const KEY = (process.env.DATA_SYNC_KEY || "").trim();
-const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
+const NTFY = /^[\w-]{8,64}$/.test((process.env.NTFY_TOPIC || "").trim()) ? `https://ntfy.sh/${(process.env.NTFY_TOPIC || "").trim()}` : ""; // a secret (NTFY_TOPIC): its pushes carry Skip / Publish links
 const HERE = new URL(".", import.meta.url).pathname;
 let SERIES = JSON.parse(readFileSync(`${HERE}series.json`, "utf8"));
 const FONT = (pkg, file) => `node_modules/@fontsource/${pkg}/files/${file}.woff2`;
@@ -163,7 +163,7 @@ async function main() {
     const caption = `${b.caption}\n\n(Photo: AI-generated)`; const when = publishAt();
     const up = await call("/social/upload", { id: b.id, image: readFileSync(file).toString("base64"), caption, publish_at: when });
     // the heads-up on Ritesh's phone: the picture, the time, and a Skip button
-    await fetch(NTFY, { method: "POST", headers: { Title: process.env.NOW === "1" ? "Instagram post going out in ~5 minutes" : "Today's Instagram post (7:30 pm)", Tags: "camera", Attach: up.image, Actions: `view, Skip this post, ${up.skip}` }, body: b.caption.split("\n")[0] });
+    if (NTFY) await fetch(NTFY, { method: "POST", headers: { Title: process.env.NOW === "1" ? "Instagram post going out in ~5 minutes" : "Today's Instagram post (7:30 pm)", Tags: "camera", Attach: up.image, Actions: `view, Skip this post, ${up.skip}` }, body: b.caption.split("\n")[0] });
     console.log(`${b.id}: handed over, goes out at ${when}`);
   }
   await browser.close();

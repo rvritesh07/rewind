@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 20
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       SITE_URL: https://rewindpyq.com
       PREVIEW: ${{ (github.event_name == 'push' || inputs.samples) && '1' || '' }}
       LIST: ${{ github.event_name == 'push' && contains(join(github.event.commits.*.message, ' '), '[list]') && '1' || '' }}

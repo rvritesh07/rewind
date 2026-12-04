@@ -10,8 +10,9 @@ import { readPdfs, type ReadEnv } from "./readpdf";
 import { image as aiImage } from "./image";
 import { publishDue, socialRoute } from "./social";
 import { answerNew, igRoute, igSubscribe } from "./igbot";
+import { setNtfy } from "./ntfy";
 import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
-interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string }
+interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string; NTFY_TOPIC?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BOOLS = ["memory_based", "has_solutions", "published", "has_content", "verified", "active"];
@@ -124,7 +125,7 @@ type Ctx = { waitUntil(p: Promise<unknown>): void };
 export default {
   // every request's D1 reads are counted (see usage.ts) under a label: who asked (x-from) and what for
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
-    const url = new URL(req.url); const raw = env.DB;
+    setNtfy(env.NTFY_TOPIC); const url = new URL(req.url); const raw = env.DB;
     const from = (req.headers.get("x-from") || (req.headers.get("x-sync-key") ? "key" : "open")).replace(/[^a-z0-9:_-]/gi, "").slice(0, 20);
     const t = { tag: `${from}:${url.pathname.replace(/^\//, "").replace(/\//g, ":")}` };
     // Instagram's webhook (src/igbot.ts): answered after the quick 200, so it needs ctx
@@ -135,7 +136,7 @@ export default {
   // every 5 minutes (wrangler.toml): scheduled announcements that are due, the hourly sweep, the R2 mirror, the site check,
   // reading typed PDFs into text
   async scheduled(_c: unknown, env: Env, ctx: Ctx) {
-    const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
+    setNtfy(env.NTFY_TOPIC); const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
     if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
     // the site check, every 10 minutes (src/sitecheck.ts)

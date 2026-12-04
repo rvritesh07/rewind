@@ -27,22 +27,17 @@ jobs:
           B=$(printf '%s' "$B" | tr -d '[:space:]'); echo "== helper key length: ${#B}" >> /tmp/log.txt
           b() { echo "== helper: $1" >> /tmp/log.txt; curl -s -m 30 -G "$2" --data-urlencode "access_token=$B" "${@:3}" | sed "s/$B/[key]/g" | head -c 1200 >> /tmp/log.txt; echo >> /tmp/log.txt; }
           b "me (instagram api)" https://graph.instagram.com/v23.0/me --data-urlencode "fields=user_id,username"
-          b "conversations (instagram api)" https://graph.instagram.com/v23.0/me/conversations --data-urlencode "fields=id,updated_time"
           b "subscribed apps (instagram api)" https://graph.instagram.com/v23.0/me/subscribed_apps
           b "me (facebook api)" https://graph.facebook.com/v23.0/me --data-urlencode "fields=id,name,username,user_id"
           b "account (facebook api)" https://graph.facebook.com/v23.0/$IG --data-urlencode "fields=id,username"
-          b "conversations (facebook api)" https://graph.facebook.com/v23.0/$IG/conversations --data-urlencode "platform=instagram" --data-urlencode "fields=id,updated_time"
           b "subscribed apps (facebook api)" https://graph.facebook.com/v23.0/$IG/subscribed_apps
           b "permissions" https://graph.facebook.com/v23.0/me/permissions
-          M=aWdfZAG1faXRlbToxOklHTWVzc2FnZAUlEOjE3ODQxNDQ1ODM3NTg4OTY3OjM0MDI4MjM2Njg0MTcxMDMwMTI0NDI1OTg1NzAzNDYyNzE3NDMwMDozMzEzNjQ4NzIwNTMwNjIzMzcyOTI1MDA3ODk3NTA2NjExMgZDZD
-          b "message by id" https://graph.facebook.com/v23.0/$M --data-urlencode "fields=id,message,from"
-          b "message by id, plain" https://graph.facebook.com/v23.0/$M
-          b "conversation messages" https://graph.facebook.com/v23.0/$IG/conversations --data-urlencode "platform=instagram" --data-urlencode "fields=participants,messages.limit(3){id,message,from}"
           echo "== posts" >> /tmp/log.txt
           curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/social/list | head -c 2000 >> /tmp/log.txt; echo >> /tmp/log.txt
           b "latest media" https://graph.facebook.com/v23.0/$IG/media --data-urlencode "fields=id,permalink,timestamp" --data-urlencode "limit=3"
-          echo "== helper log (last messages and replies)" >> /tmp/log.txt
-          curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/ig/log | head -c 6000 >> /tmp/log.txt
+          # the helper's log holds students' messages: only counts here (this repository is public)
+          echo "== helper: messages by status" >> /tmp/log.txt
+          curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/ig/log | python3 -c "import json,sys,collections; print(dict(collections.Counter(i['status'] for i in json.load(sys.stdin).get('items',[]))))" >> /tmp/log.txt 2>&1
           cat /tmp/log.txt
       - name: Report to the ig-out branch
         if: always()

@@ -12,7 +12,7 @@ import { sitePost } from "./siteFiles";
 const SITE = (process.env.GUIDE_SITE || "https://rewindpyq.com").replace(/\/$/, ""); // where the links in the notification open
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 const KEY = (process.env.DATA_SYNC_KEY || "").trim();
-const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
+const NTFY = /^[\w-]{8,64}$/.test((process.env.NTFY_TOPIC || "").trim()) ? `https://ntfy.sh/${(process.env.NTFY_TOPIC || "").trim()}` : ""; // a secret (NTFY_TOPIC): its pushes carry Skip / Publish links
 type Row = Record<string, unknown>;
 type Draft = { slug: string; kind: GuideKind; title: string; description: string; subject_id?: string; body_id?: string; data: GuideData; facts: unknown };
 const n = (x: number) => x.toLocaleString("en-IN");
@@ -117,9 +117,9 @@ async function save(d: Draft) {
   await d1Run("INSERT INTO guides (slug, kind, title, description, subject_id, body_id, data) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING",
     [d.slug, d.kind, d.title.slice(0, 200), d.description.slice(0, 300), d.subject_id || null, d.body_id || null, JSON.stringify(d.data)]);
   const go = (act: "publish" | "skip") => `${SITE}/api/guides?slug=${d.slug}&act=${act}&s=${guideSig(d.slug, act)}`;
-  await fetch(NTFY, { method: "POST", headers: { Title: "New guide to check", Tags: "memo", Click: `${SITE}/guides/${d.slug}?k=${guideSig(d.slug, "view")}`,
+  if (NTFY) await fetch(NTFY, { method: "POST", headers: { Title: "New guide to check", Tags: "memo", Click: `${SITE}/guides/${d.slug}?k=${guideSig(d.slug, "view")}`,
     Actions: `view, Preview, ${SITE}/guides/${d.slug}?k=${guideSig(d.slug, "view")}; view, Publish, ${go("publish")}; view, Skip, ${go("skip")}` }, body: d.title }).catch(() => undefined);
-  console.log(`made (pending): ${d.title}\n  ${SITE}/guides/${d.slug}`);
+  console.log(`made (pending): ${d.title}`); // the preview link only goes to the phone (the job logs are public)
 }
 
 async function main() {
@@ -131,7 +131,7 @@ async function main() {
   const bodies = new Set(had.filter((g) => g.kind === "university").map((g) => String(g.body_id)));
   if (process.env.LIST) { // just say what's there (with Ritesh's preview links)
     for (const g of await d1All<{ slug: string; title: string; status: string; data: string }>("SELECT slug, title, status, data FROM guides ORDER BY created_at DESC LIMIT 20"))
-      console.log(`${g.status}: ${g.title}\n  ${SITE}/guides/${g.slug}?k=${guideSig(g.slug, "view")}\n  intro: ${String(JSON.parse(g.data).intro).slice(0, 300)}`);
+      console.log(`${g.status}: ${g.title}\n  ${SITE}/guides/${g.slug}\n  intro: ${String(JSON.parse(g.data).intro).slice(0, 300)}`);
     return;
   }
   const pending = had.length - (await d1All("SELECT slug FROM guides WHERE status <> 'pending'")).length;

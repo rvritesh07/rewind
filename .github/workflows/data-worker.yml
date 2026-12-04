@@ -42,6 +42,11 @@ jobs:
           IG_BOT_TOKEN: ${{ secrets.IG_BOT_TOKEN }}
         run: |
           if [ -n "$IG_BOT_TOKEN" ]; then cd workers/data && printf '%s' "$IG_BOT_TOKEN" | tr -d '[:space:]' | wrangler secret put IG_BOT_TOKEN -c wrangler.toml; else echo "No IG_BOT_TOKEN: the helper uses IG_ACCESS_TOKEN"; fi
+      - name: Give the service the phone-push topic (NTFY_TOPIC; a secret)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -n "$NTFY_TOPIC" ]; then cd workers/data && printf '%s' "$NTFY_TOPIC" | tr -d '[:space:]' | wrangler secret put NTFY_TOPIC -c wrangler.toml; else echo "No NTFY_TOPIC: no phone pushes"; fi
       - name: Report to the data-out branch
         if: always()
         run: |

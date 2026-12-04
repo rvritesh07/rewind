@@ -1,10 +1,10 @@
+import { ntfy } from "./ntfy";
 // The site check, every 10 minutes from this service's own timer (it used to run on GitHub every 30 minutes, which
 // used most of the free GitHub minutes the crawler needs). Opens the main pages and runs the deep check (/api/health:
 // database, a sign-in code, a session, a paper's PDF, email). Two failures in a row → a push to Ritesh's phone (ntfy);
 // when it passes again, "back up". GitHub's own check (.github/workflows/uptime.yml) stays as a backup every 6 hours.
 // The site's workers.dev address: Bot Fight Mode on rewindpyq.com challenges machines, x-site-check lets this through.
 const SITE = "https://rewind-site.rkritesh2580.workers.dev";
-const NTFY = "https://ntfy.sh/rewind-2cbebe7b0c38";
 
 export async function siteCheck(db: D1Database, key: string) {
   const fails: string[] = [];
@@ -29,4 +29,4 @@ export async function siteCheck(db: D1Database, key: string) {
 }
 
 const tell = (title: string, body: string, priority: string, tags: string) =>
-  fetch(NTFY, { method: "POST", headers: { Title: title, Priority: priority, Tags: tags }, body }).catch(() => undefined);
+  ntfy({ headers: { Title: title, Priority: priority, Tags: tags }, body });

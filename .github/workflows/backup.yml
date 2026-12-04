@@ -45,5 +45,5 @@ jobs:
             # rows added between the backup and this check are fine; fewer than 99% means the backup is missing data
             [ "$b" -ge $(( a * 99 / 100 )) ] || bad="$bad $t"
           done
-          [ -z "$bad" ] || { echo "Restore came back short:$bad"; curl -s -H "Title: Rewind backup restore failed" -H "Tags: warning" -d "Tables short:$bad" https://ntfy.sh/rewind-2cbebe7b0c38 >/dev/null; exit 1; }
+          [ -z "$bad" ] || { echo "Restore came back short:$bad"; curl -s -H "Title: Rewind backup restore failed" -H "Tags: warning" -d "Tables short:$bad" "https://ntfy.sh/${{ secrets.NTFY_TOPIC }}" >/dev/null; exit 1; }
           echo "Restore check passed."
