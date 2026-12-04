@@ -1,6 +1,6 @@
 name: Instagram check
 # Report only: do the Instagram keys (IG_ACCESS_TOKEN for posts, IG_BOT_TOKEN for the DM helper) work, which account is it, and may it publish?
-# Never prints a key; writes ids, names and status codes to the ig-out branch.
+# Never prints a key: writes ids, names and status codes to the ig-out branch.
 on:
   workflow_dispatch: {}
   push: { branches: [preview], paths: [.github/workflows/ig-check.yml] }
