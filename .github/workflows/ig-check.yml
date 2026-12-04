@@ -38,6 +38,9 @@ jobs:
           b "message by id" https://graph.facebook.com/v23.0/$M --data-urlencode "fields=id,message,from"
           b "message by id, plain" https://graph.facebook.com/v23.0/$M
           b "conversation messages" https://graph.facebook.com/v23.0/$IG/conversations --data-urlencode "platform=instagram" --data-urlencode "fields=participants,messages.limit(3){id,message,from}"
+          echo "== posts" >> /tmp/log.txt
+          curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/social/list | head -c 2000 >> /tmp/log.txt; echo >> /tmp/log.txt
+          b "latest media" https://graph.facebook.com/v23.0/$IG/media --data-urlencode "fields=id,permalink,timestamp" --data-urlencode "limit=3"
           echo "== helper log (last messages and replies)" >> /tmp/log.txt
           curl -s -m 30 -H "x-sync-key: $(printf '%s' "$K" | tr -d '[:space:]')" https://rewind-data.rkritesh2580.workers.dev/ig/log | head -c 6000 >> /tmp/log.txt
           cat /tmp/log.txt
