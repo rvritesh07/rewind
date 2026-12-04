@@ -6,7 +6,7 @@ on:
   schedule: [{ cron: "5 */4 * * *" }]   # every 4 hours (Gemini's free quota first, then Cloudflare's model): ~1,000 papers a day
   workflow_dispatch:
     inputs:
-      max: { description: "How many Inbox papers to look at", default: "180" }
+      max: { description: "How many Inbox papers to look at", default: "200" }
       dry: { description: "Only report what it would do (changes nothing)", type: boolean, default: false }
 concurrency: { group: ai-review, cancel-in-progress: false }
 jobs:
