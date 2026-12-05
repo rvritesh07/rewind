@@ -1,0 +1,10 @@
+control b0c23453-56f6-4f77-a898-c5d3772baed3: text [] · ai false ()
+control a6e99359-d1b3-4011-aa11-11e09bfbcbee: text [] · ai false ()
+control be07b591-f45a-42cc-a6fa-cf055144de39: text [] · ai false ()
+control ce96b660-101f-4370-a358-ea14976f4e05: text [] · ai false ()
+control: 0 of 4 coaching-site papers caught (they may be the boards' own files, unmarked)
+control (stamped page): ai true (website address 'www.studyhub-papers.com' and Telegram mention at the bottom)
+274 retyped papers have an original to check
+7c008dbc-e03f-43fa-8d43-8e723ea078f5 text: original
+a8920602-7769-47bd-83ed-4da184c55f97 text: original
+done: 2 show the original, 0 keep the retype (another site's mark), 0 couldn't be checked
