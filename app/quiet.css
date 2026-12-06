@@ -399,7 +399,7 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 @media (hover: hover) { .info-toc a:hover { border-color: var(--brand); color: var(--brand) } }
 .info-sec { margin-top: 34px; scroll-margin-top: 84px }
 .info-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
-.info-sec h2::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: linear-gradient(#FFD43B, #FFB020) }
+.info-sec h2::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: #FFD43B }
 .info-sec > p { max-width: 680px; margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-2) }
 .info-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; counter-reset: ic }
 .info-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: 0 1px 0 rgb(14 26 58 / .03), 0 8px 24px -18px rgb(14 26 58 / .25) }
