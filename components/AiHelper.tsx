@@ -101,6 +101,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const [pick, setPick] = useState<{ kind: "paper" | "upload"; id: string; title: string } | null>(null);
   const paperId = pick ? (pick.kind === "paper" ? pick.id : undefined) : pagePaper;
   const t = T[lang]; const [open, setOpen] = useState(false); const [ready, setReady] = useState(false);
+  // the paper page's own "Ask Revi about this paper" button (components/AskRevi.tsx) opens the panel
+  useEffect(() => { const o = () => setOpen(true); addEventListener("revi:open", o); return () => removeEventListener("revi:open", o); }, []);
   const [locked, setLocked] = useState<Pass | null>(null); const [pass, setPass] = useState<Pass | null>(null); // today's free papers (REWARDS on)
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);

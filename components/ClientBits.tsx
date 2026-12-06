@@ -197,7 +197,7 @@ export function PaperThumb({ id, fallback, wide = false, first = false }: { id: 
 export function PaperBar({ label, children }: { label: string; children: React.ReactNode }) {
   const [off, setOff] = useState(false);
   useEffect(() => {
-    const own = document.querySelector(".aside .dl"); if (!own) return;
+    const own = document.querySelector(".rw-side .dl"); if (!own) return;
     const io = new IntersectionObserver(([e]) => setOff(e.isIntersecting)); io.observe(own);
     return () => io.disconnect();
   }, []);

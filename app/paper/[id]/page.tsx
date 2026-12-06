@@ -1,12 +1,13 @@
 import { paperShare } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import AiHelper from "@/components/AiHelper";
+import AskRevi from "@/components/AskRevi";
 import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { d1One } from "@/lib/d1";
 import PaperCard from "@/components/PaperCard";
-import { BackButton, PaperBar, SaveButton } from "@/components/ClientBits";
+import { PaperBar, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
@@ -73,6 +74,9 @@ export default async function PaperPage(
   // below the paper: the other subjects of the same class and year (other years are already in the chips above)
   const seen = new Set([p.subject_id]);const others = sameYear.items.filter((r) => r.id !== p.id && !seen.has(r.subject_id) && seen.add(r.subject_id)).slice(0, 8);
   const hi = lang === "hi";
+  // the subject's own list, and up to four more papers of it (newest first) for the grid below the paper
+  const subjPath = P.path({ body: p.body_id, program: p.program_id, subject: p.subject_id });
+  const more = [...related].sort((a, b) => b.year - a.year).slice(0, 4);
   const report = `mailto:${SITE.support}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
   const dlBtn = (cls: string) => url
     ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
@@ -93,27 +97,26 @@ export default async function PaperPage(
   const SHR = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
 
   return (
-    <main className="wrap">
+    <main className="wrap rw-paper">
       <DownloadGate paper={p.id} file={!!url} lang={lang} />
       <PaperFeedback paper={p.id} lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
-      <div className="ptopbar">
-        <BackButton to={toList({ body: p.body_id, program: p.program_id })} label={hi ? "वापस" : "Back"} />
-        <nav className="crumb" aria-label="Breadcrumb">
-          <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link>›
-          <Link href={toList({ body: p.body_id })}>{shortOf(p) || bodyLabel(lang, p)}</Link>›
-          <Link href={toList({ body: p.body_id, program: p.program_id })}>{loc(lang, p.program, p.program_hi)}</Link>
-        </nav>
-        <ShareButton data={share} hi={hi} className="circ" label={hi ? "शेयर करें" : "Share"}>{SHR}</ShareButton>
-      </div>
-      <div className="phead pcompact"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[shortOf(p) || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
-        {uploader && <p className="upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div></div>
+      <nav className="rw-crumbs" aria-label="Breadcrumb">
+        <Link href="/">{hi ? "होम" : "Home"}</Link><span className="sep" aria-hidden="true">/</span>
+        <Link href={`/papers?category=${p.category_id}`}>{loc(lang, p.category, p.category_hi)}</Link><span className="sep" aria-hidden="true">/</span>
+        <Link href={toList({ body: p.body_id })}>{shortOf(p) || bodyLabel(lang, p)}</Link><span className="sep" aria-hidden="true">/</span>
+        <Link href={toList({ body: p.body_id, program: p.program_id })}>{loc(lang, p.program, p.program_hi)}</Link><span className="sep" aria-hidden="true">/</span>
+        <span aria-current="page">{loc(lang, p.subject, p.subject_hi)} {p.year}</span>
+      </nav>
+      <div className="rw-phead"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[shortOf(p) || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
+        {uploader && <p className="rw-upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div>
+        <ShareButton data={share} hi={hi} className="rw-round" label={hi ? "शेयर करें" : "Share this paper"}>{SHR}</ShareButton></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} b={p.body_id} g={p.program_id} l={classLabel(p.body_short || p.body, loc(lang, p.program, p.program_hi))} />
-      {(older || newer) && <nav className="ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
-        {older ? <Link href={`/paper/${older.id}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link> : <span />}
-        {newer ? <Link href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link> : <span />}
+      {(older || newer) && <nav className="rw-ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
+        {older && <Link className="rw-chip" href={`/paper/${older.id}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link>}
+        {newer && <Link className="rw-chip" href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link>}
       </nav>}
-      <div className="pbody">
+      <div className="rw-playout">
         {content && content.show === "original" && url ? (
           // retyped, but the original has no other website's mark: the original goes in front
           <div className="viewer has-pdf"><AdSlot spot="A" name="Above the paper" /><PdfPages src={url} title={`${paperTitle(p)} question paper`} hi={lang === "hi"} /><AdSlot spot="B" name="Below the paper" /></div>
@@ -131,35 +134,42 @@ export default async function PaperPage(
             <AdSlot spot="B" name="Below the paper" />
           </div>
         ) : null}
-        <aside className="aside">
+        <aside className="rw-side"><div className="rw-card">
           {dlBtn("")}
           <ShareButton data={share} hi={hi} className="btn shr">{SHR}{hi ? "क्लास के साथ शेयर करें" : "Share with your class"}</ShareButton>
           <SaveButton id={p.id} lang={lang} big />
-          <h3>{t.details}</h3>
-          <dl className="dl-list">
-            <dt>{t.exam}</dt><dd>{bodyLabel(lang, p)}</dd><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd>
-            <dt>{t.subject}</dt><dd>{loc(lang, p.subject, p.subject_hi)}{p.subject_code ? ` (${p.subject_code})` : ""}</dd>
-            <dt>{t.year}</dt><dd>{p.year}</dd><dt>{t.session}</dt><dd>{p.variant}</dd><dt>{t.language}</dt><dd>{p.language}</dd>
-            {source && <><dt>{hi ? "स्रोत" : "Source"}</dt><dd>{source}</dd></>}
+          <AskRevi label={hi ? "इस पेपर के बारे में Revi से पूछें" : "Ask Revi about this paper"} />
+          <h3 className="rw-side-h">{t.details}</h3>
+          <dl className="rw-facts">
+            <div><dt>{t.exam}</dt><dd><Link href={toList({ body: p.body_id })}>{bodyLabel(lang, p)}</Link></dd></div>
+            <div><dt>{t.level}</dt><dd>{loc(lang, p.program, p.program_hi)}</dd></div>
+            <div><dt>{t.subject}</dt><dd>{subjPath ? <Link href={subjPath}>{loc(lang, p.subject, p.subject_hi)}</Link> : loc(lang, p.subject, p.subject_hi)}{p.subject_code ? ` (${p.subject_code})` : ""}</dd></div>
+            <div><dt>{t.year}</dt><dd>{p.year}</dd></div><div><dt>{t.session}</dt><dd>{p.variant}</dd></div><div><dt>{t.language}</dt><dd>{p.language}</dd></div>
+            {source && <div><dt>{hi ? "स्रोत" : "Source"}</dt><dd>{source}</dd></div>}
           </dl>
-          {years.length > 0 && <><h3>{t.other}</h3><div className="chips" style={{ flexWrap: "wrap" }}>{years.map((r) => <Link key={r.id} className="yc" href={`/paper/${r.id}`} prefetch={false}>{r.label}</Link>)}</div></>}
-          <Link className="p-report" href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
-          <a className="p-report" href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
+          {years.length > 0 && <><h3 className="rw-side-h">{t.other}</h3><div className="rw-chips sm">{years.map((r) => <Link key={r.id} className="rw-chip" href={`/paper/${r.id}`} prefetch={false}>{r.label}</Link>)}</div></>}
+          <div className="rw-slinks">
+            <Link href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
+            <a href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
+          </div>
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
-        </aside>
+        </div></aside>
       </div>
       {/* the paper in words, for search engines and screen readers: what it is, and (for a PDF) its questions as text */}
-      <section className="section ptext">
-        <h2>{hi ? "इस पेपर के बारे में" : "About this paper"}</h2>
+      <section className="rw-about ptext">
+        <h2 className="rw-h-sm">{hi ? "इस पेपर के बारे में" : "About this paper"}</h2>
         <p>{hi
           ? `${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} का ${p.year} (${p.variant}) का प्रश्न पत्र। ऑनलाइन पढ़ें या PDF फ़्री में डाउनलोड करें।`
           : `${fullAndShort(p)} ${p.program} ${p.subject} question paper from the ${p.year} exam (${p.variant}). Read it online or download the PDF free.`}</p>
         {qtext && <details><summary>{hi ? `इस पेपर के सवाल (${qtext.length})` : `Questions in this paper (${qtext.length})`}</summary>
           <ol>{qtext.map((q, i) => <li key={i}><b>{q.n ? `Q${q.n.replace(/^Q\.?\s*/i, "")}. ` : ""}</b>{q.text}</li>)}</ol></details>}
       </section>
-      {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
-        <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
-        <div className="pgrid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
+      {more.length > 0 && <section className="rw-group"><div className="rw-row-head"><h2>{hi ? `${loc(lang, p.subject, p.subject_hi)} के और पेपर` : `More ${p.subject} papers`}</h2>
+        {subjPath && <Link className="rw-link" href={subjPath}>{hi ? `सभी ${related.length + 1} देखें` : `See all ${related.length + 1}`}</Link>}</div>
+        <div className="pgrid">{more.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true, subject: true }} />)}</div></section>}
+      {others.length > 0 && <section className="rw-group"><div className="rw-row-head"><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2>
+        <Link className="rw-link" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"}</Link></div>
+        <div className="pgrid">{others.slice(0, 4).map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
       <AiHelper paperId={p.id} lang={lang} label={`${paperTitle(p)}`} />
       <PaperBar label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}
