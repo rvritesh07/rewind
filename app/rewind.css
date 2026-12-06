@@ -527,3 +527,81 @@ html[data-ui="sky"] .rw-side .btn:not(.dl):hover { border-color: var(--ink) }
 /* the phone tab bar: the current tab's icon sits in a yellow pill (the logo's yellow), ink on it in both looks */
 html[data-ui="sky"] .bnav, html[data-ui="sky"][data-theme="dark"] .bnav { --pill: var(--sun) }
 html[data-ui="sky"] .bnav a.on svg, html[data-ui="sky"][data-theme="dark"] .bnav a.on svg { color: #16181D }
+
+/* ===== step 8: the other pages share the prototype's page pattern: a big title with a short line under it and its
+   action on the right, then cards (stat cards, a main column beside side cards) ===== */
+html[data-ui="sky"] .rw-page { padding-top: 40px; padding-bottom: 104px }
+.rw-ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px }
+.rw-ph h1 { font: 600 clamp(34px, 4vw, 48px)/1.08 var(--f-body); letter-spacing: -.025em; color: var(--ink) }
+.rw-ph p { margin-top: 12px; max-width: 640px; font-size: 17px; line-height: 1.5; color: var(--ink-2) }
+.rw-ph > .rw-btn, .rw-ph > a.rw-link { flex: none }
+.rw-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px }
+.rw-stats .rw-card { padding: 20px }
+.rw-stats b { display: block; font: 600 32px/1.1 var(--f-body); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums }
+.rw-stats span { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-3) }
+.rw-split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; margin-top: 24px }
+.rw-aside { display: grid; gap: 16px; align-content: start }
+.rw-aside-card { padding: 20px }
+.rw-aside-card h3 { font: 600 17px var(--f-body); color: var(--ink) }
+.rw-aside-card p, .rw-aside-card li { font-size: 15px; line-height: 1.5; color: var(--ink-2) }
+.rw-aside-card ol { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px }
+.rw-note { margin-top: 12px; font-size: 14px; color: var(--ink-3) }
+.rw-page .rw-group { margin-top: 56px }
+.rw-page .rw-group > .rw-muted { margin: 6px 0 16px }
+/* the leaderboard */
+.lb .rw-chips { margin-bottom: 16px }
+.rw-lb-list { list-style: none; margin: 0; padding: 4px 20px }
+.rw-lb-list li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line) }
+.rw-lb-list li:first-child { border-top: 0 }
+.rw-lb-list .rk { flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--surface-2); font: 600 14px var(--f-body); color: var(--ink); font-variant-numeric: tabular-nums }
+.rw-lb-list li:nth-child(-n+3) .rk { background: var(--sun); color: #16181D }
+.rw-lb-list .nm { flex: 1; min-width: 0 }
+.rw-lb-list .nm b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink) }
+.rw-lb-list .nm small { display: block; font-size: 13px; color: var(--ink-3) }
+.rw-lb-list .pts { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
+.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 48px 20px; text-align: center }
+.rw-blank b { font-size: 17px; color: var(--ink) }
+.rw-blank span { font-size: 15px; color: var(--ink-2) }
+.rw-blank .rw-btn { margin-top: 10px }
+html[data-ui="sky"] .rw-aside .lb-me { margin: 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: none }
+.rw-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px }
+.rw-badges li { padding: 20px; display: grid; gap: 4px; justify-items: start }
+.rw-badges .ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--sun-tint); color: var(--ink); margin-bottom: 8px }
+.rw-badges b { font-size: 15px; color: var(--ink) }
+.rw-badges small { font-size: 13.5px; color: var(--ink-3) }
+@media (max-width: 1100px) { .rw-split { grid-template-columns: 1fr } }
+@media (max-width: 720px) {
+  html[data-ui="sky"] .rw-page { padding-top: 24px; padding-bottom: 64px }
+  .rw-ph { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 24px }
+  .rw-ph h1 { font-size: 32px }
+  .rw-ph p { font-size: 16px }
+  .rw-stats, .rw-badges { grid-template-columns: 1fr 1fr; gap: 10px }
+  .rw-stats b { font-size: 26px }
+  .rw-stats .rw-card, .rw-badges li { padding: 16px }
+}
+html[data-ui="sky"] .rw-aside .lb-me .btn { height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none }
+.rw-page .sv-sk { aspect-ratio: 10 / 11; border-radius: 16px; background: var(--surface-2) }
+/* the upload page */
+html[data-ui="sky"] .rw-page.upx { display: block }
+.rw-page .rw-crumbs + .rw-ph { margin-top: 16px }
+.rw-up { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; padding: 24px; align-items: start }
+.rw-up .upx-box { grid-area: auto }
+html[data-ui="sky"] .rw-up .upx-box > * { margin: 0; border: 0; box-shadow: none; background: none; padding: 0 }
+.rw-up-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px }
+.rw-up-steps li { display: grid; gap: 4px; align-content: start; padding: 16px; border-radius: 12px; background: var(--surface-2) }
+.rw-up-steps .n { width: 26px; height: 26px; display: grid; place-items: center; margin-bottom: 8px; border-radius: 7px; background: var(--sun); color: #16181D; font: 600 13px var(--f-body) }
+.rw-up-steps b { font-size: 15px; font-weight: 600; color: var(--ink) }
+.rw-up-steps small { font-size: 13.5px; line-height: 1.4; color: var(--ink-3) }
+.rw-up-hero { flex-direction: row; align-items: center; gap: 16px; margin-top: 16px; padding: 20px 24px; text-decoration: none }
+.rw-up-hero > span { flex: 1 }
+.rw-up-hero b { display: block; font-size: 17px; font-weight: 600 }
+.rw-up-hero small { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-3) }
+.rw-up-hero svg { color: var(--ink-3) }
+.rw-up-hero:hover { border-color: var(--ink) }
+@media (max-width: 1100px) { .rw-up { grid-template-columns: 1fr } }
+@media (max-width: 720px) { .rw-up { padding: 16px } .rw-up-steps { grid-template-columns: 1fr } .rw-up-steps li { grid-template-columns: auto 1fr; column-gap: 12px } .rw-up-steps .n { grid-row: span 2; margin: 0 } }
+/* the request page: the request form, open, in a card */
+.rw-rq { padding: 24px }
+html[data-ui="sky"] .rw-rq .rq { margin: 0; border: 0; padding: 0; background: none; box-shadow: none }
+.rw-aside-card .rw-btn { margin-top: 16px; align-self: flex-start }
+.rw-rq .rq-x { display: none }

@@ -8,13 +8,6 @@ import { useSaved } from "./ClientBits";
 import PaperCard from "./PaperCard";
 import { currentUser } from "@/lib/savedSync";
 
-const EMPTY_ART = <svg className="sv-art" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
-  <path fill="#fff" fillOpacity=".95" d="M48 4h24a4 4 0 0 1 4 4v32l-16-9-16 9V8a4 4 0 0 1 4-4z" />
-  <g fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="1 7"><path d="M60 46v8" /></g>
-  <path fill="#fff" fillOpacity=".95" d="M14 58l12-14h68l12 14v24a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" />
-  <path fill="#141B34" fillOpacity=".07" d="M14 58h26l4 8h32l4-8h26l-12-14H26z" />
-</svg>;
-
 export default function SavedList({ lang }: { lang: Lang }) {
   const t = DICT[lang]; const { ids, ready } = useSaved();
   const [rows, setRows] = useState<Paper[] | null>(null);
@@ -33,18 +26,15 @@ export default function SavedList({ lang }: { lang: Lang }) {
     }, () => setRows(kept()));
   }, [ids, ready]);
   return (
-    <main className="wrap lists">
-      <div className="ptop"><h1>{t.savedTitle}</h1>{rows?.length ? <p className="sub">{t.count(rows.length)}</p> : null}{!signedIn && <Link href="/account?mode=signin&next=/saved" className="sync-link">{t.syncLink}</Link>}</div>
-      <div style={{ marginTop: 20 }}>
-        {rows === null ? <div className="plist" aria-busy="true">{(ids.length ? ids.slice(0, 6) : ["a", "b", "c"]).map((id) => <div key={id} className="sv-sk" />)}</div> : rows.length === 0 ? <div className="sv-none">
-            {/* the info pages' sky strip, with an empty tray and a bookmark waiting to drop in */}
-            <div className="info-art" aria-hidden="true">{EMPTY_ART}</div>
-            <div className="sv-none-b"><h2>{t.savedEmpty}</h2><p>{t.savedEmptySub}</p>
-              <Link href="/papers" className="btn btn-primary sv-cta">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"}</Link></div>
-          </div> : (
-          <div className="pgrid">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} />)}</div>
-        )}
-      </div>
+    <main className="wrap rw-page">
+      <header className="rw-ph">
+        <div><h1>{t.savedTitle}</h1><p>{rows?.length ? `${t.count(rows.length)} ${lang === "hi" ? "सेव" : "saved"}` : lang === "hi" ? "जो पेपर आप सेव करते हैं, वे यहाँ रहते हैं।" : "Papers you save stay here."}</p></div>
+        {!signedIn && <Link href="/account?mode=signin&next=/saved" className="rw-btn line">{t.syncLink}</Link>}
+      </header>
+      {rows === null ? <div className="pgrid" aria-busy="true">{(ids.length ? ids.slice(0, 4) : ["a", "b", "c", "d"]).map((id) => <div key={id} className="sv-sk" />)}</div>
+        : rows.length === 0 ? <div className="rw-card rw-blank"><b>{t.savedEmpty}</b><span>{t.savedEmptySub}</span>
+            <Link href="/papers" className="rw-btn ink">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"}</Link></div>
+        : <div className="pgrid">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} />)}</div>}
     </main>
   );
 }
