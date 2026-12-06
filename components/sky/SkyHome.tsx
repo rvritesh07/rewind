@@ -10,33 +10,19 @@ import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
 import { Suspense } from "react";
 import type { Lang } from "@/lib/i18n";
-import { SITE } from "@/lib/site";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
 import RequestPaper from "@/components/RequestPaper";
 import SkySearch from "./SkySearch";
-import SkyFinder from "./SkyFinder";
+import StepPicker from "./StepPicker";
 import Dither from "./Dither";
 import { PaperThumb } from "../ClientBits";
 import { unstable_cache } from "next/cache";
 import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
-const SHARE_SVG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
-// the two cards' yellow strips: a small white podium (leaderboard) and a paper plane carrying a paper along its trail
-const PODIUM_SVG = <svg className="sky-card-podium" viewBox="0 0 176 100" aria-hidden="true">
-  <path d="M88 4l3.6 7.3 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#16181D" />
-  <g fill="#fff" fillOpacity=".9"><path d="M4 58a8 8 0 0 1 8-8h40v50H4z" /><path d="M60 36a8 8 0 0 1 8-8h40a8 8 0 0 1 8 8v64H60z" /><path d="M124 66h40a8 8 0 0 1 8 8v26h-48z" /></g>
-  <g fill="#141B34" fontFamily="Inter, sans-serif" fontWeight="700" textAnchor="middle"><text x="30" y="80" fontSize="16">2</text><text x="88" y="66" fontSize="18">1</text><text x="146" y="90" fontSize="14">3</text></g>
-</svg>;
-const TRAIL_SVG = <svg className="sky-card-trail" viewBox="0 0 260 110" aria-hidden="true">
-  <path d="M8 96C60 92 92 64 128 62s70 12 112-40" fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="1 9" />
-  <g transform="translate(70 50) rotate(-12)"><rect width="38" height="48" rx="5" fill="#fff" fillOpacity=".95" /><rect x="8" y="10" width="22" height="3" rx="1.5" fill="#C9D3E6" /><rect x="8" y="18" width="18" height="3" rx="1.5" fill="#C9D3E6" /><rect x="8" y="26" width="22" height="3" rx="1.5" fill="#C9D3E6" /><rect x="8" y="34" width="14" height="3" rx="1.5" fill="#C9D3E6" /></g>
-</svg>;
-const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
-
 // The home page: a yellow panel (the logo's colour) with the headline, search and quick links, the newest papers rising
-// from its foot, then the finder and the two cards. The headline and search need no data, so they are sent at once; the
+// from its foot, then the step-by-step finder, recently viewed, and the upload and leaderboard panes. The headline and search need no data, so they are sent at once; the
 // count, sources, covers, quick links and everything below stream in after (each with a placeholder of the same size).
 export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
@@ -134,51 +120,68 @@ async function Chips({ lang }: { lang: Lang }) {
   return <QuickChips popular={popular} label={lang === "hi" ? "लोकप्रिय" : "Popular"} />;
 }
 
-// what's below the hero: the finder, recent papers and the two cards (placeholder: their outline)
+// what's below the hero (placeholder: its outline)
 function LowerHold() {
   return (
-    <section className="sky-sec sky-browse" aria-hidden="true"><div className="wrap">
-      <div className="sky-hold-head"><span className="skl" style={{ width: 300, height: 28, borderRadius: 10 }} /><span className="skl" style={{ width: "min(380px, 70%)", height: 14, marginTop: 12 }} /></div>
-      <div className="skl-card" style={{ height: 190 }} />
-      <div className="skl-card" style={{ height: 72, marginTop: 12 }} />
+    <section className="rw-sec" aria-hidden="true"><div className="wrap">
+      <div className="rw-sec-head"><span className="skl" style={{ width: "min(560px, 80%)", height: 34, borderRadius: 10 }} /></div>
+      <div className="pk-cats">{[0, 1, 2, 3].map((i) => <div key={i} className="skl-card" style={{ height: 250 }} />)}</div>
     </div></section>);
 }
 async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
-  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 1), getLbSummary()]);
-  const total = unpackFacets(packed).reduce((a, f) => a + f.n, 0);
-  const lead = top[0];
+  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 3), getLbSummary()]);
+  const facets = unpackFacets(packed);
+  const total = facets.reduce((a, f) => a + f.n, 0);
+  // under each category tile: its three biggest boards / universities / exams by name
+  const ex: Record<string, string> = {};
+  for (const c of cats) {
+    const by = new Map<string, number>(); const nm = new Map<string, string>();
+    for (const f of facets) if (f.category_id === c.id) { by.set(f.body_id, (by.get(f.body_id) || 0) + f.n); nm.set(f.body_id, f.body_short || f.body); }
+    if (by.size) ex[c.id] = [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => seal(nm.get(id)!, 12)).join(", ");
+  }
+  // this week's top three, then open places (the first one is yours)
+  const rows = [0, 1, 2].map((i) => top[i]);
+  const firstOpen = rows.findIndex((r) => !r);
   return (
     <>
-      <section className="sky-sec sky-browse"><div className="wrap">
-        <div className="sky-head"><div><h2>{hi ? <>कुछ ही टैप में <i>अपना पेपर</i></> : <>Find your paper in <i>a few taps</i></>}</h2><p>{hi ? "पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।" : "Pick where you study, then your board, class and subject."}</p></div>
-          <Link className="sky-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`} →</Link></div>
-        <SkyFinder cats={cats} lang={lang} />
-        <div className="sky-req"><RequestPaper lang={lang} /></div>
-        <RecentStrip lang={lang} />
+      <section className="rw-sec" aria-labelledby="browse-h"><div className="wrap">
+        <div className="rw-sec-head">
+          <h2 id="browse-h">{hi ? <>कुछ ही टैप में अपना पेपर। <span>पहले चुनें कहाँ पढ़ते हैं, फिर बोर्ड, क्लास और विषय।</span></> : <>Find your paper in a few taps. <span>Pick where you study, then your board, class and subject.</span></>}</h2>
+          <Link className="rw-link" href="/papers">{hi ? `सभी ${total.toLocaleString("en-IN")} पेपर देखें` : `See all ${total.toLocaleString("en-IN")} papers`}</Link>
+        </div>
+        <StepPicker cats={cats} lang={lang} ex={ex} />
+        <RequestPaper lang={lang} band />
       </div></section>
 
-      {/* two cards side by side (stacked on phones): a yellow strip with a white drawing on top, then plain words and a button */}
-      <section className="sky-sec sky-pair-sec"><div className="wrap sky-pair">
-        <article className="sky-card">
-          <div className="sky-card-art" aria-hidden="true">{PODIUM_SVG}</div>
-          <div className="sky-card-body">
-            <span className="sky-card-eye">{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</span>
-            <h2>{lead ? (hi ? <>इस हफ़्ते के पेपर हीरो: {lead.name}</> : <>This week&apos;s Paper Hero: {lead.name}</>) : (hi ? <>इस हफ़्ते के पहले पेपर हीरो बनें</> : <>Be this week&apos;s first Paper Hero</>)}</h2>
-            <p>{lead ? (hi ? `${lead.papers} पेपर इस हफ़्ते शेयर किए। आपके एक पेपर से भी जूनियर्स की मदद होती है।` : `${lead.papers} paper${lead.papers > 1 ? "s" : ""} shared this week. Every paper you add helps your juniors.`)
-              : (hi ? "हर अप्रूव्ड पेपर एक पॉइंट है। रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper you upload is one point. The board starts fresh every Monday.")}
+      <RecentStrip lang={lang} />
+
+      <section className="rw-sec" aria-labelledby="comm-h"><div className="wrap">
+        <div className="rw-sec-head">
+          <h2 id="comm-h">{hi ? <>यहाँ का हर पेपर किसी स्टूडेंट ने शेयर किया है। <span>अगले बैच के लिए अपना जोड़ें।</span></> : <>Every paper here was shared by a student. <span>Add yours for next year&apos;s batch.</span></>}</h2>
+        </div>
+        <div className="rw-grid-2">
+          <article className="rw-card rw-pane">
+            <h3>{hi ? "पिछले साल का पेपर अपलोड करें" : <>Upload last year&apos;s paper</>}</h3>
+            <p>{hi ? "फ़ोटो या PDF, किसी भी फ़ोन से। हम उसे सही बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Photos or a PDF from any phone. We file it under the right board, subject and year, with your name on it."}</p>
+            <ol className="rw-ui rw-steps" aria-label={hi ? "अपलोड कैसे होता है" : "How uploading works"}>
+              <li className="done"><span className="n">1</span>{hi ? "हर पेज की फ़ोटो लें, या PDF चुनें" : "Take photos of each page, or pick the PDF"}</li>
+              <li><span className="n">2</span>{hi ? "हम एक-दो दिन में जाँचकर रख देते हैं" : "We check it and file it in a day or two"}</li>
+              <li><span className="n">3</span>{hi ? "पेपर लाइव होता है, आपके नाम से" : "It goes live, credited to you"}</li>
+            </ol>
+            <div className="rw-actions"><Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="rw-btn line">{hi ? "Rewind शेयर करें" : "Share Rewind"}</ShareButton></div>
+          </article>
+          <article className="rw-card rw-pane">
+            <h3>{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</h3>
+            <p>{hi ? "हर अप्रूव्ड अपलोड एक पॉइंट है। बोर्ड हर सोमवार नया शुरू होता है, तो इस हफ़्ते कोई भी टॉप कर सकता है।" : "Every approved upload is one point. The board resets every Monday, so anyone can top it this week."}
               {lbs.students >= 10 && (hi ? ` अब तक ${lbs.students} स्टूडेंट्स ने ${lbs.papers} पेपर शेयर किए।` : ` So far ${lbs.students} students have shared ${lbs.papers} papers.`)}</p>
-            <div className="sky-cta"><Link className="sky-btn dark" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"} →</Link></div>
-          </div>
-        </article>
-        <article className="sky-card">
-          <div className="sky-card-art" aria-hidden="true">{TRAIL_SVG}<span className="sky-card-plane">{PLANE_SVG}</span></div>
-          <div className="sky-card-body">
-            <span className="sky-card-eye">{hi ? "योगदान" : "Contribute"}</span>
-            <h2>{hi ? "पिछले साल का पेपर जूनियर्स के लिए अपलोड करें" : <>Upload last year&apos;s paper for your juniors</>}</h2>
-            <p>{hi ? "फ़ोटो या PDF, कोई भी फ़ोन। हम सही बोर्ड, विषय और साल में रखते हैं — आपके नाम के साथ।" : "Photos or a PDF, from any phone. We file it under the right board, subject and year — credited to you."}</p>
-            <div className="sky-cta"><Link className="sky-btn dark" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="sky-btn line">{SHARE_SVG}{hi ? "शेयर करें" : "Share with friends"}</ShareButton></div>
-          </div>
-        </article>
+            <ol className="rw-ui rw-lb" aria-label={hi ? "इस हफ़्ते के टॉप तीन" : "This week's top three"}>
+              {rows.map((r, i) => r
+                ? <li key={i} className={i === 0 ? "top" : undefined}><span className="rk">{i + 1}</span><span className="nm">{r.name}</span><span className="pts">{hi ? `${r.papers} पेपर` : `${r.papers} paper${r.papers === 1 ? "" : "s"}`}</span></li>
+                : <li key={i} className={i === firstOpen ? "you" : undefined}><span className="rk">{i + 1}</span><span className="nm">{i === firstOpen ? (hi ? "यहाँ आपका नाम" : "Your name here") : (hi ? "खाली" : "Open")}</span><span className="pts">{i === firstOpen ? (hi ? "1 पेपर" : "1 paper") : "0"}</span></li>)}
+            </ol>
+            <div className="rw-actions"><Link className="rw-btn line" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"}</Link></div>
+          </article>
+        </div>
       </div></section>
     </>
   );

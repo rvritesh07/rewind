@@ -7,7 +7,8 @@ import { offerNotify } from "@/lib/push";
 import type { Lang } from "@/lib/i18n";
 
 type Pre = { body?: string; course?: string; semester?: string; subject?: string; year?: string };
-export default function RequestPaper({ lang, pre = {}, open: start = false }: { lang: Lang; pre?: Pre; open?: boolean }) {
+// band: the home page's grey strip (a line of text and a button) in place of the one-line button
+export default function RequestPaper({ lang, pre = {}, open: start = false, band = false }: { lang: Lang; pre?: Pre; open?: boolean; band?: boolean }) {
   const hi = lang === "hi";
   const [open, setOpen] = useState(start); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false); const [err, setErr] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -29,6 +30,9 @@ export default function RequestPaper({ lang, pre = {}, open: start = false }: { 
     setBusy(false); if (!ok) setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); else { setSent(true); offerNotify("request"); }
   };
   if (sent) return <div ref={box} className="rq rq-done" role="status"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
+  if (!open && band) return (
+    <div className="rw-request"><p><b>{hi ? "आपका पेपर नहीं मिला?" : "Can't find your paper?"}</b> {hi ? "बताइए कौन-सा, हम उसे ढूँढकर जोड़ देंगे।" : "Tell us which one and we'll find it and add it."}</p>
+      <button type="button" className="rw-btn line" onClick={() => setOpen(true)}>{hi ? "पेपर रिक्वेस्ट करें" : "Request a paper"}</button></div>);
   if (!open) return (
     <button type="button" className="rq rq-cta" onClick={() => setOpen(true)}>
       <span className="rq-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg></span>

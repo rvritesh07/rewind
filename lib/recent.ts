@@ -9,3 +9,12 @@ export function pushRecent(r: Omit<Recent, "at">) {
 }
 export function writeRecent(list: Recent[]) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12))); } catch {} }
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch {} }
+
+// Recent searches (what was typed in the search box), newest first, kept on this device only
+const QKEY = "rw.searches";
+export function readSearches(): string[] { try { const v = JSON.parse(localStorage.getItem(QKEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } }
+export function pushSearch(q: string) {
+  const t = q.trim().replace(/\s+/g, " ").slice(0, 80); if (t.length < 2) return;
+  try { localStorage.setItem(QKEY, JSON.stringify([t, ...readSearches().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 6))); } catch {}
+}
+export function clearSearches() { try { localStorage.removeItem(QKEY); } catch {} }

@@ -153,3 +153,162 @@ html .out { background: rgba(17, 18, 20, .55); backdrop-filter: blur(6px); -webk
 /* the last gradient: the leaderboard's first-place step, flat (the Plus page's blue is gone from app/plus/plus.css) */
 .lb-podium .p1 .lb-step { background: #FFD43B; color: #16181D }
 .lb-podium .p1 .lb-av { background: #FFD43B; color: #16181D }
+
+/* ===== step 4: home below the hero, and the footer (components/sky/StepPicker.tsx, SkyHome.tsx HomeLower,
+   RecentStrip.tsx, Footer.tsx). Sections with a two-tone heading (the second half muted), cards on white with a
+   hairline, ink buttons, and a dark closing panel with a faint yellow dither. ===== */
+/* the prototype's page width: 1360px with 40px sides (20px on phones), on every page */
+html[data-ui="sky"] .wrap { max-width: 1360px; padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)) }
+@media (max-width: 720px) { html[data-ui="sky"] .wrap { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)) } }
+.rw-sec { padding: 104px 0 }
+.rw-sec + .rw-sec { padding-top: 0 }
+.rw-sec-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; margin-bottom: 36px }
+html[data-ui="sky"] :is(.rw-sec-head, .rw-close-row) h2 { max-width: 22em; margin: 0; font: 600 clamp(26px, 2.8vw, 40px)/1.12 var(--f-body); letter-spacing: -.032em; color: var(--ink) }
+:is(.rw-sec-head, .rw-close-row) h2 span { color: var(--ink-3) }
+.rw-link { flex: none; padding: 0 0 1px; border: 0; background: none; font: 500 15px var(--f-body); color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; cursor: pointer; white-space: nowrap }
+.rw-link:hover { text-decoration-color: currentColor }
+
+/* buttons: ink (main), line (second), sun and ghost-light (on the dark panel) */
+.rw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent; font: 500 15px var(--f-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: transform .15s ease, background-color .15s ease, border-color .15s ease }
+.rw-btn.ink { background: var(--ink); color: var(--bg) }
+.rw-btn.line { background: var(--surface); border-color: var(--line-2); color: var(--ink) }
+.rw-btn.sun { background: #FFD43B; color: #16181D }
+.rw-btn.ghost-light { border-color: rgba(255, 255, 255, .3); color: #fff }
+@media (hover: hover) and (pointer: fine) {
+  .rw-btn:hover { transform: translateY(-1px) }
+  .rw-btn.line:hover { border-color: var(--ink) }
+  .rw-btn.ghost-light:hover { border-color: #fff }
+}
+.rw-btn:active { transform: translateY(1px) scale(.985) }
+.rw-actions { display: flex; gap: 10px; flex-wrap: wrap }
+
+.rw-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease }
+:is(a, button).rw-card:not(:disabled):hover { transform: translateY(-2px); border-color: var(--line-2); box-shadow: 0 14px 28px -18px rgba(22, 24, 29, .22) }
+
+/* the picker: four category tiles, then one list at a time; each answer folds into a line with "Change" */
+.picker { display: grid; gap: 12px }
+.pk-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
+.pk-tile > * { flex: none }
+.pk-tile { min-height: 250px; padding: 28px; text-align: left; font: inherit; cursor: pointer }
+.pk-tile:disabled { cursor: default; opacity: .6 }
+.pk-tile .ic { width: 44px; height: 44px; border-radius: 11px; background: var(--sun-tint); color: var(--ink); display: grid; place-items: center }
+.pk-tile .pk-tt { display: block; margin-top: 22px; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
+.pk-tile .pk-tp { display: block; margin-top: 4px; font-size: 15px; color: var(--ink-2) }
+.pk-tile .foot-row { margin-top: auto; padding-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-3) }
+.pk-tile .foot-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pk-tile .foot-row svg { flex: none; color: var(--ink); transition: transform .15s ease }
+.pk-tile:hover .foot-row svg { transform: translateX(3px) }
+.pk-done { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px }
+.pk-done small { display: block; font-size: 13px; color: var(--ink-3) }
+.pk-done b { font-size: 16px; font-weight: 600 }
+.pk-done .rw-link { font-size: 14px; min-height: 44px }
+.pk-step { scroll-margin: 120px }
+html[data-ui="sky"] .pk-q { margin: 8px 0 14px; font: 600 18px var(--f-body); letter-spacing: -.015em; color: var(--ink) }
+.pk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px }
+.pk-o { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-align: left; font: inherit; color: var(--ink); text-decoration: none; cursor: pointer; transition: border-color .15s ease }
+.pk-o:hover { border-color: var(--ink) }
+.pk-o .ic { flex: none; width: 38px; height: 38px; border-radius: 10px; background: var(--sun-tint); display: grid; place-items: center }
+.pk-o .tx { flex: 1; min-width: 0 }
+.pk-o b { display: block; font-size: 15.5px; font-weight: 600 }
+.pk-o small { display: block; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pk-o .n { margin-left: auto; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap }
+.pk-o.pk-wait { background: var(--surface-2); border-color: transparent; cursor: default }
+.pk-none { padding: 16px 0; color: var(--ink-2) }
+@media (prefers-reduced-motion: no-preference) { .pk-step { animation: rw-fade .26s ease both } }
+@keyframes rw-fade { from { opacity: 0; transform: translateY(6px) } }
+
+/* the request band (RequestPaper band); opened, the form takes its place */
+.rw-request { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 28px; border-radius: 16px; background: var(--surface-2) }
+.rw-request p { margin: 0; color: var(--ink-2) }
+.rw-request p b { color: var(--ink); font-weight: 600 }
+.rw-sec .rq { margin-top: 16px }
+
+/* recently viewed: search chips, then the papers with their first page */
+.rw-recent-q { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px }
+.rw-recent-q > span { margin-right: 4px; font-size: 14px; color: var(--ink-3) }
+.rw-chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; max-width: 100%; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: none; transition: border-color .15s ease, color .15s ease }
+.rw-chip:hover { border-color: var(--ink); color: var(--ink) }
+.rw-chip svg { flex: none; color: var(--ink-3) }
+.rw-pgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
+.rw-pcard { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; color: var(--ink); text-decoration: none; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease }
+.rw-pcard:hover { transform: translateY(-2px); border-color: var(--line-2); box-shadow: 0 14px 28px -18px rgba(22, 24, 29, .22) }
+.rw-pc-pic { position: relative; display: block; aspect-ratio: 480 / 336; overflow: hidden; background: #fff; border-bottom: 1px solid var(--line) }
+.rw-pc-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top }
+.rw-pc-pic .rw-cv-head { height: 100% }
+.rw-pc-t { display: grid; gap: 3px; padding: 14px 16px }
+.rw-pc-t b { font-size: 16px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3 }
+.rw-pc-t small { font-size: 13.5px; color: var(--ink-3) }
+
+/* the two panes: upload steps, and this week's top three */
+.rw-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+.rw-pane { padding: 36px }
+html[data-ui="sky"] .rw-pane h3 { margin: 0; font: 600 23px/1.25 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
+.rw-pane > p { margin: 8px 0 0; max-width: 32em; color: var(--ink-2) }
+.rw-pane .rw-actions { margin-top: auto; padding-top: 28px }
+.rw-ui { list-style: none; margin: 28px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface) }
+.rw-ui li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2) }
+.rw-ui li:last-child { border-bottom: 0 }
+.rw-ui :is(.n, .rk) { width: 28px; height: 28px; border-radius: 7px; background: var(--surface-2); display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--ink) }
+.rw-steps li { grid-template-columns: 28px 1fr }
+.rw-steps li.done .n, .rw-lb li.top .rk, .rw-lb li.you .rk { background: #FFD43B; color: #16181D }
+.rw-lb .nm { color: var(--ink-3) }
+.rw-lb li.top .nm { color: var(--ink); font-weight: 500 }
+.rw-lb li.you { background: var(--sun-tint) }
+.rw-lb li.you .nm { color: var(--ink); font-weight: 500 }
+.rw-lb .pts { font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums }
+
+/* the closing panel (Footer): replaces the old open footer on every page, phones included */
+html[data-ui="sky"] .footer.rw-closing { display: block; margin: 0; padding: 0 16px 16px; border: 0; background: none; font-size: 15px; color: #fff }
+.rw-dark { position: relative; isolation: isolate; overflow: hidden; border-radius: 28px; background: #16181D; color: #fff }
+.rw-dark .rw-dither { color: rgba(255, 210, 63, .2) }
+html[data-theme="dark"] .rw-dark { box-shadow: inset 0 0 0 1px var(--line) } /* the panel is nearly the page colour in the dark look */
+.rw-close-row { display: flex; justify-content: space-between; align-items: end; gap: 40px; padding: 96px 0 72px; border-bottom: 1px solid rgba(255, 255, 255, .14) }
+html[data-ui="sky"] .rw-close-row h2 { max-width: 15em; color: #fff }
+.rw-close-row h2 span { color: rgba(255, 255, 255, .6) }
+.rw-foot { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; padding-top: 56px }
+html[data-ui="sky"] .rw-foot .logo { --ink: #FFD43B; display: inline-flex; align-items: center; gap: 10px; font-size: 1.25rem; color: #fff; text-decoration: none }
+.rw-foot p { margin: 14px 0 0; max-width: 20em; font-size: 15px; color: rgba(255, 255, 255, .7) }
+html[data-ui="sky"] .rw-foot h4 { margin: 0 0 14px; font: 600 14px var(--f-body); letter-spacing: 0; text-transform: none; color: #fff }
+.rw-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px }
+html[data-ui="sky"] .rw-dark a:not(.rw-btn) { color: rgba(255, 255, 255, .72); text-decoration: none }
+html[data-ui="sky"] .rw-dark a:not(.rw-btn):hover { color: #fff }
+.rw-legal { margin-top: 56px; padding: 20px 0 28px; border-top: 1px solid rgba(255, 255, 255, .14); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; font-size: 13px; color: rgba(255, 255, 255, .6) }
+.rw-legal nav { display: flex; flex-wrap: wrap; gap: 8px 20px }
+html[data-ui="sky"] .rw-legal a:not(.rw-btn) { color: rgba(255, 255, 255, .6) }
+
+@media (max-width: 1100px) {
+  .pk-cats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .rw-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .rw-close-row { flex-direction: column; align-items: start }
+  .rw-foot { grid-template-columns: repeat(4, 1fr) }
+  .rw-foot > div:first-child { grid-column: 1 / -1 }
+}
+@media (max-width: 720px) {
+  .rw-sec { padding: 64px 0 }
+  .rw-sec-head { flex-direction: column; align-items: start; gap: 12px; margin-bottom: 24px }
+  .pk-cats { grid-template-columns: 1fr; gap: 10px }
+  .pk-tile { min-height: 0; padding: 18px; display: grid; grid-template-columns: 44px 1fr auto; column-gap: 14px; align-items: center }
+  .pk-tile .ic { grid-row: 1 / span 2 }
+  .pk-tile .pk-tt { margin: 0; font-size: 17px }
+  .pk-tile .pk-tp { grid-column: 2; margin-top: 2px; font-size: 14.5px }
+  .pk-tile .foot-row { grid-row: 1 / span 2; grid-column: 3; margin: 0; padding: 0 }
+  .pk-tile .foot-row > span { display: none }
+  .pk-list { grid-template-columns: 1fr }
+  .pk-done { padding: 12px 16px }
+  .rw-request { flex-direction: column; align-items: start; padding: 20px }
+  .rw-grid-2 { grid-template-columns: 1fr; gap: 12px }
+  .rw-pane { padding: 24px }
+  :is(.rw-pane, .rw-close-row) .rw-actions .rw-btn { flex: 1 }
+  .rw-close-row { padding: 64px 0 48px; gap: 24px }
+  .rw-close-row .rw-actions { width: 100% }
+  .rw-foot { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; padding-top: 40px }
+  .rw-legal { margin-top: 40px }
+  .rw-dark { border-radius: 20px }
+  html[data-ui="sky"] .footer.rw-closing { padding: 0 12px 12px }
+  html[data-ui="sky"] :is(.rw-foot li, .rw-legal nav) a:not(.rw-btn) { display: inline-block; padding: 6px 0 } /* thumb-sized */
+  .rw-foot ul { gap: 2px }
+}
+@media (max-width: 480px) {
+  .rw-pgrid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 72%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 4px; scroll-padding-inline: 20px; scrollbar-width: none }
+  .rw-pgrid li { scroll-snap-align: start }
+}

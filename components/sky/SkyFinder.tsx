@@ -12,28 +12,28 @@ import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
 
 type Key = "category" | "body" | "program" | "session" | "subject" | "year";
-type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; mono?: string; soon?: boolean; n?: number };
+export type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; mono?: string; soon?: boolean; n?: number };
 type Sel = Partial<Record<Key, string>>;
 const ORDER: Key[] = ["category", "body", "program", "session", "subject", "year"];
-const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
+export const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
 const SW = ["/sky/sky-day.webp", "/sky/sky-sunset.webp", "/sky/sky-night.webp"];
 // line icons for the four categories (school boards, entrance exams, universities, government jobs)
-const CAT_KEY = (id: string, name: string) => { const x = `${id} ${name}`.toLowerCase(); return /school|board/.test(x) ? "school" : /entr/.test(x) ? "entrance" : /univ/.test(x) ? "university" : /govt|gov|job/.test(x) ? "govt" : "school"; };
-const ICON: Record<string, string> = {   // rounded line icons (Lucide style)
+export const CAT_KEY = (id: string, name: string) => { const x = `${id} ${name}`.toLowerCase(); return /school|board/.test(x) ? "school" : /entr/.test(x) ? "entrance" : /univ/.test(x) ? "university" : /govt|gov|job/.test(x) ? "govt" : "school"; };
+export const ICON: Record<string, string> = {   // rounded line icons (Lucide style)
   school: "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
   entrance: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4z",
   university: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
   govt: "M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z",
 };
 const CHEV = <span className="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>;
-function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt) {
+export function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt) {
   const m = new Map<string, { o: Opt; n: number }>();
   for (const f of rows) { const k = key(f); const c = m.get(k); if (c) c.n += f.n; else m.set(k, { o: label(f), n: f.n }); }
   return [...m.values()].sort((a, b) => b.n - a.n || a.o.t.localeCompare(b.o.t, undefined, { numeric: true })).map((x) => ({ ...x.o, n: x.n }));
 }
 // "Class 10" before "Class 12", "Semester 2" before "Semester 10": classes and courses read in their natural order
-const natural = (list: Opt[]) => [...list].sort((a, b) => a.t.localeCompare(b.t, undefined, { numeric: true }));
-const count = (n: number | undefined, hi: boolean) => (n ? (hi ? `${n.toLocaleString("en-IN")} पेपर` : `${n.toLocaleString("en-IN")} paper${n === 1 ? "" : "s"}`) : undefined);
+export const natural = (list: Opt[]) => [...list].sort((a, b) => a.t.localeCompare(b.t, undefined, { numeric: true }));
+export const count = (n: number | undefined, hi: boolean) => (n ? (hi ? `${n.toLocaleString("en-IN")} पेपर` : `${n.toLocaleString("en-IN")} paper${n === 1 ? "" : "s"}`) : undefined);
 const initials = (s: string) => (s.replace(/[^A-Za-z0-9 ]/g, "").length <= 5 && !/\s/.test(s) ? s : s.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(of|and|the|for)$/i.test(w)).map((w) => w[0]).join("").slice(0, 4)).toUpperCase();
 
 function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
