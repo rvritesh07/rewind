@@ -5,6 +5,7 @@ import { permanentRedirect, redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
 import QuestionSearch from "@/components/QuestionSearch";
 import SkyFinder from "@/components/sky/SkyFinder";
+import { CAT_KEY, ICON } from "@/lib/catIcons";
 import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
 import { closestToSearch, getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
@@ -69,15 +70,17 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
     ...(description ? { description } : {}), ...(canon ? { alternates: { canonical: canon } } : {}) };
 }
 
-// "Nothing found": a blank paper with a magnifying glass over it, drawn like the other empty screens (white shapes on
-// the sky, one dark detail)
-const NOT_FOUND_ART = <svg className="sv-art" viewBox="0 0 120 92" aria-hidden="true" focusable="false">
-  <g transform="rotate(-6 50 46)"><rect x="26" y="8" width="52" height="68" rx="6" fill="#fff" fillOpacity=".95" />
-    <g fill="#141B34" fillOpacity=".12"><rect x="35" y="20" width="26" height="4" rx="2" /><rect x="35" y="31" width="34" height="3" rx="1.5" /><rect x="35" y="40" width="30" height="3" rx="1.5" /><rect x="35" y="49" width="22" height="3" rx="1.5" /></g></g>
-  <circle cx="78" cy="56" r="17" fill="#fff" fillOpacity=".35" stroke="#fff" strokeWidth="6" />
-  <path d="M90.5 68.5 103 81" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
-  <path d="M73.5 51.5a4.6 4.6 0 1 1 6.4 4.2c-1.3.6-1.9 1.4-1.9 2.8v1" fill="none" stroke="#141B34" strokeWidth="2.6" strokeLinecap="round" /><circle cx="78" cy="64.2" r="1.7" fill="#141B34" />
-</svg>;
+// a card that leads one step on: an icon on yellow, a name, a line under it, and a foot line with an arrow
+const ARROW = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
+const DOC = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4";
+function Tile({ href, icon, title, text, foot }: { href: string; icon: string; title: string; text?: string; foot?: string }) {
+  return (
+    <Link className="rw-card rw-tile" href={href}>
+      <span className="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg></span>
+      <h3>{title}</h3>{text && <p>{text}</p>}
+      <span className="foot-row"><span>{foot}</span>{ARROW}</span>
+    </Link>);
+}
 
 export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const searchParams = await props.searchParams;
@@ -102,10 +105,6 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const nFound = found ?? items.length;const plus = found === undefined && hasMore ? "+" : "";
   const countText = f.q ? (items.length ? (hi ? `${nFound.toLocaleString("en-IN")}${plus} पेपर मिले` : `${nFound.toLocaleString("en-IN")}${plus} paper${nFound === 1 && !plus ? "" : "s"} found`) : "")
     : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
-  // nothing picked yet: offer the busiest boards and classes instead of a random newest-first list
-  const nothing = !Object.values(f).some(Boolean) && page === 1;
-  const popular = nothing ? [...l.facets.reduce((m, x) => { const k = `${x.body_id}|${x.program_id}`; const c = m.get(k); if (c) c.n += x.n; else m.set(k, { body: x.body_id, program: x.program_id, label: ((b, g) => (g.toLowerCase().startsWith(b.toLowerCase()) ? g : `${b} ${g}`))(x.body_short || x.body, loc(l.lang, x.program, x.program_hi)), n: x.n }); return m; }, new Map<string, { body: string; program: string; label: string; n: number }>()).values()]
-    .sort((a, b) => b.n - a.n).slice(0, 10) : [];
   const title = f.q ? `“${f.q}”` : [l.full || l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
   // for search engines: where this list sits (breadcrumbs) and the papers on it
   const crumbs = l.bodyId && !f.q ? [
@@ -127,38 +126,97 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
     return { k, text: text || "…", to: href(next, 1, P) };
   });
 
+  // what this list is: everything, a category, a board, a class / course, or papers (a subject, year, session or search)
+  const view = f.q || f.subject || f.year || f.session ? "papers" : f.program ? "program" : f.body ? "body" : f.category ? "category" : "all";
+  const sum = (rows: Facet[]) => rows.reduce((a, x) => a + x.n, 0);
+  const years = (rows: Facet[]) => { const y = rows.map((x) => x.year).filter(Boolean); if (!y.length) return ""; const a = Math.min(...y), b = Math.max(...y); return a === b ? String(a) : `${a}–${b}`; };
+  const group = <K,>(rows: Facet[], key: (x: Facet) => K) => { const m = new Map<K, Facet[]>(); for (const x of rows) { const k = key(x); const g = m.get(k); if (g) g.push(x); else m.set(k, [x]); } return [...m.entries()]; };
+  const nP = (n: number) => (hi ? `${n.toLocaleString("en-IN")} पेपर` : `${n.toLocaleString("en-IN")} paper${n === 1 ? "" : "s"}`);
+  const catOf = (id: string) => l.cats.find((c) => c.id === id);
+  // a category's boards / universities / exams, biggest first, as tiles
+  const bodyTiles = (cid: string, max = 99) => {
+    const rows = group(l.facets.filter((x) => x.category_id === cid), (x) => x.body_id).map(([id, rs]) => ({ id, rs, n: sum(rs) })).sort((a, b) => b.n - a.n).slice(0, max);
+    const c = catOf(cid); const icon = ICON[CAT_KEY(cid, c?.name || "")];
+    return <div className="rw-grid-3">{rows.map(({ id, rs, n }) => {
+      const x = rs[0]; const progs = group(rs, (r) => r.program_id).map(([, g]) => loc(l.lang, g[0].program, g[0].program_hi));
+      const full = bodyLabel(l.lang, x), short = x.body_short || full;
+      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} title={short} text={full !== short ? full : progs.slice(0, 3).join(", ")} foot={`${nP(n)} · ${years(rs)}`} />;
+    })}</div>;
+  };
+  const kindWord = (cid?: string) => { const k = CAT_KEY(cid || "", catOf(cid || "")?.name || ""); return k === "university" ? (hi ? "यूनिवर्सिटी" : "university") : k === "school" ? (hi ? "बोर्ड" : "board") : (hi ? "परीक्षा" : "exam"); };
+  const inBody = view === "body" || view === "program" ? l.facets.filter((x) => x.body_id === l.bodyId) : [];
+  const progs = group(inBody, (x) => x.program_id).map(([id, rs]) => ({ id, rs, n: sum(rs) })).sort((a, b) => a.rs[0].program.localeCompare(b.rs[0].program, undefined, { numeric: true }));
+  // a board with one class / course goes straight to its subjects
+  const progId = f.program || (view === "body" && progs.length === 1 ? progs[0].id : undefined);
+  const inProg = progId ? inBody.filter((x) => x.program_id === progId) : [];
+  const SEM = /^semester\s*\d+/i;
+  const semGroups = inProg.some((x) => SEM.test(x.variant || "")) ? group(inProg, (x) => (SEM.test(x.variant || "") ? x.variant! : (hi ? "अन्य" : "Other"))).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true })) : [["", inProg] as [string, Facet[]]];
+  const subjTiles = (rows: Facet[]) => <div className="rw-grid-3">{group(rows, (x) => x.subject_id).map(([id, rs]) => ({ id, rs, n: sum(rs) })).sort((a, b) => b.n - a.n).map(({ id, rs, n }) =>
+    <Tile key={id} href={P.path({ body: l.bodyId, program: progId, subject: id }) || href({ body: l.bodyId, program: progId, subject: id })} icon={DOC} title={loc(l.lang, rs[0].subject, rs[0].subject_hi)} text={`${nP(n)} · ${years(rs)}`} />)}</div>;
+  const others = f.subject && f.program ? group(l.facets.filter((x) => x.body_id === l.bodyId && x.program_id === f.program && x.subject_id !== f.subject), (x) => x.subject_id).slice(0, 24) : [];
+  const crumbList: { name: string; to?: string }[] = [{ name: hi ? "होम" : "Home", to: "/" }, { name: hi ? "सभी पेपर" : "All papers", to: "/papers" },
+    ...(l.category && (f.category || l.bodyId) ? [{ name: l.category, to: `/papers?category=${f.category || l.facets.find((x) => x.body_id === l.bodyId)?.category_id}` }] : []),
+    ...crumbs.map((c) => ({ name: c.name, to: c.path || undefined })),
+    ...(f.q ? [{ name: hi ? "खोज" : "Search" }] : [])];
+  if (crumbList.length > 1) delete crumbList[crumbList.length - 1].to; // the page you're on isn't a link
+  const lede = view === "all" ? (hi ? "पहले श्रेणी चुनें, फिर बोर्ड, क्लास और विषय।" : "Pick a category, then your board, class and subject.")
+    : view === "category" ? (hi ? `${nP(total || 0)}। कोई ${kindWord(f.category)} चुनें और उसकी क्लास, विषय और साल देखें।` : `${nP(total || 0)}. Pick a ${kindWord(f.category)} to see its classes, subjects and years.`)
+    : f.q ? countText || (hi ? "इससे मेल खाता कोई पेपर अभी नहीं है।" : "No papers match that yet.")
+    : total ? (hi ? `${years(matching)} के ${nP(total)}। खोलकर पढ़ें या PDF डाउनलोड करें।` : `${nP(total)} from ${years(matching)}. Open one to read it or download the PDF.`) : "";
+
   return (
-    <main className="wrap lists">
+    <main className="wrap rw-list">
       {ld.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
-      <div className="ptop"><h1>{title || (hi ? "पेपर" : "Papers")}</h1></div>
-      <div style={{ margin: "18px 0" }}><BigSearch lang={l.lang} initial={f.q || ""} /></div>
-      <div style={{ marginBottom: 20 }} className="finder-host"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear key={JSON.stringify(f)} /></div>
-      {popular.length > 0 && <div className="popular"><h2>{hi ? "लोकप्रिय" : "Popular"}</h2><div className="pop-chips">{popular.map((x) => <Link key={`${x.body}${x.program}`} className="yc" title={x.label} href={href({ body: x.body, program: x.program }, 1, P)}>{x.label}</Link>)}</div></div>}
-      <div className="rbar"><div className="fchips">{/* the chips above already show the picks: only a typed search gets a chip here, plus one "Clear all" */}
-        {chips.filter((c) => c.k === "q").map((c) => <Link key={c.k} className="fchip" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>)}
-        {chips.length ? <Link className="fclear" href="/papers">{hi ? "सब हटाएँ" : "Clear all"}</Link> : <span>{hi ? "हाल ही में जोड़े गए" : "Recently added"}</span>}</div>{countText && <span className="rcount">{countText}</span>}</div>
+      <nav className="rw-crumbs" aria-label={hi ? "आप कहाँ हैं" : "Breadcrumb"}>{crumbList.map((c, i) => <Fragment key={i}>{i > 0 && <span className="sep" aria-hidden="true">/</span>}{c.to ? <Link href={c.to}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}</Fragment>)}</nav>
+      <div className="rw-head">
+        <div><h1>{view === "all" ? (hi ? "सभी प्रश्न पत्र" : "All question papers") : view === "category" ? (hi ? `${l.category} के पेपर` : `${l.category} papers`) : f.q ? (hi ? `“${f.q}” के पेपर` : `Papers for “${f.q}”`) : `${title} ${hi ? "के पेपर" : "papers"}`}</h1>{lede && <p>{lede}</p>}</div>
+        <div className="rw-mini"><BigSearch lang={l.lang} initial={f.q || ""} /></div>
+      </div>
+
+      {(view === "all" || view === "category") && <>
+        <nav className="rw-chips" aria-label={hi ? "श्रेणियाँ" : "Categories"}>
+          <Link className="rw-chip" href="/papers" aria-current={view === "all" ? "page" : undefined}>{hi ? "सभी" : "All"}</Link>
+          {l.cats.filter((c) => l.facets.some((x) => x.category_id === c.id)).map((c) => <Link key={c.id} className="rw-chip" href={`/papers?category=${c.id}`} aria-current={f.category === c.id ? "page" : undefined}>{loc(l.lang, c.name, c.name_hi)} <span className="n">{sum(l.facets.filter((x) => x.category_id === c.id)).toLocaleString("en-IN")}</span></Link>)}
+        </nav>
+        {view === "category" ? bodyTiles(f.category!) : l.cats.filter((c) => l.facets.some((x) => x.category_id === c.id)).map((c) => (
+          <section key={c.id} className="rw-group">
+            <div className="rw-row-head"><h2>{loc(l.lang, c.name, c.name_hi)}</h2><Link className="rw-link" href={`/papers?category=${c.id}`}>{hi ? "सभी देखें" : `See all ${loc(l.lang, c.name, c.name_hi).toLowerCase()}`}</Link></div>
+            {bodyTiles(c.id, 6)}
+          </section>))}
+      </>}
+
+      {view !== "all" && view !== "category" && <div className="finder-host rw-scope"><SkyFinder cats={l.cats} lang={l.lang} initial={f} withYear closed key={JSON.stringify(f)} /></div>}
+
+      {view === "body" && !progId && <section className="rw-group">{progs.length > 0 && <h2 className="rw-h-sm">{hi ? "क्लास / कोर्स" : "Classes and courses"}</h2>}
+        <div className="rw-grid-3">{progs.map(({ id, rs, n }) => <Tile key={id} href={P.path({ body: l.bodyId, program: id }) || href({ body: l.bodyId, program: id })} icon={ICON[CAT_KEY(rs[0].category_id, catOf(rs[0].category_id)?.name || "")]}
+          title={loc(l.lang, rs[0].program, rs[0].program_hi)} text={hi ? `${new Set(rs.map((x) => x.subject_id)).size} विषय · ${years(rs)}` : `${new Set(rs.map((x) => x.subject_id)).size} subjects · ${years(rs)}`} foot={nP(n)} />)}</div></section>}
+      {progId && view !== "papers" && semGroups.map(([sem, rows]) => <section key={sem || "all"} className="rw-group">{(sem || semGroups.length === 1) && <h2 className="rw-h-sm">{sem || (hi ? "विषय" : "Subjects")}</h2>}{subjTiles(rows)}</section>)}
+
       {shownNotes.map((n) => <div className="note" key={n.id}><b>{n.year}:</b> {loc(l.lang, n.note, n.note_hi)}</div>)}
+      {items.length > 0 && view !== "papers" && <div className="rw-row-head"><h2>{hi ? "हाल ही में जोड़े गए" : "Recently added"}</h2>{countText && <span className="rw-muted">{countText}</span>}</div>}
+      {items.length > 0 && view === "papers" && <div className="rw-filters">{chips.filter((c) => c.k === "q").map((c) => <Link key={c.k} className="rw-chip on" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>)}
+        {countText && !f.q && <span className="rw-muted">{countText}</span>}</div>}
       {items.length ? (
         <>
-          <div className="plist">{items.map((p, i) => <Fragment key={p.id}><PaperCard p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program }} />
-            {p.more ? <Link className="pr-more" href={href({ body: p.body_id, program: p.program_id, subject: p.subject_id, ...(/^main exam$/i.test(p.variant) ? {} : { session: p.variant }) }, 1, P)} prefetch={false}>
-              {hi ? `+${p.more} और साल · ${p.body_short || ""} ${loc(l.lang, p.subject, p.subject_hi)}` : `+${p.more} more year${p.more === 1 ? "" : "s"} · ${p.body_short || ""} ${p.subject}`}<span aria-hidden="true">→</span></Link> : null}</Fragment>)}</div>
-          {(page > 1 || hasMore) && <nav className="pager" aria-label="Pages">
-            {page > 1 && <Link className="btn" href={href(f, page - 1, P)}>← {t.prev}</Link>}
-            {hasMore && <Link className="btn btn-primary" href={href(f, page + 1, P)}>{t.next} →</Link>}
+          <div className="pgrid">{items.map((p, i) => <Fragment key={p.id}><PaperCard p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program, subject: !!f.subject }} />
+            {p.more ? <Link className="pc-more" href={href({ body: p.body_id, program: p.program_id, subject: p.subject_id, ...(/^main exam$/i.test(p.variant) ? {} : { session: p.variant }) }, 1, P)} prefetch={false}>
+              <b>{hi ? `+${p.more} और साल` : `+${p.more} more year${p.more === 1 ? "" : "s"}`}</b><span>{p.body_short || ""} {loc(l.lang, p.subject, p.subject_hi)}</span><span aria-hidden="true">→</span></Link> : null}</Fragment>)}</div>
+          {(page > 1 || hasMore) && <nav className="rw-pager" aria-label="Pages">
+            {page > 1 && <Link className="rw-btn line" href={href(f, page - 1, P)}>← {t.prev}</Link>}
+            {hasMore && <Link className="rw-btn ink" href={href(f, page + 1, P)}>{t.next} →</Link>}
           </nav>}
         </>
-      ) : <div className="nf">
-        {/* like the other empty screens: the sky strip with a drawing (a paper under a magnifying glass, nothing on it) */}
-        <div className="sv-none"><div className="info-art" aria-hidden="true">{NOT_FOUND_ART}</div>
-          <div className="sv-none-b"><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : t.noneSub}</p>
-            {f.q && <Link className="btn btn-primary sv-cta" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div></div>
-        {near.length > 0 && <div className="near"><p className="near-h">{hi ? "सबसे क़रीबी" : "Closest matches"}</p><div className="near-list">
-          {near.map((g) => <Link key={g.id} className="near-a" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}><b>{loc(l.lang, g.subject, g.subject_hi)}</b><small>{((b, pr) => (pr.toLowerCase() === b.toLowerCase() ? b : `${b} · ${pr}`))(g.body_short || g.body, loc(l.lang, g.program, g.program_hi))}</small></Link>)}
-        </div></div>}
-</div>}
+      ) : <>
+        <div className="rw-empty"><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
+          {f.q && <Link className="rw-btn line" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div>
+        {near.length > 0 && <section className="rw-group"><h2 className="rw-h-sm">{hi ? "सबसे क़रीबी" : "Closest matches"}</h2><div className="rw-chips">
+          {near.map((g) => <Link key={g.id} className="rw-chip" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}>{[g.body_short, loc(l.lang, g.subject, g.subject_hi)].filter(Boolean).join(" · ")}</Link>)}
+        </div></section>}
+      </>}
+      {others.length > 0 && <section className="rw-group rw-others"><h2 className="rw-h-sm">{hi ? `${l.program} के दूसरे विषय` : `Other ${l.short || ""} ${l.program} subjects`.replace(/\s+/g, " ")}</h2>
+        <div className="rw-chips">{others.map(([id, rs]) => <Link key={id} className="rw-chip" href={P.path({ body: l.bodyId, program: f.program, subject: id }) || href({ body: l.bodyId, program: f.program, subject: id })}>{loc(l.lang, rs[0].subject, rs[0].subject_hi)}</Link>)}</div></section>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
-      <div style={{ marginTop: 28 }}><RequestPaper lang={l.lang} open={!items.length} pre={{ ...(f.q && !items.length ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
+      <div className="rw-list-req"><RequestPaper lang={l.lang} band={items.length > 0} open={!items.length} pre={{ ...(f.q && !items.length ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
     </main>
   );
 }

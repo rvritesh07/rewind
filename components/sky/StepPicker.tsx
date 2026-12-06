@@ -8,7 +8,8 @@ import type { Category, Facet } from "@/lib/types";
 import { useCatalog } from "@/lib/useCatalog";
 import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
-import { CAT_KEY, ICON, count, isSem, natural, rank, type Opt } from "./SkyFinder";
+import { count, isSem, natural, rank, type Opt } from "./SkyFinder";
+import { CAT_KEY, ICON } from "@/lib/catIcons";
 
 type Step = "body" | "program" | "session" | "subject";
 type Sel = { category?: string; body?: string; program?: string; session?: string };

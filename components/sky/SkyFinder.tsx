@@ -10,6 +10,7 @@ import { useCatalog } from "@/lib/useCatalog";
 import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
+import { CAT_KEY, ICON } from "@/lib/catIcons";
 
 type Key = "category" | "body" | "program" | "session" | "subject" | "year";
 export type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; mono?: string; soon?: boolean; n?: number };
@@ -17,14 +18,6 @@ type Sel = Partial<Record<Key, string>>;
 const ORDER: Key[] = ["category", "body", "program", "session", "subject", "year"];
 export const isSem = (v?: string) => !!v && /^semester\s*\d+/i.test(v);
 const SW = ["/sky/sky-day.webp", "/sky/sky-sunset.webp", "/sky/sky-night.webp"];
-// line icons for the four categories (school boards, entrance exams, universities, government jobs)
-export const CAT_KEY = (id: string, name: string) => { const x = `${id} ${name}`.toLowerCase(); return /school|board/.test(x) ? "school" : /entr/.test(x) ? "entrance" : /univ/.test(x) ? "university" : /govt|gov|job/.test(x) ? "govt" : "school"; };
-export const ICON: Record<string, string> = {   // rounded line icons (Lucide style)
-  school: "M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
-  entrance: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6a6 6 0 1 0 0 12 6 6 0 1 0 0-12zM12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4z",
-  university: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5",
-  govt: "M10 18v-7M14 18v-7M18 18v-7M6 18v-7M3 22h18M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z",
-};
 const CHEV = <span className="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>;
 export function rank(rows: Facet[], key: (f: Facet) => string, label: (f: Facet) => Opt) {
   const m = new Map<string, { o: Opt; n: number }>();
@@ -36,7 +29,7 @@ export const natural = (list: Opt[]) => [...list].sort((a, b) => a.t.localeCompa
 export const count = (n: number | undefined, hi: boolean) => (n ? (hi ? `${n.toLocaleString("en-IN")} पेपर` : `${n.toLocaleString("en-IN")} paper${n === 1 ? "" : "s"}`) : undefined);
 const initials = (s: string) => (s.replace(/[^A-Za-z0-9 ]/g, "").length <= 5 && !/\s/.test(s) ? s : s.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w) && !/^(of|and|the|for)$/i.test(w)).map((w) => w[0]).join("").slice(0, 4)).toUpperCase();
 
-function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
+function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false, closed = false }: { facets: Facet[] | PackedFacets; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean; closed?: boolean }) {
   const facets = useMemo(() => unpackFacets(packed), [packed]);
   const router = useRouter(); const hi = lang === "hi";
   const [busy, startNav] = useTransition();
@@ -50,7 +43,9 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
   });
   // On the papers page the finder is rebuilt after every pick (the URL changed); open the next unanswered box so the
   // flow carries on where the student left off. A finished choice (subject picked) or a search starts closed.
+  // closed: the list pages show the next step as tiles, so the row of chips starts shut
   const [open, setOpen] = useState<Key | null>(() => {
+    if (closed) return null;
     if (!initial || (!initial.category && !initial.body && !initial.q)) return "category";
     if (initial.subject || (initial.q && !initial.body && !initial.category)) return null;
     if (!initial.body) return "body"; if (!initial.program) return "program"; return "subject";
@@ -148,7 +143,7 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false 
 
 // The finder waits for the catalog (fetched after the page shows, unless the server handed it in) and then starts,
 // so its first state is worked out from the real data. Until then a same-size placeholder keeps the layout still.
-export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | null; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean }) {
+export default function SkyFinder(props: { facets?: Facet[] | PackedFacets | null; cats: Category[]; lang: Lang; initial?: Filters; withYear?: boolean; closed?: boolean }) {
   const facets = useCatalog(props.facets);
   if (!facets) { // the same shape as the finder will have, so nothing jumps when it arrives
     const f = props.initial || {}; const picked = [f.category || f.body, f.body, f.program, f.session, f.subject].filter(Boolean).length;

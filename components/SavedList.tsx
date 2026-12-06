@@ -42,7 +42,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
             <div className="sv-none-b"><h2>{t.savedEmpty}</h2><p>{t.savedEmptySub}</p>
               <Link href="/papers" className="btn btn-primary sv-cta">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"}</Link></div>
           </div> : (
-          <div className="plist">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} save />)}</div>
+          <div className="pgrid">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} />)}</div>
         )}
       </div>
     </main>

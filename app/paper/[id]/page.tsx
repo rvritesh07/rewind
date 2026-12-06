@@ -159,7 +159,7 @@ export default async function PaperPage(
       </section>
       {others.length > 0 && <section className="section"><div className="sec-head"><div><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2></div>
         <Link className="more" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"} →</Link></div>
-        <div className="plist">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
+        <div className="pgrid">{others.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true }} />)}</div></section>}
       <AiHelper paperId={p.id} lang={lang} label={`${paperTitle(p)}`} />
       <PaperBar label={hi ? "पेपर" : "Paper actions"}>
         {dlBtn("sm")}
