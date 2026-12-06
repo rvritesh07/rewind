@@ -11,8 +11,8 @@
 .pc-card { position: relative; width: min(370px, 100%); padding: 8px 26px 18px; border-radius: 28px; background: var(--surface); color: var(--ink); text-align: center; display: grid; justify-items: center; gap: 6px; box-shadow: 0 30px 80px -20px rgb(8 14 34 / .6); animation: pc-card .5s cubic-bezier(.2, 1.3, .4, 1) both }
 /* the student's own photo inside the Plus ring (the same sun → blue → sky ring as in the menu), with a tick */
 .pc-me { position: relative; width: 122px; height: 122px; margin: 26px 0 10px; display: grid; place-items: center; animation: pc-pop .6s cubic-bezier(.2, 1.6, .4, 1) .05s both }
-.pc-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) }
-.pc-pic { position: relative; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #2F6BEA; color: #fff; font: 700 38px var(--f-body); box-shadow: 0 0 0 3.5px var(--surface) }
+.pc-ring { position: absolute; inset: 0; border-radius: 50%; background: #FFD43B }
+.pc-pic { position: relative; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #16181D; color: #FFD43B; font: 700 38px var(--f-body); box-shadow: 0 0 0 3.5px var(--surface) }
 .pc-pic img { width: 100%; height: 100%; object-fit: cover }
 .pc-ok { position: absolute; right: -2px; bottom: 2px; width: 34px; height: 34px; animation: pc-pop .45s cubic-bezier(.2, 1.6, .4, 1) .35s both }
 .pc-chip { margin: 0 0 2px !important }

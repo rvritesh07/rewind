@@ -8,10 +8,9 @@
 .px-hero h1 { margin: 0; font-size: clamp(28px, 7vw, 40px); line-height: 1.08; letter-spacing: -.025em }
 .px-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
 .px-chips li { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font: 600 13px var(--f-body); color: var(--ink) }
-.px-chips svg { width: 14px; height: 14px; color: #2F6BEA }
+.px-chips svg { width: 14px; height: 14px; color: var(--ink) }
 
-.px-status { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; border: 1.5px solid transparent;
-  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, #9FD0FF, #2F6BEA 55%, #FFD43B) border-box }
+.px-status { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; border: 1.5px solid var(--ink); background: var(--surface) }
 .px-status .plus-chip { margin: 0 }
 .px-status b { display: block; font-size: 15px } .px-status small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px }
 
@@ -20,13 +19,12 @@
 .plan { position: relative; display: grid; justify-items: start; gap: 4px; padding: 14px 14px 16px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--surface);
   text-align: left; color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, box-shadow .15s, transform .12s }
 .plan:active { transform: scale(.98) }
-.plan.on { border-color: transparent; background: linear-gradient(color-mix(in srgb, #2F6BEA 5%, var(--surface)), color-mix(in srgb, #2F6BEA 5%, var(--surface))) padding-box, linear-gradient(120deg, #9FD0FF, #2F6BEA 55%, #FFC928) border-box;
-  box-shadow: 0 10px 24px -14px rgb(47 107 234 / .55) }
+.plan.on { border-color: var(--ink); background: var(--surface) }
 .plan-tick { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); color: #fff }
-.plan.on .plan-tick { border-color: #2F6BEA; background: #2F6BEA }
+.plan.on .plan-tick { border-color: var(--ink); background: var(--ink); color: var(--bg) }
 .plan-tick svg { width: 14px; height: 14px }
 .plan-tag { font: 600 11.5px var(--f-body); background: color-mix(in srgb, #FFD43B 40%, var(--surface)); color: #6B4E00; padding: 3px 9px; border-radius: 99px }
-.plan-tag.on { background: color-mix(in srgb, #2F6BEA 14%, var(--surface)); color: #1E4FD8 }
+.plan-tag.on { background: var(--ink); color: var(--bg) }
 .plan-tag.ghost { background: var(--surface-2); color: var(--ink-2) }
 .plan-name { margin-top: 6px; font-size: 15px; font-weight: 600 }
 .plan-price { display: flex; align-items: baseline; gap: 3px; flex-wrap: wrap }
@@ -36,7 +34,7 @@
 .plan-go:active:not(:disabled) { transform: scale(.98) }
 .plan-go:disabled { opacity: .55; cursor: default }
 .plan-go[aria-busy="true"] { opacity: .8 }
-.plan-go.cur { background: transparent; color: #2F6BEA; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #2F6BEA 45%, transparent); cursor: default }
+.plan-go.cur { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: default }
 .plan-note { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--ink-3) }
 .px-msg { margin: 14px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); font-size: 14px; color: var(--ink-2) }
 
@@ -45,7 +43,7 @@
 .px-perks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden }
 .px-perks li { display: flex; gap: 14px; align-items: flex-start; padding: 15px 18px } .px-perks li + li { border-top: 1px solid var(--line) }
 .px-perks b { display: block; font-size: 15px } .px-perks small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.45 }
-.px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, #2F6BEA 12%, var(--surface)); color: #2F6BEA }
+.px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sun-tint); color: var(--ink) }
 .px-fine { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.6 }
 
 /* after the UPI app: "Checking your payment…", then "Payment failed" with Try again (a card over the page) */
@@ -53,7 +51,7 @@
 .px-check-card { width: min(100%, 360px); display: grid; justify-items: center; gap: 6px; padding: 28px 24px 22px; border-radius: 24px; background: var(--surface); text-align: center; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .4) }
 .px-check-card h2 { margin: 10px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
 .px-check-card p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2) }
-.px-spin { width: 44px; height: 44px; border-radius: 50%; border: 3.5px solid var(--surface-2); border-top-color: #2F6BEA; animation: pxc-spin .8s linear infinite }
+.px-spin { width: 44px; height: 44px; border-radius: 50%; border: 3.5px solid var(--surface-2); border-top-color: var(--ink); animation: pxc-spin .8s linear infinite }
 .px-fail { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #FDECEA; color: #C4320A }
 :root[data-theme="dark"] .px-fail { background: rgb(196 50 10 / .2); color: #FF8A70 }
 .px-check-acts { width: 100%; display: grid; gap: 4px; margin-top: 14px }

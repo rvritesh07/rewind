@@ -141,3 +141,15 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 /* narrow phones: two popular links, never cut short */
 @media (max-width: 480px) { html[data-ui="sky"] .rw-copy .sky-quick a { max-width: none } html[data-ui="sky"] .rw-copy .sky-quick a:nth-of-type(n+3) { display: none } }
 @media (max-width: 370px) { html[data-ui="sky"] .rw-copy .sky-quick::before { display: none } }
+
+/* ===== step 3: no sky left. Every strip that showed the sky photo (the home page's two cards, the info pages' banner,
+   Saved and "not found", Plus) is the logo yellow behind the same white drawings. They stay yellow in the dark look,
+   like the hero. ===== */
+html[data-ui="sky"] :is(.sky-card-art, .info-art) { background: #FFD43B }
+/* the cards' frames: a hairline instead of the soft blue shadow */
+html[data-ui="sky"] .sky-card { background: var(--surface); border: 1px solid var(--line); box-shadow: none }
+/* "Rewind is down" (components/Outage): the page dimmed, no sky photo */
+html .out { background: rgba(17, 18, 20, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px) }
+/* the last gradient: the leaderboard's first-place step, flat (the Plus page's blue is gone from app/plus/plus.css) */
+.lb-podium .p1 .lb-step { background: #FFD43B; color: #16181D }
+.lb-podium .p1 .lb-av { background: #FFD43B; color: #16181D }

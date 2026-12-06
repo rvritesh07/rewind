@@ -68,7 +68,7 @@ export default function PlusPlans() {
       if (!r.ok || !o.order || !window.Razorpay) throw new Error(o.error || "Payments are busy. Please try again.");
       const rzp = new window.Razorpay({
         key: o.key, order_id: o.order, amount: o.amount, currency: "INR", name: o.name, description: `Plus · ${o.plan}`,
-        prefill: { email: me.email }, theme: { color: "#2F6BEA" },
+        prefill: { email: me.email }, theme: { color: "#16181D" },
         // closed without finishing: it may still have gone through (or been declined) in the UPI app, so look before giving up
         modal: { ondismiss: () => void poll(true) },
         handler: async (p: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {

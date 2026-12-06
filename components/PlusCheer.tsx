@@ -8,7 +8,7 @@ import { usePlus } from "@/lib/plusClient";
 import "./plus-cheer.css";
 
 const KEY = "rw_plus_cheer";
-const COLORS = ["#FFD43B", "#2F6BEA", "#9FD0FF", "#FFB020", "#FFFFFF", "#4F8DFF"];
+const COLORS = ["#FFD43B", "#16181D", "#FFE27A", "#FFB020", "#FFFFFF", "#3A3115"];
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 // a little seeded random, so the pattern is the same every time (and no layout jumps between renders)
@@ -67,7 +67,7 @@ export default function PlusCheer() {
         <span className="pc-me" aria-hidden="true">
           <span className="pc-ring" />
           <span className="pc-pic">{me?.pic ? <img src={me.pic} alt="" referrerPolicy="no-referrer" /> : me?.ini}</span>
-          <svg className="pc-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2F6BEA" stroke="#fff" strokeWidth="2" /><path className="pc-tick" d="M7.5 12.3l3 3 6-6.6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg className="pc-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#16181D" stroke="#fff" strokeWidth="2" /><path className="pc-tick" d="M7.5 12.3l3 3 6-6.6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
         <span className="plus-chip pc-chip">Plus</span>
         <h2 id="pc-h">You&apos;re on Plus!</h2>

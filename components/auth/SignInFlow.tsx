@@ -7,7 +7,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
-import AuthSky from "./AuthSky";
 import { setStepBack } from "../ClientBits";
 import { toast } from "../StatusBox";
 import type { auth } from "@/lib/authClient";
@@ -262,7 +261,6 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
 
   return (
     <div className={`si ${admin ? "si-admin" : ""}`}>
-      {!admin && <AuthSky />}
       <section className="si-card">
         {admin && <span className="si-logo sm"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
         <div key={step} className={`si-step ${dir}`}>{body}</div>

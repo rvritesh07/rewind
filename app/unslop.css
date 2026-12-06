@@ -91,7 +91,6 @@ html[data-ui="sky"] .btn:active { transform: scale(.98) }
 
 /* ---------- layout ---------- */
 /* sign-in: just the form */
-html[data-ui="sky"] .si-art { display: none !important }
 html[data-ui="sky"] .acct2::before { display: none }
 html[data-ui="sky"] .acct2 { padding-top: 32px !important }
 html[data-ui="sky"] :is(.si-card, .ac-card) { box-shadow: none }

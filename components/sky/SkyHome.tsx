@@ -23,9 +23,9 @@ import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
 const SHARE_SVG = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>;
-// the two cards' sky strips: a small frosted podium (leaderboard) and a paper plane carrying a paper along its trail
+// the two cards' yellow strips: a small white podium (leaderboard) and a paper plane carrying a paper along its trail
 const PODIUM_SVG = <svg className="sky-card-podium" viewBox="0 0 176 100" aria-hidden="true">
-  <path d="M88 4l3.6 7.3 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#FFD43B" />
+  <path d="M88 4l3.6 7.3 8 1.2-5.8 5.6 1.4 8-7.2-3.8-7.2 3.8 1.4-8-5.8-5.6 8-1.2z" fill="#16181D" />
   <g fill="#fff" fillOpacity=".9"><path d="M4 58a8 8 0 0 1 8-8h40v50H4z" /><path d="M60 36a8 8 0 0 1 8-8h40a8 8 0 0 1 8 8v64H60z" /><path d="M124 66h40a8 8 0 0 1 8 8v26h-48z" /></g>
   <g fill="#141B34" fontFamily="Inter, sans-serif" fontWeight="700" textAnchor="middle"><text x="30" y="80" fontSize="16">2</text><text x="88" y="66" fontSize="18">1</text><text x="146" y="90" fontSize="14">3</text></g>
 </svg>;
@@ -157,7 +157,7 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
         <RecentStrip lang={lang} />
       </div></section>
 
-      {/* two cards side by side (stacked on phones): a strip of the page's own sky on top, then plain words and a button */}
+      {/* two cards side by side (stacked on phones): a yellow strip with a white drawing on top, then plain words and a button */}
       <section className="sky-sec sky-pair-sec"><div className="wrap sky-pair">
         <article className="sky-card">
           <div className="sky-card-art" aria-hidden="true">{PODIUM_SVG}</div>

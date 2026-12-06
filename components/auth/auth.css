@@ -4,21 +4,6 @@
 .si.si-admin { width: min(440px, 100%) }
 @media (min-width: 860px) { .si:not(.si-admin) { grid-template-columns: 0.95fr 1fr } }
 
-/* left: Rewind's sky, alive — the same scene as the home page, following the time of day (day / sunset / night) */
-.si-art { position: relative; display: none; overflow: hidden; min-height: 560px; background: #9fd0ff }
-@media (min-width: 860px) { .si-art { display: block } }
-.si-pan { position: absolute; top: 0; bottom: 0; left: 0; width: 160%; background: url(/sky/sky-day.webp) left center / cover no-repeat; animation: si-pan 80s ease-in-out infinite alternate; will-change: transform }
-:root[data-sky="sunset"] .si-pan { background-image: url(/sky/sky-sunset.webp) }
-:root[data-sky="night"] .si-pan { background-image: url(/sky/sky-night.webp) }
-@keyframes si-pan { to { transform: translateX(-37.5%) } }
-.si-meadow, .si-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; width: 100% }
-.si-meadow { left: -40%; right: -40%; width: auto; background: url(/sky/meadow-day.webp) center bottom / cover no-repeat; transition: opacity .6s }
-:root[data-sky="sunset"] .si-meadow { background-image: url(/sky/meadow-sunset.webp) }
-:root[data-sky="night"] .si-meadow { background-image: url(/sky/meadow-night.webp) }
-.si-grass { display: block; opacity: 0; transition: opacity .6s }
-.si-grass.on { opacity: 1 } .si-grass.on ~ .si-meadow, .si-art:has(.si-grass.on) .si-meadow { opacity: 0 }
-@media (prefers-reduced-motion: reduce) { .si-pan { animation: none } }
-
 /* right: the form */
 .si-card { position: relative; padding: 34px clamp(20px, 5vw, 44px) 28px; display: grid; align-content: center; min-height: 540px }
 .si-admin .si-card { min-height: 0 }
