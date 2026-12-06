@@ -1,6 +1,7 @@
 "use client";
-// Header menu: account (sign in / signed-in details / sign out), saved papers, upload, and preferences
-// (language, appearance). Dropdown on laptops, bottom sheet on phones.
+// Header menu: account (sign in / signed-in details / sign out), Plus, the categories (phones), the site's pages,
+// preferences (notifications, language, dark mode), installing the app and the site's own links. A drawer from the
+// right edge with a gap around it on computers, the whole height on phones (swiped right to close).
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "@/components/Link";
@@ -18,11 +19,14 @@ import { SITE_SHARE } from "@/lib/share";
 import { usePlus } from "@/lib/plusClient";
 import PlusCheer from "./PlusCheer";
 import { InfoLink, siteInfo, siteNote } from "./SiteInfo";
+import type { Category } from "@/lib/types";
+import { loc } from "@/lib/util";
+import { CAT_KEY, ICON } from "@/lib/catIcons";
 
 
 const T = {
-  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "Create account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", out: "Sign out", synced: "Synced" },
-  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", out: "साइन आउट", synced: "सिंक" },
+  en: { menu: "Menu", close: "Close menu", hi: "Hi there", guest: "Sign in to keep your saved papers on every device.", signin: "Sign in", create: "Create account", account: "My account", saved: "Saved papers", upload: "Upload a paper", browse: "Browse all papers", share: "Share Rewind with friends", install: "Install the Rewind app", instSub: "One tap from your home screen. Saved papers open offline.", instBtn: "Install", iosHint: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", otherHint: "Open your browser menu (⋮ at the top right) and tap “Install app” or “Add to Home screen”.", lb: "Leaderboard", lbNew: "New", support: "Support Rewind", prefs: "Preferences", out: "Sign out", synced: "Synced", request: "Request a paper", guides: "Guides" },
+  hi: { menu: "मेन्यू", close: "मेन्यू बंद करें", hi: "नमस्ते", guest: "साइन इन करें, ताकि सेव पेपर हर डिवाइस पर मिलें।", signin: "साइन इन", create: "अकाउंट बनाएँ", account: "मेरा अकाउंट", saved: "सेव किए पेपर", upload: "पेपर अपलोड करें", browse: "सभी पेपर देखें", share: "दोस्तों के साथ शेयर करें", install: "Rewind ऐप इंस्टॉल करें", instSub: "होम स्क्रीन से एक टैप में खुलेगा। सेव पेपर बिना इंटरनेट भी खुलेंगे।", instBtn: "इंस्टॉल", iosHint: "iPhone पर: Safari में नीचे Share बटन दबाएँ, फिर “Add to Home Screen”।", otherHint: "ब्राउज़र मेन्यू (ऊपर दाईं ओर ⋮) खोलें और “Install app” या “Add to Home screen” दबाएँ।", lb: "लीडरबोर्ड", lbNew: "नया", support: "Rewind को सपोर्ट करें", prefs: "सेटिंग्स", out: "साइन आउट", synced: "सिंक", request: "पेपर का अनुरोध करें", guides: "गाइड" },
 };
 
 const I = {
@@ -40,15 +44,16 @@ const I = {
   heart: <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0z" /><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></>,
   chev: <path d="m9 6 6 6-6 6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  guide: <><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z" /><path d="M8 7h6" /></>,
   dl: <><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M12 7v7m0 0-3-3m3 3 3-3M10 18h4" /></>,
 };
 const Ic = ({ d }: { d: React.JSX.Element }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>;
 
-export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; i?: string } | null }) {
+export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a?: string; i?: string } | null; cats?: Category[] }) {
   const t = T[lang]; const path = usePathname();
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<User | null | undefined>(undefined);
-  const [pos, setPos] = useState<{ top: number; right: number }>({ top: 64, right: 16 });
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [canInstall, setCanInstall] = useState(false); const [ios, setIos] = useState(false); const [installed, setInstalled] = useState(true); const [tip, setTip] = useState<"" | "ios" | "other">("");
@@ -65,7 +70,6 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     setTip((x) => (x ? "" : ios ? "ios" : "other"));
   };
   const btn = useRef<HTMLButtonElement>(null); const panel = useRef<HTMLDivElement>(null); const scrim = useRef<HTMLDivElement>(null);
-  // phones: a drawer from the left edge (where the menu button is), swiped back to close
 
   useEffect(() => {
     const sb = supabase(); if (!sb) { setUser(null); return; } startSync();
@@ -73,13 +77,7 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
     return () => sub.subscription.unsubscribe();
   }, []);
-  useEffect(() => { // the panel lives on <body> (the sticky header would trap a fixed panel), so place it under the button
-    if (!open) return;
-    const place = () => { const r = btn.current?.getBoundingClientRect(); if (r) setPos({ top: Math.round(r.bottom + 10), right: Math.max(8, Math.round(window.innerWidth - r.right)) }); };
-    place(); window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true });
-    return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place); };
-  }, [open]);
-  const { close: glide } = useSheetDrag(panel, panel, () => setOpen(false), open, () => scrim.current, "left");
+  const { close: glide } = useSheetDrag(panel, panel, () => setOpen(false), open, () => scrim.current, "right");
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;
@@ -118,53 +116,48 @@ export default function UserMenu({ lang, me }: { lang: Lang; me?: { a?: string; 
       <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-label={plus ? `${t.account} · Plus` : t.account}>{av}</Link>
       {ready && plus && createPortal(<PlusCheer />, document.body)}
       {ready && createPortal(<>
-      {open && <div ref={scrim} className="um-scrim" aria-hidden="true" onClick={glide} />}
-      <div ref={panel} className={`um-panel${open ? " open" : ""}`} role="dialog" aria-modal="false" aria-label={t.menu} hidden={!open} style={{ top: pos.top, right: pos.right }}>
-        <span className="um-grip" aria-hidden="true" />
-        <div className="um-head">
-          {user ? (
-            <Link href="/account" className="um-me">
-              <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
-              <span className="um-who"><b><span className="um-name">{name}</span>{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span>
-            </Link>
-          ) : (
-            <div className="um-guest">
-              <span className="um-av lg ghost"><Ic d={I.user} /></span>
-              <div><b>{t.hi}</b><p>{t.guest}</p></div>
-              <Link href={`/account?mode=signin${path && path !== "/" && !path.startsWith("/account") ? `&next=${encodeURIComponent(path)}` : ""}`} className="um-signin">{t.signin}</Link>
-              <Link href={`/account?mode=signup${path && path !== "/" && !path.startsWith("/account") ? `&next=${encodeURIComponent(path)}` : ""}`} className="um-create">{t.create}</Link>
-            </div>
-          )}
-          <div className="um-tools">
-            <button type="button" className="um-x" aria-label={t.close} onClick={glide}><Ic d={I.x} /></button>
+      {open && <div ref={scrim} className="rw-scrim" aria-hidden="true" onClick={glide} />}
+      <div ref={panel} className={`rw-dr${open ? " open" : ""}`} role="dialog" aria-modal="true" aria-label={t.menu} hidden={!open}>
+        <div className="rw-dr-head"><b>{user && name ? `${lang === "hi" ? "नमस्ते" : "Hi"}, ${name.split(" ")[0]}` : t.hi}</b>
+          <button type="button" className="rw-round" aria-label={t.close} onClick={glide}><Ic d={I.x} /></button></div>
+        {user ? (
+          <Link href="/account" className="rw-dr-me">
+            <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+            <span><b>{name}{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span><Ic d={I.chev} />
+          </Link>
+        ) : <>
+          <p className="rw-dr-sub">{t.guest}</p>
+          <div className="rw-dr-two">
+            <Link href={`/account?mode=signin${path && path !== "/" && !path.startsWith("/account") ? `&next=${encodeURIComponent(path)}` : ""}`} className="rw-btn ink">{t.signin}</Link>
+            <Link href={`/account?mode=signup${path && path !== "/" && !path.startsWith("/account") ? `&next=${encodeURIComponent(path)}` : ""}`} className="rw-btn line">{t.create}</Link>
           </div>
-        </div>
-
-
+        </>}
         {PLUS_ON && plus === null && <PlusOffer lang={lang} onClick={() => setOpen(false)} />}
-        <nav className="um-list" aria-label={t.menu}>
-          {user && <Link href="/account"><Ic d={I.user} /><span>{t.account}</span><i><Ic d={I.chev} /></i></Link>}
-          <Link href="/upload" className="um-dup"><Ic d={I.up} /><span>{t.upload}</span><i><Ic d={I.chev} /></i></Link>
-          <Link href="/leaderboard" className="um-lb"><Ic d={I.trophy} /><span>{t.lb}</span><i><Ic d={I.chev} /></i></Link>
-          <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="um-share"><Ic d={I.share} /><span>{t.share}</span><i><Ic d={I.chev} /></i></ShareButton>
-          {donateOn() && <Link href="/support" className="um-heart"><Ic d={I.heart} /><span>{t.support}</span><i><Ic d={I.chev} /></i></Link>}
+        {cats.length > 0 && <nav className="rw-dr-cats" aria-label={lang === "hi" ? "श्रेणियाँ" : "Categories"}>
+          {cats.map((c) => <Link key={c.id} href={`/papers?category=${c.id}`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[CAT_KEY(c.id, c.name)]} /></svg>{loc(lang, c.name, c.name_hi)}</Link>)}
+        </nav>}
+        <nav className="rw-dr-links" aria-label={t.menu}>
+          {user && <Link href="/account"><Ic d={I.user} />{t.account}</Link>}
+          <Link href="/upload"><Ic d={I.up} />{t.upload}</Link>
+          <Link href="/request"><Ic d={I.plus} />{t.request}</Link>
+          <Link href="/leaderboard"><Ic d={I.trophy} />{t.lb}</Link>
+          <Link href="/guides"><Ic d={I.guide} />{t.guides}</Link>
+          <ShareButton data={SITE_SHARE} hi={lang === "hi"}><Ic d={I.share} />{t.share}</ShareButton>
+          {donateOn() && <Link href="/support"><Ic d={I.heart} />{t.support}</Link>}
         </nav>
-
-        <div className="um-prefs">
-          <span className="um-lbl">{t.prefs}</span>
+        <div className="rw-dr-sec">
+          <h3>{t.prefs}</h3>
           {/* mounted again each time the menu opens, so it shows what is set right now */}
           <Prefs key={String(open)} lang={lang} onNotify={() => setOpen(false)} />
         </div>
-
-        {!installed && <div className="um-app sm">
-          <img src="/icons/icon-192.png" alt="" width="44" height="44" />
-          <div><b>{t.install}</b><small>{t.instSub}</small></div>
-          <button type="button" className="um-app-btn" onClick={install} aria-expanded={tip ? true : undefined}>{t.instBtn}</button>
-          {tip && <p className="um-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
+        {!installed && <div className="rw-dr-install">
+          <span className="ic"><Ic d={I.dl} /></span>
+          <span><b>{t.install}</b><small>{t.instSub}</small></span>
+          <button type="button" className="rw-btn ink" onClick={install} aria-expanded={tip ? true : undefined}>{t.instBtn}</button>
+          {tip && <p className="rw-dr-tip">{tip === "ios" ? t.iosHint : t.otherHint}</p>}
         </div>}
-        {user && <button type="button" className="um-out" onClick={signOut}>{t.out}<Ic d={I.out} /></button>}
-        {/* phones: the footer's About / Contact / Privacy / Terms / Removal requests live here instead */}
-        <div className="um-info"><nav aria-label={lang === "hi" ? "साइट जानकारी" : "About the site"}>{siteInfo(lang).map((l) => <InfoLink key={l.href} {...l} onClick={() => setOpen(false)} />)}</nav><p>{siteNote(lang)}</p></div>
+        {user && <button type="button" className="rw-dr-out" onClick={signOut}><Ic d={I.out} />{t.out}</button>}
+        <div className="rw-dr-foot"><nav aria-label={lang === "hi" ? "साइट जानकारी" : "About the site"}>{siteInfo(lang).map((l) => <InfoLink key={l.href} {...l} onClick={() => setOpen(false)} />)}</nav><p>{siteNote(lang)}</p></div>
       </div></>, document.body)}
     </div>
   );

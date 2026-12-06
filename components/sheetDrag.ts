@@ -4,15 +4,16 @@
 // by its top (`handle`, spread on the handle and header) or by its content (`scroller`) when that is scrolled to the
 // top. The backdrop (the sheet's parent, or `dim()`) gets --sheet-dim, 1 → 0, to lighten with it. Phones only; on
 // wider screens close() just closes. Used by Revi, Share and the upload notices. side "left": a drawer that slides in
-// from the left edge instead (the menu), pushed back to the left to close.
+// from the left edge instead, pushed back to the left to close; "right": the same from the right edge (the menu).
 import { useCallback, useEffect, useRef, type RefObject } from "react";
 
 const PHONE = "(max-width: 640px)";
 const isPhone = () => typeof window !== "undefined" && window.matchMedia(PHONE).matches;
 
-export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: RefObject<HTMLElement | null>, onClose: () => void, open: boolean, dim?: () => HTMLElement | null, side: "bottom" | "left" = "bottom") {
-  const hz = side === "left"; // the distance d is always "how far towards closed": down for a sheet, left for a drawer
-  const tr = (d: number) => (hz ? `translateX(${-d}px)` : `translateY(${d}px)`);
+export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: RefObject<HTMLElement | null>, onClose: () => void, open: boolean, dim?: () => HTMLElement | null, side: "bottom" | "left" | "right" = "bottom") {
+  // the distance d is always "how far towards closed": down for a sheet, left or right for a drawer
+  const hz = side !== "bottom", rev = side === "left";
+  const tr = (d: number) => (hz ? `translateX(${rev ? -d : d}px)` : `translateY(${d}px)`);
   const size = (el: HTMLElement) => (hz ? el.offsetWidth : el.offsetHeight) || 1;
   const g = useRef<{ y0: number; y: number; t: number; v: number; on: boolean } | null>(null);
   const set = (d: number, ms = 0, ease = "") => {
@@ -28,7 +29,7 @@ export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: Ref
     if (closing.current) return; closing.current = true;
     // Web Animations, not a CSS transition: on phones the transition was reset half way by the browser after a tap on the
     // close button (the sheet slid back up and then vanished), and a fixed 250 ms timer cut it off on a busy phone.
-    const m = new DOMMatrix(getComputedStyle(el).transform), from = (hz ? -m.m41 : m.m42) || 0, to = size(el) + 20;
+    const m = new DOMMatrix(getComputedStyle(el).transform), from = (hz ? (rev ? -m.m41 : m.m41) : m.m42) || 0, to = size(el) + 20;
     el.getAnimations().forEach((a) => a.cancel()); // the opening rise, if it's still running
     const wrap = dim ? dim() : el.parentElement;
     wrap?.animate([{ backgroundColor: getComputedStyle(wrap).backgroundColor }, { backgroundColor: "rgba(0,0,0,0)" }], { duration: 260, easing: "ease-out", fill: "forwards" });
@@ -41,11 +42,11 @@ export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: Ref
   const move = (y: number) => {
     const p = g.current; if (!p) return; const now = performance.now();
     p.v = 0.8 * ((y - p.y) / Math.max(1, now - p.t)) + 0.2 * p.v; p.y = y; p.t = now; // px per ms, smoothed
-    set(Math.max(0, hz ? p.y0 - y : y - p.y0));
+    set(Math.max(0, rev ? p.y0 - y : y - p.y0));
   };
   const end = () => {
     const p = g.current; g.current = null; if (!p) return;
-    const d = Math.max(0, hz ? p.y0 - p.y : p.y - p.y0), h = sheet.current ? size(sheet.current) : 600, v = hz ? -p.v : p.v;
+    const d = Math.max(0, rev ? p.y0 - p.y : p.y - p.y0), h = sheet.current ? size(sheet.current) : 600, v = rev ? -p.v : p.v;
     if (d > h * 0.25 || (v > 0.5 && d > 12)) away();
     else set(0, 340, "cubic-bezier(.2,1.15,.35,1)"); // back, with a soft spring
   };
@@ -77,8 +78,8 @@ export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: Ref
     const ts = (e: TouchEvent) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = isPhone() && (hz || sc.scrollTop <= 0); };
     const tm = (e: TouchEvent) => {
       const y = e.touches[0].clientY, x = e.touches[0].clientX;
-      if (hz) { // a drawer: a sideways swipe to the left moves it; an up/down one scrolls its list as usual
-        if (!g.current) { if (!armed) return; const dx = x0 - x, dy = Math.abs(y - y0); if (dy > 10 && dy > Math.abs(dx)) { armed = false; return; } if (dx < 8 || dx < dy) return; start(x0); }
+      if (hz) { // a drawer: a sideways swipe towards its edge moves it; an up/down one scrolls its list as usual
+        if (!g.current) { if (!armed) return; const dx = rev ? x0 - x : x - x0, dy = Math.abs(y - y0); if (dy > 10 && dy > Math.abs(dx)) { armed = false; return; } if (dx < 8 || dx < dy) return; start(x0); }
         e.preventDefault(); move(x); return;
       }
       if (!g.current) { if (!armed) return; if (y - y0 < 6) { if (y < y0) armed = false; return; } start(y0); }

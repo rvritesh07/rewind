@@ -22,7 +22,7 @@ export default async function Header({ cats, lang }: { cats: Category[]; lang: L
       <nav className="nav" aria-label="Categories">
         {cats.map((c) => <Link key={c.id} href={`/papers?category=${c.id}`}>{loc(lang, c.name, c.name_hi)}</Link>)}
       </nav>
-      <div className="hd-right"><SavedCount lang={lang} /><UserMenu lang={lang} me={await lastMe()} /></div>
+      <div className="hd-right"><SavedCount lang={lang} /><UserMenu lang={lang} me={await lastMe()} cats={cats} /></div>
     </div></header>
   );
 }
