@@ -26,7 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(guides.length ? [{ url: `${SITE.url}/guides`, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     ...guides.map((g) => ({ url: `${SITE.url}/guides/${g.slug}`, ...(g.published_at ? { lastModified: g.published_at } : {}), priority: 0.8 })),
     { url: `${SITE.url}/leaderboard`, changeFrequency: "daily", priority: 0.5 },
-    ...["about", "contact", "upload", "plus", "privacy", "terms", "refunds", "shipping", "removal"].map((p) => ({ url: `${SITE.url}/${p}`, changeFrequency: "monthly" as const, priority: 0.3 })),
+    ...["about", "contact", "upload", "request", "plus", "privacy", "terms", "refunds", "shipping", "removal"].map((p) => ({ url: `${SITE.url}/${p}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     ...[...lists].map((q) => ({ url: `${SITE.url}${q}`, changeFrequency: "weekly" as const, priority: q.split("/").length > 4 ? 0.6 : 0.8 })),
     ...ids.map((p) => ({ url: `${SITE.url}/paper/${p.id}`, ...(p.created_at ? { lastModified: p.created_at.replace(" ", "T").replace(/(T[\d:]+)$/, "$1Z") } : {}), priority: 0.7 })),
   ];

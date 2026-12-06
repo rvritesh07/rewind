@@ -6,7 +6,7 @@ export const metadata = { alternates: { canonical: "/privacy" }, title: "Privacy
 
 export default function Privacy() {
   return (
-    <InfoPage art="privacy" title="Privacy" updated="30 November 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
+    <InfoPage title="Privacy" updated="30 November 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
       <Section title="What we keep">
         <Rows items={[
           ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],

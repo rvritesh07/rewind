@@ -13,7 +13,7 @@ export default async function About() {
   const papers = f.reduce((a, x) => a + x.n, 0), boards = new Set(f.map((x) => x.body_id)).size, subjects = new Set(f.map((x) => x.subject_id)).size;
   const n = (x: number) => x.toLocaleString("en-IN");
   return (
-    <InfoPage art="about" title="About Rewind" lead="Previous year question papers for Indian students — school boards, entrance exams, universities and government jobs — free, in one place.">
+    <InfoPage title="About Rewind" lead="Previous year question papers for Indian students — school boards, entrance exams, universities and government jobs — free, in one place.">
       {papers > 0 && <ul className="info-stats">
         <li><b>{n(papers)}</b><span>papers</span></li>
         <li><b>{n(boards)}</b><span>boards and universities</span></li>

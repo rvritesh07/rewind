@@ -10,7 +10,7 @@ export const metadata = { alternates: { canonical: "/contact" }, title: "Contact
 export default async function Contact() {
   const lang = await getLang();
   return (
-    <InfoPage art="contact" help={false} title="Contact" lead="Pick what you need — most things have a quicker way than email.">
+    <InfoPage help={false} title="Contact" lead="Pick what you need — most things have a quicker way than email.">
       <Section>
         <Cards items={[
           { t: "A paper is wrong or won't open", d: "Use “Something wrong with this paper?” at the bottom of that paper's page." },

@@ -6,7 +6,7 @@ export const metadata = { alternates: { canonical: "/shipping" }, title: "Shippi
 
 export default function Shipping() {
   return (
-    <InfoPage art="shipping" title="Shipping and delivery" updated="1 December 2026" lead="Rewind sells nothing physical, so nothing is shipped.">
+    <InfoPage title="Shipping and delivery" updated="1 December 2026" lead="Rewind sells nothing physical, so nothing is shipped.">
       <Section>
         <Cards items={[
           { t: "Delivered online", d: "Rewind Plus switches on in your Rewind account right after payment." },

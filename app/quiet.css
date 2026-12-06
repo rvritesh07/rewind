@@ -380,18 +380,7 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 /* info pages (About, Contact, Privacy, Terms, Removal): a title and one line, then short cards and rows */
 /* Info pages: a small sky header with a drawing, "On this page" links, numbered cards, and a help card at the end */
 .info { padding-block: 20px 72px; max-width: 880px }
-.info-top { margin-bottom: 26px; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--surface) }
-/* the strip of the sky photo, as on the home page's cards; the drawing sits on the right, centred top to bottom, with
-   the same gap above, below and to its right */
-.info-art { position: relative; height: 132px; background: url(/sky/sky-day.webp) 60% 62% / max(100%, 900px) auto }
-:root[data-theme="dark"] .info-art { background-image: url(/sky/sky-night.webp) }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .info-art { background-image: url(/sky/sky-night.webp) } }
-.ia { position: absolute; top: 50%; right: 20px; height: 92px; width: auto; transform: translateY(-50%); filter: drop-shadow(0 8px 16px rgb(10 40 90 / .18)) }
-.info-head { padding: 22px 26px 26px; max-width: 640px }
-.info-top h1 { margin: 0; font-size: clamp(26px, 4.4vw, 36px); font-weight: 600; letter-spacing: -.025em; line-height: 1.12 }
-.info-top p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--ink-2) }
 .info-up { display: block; margin-bottom: 8px; font: 500 13px var(--f-body); color: var(--ink-3) }
-@media (max-width: 600px) { .info-art { height: 112px } .ia { height: 78px; right: 17px } .info-head { padding: 18px 20px 22px } }
 .info-toc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: -8px -16px 6px; padding: 2px 16px 6px }
 .info-toc::-webkit-scrollbar { display: none }
 @media (min-width: 700px) { .info-toc { flex-wrap: wrap; overflow: visible; margin: -8px 0 6px; padding: 2px 0 6px } }
@@ -399,12 +388,9 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 @media (hover: hover) { .info-toc a:hover { border-color: var(--brand); color: var(--brand) } }
 .info-sec { margin-top: 34px; scroll-margin-top: 84px }
 .info-sec h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
-.info-sec h2::before { content: ""; width: 6px; height: 18px; border-radius: 3px; background: #FFD43B }
 .info-sec > p { max-width: 680px; margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-2) }
 .info-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; counter-reset: ic }
 .info-card { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: 0 1px 0 rgb(14 26 58 / .03), 0 8px 24px -18px rgb(14 26 58 / .25) }
-.info-card:not(.go)::before { counter-increment: ic; content: counter(ic, decimal-leading-zero); font: 600 12px var(--f-mono, ui-monospace, monospace); letter-spacing: .04em; color: var(--brand); margin-bottom: 4px }
-.info-cards.steps .info-card:not(.go)::before { content: "Step " counter(ic); font-family: var(--f-body); text-transform: uppercase; letter-spacing: .08em; font-size: 11px }
 .info-card b { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em }
 .info-card b, .info-card span { white-space: normal; overflow-wrap: anywhere }
 .info-card span { font-size: 14px; font-weight: 400; line-height: 1.55; color: var(--ink-2) }
@@ -415,9 +401,8 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 .info-rows > div { display: grid; grid-template-columns: minmax(140px, 210px) 1fr; gap: 16px; padding: 14px 20px }
 .info-rows > div + div { border-top: 1px solid var(--line) }
 .info-rows dt { display: flex; align-items: baseline; gap: 10px; font-size: 14.5px; font-weight: 600 }
-.info-rows dt::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6FB6FF; translate: 0 -1px }
 .info-rows dd { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink-2) }
-@media (max-width: 560px) { .info-rows > div { grid-template-columns: 1fr; gap: 3px } .info-rows dd { padding-left: 17px } }
+@media (max-width: 560px) { .info-rows > div { grid-template-columns: 1fr; gap: 3px } }
 .info-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 4px; padding: 0; list-style: none }
 .info-stats li { padding: 16px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface) }
 .info-stats b { display: block; font-size: 28px; font-weight: 650; letter-spacing: -.03em; color: var(--brand) }
@@ -476,13 +461,6 @@ html[data-ui="sky"] .big-search:focus-within, html[data-ui="sky"] main:not(.sky-
 .pf-filter input:focus { border-color: var(--sk-line) }
 
 /* Saved, when empty: a small card with the sky strip and a drawing, two short lines and one button */
-.sv-none { max-width: 460px; margin: 8px auto 0; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--surface); text-align: center }
-.sv-none .info-art { height: 132px; display: grid; place-items: center }
-.sv-art { height: 92px; width: auto; filter: drop-shadow(0 8px 16px rgb(10 40 90 / .18)) }
-.sv-none-b { padding: 20px 24px 24px }
-.sv-none-b h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.015em }
-.sv-none-b p { margin: 6px auto 0; max-width: 300px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2) }
-.sv-none-b .sv-cta { margin-top: 18px; min-width: 160px; justify-content: center }
 
 /* "Get Rewind Plus" row (header menu, account page): a soft yellow card with the Plus star */
 .plus-offer { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--ink);

@@ -18,7 +18,7 @@ export default async function Removal(props: { searchParams: Promise<{ paper?: s
   ].join("\n");
   const mail = `mailto:${SITE.removals}?subject=${encodeURIComponent("Removal request" + (id ? ` · ${id}` : ""))}&body=${encodeURIComponent(body)}`;
   return (
-    <InfoPage art="removal" title="Removal requests" lead="If a paper on Rewind is yours and you don't want it here, we'll take it down.">
+    <InfoPage title="Removal requests" lead="If a paper on Rewind is yours and you don't want it here, we'll take it down.">
       <Section title="How it works">
         <Cards steps items={[
           { t: "Email us", d: "The button below writes the email for you." },

@@ -1,11 +1,9 @@
-/* Rewind Plus: everything that matters fits one phone screen: the sky strip with the Plus pass, the headline and what
-   you get as three chips, both plans side by side (tap to pick), one button. What's included in full and the fine
-   print follow below. */
-.px { max-width: 560px; padding-top: 14px; padding-bottom: 56px }
-.px-hero { margin-bottom: 16px; text-align: center }
-.px-art { height: 124px; border-radius: 22px; margin-bottom: 18px; overflow: hidden }
-.px-art .px-pass { left: 50%; right: auto; transform: translate(-50%, -50%); height: 100px }
-.px-hero h1 { margin: 0; font-size: clamp(28px, 7vw, 40px); line-height: 1.08; letter-spacing: -.025em }
+/* Rewind Plus: the headline and what you get as three chips, both plans side by side (tap to pick) and one button,
+   centred; what's included in full, as cards across the page, and the fine print follow below. */
+.px { padding-top: 40px; padding-bottom: 104px }
+.px > :not(.px-perks):not(.px-fine) { max-width: 760px; margin-inline: auto }
+.px-hero { margin-bottom: 24px; text-align: center }
+.px-hero h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -.025em }
 .px-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
 .px-chips li { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font: 600 13px var(--f-body); color: var(--ink) }
 .px-chips svg { width: 14px; height: 14px; color: var(--ink) }
@@ -30,7 +28,7 @@
 .plan-price { display: flex; align-items: baseline; gap: 3px; flex-wrap: wrap }
 .plan-price strong { font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1 }
 .plan-price span { font-size: 13px; color: var(--ink-3) }
-.plan-go { margin-top: 14px; width: 100%; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; border: 0; background: var(--ink); color: var(--surface); font: 600 16px var(--f-body); text-decoration: none; cursor: pointer; transition: transform .12s ease }
+.plan-go { margin-top: 14px; width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; border: 0; background: var(--ink); color: var(--surface); font: 600 16px var(--f-body); text-decoration: none; cursor: pointer; transition: transform .12s ease }
 .plan-go:active:not(:disabled) { transform: scale(.98) }
 .plan-go:disabled { opacity: .55; cursor: default }
 .plan-go[aria-busy="true"] { opacity: .8 }
@@ -38,11 +36,11 @@
 .plan-note { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--ink-3) }
 .px-msg { margin: 14px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); font-size: 14px; color: var(--ink-2) }
 
-.px-perks { margin-top: 34px }
-.px-perks h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3) }
-.px-perks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); overflow: hidden }
-.px-perks li { display: flex; gap: 14px; align-items: flex-start; padding: 15px 18px } .px-perks li + li { border-top: 1px solid var(--line) }
-.px-perks b { display: block; font-size: 15px } .px-perks small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.45 }
+.px-perks { margin-top: 56px }
+.px-perks h2 { margin: 0 0 16px; font-size: 24px; font-weight: 600; letter-spacing: -.015em; color: var(--ink) }
+.px-perks ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px }
+.px-perks li { padding: 20px; gap: 6px }
+.px-perks b { display: block; font-size: 16px; font-weight: 600 } .px-perks small { display: block; font-size: 15px; color: var(--ink-2); line-height: 1.5 }
 .px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sun-tint); color: var(--ink) }
 .px-fine { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.6 }
 
