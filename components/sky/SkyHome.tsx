@@ -87,8 +87,8 @@ async function Sources({ hi }: { hi: boolean }) {
     </Link>);
 }
 
-// a seal's few letters: a short name as it is ("CBSE"), a long one as its initials ("Indira Gandhi National Open University" → "IGNOU")
-const seal = (name: string) => (name.length <= 6 ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
+// a short name as it is ("CBSE"), a long one as its initials (seals, and the popular links under the search) ("Indira Gandhi National Open University" → "IGNOU")
+const seal = (name: string, max = 6) => (name.length <= max ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
 
 // a recent paper from each of the five bodies with the most papers (the newest alone are often one university's batch),
 // from the cached paper index; kept for an hour so Home, drawn on every visit, never reads D1 for it
@@ -126,7 +126,7 @@ async function Chips({ lang }: { lang: Lang }) {
   const cls = new Map<string, { key: string; href: string; label: string; n: number; d: number }>();
   for (const f of facets) {
     const key = `${f.body_id}|${f.program_id}`; const x = cls.get(key);
-    if (x) x.n += f.n; else cls.set(key, { key, href: paths.path({ body: f.body_id, program: f.program_id }) || `/papers?body=${f.body_id}&program=${f.program_id}`, label: classLabel(f.body_short || f.body, loc(lang, f.program, f.program_hi)), n: f.n, d: 0 });
+    if (x) x.n += f.n; else cls.set(key, { key, href: paths.path({ body: f.body_id, program: f.program_id }) || `/papers?body=${f.body_id}&program=${f.program_id}`, label: classLabel(seal(f.body_short || f.body, 12), loc(lang, f.program, f.program_hi)), n: f.n, d: 0 });
   }
   const subjClass = new Map(facets.map((f) => [f.subject_id, `${f.body_id}|${f.program_id}`]));
   for (const p of pop) { const c = cls.get(subjClass.get(p.s) || ""); if (c) c.d += p.d; }
