@@ -86,6 +86,7 @@ const coverPapers = unstable_cache(async () => {
   return lists.map((l) => l.find((p) => p.file_path)).filter((p): p is Paper => !!p);
 }, ["home-covers-v3"], { revalidate: 3600, tags: ["catalog"] });
 async function Covers({ lang }: { lang: Lang }) {
+  const hi = lang === "hi";
   const papers = await coverPapers().catch(() => []);
   if (!papers.length) return <div className="rw-covers" aria-hidden="true" />;
   return (
@@ -94,10 +95,12 @@ async function Covers({ lang }: { lang: Lang }) {
         const subject = loc(lang, p.subject, p.subject_hi);
         // a paper whose picture isn't drawn yet shows its header set in type
         const head = <span className="rw-cv-head"><b>{(p.body || p.body_short).toUpperCase()}</b><strong>{p.subject.toUpperCase()}</strong></span>;
+        // a paper sheet, as in the design: a small top line, the real first page, then the subject and its course
         return (
           <Link key={p.id} className="rw-cover" href={`/paper/${p.id}`} prefetch={false} aria-label={`${subject}, ${p.body_short || p.body} ${p.year}`}>
+            <span className="rw-cv-top" aria-hidden="true"><span>{hi ? "प्रश्न पत्र" : "Question paper"}</span><span>{p.year}</span></span>
             <span className="rw-cv-pic"><PaperThumb id={p.id} wide first={i < 3} fallback={head} /></span>
-            <span className="rw-cv-t"><b>{subject}</b><small>{[p.body_short || p.body, p.year].join(" · ")}</small></span>
+            <span className="rw-cv-t"><b>{subject}</b><small>{[seal(p.body_short || p.body, 12), loc(lang, p.program, p.program_hi), p.variant].filter(Boolean).join(" · ")}</small></span>
           </Link>);
       })}
     </nav>);

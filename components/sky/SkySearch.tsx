@@ -30,9 +30,10 @@ export default function SkySearch({ lang }: { lang: Lang }) {
       <div className="sky-greet">{greet}</div>
       <form className="sky-ask" style={{ position: "relative" }} role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) { pushSearch(q); router.push(`/papers?q=${encodeURIComponent(q.trim())}`); } }}>
         <label className="sr" htmlFor="sky-q">{hi ? "पेपर खोजें" : "Search papers"}</label>
-        <input id="sky-q" type="search" value={q} onChange={(e) => sb.setQ(e.target.value)} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" enterKeyHint="search" placeholder={hi ? "जैसे Physics 2025" : "e.g. Physics 2025"} />
+        <svg className="sky-mag" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="sky-q" type="search" value={q} onChange={(e) => sb.setQ(e.target.value)} onKeyDown={sb.onKeyDown} onFocus={() => sb.setOpen(true)} onBlur={() => sb.setOpen(false)} autoComplete="off" role="combobox" aria-expanded={sb.open && sb.list.length > 0} aria-autocomplete="list" enterKeyHint="search" placeholder={hi ? "विषय, कोड या यूनिवर्सिटी" : "Subject, code or university"} />
         <SuggestList q={q} lang={lang} open={sb.open} list={sb.list} active={sb.active} setActive={sb.setActive} onPick={(x) => { sb.setOpen(false); pushSearch(q); pickSay(x.href); router.push(x.href); }} />
-        <button type="submit" aria-label={hi ? "खोजें" : "Search"}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></button>
+        <button type="submit" aria-label={hi ? "पेपर ढूँढें" : "Find papers"}><span className="t">{hi ? "पेपर ढूँढें" : "Find papers"}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
       </form>
     </>
   );

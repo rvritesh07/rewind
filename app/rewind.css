@@ -49,29 +49,33 @@ html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-s
    static dither, the headline, search and popular links, a "where the papers come from" strip, and the newest papers'
    real first pages rising from its foot. The panel keeps its light colours in the dark look (it is the brand). ===== */
 html[data-ui="sky"] .sky-home { margin-top: 0 }
-.rw-hero { padding: 0 16px }
-.rw-panel { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - 68px - 16px); min-height: 640px; max-height: 960px; border-radius: 28px; background: #FFD43B; color: #16181D; display: flex; flex-direction: column; align-items: center }
+.rw-hero { padding: 0 12px }
+.rw-panel { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - 68px - 12px); min-height: 680px; max-height: 1000px; border-radius: 24px; background: #FFD43B; color: #16181D; display: flex; flex-direction: column; align-items: center }
 .rw-dither { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; color: rgba(255, 255, 255, .62) }
 .rw-copy { position: relative; z-index: 2; width: 100%; max-width: 880px; padding: clamp(36px, 5.5vh, 72px) 24px 28px; text-align: center }
 html[data-ui="sky"] .rw-hero h1 { max-width: 13em; margin: 0 auto; font: 600 clamp(40px, 4.8vw, 70px)/1.03 var(--f-body); letter-spacing: -.042em; color: #16181D; text-shadow: none }
-.rw-lead { margin: 16px auto 0; max-width: 36em; font-size: 16.5px; line-height: 1.55; color: #3A3115 }
+.rw-lead { margin: 16px auto 0; max-width: 34em; font-size: 18.5px; line-height: 1.55; color: #3A3115 }
 .rw-lead strong { color: #16181D; font-weight: 600 }
 
-/* the search (SkySearch) as a white bar with an ink edge; its label above is for screen readers only here */
+/* the search (SkySearch): a white bar with an ink edge, a magnifier, and an ink "Find papers" button */
 .rw-search { position: relative; z-index: 3; max-width: 660px; margin: 26px auto 0; text-align: left }
 html[data-ui="sky"] .rw-search .sky-greet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
-html[data-ui="sky"] .rw-search .sky-ask { margin: 0; height: 62px; padding: 0 8px 0 22px; background: #fff; border: 1.5px solid #16181D; border-radius: 20px; box-shadow: 0 4px 0 #16181D }
+html[data-ui="sky"] .rw-search .sky-ask { margin: 0; display: flex; align-items: center; gap: 8px; height: 62px; padding: 0 8px 0 20px; background: #fff; border: 1.5px solid #16181D; border-radius: 16px; box-shadow: 0 4px 0 #16181D }
 html[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: #16181D; box-shadow: 0 4px 0 #16181D, 0 0 0 4px rgba(255, 255, 255, .7) }
-html[data-ui="sky"] .rw-search .sky-ask input { font-size: 16px; color: #16181D }
+.rw-search .sky-mag { flex: none; color: #6D7079 }
+html[data-ui="sky"] .rw-search .sky-ask input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font-size: 16px; color: #16181D }
 html[data-ui="sky"] .rw-search .sky-ask input::placeholder { color: #6D7079 }
 html[data-ui="sky"] .rw-search .sky-ask input::-webkit-search-cancel-button { display: none }
-html[data-ui="sky"] .rw-search .sky-ask button { width: 46px; height: 46px; border-radius: 14px; background: #16181D; color: #fff }
+html[data-ui="sky"] .rw-search .sky-ask button { flex: none; width: auto; height: 46px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; background: #16181D; color: #fff; font: 500 15px var(--f-body); white-space: nowrap; transition: background-color .15s ease, transform .15s ease }
+html[data-ui="sky"] .rw-search .sky-ask button:hover { background: #2D3038 }
+html[data-ui="sky"] .rw-search .sky-ask button:active { transform: translateY(1px) scale(.985) }
 
 /* popular: plain underlined links on one line, named by the list's own label */
 html[data-ui="sky"] .rw-copy .sky-quick { margin-top: 16px; gap: 6px 20px; align-items: baseline; font-size: 14.5px }
 html[data-ui="sky"] .rw-copy .sky-quick::before { content: attr(aria-label) ":"; color: #3A3115 }
 html[data-ui="sky"] .rw-copy .sky-quick a { height: auto; padding: 0; border: 0; border-radius: 0; background: none; max-width: 220px; font: 500 14.5px var(--f-body); color: #16181D; text-decoration: underline; text-decoration-color: rgba(22, 24, 29, .3); text-underline-offset: 3px; transition: text-decoration-color .15s ease }
 html[data-ui="sky"] .rw-copy .sky-quick a:hover { text-decoration-color: #16181D }
+html[data-ui="sky"] .rw-copy .sky-quick a svg { display: none } /* a class you opened before is listed first, without a mark */
 html[data-ui="sky"] .rw-copy .sky-hold-chip { width: 90px; height: 12px; border-radius: 6px; background: rgba(22, 24, 29, .1) }
 
 /* where the papers come from: the biggest bodies' short names as small seals, then the count */
@@ -84,58 +88,61 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 .rw-seal.s2 { background: #FFF5D1 }
 .rw-src-s { display: none }
 
-/* the newest papers, each a link: the real top of page 1 (the card picture), then subject and where it's from */
-.rw-covers { position: relative; z-index: 1; margin-top: auto; width: min(1260px, calc(100% - 80px)); min-height: 120px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: stretch }
-/* each cover is as tall as its picture and caption (no empty paper below), plus 14px hidden under the foot for the lift */
-.rw-cover { margin-bottom: -14px; padding-bottom: 14px; display: flex; flex-direction: column; background: #fff; color: #16181D; border: 1.5px solid #16181D; border-bottom: 0; border-radius: 16px 16px 0 0; overflow: hidden; text-decoration: none; transition: transform .18s var(--ease, ease) }
+/* the newest papers rising from the panel's foot, each a paper sheet and a link: a small top line, the real top of
+   page 1, then the subject and its course. The foot cuts them off, as if they stood behind it. */
+.rw-covers { position: relative; z-index: 1; margin-top: auto; width: min(1260px, calc(100% - 80px)); height: clamp(250px, 39%, 410px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: end }
+.rw-cover { height: calc(100% + 14px); margin-bottom: -14px; display: flex; flex-direction: column; padding: 18px 18px 0; background: #fff; color: #16181D; border: 1.5px solid #16181D; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; text-decoration: none; transition: transform .18s ease }
 .rw-cover:hover { transform: translateY(-4px) }
 .rw-cover:focus-visible { outline: 2px solid #16181D; outline-offset: -5px }
-.rw-cv-pic { position: relative; display: block; flex: none; aspect-ratio: 480 / 336; overflow: hidden; background: #fff; border-bottom: 1px solid #E5E2DA }
+.rw-cv-top { flex: none; display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; font-size: 11.5px; color: #6D7079; font-variant-numeric: tabular-nums }
+.rw-cv-pic { position: relative; display: block; flex: none; margin-top: 12px; aspect-ratio: 480 / 336; overflow: hidden; background: #fff; border: 1px solid #E5E2DA; border-radius: 4px }
 .rw-cv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top }
 .rw-cv-pic .th-glow { display: none }
 .rw-cv-head { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px 12px; text-align: center; font-family: "Times New Roman", Times, serif; color: #16181D }
 .rw-cv-head b { font-size: 11px; font-weight: 700; line-height: 1.25 }
 .rw-cv-head strong { font-size: 13px; font-weight: 700; line-height: 1.25 }
-.rw-cv-t { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; text-align: left }
-.rw-cv-t b { font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
-.rw-cv-t small { font-size: 12px; color: #6D7079; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rw-cv-t { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 14px 0; margin-top: 12px; border-top: 1px solid #D3CFC5; text-align: center }
+.rw-cv-t b { font-size: 16px; font-weight: 600; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.rw-cv-t small { font-size: 11.5px; color: #4A4D56; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ui="sky"] .rw-hero h1 { animation: rw-up .7s cubic-bezier(.2, .8, .2, 1) both }
+  .rw-lead { animation: rw-in .7s .1s cubic-bezier(.2, .8, .2, 1) both }
+  .rw-search, .rw-copy .sky-quick { animation: rw-in .7s .18s cubic-bezier(.2, .8, .2, 1) both }
+  .rw-covers { animation: rw-rise 1s .22s cubic-bezier(.2, .8, .2, 1) both }
+}
+@keyframes rw-up { from { transform: translateY(10px) } }
+@keyframes rw-in { from { opacity: 0; transform: translateY(8px) } }
+@keyframes rw-rise { from { transform: translateY(48px) } }
 @media (prefers-reduced-motion: reduce) { .rw-cover { transition: none } .rw-cover:hover { transform: none } }
 
-/* tablets: the panel fits its content instead of the screen; four covers under 900px */
+/* tablets: four covers */
 @media (max-width: 1100px) {
-  .rw-panel { height: auto; min-height: 0; max-height: none }
-  .rw-copy { padding: 48px 24px 0 }
-  .rw-covers { margin-top: 40px; gap: 12px }
-}
-@media (max-width: 900px) {
   .rw-covers { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100% - 48px) }
   .rw-cover:nth-child(n+5) { display: none }
-  .rw-cv-t { padding: 10px 12px }
-  .rw-cv-t b { font-size: 13px }
 }
-/* phones: three covers filling the width, popular links on one line, the short sources label */
+/* phones (as in the design): the panel fits its content, the button is just the arrow, and the covers are a row you swipe */
 @media (max-width: 720px) {
-  .rw-hero { padding: 0 12px }
-  .rw-panel { border-radius: 20px }
-  .rw-copy { padding: 36px 18px 0 }
-  html[data-ui="sky"] .rw-hero h1 { font-size: clamp(32px, 9.4vw, 40px); line-height: 1.05 }
-  .rw-lead { margin-top: 12px; font-size: 14.5px; line-height: 1.5 }
-  .rw-search { margin-top: 20px }
-  html[data-ui="sky"] .rw-search .sky-ask { height: 54px; padding-left: 16px; border-radius: 16px }
-  html[data-ui="sky"] .rw-search .sky-ask button { width: 40px; height: 40px; border-radius: 12px }
-  html[data-ui="sky"] .rw-copy .sky-quick { flex-wrap: nowrap; gap: 0 10px; margin-top: 14px; font-size: 12.5px; white-space: nowrap }
-  html[data-ui="sky"] .rw-copy .sky-quick a { font-size: 12.5px; min-width: 0; min-height: 28px; display: inline-flex; align-items: center }
+  .rw-panel { height: auto; min-height: 0; max-height: none; border-radius: 16px }
+  .rw-copy { padding: 44px 20px 0 }
+  html[data-ui="sky"] .rw-hero h1 { font-size: 38px; line-height: 1.05 }
+  .rw-lead { font-size: 16.5px }
+  html[data-ui="sky"] .rw-search .sky-ask { height: 56px; padding-left: 14px }
+  html[data-ui="sky"] .rw-search .sky-ask button { width: 44px; padding: 0; justify-content: center }
+  html[data-ui="sky"] .rw-search .sky-ask button .t { display: none }
+  html[data-ui="sky"] .rw-copy .sky-quick { font-size: 15px }
+  html[data-ui="sky"] .rw-copy .sky-quick a { font-size: 15px; min-height: 32px; display: inline-flex; align-items: center }
   .rw-sources { margin-top: 12px; gap: 8px; padding: 3px 10px 3px 3px; font-size: 13px }
   .rw-seal { width: 24px; height: 24px; font-size: 5.5px }
   .rw-seal:nth-child(n+5) { display: none }
   .rw-src-l { display: none }
   .rw-src-s { display: block }
-  .rw-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-top: 28px; padding: 0 12px; gap: 8px }
-  .rw-cover:nth-child(n+4) { display: none }
-  .rw-cover { border-radius: 10px 10px 0 0; border-width: 1.25px }
-  .rw-cv-t { padding: 7px 8px; gap: 1px }
-  .rw-cv-t b { font-size: 11.5px }
-  .rw-cv-t small { font-size: 10px }
+  .rw-panel .rw-dither { color: rgba(255, 255, 255, .48) }
+  .rw-covers { display: flex; width: 100%; height: 250px; margin-top: 36px; gap: 10px; padding: 0 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain }
+  .rw-covers::-webkit-scrollbar { display: none }
+  .rw-covers::after { content: ""; flex: 0 0 6px }
+  .rw-cover, .rw-cover:nth-child(n+4), .rw-cover:nth-child(n+5) { display: flex; flex: 0 0 44%; scroll-snap-align: start }
+  .rw-cover { padding: 14px 14px 0 }
+  .rw-cv-t b { font-size: 14px }
   .rw-cv-head b { font-size: 8px } .rw-cv-head strong { font-size: 9.5px }
 }
 /* narrow phones: two popular links, never cut short */
