@@ -107,12 +107,12 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
     <div className="um">
       {/* computers: one pill (menu + picture). Phones: a round menu button on the left and a round picture on the right
           (quiet.css places them); all three open the same menu */}
-      <button ref={btn} type="button" className={`um-btn um-trig${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
+      <button ref={btn} type="button" className={`um-btn um-trig${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => (open ? glide() : setOpen(true))}>
         <Ic d={I.menu} />
         {plus && <span className="plus-chip">Plus</span>}
         {av}
       </button>
-      <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}><Ic d={I.menu} /></button>
+      <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => (open ? glide() : setOpen(true))}><Ic d={I.menu} /></button>
       <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-label={plus ? `${t.account} · Plus` : t.account}>{av}</Link>
       {ready && plus && createPortal(<PlusCheer />, document.body)}
       {ready && createPortal(<>

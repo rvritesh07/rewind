@@ -12,6 +12,8 @@ import { useSheetDrag } from "./sheetDrag";
 import { supabase } from "@/lib/supabase";
 import "./revi/revi.css";
 import RewardGate from "./RewardGate";
+import { useRouter } from "next/navigation";
+import { findQ } from "./revi/findQ";
 import { adDemo, demoGateOnce } from "@/lib/adDemo";
 import { REWARDS, type Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
@@ -31,6 +33,8 @@ const T = {
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
+    jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Find a paper by subject or code", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
+    send: "Send", mic: "Voice input", soon: "Coming soon", secs: "Go to a section",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
@@ -45,6 +49,8 @@ const T = {
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
+    jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "विषय या कोड से पेपर खोजें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
+    send: "भेजें", mic: "बोलकर पूछें", soon: "जल्द आ रहा है", secs: "किसी सेक्शन पर जाएँ",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
@@ -54,6 +60,8 @@ const T = {
   },
 };
 
+const Mic = <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>;
+const Send = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>;
 const X = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
 // the sidebar button: a panel with its left column (filled when the list is open)
 const Panel = (on: boolean) => <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15" />{on && <path d="M6.5 8h.01M6.5 11h.01" strokeWidth="2.4" strokeLinecap="round" />}</svg>;
@@ -196,6 +204,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
 
   // phones: the sheet is pulled down to close, from its top or from the content scrolled to the top (sheetDrag)
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
+  // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
+  // yet; before any paper it searches Rewind's papers. The mic is a placeholder for voice, not wired up yet.
+  const router = useRouter(); const [msg, setMsg] = useState(""); const [miss, setMiss] = useState(false); const [soon, setSoon] = useState(false);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
   // Computers and tablets: Revi settles in over the page, a quick fade with a slight zoom that leans from its button,
   // and its parts follow a beat later (side list, then the answers). Closing is the same, shorter and the other way.
@@ -355,6 +366,19 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     qs: (qs || []).map((q) => { const a = st[q.key]?.a || {}; return { n: q.n, text: q.text, marks: q.marks, options: q.options, section: q.section,
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   closeRef.current = close;
+  const secs = [...new Set((qs || []).map((q) => q.section).filter((x): x is string => !!x))].slice(0, 8);
+  const go = (q: Q, answer = true) => {
+    const el = mainRef.current?.querySelector(`[data-key="${CSS.escape(q.key)}"]`) as HTMLElement | null; if (!el) return;
+    el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (!answer) return;
+    el.animate([{ backgroundColor: "color-mix(in srgb, var(--sun, #FFD43B) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 1600, easing: "ease-out" });
+    const s = st[q.key]; if (!s?.a && !s?.busy && !s?.live) void solve(q);
+  };
+  const send = (e: React.FormEvent) => {
+    e.preventDefault(); const s = msg.trim(); if (!s) return;
+    if (qs?.length) { const q = findQ(qs, s); if (!q) { setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
+    setMsg(""); router.push(`/papers?q=${encodeURIComponent(s)}`); close();
+  };
   const anyBusy = Object.values(st).some((s) => s.busy || s.live);
   const pct = prog && prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
 
@@ -393,7 +417,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             <div className="rv-top" {...handle}>
             <div className="rv-pull" aria-hidden="true"><span className="rv-grip" /></div>
             <header className="rv-head">
-              <div className={me ? "rv-title has-pill" : "rv-title"}><h2 id="rv-h">Revi</h2><span>{t.who}</span></div>
+              <div className={me ? "rv-title has-pill" : "rv-title"}><ReviMark size={36} /><span className="rv-tt"><h2 id="rv-h">Revi</h2><span>{t.who}</span></span></div>
               {/* phones: where the title was, one pill — Recent (with how many) or, inside it, back to the answers */}
               {me && <button type="button" className={`rv-hpill${showHist ? " on" : ""}`} aria-pressed={showHist} onClick={() => setShowHist((x) => !x)}>
                 {showHist ? <>{Back}{t.back}</> : <>{Clock}{t.recent}{!!hist?.length && <em>{hist.length}</em>}</>}</button>}
@@ -461,7 +485,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={72} tile={false} />{t.none}</div>}
 
               {state === "idle" && qs && qs.length > 0 && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
-                <li key={q.key} className="rv-q">
+                <li key={q.key} className="rv-q" data-key={q.key}>
                   {head && q.section && <h3 className="rv-sec">{q.section}</h3>}
                   <div className="rv-qrow">
                     <span className="rv-n">Q{q.n.replace(/^Q\.?\s*/i, "")}</span>
@@ -492,6 +516,18 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {!paperId && state === "idle" && qs && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
               </>}
             </div>
+            {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
+              {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
+              {miss && <p className="rv-miss" role="status">{t.nope}</p>}
+              <form className="rv-box" onSubmit={send}>
+                <input value={msg} onChange={(e) => { setMsg(e.target.value); setMiss(false); }} placeholder={qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint={qs?.length ? "go" : "search"} />
+                <span className="rv-mic-w">
+                  <button type="button" className="rv-mic" aria-disabled="true" aria-label={`${t.mic}: ${t.soon}`} onClick={() => { setSoon(true); setTimeout(() => setSoon(false), 1600); }}>{Mic}</button>
+                  <span className={`rv-soon${soon ? " on" : ""}`} aria-hidden="true">{t.soon}</span>
+                </span>
+                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim()}>{Send}</button>
+              </form>
+            </div> : null}
             <footer className="rv-foot">{t.foot}</footer>
             </div>
           </section>

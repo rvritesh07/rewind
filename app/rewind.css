@@ -49,8 +49,8 @@ html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-s
    static dither, the headline, search and popular links, a "where the papers come from" strip, and the newest papers'
    real first pages rising from its foot. The panel keeps its light colours in the dark look (it is the brand). ===== */
 html[data-ui="sky"] .sky-home { margin-top: 0 }
-.rw-hero { padding: 0 12px }
-.rw-panel { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - 68px - 12px); min-height: 680px; max-height: 1000px; border-radius: 24px; background: #FFD43B; color: #16181D; display: flex; flex-direction: column; align-items: center }
+.rw-hero { padding: 20px clamp(16px, 2.6vw, 40px) clamp(24px, 3vw, 40px) }
+.rw-panel { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - 68px - 44px); min-height: 660px; max-height: 1000px; border-radius: 24px; background: #FFD43B; color: #16181D; display: flex; flex-direction: column; align-items: center }
 .rw-dither { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; color: rgba(255, 255, 255, .62) }
 .rw-copy { position: relative; z-index: 2; width: 100%; max-width: 880px; padding: clamp(36px, 5.5vh, 72px) 24px 28px; text-align: center }
 html[data-ui="sky"] .rw-hero h1 { max-width: 13em; margin: 0 auto; font: 600 clamp(40px, 4.8vw, 70px)/1.03 var(--f-body); letter-spacing: -.042em; color: #16181D; text-shadow: none }
@@ -61,7 +61,9 @@ html[data-ui="sky"] .rw-hero h1 { max-width: 13em; margin: 0 auto; font: 600 cla
 .rw-search { position: relative; z-index: 3; max-width: 660px; margin: 26px auto 0; text-align: left }
 html[data-ui="sky"] .rw-search .sky-greet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
 html[data-ui="sky"] .rw-search .sky-ask { margin: 0; display: flex; align-items: center; gap: 8px; height: 62px; padding: 0 8px 0 20px; background: #fff; border: 1.5px solid #16181D; border-radius: 16px; box-shadow: 0 4px 0 #16181D }
-html[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: #16181D; box-shadow: 0 4px 0 #16181D, 0 0 0 4px rgba(255, 255, 255, .7) }
+html[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: #16181D; box-shadow: 0 4px 0 #16181D, 0 14px 32px -10px rgba(22, 24, 29, .28) }
+html[data-ui="sky"] .rw-search .sky-ask input:focus, html[data-ui="sky"] .rw-search .sky-ask input:focus-visible { outline: none; box-shadow: none }
+html[data-ui="sky"] .rw-search .sky-ask { transition: box-shadow .2s ease }
 .rw-search .sky-mag { flex: none; color: #6D7079 }
 html[data-ui="sky"] .rw-search .sky-ask input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font-size: 16px; color: #16181D }
 html[data-ui="sky"] .rw-search .sky-ask input::placeholder { color: #6D7079 }
@@ -79,13 +81,12 @@ html[data-ui="sky"] .rw-copy .sky-quick a svg { display: none } /* a class you o
 html[data-ui="sky"] .rw-copy .sky-hold-chip { width: 90px; height: 12px; border-radius: 6px; background: rgba(22, 24, 29, .1) }
 
 /* where the papers come from: the biggest bodies' short names as small seals, then the count */
-.rw-sources { display: flex; width: fit-content; max-width: 100%; min-height: 34px; margin: 18px auto 0; align-items: center; gap: 10px; padding: 3px 12px 3px 3px; border-radius: 999px; color: #16181D; font-size: 14px; text-decoration: none; transition: background-color .15s ease }
+.rw-sources { display: flex; width: fit-content; max-width: 100%; min-height: 44px; margin: 18px auto 0; align-items: center; gap: 10px; padding: 3px 12px 3px 3px; border-radius: 999px; color: #16181D; font-size: 14px; text-decoration: none; transition: background-color .15s ease }
 a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 .rw-sources b { font-weight: 600 }
 .rw-seals { display: flex; padding-left: 6px }
-.rw-seal { width: 28px; height: 28px; margin-left: -6px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #fff; border: 1.25px solid #16181D; box-shadow: 0 0 0 1.5px #FFD43B; font-size: 6.5px; font-weight: 700; letter-spacing: -.02em; color: #16181D }
-.rw-seal.s1 { background: #16181D; color: #FFD43B }
-.rw-seal.s2 { background: #FFF5D1 }
+.rw-seal { width: 38px; height: 38px; margin-left: -4px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #fff; border: 1.25px solid #16181D; box-shadow: 0 0 0 1.5px #FFD43B; font-size: 6.5px; font-weight: 700; letter-spacing: -.02em; color: #16181D }
+.rw-seal img { display: block; width: 80%; height: 80%; object-fit: contain }
 .rw-src-s { display: none }
 
 /* the newest papers rising from the panel's foot, each a paper sheet and a link: a small top line, the real top of
@@ -108,21 +109,29 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   html[data-ui="sky"] .rw-hero h1 { animation: rw-up .7s cubic-bezier(.2, .8, .2, 1) both }
   .rw-lead { animation: rw-in .7s .1s cubic-bezier(.2, .8, .2, 1) both }
   .rw-search, .rw-copy .sky-quick { animation: rw-in .7s .18s cubic-bezier(.2, .8, .2, 1) both }
-  .rw-covers { animation: rw-rise 1s .22s cubic-bezier(.2, .8, .2, 1) both }
+  /* the covers rise from the outside in: the two outer ones, then the next two, then the middle one */
+  .rw-cover { animation: rw-rise .85s .2s cubic-bezier(.22, .9, .3, 1) backwards }
+  .rw-cover:nth-child(2), .rw-cover:nth-child(4) { animation-delay: .3s }
+  .rw-cover:nth-child(3) { animation-delay: .4s }
 }
 @keyframes rw-up { from { transform: translateY(10px) } }
 @keyframes rw-in { from { opacity: 0; transform: translateY(8px) } }
-@keyframes rw-rise { from { transform: translateY(48px) } }
+@keyframes rw-rise { from { translate: 0 36px } }
 @media (prefers-reduced-motion: reduce) { .rw-cover { transition: none } .rw-cover:hover { transform: none } }
+/* opening a cover (CoverLink): a page-coloured sheet that opens out from the cover to fill the screen */
+.rw-veil { position: fixed; inset: 0; z-index: 300; background: var(--bg); pointer-events: none; will-change: clip-path }
 
-/* tablets: four covers */
+/* tablets and phones: three covers, side by side (in the 3-up row the middle one is the second, so it rises last) */
 @media (max-width: 1100px) {
-  .rw-covers { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100% - 48px) }
-  .rw-cover:nth-child(n+5) { display: none }
+  .rw-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(100% - 48px) }
+  .rw-cover:nth-child(n+4) { display: none }
+  .rw-cover:nth-child(3) { animation-delay: .2s }
+  .rw-cover:nth-child(2) { animation-delay: .32s }
 }
 /* phones (as in the design): the panel fits its content, the button is just the arrow, and the covers are a row you swipe */
 @media (max-width: 720px) {
-  .rw-panel { height: auto; min-height: 0; max-height: none; border-radius: 16px }
+  .rw-hero { padding: 12px 14px 20px }
+  .rw-panel { height: auto; min-height: 0; max-height: none; border-radius: 18px }
   .rw-copy { padding: 44px 20px 0 }
   html[data-ui="sky"] .rw-hero h1 { font-size: 38px; line-height: 1.05 }
   .rw-lead { font-size: 16.5px }
@@ -132,17 +141,18 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   html[data-ui="sky"] .rw-copy .sky-quick { font-size: 15px }
   html[data-ui="sky"] .rw-copy .sky-quick a { font-size: 15px; min-height: 32px; display: inline-flex; align-items: center }
   .rw-sources { margin-top: 12px; gap: 8px; padding: 3px 10px 3px 3px; font-size: 13px }
-  .rw-seal { width: 24px; height: 24px; font-size: 5.5px }
+  .rw-seal { width: 32px; height: 32px }
   .rw-seal:nth-child(n+5) { display: none }
   .rw-src-l { display: none }
   .rw-src-s { display: block }
   .rw-panel .rw-dither { color: rgba(255, 255, 255, .48) }
-  .rw-covers { display: flex; width: 100%; height: 250px; margin-top: 36px; gap: 10px; padding: 0 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain }
-  .rw-covers::-webkit-scrollbar { display: none }
-  .rw-covers::after { content: ""; flex: 0 0 6px }
-  .rw-cover, .rw-cover:nth-child(n+4), .rw-cover:nth-child(n+5) { display: flex; flex: 0 0 44%; scroll-snap-align: start }
-  .rw-cover { padding: 14px 14px 0 }
-  .rw-cv-t b { font-size: 14px }
+  .rw-covers { width: calc(100% - 28px); height: 196px; margin-top: 32px; gap: 8px }
+  .rw-cover { padding: 10px 8px 0; border-radius: 10px 10px 0 0 }
+  .rw-cv-top { display: none }
+  .rw-cv-pic { margin-top: 0 }
+  .rw-cv-t { margin-top: 8px; padding: 8px 0; gap: 2px }
+  .rw-cv-t b { font-size: 12.5px; letter-spacing: -.01em }
+  .rw-cv-t small { font-size: 10.5px }
   .rw-cv-head b { font-size: 8px } .rw-cv-head strong { font-size: 9.5px }
 }
 /* narrow phones: two popular links, never cut short */
@@ -524,6 +534,11 @@ html[data-ui="sky"] .rw-side .btn:not(.dl):hover { border-color: var(--ink) }
   .rw-dr { top: 0; right: 0; bottom: 0; width: min(400px, 100%); border-radius: 0; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) }
 }
 @media (prefers-reduced-motion: reduce) { .rw-dr, .rw-scrim { animation: none } }
+/* wider screens: the drawer opens under the header, which stays above the scrim, so the button that opened it closes it */
+@media (min-width: 641px) {
+  .rw-dr { top: 76px }
+  html:has(.rw-scrim) .header { z-index: 90 }
+}
 /* the phone tab bar: the current tab's icon sits in a yellow pill (the logo's yellow), ink on it in both looks */
 html[data-ui="sky"] .bnav, html[data-ui="sky"][data-theme="dark"] .bnav { --pill: var(--sun) }
 html[data-ui="sky"] .bnav a.on svg, html[data-ui="sky"][data-theme="dark"] .bnav a.on svg { color: #16181D }

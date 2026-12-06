@@ -15,6 +15,7 @@ import { getCategories } from "@/lib/data";
 import RequestPaper from "@/components/RequestPaper";
 import SkySearch from "./SkySearch";
 import StepPicker from "./StepPicker";
+import CoverLink from "./CoverLink";
 import Dither from "./Dither";
 import { PaperThumb } from "../ClientBits";
 import { unstable_cache } from "next/cache";
@@ -64,14 +65,19 @@ async function Sources({ hi }: { hi: boolean }) {
   const by = new Map<string, { name: string; n: number }>();
   for (const f of unpackFacets(await getFacetsPacked())) { const b = by.get(f.body_id); if (b) b.n += f.n; else by.set(f.body_id, { name: f.body_short || f.body, n: f.n }); }
   if (!by.size) return <span className="rw-sources" aria-hidden="true" />;
-  const top = [...by.values()].sort((a, b) => b.n - a.n).slice(0, 6);
+  // the biggest bodies that have a real logo: no stand-in seals
+  const top = [...by.values()].filter((b) => LOGO[b.name]).sort((a, b) => b.n - a.n).slice(0, 6);
   return (
     <Link className="rw-sources" href="/papers" aria-label={hi ? `सभी ${by.size} बोर्ड, यूनिवर्सिटी और परीक्षा संस्थाएँ देखें` : `See all ${by.size} boards, universities and exam bodies`}>
-      <span className="rw-seals" aria-hidden="true">{top.map((b, i) => <span key={b.name} className={`rw-seal s${i % 3}`}>{seal(b.name)}</span>)}</span>
+      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><img src={`/logos/${LOGO[b.name]}.svg`} alt="" width={22} height={22} decoding="async" /></span>)}</span>}
       <span className="rw-src-l">{hi ? <><b>{by.size} बोर्ड, यूनिवर्सिटी और परीक्षाओं</b> के पेपर</> : <>Papers from <b>{by.size} boards, universities and exam bodies</b></>}</span>
       <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards, universities & exams`}</b></span>
     </Link>);
 }
+
+// real logos in public/logos, by a body's short name (or its full name when it has none). Each is the institution's
+// own logo as used on its Wikipedia page, a vector cleaned of editor data; a body gets one only when a true vector exists.
+const LOGO: Record<string, string> = { CBSE: "cbse", "Indira Gandhi National Open University": "ignou", IGNOU: "ignou", SKMU: "skmu", VIT: "vit" };
 
 // a short name as it is ("CBSE"), a long one as its initials (seals, and the popular links under the search) ("Indira Gandhi National Open University" → "IGNOU")
 const seal = (name: string, max = 6) => (name.length <= max ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
@@ -97,11 +103,11 @@ async function Covers({ lang }: { lang: Lang }) {
         const head = <span className="rw-cv-head"><b>{(p.body || p.body_short).toUpperCase()}</b><strong>{p.subject.toUpperCase()}</strong></span>;
         // a paper sheet, as in the design: a small top line, the real first page, then the subject and its course
         return (
-          <Link key={p.id} className="rw-cover" href={`/paper/${p.id}`} prefetch={false} aria-label={`${subject}, ${p.body_short || p.body} ${p.year}`}>
+          <CoverLink key={p.id} href={`/paper/${p.id}`} label={`${subject}, ${p.body_short || p.body} ${p.year}`}>
             <span className="rw-cv-top" aria-hidden="true"><span>{hi ? "प्रश्न पत्र" : "Question paper"}</span><span>{p.year}</span></span>
             <span className="rw-cv-pic"><PaperThumb id={p.id} wide first={i < 3} fallback={head} /></span>
             <span className="rw-cv-t"><b>{subject}</b><small>{[seal(p.body_short || p.body, 12), loc(lang, p.program, p.program_hi), p.variant].filter(Boolean).join(" · ")}</small></span>
-          </Link>);
+          </CoverLink>);
       })}
     </nav>);
 }
