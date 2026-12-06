@@ -1,0 +1,46 @@
+/* ===== Rewind yellow redesign (Dec 2026), step 1: colours, type and the header.
+   The registered logo yellow (#FFD43B, as in components/Logo) is the brand; ink black does the work (buttons, text).
+   Warm paper neutrals in the light look; a neutral charcoal dark look (no navy or blue). No colour gradients.
+   Loaded after quiet.css, so it wins over the older layers without editing them. Design notes: the redesign prototype. ===== */
+
+/* tokens: light look */
+html[data-ui="sky"]:not([data-theme="dark"]) {
+  --bg: #F7F6F2; --surface: #FFFFFF; --surface-2: #EFEDE7; --raised: #FBFAF7; --line: #E5E2DA; --line-2: #D3CFC5;
+  --ink: #16181D; --ink-2: #4A4D56; --ink-3: #6D7079; /* 4.6:1 on the page, 4.9:1 on white */
+  --brand: #16181D; --brand-2: #2D3038; --brand-ink: #FFFFFF; --brand-soft: #EFEDE7;
+  --sun: #FFD43B; --sun-tint: #FFF5D1; --sun-ink: #3A3115;
+  --sk-card: #FFFFFF; --sk-line: #E5E2DA; --sk-ink: #16181D; --sk-ink2: #6D7079; --sk-chip: #EFEDE7;
+}
+/* tokens: dark look, a neutral charcoal (it was navy with a blue accent) */
+html[data-ui="sky"][data-theme="dark"] {
+  --bg: #111214; --surface: #1A1C20; --surface-2: #24262B; --raised: #1F2125; --line: #2C2F36; --line-2: #3B3F47;
+  --ink: #F2F1EC; --ink-2: #C4C6CC; --ink-3: #8E919A;
+  --brand: #FFD43B; --brand-2: #FFE27A; --brand-ink: #16181D; --brand-soft: #24262B; /* the accent stays the logo yellow, as before */
+  --sun: #FFD43B; --sun-tint: #352E17; --sun-ink: #FFE9A3;
+  --sk-card: #1A1C20; --sk-line: #2C2F36; --sk-ink: #F2F1EC; --sk-ink2: #8E919A; --sk-chip: #24262B;
+}
+html[data-ui="sky"] body { background: var(--bg); color: var(--ink) }
+
+/* type: Inter throughout (already loaded), tighter headings */
+html[data-ui="sky"] :is(h1, h2) { letter-spacing: -.032em }
+html[data-ui="sky"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+
+/* header (computers and tablets): logo, the four categories as quiet links with a drawn underline, then Saved and the
+   menu pill. A hairline under it on every page but home. Phones keep their own layout (quiet.css, under 641px). */
+@media (min-width: 641px) {
+  html[data-ui="sky"] .header .wrap { height: 68px; gap: 40px }
+  html[data-ui="sky"] .header .nav { gap: 28px; margin-left: 0 }
+  html[data-ui="sky"] .header .nav a { position: relative; padding: 6px 0; border-radius: 0; background: none; font: 500 15px var(--f-body); color: var(--ink-2); transition: color .15s ease }
+  html[data-ui="sky"] .header .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .15s var(--ease) }
+  html[data-ui="sky"] .header .nav a:is(:hover, [aria-current="page"]) { color: var(--ink); background: none }
+  html[data-ui="sky"] .header .nav a:hover::after { transform: scaleX(1) }
+  html[data-ui="sky"] .header .nav a[aria-current="page"]::after { transform: scaleX(1); height: 2px }
+}
+html[data-ui="sky"] .header { background: var(--bg) }
+html[data-ui="sky"] body:not(:has(.sky-home)) .header { border-bottom: 1px solid var(--line) }
+html[data-ui="sky"] .saved-btn { color: var(--ink); font: 500 15px var(--f-body) }
+html[data-ui="sky"] .cnt { background: var(--sun); color: #16181D; font-weight: 600 }
+
+/* one dark for every main button, from the new ink (quiet.css set #141414) */
+html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin) { background: var(--ink); border-color: var(--ink); color: #fff }
+html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g)) { background: var(--ink); border-color: var(--ink); color: var(--bg) }

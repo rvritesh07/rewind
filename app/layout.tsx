@@ -7,6 +7,7 @@ import "./globals.css";
 import "./sky-skin.css";
 import "./unslop.css";
 import "./quiet.css";
+import "./rewind.css"; // the yellow redesign, loaded last
 import Header from "@/components/Header";
 import LookKeeper from "@/components/LookKeeper";
 import { LOOK_SCRIPT } from "@/lib/theme";
