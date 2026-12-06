@@ -16,6 +16,7 @@ import RequestPaper from "@/components/RequestPaper";
 import SkySearch from "./SkySearch";
 import StepPicker from "./StepPicker";
 import CoverLink from "./CoverLink";
+import { LOGO } from "./logos";
 import Dither from "./Dither";
 import { PaperThumb } from "../ClientBits";
 import { unstable_cache } from "next/cache";
@@ -62,22 +63,18 @@ async function PaperCount({ hi }: { hi: boolean }) {
 
 // who the papers come from: the short names of the bodies with the most papers, then how many bodies in all
 async function Sources({ hi }: { hi: boolean }) {
-  const by = new Map<string, { name: string; n: number }>();
-  for (const f of unpackFacets(await getFacetsPacked())) { const b = by.get(f.body_id); if (b) b.n += f.n; else by.set(f.body_id, { name: f.body_short || f.body, n: f.n }); }
+  const by = new Map<string, { name: string; logo?: string; n: number }>();
+  for (const f of unpackFacets(await getFacetsPacked())) { const b = by.get(f.body_id); if (b) b.n += f.n; else by.set(f.body_id, { name: f.body, logo: LOGO[f.body_short] || LOGO[f.body], n: f.n }); }
   if (!by.size) return <span className="rw-sources" aria-hidden="true" />;
   // the biggest bodies that have a real logo: no stand-in seals
-  const top = [...by.values()].filter((b) => LOGO[b.name]).sort((a, b) => b.n - a.n).slice(0, 6);
+  const top = [...by.values()].filter((b) => b.logo).sort((a, b) => b.n - a.n).slice(0, 6);
   return (
     <Link className="rw-sources" href="/papers" aria-label={hi ? `सभी ${by.size} बोर्ड, यूनिवर्सिटी और परीक्षा संस्थाएँ देखें` : `See all ${by.size} boards, universities and exam bodies`}>
-      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><img src={`/logos/${LOGO[b.name]}.svg`} alt="" width={22} height={22} decoding="async" /></span>)}</span>}
+      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><img src={b.logo} alt="" width={32} height={32} /></span>)}</span>}
       <span className="rw-src-l">{hi ? <><b>{by.size} बोर्ड, यूनिवर्सिटी और परीक्षाओं</b> के पेपर</> : <>Papers from <b>{by.size} boards, universities and exam bodies</b></>}</span>
       <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards, universities & exams`}</b></span>
     </Link>);
 }
-
-// real logos in public/logos, by a body's short name (or its full name when it has none). Each is the institution's
-// own logo as used on its Wikipedia page, a vector cleaned of editor data; a body gets one only when a true vector exists.
-const LOGO: Record<string, string> = { CBSE: "cbse", "Indira Gandhi National Open University": "ignou", IGNOU: "ignou", SKMU: "skmu", VIT: "vit" };
 
 // a short name as it is ("CBSE"), a long one as its initials (seals, and the popular links under the search) ("Indira Gandhi National Open University" → "IGNOU")
 const seal = (name: string, max = 6) => (name.length <= max ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));

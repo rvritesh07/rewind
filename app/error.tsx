@@ -8,24 +8,18 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   const [off, setOff] = useState(false);
   useEffect(() => { setOff(!navigator.onLine); const back = () => location.reload(); addEventListener("online", back); return () => removeEventListener("online", back); }, []);
   if (off) return (
-    <main className="wrap" style={{ paddingBlock: 60 }}>
-      <div className="empty">
-        <h3>You&apos;re offline</h3>
-        <p>This page needs the internet. It opens by itself when you&apos;re back online.</p>
-        {location.pathname !== "/saved" && <p style={{ marginTop: 16, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-          <a className="btn btn-primary" href="/saved">Open saved papers</a>
-        </p>}
-      </div>
+    <main className="wrap rw-state">
+      <h1>You&apos;re offline</h1>
+      <p>This page needs the internet. It opens by itself when you&apos;re back online.</p>
+      {location.pathname !== "/saved" && <div className="rw-state-acts"><a className="rw-btn ink" href="/saved">Open saved papers</a></div>}
     </main>);
   return (
-    <main className="wrap" style={{ paddingBlock: 60 }}>
-      <div className="empty">
-        <h3>Something went wrong on our side</h3>
-        <p>This page didn&apos;t load properly. Please try again — if it keeps happening, the paper may be temporarily unavailable.</p>
-        <p style={{ marginTop: 16, display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-          <button className="btn btn-primary" onClick={() => reset()}>Try again</button>
-          <Link className="btn" href="/">Go to the home page</Link>
-        </p>
+    <main className="wrap rw-state">
+      <h1>Something went wrong on our side</h1>
+      <p>This page didn&apos;t load properly. Please try again — if it keeps happening, the paper may be temporarily unavailable.</p>
+      <div className="rw-state-acts">
+        <button type="button" className="rw-btn ink" onClick={() => reset()}>Try again</button>
+        <Link className="rw-btn line" href="/">Go to the home page</Link>
       </div>
     </main>);
 }

@@ -209,11 +209,12 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 @media (hover: hover) { .rv-stop:hover { background: var(--surface-2) } }
 .rv-read .rv-stop { margin-top: 14px }
 
-/* Computers and tablets: Revi fills the screen like a chat app, its content in one readable column */
+/* Computers and tablets: a floating panel over the dimmed page, like the menu drawer; its content in one readable column */
 @media (min-width: 641px) {
-  .rv-wrap { background: none; animation: none }
-  .rv-sheet { width: 100%; box-shadow: none; animation: none }
-  .rv-bar, .rv-main, .rv-foot, .rv-cmp { padding-inline: max(24px, calc((100% - 780px) / 2)) }
+  .rv-wrap { padding: 12px }
+  .rv-sheet { width: min(1000px, 100%); height: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(22, 24, 29, .45) }
+  .rv-sheet:not(.with-side) { width: min(600px, 100%) }
+  .rv-bar, .rv-main, .rv-foot, .rv-cmp { padding-inline: max(24px, calc((100% - 700px) / 2)) }
   .rv-head { padding: 12px 14px 12px 20px } /* close sits at the very right edge, as everywhere else */
   .rv-exp-menu { right: 0 }
 }
@@ -315,3 +316,23 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 @media (max-width: 640px) { .rv-cmp { padding: 10px 16px 2px } .rv-box input { font-size: 16px } }
 @media (prefers-reduced-motion: reduce) { .rv-soon { transition: none } }
 html .rv-wrap .rv-box input:focus, html .rv-wrap .rv-box input:focus-visible { outline: none; box-shadow: none; border: 0 }
+
+/* ---- the new look (rewind.css): ink and the logo's yellow, no blue glow, plain sentence-case labels ---- */
+.rv-dock, .rv-wrap { --rv-card-sh: 0 14px 34px -18px rgba(22, 24, 29, .35) }
+.rv-wrap { background: rgb(22 24 29 / calc(.36 * var(--sheet-dim, 1))) }
+.rv-fab { filter: drop-shadow(0 10px 16px rgba(22, 24, 29, .22)) drop-shadow(0 2px 4px rgba(22, 24, 29, .16)) }
+.rv-fab:focus-visible, .rv-drop:focus-visible, .rv-cam:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+.rv-fab-tag { background: var(--ink); color: var(--bg); border: 0; font-weight: 600 }
+.rv-head .rv-x { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface) }
+@media (hover: hover) { .rv-head .rv-x:hover { border-color: var(--ink-3); background: var(--surface) } }
+.rv-sec, .rv-lbl, .rv-tip b, .rv-side-h b, .rv-side-cap { text-transform: none; letter-spacing: -.005em; font: 600 .82rem var(--f-body); color: var(--ink-2) }
+.rv-sec { margin-top: 26px; font-size: .9rem; color: var(--ink) }
+.rv-n { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 7px; background: var(--sun, #FFD43B); color: #16181D; font: 600 .74rem var(--f-body) }
+.rv-ans { border-radius: 16px; border-color: var(--line) }
+.rv-track i, .rv-tapebar i { background: var(--ink) }
+.rv-drop { border: 1.5px dashed var(--line-2, var(--line)); border-radius: 18px; box-shadow: none }
+@media (hover: hover) { .rv-drop:hover { border-color: var(--ink-3); background: var(--surface) } }
+.rv-btn { border-radius: 12px; font-weight: 600 }
+.rv-hist li.on, .rv-hist-go:hover { background: var(--surface) }
+.rv-side { background: var(--bg) }
+.rv-sugg b { flex-basis: 100%; font: 600 .8rem var(--f-body); color: var(--ink-2) }

@@ -34,7 +34,7 @@ const T = {
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Find a paper by subject or code", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
-    send: "Send", mic: "Voice input", soon: "Coming soon", secs: "Go to a section",
+    send: "Send", mic: "Voice input", soon: "Coming soon", secs: "Go to a section", pop: "Popular with students",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
@@ -50,7 +50,7 @@ const T = {
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
     jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "विषय या कोड से पेपर खोजें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
-    send: "भेजें", mic: "बोलकर पूछें", soon: "जल्द आ रहा है", secs: "किसी सेक्शन पर जाएँ",
+    send: "भेजें", mic: "बोलकर पूछें", soon: "जल्द आ रहा है", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
@@ -207,6 +207,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
   // yet; before any paper it searches Rewind's papers. The mic is a placeholder for voice, not wired up yet.
   const router = useRouter(); const [msg, setMsg] = useState(""); const [miss, setMiss] = useState(false); const [soon, setSoon] = useState(false);
+  // quick suggestions before any paper: the papers students use Revi on most, the same for everyone (app/api/revi/popular)
+  const [sugg, setSugg] = useState<{ id: string; title: string; title_hi: string }[] | null>(null);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
   // Computers and tablets: Revi settles in over the page, a quick fade with a slight zoom that leans from its button,
   // and its parts follow a beat later (side list, then the answers). Closing is the same, shorter and the other way.
@@ -366,6 +368,10 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     qs: (qs || []).map((q) => { const a = st[q.key]?.a || {}; return { n: q.n, text: q.text, marks: q.marks, options: q.options, section: q.section,
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   closeRef.current = close;
+  useEffect(() => {
+    if (!open || paperId || sugg) return;
+    fetch("/api/revi/popular").then((r) => r.json()).then((j) => setSugg(j.items || [])).catch(() => setSugg([]));
+  }, [open, paperId, sugg]);
   const secs = [...new Set((qs || []).map((q) => q.section).filter((x): x is string => !!x))].slice(0, 8);
   const go = (q: Q, answer = true) => {
     const el = mainRef.current?.querySelector(`[data-key="${CSS.escape(q.key)}"]`) as HTMLElement | null; if (!el) return;
@@ -518,6 +524,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>
             {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
+              {!qs && !paperId && !up && !msg && !!sugg?.length && <nav className="rv-sugg" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
               {miss && <p className="rv-miss" role="status">{t.nope}</p>}
               <form className="rv-box" onSubmit={send}>
                 <input value={msg} onChange={(e) => { setMsg(e.target.value); setMiss(false); }} placeholder={qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint={qs?.length ? "go" : "search"} />

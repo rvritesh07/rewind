@@ -7,6 +7,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
+import Dither from "../sky/Dither";
+import { LogoMark } from "../Logo";
 import { setStepBack } from "../ClientBits";
 import { toast } from "../StatusBox";
 import type { auth } from "@/lib/authClient";
@@ -18,6 +20,7 @@ const T = {
     startT: "Sign in", startS: "to continue to Rewind", upT: "Sign in or create an account", upS: "One email for both. Free, and only takes a moment.",
     newHere: "New to Rewind?", haveAcc: "Already have an account?", toUp: "Create account", toIn: "Sign in",
     adminT: "Sign in to Rewind admin", adminS: "Use the account the owner added to the team.",
+    sideT: "Your papers, on every device", side: ["Papers you save stay on your phone and laptop", "Revi writes the answer key for any paper", "Papers you upload count on the leaderboard"],
     google: "Continue with Google", or: "or", email: "Email address", cont: "Continue",
     pwT: "Welcome back", pwS: "Enter your password.", pass: "Password", show: "Show", hide: "Hide", forgot: "Forgot password?", signin: "Sign in", link: "Email me a sign-in code instead",
     newT: "Create your account", newS: "Just your name and a password.", name: "Your name", newPass: "Create a password", create: "Create account",
@@ -34,6 +37,7 @@ const T = {
     startT: "साइन इन करें", startS: "Rewind पर जारी रखने के लिए", upT: "साइन इन करें या अकाउंट बनाएँ", upS: "दोनों के लिए एक ही ईमेल। मुफ़्त, बस कुछ ही पल में।",
     newHere: "Rewind पर नए हैं?", haveAcc: "पहले से अकाउंट है?", toUp: "अकाउंट बनाएँ", toIn: "साइन इन",
     adminT: "Rewind एडमिन में साइन इन", adminS: "वही अकाउंट इस्तेमाल करें जो ओनर ने टीम में जोड़ा है।",
+    sideT: "आपके पेपर, हर डिवाइस पर", side: ["सेव किए पेपर फ़ोन और लैपटॉप दोनों पर", "Revi किसी भी पेपर की उत्तर कुंजी लिखता है", "आपके अपलोड किए पेपर लीडरबोर्ड पर गिने जाते हैं"],
     google: "Google से जारी रखें", or: "या", email: "ईमेल पता", cont: "आगे बढ़ें",
     pwT: "फिर से स्वागत है", pwS: "साइन इन के लिए पासवर्ड डालें।", pass: "पासवर्ड", show: "दिखाएँ", hide: "छिपाएँ", forgot: "पासवर्ड भूल गए?", signin: "साइन इन", link: "इसकी जगह साइन-इन कोड ईमेल करें",
     newT: "अपना अकाउंट बनाएँ", newS: "बस आपका नाम और एक पासवर्ड।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
@@ -261,6 +265,13 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
 
   return (
     <div className={`si ${admin ? "si-admin" : ""}`}>
+      {/* the brand side, in the hero's yellow: what an account gives you */}
+      {!admin && <aside className="si-side">
+        <Dither base={0.05} bloom={0.5} bx={0.9} by={1.05} sx={0.7} sy={0.45} />
+        <LogoMark size={44} />
+        <h2>{t.sideT}</h2>
+        <ul>{t.side.map((x) => <li key={x}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{x}</li>)}</ul>
+      </aside>}
       <section className="si-card">
         {admin && <span className="si-logo sm"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="#16181D" /><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" strokeWidth="2.6" /><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
         <div key={step} className={`si-step ${dir}`}>{body}</div>

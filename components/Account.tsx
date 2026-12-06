@@ -19,6 +19,7 @@ import ShareButton from "./ShareButton";
 import { SITE_SHARE } from "@/lib/share";
 import type { Lang } from "@/lib/i18n";
 import { startSync } from "@/lib/savedSync";
+import { useSaved } from "./ClientBits";
 
 type Mode = "signup" | "signin" | "forgot" | "reset" | "check" | "change";
 const T = {
@@ -34,7 +35,7 @@ const T = {
     send: "Send reset link", save: "Save new password", back: "← Back to sign in", link: "Email me a one-time sign-in link instead",
     checkT: "Check your inbox", checkS: (e: string) => `We sent a link to ${e}. Open it on this device to finish.`, resend: "Send it again", resent: "Sent again.",
     weak: "Weak", ok: "Okay", strong: "Strong",
-    hi: "Hi", member: (d: string) => `Member since ${d}`, view: "View saved papers", out: "Sign out", edit: "Edit name", saveName: "Save", cancel: "Cancel",
+    acct: "Your account", savedN: "saved papers", sharedN: "papers shared", askedN: "papers asked for", hi: "Hi", member: (d: string) => `Member since ${d}`, view: "View saved papers", out: "Sign out", edit: "Edit name", saveName: "Save", cancel: "Cancel",
     papers: (n: number) => `${n} saved`, done: "Password updated. You're signed in.",
     terms: "Free forever. We never share your email.",
     ups: "Papers you shared", upsNone: "You haven't shared a paper yet.", upNow: "Upload a paper →", live: "Live", review: "In review",
@@ -58,7 +59,7 @@ const T = {
     send: "रीसेट लिंक भेजें", save: "नया पासवर्ड सेव करें", back: "← साइन इन पर वापस", link: "इसकी जगह एक बार का साइन-इन लिंक ईमेल करें",
     checkT: "इनबॉक्स देखें", checkS: (e: string) => `हमने ${e} पर लिंक भेजा है। इसी डिवाइस पर खोलें।`, resend: "फिर से भेजें", resent: "फिर से भेज दिया।",
     weak: "कमज़ोर", ok: "ठीक", strong: "मज़बूत",
-    hi: "नमस्ते", member: (d: string) => `${d} से सदस्य`, view: "सेव किए पेपर देखें", out: "साइन आउट", edit: "नाम बदलें", saveName: "सेव", cancel: "रद्द करें",
+    acct: "आपका खाता", savedN: "सेव किए पेपर", sharedN: "शेयर किए पेपर", askedN: "माँगे गए पेपर", hi: "नमस्ते", member: (d: string) => `${d} से सदस्य`, view: "सेव किए पेपर देखें", out: "साइन आउट", edit: "नाम बदलें", saveName: "सेव", cancel: "रद्द करें",
     papers: (n: number) => `${n} सेव`, done: "पासवर्ड बदल गया। आप साइन इन हैं।",
     terms: "हमेशा मुफ़्त। आपका ईमेल किसी से शेयर नहीं होता।",
     ups: "आपके शेयर किए पेपर", upsNone: "आपने अभी तक कोई पेपर शेयर नहीं किया।", upNow: "पेपर अपलोड करें →", live: "लाइव", review: "जाँच में",
@@ -90,6 +91,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   const [sentTo, setSentTo] = useState(""); const [sentKind, setSentKind] = useState<"signup" | "magic" | "reset">("signup");
   type Up = { id: string; subject: string; body: string; program: string; year: number; variant: string; published: boolean };
   const [ups, setUps] = useState<Up[] | null>(null);
+  const saved = useSaved();
   const [delText, setDelText] = useState("");
   const [sure, setSure] = useState(false); // the second step: "Delete your account?" after typing DELETE
   const notSure = () => setSure(false);
@@ -204,7 +206,9 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   if (user === undefined && (signedIn || !sb)) return <main className="wrap acct2"><div className="ac-card ac-wait" aria-busy="true" /></main>;
 
   if (user && mode !== "reset" && mode !== "change") return (
-    <main className="wrap acct2 ac-in">
+    <main className="wrap rw-page ac-pg">
+      <header className="rw-ph"><div><h1>{t.acct}</h1>{since && <p>{t.member(since)}</p>}</div></header>
+      <div className="ac-cols"><div className="ac-main">
       <div className="ac-card ac-me2">
         <div className="ac-me-row">
           <span className="ac-av">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
@@ -216,13 +220,15 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
               <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
             )}
             <p className="ac-mail">{user.email}</p>
-            {since && <p className="ac-since">{t.member(since)}</p>}
           </div>
-          {/* sign out: up here, well away from "Delete account" */}
-          {!editing && <button type="button" className="ac-out" aria-label={t.out} title={t.out} onClick={() => sb?.auth.signOut()}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15 7l5 5-5 5M20 12H9" /></svg></button>}
         </div>
         {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
+      </div>
+
+      <div className="rw-stats ac-stats">
+        <Link className="rw-card" href="/saved"><b>{saved.ready ? saved.ids.length : "–"}</b><span>{t.savedN}</span></Link>
+        <Link className="rw-card" href="/leaderboard"><b>{ups === null ? "–" : ups.length}</b><span>{t.sharedN}</span></Link>
+        <Link className="rw-card" href="/request"><b>{reqs.length}</b><span>{t.askedN}</span></Link>
       </div>
 
       {/* folded by default so the page stays short; tap to open */}
@@ -250,24 +256,27 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
         {reqs.length > 1 && <button type="button" className="rq-clear" onClick={() => clearReqs(reqs.map((r) => r.id))}>{lang === "hi" ? "सब हटाएँ" : "Clear all"}</button>}
       </details>}
 
-      {/* settings open right here, like the other sections, instead of a sheet from the bottom */}
-      <details className="ac-card ac-sec ac-fold ac-set">
-        <summary><h2>{lang === "hi" ? "सेटिंग्स और बाकी सब" : "Settings & more"}</h2><i aria-hidden="true" /></summary>
-        <div className="ac-prefs"><Prefs lang={lang} /></div>
-        <nav className="ac-links" aria-label={lang === "hi" ? "और" : "More"}>
-          <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}<i aria-hidden="true" /></Link>
-          <button type="button" className="ac-link-btn" onClick={() => { setMsg(null); setMode("change"); scrollTo(0, 0); }}>{lang === "hi" ? "पासवर्ड बदलें" : "Change password"}<i aria-hidden="true" /></button>
-          <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
-          {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
-        </nav>
-      </details>
-
+      
       <details className="ac-card ac-sec ac-fold ac-danger">
         <summary>{t.danger}<i aria-hidden="true" /></summary>
         <p>{t.dangerS}</p>
         <label className="af"><span>{t.typeDel}</span><input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" /></label>
         <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={() => setSure(true)}>{t.delBtn}</button>
       </details>
+      </div>
+      <aside className="ac-aside">
+        <section className="ac-card ac-set"><h2>{lang === "hi" ? "सेटिंग्स" : "Settings"}</h2><div className="ac-prefs"><Prefs lang={lang} /></div></section>
+        <nav className="ac-card ac-links" aria-label={lang === "hi" ? "और" : "More"}>
+          <Link href="/saved">{lang === "hi" ? "सेव किए पेपर" : "Saved papers"}<i aria-hidden="true" /></Link>
+          <Link href="/upload">{lang === "hi" ? "पेपर अपलोड करें" : "Upload a paper"}<i aria-hidden="true" /></Link>
+          <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}<i aria-hidden="true" /></Link>
+          <button type="button" className="ac-link-btn" onClick={() => { setMsg(null); setMode("change"); scrollTo(0, 0); }}>{lang === "hi" ? "पासवर्ड बदलें" : "Change password"}<i aria-hidden="true" /></button>
+          <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
+          {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
+        </nav>
+        {/* sign out: in the side column, well away from "Delete account" */}
+        <button type="button" className="rw-btn line ac-out2" onClick={() => sb?.auth.signOut()}>{t.out}</button>
+      </aside></div>
       {sure && createPortal( // on the page itself, not inside the account column (which would hold it in place)
         <div className="acx-wrap" onClick={notSure}>
           <div className="acx" role="alertdialog" aria-modal="true" aria-labelledby="acx-h" aria-describedby="acx-p" onClick={(e) => e.stopPropagation()}>

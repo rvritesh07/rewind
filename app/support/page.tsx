@@ -8,11 +8,11 @@ export const metadata = { title: "Support Rewind", description: "Rewind is free 
 export default async function SupportPage() {
   const lang = await getLang(); const hi = lang === "hi";
   return (
-    <main className="wrap sp2">
-      <header className="sp2-head">
+    <main className="wrap rw-page sp2">
+      <header className="rw-ph sp2-head"><div>
         <h1>{hi ? "Rewind को सपोर्ट करें" : "Support Rewind"}</h1>
         <p>{hi ? "Rewind हर स्टूडेंट के लिए मुफ़्त है। आपका सहयोग होस्टिंग, PDF स्टोरेज और स्कैन किए पेपर पढ़ने का खर्च उठाता है।" : "Rewind is free for every student. Your support pays for hosting, PDF storage and reading scanned papers."}</p>
-      </header>
+      </div></header>
       {donateOn() ? <Donate lang={lang} upi={DONATE.upi} upiName={DONATE.upiName} paypal={DONATE.paypal} merchant={DONATE.merchant} /> : (
         <p className="sp-soon">{hi ? "डोनेशन जल्द शुरू होगा।" : "Donations are opening soon."}</p>
       )}

@@ -199,3 +199,16 @@ export const getTopContributors = (n = 8) => topContributors(n).catch(() => []);
 const cachedPopular = unstable_cache(async () => d1All<{ s: string; d: number }>(
   "SELECT subject_id s, SUM(downloads) d FROM papers WHERE published AND downloads > 0 GROUP BY 1 ORDER BY d DESC LIMIT 60"), ["popular-subjects-v1"], { revalidate: 21600, tags: ["catalog"] });
 export async function popularSubjects() { try { return await cachedPopular(); } catch { return []; } }
+
+/** Revi's quick suggestions, the same for everyone: the papers the most students used Revi on (two or more students
+ *  each), then the most downloaded papers to fill up. Names come from the papers themselves, never from what a student
+ *  sent. One small grouped read each, kept 6 hours; [] when it can't be had. */
+const cachedReviTop = unstable_cache(async () => {
+  const used = await d1All<{ id: string }>("SELECT ref_id id FROM revi_history WHERE kind = 'paper' GROUP BY ref_id HAVING COUNT(*) >= 2 ORDER BY COUNT(*) DESC LIMIT 8").catch(() => []);
+  const top = used.length >= 6 ? [] : await d1All<{ id: string }>("SELECT id FROM papers WHERE published AND downloads > 0 ORDER BY downloads DESC LIMIT 8").catch(() => []);
+  const ids = [...new Set([...used, ...top].map((r) => r.id))].slice(0, 6);
+  const papers = ids.length ? await getPapersByIds(ids) : [];
+  return ids.map((id) => papers.find((p) => p.id === id)).filter((p): p is Paper => !!p)
+    .map((p) => ({ id: p.id, title: `${p.body_short || p.body} ${p.subject} ${p.year}`, title_hi: `${p.body_short || p.body} ${p.subject_hi || p.subject} ${p.year}` }));
+}, ["revi-top-v1"], { revalidate: 21600, tags: ["catalog"] });
+export async function reviSuggestions() { try { return await cachedReviTop(); } catch { return []; } }

@@ -30,11 +30,11 @@ export default function Prefs({ lang, onNotify }: { lang: Lang; onNotify?: () =>
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
   return <>
     {notif !== null && <Switch label={t.notif} on={notif} flip={chooseNotif} />}
+    <Switch label={t.dark} on={dark} flip={chooseDark} />
     <div className="rw-pref"><span>{t.language}</span>
       <div className="rw-seg" role="group" aria-label={t.language}>
         <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
         <button type="button" aria-pressed={lang === "hi"} onClick={() => setLang("hi")}>हिंदी</button>
       </div></div>
-    <Switch label={t.dark} on={dark} flip={chooseDark} />
   </>;
 }
