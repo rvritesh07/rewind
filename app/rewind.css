@@ -44,3 +44,100 @@ html[data-ui="sky"] .cnt { background: var(--sun); color: #16181D; font-weight: 
 /* one dark for every main button, from the new ink (quiet.css set #141414) */
 html[data-ui="sky"]:not([data-theme="dark"]) :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin) { background: var(--ink); border-color: var(--ink); color: #fff }
 html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-show, .sv-cta, .um-signin, .si-btn:not(.si-btn-g)) { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+
+/* ===== step 2: the home hero (components/sky/SkyHome.tsx HomeHero). A yellow panel in the logo's colour with a fine
+   static dither, the headline, search and popular links, a "where the papers come from" strip, and the newest papers'
+   real first pages rising from its foot. The panel keeps its light colours in the dark look (it is the brand). ===== */
+html[data-ui="sky"] .sky-home { margin-top: 0 }
+.rw-hero { padding: 0 16px }
+.rw-panel { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - 68px - 16px); min-height: 640px; max-height: 960px; border-radius: 28px; background: #FFD43B; color: #16181D; display: flex; flex-direction: column; align-items: center }
+.rw-dither { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: block; color: rgba(255, 255, 255, .62) }
+.rw-copy { position: relative; z-index: 2; width: 100%; max-width: 880px; padding: clamp(36px, 5.5vh, 72px) 24px 28px; text-align: center }
+html[data-ui="sky"] .rw-hero h1 { max-width: 13em; margin: 0 auto; font: 600 clamp(40px, 4.8vw, 70px)/1.03 var(--f-body); letter-spacing: -.042em; color: #16181D; text-shadow: none }
+.rw-lead { margin: 16px auto 0; max-width: 36em; font-size: 16.5px; line-height: 1.55; color: #3A3115 }
+.rw-lead strong { color: #16181D; font-weight: 600 }
+
+/* the search (SkySearch) as a white bar with an ink edge; its label above is for screen readers only here */
+.rw-search { position: relative; z-index: 3; max-width: 660px; margin: 26px auto 0; text-align: left }
+html[data-ui="sky"] .rw-search .sky-greet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+html[data-ui="sky"] .rw-search .sky-ask { margin: 0; height: 62px; padding: 0 8px 0 22px; background: #fff; border: 1.5px solid #16181D; border-radius: 20px; box-shadow: 0 4px 0 #16181D }
+html[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: #16181D; box-shadow: 0 4px 0 #16181D, 0 0 0 4px rgba(255, 255, 255, .7) }
+html[data-ui="sky"] .rw-search .sky-ask input { font-size: 16px; color: #16181D }
+html[data-ui="sky"] .rw-search .sky-ask input::placeholder { color: #6D7079 }
+html[data-ui="sky"] .rw-search .sky-ask input::-webkit-search-cancel-button { display: none }
+html[data-ui="sky"] .rw-search .sky-ask button { width: 46px; height: 46px; border-radius: 14px; background: #16181D; color: #fff }
+
+/* popular: plain underlined links on one line, named by the list's own label */
+html[data-ui="sky"] .rw-copy .sky-quick { margin-top: 16px; gap: 6px 20px; align-items: baseline; font-size: 14.5px }
+html[data-ui="sky"] .rw-copy .sky-quick::before { content: attr(aria-label) ":"; color: #3A3115 }
+html[data-ui="sky"] .rw-copy .sky-quick a { height: auto; padding: 0; border: 0; border-radius: 0; background: none; max-width: 220px; font: 500 14.5px var(--f-body); color: #16181D; text-decoration: underline; text-decoration-color: rgba(22, 24, 29, .3); text-underline-offset: 3px; transition: text-decoration-color .15s ease }
+html[data-ui="sky"] .rw-copy .sky-quick a:hover { text-decoration-color: #16181D }
+html[data-ui="sky"] .rw-copy .sky-hold-chip { width: 90px; height: 12px; border-radius: 6px; background: rgba(22, 24, 29, .1) }
+
+/* where the papers come from: the biggest bodies' short names as small seals, then the count */
+.rw-sources { display: flex; width: fit-content; max-width: 100%; min-height: 34px; margin: 18px auto 0; align-items: center; gap: 10px; padding: 3px 12px 3px 3px; border-radius: 999px; color: #16181D; font-size: 14px; text-decoration: none; transition: background-color .15s ease }
+a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
+.rw-sources b { font-weight: 600 }
+.rw-seals { display: flex; padding-left: 6px }
+.rw-seal { width: 28px; height: 28px; margin-left: -6px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #fff; border: 1.25px solid #16181D; box-shadow: 0 0 0 1.5px #FFD43B; font-size: 6.5px; font-weight: 700; letter-spacing: -.02em; color: #16181D }
+.rw-seal.s1 { background: #16181D; color: #FFD43B }
+.rw-seal.s2 { background: #FFF5D1 }
+.rw-src-s { display: none }
+
+/* the newest papers, each a link: the real top of page 1 (the card picture), then subject and where it's from */
+.rw-covers { position: relative; z-index: 1; margin-top: auto; width: min(1260px, calc(100% - 80px)); min-height: 120px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: stretch }
+/* each cover is as tall as its picture and caption (no empty paper below), plus 14px hidden under the foot for the lift */
+.rw-cover { margin-bottom: -14px; padding-bottom: 14px; display: flex; flex-direction: column; background: #fff; color: #16181D; border: 1.5px solid #16181D; border-bottom: 0; border-radius: 16px 16px 0 0; overflow: hidden; text-decoration: none; transition: transform .18s var(--ease, ease) }
+.rw-cover:hover { transform: translateY(-4px) }
+.rw-cover:focus-visible { outline: 2px solid #16181D; outline-offset: -5px }
+.rw-cv-pic { position: relative; display: block; flex: none; aspect-ratio: 480 / 336; overflow: hidden; background: #fff; border-bottom: 1px solid #E5E2DA }
+.rw-cv-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top }
+.rw-cv-pic .th-glow { display: none }
+.rw-cv-head { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 10px 12px; text-align: center; font-family: "Times New Roman", Times, serif; color: #16181D }
+.rw-cv-head b { font-size: 11px; font-weight: 700; line-height: 1.25 }
+.rw-cv-head strong { font-size: 13px; font-weight: 700; line-height: 1.25 }
+.rw-cv-t { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; text-align: left }
+.rw-cv-t b { font-size: 14px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+.rw-cv-t small { font-size: 12px; color: #6D7079; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (prefers-reduced-motion: reduce) { .rw-cover { transition: none } .rw-cover:hover { transform: none } }
+
+/* tablets: the panel fits its content instead of the screen; four covers under 900px */
+@media (max-width: 1100px) {
+  .rw-panel { height: auto; min-height: 0; max-height: none }
+  .rw-copy { padding: 48px 24px 0 }
+  .rw-covers { margin-top: 40px; gap: 12px }
+}
+@media (max-width: 900px) {
+  .rw-covers { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100% - 48px) }
+  .rw-cover:nth-child(n+5) { display: none }
+  .rw-cv-t { padding: 10px 12px }
+  .rw-cv-t b { font-size: 13px }
+}
+/* phones: three covers filling the width, popular links on one line, the short sources label */
+@media (max-width: 720px) {
+  .rw-hero { padding: 0 12px }
+  .rw-panel { border-radius: 20px }
+  .rw-copy { padding: 36px 18px 0 }
+  html[data-ui="sky"] .rw-hero h1 { font-size: clamp(32px, 9.4vw, 40px); line-height: 1.05 }
+  .rw-lead { margin-top: 12px; font-size: 14.5px; line-height: 1.5 }
+  .rw-search { margin-top: 20px }
+  html[data-ui="sky"] .rw-search .sky-ask { height: 54px; padding-left: 16px; border-radius: 16px }
+  html[data-ui="sky"] .rw-search .sky-ask button { width: 40px; height: 40px; border-radius: 12px }
+  html[data-ui="sky"] .rw-copy .sky-quick { flex-wrap: nowrap; gap: 0 10px; margin-top: 14px; font-size: 12.5px; white-space: nowrap }
+  html[data-ui="sky"] .rw-copy .sky-quick a { font-size: 12.5px; min-width: 0; min-height: 28px; display: inline-flex; align-items: center }
+  .rw-sources { margin-top: 12px; gap: 8px; padding: 3px 10px 3px 3px; font-size: 13px }
+  .rw-seal { width: 24px; height: 24px; font-size: 5.5px }
+  .rw-seal:nth-child(n+5) { display: none }
+  .rw-src-l { display: none }
+  .rw-src-s { display: block }
+  .rw-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin-top: 28px; padding: 0 12px; gap: 8px }
+  .rw-cover:nth-child(n+4) { display: none }
+  .rw-cover { border-radius: 10px 10px 0 0; border-width: 1.25px }
+  .rw-cv-t { padding: 7px 8px; gap: 1px }
+  .rw-cv-t b { font-size: 11.5px }
+  .rw-cv-t small { font-size: 10px }
+  .rw-cv-head b { font-size: 8px } .rw-cv-head strong { font-size: 9.5px }
+}
+/* narrow phones: two popular links, never cut short */
+@media (max-width: 480px) { html[data-ui="sky"] .rw-copy .sky-quick a { max-width: none } html[data-ui="sky"] .rw-copy .sky-quick a:nth-of-type(n+3) { display: none } }
+@media (max-width: 370px) { html[data-ui="sky"] .rw-copy .sky-quick::before { display: none } }

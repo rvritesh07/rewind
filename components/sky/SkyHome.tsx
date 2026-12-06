@@ -2,7 +2,8 @@ import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
 import Link from "@/components/Link";
-import { getFacetsPacked, popularSubjects } from "@/lib/data";
+import { getFacetsPacked, popularSubjects, searchPapers } from "@/lib/data";
+import type { Paper } from "@/lib/types";
 import { classLabel, loc } from "@/lib/util";
 import QuickChips, { ChipsAgain } from "./QuickChips";
 import { unpackFacets } from "@/lib/facetPack";
@@ -13,11 +14,11 @@ import { SITE } from "@/lib/site";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
 import RequestPaper from "@/components/RequestPaper";
-import SkyScene from "./SkyScene";
 import SkySearch from "./SkySearch";
 import SkyFinder from "./SkyFinder";
-import BootVeil from "../BootVeil";
-import { headers } from "next/headers";
+import Dither from "./Dither";
+import { PaperThumb } from "../ClientBits";
+import { unstable_cache } from "next/cache";
 import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
@@ -34,41 +35,86 @@ const TRAIL_SVG = <svg className="sky-card-trail" viewBox="0 0 260 110" aria-hid
 </svg>;
 const PLANE_SVG = <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 30 60 8 44 56 32 40Z" fill="#fff" /><path d="M32 40 60 8 26 36Z" fill="#dbe7f6" /><path d="M26 36 32 40 30 50Z" fill="#b9cbe4" /></svg>;
 
-// The "Rewind Sky" home page: live sky and meadow, a search window rising from the grass, and the four-step finder.
-// The hero needs no data, so it is sent at once; the quick links and everything below stream in after it (each with a
-// placeholder of the same size), instead of the whole page waiting for the slowest database answer.
+// The home page: a yellow panel (the logo's colour) with the headline, search and quick links, the newest papers rising
+// from its foot, then the finder and the two cards. The headline and search need no data, so they are sent at once; the
+// count, sources, covers, quick links and everything below stream in after (each with a placeholder of the same size).
 export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
-  const robot = /Lighthouse|PageSpeed|bot|crawl|spider/i.test((await headers()).get("user-agent") || ""); // they measure the page itself
   return (
     <main className="sky-home">
-      {!robot && <BootVeil />}
-      {/* no loading screen for Home: the headline and search are in the very first HTML and never swapped (the swap made
-          PageSpeed count the headline as appearing seconds late); only the chips and the lower sections wait for data */}
       <HomeHero lang={lang} chips={<Suspense fallback={<ChipsAgain><ChipsHold /></ChipsAgain>}><Chips lang={lang} /></Suspense>} />
       <Suspense fallback={<LowerHold />}><HomeLower lang={lang} hi={hi} /></Suspense>
     </main>
   );
 }
 
-/** The sky, the headline and the search window. Also the home page's loading screen (with no live parts), so a slow
- *  load shows the same picture instead of a different placeholder. */
-export function HomeHero({ lang, chips, still = false }: { lang: Lang; chips?: React.ReactNode; still?: boolean }) {
+function HomeHero({ lang, chips }: { lang: Lang; chips: React.ReactNode }) {
   const hi = lang === "hi";
   return (
-    <section className="sky-hero">
-      <div className="wrap sky-copy">
-        <h1>{hi ? <>हर पिछले साल का पेपर,<br />एक ही जगह</> : <>Every pyq paper,<br />in one place</>}</h1>
-        <div className="sky-window">
-          <SkySearch lang={lang} />
-          {chips ?? <ChipsAgain><ChipsHold /></ChipsAgain>}
+    <section className="rw-hero">
+      <div className="rw-panel">
+        <Dither />
+        <div className="rw-copy">
+          <h1>{hi ? "हर पिछले साल का पेपर, एक ही जगह" : "Every previous year paper, in one place"}</h1>
+          <p className="rw-lead"><Suspense fallback={<strong>{hi ? "हज़ारों प्रश्न पत्र" : "Thousands of question papers"}</strong>}><PaperCount hi={hi} /></Suspense>{" "}
+            {hi ? "स्कूल बोर्ड, एंट्रेंस एग्ज़ाम, यूनिवर्सिटी और सरकारी नौकरियों के। पढ़ना और डाउनलोड करना मुफ़्त।" : "from school boards, entrance exams, universities and government jobs. Free to read and download."}</p>
+          <div className="rw-search"><SkySearch lang={lang} /></div>
+          {chips}
+          <Suspense fallback={<span className="rw-sources" aria-hidden="true" />}><Sources hi={hi} /></Suspense>
         </div>
+        <Suspense fallback={<div className="rw-covers" aria-hidden="true" />}><Covers lang={lang} /></Suspense>
       </div>
-      {/* after the headline in the page, so the grass's drawing script never holds up the headline's first paint (it was
-          the slowest part of Home in PageSpeed); its place on screen is set by CSS, not by this order */}
-      {still ? <div className="sky-scene" aria-hidden="true"><div className="sky-pan" /><div className="meadow-still" /></div> : <SkyScene />}
     </section>
   );
+}
+
+async function PaperCount({ hi }: { hi: boolean }) {
+  const n = unpackFacets(await getFacetsPacked()).reduce((a, f) => a + f.n, 0);
+  return <strong>{n ? `${n.toLocaleString("en-IN")} ${hi ? "प्रश्न पत्र" : "question papers"}` : hi ? "हज़ारों प्रश्न पत्र" : "Thousands of question papers"}</strong>;
+}
+
+// who the papers come from: the short names of the bodies with the most papers, then how many bodies in all
+async function Sources({ hi }: { hi: boolean }) {
+  const by = new Map<string, { name: string; n: number }>();
+  for (const f of unpackFacets(await getFacetsPacked())) { const b = by.get(f.body_id); if (b) b.n += f.n; else by.set(f.body_id, { name: f.body_short || f.body, n: f.n }); }
+  if (!by.size) return <span className="rw-sources" aria-hidden="true" />;
+  const top = [...by.values()].sort((a, b) => b.n - a.n).slice(0, 6);
+  return (
+    <Link className="rw-sources" href="/papers" aria-label={hi ? `सभी ${by.size} बोर्ड, यूनिवर्सिटी और परीक्षा संस्थाएँ देखें` : `See all ${by.size} boards, universities and exam bodies`}>
+      <span className="rw-seals" aria-hidden="true">{top.map((b, i) => <span key={b.name} className={`rw-seal s${i % 3}`}>{seal(b.name)}</span>)}</span>
+      <span className="rw-src-l">{hi ? <><b>{by.size} बोर्ड, यूनिवर्सिटी और परीक्षाओं</b> के पेपर</> : <>Papers from <b>{by.size} boards, universities and exam bodies</b></>}</span>
+      <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards, universities & exams`}</b></span>
+    </Link>);
+}
+
+// a seal's few letters: a short name as it is ("CBSE"), a long one as its initials ("Indira Gandhi National Open University" → "IGNOU")
+const seal = (name: string) => (name.length <= 6 ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
+
+// a recent paper from each of the five bodies with the most papers (the newest alone are often one university's batch),
+// from the cached paper index; kept for an hour so Home, drawn on every visit, never reads D1 for it
+const coverPapers = unstable_cache(async () => {
+  const n = new Map<string, number>();
+  for (const f of unpackFacets(await getFacetsPacked())) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
+  const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
+  const lists = await Promise.all(top.map((body) => searchPapers({ body }, 1, 6).then((r) => r.items).catch(() => [] as Paper[])));
+  return lists.map((l) => l.find((p) => p.file_path)).filter((p): p is Paper => !!p);
+}, ["home-covers-v3"], { revalidate: 3600, tags: ["catalog"] });
+async function Covers({ lang }: { lang: Lang }) {
+  const papers = await coverPapers().catch(() => []);
+  if (!papers.length) return <div className="rw-covers" aria-hidden="true" />;
+  return (
+    <nav className="rw-covers" aria-label={lang === "hi" ? "हाल ही में जोड़े गए पेपर" : "Recently added papers"}>
+      {papers.map((p, i) => {
+        const subject = loc(lang, p.subject, p.subject_hi);
+        // a paper whose picture isn't drawn yet shows its header set in type
+        const head = <span className="rw-cv-head"><b>{(p.body || p.body_short).toUpperCase()}</b><strong>{p.subject.toUpperCase()}</strong></span>;
+        return (
+          <Link key={p.id} className="rw-cover" href={`/paper/${p.id}`} prefetch={false} aria-label={`${subject}, ${p.body_short || p.body} ${p.year}`}>
+            <span className="rw-cv-pic"><PaperThumb id={p.id} wide first={i < 3} fallback={head} /></span>
+            <span className="rw-cv-t"><b>{subject}</b><small>{[p.body_short || p.body, p.year].join(" · ")}</small></span>
+          </Link>);
+      })}
+    </nav>);
 }
 const ChipsHold = () => <nav className="sky-quick" aria-hidden="true"><span className="sky-hold-chip" /><span className="sky-hold-chip" /><span className="sky-hold-chip" /></nav>;
 
