@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { usePlus } from "@/lib/plusClient";
 import "./plus-cheer.css";
+import { sfx } from "@/lib/sound";
 
 const KEY = "rw_plus_cheer";
 const COLORS = ["#FFD43B", "#16181D", "#FFE27A", "#FFB020", "#FFFFFF", "#3A3115"];
@@ -44,7 +45,7 @@ export default function PlusCheer() {
   useEffect(() => {
     if (!plus) return;
     let seen = 0; try { seen = Number(localStorage.getItem(KEY) || 0); } catch { /* fine */ }
-    if (plus.until > seen) setShow(plus.until);
+    if (plus.until > seen) { setShow(plus.until); sfx("plus"); }
   }, [plus]);
   useEffect(() => {
     if (!show) return;

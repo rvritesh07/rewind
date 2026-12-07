@@ -11,6 +11,7 @@ import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
 import { client } from "@/lib/authClient";
 import "./revi/revi.css";
+import { sfx } from "@/lib/sound";
 import RewardGate from "./RewardGate";
 import { useRouter } from "next/navigation";
 import { findQ } from "./revi/findQ";
@@ -265,11 +266,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // The whole paper is answered as soon as Revi opens, like an answer key: three questions at a time, top to bottom
   // (saved answers arrive at once; new ones are written live).
   const all = async () => {
-    if (!qs) return; stop.current = false; setRunning(true);
+    if (!qs) return; stop.current = false; setRunning(true); const t0 = Date.now();
     const todo = qs.filter((q) => !st[q.key]?.a || st[q.key]?.err); let next = 0;
     const lane = async () => { while (!stop.current && next < todo.length) { if ((await solve(todo[next++])) === "stop") stop.current = true; } };
     await Promise.all([lane(), lane(), lane()]);
-    setRunning(false);
+    setRunning(false); if (!stop.current && Date.now() - t0 > 2000) sfx("reply"); // the key is ready: once, and only if they waited
   };
   const started = useRef("");
   useEffect(() => {
@@ -387,8 +388,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false); const inRef = useRef<HTMLInputElement>(null);
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const mic = async () => {
-    if (rec === "on") { recRef.current?.stop(); return; } if (rec) return;
-    setNote(""); setMiss(false);
+    if (rec === "on") { sfx("micOff"); recRef.current?.stop(); return; } if (rec) return;
+    setNote(""); setMiss(false); sfx("micOn"); // before the mic opens, so the chime isn't in the clip
     let stream: MediaStream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote(t.micNo); return; }
     const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;

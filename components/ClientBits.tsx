@@ -3,6 +3,7 @@ import NextLink from "next/link";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { say, hush, pickSay, toast } from "./StatusBox";
+import { sfx } from "@/lib/sound";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "@/components/Link";
 import { DICT, type Lang } from "@/lib/i18n";
@@ -22,7 +23,7 @@ export function SaveButton({ id, lang, big = false }: { id: string; lang: Lang; 
   const { has, toggle: flip } = useSaved(); const t = DICT[lang]; const on = has(id);
   // each tap replays a short pop on the bookmark (a bigger bounce when saving), so the tap is felt, not just the toast
   const [pop, setPop] = useState(0);
-  const toggle = (x: string) => { flip(x); setPop((n) => n + 1); if (on) say("Removed from saved", "सेव से हटाया", { ok: true }); else say("Saved to your list", "आपकी लिस्ट में सेव हुआ", { ok: true }); };
+  const toggle = (x: string) => { flip(x); setPop((n) => n + 1); if (on) say("Removed from saved", "सेव से हटाया", { ok: true }); else { sfx("save"); say("Saved to your list", "आपकी लिस्ट में सेव हुआ", { ok: true }); } };
   const icon = <span key={pop} className={pop ? (on ? "sv-ic sv-in" : "sv-ic sv-out") : "sv-ic"}><IBook /></span>;
   return big
     ? <button className="btn sv-btn" type="button" aria-pressed={on} onClick={() => toggle(id)}>{icon}{on ? t.savedOn : t.save}</button>

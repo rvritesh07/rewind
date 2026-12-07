@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "@/components/Link";
 import { toast, toastOff } from "@/components/StatusBox";
+import { sfx } from "@/lib/sound";
 import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
 import { client } from "@/lib/authClient";
 import "./pushprompt.css";
@@ -70,7 +71,7 @@ export default function PushPrompt({ lang }: { lang: string }) {
   // the second in place; anything that needs a choice (blocked, signed out…) takes the toast away and shows its card
   useEffect(() => {
     if (view === "wait") toast({ text: t.wait, kind: "wait", ms: 20000, replace: true });
-    else if (view === "on") { toast({ text: t.done, kind: "ok", replace: true }); setView(""); }
+    else if (view === "on") { sfx("ok"); toast({ text: t.done, kind: "ok", replace: true }); setView(""); }
     else if (view) toastOff();
   }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 

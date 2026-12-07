@@ -2,6 +2,7 @@
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "./StatusBox";
+import { sfx } from "@/lib/sound";
 import { client } from "@/lib/authClient";
 import { pushSupported, subscribe } from "@/lib/push";
 
@@ -36,6 +37,7 @@ export default function UploadNotices() {
           sub: rank ? `You're #${rank} ${stats?.rank_week ? "this week" : "overall"} · ${stats!.papers_all} shared` : "Thank you, students can use it now.",
           href: pub.length === 1 && pub[0].paper_id ? `/paper/${pub[0].paper_id}` : "/leaderboard", act: pub.length === 1 && pub[0].paper_id ? "View" : "Ranks" });
       }
+      if (pub.length || other.some((n) => n.kind === "request-found")) sfx("ok"); // good news, once
       for (const n of other.slice(0, 3)) toast(n.kind === "request-found"
         ? { kind: "ok", text: `We found it: ${n.title || "the paper you asked for"}`, sub: "The paper you asked for is on Rewind now.", ...(n.paper_id ? { href: `/paper/${n.paper_id}`, act: "View" } : {}) }
         : n.kind === "request-dismissed"
