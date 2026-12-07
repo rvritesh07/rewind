@@ -415,6 +415,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   };
   const submitRef = useRef(submit); submitRef.current = submit; const msgRef = useRef(msg); msgRef.current = msg;
   const send = (e: React.FormEvent) => { e.preventDefault(); submit(msg); };
+  // the box grows a line at a time as the student types (up to the CSS max-height), and shrinks back when it's cleared
+  const msgIn = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => { const el = msgIn.current; if (!el) return; el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? "auto" : "hidden"; }, [msg]);
   // the + in the box: add a paper (photos or PDF) or scan it, before any paper is open
   const [add, setAdd] = useState(false);
   useEffect(() => {
@@ -607,7 +610,13 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                   <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 </span>}
-                <input value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }} placeholder={rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint="send" />
+                <span className="rv-field">
+                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }}
+                    onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+                    aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint="send" />
+                  {/* the hint, drawn over the empty box so a long one ends in "…" (a textarea's own placeholder can't) */}
+                  {!msg && <span className="rv-ph" aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh}</span>}
+                </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
                 <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || !!rec}>{Send}</button>
               </form>
