@@ -45,7 +45,7 @@ function HomeHero({ lang, chips }: { lang: Lang; chips: React.ReactNode }) {
         <div className="rw-copy">
           <h1>{hi ? "हर पिछले साल का पेपर, एक ही जगह" : "Every previous year paper, in one place"}</h1>
           <p className="rw-lead"><Suspense fallback={<strong>{hi ? "हज़ारों प्रश्न पत्र" : "Thousands of question papers"}</strong>}><PaperCount hi={hi} /></Suspense>{" "}
-            {hi ? "स्कूल बोर्ड, एंट्रेंस एग्ज़ाम, यूनिवर्सिटी और सरकारी नौकरियों के। पढ़ना और डाउनलोड करना मुफ़्त।" : "from school boards, entrance exams, universities and government jobs. Free to read and download."}</p>
+            {hi ? "स्कूल बोर्ड, एंट्रेंस एग्ज़ाम, यूनिवर्सिटी और सरकारी नौकरियों के।" : "from school boards, entrance exams, universities and government jobs."}</p>
           <div className="rw-search"><SkySearch lang={lang} /></div>
           {chips}
           <Suspense fallback={<span className="rw-sources" aria-hidden="true" />}><Sources hi={hi} /></Suspense>

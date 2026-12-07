@@ -35,7 +35,7 @@ const T = {
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Ask any study question", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
-    send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Writing down what you said…", listening: "Listening… tap the mic again when you're done",
+    send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Writing down what you said…", listening: "Listening…",
     micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section", pop: "Popular with students",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
@@ -53,7 +53,7 @@ const T = {
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
     jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "पढ़ाई का कोई भी सवाल पूछें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
-    send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "आपकी बात लिख रहे हैं…", listening: "सुन रहे हैं… पूरा होने पर माइक फिर दबाएँ",
+    send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "आपकी बात लिख रहे हैं…", listening: "सुन रहे हैं…",
     micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
@@ -422,9 +422,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
   }, [add]);
   // Revi's mic: a short clip (20 seconds at most), written out by app/api/ai/hear and sent as soon as it's written.
-  // While it records, the box shows the voice as a moving wave (the mic's loudness, newest bar on the right).
+  // While it records, the box says "Listening…" in italics.
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
-  const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false); const waveRef = useRef<HTMLSpanElement>(null);
+  const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false);
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const mic = async () => {
     if (rec === "on") { sfx("micOff"); recRef.current?.stop(); return; } if (rec) return;
@@ -433,24 +433,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote(t.micNo); return; }
     const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
     const cap = setTimeout(() => mr.state === "recording" && mr.stop(), 20_000);
-    let ac: AudioContext | null = null, raf = 0;
-    try {
-      ac = new AudioContext(); void ac.resume().catch(() => {}); const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
-      const buf = new Uint8Array(an.fftSize); const lv: number[] = [];
-      const tick = () => {
-        an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += ((v - 128) / 128) ** 2;
-        const bars = waveRef.current?.children;
-        if (bars?.length) {
-          lv.push(Math.min(1, Math.sqrt(sum / buf.length) * 5)); if (lv.length > bars.length) lv.shift();
-          for (let i = 0; i < bars.length; i++) (bars[i] as HTMLElement).style.transform = `scaleY(${0.12 + 0.88 * (lv[i - (bars.length - lv.length)] ?? 0)})`;
-        }
-        raf = requestAnimationFrame(tick);
-      };
-      tick();
-    } catch { /* no wave, the recording still works */ }
     mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     mr.onstop = async () => {
-      clearTimeout(cap); cancelAnimationFrame(raf); void ac?.close().catch(() => {}); stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
+      clearTimeout(cap); stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
       if (dropRef.current) { dropRef.current = false; setRec(""); return; } // Revi was closed mid-clip: nothing is sent
       const blob = new Blob(parts, { type: mr.mimeType || "audio/webm" });
       if (blob.size < 1000) { setRec(""); setNote(t.micEmpty); return; }
@@ -622,8 +607,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                   <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 </span>}
-                <input value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }} placeholder={rec === "on" ? "" : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint="send" />
-                {rec === "on" && <span className="rv-wave" ref={waveRef} role="img" aria-label={t.listening}>{Array.from({ length: 28 }, (_, i) => <i key={i} />)}</span>}
+                <input value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }} placeholder={rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint="send" />
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
                 <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || !!rec}>{Send}</button>
               </form>
