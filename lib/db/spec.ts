@@ -1,7 +1,9 @@
 // One database request from the browser, as plain data. The browser builds it (lib/db/client.ts); only our server
 // (app/api/db) runs it. The server runs it on Cloudflare D1 with the
 // signed-in student's rights.
-export type Filter = { op: "eq" | "neq" | "in" | "is" | "ilike" | "gte" | "gt" | "lte" | "lt"; col: string; val: unknown };
+// the only filters a request may carry: the server calls each by name on its query, so anything else (e.g. "delete") must be refused
+export const FILTER_OPS = new Set(["eq", "neq", "in", "is", "ilike", "gte", "gt", "lte", "lt"] as const);
+export type Filter = { op: typeof FILTER_OPS extends Set<infer O> ? O : never; col: string; val: unknown };
 export type Spec = {
   table?: string; rpc?: string; args?: Record<string, unknown>;
   action?: "select" | "insert" | "update" | "upsert" | "delete";

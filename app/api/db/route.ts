@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { getPapersByIds } from "@/lib/data";
-import { RPCS, TABLES, type Spec } from "@/lib/db/spec";
+import { FILTER_OPS, RPCS, TABLES, type Spec } from "@/lib/db/spec";
 import { CORE_TABLES, coreRpc, d1For, hasCoreRpc } from "@/lib/coreDb";
 import { isAdminRole, isStaff, who } from "@/lib/whoServer";
 import { publicError } from "@/lib/publicError";
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     }
     if (s.table && CORE_TABLES.has(s.table)) {
       if (!TABLES.has(s.table)) return bad("Unknown table");
-      for (const f of s.filters || []) if (!COL.test(f.col)) return bad("Bad column");
+      for (const f of s.filters || []) if (!COL.test(f.col) || !FILTER_OPS.has(f.op)) return bad("Bad filter");
       for (const o of s.order || []) if (!COL.test(o.col)) return bad("Bad column");
       const w = await who(req, true); const act = s.action || "select";
       const deny = () => out({ data: null, error: { message: "permission denied", code: "42501" } });
