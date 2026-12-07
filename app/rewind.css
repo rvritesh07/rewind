@@ -311,6 +311,9 @@ html[data-ui="sky"] .rw-close-row h2 { max-width: 15em; color: #fff }
 html[data-ui="sky"] .rw-foot .logo { --ink: #FFD43B; display: inline-flex; align-items: center; gap: 10px; font-size: 1.25rem; color: #fff; text-decoration: none }
 .rw-foot p { margin: 14px 0 0; max-width: 20em; font-size: 15px; color: rgba(255, 255, 255, .7) }
 html[data-ui="sky"] .rw-foot h4 { margin: 0 0 14px; font: 600 14px var(--f-body); letter-spacing: 0; text-transform: none; color: #fff }
+html[data-ui="sky"] .rw-insta { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; color: #fff; text-decoration: none }
+html[data-ui="sky"] .rw-insta b { font-weight: 600; color: #FFD43B }
+html[data-ui="sky"] .rw-insta:hover { text-decoration: underline; text-underline-offset: 3px }
 .rw-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn) { color: rgba(255, 255, 255, .72); text-decoration: none }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn):hover { color: #fff }
