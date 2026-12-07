@@ -317,8 +317,8 @@ html[data-ui="sky"] .rw-insta:hover { text-decoration: underline; text-underline
 .rw-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn) { color: rgba(255, 255, 255, .72); text-decoration: none }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn):hover { color: #fff }
-.rw-legal { margin-top: 56px; padding: 20px 0 28px; border-top: 1px solid rgba(255, 255, 255, .14); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; font-size: 13px; color: rgba(255, 255, 255, .6) }
-.rw-legal nav { display: flex; flex-wrap: wrap; gap: 8px 20px }
+.rw-legal { margin-top: 56px; padding: 20px 0 28px; border-top: 1px solid rgba(255, 255, 255, .14); display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; font-size: 13px; color: rgba(255, 255, 255, .6) }
+.rw-legal nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px }
 html[data-ui="sky"] .rw-legal a:not(.rw-btn) { color: rgba(255, 255, 255, .6) }
 
 @media (max-width: 1100px) {
