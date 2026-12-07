@@ -6,5 +6,9 @@ export default function BodyMark({ short, full, size = 28 }: { short?: string | 
   const k = logoKey(short, full);
   return k
     ? <img className="bm-logo" src={`/logos/${k}.webp`} alt="" width={size} height={size} loading="lazy" decoding="async" />
-    : <span className="bm-mono" aria-hidden="true">{monogram(short || full || "")}</span>;
+    : <Mono m={monogram(short || full || "")} />;
+}
+// the size steps down with the length so KPSC or TNPSC stays on one line in the square
+function Mono({ m }: { m: string }) {
+  return <span className="bm-mono" data-n={Math.min(m.length, 6)} aria-hidden="true">{m}</span>;
 }
