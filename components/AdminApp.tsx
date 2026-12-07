@@ -102,7 +102,7 @@ export default function AdminApp() {
     <main className="wrap admin">
       <Activity />
       <div className="admin-top"><h1>Admin</h1>
-        <span className="hint admin-who">{session.user.email}{role && role !== "owner" ? ` · ${role[0].toUpperCase()}${role.slice(1)}` : ""}<button className="btn btn-sm" onClick={() => sb.auth.signOut()}>Sign out</button></span></div>
+        <span className="hint admin-who">{session.user.email}{role && role !== "owner" ? ` · ${role[0].toUpperCase()}${role.slice(1)}` : ""}<button className="btn btn-sm" onClick={() => { void fetch("/api/admin/pass", { method: "DELETE" }); void sb.auth.signOut(); }}>Sign out</button></span></div>
       {isAdmin === false ? (
         <div className="panel"><div className="msg err">This account isn’t on the Rewind team.</div><p className="hint">If you were added, make sure you signed in with the same email the owner added. Otherwise, ask the owner to add you on the Team page.</p></div>
       ) : isAdmin === null ? <p className="hint">Checking access…</p> : (

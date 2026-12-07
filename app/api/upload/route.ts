@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   const role = await roleOf({ id: c.sub, email: c.email, confirmed: !!c.ec }); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
   const sb = coreClient(u.user.id);
 
-  const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string } | null;
+  const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string; bodyName?: string; year?: number; course?: string; subject?: string } | null;
   if (!body || (!Array.isArray(body.lines) && !Array.isArray(body.images))) return err(400, "Nothing to read.");
   const lines = (body.lines || []).slice(0, 20000).filter((l) => l && typeof l.text === "string").map((l) => ({ text: String(l.text).slice(0, 2000), page: Number(l.page) || 1, size: Number(l.size) || 10, ...(Number.isFinite(l.rightNum) ? { rightNum: Number(l.rightNum) } : {}) }));
   const images = (body.images || []).slice(0, 16).filter((i) => typeof i?.data === "string" && /^image\/(jpeg|png|webp)$/.test(i.mime || "")).map((i) => ({ mime: i.mime!, data: i.data! }));
@@ -57,6 +57,13 @@ export async function POST(req: Request) {
   const uid = u.user.id, fileSize = body.fileSize;
   // the university / board the student picked: college papers often don't print it, and without it the paper can't be filed
   const hintBodyId = typeof body.bodyId === "string" && /^[0-9a-f-]{36}$/.test(body.bodyId) ? body.bodyId : null;
+  // what the student filled in on the upload form: the university / board / exam (picked, or typed when it isn't listed) and
+  // the year are required; course and subject are optional. The paper's own printed details still win where it has them.
+  const txt = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const hintName = hintBodyId ? "" : txt(body.bodyName, 120), hintCourse = txt(body.course, 80), hintSubject = txt(body.subject, 120);
+  const hintYear = Number.isInteger(body.year) && body.year! >= 1990 && body.year! <= new Date().getFullYear() ? body.year! : null;
+  if (!isAdmin && !hintBodyId && hintName.length < 3) return err(400, "Pick the university, board or exam this paper is from.");
+  if (!isAdmin && !hintYear) return err(400, "Pick the year of this paper.");
   // From here on the answer is streamed (one JSON object per line) so the uploader can show live progress.
   const enc = new TextEncoder();
   let gone = false; // the uploader closed the page: stop sending progress (the work itself goes on)
@@ -153,16 +160,21 @@ export async function POST(req: Request) {
   // their own university and course, and college papers rarely print the university (it sent most uploads to the Inbox)
   const mem = !hintBodyId && !isAdmin ? await lastPlace(sb, uid).catch(() => null) : null;
   const hint = hintBodyId ? bodies.find((b) => b.id === hintBodyId) : mem ? bodies.find((b) => b.id === mem.body_id) : undefined;
-  if (hint && !id.body_id && !id.newBody) { idIn.unshift({ text: hint.name, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] }); }
+  const hintText = hint?.name || hintName;
+  if (hintText && !id.body_id && !id.newBody) { idIn.unshift({ text: hintText, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] }); }
   if (id.body_id) {
     const programs = (await sb.from("programs").select("id,body_id,name").eq("body_id", id.body_id)).data as CatProgram[] || [];
     const subjects = programs.length ? ((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data as CatSubject[] || []) : [];
     id = identify(idIn, content, fileName, { bodies, programs, subjects });
     // no course printed either: their last course at this university
-    if (mem && id.body_id === mem.body_id && !id.program_id && !id.programName && !m.course && mem.program) {
-      idIn.unshift({ text: mem.program, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs, subjects });
+    const course = hintCourse || (mem && id.body_id === mem.body_id ? mem.program : "");
+    if (course && !id.program_id && !id.programName && !m.course) {
+      idIn.unshift({ text: course, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs, subjects });
     }
+    if (hintSubject && !id.subject_id && !m.subject) { idIn.unshift({ text: `Subject: ${hintSubject}`, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs, subjects }); }
   }
+  if (!id.year && hintYear) id.year = hintYear;
+  if (!id.subjectName && hintSubject) id.subjectName = hintSubject;
   if (content.by === "ai") { // what the paper states about itself beats guesses from the layout
     if (!id.subject_id && m.subject) id.subjectName = m.subject.replace(/\s*\(?\b\d{3,}\b\)?\s*$/, "").trim();
     if (!id.program_id && !id.programName && m.course) id.programName = m.course.replace(/\s*[(\[]?\s*sem(ester)?[\s.-]*([ivx]+|\d+)\s*[)\]]?/i, "").trim() || m.course.trim(); // "BCA (Sem-IV)" → "BCA"

@@ -3,6 +3,7 @@
 // site (Google sends nothing until then, not even test ads). Open any page with ?ads=demo to turn it on for this
 // browser, ?ads=off to turn it off. Nothing is loaded from Google and nobody else sees it.
 // shortcut: demo only, remove once real ad units are live
+import { plusHere } from "./plusClient";
 const KEY = "rw-ads-demo";
 
 export function adDemo(): boolean {
@@ -10,7 +11,7 @@ export function adDemo(): boolean {
   try {
     const q = new URLSearchParams(location.search).get("ads");
     if (q === "demo") localStorage.setItem(KEY, "1"); else if (q === "off") localStorage.removeItem(KEY);
-    return localStorage.getItem(KEY) === "1";
+    return localStorage.getItem(KEY) === "1" && !plusHere(); // Plus: no ads, even in the demo
   } catch { return false; }
 }
 

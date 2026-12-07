@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
 import { pickedLook, setLook } from "@/lib/theme";
 import { openNotify, pushOn, pushSupported, turnOff } from "@/lib/push";
-import { setSound, sfx, soundOn } from "@/lib/sound";
+import { buzz, setSound, sfx, soundOn } from "@/lib/sound";
 
 const T = {
   en: { language: "Language", dark: "Dark mode", notif: "Notifications", sound: "Sounds" },
@@ -16,7 +16,7 @@ const T = {
 /** An on/off switch with its label (role="switch", so screen readers say "on" / "off"). */
 function Switch({ label, on, flip }: { label: string; on: boolean; flip: (on: boolean) => void }) {
   const id = useId();
-  return <div className="rw-pref"><span id={id}>{label}</span><button type="button" className="rw-sw" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => flip(!on)}><i /></button></div>;
+  return <div className="rw-pref"><span id={id}>{label}</span><button type="button" className="rw-sw" role="switch" aria-checked={on} aria-labelledby={id} onClick={() => { buzz(8); flip(!on); }}><i /></button></div>;
 }
 
 /** onNotify runs just before switching notifications on (the header menu closes itself so the phone's Allow box shows). */

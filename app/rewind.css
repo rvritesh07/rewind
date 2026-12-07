@@ -60,8 +60,8 @@ html[data-ui="sky"] .rw-hero h1 { max-width: 13em; margin: 0 auto; font: 600 cla
 /* the search (SkySearch): a white bar with an ink edge, a magnifier, and an ink "Find papers" button */
 .rw-search { position: relative; z-index: 3; max-width: 660px; margin: 26px auto 0; text-align: left }
 html[data-ui="sky"] .rw-search .sky-greet { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
-html[data-ui="sky"] .rw-search .sky-ask { margin: 0; display: flex; align-items: center; gap: 8px; height: 62px; padding: 0 8px 0 20px; background: #fff; border: 1.5px solid #16181D; border-radius: 16px; box-shadow: 0 4px 0 #16181D }
-html[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: #16181D; box-shadow: 0 4px 0 #16181D, 0 14px 32px -10px rgba(22, 24, 29, .28) }
+html[data-ui="sky"] .rw-search .sky-ask { margin: 0; display: flex; align-items: center; gap: 8px; height: 62px; padding: 0 8px 0 20px; background: #fff; border: 1.5px solid #16181D; border-radius: 16px; box-shadow: 0 2px 0 #16181D }
+html[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: #16181D; box-shadow: 0 2px 0 #16181D, 0 14px 32px -10px rgba(22, 24, 29, .28) }
 html[data-ui="sky"] .rw-search .sky-ask input:focus, html[data-ui="sky"] .rw-search .sky-ask input:focus-visible { outline: none; box-shadow: none }
 html[data-ui="sky"] .rw-search .sky-ask { transition: box-shadow .2s ease }
 .rw-search .sky-mag { flex: none; color: #6D7079 }
@@ -152,6 +152,16 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   .rw-sources { margin-top: 10px }
   .rw-covers { padding-top: 20px }
   html[data-ui="sky"] .rw-copy .sky-quick { display: none } /* the popular-links row gives its room to the covers */
+}
+/* tablets held upright (iPad portrait): filling the tall screen left one huge cover in a sea of yellow, so here the panel
+   fits its content and the covers are a row of three sized from the width, hanging off the panel's bottom edge */
+@media (min-width: 721px) and (orientation: portrait) {
+  .rw-panel { height: auto; min-height: 0 }
+  .rw-copy { padding-bottom: 0 }
+  .rw-covers { flex: none; container-type: normal; overflow: visible; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end;
+    gap: 16px; height: clamp(280px, 36vw, 400px); margin-top: 40px; padding-top: 0; width: calc(100% - 64px) }
+  .rw-cover { width: auto; height: calc(100% + 14px); padding-bottom: 0 }
+  .rw-cover:nth-child(n+4) { display: none }
 }
 /* phones (as in the design): the panel fits its content, the button is just the arrow, and the covers are a row you swipe */
 @media (max-width: 720px) {
@@ -352,6 +362,8 @@ html[data-ui="sky"] .rw-legal a:not(.rw-btn) { color: rgba(255, 255, 255, .6) }
   .rw-close-row { flex-direction: column; align-items: start }
   .rw-foot { grid-template-columns: repeat(4, 1fr) }
   .rw-foot > div:first-child { grid-column: 1 / -1 }
+  .rw-foot > div:not(:first-child) { display: none } /* tablets and phones: no board lists, just the brand and the site links */
+  .rw-legal { margin-top: 40px }
 }
 @media (max-width: 720px) {
   .rw-sec { padding: 64px 0 }
@@ -557,8 +569,11 @@ html[data-ui="sky"] .rw-side .btn:not(.dl):hover { border-color: var(--ink) }
 .rw-pref { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; color: var(--ink) }
 .rw-sw { position: relative; flex: none; width: 46px; height: 28px; padding: 0; border: 0; border-radius: 14px; background: var(--line-2); cursor: pointer; transition: background-color .16s ease }
 .rw-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .16s ease }
-.rw-sw[aria-checked="true"] { background: var(--ink) }
-.rw-sw[aria-checked="true"] i { transform: translateX(18px); background: var(--surface) }
+/* on = filled track, white knob on the right, in both themes (dark used to invert the knob, so "on" looked like "off") */
+.rw-sw[aria-checked="true"] { background: #16181D }
+.rw-sw[aria-checked="true"] i { transform: translateX(18px) }
+html[data-theme="dark"] .rw-sw { background: rgba(255, 255, 255, .18) }
+html[data-theme="dark"] .rw-sw[aria-checked="true"] { background: #FFD43B }
 .rw-sw:focus-visible, .rw-seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
 .rw-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2) }
 .rw-seg button { height: 30px; padding: 0 10px; border: 0; border-radius: 7px; background: none; font: 500 13px var(--f-body); color: var(--ink-2); cursor: pointer }
@@ -782,3 +797,25 @@ html[data-theme="dark"] .rw-anim :is([fill="rgb(255,255,255)"], [fill="rgb(240,2
 .pf-none, .qs-none { display: grid; justify-items: center; text-align: center; padding-bottom: 12px }
 .rw-state .rw-anim { margin-bottom: 18px }
 .out-card .rw-anim { margin-bottom: 6px }
+
+/* a phone's Search / Upload tab while offline (components/ClientBits.tsx OfflineTab): fills the page between the header and the tab bar */
+.bn-off { position: fixed; z-index: 44; inset: 0 0 0 0; padding: 80px 28px calc(110px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--bg); animation: bn-off-in .2s ease-out }
+@keyframes bn-off-in { from { opacity: 0 } }
+html[data-ui="sky"] .bn-off h2 { margin: 4px 0 0; font: 600 22px var(--f-body); letter-spacing: -.02em; color: var(--ink) }
+.bn-off p { margin: 8px 0 0; max-width: 30ch; color: var(--ink-2); line-height: 1.5 }
+.bn-off .bn-off-s { margin-bottom: 20px; font-size: 14px; color: var(--ink-3) }
+.bn-off-x { position: absolute; top: 76px; right: 16px; width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer }
+@media (prefers-reduced-motion: reduce) { .bn-off { animation: none } }
+
+/* a paper's "questions that keep coming back" (components/RepeatQs) */
+.rq { margin: 32px 0 8px }
+.rq .rw-h-sm { margin-bottom: 4px }
+.rq-sub, .rq-few p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink-3) }
+.rq-few p { max-width: 620px }
+
+/* a body's logo or monogram in its tile (components/BodyMark) */
+.ic.bm { background: #fff; border: 1px solid var(--line); overflow: hidden }
+.ic.bm .bm-logo { display: block; width: 72%; height: 72%; object-fit: contain }
+.ic.bm .bm-mono { font: 700 12px/1 var(--f-body); letter-spacing: -.01em; color: var(--ink); text-align: center; padding: 0 3px; word-break: break-all }
+.ic.bm:has(.bm-mono) { background: var(--sun-tint) ; border-color: transparent }
+html[data-theme="dark"] .ic.bm:has(.bm-logo) { background: #fff }

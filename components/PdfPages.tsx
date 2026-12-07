@@ -6,10 +6,13 @@
 //    dark screen, pinch or double-tap to zoom, the page number as you go, Back to close — like a phone's PDF app.
 // Pages are drawn only when they come near the screen, so a 70-page paper doesn't freeze a cheap phone.
 // It still waits for the background human check before asking for the file. If anything fails, "Try again".
+// Signed out, only the first page is clear (the top of a one-page paper): the rest are drawn small and blurred, so the
+// paper's shape shows but not its words, under a card to sign in free. Signing in shows every page.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import { loadPdfReader } from "@/lib/pdfReader";
 import AdSlot from "./AdSlot";
+import { auth } from "@/lib/authClient";
 import "./reader.css";
 
 type Doc = { numPages: number; getPage: (n: number) => Promise<PdfPage>; destroy: () => void };
@@ -23,6 +26,11 @@ export default function PdfPages({ src, title, hi = false }: { src: string; titl
   const [state, setState] = useState<"wait" | "load" | "ok" | "fail">("wait");
   const [pct, setPct] = useState(0); const [tryN, setTryN] = useState(0);
   const [full, setFull] = useState<number | null>(null); // the reader is open at this page
+  const [locked, setLocked] = useState(false); // signed out: page 1 only
+  useEffect(() => {
+    void auth.getSession().then(({ data }) => setLocked(!data.session)).catch(() => {});
+    const off = auth.onAuthStateChange((_e, ses) => setLocked(!ses)); return () => off.data.subscription.unsubscribe();
+  }, []);
   useEffect(() => {
     let live = true; let d: Doc | null = null;
     (async () => {
@@ -55,14 +63,30 @@ export default function PdfPages({ src, title, hi = false }: { src: string; titl
       <p className="pv-pct">{hi ? "पेपर खुल रहा है" : "Loading paper"}{state === "load" && pct > 0 ? ` · ${pct}%` : "…"}</p>
     </div>);
   const fullLabel = hi ? "फ़ुल स्क्रीन" : "Full screen";
+  const one = sizes.length === 1, page = (r: number, i: number, blur = false) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} blur={blur} onOpen={() => setFull(i + 1)} />;
   return (
     <div className="pv" role="region" aria-label={title}>
-      <div className="pv-top"><span>{sizes.length} {hi ? "पेज" : sizes.length === 1 ? "page" : "pages"}</span>
-        <button type="button" className="pv-full" onClick={() => setFull(1)}>{FULL}{fullLabel}</button></div>
-      {sizes.map((r, i) => <PageCanvas key={i} doc={doc} n={i + 1} ratio={r} total={sizes.length} onOpen={() => setFull(i + 1)} />)}
-      <button type="button" className="pv-full pv-full-end" onClick={() => setFull(1)}>{FULL}{fullLabel}</button>
-      {full !== null && <Reader page={pdfPage(doc)} sizes={sizes} start={full} title={title} hi={hi} onClose={() => setFull(null)} />}
+      <div className="pv-top"><span>{sizes.length} {hi ? "पेज" : one ? "page" : "pages"}</span>
+        {!(locked && one) && <button type="button" className="pv-full" onClick={() => setFull(1)}>{FULL}{fullLabel}</button>}</div>
+      {!locked ? sizes.map((r, i) => page(r, i))
+        : <>{page(sizes[0], 0)}<div className={`pv-lock${one ? " half" : ""}`} style={one ? { marginTop: `calc(-${(sizes[0] * 55).toFixed(2)}% - clamp(8px, 1.6vw, 14px))` } : undefined}>{one ? <div className="pv-veil" style={{ aspectRatio: `1 / ${sizes[0] * 0.55}` }} /> : sizes.slice(1).map((r, i) => page(r, i + 1, true))}<SignInCard pages={sizes.length} hi={hi} /></div></>}
+      {!locked && <button type="button" className="pv-full pv-full-end" onClick={() => setFull(1)}>{FULL}{fullLabel}</button>}
+      {full !== null && <Reader page={pdfPage(doc)} sizes={locked ? sizes.slice(0, 1) : sizes} start={locked ? 1 : full} title={title} hi={hi} onClose={() => setFull(null)} />}
     </div>);
+}
+
+/** Over the blurred pages: what signing in gives, in one line, and the two ways in (back to this paper after). */
+function SignInCard({ pages, hi }: { pages: number; hi: boolean }) {
+  const next = typeof location !== "undefined" ? `&next=${encodeURIComponent(location.pathname)}` : "";
+  return (
+    <div className="pv-gate-layer"><div className="pv-gate" role="group" aria-label={hi ? "पूरा पेपर देखें" : "See the whole paper"}>
+      <b>{hi ? (pages > 1 ? `सभी ${pages} पेज देखें` : "पूरा पेपर देखें") : pages > 1 ? `See all ${pages} pages` : "See the whole paper"}</b>
+      <p>{hi ? "फ़्री में साइन इन करें: हर पेपर पूरा पढ़ें, सेव करें और Revi से पूछें।" : "Sign in free to read every paper in full, save papers and ask Revi."}</p>
+      <div className="pv-gate-acts">
+        <a className="rw-btn ink" href={`/account?mode=signin${next}`}>{hi ? "साइन इन" : "Sign in"}</a>
+        <a className="rw-btn line" href={`/account?mode=signup${next}`}>{hi ? "फ़्री अकाउंट बनाएँ" : "Create free account"}</a>
+      </div>
+    </div></div>);
 }
 
 /** Draws page n of the paper into a canvas `w` CSS pixels wide (× screen sharpness, capped near 8 MP so a cheap phone
@@ -76,18 +100,20 @@ async function drawPage(doc: Doc, n: number, c: HTMLCanvasElement, w: number) {
   c.width = off.width; c.height = off.height; c.getContext("2d")!.drawImage(off, 0, 0);
 }
 
-function PageCanvas({ doc, n, ratio, total, onOpen }: { doc: Doc; n: number; ratio: number; total: number; onOpen: () => void }) {
-  const box = useRef<HTMLButtonElement>(null); const cv = useRef<HTMLCanvasElement>(null);
+function PageCanvas({ doc, n, ratio, total, blur = false, onOpen }: { doc: Doc; n: number; ratio: number; total: number; blur?: boolean; onOpen: () => void }) {
+  const box = useRef<HTMLButtonElement & HTMLDivElement>(null); const cv = useRef<HTMLCanvasElement>(null);
   const [drawn, setDrawn] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el) return; let done = false;
     const io = new IntersectionObserver(async (es) => {
       if (done || !es.some((e) => e.isIntersecting)) return; done = true; io.disconnect();
-      try { await drawPage(doc, n, cv.current!, el.clientWidth || 600); setDrawn(true); } catch { done = false; }
+      // blurred: drawn only 60 px wide, so there are no words to un-blur
+      try { await drawPage(doc, n, cv.current!, blur ? 60 : el.clientWidth || 600); setDrawn(true); } catch { done = false; }
     }, { rootMargin: "800px 0px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [doc, n]);
+  }, [doc, n, blur]);
+  if (blur) return <div ref={box} className={`pv-page pv-blur${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }} aria-hidden="true"><canvas ref={cv} /></div>;
   return (
     <button type="button" ref={box} className={`pv-page${drawn ? " on" : ""}`} style={{ aspectRatio: `1 / ${ratio}` }} onClick={onOpen} aria-label={`Page ${n} of ${total}, open full screen`}>
       <canvas ref={cv} aria-hidden="true" />

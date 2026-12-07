@@ -14,6 +14,7 @@ import { IDl } from "@/components/Icons";
 import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/util";
 import PdfPages, { OriginalButton } from "@/components/PdfPages";
+import RepeatQs from "@/components/RepeatQs";
 import { ScanDoc } from "@/components/PaperViews";
 import AdSlot from "@/components/AdSlot";
 import DownloadGate from "@/components/DownloadGate";
@@ -149,6 +150,7 @@ export default async function PaperPage(
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
         </div></aside>
       </div>
+      <RepeatQs subject={p.subject_id} paper={p.id} years={[...new Set(ys)].sort((a, b) => a - b)} hi={hi} />
       {/* the paper in words, for search engines and screen readers: what it is, and (for a PDF) its questions as text */}
       <section className="rw-about ptext">
         <h2 className="rw-h-sm">{hi ? "इस पेपर के बारे में" : "About this paper"}</h2>

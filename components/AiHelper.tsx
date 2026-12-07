@@ -12,6 +12,7 @@ import { useSheetDrag } from "./sheetDrag";
 import { client } from "@/lib/authClient";
 import "./revi/revi.css";
 import { sfx } from "@/lib/sound";
+import { tidySpeech } from "@/lib/speech";
 import RewardGate from "./RewardGate";
 import { useRouter } from "next/navigation";
 import { findQ } from "./revi/findQ";
@@ -413,7 +414,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     if (qs?.length) { const q = findQ(qs, s); if (!q) { setMsg(s); setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
     setMsg(""); void ask(s);
   };
-  const submitRef = useRef(submit); submitRef.current = submit; const msgRef = useRef(msg); msgRef.current = msg;
+  const msgRef = useRef(msg); msgRef.current = msg;
   const send = (e: React.FormEvent) => { e.preventDefault(); submit(msg); };
   // the box grows a line at a time as the student types (up to the CSS max-height), and shrinks back when it's cleared
   const msgIn = useRef<HTMLTextAreaElement>(null);
@@ -424,8 +425,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     if (!add) return; const off = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".rv-add")) setAdd(false); };
     document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
   }, [add]);
-  // Revi's mic: a short clip (20 seconds at most), written out by app/api/ai/hear and sent as soon as it's written.
-  // While it records, the box says "Listening…" in italics.
+  // Revi's mic: a short clip (20 seconds at most) that stops by itself once the student goes quiet. While they speak,
+  // the browser's own speech recognition (where there is one) shows the words in the box as they come; when they stop,
+  // app/api/ai/hear writes the clip out properly (Hindi and mixed too), tidied (lib/speech), into the box to check and send.
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
   const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false);
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
@@ -435,23 +437,48 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     let stream: MediaStream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote(t.micNo); return; }
     const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
-    const cap = setTimeout(() => mr.state === "recording" && mr.stop(), 20_000);
+    const before = msgRef.current.trim(), join = (x: string) => (before && x ? `${before} ${x}` : before || x);
+    const stop = () => { if (mr.state === "recording") mr.stop(); };
+    const cap = setTimeout(stop, 20_000);
+    // quiet for 1.5 s after speaking (or nothing said in 7 s) stops it; "loud" is measured against the room's own hum
+    let ac: AudioContext | null = null, tick: ReturnType<typeof setInterval> | undefined;
+    try {
+      ac = new AudioContext(); const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize); let floor = 0, n = 0, spoke = false, quiet = 0; const t0 = Date.now();
+      tick = setInterval(() => {
+        an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const lvl = Math.sqrt(sum / buf.length);
+        if (n < 4) { floor = Math.max(floor, lvl); n++; return; }
+        if (lvl > Math.max(0.02, floor * 2.5)) { spoke = true; quiet = 0; } else quiet += 100;
+        if ((spoke && quiet >= 1500) || (!spoke && Date.now() - t0 > 7000)) { sfx("micOff"); stop(); }
+      }, 100);
+    } catch { /* no Web Audio: the student stops it, or the 20 seconds do */ }
+    // the words as they're said (Chrome, Edge, Safari); a browser without it just shows "Listening…"
+    type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+    type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: (e: Heard) => void; onerror: () => void; start(): void; abort(): void };
+    const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+    const SR = W.SpeechRecognition || W.webkitSpeechRecognition; let sr: Rec | null = null, live = "";
+    if (SR) try {
+      sr = new SR(); sr.lang = lang === "hi" ? "hi-IN" : "en-IN"; sr.interimResults = true; sr.continuous = true;
+      sr.onresult = (e) => { live = Array.from(e.results, (r) => r[0].transcript).join(""); setMsg(join(live.trim())); };
+      sr.onerror = () => {}; sr.start();
+    } catch { sr = null; }
     mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     mr.onstop = async () => {
-      clearTimeout(cap); stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
-      if (dropRef.current) { dropRef.current = false; setRec(""); return; } // Revi was closed mid-clip: nothing is sent
+      clearTimeout(cap); clearInterval(tick); void ac?.close().catch(() => {}); sr?.abort();
+      stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
+      if (dropRef.current) { dropRef.current = false; setMsg(before); setRec(""); return; } // Revi was closed mid-clip: nothing is sent
       const blob = new Blob(parts, { type: mr.mimeType || "audio/webm" });
-      if (blob.size < 1000) { setRec(""); setNote(t.micEmpty); return; }
+      const fallback = (why: string) => { const l = tidySpeech(live); setMsg(join(l)); if (!l) setNote(why); };
+      if (blob.size < 1000) { setRec(""); fallback(t.micEmpty); return; }
       setRec("busy");
       try {
         const tok = (await client.auth.getSession())?.data.session?.access_token;
         const r = await fetch("/api/ai/hear", { method: "POST", headers: { "content-type": blob.type, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: blob });
         const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
-        setRec("");
-        // sent at once, with anything already typed in front; no focus, so the phone keyboard doesn't jump up
-        if (j.text) { const m = msgRef.current.trim(); submitRef.current(m ? `${m} ${j.text}` : j.text); return; }
-        setNote(j.error === "limit" ? t.micLimit : j.error === "empty" ? t.micEmpty : t.micFail);
-      } catch { setNote(t.micFail); }
+        // into the box, tidied, to check and send; no focus, so the phone keyboard doesn't jump up
+        if (j.text) setMsg(join(tidySpeech(j.text)));
+        else fallback(j.error === "limit" ? t.micLimit : j.error === "empty" ? t.micEmpty : t.micFail);
+      } catch { fallback(t.micFail); }
       setRec("");
     };
     mr.start(); setRec("on");
@@ -546,6 +573,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 {/* the glow eases in: a still copy on top fades away over a couple of seconds, so it never starts with a jump */}
                 <span className="rv-ease"><ReviMark size={68} mode="think" tile={false} /><ReviMark size={68} tile={false} /></span>
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
+                {/* popular papers sit under the hello and scroll with it (in the composer they pushed the hello out of view on phones) */}
+                {!up && !msg && !!sugg?.length && <nav className="rv-sugg rv-pop" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
               </div>}
               {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
                 <p className="rv-you">{c.q}</p>
@@ -597,7 +626,6 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>
             {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
-              {!qs && !paperId && !up && !msg && !chat.length && !!sugg?.length && <nav className="rv-sugg" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
               {miss && <p className="rv-miss" role="status">{t.nope}</p>}
               {note && !miss && <p className="rv-miss" role="status">{note}</p>}
               <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>

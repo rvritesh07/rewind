@@ -28,8 +28,15 @@ function chime(c: AudioContext, up: boolean) {
   });
 }
 
+// A light tap on phones that vibrate, for the moments that already make a sound (even with sounds off). Revi's replies
+// and the scanner's shutter (Scanner buzzes itself) don't: those come too often to feel like anything.
+const BUZZ: Partial<Record<Sfx, number | number[]>> = { save: 10, ok: 15, wrong: [30, 40, 30], plus: [20, 60, 20], micOn: 10, micOff: 10 };
+export const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* not supported (iPhone Safari) */ } };
+
 export function sfx(name: Sfx, vol = 0.35) {
-  if (typeof window === "undefined" || document.hidden || !soundOn()) return;
+  if (typeof window === "undefined" || document.hidden) return;
+  if (BUZZ[name]) buzz(BUZZ[name]!);
+  if (!soundOn()) return;
   const c = ac(); if (!c) return;
   if (name === "micOn" || name === "micOff") return chime(c, name === "micOn");
   let b = bufs.get(name);

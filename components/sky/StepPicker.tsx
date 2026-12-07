@@ -2,6 +2,7 @@
 // The home page's finder, one question at a time: four category tiles, then a list of boards / universities, then
 // class or course, semester (where papers are filed by semester) and subject. Each answer folds into a line with
 // "Change". Subjects are links to the same /papers lists as the finder on the papers page.
+import BodyMark from "@/components/BodyMark";
 import { useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import type { Category, Facet } from "@/lib/types";
@@ -104,7 +105,7 @@ export default function StepPicker({ cats, lang, ex }: { cats: Category[]; lang:
                 const subs = step === "program" ? new Set(inBody.filter((f) => f.program_id === o.id).map((f) => f.subject_id)).size : 0;
                 const small = step === "body" ? (o.sub !== o.t ? o.sub : undefined) : step === "program" ? (hi ? `${subs} विषय` : `${subs} subject${subs === 1 ? "" : "s"}`) : step === "subject" ? years(rows) : undefined;
                 const inner = <>
-                  {step === "body" && <span className="ic"><Icon d={ICON[kind]} size={19} /></span>}
+                  {step === "body" && <span className="ic bm"><BodyMark short={o.t} full={o.sub} size={26} /></span>}
                   <span className="tx"><b>{o.t}</b>{small && <small>{small}</small>}</span>
                   <span className="n">{count(o.n, hi)}</span>
                 </>;

@@ -1,11 +1,12 @@
 import Link from "@/components/Link";
 import NotFoundTitle from "@/components/NotFoundTitle";
 import Anim from "@/components/Anim";
+import TeamKnock from "@/components/TeamKnock";
 export const metadata = { title: "Page not found", robots: { index: false } };
 export default function NotFound() {
   return (
     <main className="wrap rw-state">
-      <NotFoundTitle />
+      <NotFoundTitle /><TeamKnock />
       <Anim name="paper" />
       <h1>That page doesn&apos;t exist</h1>
       <p>The link may be old or mistyped.</p>

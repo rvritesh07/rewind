@@ -92,7 +92,6 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const fail = (m: string, where?: At) => {
     const w: At = where ?? (m === t.err.creds || m === t.err.short ? "pass" : m === t.err.email ? "email" : m === t.err.name ? "name" : m === t.err.badCode || m === t.err.expired || m === t.err.tries ? "code" : "");
     setErr(m); setAt(w); setShake((n) => n + 1);
-    try { navigator.vibrate?.([35, 45, 35]); } catch { /* not supported */ }
     sfx("wrong");
     const el = w === "pass" ? (passRef.current || field.current) : w ? field.current : null;
     (w === "code" ? el?.parentElement : el)?.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(8px)" }, { transform: "translateX(-6px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 380, easing: "ease-out" });
@@ -152,7 +151,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     const type = sentKind === "reset" ? "recovery" : sentKind === "signup" ? "signup" : "magiclink";
     const { error } = await (sb.auth as unknown as typeof auth).verifyOtp({ email: email.trim(), token: c, type, options: { hold: HOLD } });
     if (error) { setCode(""); throw error; }
-    setCodeOk(true); sfx("ok"); try { navigator.vibrate?.(18); } catch { /* not supported */ }
+    setCodeOk(true); sfx("ok");
     if (type === "recovery") setTimeout(() => { setCodeOk(false); setPass(""); go("reset"); }, HOLD);
   }, false);
   const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); toast({ text: t.saved, kind: "ok" }); onDone?.(); }, false); };

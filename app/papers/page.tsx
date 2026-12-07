@@ -4,6 +4,7 @@ import Link from "@/components/Link";
 import { permanentRedirect, redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
 import QuestionSearch from "@/components/QuestionSearch";
+import BodyMark from "@/components/BodyMark";
 import SkyFinder from "@/components/sky/SkyFinder";
 import { CAT_KEY, ICON } from "@/lib/catIcons";
 import PaperCard from "@/components/PaperCard";
@@ -75,10 +76,10 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
 // a card that leads one step on: an icon on yellow, a name, a line under it, and a foot line with an arrow
 const ARROW = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
 const DOC = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4";
-function Tile({ href, icon, title, text, foot }: { href: string; icon: string; title: string; text?: string; foot?: string }) {
+function Tile({ href, icon, mark, title, text, foot }: { href: string; icon: string; mark?: React.ReactNode; title: string; text?: string; foot?: string }) {
   return (
     <Link className="rw-card rw-tile" href={href}>
-      <span className="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg></span>
+      {mark ? <span className="ic bm">{mark}</span> : <span className="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg></span>}
       <h3>{title}</h3>{text && <p>{text}</p>}
       <span className="foot-row"><span>{foot}</span>{ARROW}</span>
     </Link>);
@@ -142,7 +143,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
     return <div className="rw-grid-3">{rows.map(({ id, rs, n }) => {
       const x = rs[0]; const progs = group(rs, (r) => r.program_id).map(([, g]) => loc(l.lang, g[0].program, g[0].program_hi));
       const full = bodyLabel(l.lang, x), short = x.body_short || full;
-      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} title={short} text={full !== short ? full : progs.slice(0, 3).join(", ")} foot={`${nP(n)} · ${years(rs)}`} />;
+      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} mark={<BodyMark short={x.body_short} full={x.body} />} title={short} text={full !== short ? full : progs.slice(0, 3).join(", ")} foot={`${nP(n)} · ${years(rs)}`} />;
     })}</div>;
   };
   const kindWord = (cid?: string) => { const k = CAT_KEY(cid || "", catOf(cid || "")?.name || ""); return k === "university" ? (hi ? "यूनिवर्सिटी" : "university") : k === "school" ? (hi ? "बोर्ड" : "board") : (hi ? "परीक्षा" : "exam"); };

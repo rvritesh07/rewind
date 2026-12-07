@@ -17,7 +17,7 @@ const Scanner = dynamic(() => import("./scan/Scanner"), { ssr: false });
 type Step = "prepare" | "upload" | "ai" | "file";
 type State = "wait" | "busy" | "published" | "duplicate" | "review" | "error" | "cancelled";
 type Job = {
-  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>; scanned?: boolean; bodyId?: string; // bodyId: the admin's "these papers are from" // scanned: pages from the camera scanner, already straightened
+  key: string; name: string; kind: "pdf" | "images"; files: File[]; load?: () => Promise<File>; scanned?: boolean; bodyId?: string; bodyName?: string; year?: number; course?: string; subject?: string; // where it's from: the upload form (bodyName: typed when not listed) // scanned: pages from the camera scanner, already straightened
   state: State; msg: string; where?: string; paperId?: string | null;
   pct: number; step: Step; detail?: string; sent?: string; secs?: number;
   received?: boolean; // the server has the paper: it finishes it even if the student leaves
@@ -78,15 +78,31 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const [cat, setCat] = useState(""); const [q, setQ] = useState(""); const [fromId, setFromId] = useState("");
   const fromRef = useRef(""); fromRef.current = fromId;
   const fromName = bodyList.find((b) => b.id === fromId)?.name || "";
+  // the student's form: where the paper is from and its year are required, course and subject optional
+  const OTHER = "other"; const [other, setOther] = useState(""); const [yr, setYr] = useState(""); const [course, setCourse] = useState(""); const [subj, setSubj] = useState("");
+  const ready = admin || ((!!fromId && fromId !== OTHER) || other.trim().length >= 3) && !!yr;
+  const years = useMemo(() => Array.from({ length: new Date().getFullYear() - 1989 }, (_, i) => new Date().getFullYear() - i), []);
   const inCat = useMemo(() => {
     const t = q.trim().toLowerCase();
     return bodyList.filter((b) => b.category_id === cat && (!t || b.name.toLowerCase().includes(t) || (b.short_name || "").toLowerCase().includes(t)));
   }, [bodyList, cat, q]);
   // admin: dropped papers wait here until Start, so "From" can be set first (it used to start at once, before it was picked)
-  const [go, setGo] = useState(!admin);
-  const start = () => { const id = fromRef.current; setJobs((j) => j.map((x) => (x.state === "wait" ? { ...x, bodyId: id || undefined } : x))); setGo(true); };
+  const [go, setGo] = useState(false);
+  const start = () => {
+    const id = fromRef.current, picked = id && id !== OTHER ? id : undefined;
+    const form = admin ? {} : { bodyName: picked ? undefined : other.trim(), year: Number(yr), course: course.trim() || undefined, subject: subj.trim() || undefined };
+    setJobs((j) => j.map((x) => (x.state === "wait" ? { ...x, bodyId: picked, ...form } : x))); setGo(true);
+  };
   useEffect(() => { // the site's own lists: boards, entrance exams, universities, govt jobs… and what's in each
-    if (!admin || !sb) return;
+    if (!admin) { // students: the public list (cached), grouped by its four kinds
+      const NAMES: Record<string, string> = { universities: "University or college", "school-boards": "School board", entrance: "Entrance exam", "govt-jobs": "Government exam" };
+      fetch("/api/catalog/bodies").then((r) => r.json()).then((d: { bodies: B[] }) => {
+        const ids = [...new Set(d.bodies.map((b) => b.category_id))].sort((a, b) => Object.keys(NAMES).indexOf(a) - Object.keys(NAMES).indexOf(b));
+        setBodyList(d.bodies); setCats(ids.map((id) => ({ id, name: NAMES[id] || id }))); setCat((x) => x || ids[0] || "");
+      }).catch(() => {});
+      return;
+    }
+    if (!sb) return;
     Promise.all([fetchAll<{ id: string; name: string }>(sb, "categories", "id,name", "sort"), fetchAll<B>(sb, "bodies", "id,name,short_name,category_id")])
       .then(([c, b]) => { setCats(c); setBodyList(b); setCat((x) => x || c.find((k) => /univers/i.test(k.name))?.id || c[0]?.id || ""); }).catch(() => {});
   }, [admin, sb]);
@@ -130,7 +146,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
     if (imgs.length) nj.push(newJob({ name: imgs.length === 1 ? imgs[0].name : `${imgs.length} photos · one paper`, kind: "images", files: imgs.slice(0, 40) }));
     const other = files.filter((f) => !isZip(f) && !isPdf(f.name, f.type) && !isImg(f.name, f.type)).length;
     if (other) nj.push(newJob({ name: `${other} other file${other > 1 ? "s" : ""}`, kind: "pdf", state: "error", msg: "Only PDFs, photos" + (admin ? " or ZIPs" : "") }));
-    if (admin && nj.some((x) => x.state === "wait")) setGo(false);
+    if (nj.some((x) => x.state === "wait")) setGo(false); // new papers wait for Start / Upload, so the form can be checked first
     setJobs((j) => [...j, ...nj]);
   };
   // files handed over from admin "Add papers" (dropped there first)
@@ -161,7 +177,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       }
       const send = (payload: object) => {
         stop();
-        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...(job.bodyId ? { bodyId: job.bodyId } : {}), ...payload });
+        const body = JSON.stringify({ pages, fileName: job.name, filePath, fileSize: filePath ? file.size : undefined, ...(job.bodyId ? { bodyId: job.bodyId } : {}), bodyName: job.bodyName, year: job.year, course: job.course, subject: job.subject, ...payload });
         const t = Date.now(); let total = body.length;
         show({ step: "upload", pct: 10, msg: "Uploading", detail: `0 KB of ${mb(total)}` });
         return post(token, body, {
@@ -234,6 +250,25 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const sending = shown.some((j) => j.state === "wait" || j.state === "busy");
   return (
     <div className="up">
+      {!admin && <fieldset className="up-form">
+        <legend>About this paper</legend>
+        <div className="up-row">
+          <label className="up-f"><span>Type</span><select value={cat} onChange={(e) => { setCat(e.target.value); setFromId(""); setQ(""); }}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+          <label className="up-f grow"><span>University, board or exam <i aria-hidden="true">*</i></span>
+            <span className="up-pick"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the list" />
+              <select required value={fromId} onChange={(e) => setFromId(e.target.value)} aria-label="University, board or exam">
+                <option value="">{!bodyList.length ? "Loading…" : inCat.length ? `Choose (${inCat.length})` : "Nothing matches"}</option>
+                {inCat.map((b) => <option key={b.id} value={b.id}>{b.short_name ? `${b.name} (${b.short_name})` : b.name}</option>)}
+                <option value={OTHER}>Not in the list — type its name</option>
+              </select></span></label>
+        </div>
+        {fromId === OTHER && <label className="up-f"><span>Its full name <i aria-hidden="true">*</i></span><input required value={other} onChange={(e) => setOther(e.target.value)} maxLength={120} placeholder="e.g. Ranchi University" /></label>}
+        <div className="up-row">
+          <label className="up-f"><span>Year <i aria-hidden="true">*</i></span><select required value={yr} onChange={(e) => setYr(e.target.value)}><option value="">Choose</option>{years.map((y) => <option key={y} value={y}>{y}</option>)}</select></label>
+          <label className="up-f"><span>Course or class <small>optional</small></span><input value={course} onChange={(e) => setCourse(e.target.value)} maxLength={80} placeholder="e.g. BCA, Class 12" /></label>
+          <label className="up-f"><span>Subject <small>optional</small></span><input value={subj} onChange={(e) => setSubj(e.target.value)} maxLength={120} placeholder="e.g. Physics" /></label>
+        </div>
+      </fieldset>}
       <label className={`up-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
         <input type="file" accept={`application/pdf,.pdf,image/*${admin ? ",.zip,application/zip" : ""}`} multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <span className="up-ico" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span>
@@ -245,7 +280,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         {admin ? "Scan pages with the camera" : "Scan with camera"}
       </button>
       {scanning && <Scanner onClose={() => setScanning(false)} onDone={(files) => {
-        setScanning(false);
+        setScanning(false); setGo(false); // waits for Upload, like dropped files
         setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files, scanned: true })]);
       }} />}
       {admin && <label className="up-keep"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the original PDF too</label>}
@@ -261,6 +296,9 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         </div>
         <small>Used only for papers that don't print it themselves.</small>
       </div>}
+      {!admin && !go && jobs.some((j) => j.state === "wait") && (<div className="up-go">
+        <button type="button" className="btn btn-primary up-start" disabled={!ready} onClick={start}>Upload {jobs.filter((j) => j.state === "wait").length === 1 ? "paper" : `${jobs.filter((j) => j.state === "wait").length} papers`}</button>
+        {!ready && <small role="status">Choose the university, board or exam and the year first.</small>}</div>)}
       {admin && !go && jobs.some((j) => j.state === "wait") && (
         <button type="button" className="btn btn-primary up-start" onClick={start}>
           Start {jobs.filter((j) => j.state === "wait").length} paper{jobs.filter((j) => j.state === "wait").length === 1 ? "" : "s"}{fromName ? ` · ${fromName}` : ""}

@@ -2,10 +2,11 @@
 import NextLink from "next/link";
 import { SuggestList, useSuggestBox } from "./SearchSuggest";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { say, hush, pickSay, toast } from "./StatusBox";
+import { say, hush, pickSay } from "./StatusBox";
 import { sfx } from "@/lib/sound";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "@/components/Link";
+import Anim from "./Anim";
 import { DICT, type Lang } from "@/lib/i18n";
 import { pushSearch } from "@/lib/recent";
 import { IBook, IHome, ISearch, IUpload } from "./Icons";
@@ -60,21 +61,27 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   const path = tap ?? real;
   // offline, the app can't fetch the next tab's page, and used to wait for that to fail before showing anything: open it
   // straight away instead, so the service worker answers with the kept page or the offline page
-  // Home and Saved open from the phone's copy; Search and Upload need the internet, so they say so right here
-  // (a toast) instead of leaving the page
+  // Home and Saved open from the phone's copy; Search and Upload need the internet, so they open a small offline screen
+  // right here (an animation, what's going on, the way to saved papers) and go on to the tab by themselves once back online
+  const [off, setOff] = useState<"/papers" | "/upload" | null>(null);
   const go = (h: string) => (e: { preventDefault(): void }) => {
-    if (navigator.onLine) { setTap(h); return; }
+    if (navigator.onLine) { setOff(null); setTap(h); return; }
     e.preventDefault();
     if (h === "/" || h === "/saved") { setTap(h); location.assign(h); return; }
-    const hi = lang === "hi";
-    toast({ kind: "warn", text: hi ? "आप ऑफ़लाइन हैं" : "You're offline", sub: h === "/upload" ? (hi ? "अपलोड के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।" : "Uploading needs the internet. Your saved papers still open.") : (hi ? "सर्च के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।" : "Search needs the internet. Your saved papers still open."), href: "/saved", act: hi ? "सेव" : "Saved" });
+    setTap(h); setOff(h as "/papers" | "/upload");
   };
+  useEffect(() => {
+    if (!off) return;
+    const back = () => location.assign(off);
+    addEventListener("online", back); return () => removeEventListener("online", back);
+  }, [off]);
   // the tabs' loading screens are fetched ahead only once the page has loaded and gone quiet, so the first load never
   // waits on them (they competed with it in PageSpeed)
   const [warm, setWarm] = useState(false);
   useEffect(() => {
     const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: object) => number }).requestIdleCallback;
-    const later = () => (ric ? ric(() => setWarm(true), { timeout: 4000 }) : setTimeout(() => setWarm(true), 2500));
+    const warmUp = () => { setWarm(true); if (getComputedStyle(document.querySelector(".bnav")!).display !== "none") void import("@/lib/anims").then((A) => Promise.all([import("lottie-web/build/player/lottie_light"), A.ANIMS.search(), A.ANIMS.paper()])).catch(() => {}); };
+    const later = () => (ric ? ric(warmUp, { timeout: 4000 }) : setTimeout(warmUp, 2500));
     if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
     return () => removeEventListener("load", later);
   }, []);
@@ -88,6 +95,7 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
     return () => { removeEventListener("focusin", on); removeEventListener("focusout", off); };
   }, []);
   return (
+    <>{off && <OfflineTab tab={off} lang={lang} close={() => { setOff(null); setTap(null); }} />}
     <nav className="bnav" aria-label="App">
       {/* the other tabs fetch only their loading screen ahead, after the page has loaded (Next's default for a page built per
           visit: the layout and loading.tsx, not the page), so a tap switches at once instead of waiting ~0.3 s for the server */}
@@ -97,8 +105,24 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
       <NextLink href="/papers" prefetch={ahead} onClick={go("/papers")} className={path.startsWith("/papers") ? "on" : ""}><ISearch />{t.search}</NextLink>
       <NextLink href="/saved" prefetch={ahead} onClick={go("/saved")} className={path === "/saved" ? "on" : ""}><IBook />{t.saved}</NextLink>
       <NextLink href="/upload" prefetch={ahead} onClick={go("/upload")} className={path === "/upload" ? "on" : ""}><IUpload />{lang === "hi" ? "अपलोड" : "Upload"}</NextLink>
-    </nav>
+    </nav></>
   );
+}
+
+// what Search or Upload shows on a phone that's offline: the tab's own animation, one line on why, and the way to the
+// papers that do open (saved ones); it leaves by itself once the internet is back
+function OfflineTab({ tab, lang, close }: { tab: "/papers" | "/upload"; lang: Lang; close: () => void }) {
+  const hi = lang === "hi"; const up = tab === "/upload";
+  return (
+    <section className="bn-off" role="dialog" aria-modal="true" aria-labelledby="bn-off-h">
+      <button type="button" className="bn-off-x" onClick={close} aria-label={hi ? "बंद करें" : "Close"}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+      <Anim name={up ? "paper" : "search"} size={150} />
+      <h2 id="bn-off-h">{hi ? "आप ऑफ़लाइन हैं" : "You're offline"}</h2>
+      <p>{up ? (hi ? "पेपर अपलोड करने के लिए इंटरनेट चाहिए। इंटरनेट लौटते ही अपलोड अपने आप खुल जाएगा।" : "Uploading a paper needs the internet. Upload opens by itself as soon as you're back online.")
+        : (hi ? "पेपर खोजने के लिए इंटरनेट चाहिए। इंटरनेट लौटते ही सर्च अपने आप खुल जाएगी।" : "Searching needs the internet. Search opens by itself as soon as you're back online.")}</p>
+      <p className="bn-off-s">{hi ? "तब तक, आपके सेव किए पेपर बिना इंटरनेट के खुलते हैं।" : "Meanwhile, your saved papers open without internet."}</p>
+      <a className="rw-btn ink" href="/saved">{hi ? "सेव किए पेपर खोलें" : "Open saved papers"}</a>
+    </section>);
 }
 
 export function BigSearch({ lang, initial = "" }: { lang: Lang; initial?: string }) {

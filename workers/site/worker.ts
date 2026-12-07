@@ -4,9 +4,10 @@
 // secrets along.
 // @ts-ignore: made by `opennextjs-cloudflare build`
 import site from "../../.open-next/worker.js";
+import { pageKey } from "../../lib/pageCache";
 
 type Front = { serve(req: Request, vars: Record<string, string>): Promise<Response> };
-type Env = Record<string, unknown> & { HEAVY_APP: Front; HEAVY_VIA?: string };
+type Env = Record<string, unknown> & { HEAVY_APP: Front; HEAVY_VIA?: string; CF_VERSION?: { id: string } };
 const HEAVY = /^\/api\/(upload|ai\/upload|admin\/bundle|admin\/crawl|admin\/retype)(\/|$)/;
 
 // a paper card's picture that hasn't been drawn yet: the container draws it now (app/api/thumb-draw) instead of the card
@@ -21,7 +22,13 @@ export default {
       const r = await env.HEAVY_APP.serve(req, strings(env));
       const out = new Response(r.body, r); out.headers.set("x-served-by", "heavy"); return out;
     }
-    const res = await site.fetch(req, env, ctx);
+    const key = pageKey(req, env), edge = (caches as unknown as { default: Cache }).default;
+    if (key) { const hit = await edge.match(key).catch(() => undefined); if (hit) return hit; }
+    const res: Response = await site.fetch(req, env, ctx);
+    if (key && res.status === 200 && (res.headers.get("content-type") || "").includes("text/html") && !res.headers.has("set-cookie")) {
+      const keep = new Response(res.clone().body, res); keep.headers.set("cache-control", "public, s-maxage=120");
+      ctx.waitUntil(edge.put(key, keep).catch(() => {}));
+    }
     const m = THUMB.exec(path);
     if (m && res.status === 404 && env.HEAVY_VIA === "container" && typeof env.DATA_SYNC_KEY === "string") {
       try {

@@ -344,3 +344,4 @@ html .rv-wrap .rv-box textarea:focus, html .rv-wrap .rv-box textarea:focus-visib
 .rv-hist li.on, .rv-hist-go:hover { background: var(--surface) }
 .rv-side { background: var(--bg) }
 .rv-sugg b { flex-basis: 100%; font: 600 .8rem var(--f-body); color: var(--ink-2) }
+.rv-pop { justify-content: center; max-width: 560px; margin-top: 14px }

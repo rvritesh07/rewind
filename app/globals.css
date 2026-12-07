@@ -453,7 +453,7 @@ body::before { background: var(--bg) }
 .btn-sm { height: 34px; padding: 0 12px; font-size: .88rem }
 .btn-danger { color: #B42323 } /* 6.4:1 on white (#D93A3A was 4.2) */
 .viewer iframe { display: block; width: 100%; height: min(82vh, 1100px); border: 0; background: #525659 }
-.viewer.has-pdf { min-height: 0; padding: clamp(6px, 2vw, 18px); display: block; justify-items: stretch; background: var(--surface-2); overflow: hidden }
+.viewer.has-pdf { min-height: 0; padding: clamp(6px, 2vw, 18px); display: block; justify-items: stretch; background: var(--surface-2); overflow: hidden; overflow: clip }
 /* in-page PDF pages (components/PdfPages) */
 .pv { display: flex; flex-direction: column; gap: clamp(8px, 1.6vw, 14px); width: 100%; justify-self: stretch }
 .pv-page { position: relative; width: 100%; background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(14,34,64,.08), 0 6px 18px rgba(14,34,64,.07); overflow: hidden }
@@ -1061,7 +1061,7 @@ html, body { overflow-x: clip }
 .lb-me-rank { display: grid; place-items: center; min-width: 92px; padding: 10px; border-radius: 14px; background: #EAF4FE; color: #0E2240 } .lb-me-rank small { font-size: .7rem; font-weight: 700; color: #44556F; text-align: center } .lb-me-rank b { font-size: 1.9rem; font-family: var(--f-head) }
 .lb-me-nums { display: grid; gap: 4px; font-size: .85rem; color: var(--ink-2); min-width: 0 } .lb-me-nums b { color: var(--ink); margin-right: 6px; font-size: 1rem }
 .lb-me-badge { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: .9rem } .lb-me-badge .nx { color: var(--ink-2); font-weight: 600 }
-.lb-me-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden } .lb-me-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #12B76A, #1F6FD6) }
+.lb-me-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; overflow: clip } .lb-me-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #12B76A, #1F6FD6) }
 .lb-me-hint { color: var(--ink-2); font-size: .85rem }
 .lb-how { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 16px 18px }
 .lb-how :is(h2, h3) { font-size: 1.1rem; margin-bottom: 10px }

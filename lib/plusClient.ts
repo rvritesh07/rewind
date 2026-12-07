@@ -14,6 +14,8 @@ export function savePlus(uid: string, s: PlusState) {
   window.dispatchEvent(new CustomEvent(EV, { detail: s }));
 }
 const active = (s: PlusState | null) => (s && s.until > Date.now() ? s : null);
+/** Plus in this browser right now, without waiting (signing out clears it): no ads, no ad gates. */
+export const plusHere = () => typeof window !== "undefined" && !!active(read());
 
 let asking: Promise<PlusState | null> | null = null;
 async function ask(): Promise<PlusState | null> {

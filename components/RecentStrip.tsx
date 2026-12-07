@@ -3,7 +3,7 @@
 // searches, shown only when there are any, with a way to clear both. What's kept on the phone can go stale (a paper
 // renamed, hidden or removed), so the papers are checked against the site first.
 import Link from "@/components/Link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clearRecent, clearSearches, readRecent, readSearches, writeRecent, type Recent } from "@/lib/recent";
 import { PaperThumb } from "./ClientBits";
 import type { Lang } from "@/lib/i18n";
@@ -13,13 +13,14 @@ const CLOCK = <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke
 export function RecentStrip({ lang }: { lang: Lang }) {
   const [list, setList] = useState<Recent[]>([]);
   const [qs, setQs] = useState<string[]>([]);
+  const stale = useRef(false); // set by "Clear history", so a check still on its way can't write the old list back
   useEffect(() => {
     setQs(readSearches());
     const all = readRecent(); if (!all.length) return;
     setList(all.slice(0, 4)); // show what's on the phone at once (no late pop-in), then bring it up to date in place
     let live = true;
     fetch(`/api/papers/brief?ids=${all.map((r) => r.id).join(",")}`).then((r) => (r.ok ? r.json() : null)).then((d: { papers: { id: string; title: string; sub: string }[] } | null) => {
-      if (!d || !live) return;
+      if (!d || !live || stale.current) return;
       const fresh = new Map(d.papers.map((p) => [p.id, p]));
       const kept = all.filter((r) => fresh.has(r.id)).map((r) => ({ ...r, ...fresh.get(r.id)! }));
       writeRecent(kept); setList(kept.slice(0, 4));
@@ -28,7 +29,7 @@ export function RecentStrip({ lang }: { lang: Lang }) {
   }, []);
   if (!list.length && !qs.length) return null;
   const hi = lang === "hi";
-  const clear = () => { clearRecent(); clearSearches(); setList([]); setQs([]); };
+  const clear = () => { stale.current = true; clearRecent(); clearSearches(); setList([]); setQs([]); };
   return (
     <section className="rw-sec" aria-labelledby="recent-h"><div className="wrap">
       <div className="rw-sec-head">
