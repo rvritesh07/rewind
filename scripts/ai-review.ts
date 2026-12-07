@@ -16,6 +16,7 @@ import { d1All, d1JobStop, d1One } from "../lib/d1";
 import { pdfLines } from "../lib/rebuild/extract";
 import { decide, type Decision, type Opt } from "../lib/review/decide";
 import { placeWithAI } from "../lib/review/place";
+import { CLASH } from "../lib/review/crossCheck";
 import { firstPageThumb } from "../lib/crawler/pdfsplit";
 import type { PaperContent } from "../lib/rebuild/types";
 import { readFile } from "./siteFiles";
@@ -43,7 +44,8 @@ const now = () => new Date().toISOString();
   const stop = DRY ? null : await d1JobStop(); // its decisions are D1 writes: wait for tomorrow past the jobs' share
   if (stop) { console.log(`Not today: ${stop}`); process.exit(0); }
   // not yet looked at by the AI ("AI checked" = it looked and left it for a person)
-  const fresh = "status = 'review' AND (reason IS NULL OR reason NOT LIKE 'AI checked%')";
+  // a student's details that the paper contradicts are for a person to settle (app/api/upload)
+  const fresh = `status = 'review' AND (reason IS NULL OR (reason NOT LIKE 'AI checked%' AND reason NOT LIKE '${CLASH}%'))`;
   const students = await d1All<Item>(`SELECT ${COLS} FROM crawl_items WHERE ${fresh} AND uploaded_by IS NOT NULL ORDER BY created_at LIMIT ?`, [Math.min(MAX, 50)]);
   const found = await d1All<Item>(`SELECT ${COLS} FROM crawl_items WHERE ${fresh} AND uploaded_by IS NULL AND source_id IS NOT NULL ORDER BY ${process.env.SAMPLE ? "random()" : "created_at"} LIMIT ?`, [Math.max(0, MAX - students.length)]);
   const sources = new Map((await d1All<Source>("SELECT id, name, body_id, default_language, auto_create_subjects FROM crawl_sources")).map((s) => [s.id, s]));

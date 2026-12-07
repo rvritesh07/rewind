@@ -16,6 +16,7 @@ import { aiEnabled, findFigures, readWithAI } from "@/lib/rebuild/ai";
 import { makeScan } from "@/lib/rebuild/scan";
 import { cropFigures, hasFigureHints, locateFigures, missingFigures, placeFigures } from "@/lib/rebuild/figures";
 import type { PaperContent } from "@/lib/rebuild/types";
+import { CLASH, crossCheck } from "@/lib/review/crossCheck";
 import { identify, type CatBody, type CatProgram, type CatSubject, type Identity } from "@/lib/rebuild/identify";
 import type { Line } from "@/lib/rebuild/extract";
 
@@ -156,6 +157,8 @@ export async function POST(req: Request) {
   const idIn = content.by === "ai" ? [...idLines, ...lines.slice(0, 30)] : [...lines];
   const bodies = (await sb.from("bodies").select("id,category_id,name,short_name,name_hi").eq("active", true)).data as CatBody[] || [];
   let id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] });
+  // what the paper alone says, before any of the student's answers are mixed in (checked against them below)
+  const printed = { bodyId: id.body_id, body: id.bodyLabel || id.newBody?.name || null, year: content.by === "ai" ? (m.year && m.year >= 1990 ? m.year : null) : id.year, course: m.course || null, subject: m.subject || null };
   // what the student picked, else where their own last published upload went: a student almost always uploads from
   // their own university and course, and college papers rarely print the university (it sent most uploads to the Inbox)
   const mem = !hintBodyId && !isAdmin ? await lastPlace(sb, uid).catch(() => null) : null;
@@ -193,7 +196,9 @@ export async function POST(req: Request) {
   // in the inbox to be read again properly, instead of publishing a rough copy
   const busy = content.by === "rules" && /quota|rate|429|exhaust|overload|unavailable|503|timeout|timed out/i.test(aiError);
   if (busy) return review(sb, id, content, fileName, filePath, fileSize, uid, `AI reader busy (${aiError.slice(0, 80)}) — read again when it is free`, { ...summary0(), busy: true });
-  const good = id.confident && q.score >= 70 && !q.garbled;
+  // a student's answers that the paper contradicts: a person decides which is right
+  const clash = isAdmin ? [] : crossCheck({ bodyId: hintBodyId, body: hintBodyId ? hint?.name : hintName, year: hintYear, course: hintCourse, subject: hintSubject }, printed);
+  const good = id.confident && !clash.length && q.score >= 70 && !q.garbled;
   const summary = summary0();
   function summary0() { return { where: [id.bodyLabel, id.programName, id.subjectName, id.year, id.variant !== "Main exam" ? id.variant : null].filter(Boolean).join(" · "), questions: q.questions, score: q.score, figures: JSON.stringify(content!.sections).split('"src":').length - 1 }; }
   if (good) {
@@ -219,9 +224,9 @@ export async function POST(req: Request) {
       return J({ status: "published", paperId: p.id, reader: content.by, aiError: aiError || undefined, ...summary });
     } catch (e) { return review(sb, id, content, fileName, filePath, fileSize, uid, `Could not file automatically: ${(e as Error).message}`, summary); }
   }
-  const why = [id.reason, q.score < 70 ? `quality ${q.score}/100${q.notes.length ? ` (${q.notes.join("; ")})` : ""}` : "", q.garbled ? "unreadable font" : ""].filter(Boolean).join(" · ");
+  const why = [clash.length ? `${CLASH}${clash.join("; ")}` : "", id.reason, q.score < 70 ? `quality ${q.score}/100${q.notes.length ? ` (${q.notes.join("; ")})` : ""}` : "", q.garbled ? "unreadable font" : ""].filter(Boolean).join(" · ");
   // read well, only where it belongs is unclear: the student is asked on the spot (app/api/upload/place) instead of waiting for an admin
-  const ask = !isAdmin && q.score >= 70 && !q.garbled ? { bodyId: id.body_id, bodyName: id.body_id ? id.bodyLabel : null, program: id.programName, subject: id.subjectName, year: id.year } : undefined;
+  const ask = !isAdmin && !clash.length && q.score >= 70 && !q.garbled ? { bodyId: id.body_id, bodyName: id.body_id ? id.bodyLabel : null, program: id.programName, subject: id.subjectName, year: id.year } : undefined;
   return review(sb, id, content, fileName, filePath, fileSize, uid, why, { ...summary, reader: content.by, aiError: aiError || undefined, ...(ask ? { ask } : {}) });
   }
 }
