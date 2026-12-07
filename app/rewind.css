@@ -134,14 +134,14 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   .rw-panel { height: auto; min-height: 0; max-height: none; border-radius: 18px }
   .rw-copy { padding: 44px 20px 0 }
   html[data-ui="sky"] .rw-hero h1 { font-size: 38px; line-height: 1.05 }
-  .rw-lead { font-size: 16.5px }
-  html[data-ui="sky"] .rw-search .sky-ask { height: 56px; padding-left: 14px }
+  .rw-lead { font-size: 14.5px; line-height: 1.45 }
+  html[data-ui="sky"] .rw-search .sky-ask { height: 52px; padding-left: 14px }
   html[data-ui="sky"] .rw-search .sky-ask button { width: 44px; padding: 0; justify-content: center }
   html[data-ui="sky"] .rw-search .sky-ask button .t { display: none }
-  html[data-ui="sky"] .rw-copy .sky-quick { font-size: 15px }
-  html[data-ui="sky"] .rw-copy .sky-quick a { font-size: 15px; min-height: 32px; display: inline-flex; align-items: center }
-  .rw-sources { margin-top: 12px; gap: 8px; padding: 3px 10px 3px 3px; font-size: 13px }
-  .rw-seal { width: 32px; height: 32px }
+  html[data-ui="sky"] .rw-copy .sky-quick { font-size: 13.5px }
+  html[data-ui="sky"] .rw-copy .sky-quick a { font-size: 13.5px; min-height: 28px; display: inline-flex; align-items: center }
+  .rw-sources { margin-top: 10px; gap: 6px; padding: 2px 8px 2px 2px; font-size: 12px }
+  .rw-seal { width: 26px; height: 26px }
   .rw-seal:nth-child(n+5) { display: none }
   .rw-src-l { display: none }
   .rw-src-s { display: block }
@@ -160,7 +160,7 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 @media (max-width: 720px) {
   html[data-ui="sky"] .rw-copy .sky-quick { width: calc(100% - 48px); margin: 12px auto 0; gap: 0 16px; justify-content: center }
   html[data-ui="sky"] .rw-copy .sky-quick::before { display: none }
-  html[data-ui="sky"] .rw-copy .sky-quick a { max-width: 100%; min-width: 0; min-height: 30px }
+  html[data-ui="sky"] .rw-copy .sky-quick a { max-width: 100%; min-width: 0; min-height: 28px }
   html[data-ui="sky"] .rw-copy .sky-quick a span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
   html[data-ui="sky"] .rw-copy .sky-quick a:nth-of-type(n+3) { display: none }
   .rw-sources { max-width: calc(100% - 48px); margin-top: 8px }
@@ -171,7 +171,7 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 @media (max-width: 720px) {
   .rw-hero { padding-bottom: 12px }
   .rw-panel { height: calc(100svh - 64px - 12px - 94px - env(safe-area-inset-bottom, 0px)); min-height: 470px }
-  .rw-copy { padding-top: clamp(22px, 5svh, 44px) }
+  .rw-copy { padding-top: clamp(20px, 4svh, 36px) }
   .rw-covers { flex: 1 1 0; height: auto; min-height: 72px; max-height: 196px; margin-top: auto; padding-top: 18px }
 }
 @media (max-width: 720px) and (max-height: 760px) {
