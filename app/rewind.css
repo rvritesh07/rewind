@@ -161,7 +161,7 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 @media (min-width: 721px) and (orientation: portrait) {
   .rw-panel { height: auto; min-height: 0 }
   .rw-copy { padding-bottom: 0 }
-  .rw-covers { flex: none; container-type: normal; overflow: visible; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end;
+  .rw-covers { flex: none; container-type: normal; overflow: visible; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); align-items: end;
     gap: 16px; height: clamp(280px, 36vw, 400px); margin-top: 40px; padding-top: 0; width: calc(100% - 64px) }
   .rw-cover { width: auto; height: calc(100% + 14px); padding-bottom: 0 }
   .rw-cover:nth-child(n+4) { display: none }
