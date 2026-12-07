@@ -110,7 +110,9 @@
 .up-start { justify-self: start; min-height: 44px }
 
 /* the student's "About this paper" form above the drop area: where it's from and the year are required */
-.up-form { margin: 0; padding: 16px; display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
+/* the upload page's card is the only box: the form and its field groups sit flat inside it */
+.up-form { margin: 0; padding: 0; display: grid; gap: 14px; border: 0; background: none; min-width: 0 }
+.up-form .up-row { padding: 0; border: 0; border-radius: 0; background: none; gap: 14px }
 .up-form legend { float: left; width: 100%; margin: 0 0 2px; padding: 0; font: 600 16px var(--f-body); color: var(--ink) }
 .up-row { display: grid; grid-template-columns: minmax(140px, 1fr) 2fr; gap: 12px }
 .up-row:has(> .up-f:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)) }

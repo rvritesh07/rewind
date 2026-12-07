@@ -1,7 +1,7 @@
 "use client";
 // The home page's finder, one question at a time: four category tiles, then a list of boards / universities, then
 // class or course, semester (where papers are filed by semester) and subject. Each answer folds into a line with
-// "Change". Subjects are links to the same /papers lists as the finder on the papers page.
+// "Change", and Back beside the question undoes the last one. Subjects are links to the same /papers lists as the finder on the papers page.
 import BodyMark from "@/components/BodyMark";
 import { useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
@@ -56,6 +56,9 @@ export default function StepPicker({ cats, lang, ex }: { cats: Category[]; lang:
     requestAnimationFrame(() => box.current?.querySelector(".pk-step")?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   };
   const reset = (k: keyof Sel) => setS((x) => { const order: (keyof Sel)[] = ["category", "body", "program", "session"]; const ns: Sel = {}; for (const y of order) { if (y === k) break; ns[y] = x[y]; } return ns; });
+  // Back undoes the last answer the student chose; ones filled in because there was only one option are skipped
+  const many: Record<keyof Sel, number> = { category: cats.length, body: opts.body.length, program: opts.program.length, session: opts.session.length };
+  const back = () => { const k = (["session", "program", "body", "category"] as (keyof Sel)[]).find((x) => s[x] && many[x] > 1) || "category"; reset(k); };
   const href = (subject: string) => {
     const p = new URLSearchParams({ body: s.body!, program: s.program! }); if (s.session) p.set("session", s.session); p.set("subject", subject); p.set("open1", "1");
     return `/papers?${p}`;
@@ -96,7 +99,10 @@ export default function StepPicker({ cats, lang, ex }: { cats: Category[]; lang:
       {done("session", L.session, name("session", s.session))}
       {step && (
         <div className="pk-step" key={step}>
-          <h3 className="pk-q">{ask(step)}</h3>
+          <div className="pk-qrow">
+            <button type="button" className="pk-back" onClick={back}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>{hi ? "पीछे" : "Back"}</button>
+            <h3 className="pk-q">{ask(step)}</h3>
+          </div>
           {!facets ? <div className="pk-list" aria-busy="true">{[0, 1, 2, 3].map((i) => <span key={i} className="pk-o pk-wait" />)}</div>
             : !opts[step].length ? <p className="pk-none">{hi ? "अभी यहाँ कोई पेपर नहीं है।" : "No papers here yet."}</p>
             : <div className="pk-list">
