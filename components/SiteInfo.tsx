@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { SITE } from "@/lib/site";
 import { DICT, type Lang } from "@/lib/i18n";
 
-// About, Contact, Privacy, Terms, Removal requests: in the footer on wider screens, at the end of the menu on phones
+// About, Contact, Privacy, Terms, Removal requests: at the end of the menu everywhere, and in the footer on laptops and up
 // (components/UserMenu), where the footer is left out.
 export function siteInfo(lang: Lang | string) {
   const hi = lang === "hi";

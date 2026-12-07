@@ -366,7 +366,8 @@ html[data-ui="sky"] .rw-legal a:not(.rw-btn) { color: rgba(255, 255, 255, .6) }
   .rw-close-row { flex-direction: column; align-items: start }
   .rw-foot { grid-template-columns: repeat(4, 1fr) }
   .rw-foot > div:first-child { grid-column: 1 / -1 }
-  .rw-foot > div:not(:first-child) { display: none } /* tablets and phones: no board lists, just the brand and the site links */
+  .rw-foot > div:not(:first-child) { display: none } /* tablets and phones: no board lists, just the brand */
+  .rw-legal nav { display: none } /* the same links end the menu drawer (UserMenu) */
   .rw-legal { margin-top: 40px }
 }
 @media (max-width: 720px) {
