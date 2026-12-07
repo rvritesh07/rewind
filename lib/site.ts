@@ -8,10 +8,8 @@ export const SITE = {
   email: "hello@rewindpyq.com",
   support: "support@rewindpyq.com",
   removals: "removals@rewindpyq.com",
-  // who runs Rewind (shown on Contact; the payment provider checks it against our KYC)
+  // who runs Rewind (shown on Contact)
   owner: "Ritesh Kumar",
-  phone: "+91 72098 44337",
-  address: "Nunbatta Mohli Tola, Godda, Jharkhand 814156",
 };
 
 // Rewind Plus (shown on /plus; checkout comes later)

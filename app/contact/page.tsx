@@ -28,8 +28,6 @@ export default async function Contact() {
         <Rows items={[
           ["Run by", SITE.owner],
           ["Email", <Mail key="e" to={SITE.support} />],
-          ...(SITE.phone ? [["Phone", <a key="p" href={`tel:${SITE.phone.replace(/\s/g, "")}`}>{SITE.phone}</a>] as [string, React.ReactNode]] : []),
-          ...(SITE.address ? [["Address", SITE.address] as [string, React.ReactNode]] : []),
         ]} />
       </Section>
     </InfoPage>

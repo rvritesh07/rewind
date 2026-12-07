@@ -72,7 +72,7 @@ ${code}${e.code ? e.lines.map((l) => `<p style="margin:16px auto 0;max-width:420
 <span style="font:italic 18px ${SERIF};color:${C.ink2}">Every previous year paper, in one place.</span><br>
 ${esc(e.why)}<br>
 <a href="${SITE.url}/contact" style="color:${C.ink3}">Help</a> &nbsp;·&nbsp; <a href="${SITE.url}/privacy" style="color:${C.ink3}">Privacy</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:${C.ink3}">Unsubscribe</a><br>
-${esc(`${SITE.name} · ${SITE.address}`)}${e.kind === "essential" ? `<br><span style="font-size:11.5px">Receipts and sign-in emails still arrive after you unsubscribe.</span>` : ""}
+${esc(SITE.name)}${e.kind === "essential" ? `<br><span style="font-size:11.5px">Receipts and sign-in emails still arrive after you unsubscribe.</span>` : ""}
 </td></tr></table>
 </td></tr></table></body></html>`;
 }
