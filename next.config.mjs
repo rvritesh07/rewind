@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 /** @type {import('next').NextConfig} */
 // The Turnstile site key is public by design (it's in every page). Accept it under either name.
 const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || process.env.NEXT_TURNSTILE_SITE_KEY || "";
@@ -32,7 +33,7 @@ const nextConfig = {
   // ONNX Runtime (scanner corner model, question-search embeddings): one plain WebAssembly CPU build for everything,
   // its engine file served from /ort/ (scripts/copy-ort.mjs). transformers.js asks for the WebGPU build, whose engine
   // is twice the size; the CPU one is plenty for these small models.
-  webpack(config, { isServer }) {
+  webpack(config, { isServer, dev }) {
     const ortWasm = new URL("./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs", import.meta.url).pathname;
     const tjs = new URL("./node_modules/@huggingface/transformers/dist/transformers.web.js", import.meta.url).pathname; // the browser build (no ONNX Runtime inside)
     config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false, "onnxruntime-web/webgpu$": ortWasm, "onnxruntime-web/wasm$": ortWasm, "onnxruntime-web$": ortWasm, "@huggingface/transformers$": tjs };
@@ -41,6 +42,12 @@ const nextConfig = {
     // the page scanner only runs in the browser; the server copy of the upload page never loads it (and the Cloudflare
     // build can't follow its lazy-loaded parts)
     if (isServer) config.resolve.alias.scanic = false;
+    // the Worker build (not dev, not the container's standalone build): sharp can't run on Workers, and since 0.35 it
+    // names its native file outright, which the Cloudflare bundler can't pack. Bundle a stub instead of the external.
+    if (isServer && !dev && !process.env.STANDALONE) {
+      config.externals = config.externals.map((x) => (typeof x === "function" ? (d, cb) => (d.request === "sharp" ? Promise.resolve() : x(d, cb)) : x));
+      config.resolve.alias.sharp = fileURLToPath(new URL("./tools/stubs/sharp-worker.cjs", import.meta.url));
+    }
     config.module.rules.push({ test: /[\\/]onnxruntime-web[\\/]dist[\\/].*\.mjs$/, parser: { url: false, worker: false } });
     return config;
   },
