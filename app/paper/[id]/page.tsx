@@ -77,6 +77,7 @@ export default async function PaperPage(
   // the subject's own list, and up to four more papers of it (newest first) for the grid below the paper
   const subjPath = P.path({ body: p.body_id, program: p.program_id, subject: p.subject_id });
   const more = [...related].sort((a, b) => b.year - a.year).slice(0, 4);
+  const ys = [p.year, ...related.map((r) => r.year)], span = Math.min(...ys) === Math.max(...ys) ? String(p.year) : `${Math.min(...ys)}–${Math.max(...ys)}`;
   const report = `mailto:${SITE.support}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
   const dlBtn = (cls: string) => url
     ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
@@ -154,6 +155,10 @@ export default async function PaperPage(
         <p>{hi
           ? `${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} का ${p.year} (${p.variant}) का प्रश्न पत्र। ऑनलाइन पढ़ें या PDF फ़्री में डाउनलोड करें।`
           : `${fullAndShort(p)} ${p.program} ${p.subject} question paper from the ${p.year} exam (${p.variant}). Read it online or download the PDF free.`}</p>
+        {/* facts only this paper has, so its page doesn't read like every other paper's */}
+        <p>{hi
+          ? `${loc(lang, p.subject, p.subject_hi)}${p.subject_code ? ` (${p.subject_code})` : ""} का यह पेपर ${p.language} में है${p.file_size ? `, ${fmtSize(p.file_size)} की PDF` : ""}${p.memory_based ? `, जिसे छात्रों ने परीक्षा के बाद याद से लिखा` : ""}। Rewind पर ${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} के ${related.length + 1} पेपर हैं (${span})।`
+          : `This ${p.subject}${p.subject_code ? ` (${p.subject_code})` : ""} paper is in ${p.language}${p.file_size ? `, a ${fmtSize(p.file_size)} PDF` : ""}${p.memory_based ? `, written from memory by students after the exam` : ""}. Rewind has ${related.length + 1} ${fullAndShort(p)} ${p.program} ${p.subject} paper${related.length ? "s" : ""} (${span})${others.length ? `, and papers for other ${p.program} subjects from ${p.year}` : ""}.`}</p>
         {qtext && <details><summary>{hi ? `इस पेपर के सवाल (${qtext.length})` : `Questions in this paper (${qtext.length})`}</summary>
           <ol>{qtext.map((q, i) => <li key={i}><b>{q.n ? `Q${q.n.replace(/^Q\.?\s*/i, "")}. ` : ""}</b>{q.text}</li>)}</ol></details>}
       </section>

@@ -64,11 +64,12 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
   const searchParams = await props.searchParams;
   const f = parse(searchParams);const l = await labels(f);
   const name = f.q || [l.short || l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
+  // a list with its own clean address points there; searches and other filter mixes stay out of the index (links still followed)
   const canon = clean(listPaths(l.facets), withBody(l.facets, f)) || (Object.values(f).some(Boolean) ? undefined : "/papers");
   const full = !f.q && l.short && l.full ? [l.full, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") : name;
   const description = f.q ? undefined : describe(full || "previous year", matchOf(l.facets, f), f);
   return { title: name ? `${name} Previous Year Question Papers PDF${!f.q && l.short ? ` – ${l.full?.replace(/ \([^)]*\)$/, "")}` : ""}` : "All Previous Year Question Papers",
-    ...(description ? { description } : {}), ...(canon ? { alternates: { canonical: canon } } : {}) };
+    ...(description ? { description } : {}), ...(canon ? { alternates: { canonical: canon } } : { robots: { index: false, follow: true } }) };
 }
 
 // a card that leads one step on: an icon on yellow, a name, a line under it, and a foot line with an arrow
