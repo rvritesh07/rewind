@@ -179,7 +179,7 @@ a.rv-btn { text-decoration: none }
 @keyframes rvdot { 50% { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { .md-in { animation: none } }
 
-/* ---- start screen (a paper of your own): the Upload page's own pieces, so it looks like the rest of Rewind ---- */
+/* ---- start screen (before any paper): a short hello over the chat box ---- */
 .rv-start { gap: 0; padding: 34px 0 16px; width: min(300px, 100%); margin: 0 auto } /* a narrow column with room on both sides */
 .rv-ease { display: grid } .rv-ease > svg { grid-area: 1 / 1 }
 .rv-ease > svg:last-child { animation: rvsettle 2.6s cubic-bezier(.5, 0, .7, 1) .3s forwards }
@@ -187,16 +187,6 @@ a.rv-btn { text-decoration: none }
 @media (prefers-reduced-motion: reduce) { .rv-ease > svg:last-child { animation: none } }
 html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-body); letter-spacing: -.01em }
 .rv-start p { margin: 6px 0 22px; font-size: .9rem; line-height: 1.5; color: var(--ink-2) }
-.rv-drop { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px; border: 2px dashed color-mix(in srgb, var(--brand) 30%, var(--line)); border-radius: 20px;
-  background: var(--surface); color: var(--ink); font: inherit; text-align: center; cursor: pointer; box-shadow: var(--sh, none); transition: border-color .2s, background .2s }
-.rv-drop-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--sun, #FFD43B); color: #16181D; margin-bottom: 8px }
-.rv-drop b { font: 650 1.02rem var(--f-body) } .rv-drop small { font-size: .84rem; color: var(--ink-3) }
-@media (hover: hover) { .rv-drop:hover { border-color: var(--brand) } }
-.rv-cam { width: 100%; height: 50px; margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1.5px solid var(--line); border-radius: 14px;
-  background: var(--surface); color: var(--ink); font: 700 .98rem var(--f-body); cursor: pointer }
-.rv-cam svg { width: 20px; height: 20px }
-@media (hover: hover) { .rv-cam:hover { border-color: var(--ink-3) } }
-.rv-drop:focus-visible, .rv-cam:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
 /* the whole panel sits on the app's off-white page colour; answers are white cards on it */
 .rv-sheet, .rv-head { background: var(--bg) }
 .rv-ans { background: var(--surface) }
@@ -287,8 +277,6 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
   .rv-sheet.resizing .rv-edge::after { opacity: .9 }
 }
 @media (min-width: 981px) and (prefers-reduced-motion: reduce) { .rv-sheet.with-side, .rv-edge { transition: none } }
-/* the camera is for phones and tablets; computers get the upload card only */
-@media (hover: hover) and (pointer: fine) { .rv-cam { display: none } }
 
 /* ---- as in the design: the mark, name and line in the header; section chips and a message box at the foot ---- */
 .rv-head > .rv-title { display: flex; align-items: center; gap: 12px }
@@ -298,33 +286,52 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 .rv-sugg button { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 .84rem var(--f-body); cursor: pointer; transition: border-color .15s }
 @media (hover: hover) { .rv-sugg button:hover { border-color: var(--ink-3) } }
 .rv-miss { margin: 0; font-size: .84rem; color: var(--ink-2) }
-.rv-box { display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 7px 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .15s, box-shadow .2s }
+.rv-box { position: relative; display: flex; align-items: center; gap: 6px; height: 54px; padding: 0 7px 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .15s, box-shadow .2s }
 .rv-box:focus-within { border-color: var(--ink-3); box-shadow: 0 10px 28px -14px rgba(22, 24, 29, .32) }
 .rv-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: 400 15px var(--f-body) }
 .rv-box input::placeholder { color: var(--ink-3) }
-.rv-mic-w { position: relative; display: grid }
 .rv-mic { width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer; transition: background .15s, color .15s }
 .rv-mic:hover { color: var(--ink) }
 .rv-mic.on { background: var(--sun); color: #16181D } /* recording */
 .rv-mic:disabled { opacity: .45; cursor: default }
 .rv-mic:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px }
-/* the mic's name, shown like the Revi button's: on hover, on focus, and all the time while it records or writes */
-.rv-soon { position: absolute; bottom: calc(100% + 8px); left: 50%; translate: -50% 4px; opacity: 0; pointer-events: none; white-space: nowrap; padding: 6px 10px; border-radius: 9px;
-  background: var(--ink); color: var(--bg); font: 600 .78rem var(--f-body); transition: opacity .15s, translate .15s }
-.rv-soon.on, .rv-mic:focus-visible + .rv-soon { opacity: 1; translate: -50% 0 }
-@media (hover: hover) { .rv-mic:hover + .rv-soon { opacity: 1; translate: -50% 0 } }
 .rv-send { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--ink); color: var(--bg); cursor: pointer; transition: opacity .15s }
 .rv-send:disabled { opacity: .3; cursor: default }
 .rv-cmp + .rv-foot { border-top: 0 }
 @media (max-width: 640px) { .rv-cmp { padding: 10px 16px 2px } .rv-box input { font-size: 16px } .rv-box { height: 50px } .rv-sugg button { height: 30px; padding: 0 11px; font-size: .78rem } }
-@media (prefers-reduced-motion: reduce) { .rv-soon { transition: none } }
+/* the + at the box's left (before any paper): add a paper or scan one, in a small menu that opens upwards */
+.rv-box:has(.rv-add) { padding-left: 7px }
+.rv-add { position: relative; display: grid }
+.rv-plus { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; transition: border-color .15s, color .15s }
+.rv-plus svg { width: 18px; height: 18px }
+.rv-plus[aria-expanded="true"], .rv-plus:hover { border-color: var(--ink-3); color: var(--ink) }
+.rv-plus:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px }
+.rv-add-menu { position: absolute; z-index: 5; bottom: calc(100% + 10px); left: -1px; width: 250px; padding: 6px; display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  box-shadow: 0 18px 40px -18px rgba(22, 24, 29, .35); animation: rvmenu .14s ease-out }
+@keyframes rvmenu { from { opacity: 0; translate: 0 4px } }
+.rv-add-menu button { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.rv-add-menu button:hover, .rv-add-menu button:focus-visible { background: var(--surface-2); outline: 0 }
+.rv-add-menu svg { flex: none; color: var(--ink-2) }
+.rv-add-menu span { display: grid } .rv-add-menu b { font: 600 .9rem var(--f-body) } .rv-add-menu small { font-size: .78rem; color: var(--ink-3) }
+@media (hover: hover) and (pointer: fine) { .rv-add-cam { display: none !important } } /* the camera is for phones and tablets */
+/* recording: the box gets a soft yellow ring and the voice shows as a wave over the input */
+.rv-box.rec { border-color: color-mix(in srgb, var(--sun, #FFD43B) 80%, var(--ink-3)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sun, #FFD43B) 28%, transparent) }
+.rv-wave { position: absolute; inset: 0 96px 0 56px; display: flex; align-items: center; justify-content: space-between; pointer-events: none }
+.rv-box:not(:has(.rv-add)) .rv-wave { left: 16px }
+.rv-wave i { width: 3px; height: 26px; border-radius: 2px; background: var(--ink); transform: scaleY(.12); transition: transform .08s linear }
+@media (prefers-reduced-motion: reduce) { .rv-wave i { transition: none } .rv-add-menu { animation: none } }
+/* the chat before any paper: the student's line on the right, Revi's answer as a card */
+.rv-chat { list-style: none; margin: 0; padding: 16px 0 8px; display: grid; gap: 18px }
+.rv-chat > li { display: grid; gap: 10px }
+.rv-you { justify-self: end; max-width: 85%; margin: 0; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--surface-2, var(--surface)); color: var(--ink); line-height: 1.45; overflow-wrap: anywhere }
+.rv-chat .rv-ans { margin-top: 0 }
 html .rv-wrap .rv-box input:focus, html .rv-wrap .rv-box input:focus-visible { outline: none; box-shadow: none; border: 0 }
 
 /* ---- the new look (rewind.css): ink and the logo's yellow, no blue glow, plain sentence-case labels ---- */
 .rv-dock, .rv-wrap { --rv-card-sh: 0 14px 34px -18px rgba(22, 24, 29, .35) }
 .rv-wrap { background: rgb(22 24 29 / calc(.36 * var(--sheet-dim, 1))) }
 .rv-fab { filter: drop-shadow(0 10px 16px rgba(22, 24, 29, .22)) drop-shadow(0 2px 4px rgba(22, 24, 29, .16)) }
-.rv-fab:focus-visible, .rv-drop:focus-visible, .rv-cam:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+.rv-fab:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
 .rv-fab-tag { background: var(--ink); color: var(--bg); border: 0; font-weight: 600 }
 .rv-head .rv-x { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface) }
 @media (hover: hover) { .rv-head .rv-x:hover { border-color: var(--ink-3); background: var(--surface) } }
@@ -333,8 +340,6 @@ html .rv-wrap .rv-box input:focus, html .rv-wrap .rv-box input:focus-visible { o
 .rv-n { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 7px; background: var(--sun, #FFD43B); color: #16181D; font: 600 .74rem var(--f-body) }
 .rv-ans { border-radius: 16px; border-color: var(--line) }
 .rv-track i, .rv-tapebar i { background: var(--ink) }
-.rv-drop { border: 1.5px dashed var(--line-2, var(--line)); border-radius: 18px; box-shadow: none }
-@media (hover: hover) { .rv-drop:hover { border-color: var(--ink-3); background: var(--surface) } }
 .rv-btn { border-radius: 12px; font-weight: 600 }
 .rv-hist li.on, .rv-hist-go:hover { background: var(--surface) }
 .rv-side { background: var(--bg) }

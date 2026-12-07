@@ -34,14 +34,15 @@ const T = {
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
-    jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Find a paper by subject or code", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
+    jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Ask any study question", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
     send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Writing down what you said…", listening: "Listening… tap the mic again when you're done",
     micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section", pop: "Popular with students",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
-    hello: "Get the answer key in seconds", helloS: "Upload any question paper. Revi writes a clear, exam-ready answer for every question.",
-    cam: "Scan with camera", pick: "Upload your paper", tips: ["Photos or PDF", "up to 10 pages"],
+    hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
+    add: "Add a paper", findP: (s: string) => `Find papers for “${s}”`, chatLimit: "That's all the questions for today. Come back tomorrow.",
+    cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
@@ -51,14 +52,15 @@ const T = {
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
-    jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "विषय या कोड से पेपर खोजें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
+    jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "पढ़ाई का कोई भी सवाल पूछें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
     send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "आपकी बात लिख रहे हैं…", listening: "सुन रहे हैं… पूरा होने पर माइक फिर दबाएँ",
     micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
-    hello: "सेकंडों में उत्तर कुंजी पाएँ", helloS: "कोई भी प्रश्न पत्र अपलोड करें। Revi हर प्रश्न का साफ़, परीक्षा जैसा उत्तर लिखेगा।",
-    cam: "कैमरे से स्कैन करें", pick: "अपना पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
+    hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
+    add: "पेपर जोड़ें", findP: (s: string) => `“${s}” के पेपर खोजें`, chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
+    cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
@@ -193,7 +195,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       setQs(j.questions || []); setState("idle");
     } catch { if (!ctl.current.signal.aborted) setState("error"); }
   };
-  const reset = () => { setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
+  const reset = () => { setChat([]); setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // the page behind stays still while the sheet is open; Esc closes (with the same shrink as the close button)
@@ -208,7 +210,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // phones: the sheet is pulled down to close, from its top or from the content scrolled to the top (sheetDrag)
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
   // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
-  // yet; before any paper it searches Rewind's papers. The mic writes a spoken question into it (app/api/ai/hear).
+  // yet; before any paper it's Revi's study chat (below). The mic sends a spoken question as soon as app/api/ai/hear writes it.
   const router = useRouter(); const [msg, setMsg] = useState(""); const [miss, setMiss] = useState(false);
   // quick suggestions before any paper: the papers students use Revi on most, the same for everyone (app/api/revi/popular)
   const [sugg, setSugg] = useState<{ id: string; title: string; title_hi: string }[] | null>(null);
@@ -383,9 +385,46 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     el.animate([{ backgroundColor: "color-mix(in srgb, var(--sun, #FFD43B) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 1600, easing: "ease-out" });
     const s = st[q.key]; if (!s?.a && !s?.busy && !s?.live) void solve(q);
   };
-  // Revi's mic: a short clip (20 seconds at most), written out by app/api/ai/hear and put in the box to check and send
+  // Revi's chat (no paper open): any study question, streamed from app/api/ai/chat; off-topic gets a polite "studies only"
+  type C = { q: string; a: string; live?: boolean; err?: string }; // err: shown under the answer (cut short, failed)
+  const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
+  const last = (v: Partial<C>) => setChat((c) => c.map((x, i) => (i === c.length - 1 ? { ...x, ...v } : x)));
+  const ask = async (q: string) => {
+    const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));
+    setChat((c) => [...c, { q, a: "", live: true }]);
+    try {
+      const r = await api("/api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, history }) });
+      if (r.status === 401) { setMe(false); last({ live: false }); return; }
+      if (!r.ok) { last({ live: false, err: r.status === 429 ? t.chatLimit : t.retry }); return; }
+      const rd = r.body!.getReader(); const dec = new TextDecoder(); let md = "", at = 0;
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        md += dec.decode(value, { stream: true });
+        if (Date.now() - at > 50) { at = Date.now(); last({ a: md.replace(ERR_MARK, "") }); }
+      }
+      const broke = md.includes(ERR_MARK); md = md.replace(ERR_MARK, "").trim();
+      last({ live: false, a: md, err: !md ? t.retry : broke ? t.cut : "" });
+    } catch { last({ live: false, err: t.retry }); }
+  };
+  useEffect(() => { const m = mainRef.current; if (chat.length && m) m.scrollTo({ top: m.scrollHeight, behavior: "smooth" }); }, [chat.length]);
+  // typed or spoken: on a paper it jumps to that question; otherwise it's a chat question
+  const submit = (text: string) => {
+    const s = text.trim(); if (!s || chatLive) return;
+    if (qs?.length) { const q = findQ(qs, s); if (!q) { setMsg(s); setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
+    setMsg(""); void ask(s);
+  };
+  const submitRef = useRef(submit); submitRef.current = submit; const msgRef = useRef(msg); msgRef.current = msg;
+  const send = (e: React.FormEvent) => { e.preventDefault(); submit(msg); };
+  // the + in the box: add a paper (photos or PDF) or scan it, before any paper is open
+  const [add, setAdd] = useState(false);
+  useEffect(() => {
+    if (!add) return; const off = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".rv-add")) setAdd(false); };
+    document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
+  }, [add]);
+  // Revi's mic: a short clip (20 seconds at most), written out by app/api/ai/hear and sent as soon as it's written.
+  // While it records, the box shows the voice as a moving wave (the mic's loudness, newest bar on the right).
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
-  const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false); const inRef = useRef<HTMLInputElement>(null);
+  const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false); const waveRef = useRef<HTMLSpanElement>(null);
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const mic = async () => {
     if (rec === "on") { sfx("micOff"); recRef.current?.stop(); return; } if (rec) return;
@@ -394,9 +433,24 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote(t.micNo); return; }
     const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
     const cap = setTimeout(() => mr.state === "recording" && mr.stop(), 20_000);
+    let ac: AudioContext | null = null, raf = 0;
+    try {
+      ac = new AudioContext(); void ac.resume().catch(() => {}); const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Uint8Array(an.fftSize); const lv: number[] = [];
+      const tick = () => {
+        an.getByteTimeDomainData(buf); let sum = 0; for (const v of buf) sum += ((v - 128) / 128) ** 2;
+        const bars = waveRef.current?.children;
+        if (bars?.length) {
+          lv.push(Math.min(1, Math.sqrt(sum / buf.length) * 5)); if (lv.length > bars.length) lv.shift();
+          for (let i = 0; i < bars.length; i++) (bars[i] as HTMLElement).style.transform = `scaleY(${0.12 + 0.88 * (lv[i - (bars.length - lv.length)] ?? 0)})`;
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    } catch { /* no wave, the recording still works */ }
     mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     mr.onstop = async () => {
-      clearTimeout(cap); stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
+      clearTimeout(cap); cancelAnimationFrame(raf); void ac?.close().catch(() => {}); stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
       if (dropRef.current) { dropRef.current = false; setRec(""); return; } // Revi was closed mid-clip: nothing is sent
       const blob = new Blob(parts, { type: mr.mimeType || "audio/webm" });
       if (blob.size < 1000) { setRec(""); setNote(t.micEmpty); return; }
@@ -405,19 +459,16 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
         const tok = (await client.auth.getSession())?.data.session?.access_token;
         const r = await fetch("/api/ai/hear", { method: "POST", headers: { "content-type": blob.type, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: blob });
         const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
-        if (j.text) { const said = j.text; setMsg((m) => (m.trim() ? `${m.trim()} ${said}` : said)); inRef.current?.focus(); }
-        else setNote(j.error === "limit" ? t.micLimit : j.error === "empty" ? t.micEmpty : t.micFail);
+        setRec("");
+        // sent at once, with anything already typed in front; no focus, so the phone keyboard doesn't jump up
+        if (j.text) { const m = msgRef.current.trim(); submitRef.current(m ? `${m} ${j.text}` : j.text); return; }
+        setNote(j.error === "limit" ? t.micLimit : j.error === "empty" ? t.micEmpty : t.micFail);
       } catch { setNote(t.micFail); }
       setRec("");
     };
     mr.start(); setRec("on");
   };
   useEffect(() => { if (!open && recRef.current) { dropRef.current = true; recRef.current.stop(); } }, [open]);
-  const send = (e: React.FormEvent) => {
-    e.preventDefault(); const s = msg.trim(); if (!s) return;
-    if (qs?.length) { const q = findQ(qs, s); if (!q) { setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
-    setMsg(""); router.push(`/papers?q=${encodeURIComponent(s)}`); close();
-  };
   const anyBusy = Object.values(st).some((s) => s.busy || s.live);
   const pct = prog && prog.total ? Math.round((prog.done / prog.total) * 100) : 0;
 
@@ -502,19 +553,20 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               </div>}
               {state === "stopped" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.stopped}<button type="button" className="rv-btn ghost" onClick={goOn}>{paperId || up ? t.goOn : t.retry}</button></div>}
 
-              {/* upload your own paper: one quiet drop area, the camera as a second choice */}
-              {!paperId && me && state === "idle" && qs === null && <div className="rv-hello rv-start">
+              {/* before any paper: a hello, then the chat; papers are added with the + in the box */}
+              {!paperId && me && state === "idle" && qs === null && !chat.length && <div className="rv-hello rv-start">
                 {/* the glow eases in: a still copy on top fades away over a couple of seconds, so it never starts with a jump */}
                 <span className="rv-ease"><ReviMark size={68} mode="think" tile={false} /><ReviMark size={68} tile={false} /></span>
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
-                {/* the same pieces as the Upload page: a dashed card with the yellow upload tile, then the camera */}
-                <button type="button" className="rv-drop" onClick={() => fileIn.current?.click()}>
-                  <span className="rv-drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span>
-                  <b>{t.pick}</b><small>{t.tips.join(" · ")}</small></button>
-                <button type="button" className="rv-cam" onClick={() => camIn.current?.click()}>{Cam}{t.cam}</button>
-                <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
-                <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
               </div>}
+              {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
+                <p className="rv-you">{c.q}</p>
+                <div className={`rv-ans${c.live ? " live" : ""}`} aria-live={c.live ? "polite" : undefined}>
+                  {c.a ? <Md text={c.a} /> : c.live && <p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p>}
+                  {c.err && <p className="rv-err">{c.err}</p>}
+                  {!c.live && <div className="rv-acts"><button type="button" onClick={() => { close(); router.push(`/papers?q=${encodeURIComponent(c.q)}`); }}>{t.findP(c.q.length > 40 ? `${c.q.slice(0, 40)}…` : c.q)}</button></div>}
+                </div>
+              </li>)}</ol>}
 
               {locked && paperId && state === "idle" && <div className="rv-gatebox"><RewardGate kind="revi" paper={paperId} of={locked.of} lang={lang} icon={<ReviMark size={44} />}
                 auth={async (): Promise<Record<string, string>> => { const k = (await client.auth.getSession())?.data.session?.access_token; return k ? { authorization: `Bearer ${k}` } : {}; }}
@@ -557,16 +609,23 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>
             {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
-              {!qs && !paperId && !up && !msg && !!sugg?.length && <nav className="rv-sugg" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
+              {!qs && !paperId && !up && !msg && !chat.length && !!sugg?.length && <nav className="rv-sugg" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
               {miss && <p className="rv-miss" role="status">{t.nope}</p>}
               {note && !miss && <p className="rv-miss" role="status">{note}</p>}
-              <form className="rv-box" onSubmit={send}>
-                <input ref={inRef} value={msg} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }} placeholder={rec === "on" ? t.listening : qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint={qs?.length ? "go" : "search"} />
-                {canMic && <span className="rv-mic-w">
-                  <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} onClick={() => void mic()}>{Mic}</button>
-                  <span className={`rv-soon${rec ? " on" : ""}`} aria-hidden="true">{rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic}</span>
+              <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>
+                {!paperId && !up && qs === null && <span className="rv-add">
+                  <button type="button" className="rv-plus" aria-label={t.add} title={t.add} aria-haspopup="menu" aria-expanded={add} onClick={() => setAdd((x) => !x)}>{Plus}</button>
+                  {add && <span className="rv-add-menu" role="menu" aria-label={t.add} onKeyDown={(e) => { if (e.key === "Escape") setAdd(false); }}>
+                    <button type="button" role="menuitem" onClick={() => { setAdd(false); fileIn.current?.click(); }}>{Doc}<span><b>{t.pick}</b><small>{t.tips.join(" · ")}</small></span></button>
+                    <button type="button" role="menuitem" className="rv-add-cam" onClick={() => { setAdd(false); camIn.current?.click(); }}>{Cam}<span><b>{t.cam}</b></span></button>
+                  </span>}
+                  <input ref={fileIn} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
+                  <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 </span>}
-                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim()}>{Send}</button>
+                <input value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }} placeholder={rec === "on" ? "" : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint="send" />
+                {rec === "on" && <span className="rv-wave" ref={waveRef} role="img" aria-label={t.listening}>{Array.from({ length: 28 }, (_, i) => <i key={i} />)}</span>}
+                {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
+                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || !!rec}>{Send}</button>
               </form>
             </div> : null}
             <footer className="rv-foot">{t.foot}</footer>

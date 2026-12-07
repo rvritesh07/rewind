@@ -1,0 +1,36 @@
+import { NextResponse, after } from "next/server";
+import { allowNew, userOf } from "@/lib/aiServer";
+import { STUDY_CHAT, chatInput } from "@/lib/revi/prompt";
+import { streamAnswer, streamEnabled } from "@/lib/revi/stream";
+
+// Revi's chat: a study question typed or spoken without a paper open. Signed-in only, counted with the per-student
+// answer limit (lib/aiServer), answered by the same streamed model as paper answers, study topics only (the prompt).
+// shortcut: chats aren't saved (no Recent entry), save them once students come back to old chats.
+export const dynamic = "force-dynamic";
+const ERR = "\n\n[[revi:error]]"; // the panel shows "try again" when an answer ends with this
+const fail = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { "cache-control": "no-store" } });
+
+export async function POST(req: Request) {
+  const uid = await userOf(req); if (!uid) return fail("signin", 401);
+  const b = (await req.json().catch(() => ({}))) as { q?: unknown; history?: unknown };
+  const q = typeof b.q === "string" ? b.q.trim() : "";
+  if (!q || q.length > 1000) return fail("empty", 400);
+  const history = (Array.isArray(b.history) ? b.history : []).slice(-4)
+    .filter((h): h is { q: string; a: string } => typeof h?.q === "string" && typeof h?.a === "string")
+    .map((h) => ({ q: h.q.slice(0, 500), a: h.a.slice(0, 1500) }));
+  if (!streamEnabled()) return fail("off", 503);
+  if (!(await allowNew(req, "answer", uid))) return fail("limit", 429);
+  const enc = new TextEncoder(); let gone = false;
+  const stream = new ReadableStream({
+    cancel() { gone = true; },
+    start(c) {
+      const put = (t: string) => { if (gone) return; try { c.enqueue(enc.encode(t)); } catch { gone = true; } };
+      after((async () => {
+        const r = await streamAnswer(STUDY_CHAT, chatInput(q, history), put, 60_000);
+        if ("error" in r) { console.error("ai chat", r.error); put(ERR); }
+        try { c.close(); } catch { /* already closed */ }
+      })());
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-accel-buffering": "no" } });
+}
