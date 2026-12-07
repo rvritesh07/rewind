@@ -1,9 +1,9 @@
-// Rewind's Instagram posts. Each post: an AI photo (OpenAI's image model, or Cloudflare FLUX.2 through the data service) in the
+// Rewind's Instagram posts. Each post: an AI photo (Cloudflare FLUX.2 klein 9B through the data service, POST /ai/image) in the
 // house photo style, chosen by an AI check from a few tries, under one of several layouts in the same brand (so the
 // grid never repeats itself), with the text and app pieces set by us, never drawn by the image model.
 //   node post.mjs <outDir>                 make the next post of series.json and hand it to the data service, which
 //                                          posts it at publish time (PREVIEW=1: make every post, hand nothing over)
-//   env: DATA_SYNC_KEY; OPENAI_API_KEY (+ OPENAI_IMAGE_MODEL, OPENAI_IMAGE_QUALITY); ONLY=id,id; PER=tries per post; PW_CHANNEL=chrome (GitHub's runners have Chrome)
+//   env: DATA_SYNC_KEY; ONLY=id,id; PER=tries per post; PW_CHANNEL=chrome (GitHub's runners have Chrome)
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
@@ -29,22 +29,7 @@ async function call(path, body) {
   const r = await fetch(`${API}${path}`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": KEY }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(`${path}: ${j.error || r.status}`); return j;
 }
-// The photo comes from OpenAI's image model when OPENAI_API_KEY is set (a GitHub secret; ~a few cents a photo, paid to
-// OpenAI), else, or if OpenAI fails, from Cloudflare FLUX.2 (inside the Workers AI allowance). OpenAI makes 1024x1536
-// (its portrait size); the page fills the 1080x1350 frame with it, cropping a little off the top and bottom.
-const OPENAI = (process.env.OPENAI_API_KEY || "").trim();
-const flux = (prompt) => call("/ai/image", { prompt, width: 1080, height: 1350, model: process.env.IMAGE_MODEL || "@cf/black-forest-labs/flux-2-dev" });
-async function openai(prompt) {
-  const r = await fetch("https://api.openai.com/v1/images/generations", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${OPENAI}` },
-    body: JSON.stringify({ model: process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.6-flare", prompt, size: "1024x1536", quality: process.env.OPENAI_IMAGE_QUALITY || "medium", output_format: "png", n: 1 }) });
-  const j = await r.json().catch(() => ({})); const image = j?.data?.[0]?.b64_json;
-  if (!r.ok || !image) throw new Error(`openai: ${j?.error?.message || r.status}`); return { image };
-}
-const photo = async (prompt) => {
-  if (process.env.MOCK_PHOTO) return { image: readFileSync(process.env.MOCK_PHOTO).toString("base64") };
-  if (OPENAI) try { return await openai(prompt); } catch (e) { console.log(`${e.message}; using Cloudflare FLUX.2 for this photo`); }
-  return flux(prompt);
-};
+const photo = (prompt) => process.env.MOCK_PHOTO ? { image: readFileSync(process.env.MOCK_PHOTO).toString("base64") } : call("/ai/image", { prompt, width: 1080, height: 1350, model: process.env.IMAGE_MODEL }); // none: the data service tries FLUX.2 klein 9B, then dev, then schnell
 
 // The check: a vision model scores how real the photo looks and whether the text's area is clear. The best one wins;
 // none is used if all of them look fake or have something wrong.
