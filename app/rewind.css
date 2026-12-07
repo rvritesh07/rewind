@@ -24,6 +24,9 @@ html[data-ui="sky"] body { background: var(--bg); color: var(--ink) }
 /* type: Inter throughout (already loaded), tighter headings */
 html[data-ui="sky"] :is(h1, h2) { letter-spacing: -.032em }
 html[data-ui="sky"] :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+/* search boxes show focus on their own frame (:focus-within), so the field inside needs no second ring */
+html[data-ui="sky"] :is(.big-search, .qs-box, .pf-filter) input:focus-visible { outline: none }
+html[data-ui="sky"] .big-search:focus-within { border-color: var(--ink-3) }
 
 /* header (computers and tablets): logo, the four categories as quiet links with a drawn underline, then Saved and the
    menu pill. A hairline under it on every page but home. Phones keep their own layout (quiet.css, under 641px). */
