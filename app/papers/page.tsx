@@ -155,11 +155,6 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const subjTiles = (rows: Facet[]) => <div className="rw-grid-3">{group(rows, (x) => x.subject_id).map(([id, rs]) => ({ id, rs, n: sum(rs) })).sort((a, b) => b.n - a.n).map(({ id, rs, n }) =>
     <Tile key={id} href={P.path({ body: l.bodyId, program: progId, subject: id }) || href({ body: l.bodyId, program: progId, subject: id })} icon={DOC} title={loc(l.lang, rs[0].subject, rs[0].subject_hi)} text={`${nP(n)} · ${years(rs)}`} />)}</div>;
   const others = f.subject && f.program ? group(l.facets.filter((x) => x.body_id === l.bodyId && x.program_id === f.program && x.subject_id !== f.subject), (x) => x.subject_id).slice(0, 24) : [];
-  const crumbList: { name: string; to?: string }[] = [{ name: hi ? "होम" : "Home", to: "/" }, { name: hi ? "सभी पेपर" : "All papers", to: "/papers" },
-    ...(l.category && (f.category || l.bodyId) ? [{ name: l.category, to: `/papers?category=${f.category || l.facets.find((x) => x.body_id === l.bodyId)?.category_id}` }] : []),
-    ...crumbs.map((c) => ({ name: c.name, to: c.path || undefined })),
-    ...(f.q ? [{ name: hi ? "खोज" : "Search" }] : [])];
-  if (crumbList.length > 1) delete crumbList[crumbList.length - 1].to; // the page you're on isn't a link
   const lede = view === "all" ? (hi ? "पहले श्रेणी चुनें, फिर बोर्ड, क्लास और विषय।" : "Pick a category, then your board, class and subject.")
     : view === "category" ? (hi ? `${nP(total || 0)}। कोई ${kindWord(f.category)} चुनें और उसकी क्लास, विषय और साल देखें।` : `${nP(total || 0)}. Pick a ${kindWord(f.category)} to see its classes, subjects and years.`)
     : f.q ? countText || (hi ? "इससे मेल खाता कोई पेपर अभी नहीं है।" : "No papers match that yet.")
@@ -168,7 +163,6 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   return (
     <main className="wrap rw-list">
       {ld.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
-      <nav className="rw-crumbs" aria-label={hi ? "आप कहाँ हैं" : "Breadcrumb"}>{crumbList.map((c, i) => <Fragment key={i}>{i > 0 && <span className="sep" aria-hidden="true">/</span>}{c.to ? <Link href={c.to}>{c.name}</Link> : <span aria-current="page">{c.name}</span>}</Fragment>)}</nav>
       <div className="rw-head">
         <div><h1>{view === "all" ? (hi ? "सभी प्रश्न पत्र" : "All question papers") : view === "category" ? (hi ? `${l.category} के पेपर` : `${l.category} papers`) : f.q ? (hi ? `“${f.q}” के पेपर` : `Papers for “${f.q}”`) : `${title} ${hi ? "के पेपर" : "papers"}`}</h1>{lede && <p>{lede}</p>}</div>
         <div className="rw-mini"><BigSearch lang={l.lang} initial={f.q || ""} /></div>

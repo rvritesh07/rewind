@@ -17,7 +17,6 @@ export default async function UploadPage() {
   ] as const;
   return (
     <main className="wrap rw-page upx">
-      <nav className="rw-crumbs" aria-label="Breadcrumb"><Link href="/">{hi ? "होम" : "Home"}</Link><span className="sep" aria-hidden="true">/</span><span aria-current="page">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</span></nav>
       <header className="rw-ph">
         <div><h1>{hi ? "पेपर अपलोड करें" : "Upload a paper"}</h1>
           <p>{hi ? "पुराना पेपर शेयर करें। हम उसे बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Share a past paper. We file it by board, subject and year, and credit you."}</p></div>

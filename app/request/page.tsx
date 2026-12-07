@@ -9,7 +9,6 @@ export default async function RequestPage() {
   const lang = await getLang(); const hi = lang === "hi";
   return (
     <main className="wrap rw-page">
-      <nav className="rw-crumbs" aria-label="Breadcrumb"><Link href="/">{hi ? "होम" : "Home"}</Link><span className="sep" aria-hidden="true">/</span><span aria-current="page">{hi ? "पेपर का अनुरोध" : "Request a paper"}</span></nav>
       <header className="rw-ph"><div><h1>{hi ? "पेपर का अनुरोध करें" : "Request a paper"}</h1>
         <p>{hi ? "कोई पेपर नहीं मिल रहा? बताइए कौन सा, हम उसे ढूँढेंगे।" : "Can't find a paper? Tell us which one and we'll look for it."}</p></div></header>
       <div className="rw-split">

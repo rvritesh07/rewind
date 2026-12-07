@@ -4,13 +4,12 @@ import { SITE } from "@/lib/site";
 import { slug } from "@/lib/util";
 
 // The site's info pages (About, Contact, Privacy, Terms, Refunds, Shipping, Removal), in the prototype's page pattern:
-// crumbs, a big title with a short line, "On this page" links when there are several sections, short cards instead of
+// a big title with a short line, "On this page" links when there are several sections, short cards instead of
 // long paragraphs, and a way to reach us at the end.
 export function InfoPage({ title, lead, updated, help = true, children }: { title: string; lead: ReactNode; updated?: string; help?: boolean; children: ReactNode }) {
   const toc = Children.toArray(children).flatMap((c) => (isValidElement<{ title?: string }>(c) && c.props.title ? [c.props.title] : []));
   return (
     <main className="wrap rw-page info">
-      <nav className="rw-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span className="sep" aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>
       <header className="rw-ph"><div><h1>{title}</h1><p>{lead}</p>{updated && <small className="info-up">Updated {updated}</small>}</div></header>
       {toc.length >= 4 && (
         <nav className="rw-chips info-toc" aria-label="On this page">
