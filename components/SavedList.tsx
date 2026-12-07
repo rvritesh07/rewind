@@ -7,6 +7,7 @@ import type { Paper } from "@/lib/types";
 import { useSaved } from "./ClientBits";
 import PaperCard from "./PaperCard";
 import { currentUser } from "@/lib/savedSync";
+import Anim from "@/components/Anim";
 
 export default function SavedList({ lang }: { lang: Lang }) {
   const t = DICT[lang]; const { ids, ready } = useSaved();
@@ -32,7 +33,7 @@ export default function SavedList({ lang }: { lang: Lang }) {
         {!signedIn && <Link href="/account?mode=signin&next=/saved" className="rw-btn line">{t.syncLink}</Link>}
       </header>
       {rows === null ? <div className="pgrid" aria-busy="true">{(ids.length ? ids.slice(0, 4) : ["a", "b", "c", "d"]).map((id) => <div key={id} className="sv-sk" />)}</div>
-        : rows.length === 0 ? <div className="rw-card rw-blank"><b>{t.savedEmpty}</b><span>{t.savedEmptySub}</span>
+        : rows.length === 0 ? <div className="rw-card rw-blank"><Anim name="save" /><b>{t.savedEmpty}</b><span>{t.savedEmptySub}</span>
             <Link href="/papers" className="rw-btn ink">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"}</Link></div>
         : <div className="pgrid">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} />)}</div>}
     </main>

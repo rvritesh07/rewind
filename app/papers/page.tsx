@@ -15,6 +15,7 @@ import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, fullAndShort, loc, paperTitle, parseFilters as parse, shortOf } from "@/lib/util";
 import { SITE } from "@/lib/site";
+import Anim from "@/components/Anim";
 import type { Facet } from "@/lib/types";
 import type { Filters } from "@/lib/types";
 import { listPaths, type ListPaths } from "@/lib/listPath";
@@ -207,7 +208,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
           </nav>}
         </>
       ) : <>
-        <div className="rw-empty"><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
+        <div className="rw-empty"><Anim name="search" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
           {f.q && <Link className="rw-btn line" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div>
         {near.length > 0 && <section className="rw-group"><h2 className="rw-h-sm">{hi ? "सबसे क़रीबी" : "Closest matches"}</h2><div className="rw-chips">
           {near.map((g) => <Link key={g.id} className="rw-chip" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}>{[g.body_short, loc(l.lang, g.subject, g.subject_hi)].filter(Boolean).join(" · ")}</Link>)}

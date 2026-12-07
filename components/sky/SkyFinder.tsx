@@ -11,6 +11,7 @@ import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 import "./sky.css";
 import { CAT_KEY, ICON } from "@/lib/catIcons";
+import Anim from "@/components/Anim";
 
 type Key = "category" | "body" | "program" | "session" | "subject" | "year";
 export type Opt = { id: string; t: string; sub?: string; img?: string; ic?: string; mono?: string; soon?: boolean; n?: number };
@@ -116,7 +117,7 @@ function SkyFinderInner({ facets: packed, cats, lang, initial, withYear = false,
             {o.img && <span className="sw" style={{ ["--sw" as string]: `url(${o.img})`, ["--sw2" as string]: `image-set(url(${o.img.replace(/\.webp$/, ".avif")}) type("image/avif"),url(${o.img}) type("image/webp"))` }}>{o.ic && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={o.ic} /></svg>}</span>}
             <span className="tx"><b>{o.t}</b>{o.sub && o.sub !== o.t && <small>{o.sub}</small>}</span>
           </button>))}
-        {!list.length && <p className="pf-none">{hi ? "कुछ नहीं मिला" : "Nothing matches"}</p>}
+        {!list.length && <p className="pf-none"><Anim name="search" size={110} />{hi ? "कुछ नहीं मिला" : "Nothing matches"}</p>}
       </div>
     </div>);
   const label = (k: Key) => opts[k].find((o) => o.id === s[k])?.t;

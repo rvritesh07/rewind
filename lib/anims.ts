@@ -1,0 +1,12 @@
+// Lottie animations for the empty and waiting states, played by components/Anim.tsx. Free under the Lottie Simple
+// License (lottiefiles.com), recoloured to the site's ink and yellow: "search not found" and "attachment" by Harshad,
+// "No Wifi" by Dheerendra Chaturvedi, bookmark by Bryan Trang. Each is its own chunk, loaded only where it shows.
+export const ANIMS = {
+  search: () => import("./anims/search.json"),
+  paper: () => import("./anims/paper.json"),
+  offline: () => import("./anims/offline.json"),
+  save: () => import("./anims/save.json"),
+};
+export type AnimName = keyof typeof ANIMS;
+// the frame shown to visitors who ask for reduced motion
+export const STILL: Record<AnimName, number> = { search: 150, paper: 45, offline: 60, save: 49 };

@@ -747,3 +747,15 @@ html[data-ui="sky"] .info .gd-meta a { padding: 4px 10px; border-color: var(--li
 html[data-ui="sky"] .info .gd-meta a:hover { border-color: var(--ink); background: var(--surface) }
 .info .gd-more .btn { height: 46px; padding: 0 20px; border-radius: 12px; background: var(--ink); color: var(--bg); border: 0 }
 html[data-ui="sky"] .info .gd-preview { border-radius: 12px; background: color-mix(in srgb, #FFD43B 40%, var(--surface)); color: #3A3115 }
+
+/* empty-state animations (components/Anim.tsx): centred above the words; in the dark look the ink lines turn light and
+   the paper takes the card colour (Lottie writes its colours as attributes, which CSS can override) */
+.rw-anim { display: block; margin: 0 auto 8px; pointer-events: none }
+.rw-anim svg { display: block }
+html[data-theme="dark"] .rw-anim [stroke="rgb(22,24,29)"] { stroke: var(--ink) }
+html[data-theme="dark"] .rw-anim [fill="rgb(22,24,29)"] { fill: var(--ink) }
+html[data-theme="dark"] .rw-anim :is([fill="rgb(255,255,255)"], [fill="rgb(240,240,240)"]) { fill: var(--surface-2) }
+.rw-empty .rw-anim { margin-top: -24px }
+.pf-none, .qs-none { display: grid; justify-items: center; text-align: center; padding-bottom: 12px }
+.rw-state .rw-anim { margin-bottom: 18px }
+.out-card .rw-anim { margin-bottom: 6px }

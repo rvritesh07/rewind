@@ -29,14 +29,14 @@ export default async function Image({ params }: { params: { id: string } }) {
   const when = p ? [String(p.year), p.variant && !/^main exam$/i.test(p.variant) ? ascii(p.variant).slice(0, 30) : ""].filter(Boolean).join(" · ") : "";
   const big = subject.length > 40 ? 54 : subject.length > 24 ? 64 : 78;
   const src = p ? await firstPage(p.id) : undefined;
-  return jpeg((real) =>
-    <Page real={real} front={<Sheet src={src} head={p ? ascii(p.body).toUpperCase() : "QUESTION PAPER"} sub={[prog || "Examination", p?.year].filter(Boolean).join(" · ")} title={subject}
-      style={{ left: 790, top: 70, width: 350, height: 600, boxShadow: "0 28px 60px rgba(14,40,90,0.18)" }} />}>
-      <div style={{ display: "flex", flexDirection: "column", padding: "60px 0 0 72px", width: 700 }}>
+  return jpeg(() =>
+    <Page front={<Sheet src={src} head={p ? ascii(p.body).toUpperCase() : "QUESTION PAPER"} sub={[prog || "Examination", p?.year].filter(Boolean).join(" · ")} title={subject}
+      style={{ left: 800, top: 64, width: 340 }} />}>
+      <div style={{ display: "flex", flexDirection: "column", padding: "60px 0 0 72px", width: 690 }}>
         <Brand size={38} color={C.ink} />
-        <div style={{ display: "flex", marginTop: 70, fontSize: 26, fontWeight: 500, color: "#3E4A66" }}>{top}</div>
+        <div style={{ display: "flex", marginTop: 70, fontSize: 26, fontWeight: 500, color: C.ink2 }}>{top}</div>
         <div style={{ display: "flex", marginTop: 12, fontSize: big, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2 }}>{subject.slice(0, 80)}</div>
-        {when && <div style={{ display: "flex", marginTop: 12, fontSize: 32, fontWeight: 500, color: "#5B6886" }}>{when}</div>}
+        {when && <div style={{ display: "flex", marginTop: 12, fontSize: 32, fontWeight: 500, color: C.ink2 }}>{when}</div>}
       </div>
     </Page>,
   );
