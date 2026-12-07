@@ -6,7 +6,7 @@ import type { Db } from "@/lib/coreDb";
 import type { ScanPage } from "./types";
 import { saveFigure } from "../r2";
 
-type Sharp = typeof import("sharp");
+type Sharp = typeof import("sharp").default;
 
 // Finds the small tilt (±4°) that makes text lines most horizontal: rows of a level page are either ink or gap,
 // so the variance of the row sums peaks at the right angle.

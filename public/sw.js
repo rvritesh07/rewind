@@ -20,7 +20,7 @@ self.addEventListener("install", (e) => {
     caches.open(PAGES).then((c) => Promise.all(SHELL.map((p) => c.add(p).catch(() => {}))))
       .then(() => Promise.all(["/", "/saved"].map((p) => caches.match(p, { cacheName: PAGES }).then((r) => r && r.text()).then((h) => h && keepAssets(h)).catch(() => {})))),
     caches.open(SKY).then((c) => c.addAll(SKY_FILES)).catch(() => {}),   // never block install on these
-    caches.open(STATIC).then((c) => c.add("/pdf.worker.min.js")).catch(() => {}), // the PDF reader needs it offline too
+    caches.open(STATIC).then((c) => c.add("/pdf.worker.v4.min.js")).catch(() => {}), // the PDF reader needs it offline too
   ]).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
@@ -69,7 +69,7 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith("/api/thumb/")) { e.respondWith(cardPicture(e, req)); return; }
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
   // the PDF reader's worker: fresh when online (it must match the reader's version), the kept copy offline
-  if (url.pathname === "/pdf.worker.min.js") {
+  if (url.pathname === "/pdf.worker.v4.min.js") {
     e.respondWith(caches.open(STATIC).then((c) => fetch(req).then((r) => { if (r.ok) c.put(url.pathname, r.clone()); return r; }).catch(() => c.match(url.pathname))));
     return;
   }

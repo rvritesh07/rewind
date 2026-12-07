@@ -10,7 +10,7 @@
 // paper's shape shows but not its words, under a card to sign in free. Signing in shows every page.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
-import { loadPdfReader } from "@/lib/pdfReader";
+import { loadPdfReader, PDF_WORKER } from "@/lib/pdfReader";
 import AdSlot from "./AdSlot";
 import { auth } from "@/lib/authClient";
 import "./reader.css";
@@ -36,7 +36,7 @@ export default function PdfPages({ src, title, hi = false }: { src: string; titl
     (async () => {
       await ensureHuman(); if (!live) return; setState("load");
       const pdfjs = await loadPdfReader() as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
-      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+      pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER;
       const task = pdfjs.getDocument({ url: src, isEvalSupported: false, disableFontFace: false });
       task.onProgress = (p) => { if (p.total) setPct(Math.min(99, Math.round((p.loaded / p.total) * 100))); };
       d = await task.promise; if (!live) { d.destroy(); return; }
@@ -241,7 +241,7 @@ const pdfPage = (doc: Doc): PageFn => (n, w, root) => <ReaderPage doc={doc} n={n
 async function openPdf(src: string, onPct?: (p: number) => void): Promise<{ doc: Doc; sizes: number[] }> {
   await ensureHuman();
   const pdfjs = await loadPdfReader() as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
-  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER;
   const task = pdfjs.getDocument({ url: src, isEvalSupported: false }); task.onProgress = (p) => { if (p.total && onPct) onPct(Math.round((p.loaded / p.total) * 100)); };
   const doc = await task.promise; const sizes: number[] = [];
   for (let i = 1; i <= doc.numPages; i++) { const v = (await doc.getPage(i)).getViewport({ scale: 1 }); sizes.push(v.height / v.width); }

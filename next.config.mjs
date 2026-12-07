@@ -25,7 +25,7 @@ const nextConfig = {
     return [
       { source: "/:path*", headers: security },
       { source: "/sky/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
-      { source: "/pdf.worker.min.js", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      { source: "/pdf.worker.v4.min.js", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
     ];
   },
   // pdf.js (the in-page paper viewer) has an optional Node-only "canvas" dependency the browser build never uses
