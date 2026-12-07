@@ -46,13 +46,11 @@ export async function jpeg(build: () => React.ReactElement) {
 // the home page's colours (app/rewind.css)
 export const C = { sun: "#FFD43B", ink: "#16181D", ink2: "#4A4D56", ink3: "#6D7079", line: "#D3CFC5", rule: "#ECE9E1" };
 
-/** A paper sheet like the home page's newest papers: white, an ink edge, rising from the picture's foot (which cuts it
- *  off). Its real first page when there's a picture of it, otherwise its typed header and ruled lines. */
-export function Sheet({ src, head, sub, title, style }: { src?: string; head: string; sub: string; title: string; style?: React.CSSProperties }) {
+/** A paper sheet with its header set in type and ruled lines: white, an ink edge, rising from the picture's foot. */
+export function Sheet({ head, sub, title, style }: { head: string; sub: string; title: string; style?: React.CSSProperties }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", position: "absolute", bottom: -4, background: "#FFFFFF", border: `2.5px solid ${C.ink}`, borderRadius: "20px 20px 0 0", padding: "26px 26px 0", overflow: "hidden", color: C.ink, ...style }}>
-      {src ? <img src={src} style={{ width: "100%", border: `1.5px solid ${C.rule}`, borderRadius: 6 }} />
-        : <div style={{ display: "flex", flexDirection: "column" }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", justifyContent: "center", textAlign: "center", fontWeight: 700, fontSize: head.length > 30 ? 14 : 16, letterSpacing: 1.2 }}>{head.slice(0, 60)}</div>
             <div style={{ display: "flex", justifyContent: "center", marginTop: 6, fontSize: 16, color: C.ink2 }}>{sub}</div>
             <div style={{ display: "flex", justifyContent: "center", textAlign: "center", marginTop: 10, fontWeight: 700, fontSize: title.length > 24 ? 20 : 24, lineHeight: 1.15 }}>{title.slice(0, 48)}</div>
@@ -62,7 +60,28 @@ export function Sheet({ src, head, sub, title, style }: { src?: string; head: st
                 {i % 2 === 0 && <span style={{ fontWeight: 700, fontSize: 14 }}>{i / 2 + 1}.</span>}
                 <div style={{ display: "flex", height: 7, width: `${w * (i % 2 ? 100 : 88)}%`, borderRadius: 4, background: C.rule, marginLeft: i % 2 ? 20 : 0 }} />
               </div>))}
-          </div>}
+          </div>
+    </div>
+  );
+}
+
+/** One of the home page's newest-paper cards, big: a small top line, the real top of page 1 (or its header set in
+ *  type), then the subject and its course. It rises from the picture's foot, which cuts it off. */
+export function Cover({ src, year, board, subject, course, style }: { src?: string; year: string; board: string; subject: string; course: string; style?: React.CSSProperties }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", position: "absolute", bottom: -4, background: "#FFFFFF", border: `2.5px solid ${C.ink}`, borderRadius: "22px 22px 0 0", padding: "28px 30px 0", color: C.ink, ...style }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 19, fontWeight: 500, color: C.ink3 }}><span>Question paper</span><span>{year}</span></div>
+      <div style={{ display: "flex", marginTop: 18, height: 248, border: `1.5px solid ${C.rule}`, borderRadius: 8, overflow: "hidden", background: "#FFFFFF" }}>
+        {src ? <img src={src} width={346} height={242} style={{ objectFit: "cover", objectPosition: "top" }} />
+          : <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: "100%", padding: "0 24px", textAlign: "center", gap: 12 }}>
+              <span style={{ fontSize: 18, fontWeight: 700, lineHeight: 1.25 }}>{board.toUpperCase().slice(0, 70)}</span>
+              <span style={{ fontSize: 23, fontWeight: 700, lineHeight: 1.2 }}>{subject.toUpperCase().slice(0, 50)}</span>
+            </div>}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", marginTop: 20, paddingTop: 20, borderTop: `1.5px solid ${C.line}`, gap: 8 }}>
+        <span style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15, letterSpacing: -0.6 }}>{subject.slice(0, 44)}</span>
+        <span style={{ fontSize: 18, fontWeight: 500, color: C.ink2 }}>{course.slice(0, 40)}</span>
+      </div>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import { getPaper } from "@/lib/data";
-import { bodyLabel, bodyProgram } from "@/lib/util";
+import { bodyLabel, bodyProgram, seal } from "@/lib/util";
 import { r2On, r2Signed } from "@/lib/r2";
-import { Brand, C, img, jpeg, OG, Page, Sheet } from "@/lib/og";
+import { Brand, C, Cover, img, jpeg, OG, Page } from "@/lib/og";
 
-// The picture WhatsApp / Telegram show when a paper link is shared: the paper's name on the left, its real first page
-// on a card on the right (its typed header when there's no picture of it yet).
+// The picture WhatsApp / Telegram show when a paper link is shared: the paper's name on the left, and on the right its
+// card as the home page's hero draws it (the real top of page 1, or its header set in type when there's no picture yet).
 export const size = OG;
 export const contentType = "image/jpeg";
 export const alt = "Previous year question paper on Rewind";
@@ -21,7 +21,7 @@ async function firstPage(id: string) {
 
 export default async function Image({ params }: { params: { id: string } }) {
   const p = await getPaper(params.id);
-  const org = p ? ascii(p.body_short || bodyLabel("en", p).split(",")[0]) : "Rewind";   // "Tamil Nadu Open University", not "…, Chennai"
+  const org = p ? ascii(p.body_short || bodyLabel("en", p).split(",")[0]) : "Rewind PYQ";   // "Tamil Nadu Open University", not "…, Chennai"
   const prog = p && bodyProgram(org, p.program) !== org ? ascii(p.program) : "";
   // one line above the name: board · class, or the board alone when both don't fit
   const both = [org, prog].filter(Boolean).join(" · "); const top = both.length <= 44 ? both : org.length <= 44 ? org : `${org.slice(0, 42).trim()}…`;
@@ -30,9 +30,10 @@ export default async function Image({ params }: { params: { id: string } }) {
   const big = subject.length > 40 ? 54 : subject.length > 24 ? 64 : 78;
   const src = p ? await firstPage(p.id) : undefined;
   return jpeg(() =>
-    <Page front={<Sheet src={src} head={p ? ascii(p.body).toUpperCase() : "QUESTION PAPER"} sub={[prog || "Examination", p?.year].filter(Boolean).join(" · ")} title={subject}
-      style={{ left: 800, top: 64, width: 340 }} />}>
-      <div style={{ display: "flex", flexDirection: "column", padding: "60px 0 0 72px", width: 690 }}>
+    <Page front={<Cover src={src} year={p ? String(p.year) : "PYQ"} board={p ? ascii(p.body) : "Rewind PYQ"} subject={p ? subject : "Question papers"}
+      course={p ? [seal(org, 12), prog, p.variant && !/^main exam$/i.test(p.variant) ? ascii(p.variant) : ""].filter(Boolean).join(" · ") : "Boards · Exams · Universities"}
+      style={{ left: 760, top: 136, width: 410 }} />}>
+      <div style={{ display: "flex", flexDirection: "column", padding: "60px 0 0 72px", width: 660 }}>
         <Brand size={38} color={C.ink} />
         <div style={{ display: "flex", marginTop: 70, fontSize: 26, fontWeight: 500, color: C.ink2 }}>{top}</div>
         <div style={{ display: "flex", marginTop: 12, fontSize: big, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2 }}>{subject.slice(0, 80)}</div>
