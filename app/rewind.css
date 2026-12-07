@@ -367,7 +367,7 @@ html[data-ui="sky"] .rw-legal a:not(.rw-btn) { color: rgba(255, 255, 255, .6) }
 @media (max-width: 1100px) {
   .pk-cats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .rw-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .rw-close-row { flex-direction: column; align-items: start }
+  .rw-close-row { flex-direction: column; align-items: start; border-bottom: 0; padding-bottom: 8px } /* only the brand follows, so no divider */
   .rw-foot { grid-template-columns: repeat(4, 1fr) }
   .rw-foot > div:first-child { grid-column: 1 / -1 }
   .rw-foot > div:not(:first-child) { display: none } /* tablets and phones: no board lists, just the brand */
@@ -391,7 +391,7 @@ html[data-ui="sky"] .rw-legal a:not(.rw-btn) { color: rgba(255, 255, 255, .6) }
   .rw-grid-2 { grid-template-columns: 1fr; gap: 12px }
   .rw-pane { padding: 24px }
   :is(.rw-pane, .rw-close-row) .rw-actions .rw-btn { flex: 1 }
-  .rw-close-row { padding: 64px 0 48px; gap: 24px }
+  .rw-close-row { padding: 64px 0 8px; gap: 24px }
   .rw-close-row .rw-actions { width: 100% }
   .rw-foot { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; padding-top: 40px }
   .rw-legal { margin-top: 40px }
