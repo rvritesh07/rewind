@@ -808,10 +808,10 @@ html[data-ui="sky"] .bn-off h2 { margin: 4px 0 0; font: 600 22px var(--f-body); 
 @media (prefers-reduced-motion: reduce) { .bn-off { animation: none } }
 
 /* a paper's "questions that keep coming back" (components/RepeatQs) */
-.rq { margin: 32px 0 8px }
-.rq .rw-h-sm { margin-bottom: 4px }
-.rq-sub, .rq-few p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink-3) }
-.rq-few p { max-width: 620px }
+.rpq { margin: 32px 0 8px }
+.rpq .rw-h-sm { margin-bottom: 4px }
+.rpq-sub, .rpq-few p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--ink-3) }
+.rpq-few p { max-width: 620px }
 
 /* a body's logo or monogram in its tile (components/BodyMark) */
 .ic.bm { background: #fff; border: 1px solid var(--line); overflow: hidden }

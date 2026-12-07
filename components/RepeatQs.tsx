@@ -19,7 +19,7 @@ export default function RepeatQs({ subject, paper, years, hi }: { subject: strin
   if (r.kind === "few") {
     const n = years.length, list = years.join(", ");
     return (
-      <section className="rq rq-few">{head}
+      <section className="rpq rpq-few">{head}
         <p>{n >= 3
           ? (hi ? "इस विषय के पेपर अभी सवाल-दर-सवाल पढ़े नहीं गए हैं। पढ़े जाते ही बार-बार पूछे गए सवाल यहाँ दिखेंगे।" : "This subject's papers haven't been read question by question yet. The questions asked again and again will show here once they are.")
           : (hi ? `अभी इस पेपर के ${n} साल हैं (${list})। तीन या ज़्यादा साल होने पर बार-बार पूछे गए सवाल यहाँ दिखेंगे।` : `We have ${n} ${n === 1 ? "year" : "years"} of this paper so far (${list}). With three or more, the questions asked again and again show here.`)}</p>
@@ -27,8 +27,8 @@ export default function RepeatQs({ subject, paper, years, hi }: { subject: strin
   }
   const href = (i: number) => { const q = shard!.q[i]; return `/paper/${shard!.papers[q[0]][0]}${q[1] ? `#q${q[1]}` : ""}`; };
   return (
-    <section className="rq">{head}
-      <p className="rq-sub">{r.kind === "pair"
+    <section className="rpq">{head}
+      <p className="rpq-sub">{r.kind === "pair"
         ? (hi ? `सिर्फ़ ${r.years[0]} और ${r.years[1]} के पेपरों से। और साल जुड़ने पर यह सूची और पक्की होगी।` : `From the ${r.years[0]} and ${r.years[1]} papers only. More years will make this list surer.`)
         : (hi ? `${r.years[0]}–${r.years[r.years.length - 1]} के पेपरों में एक से ज़्यादा साल पूछे गए` : `Asked in more than one year, across the ${r.years[0]}–${r.years[r.years.length - 1]} papers`)}</p>
       <ul className="qs-list">{r.items.map((x) => (
