@@ -2,6 +2,7 @@ import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
 import { mailUser } from "@/lib/mail";
 import { uploadReceived } from "@/lib/emailTemplates";
 import { claimsOf } from "@/lib/auth";
+import { rateHit } from "@/lib/limits";
 import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
@@ -46,6 +47,9 @@ export async function POST(req: Request) {
   const fileName = String(body.fileName || "Uploaded paper").slice(0, 200);
 
   if (!isAdmin) {
+    // every request counts at once (a script sending many together); the browser may send a paper twice (once more
+    // with its own OCR text), hence twice the papers
+    if (!(await rateHit([`up:${u.user.id}`], 3600, HOURLY_LIMIT * 2).catch(() => true))) return err(429, `That's ${HOURLY_LIMIT} papers in the last hour — thank you! Please wait a little before the next one.`);
     const since = new Date(Date.now() - 3_600_000).toISOString();
     const [a, b] = await Promise.all([
       sb.from("crawl_items").select("id", { count: "exact", head: true }).eq("uploaded_by", u.user.id).gte("created_at", since),

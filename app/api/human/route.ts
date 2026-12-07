@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   if (!turnstileOn()) return NextResponse.json({ ok: true, off: true });
   const { token } = (await req.json().catch(() => ({}))) as { token?: string };
   if (!token) return NextResponse.json({ ok: false }, { status: 400 });
-  const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const ip = req.headers.get("cf-connecting-ip") || undefined; // what Cloudflare saw (lib/human ipOf)
   const v = await verifyTurnstile(token, ip);
   if (!v.ok) return NextResponse.json({ ok: false, codes: v.codes }, { status: 403 });
   const res = NextResponse.json({ ok: true });

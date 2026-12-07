@@ -3,7 +3,7 @@ import { checkPassword, claimsOf, verify, createUser, dropCodes, emailCode, find
 import { mailOn, mailUser, sendCode } from "@/lib/mail";
 import { welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
-import { turnstileOn, verifyTurnstile } from "@/lib/human";
+import { ipOf, turnstileOn, verifyTurnstile } from "@/lib/human";
 import { publicError } from "@/lib/publicError";
 import { banOf, Banned } from "@/lib/bans";
 
@@ -15,14 +15,15 @@ type B = { email?: string; password?: string; name?: string; captchaToken?: stri
 const SLOW = "Too many tries. Please wait a while (up to an hour) and try again.";
 const fail = (message: string, status = 400) => NextResponse.json({ error: { message } }, { status, headers: { "cache-control": "no-store" } });
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 const view = (u: User) => ({ id: u.id, email: u.email, email_confirmed_at: u.email_confirmed_at, created_at: u.created_at, user_metadata: { full_name: u.full_name || undefined, avatar_url: u.avatar_url || undefined }, identities: [{ provider: u.google_sub ? "google" : "email" }] });
 async function session(u: User) { const until = await banOf(u.id); if (until) throw new Banned(until); const { token, claims } = await sign(u); void signedIn(u.id); return { access_token: token, expires_at: claims.exp, user: view(u) }; }
 const ok = async (u: User) => NextResponse.json({ session: await session(u) }, { headers: { "cache-control": "no-store" } });
-/** A code or link proved the email is theirs: confirm it (a new account also gets its welcome email). */
-async function confirmed(u: User) {
+/** A code or link proved the email is theirs: confirm it (a new account also gets its welcome email). Anyone can sign up
+ *  with someone else's address and a password of their own, so unless this is that sign-up's own code, the password an
+ *  unconfirmed account carries is dropped (the owner can set one later with "forgot password"). */
+async function confirmed(u: User, keepPassword = false) {
   if (u.email_confirmed_at) return u;
-  await d1Run("UPDATE users SET email_confirmed_at = ? WHERE id = ?", [new Date().toISOString(), u.id]);
+  await d1Run(`UPDATE users SET email_confirmed_at = ?${keepPassword ? "" : ", password_hash = NULL"} WHERE id = ?`, [new Date().toISOString(), u.id]);
   const id = u.id; after(() => mailUser(id, (name) => welcome({ name })));
   return (await findById(u.id))!;
 }
@@ -94,14 +95,14 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         const r = await useCode(u0.id, kind, String(b.code || "").replace(/\D/g, ""));
         if (r === "expired") return fail("Code expired", 410);
         if (r === "wrong") return fail("Invalid code");
-        return NextResponse.json({ session: await session(await confirmed(u0)), type: kind }, { headers: { "cache-control": "no-store" } });
+        return NextResponse.json({ session: await session(await confirmed(u0, kind === "signup")), type: kind }, { headers: { "cache-control": "no-store" } });
       }
       // shortcut: links mailed before codes replaced them still work for their hour; remove this case after 9 December 2026
       case "link": { // the student opened an email link
         if (await tooMany([`lk:ip:${ipOf(req)}`], 60)) return fail(SLOW, 429);
         const row = await useLink(String(b.token || "")); if (!row) return fail("This link has expired or was already used. Ask for a new one.", 410);
         const u = await findById(row.user_id); if (!u) return fail("Account not found", 404);
-        return NextResponse.json({ session: await session(await confirmed(u)), type: row.kind });
+        return NextResponse.json({ session: await session(await confirmed(u, row.kind === "signup")), type: row.kind });
       }
       case "google": {
         if (await tooMany([`go:ip:${ipOf(req)}`], 120)) return fail(SLOW, 429);
@@ -109,7 +110,8 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         let u = await findByEmail(g.email!);
         if (!u) { u = await createUser({ email: g.email!, full_name: g.name || null, avatar_url: g.picture || null, confirmed: true, google_sub: g.sub }); const id = u.id; after(() => mailUser(id, (name) => welcome({ name }))); }
         else {
-          await d1Run("UPDATE users SET google_sub = COALESCE(google_sub, ?), email_confirmed_at = COALESCE(email_confirmed_at, ?), full_name = COALESCE(full_name, ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?",
+          // never confirmed before: a password on it was set by whoever signed up with this address, maybe not its owner
+          await d1Run("UPDATE users SET password_hash = CASE WHEN email_confirmed_at IS NULL THEN NULL ELSE password_hash END, google_sub = COALESCE(google_sub, ?), email_confirmed_at = COALESCE(email_confirmed_at, ?), full_name = COALESCE(full_name, ?), avatar_url = COALESCE(?, avatar_url) WHERE id = ?",
             [g.sub, new Date().toISOString(), g.name || null, g.picture || null, u.id]);
           u = (await findById(u.id))!;
         }

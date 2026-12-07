@@ -17,6 +17,7 @@ const TEAM_ADD = new Set(["bodies", "programs", "subjects", "papers", "crawl_ite
 const ADMIN_ONLY_READ = new Set(["search_log"]);
 export const dynamic = "force-dynamic";
 const COL = /^[a-z_][a-z0-9_]*$/;
+const PUBLIC_MAX = 200;
 
 export async function POST(req: Request) {
   const s = (await req.json().catch(() => null)) as Spec | null;
@@ -46,6 +47,8 @@ export async function POST(req: Request) {
         if (!isStaff(w)) {
           if (!(s.table in PUBLIC_READ)) return out({ data: [], error: null, count: 0 });
           const f = PUBLIC_READ[s.table]; if (f) s.filters = [...(s.filters || []), { op: "eq", col: f[0], val: f[1] }];
+          // a page at most and no counts: an unlimited read of a whole table, in a loop, would use up D1's daily reads
+          s.count = undefined; s.head = undefined; s.range = undefined; s.limit = Math.min(Math.max(Number(s.limit) || PUBLIC_MAX, 1), PUBLIC_MAX);
         } else if (ADMIN_ONLY_READ.has(s.table) && !isAdminRole(w)) return out({ data: [], error: null, count: 0 });
       } else if (!isAdminRole(w)) {
         const ok = isStaff(w) && ((act === "insert" && TEAM_ADD.has(s.table)) || (act === "update" && TEAM_CHANGE.has(s.table)) || (act === "upsert" && TEAM_ADD.has(s.table) && TEAM_CHANGE.has(s.table)));

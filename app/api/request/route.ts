@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { rateHit } from "@/lib/limits";
 import { claimsOf } from "@/lib/auth";
 import { d1Run, uuid } from "@/lib/d1";
+import { ipOf } from "@/lib/human";
 
 export const dynamic = "force-dynamic";
 const s = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "") || null;
-const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
 // "Request a paper". Only reachable by browsers that passed Turnstile (see middleware); limited to 10 an hour per IP.
 export async function POST(req: Request) {

@@ -1,6 +1,6 @@
 import "server-only";
 import { rateHit } from "./limits";
-import { HUMAN_COOKIE } from "./human";
+import { HUMAN_COOKIE, ipOf } from "./human";
 
 // Limits for opening/downloading paper files. A student revising opens a few papers an hour; a bulk downloader needs hundreds.
 // Per browser (the Turnstile pass) is strict; per IP is looser because a whole college Wi-Fi or mobile network can share one IP.
@@ -10,7 +10,6 @@ const RULES: { win: number; browser: number; ip: number }[] = [
   { win: 86400, browser: 200, ip: 1500 }, // 1 day
 ];
 
-const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 const passId = (req: Request) => (req.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${HUMAN_COOKIE}=([^;]+)`))?.[1]?.split(".")[1] || "";
 
 /** Returns a 429 response when this visitor is downloading too fast, otherwise null. Never blocks on a database hiccup. */

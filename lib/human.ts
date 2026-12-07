@@ -1,4 +1,7 @@
 // "This visitor passed Cloudflare Turnstile" pass, kept in a signed HttpOnly cookie. Works in the edge middleware and in API routes.
+/** The visitor's network address, as Cloudflare saw it. Never x-real-ip / x-forwarded-for: a visitor can send those
+ *  themselves, and a made-up address each time would slip past every per-network limit. */
+export const ipOf = (req: Request) => req.headers.get("cf-connecting-ip") || "unknown";
 export const HUMAN_COOKIE = "rw_h";
 export const HUMAN_FLAG = "rw_hv"; // readable by the page: tells it no check is needed right now
 export const HUMAN_TTL = 12 * 3600; // seconds

@@ -6,6 +6,7 @@ import { rateHit } from "./limits";
 import { isR2, r2Signed } from "./r2";
 import { fileUrl } from "@/lib/util";
 import { dataFetch } from "./dataFetch";
+import { ipOf } from "@/lib/human";
 
 // Shared by /api/ai and /api/ai/upload: talks to Rewind's Cloudflare AI service, limits new AI work per visitor,
 // and turns PDFs and photos into what the AI reads (text, or page pictures).
@@ -21,7 +22,6 @@ export async function svc<T>(path: string, body: unknown): Promise<T> {
   return j;
 }
 
-const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
 /** The signed-in student making the request (the browser sends its Rewind session token), or null. */
 export async function userOf(req: Request): Promise<string | null> {

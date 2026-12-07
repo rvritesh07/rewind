@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { d1All, d1Run } from "@/lib/d1";
 import { tooMany } from "@/lib/auth";
 import { personOf, roleOf, isFullRole } from "@/lib/roles";
+import { ipOf } from "@/lib/human";
 
 export const dynamic = "force-dynamic";
 // Crash reports from students' browsers (components/ErrorReport). One row per kind of error (same message and first
@@ -11,7 +12,6 @@ const TABLE = "CREATE TABLE IF NOT EXISTS client_errors (hash TEXT PRIMARY KEY, 
 let made = false;
 const table = async () => { if (!made) { await d1Run(TABLE); made = true; } };
 const topic = () => (process.env.NTFY_TOPIC || "").trim(); // a secret: anyone who knows it can read the pushes
-const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("cf-connecting-ip") || "unknown";
 
 export async function POST(req: Request) {
   const raw = await req.text(); if (raw.length > 4000) return new NextResponse(null, { status: 413 });

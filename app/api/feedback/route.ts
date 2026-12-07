@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { d1All, d1Run } from "@/lib/d1";
 import { claimsOf, tooMany } from "@/lib/auth";
 import { isFullRole, personOf, roleOf } from "@/lib/roles";
+import { ipOf } from "@/lib/human";
 
 export const dynamic = "force-dynamic";
 // What students tell us in one tap: "Was this the right paper?" after a download (components/PaperFeedback) and the
@@ -10,7 +11,6 @@ export const dynamic = "force-dynamic";
 let made = false;
 const table = async () => { if (!made) { await d1Run(FEEDBACK_TABLE); await d1Run("CREATE INDEX IF NOT EXISTS feedback_at ON feedback (kind, at)"); made = true; } };
 const REASONS = ["wrong", "blurry", "missing", "other"];
-const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("cf-connecting-ip") || "unknown";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(req: Request) {
