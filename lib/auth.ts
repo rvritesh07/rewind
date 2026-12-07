@@ -7,7 +7,7 @@ import { banOf } from "@/lib/bans";
 // passwords keep their bcrypt hashes (so everyone's password still works), and a session is a signed token the
 // browser sends as "Authorization: Bearer …" — checking it needs no database read.
 export type User = { id: string; email: string; password_hash: string | null; email_confirmed_at: string | null; full_name: string | null; avatar_url: string | null; google_sub: string | null; created_at: string };
-export type Claims = { sub: string; email: string; ec: 0 | 1; name?: string; pic?: string; iat: number; exp: number };
+export type Claims = { sub: string; email: string; ec: 0 | 1; name?: string; pic?: string; pw?: string; iat: number; exp: number };
 const SESSION_DAYS = 30;
 
 // ---- the signing key: made once, kept in D1, never sent anywhere
@@ -24,9 +24,12 @@ async function key() {
   return (secret = await crypto.subtle.importKey("raw", Buffer.from(row.v, "base64url"), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]));
 }
 const b64 = (b: ArrayBuffer | Uint8Array | string) => Buffer.from(typeof b === "string" ? b : b instanceof Uint8Array ? b : new Uint8Array(b)).toString("base64url");
-export async function sign(u: Pick<User, "id" | "email" | "email_confirmed_at" | "full_name" | "avatar_url">) {
+/** A short mark of the account's password (never the password or its hash): a session carries the mark it was made
+ *  with, and once the password changes (or is dropped) old sessions can't be renewed. */
+export const pwMark = async (hash: string | null) => (await macOf(`pw:${hash || ""}`)).slice(0, 12);
+export async function sign(u: Pick<User, "id" | "email" | "email_confirmed_at" | "full_name" | "avatar_url" | "password_hash">) {
   const now = Math.floor(Date.now() / 1000);
-  const c: Claims = { sub: u.id, email: u.email, ec: u.email_confirmed_at ? 1 : 0, ...(u.full_name ? { name: u.full_name } : {}), ...(u.avatar_url ? { pic: u.avatar_url } : {}), iat: now, exp: now + SESSION_DAYS * 86400 };
+  const c: Claims = { sub: u.id, email: u.email, ec: u.email_confirmed_at ? 1 : 0, ...(u.full_name ? { name: u.full_name } : {}), ...(u.avatar_url ? { pic: u.avatar_url } : {}), pw: await pwMark(u.password_hash), iat: now, exp: now + SESSION_DAYS * 86400 };
   const head = b64(JSON.stringify({ alg: "HS256", typ: "JWT" })), body = b64(JSON.stringify(c));
   const sig = await crypto.subtle.sign("HMAC", await key(), new TextEncoder().encode(`${head}.${body}`));
   return { token: `${head}.${body}.${b64(sig)}`, claims: c };

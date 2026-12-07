@@ -34,6 +34,9 @@ CREATE INDEX IF NOT EXISTS papers_subject ON papers(subject_id, year);
 CREATE INDEX IF NOT EXISTS papers_created ON papers(created_at);
 -- opening a paper's PDF looks the paper up by its file (/api/file): without this every view read the whole papers table
 CREATE INDEX IF NOT EXISTS papers_file ON papers(file_path);
+-- a student's own uploads (My uploads, the hourly limit, "where you last uploaded"); papers_uploads covers published ones only
+CREATE INDEX IF NOT EXISTS papers_uploader ON papers(uploaded_by, created_at);
+CREATE INDEX IF NOT EXISTS crawl_items_uploader ON crawl_items(uploaded_by, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
 CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);

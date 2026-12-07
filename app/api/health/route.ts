@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   await step("database", async () => { const r = await d1One<{ file_path: string }>("SELECT file_path FROM papers WHERE published AND file_path LIKE 'r2/%' LIMIT 1"); if (!r) throw new Error("no papers"); file = r.file_path; });
   await step("sign-in code", async () => { const c = await emailCode("monitor", "magic"); if ((await useCode("monitor", "magic", c)) !== "ok") throw new Error("code not accepted"); });
   await step("session", async () => {
-    const { token } = await sign({ id: "monitor", email: "monitor@rewindpyq.com", email_confirmed_at: new Date().toISOString(), full_name: null, avatar_url: null });
+    const { token } = await sign({ id: "monitor", email: "monitor@rewindpyq.com", email_confirmed_at: new Date().toISOString(), full_name: null, avatar_url: null, password_hash: null });
     if (!(await verify(token))) throw new Error("token not accepted");
   });
   await step("paper pdf", async () => {

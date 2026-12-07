@@ -32,3 +32,13 @@ test("the sign-up's own code keeps the password just chosen", async () => {
   const sql = await confirmWith("signup");
   assert.ok(sql && !/password_hash/.test(sql), sql);
 });
+test("after a password change an old session can't be renewed", async () => {
+  const { sign } = await import("../lib/auth");
+  const { POST } = await import("../app/api/auth/[action]/route");
+  const refresh = (token: string) => POST(new Request("http://x/api/auth/refresh", { method: "POST", headers: { authorization: `Bearer ${token}` }, body: "{}" }), { params: Promise.resolve({ action: "refresh" }) });
+  const u = { ...user, email_confirmed_at: "2026-01-01", password_hash: "$2a$10$old" }; Object.assign(user, u);
+  const { token } = await sign(u);
+  assert.equal((await refresh(token)).status, 200);
+  user.password_hash = "$2a$10$new";
+  assert.equal((await refresh(token)).status, 401);
+});

@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { checkPassword, claimsOf, verify, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, useLink, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
+import { checkPassword, claimsOf, pwMark, verify, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, useLink, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
 import { mailOn, mailUser, sendCode } from "@/lib/mail";
 import { welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
@@ -117,7 +117,11 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         }
         return ok(u);
       }
-      case "refresh": { const c = await verify((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")); /* not claimsOf: a suspended student is told why */ if (!c) return fail("Please sign in again.", 401); const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401); }
+      case "refresh": { const c = await verify((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")); /* not claimsOf: a suspended student is told why */ if (!c) return fail("Please sign in again.", 401); const u = await findById(c.sub);
+        // the password changed since this session began (a reset, "change password", or a stranger's dropped): sign in again.
+        // shortcut: sessions made before the mark existed (no pw) still renew; drop the "c.pw &&" after 8 January 2027
+        if (u && c.pw && c.pw !== (await pwMark(u.password_hash))) return fail("Please sign in again.", 401);
+        return u ? ok(u) : fail("Please sign in again.", 401); }
       case "update": { // new password (after a reset link) or a new display name
         const c = await claimsOf(req); if (!c) return fail("Please sign in again.", 401);
         if (await tooMany([`up:u:${c.sub}`], 10)) return fail(SLOW, 429);

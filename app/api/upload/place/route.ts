@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { claimsOf } from "@/lib/auth";
+import { CLASH } from "@/lib/review/crossCheck";
 import { coreClient } from "@/lib/coreDb";
 import { cleanSubjectName, subjectKey } from "@/lib/subjectName";
 import type { PaperContent } from "@/lib/rebuild/types";
@@ -19,9 +20,10 @@ export async function POST(req: Request) {
   if (!Number.isInteger(year) || year < 1990 || year > new Date().getFullYear()) return err(400, "Pick the year printed on the paper.");
   if (subject.length < 2) return err(400, "Type the subject.");
   const sb = coreClient(c.sub);
-  const { data: it } = await sb.from("crawl_items").select("id,status,uploaded_by,content,suggested").eq("id", b.itemId!).maybeSingle();
+  const { data: it } = await sb.from("crawl_items").select("id,status,uploaded_by,content,suggested,reason").eq("id", b.itemId!).maybeSingle();
   if (!it || it.uploaded_by !== c.sub) return err(404, "Upload not found.");
   if (it.status !== "review") return err(409, "This paper was already filed.");
+  if (String(it.reason || "").startsWith(CLASH)) return err(409, "This one needs a quick check by our team."); // the paper disagrees with what the student entered
   const content = (typeof it.content === "string" ? JSON.parse(it.content) : it.content) as PaperContent | null;
   if (!content || content.quality?.garbled || (content.quality?.score ?? 0) < 70) return err(409, "This one needs a quick check by our team.");
   const g = (typeof it.suggested === "string" ? JSON.parse(it.suggested) : it.suggested || {}) as Record<string, unknown>;

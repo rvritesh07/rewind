@@ -18,10 +18,11 @@ let roles: { at: number; map: Map<string, string> } | null = null;
 export async function staffRoles(): Promise<Map<string, string>> {
   if (roles && Date.now() - roles.at < 60_000) return roles.map;
   const map = new Map<string, string>();
-  const [admins, team, us] = await Promise.all([d1All<{ user_id: string }>("SELECT user_id FROM admins"), d1All<{ email: string; role: string }>("SELECT email, role FROM team"), allUsers()]);
-  const byEmail = new Map((team || []).map((t: { email: string; role: string }) => [t.email.toLowerCase(), t.role]));
-  for (const u of us) if (u.confirmed && u.email && byEmail.has(u.email)) map.set(u.id, byEmail.get(u.email)!);
-  for (const a of admins || []) map.set((a as { user_id: string }).user_id, "owner");
+  // the team's own rows only (a few), each matched to its account by email; owners from admins
+  const [admins, team] = await Promise.all([d1All<{ user_id: string }>("SELECT user_id FROM admins"),
+    d1All<{ id: string; role: string }>("SELECT u.id, t.role FROM team t JOIN users u ON u.email = lower(t.email) WHERE u.email_confirmed_at IS NOT NULL")]);
+  for (const t of team) map.set(t.id, t.role);
+  for (const a of admins) map.set(a.user_id, "owner");
   roles = { at: Date.now(), map }; return map;
 }
 export async function isAdminUser(uid: string) { return (await d1All("SELECT 1 FROM admins WHERE user_id = ?", [uid])).length > 0; }
@@ -39,7 +40,15 @@ export function since(period: string) {
   return "1970-01-01T00:00:00Z";
 }
 type Per = { uid: string; papers: number; helped: number; first_at: string; last_at: string };
-async function perUploader(period: string): Promise<Per[]> {
+// each period's totals, kept 5 minutes: a student's standing (Account page, the "your paper is live" pop-up) asked for all
+// three on every view
+const perCache = new Map<string, { at: number; rows: Promise<Per[]> }>();
+function perUploader(period: string): Promise<Per[]> {
+  const hit = perCache.get(period); if (hit && Date.now() - hit.at < 300_000) return hit.rows;
+  const rows = readPer(period); perCache.set(period, { at: Date.now(), rows }); rows.catch(() => perCache.delete(period));
+  return rows;
+}
+async function readPer(period: string): Promise<Per[]> {
   return d1All<Per>(`SELECT uploaded_by uid, COUNT(*) papers, COALESCE(SUM(downloads), 0) helped, MIN(created_at) first_at, MAX(created_at) last_at FROM papers
     WHERE published AND origin = 'upload' AND uploaded_by IS NOT NULL AND datetime(created_at) >= datetime(?) GROUP BY uploaded_by`, [since(period)]);
 }
@@ -86,8 +95,9 @@ export async function topContributors(limit: number) {
   return per.map((p) => ({ name: shortName(byId.get(p.uid)?.name || ""), papers: p.papers })).filter((x) => x.name).sort((a, b) => b.papers - a.papers).slice(0, Math.min(Math.max(limit, 1), 50));
 }
 export async function uploaderFirstName(paperId: string) {
-  const r = (await d1All<{ uid: string }>("SELECT uploaded_by uid FROM papers WHERE id = ? AND published AND origin = 'upload'", [paperId]))[0]; if (!r?.uid) return null;
-  const u = (await allUsers()).find((x) => x.id === r.uid); return u ? (words(u.name)[0] || null) : null;
+  // one paper and its uploader by key (the whole user list here was read again on every paper page)
+  const r = (await d1All<{ name: string | null }>("SELECT u.full_name name FROM papers p JOIN users u ON u.id = p.uploaded_by WHERE p.id = ? AND p.published AND p.origin = 'upload'", [paperId]))[0];
+  return r ? (words(String(r.name || ""))[0] || null) : null;
 }
 export async function searchSummary(days: number) {
   const d = Math.max(1, Math.min(days, 90));
