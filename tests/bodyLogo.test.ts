@@ -8,6 +8,7 @@ test("every listed logo has its file, and is found by short or full name", () =>
   for (const [k] of LOGO_NAMES) assert.ok(existsSync(`public/logos/${k}.webp`), k);
   assert.equal(logoKey("CBSE", null), "cbse");
   assert.equal(logoKey(null, "Ranchi University"), "ru");
+  assert.equal(logoKey("JEE Main", "Joint Entrance Examination (Main)"), "nta");
   assert.equal(logoKey("UPSC", "Union Public Service Commission"), undefined);
 });
 

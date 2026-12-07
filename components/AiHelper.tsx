@@ -425,7 +425,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     if (!add) return; const off = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".rv-add")) setAdd(false); };
     document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
   }, [add]);
-  // Revi's mic: a short clip (20 seconds at most) that stops by itself once the student goes quiet. While they speak,
+  // Revi's mic: a short clip (20 seconds at most) that stops by itself a second after the student goes quiet. While they speak,
   // the browser's own speech recognition (where there is one) shows the words in the box as they come; when they stop,
   // app/api/ai/hear writes the clip out properly (Hindi and mixed too), tidied (lib/speech), into the box to check and send.
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
@@ -440,7 +440,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const before = msgRef.current.trim(), join = (x: string) => (before && x ? `${before} ${x}` : before || x);
     const stop = () => { if (mr.state === "recording") mr.stop(); };
     const cap = setTimeout(stop, 20_000);
-    // quiet for 1.5 s after speaking (or nothing said in 7 s) stops it; "loud" is measured against the room's own hum
+    // quiet for 1 s after speaking (or nothing said in 7 s) stops it; "loud" is measured against the room's own hum
     let ac: AudioContext | null = null, tick: ReturnType<typeof setInterval> | undefined;
     try {
       ac = new AudioContext(); const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
@@ -449,7 +449,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
         an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const lvl = Math.sqrt(sum / buf.length);
         if (n < 4) { floor = Math.max(floor, lvl); n++; return; }
         if (lvl > Math.max(0.02, floor * 2.5)) { spoke = true; quiet = 0; } else quiet += 100;
-        if ((spoke && quiet >= 1500) || (!spoke && Date.now() - t0 > 7000)) { sfx("micOff"); stop(); }
+        if ((spoke && quiet >= 1000) || (!spoke && Date.now() - t0 > 7000)) { sfx("micOff"); stop(); }
       }, 100);
     } catch { /* no Web Audio: the student stops it, or the 20 seconds do */ }
     // the words as they're said (Chrome, Edge, Safari); a browser without it just shows "Listening…"

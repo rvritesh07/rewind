@@ -1,7 +1,9 @@
-// Which bodies have a real logo (each the institution's own, from its Wikipedia page, 64px WebP in public/logos; the home
-// page has the same pictures written in: components/sky/logos.ts), and a monogram for the rest. Bodies without an
+// Which bodies have a real logo (each the institution's own, from its Wikipedia page or, for the later ones, its official
+// website's home page; 64px WebP in public/logos; the home page has the first 14 written in: components/sky/logos.ts),
+// and a monogram for the rest. Bodies without an
 // accurate logo stay on a monogram: UPSC and most state commissions use the State Emblem of India, which the law keeps
-// for government use, and the exams' (GATE, JEE…) logos change with the IIT running them.
+// for government use (TNPSC's seal carries it too), and the IIT-run exams' logos (GATE, JAM, JEE Advanced, UCEED, CEED)
+// change with the IIT running them or carry the year.
 export const LOGO_NAMES: [string, string[]][] = [
   ["cbse", ["CBSE", "Central Board of Secondary Education"]],
   ["cisce", ["CISCE", "Council for the Indian School Certificate Examinations"]],
@@ -17,6 +19,14 @@ export const LOGO_NAMES: [string, string[]][] = [
   ["jut", ["JUT", "Jharkhand University of Technology"]],
   ["sndt", ["Smt. Nathibai Damodar Thackersey Women's University, Mumbai"]],
   ["bit", ["Birla Institute of Technology, Ranchi"]],
+  // from the official websites (December 2026)
+  ["bknmu", ["Bhakta Kavi Narsinh Mehta University"]],
+  ["wbjeeb", ["WBJEEB", "West Bengal Joint Entrance Examinations Board"]],
+  ["jac", ["JAC", "Jharkhand Academic Council"]],
+  ["utkal", ["Utkal University, Bhubaneswar"]],
+  ["alagappa", ["Alagappa University, Alagappa Nagar, Karaikudi"]],
+  ["nest", ["NEST", "National Entrance Screening Test"]],
+  ["nta", ["JEE Main", "Joint Entrance Examination (Main)"]], // NTA's mark: it holds JEE Main
 ];
 const BY = new Map(LOGO_NAMES.flatMap(([k, ns]) => ns.map((n) => [n, k] as const)));
 /** The logo's key (its file is /logos/<key>.webp), by short name or full name; undefined when there is none. */
