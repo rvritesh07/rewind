@@ -36,12 +36,6 @@ CSV templates are in `data/templates/`. The `body` column in program and subject
 
 Secrets live in GitHub (Settings → Secrets → Actions) and on the workers (`npx wrangler secret put …`), never in code. The main ones are `CLOUDFLARE_API_TOKEN`, `DATA_SYNC_KEY` and `GEMINI_API_KEY`.
 
-**Make someone an admin** after they have signed in once:
-```bash
-npx wrangler d1 execute rewind-db --remote --command "insert into admins (user_id) select id from users where email = 'you@example.com'"
-```
-Admin rights come only from the `admins` table, so a student account can never reach `/admin`.
-
 ## Automatic papers (Auto-fetch + Inbox)
 - **Sources** (Admin → Auto-fetch) are official pages, one per board or exam. Each one has rules written as plain patterns, for example `/XII/` → Class 12, `COMPTT` → Compartment. Answer keys, marking schemes, syllabi and notices are skipped by default.
 - **Each run:** reads the pages → records new PDF/ZIP links → downloads them (opening ZIPs into separate papers) → works out the class/course, subject and year.
@@ -57,16 +51,6 @@ Saves are kept on the device (localStorage) with no account needed. On `/account
 
 ## Theme
 The site has a blue light theme and a navy dark theme. It follows the device setting until someone clicks the sun/moon button, and the choice is then remembered in a cookie (there's no flash when the page loads). Colours are tokens at the top of `app/globals.css`.
-
-## Admin sections
-- **Inbox:** papers the crawler wasn't sure about. Preview, correct, approve or reject.
-- **Auto-fetch:** official sources, their rules, per-source counts, and Run now.
-- **Upload papers:** cascading pickers from the database, multi-file upload, automatic subject and year detection from file names.
-- **Manage papers:** search, hide or show, delete, download counts.
-- **Catalog:** three linked columns (boards → courses → subjects). Add, rename, hide or delete, and edit body details (Hindi name, conducted by, state, website).
-- **Categories:** the tabs on the site, with Hindi names and order.
-- **Import:** AISHE universities (.xlsx), plus bodies, programs and subjects (CSV).
-- **Year notes:** explains missing years in results.
 
 ## How the site reads data
 Every read goes through `lib/coreDb.ts`, which sends it to the data service (`lib/dataFetch.ts`). `app/api/db` decides what the browser may read or write: anyone can read active rows, and only admins can write.
