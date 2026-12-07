@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { syncKey } from "./d1";
 import { rateHit } from "./limits";
 import { isR2, r2Signed } from "./r2";
-import { fileUrl } from "./supabase";
+import { fileUrl } from "@/lib/util";
 import { dataFetch } from "./dataFetch";
 
 // Shared by /api/ai and /api/ai/upload: talks to Rewind's Cloudflare AI service, limits new AI work per visitor,
@@ -23,7 +23,7 @@ export async function svc<T>(path: string, body: unknown): Promise<T> {
 
 const ipOf = (req: Request) => req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
-/** The signed-in student making the request (the browser sends its Supabase session token), or null. */
+/** The signed-in student making the request (the browser sends its Rewind session token), or null. */
 export async function userOf(req: Request): Promise<string | null> {
   return (await claimsOf(req))?.sub || null;
 }
@@ -92,13 +92,18 @@ export async function startPdf(id: string, bytes: Uint8Array) {
   const text = await pdfText(bytes);
   return hasText(text) ? svc<Read>("questions", { paper_id: id, text }) : svc<Read>("questions", { paper_id: id, images: await pdfImages(bytes) });
 }
-/** HEAVY_URL: where MuPDF and sharp run (Vercel's Node). Set on Cloudflare, where they can't; unset on Vercel itself. */
-export const HEAVY = process.env.HEAVY_URL?.replace(/\/$/, "") || "";
-/** Start reading a published paper's stored PDF — here, or on HEAVY_URL (app/api/ai/read) when this server can't. */
+// On Cloudflare, MuPDF and sharp can't run: the paper is read by the rewind-heavy container (workers/heavy), reached
+// through the site's HEAVY_APP binding with the site's own settings (as workers/site/worker.ts does). In the container
+// itself, and locally, there's no binding and it's read right here.
+type Front = { serve(req: Request, vars: Record<string, string>): Promise<Response> };
+const cfEnv = () => (globalThis as unknown as Record<symbol, { env?: Record<string, unknown> & { HEAVY_APP?: Front } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env;
+/** Start reading a published paper's stored PDF: in the container (app/api/ai/read) on Cloudflare, else here. */
 export async function readStored(id: string, path: string): Promise<Read> {
-  if (!HEAVY) return startPdf(id, await storedPdf(path));
-  const r = await fetch(`${HEAVY}/api/ai/read`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() },
-    body: JSON.stringify({ id, path }), cache: "no-store", signal: AbortSignal.timeout(120_000) });
+  const env = cfEnv();
+  if (!env?.HEAVY_APP) return startPdf(id, await storedPdf(path));
+  const vars = Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => typeof e[1] === "string"));
+  const r = await env.HEAVY_APP.serve(new Request("https://heavy/api/ai/read", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() },
+    body: JSON.stringify({ id, path }), signal: AbortSignal.timeout(120_000) }), vars);
   if (!r.ok) throw new Error(`paper reader ${r.status}`);
   return (await r.json()) as Read;
 }

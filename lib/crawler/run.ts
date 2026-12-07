@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { extractLinks } from "./extract";
 import { ADAPTERS } from "./adapters";
 import { classify, norm, tidyLabel } from "./classify";
@@ -52,7 +52,7 @@ function looksLikePdf(b: Uint8Array) {
 // Programs and subjects of the given bodies, read in full: the database returns at most 1,000 rows per request, and a
 // run over every source covers more subjects than that (a subject missing here sends its papers to the Inbox as
 // "subject not recognised").
-export async function loadCatalog(sb: SupabaseClient, bodyIds: string[]) {
+export async function loadCatalog(sb: Db, bodyIds: string[]) {
   const programs: ProgramRow[] = []; const subjects: SubjectRow[] = [];
   for (let i = 0; i < bodyIds.length; i += 100) {
     for (let from = 0; ; from += 1000) {
@@ -76,7 +76,7 @@ const splitAuto = (s: Source) => (s.adapter_state as { cfg?: { split?: string } 
 // A combined PDF found by the crawler waits in admin → "To split" (kept in storage), and the admin sends it to the
 // combined-PDF splitter with one click. Admin uploads, checks already under way, and sources marked split: "auto" are
 // split straight away.
-async function holdOrSplit(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8Array, body: string, log: (m: string) => void, kept?: string): Promise<boolean> {
+async function holdOrSplit(sb: Db, it: Item, s: Source, bytes: Uint8Array, body: string, log: (m: string) => void, kept?: string): Promise<boolean> {
   const started = (it.suggested as { bundle?: { flags?: unknown } } | null)?.bundle?.flags;
   if (s.link_pattern === "^$" || started || splitAuto(s)) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept);
   const c = await looksCombined(bytes); if (!c.yes) return false;
@@ -89,7 +89,7 @@ async function holdOrSplit(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8
 }
 
 // One crawl run: (1) read source pages and record new links, (2) download and file as many new links as the time budget allows.
-export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promise<RunSummary> {
+export async function runCrawl(sb: Db, opts: RunOptions = {}): Promise<RunSummary> {
   const deadline = Date.now() + (opts.budgetMs ?? 50_000); runDeadline = deadline; aiOut = false; const log = opts.log || (() => {});
   const sum: RunSummary = { discovered: 0, published: 0, review: 0, skipped: 0, errors: 0, remaining: 0, notes: [] };
   // the day's D1 reads and writes are shared with the website: past the crawler's share, stop (checked every ~2 minutes),
@@ -221,7 +221,7 @@ export async function runCrawl(sb: SupabaseClient, opts: RunOptions = {}): Promi
 
 // Papers waiting in the Inbox are sorted again with the latest rules (a new "UX → B.Ed" rule, a new course or subject).
 // Uses the text already read from each paper — no download, no AI. Runs after every crawl and from the admin "Re-check" button.
-export async function recheckReview(sb: SupabaseClient, opts: { sourceId?: string; limit?: number; log?: (s: string) => void } = {}) {
+export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: number; log?: (s: string) => void } = {}) {
   const log = opts.log || (() => {}); const out = { checked: 0, published: 0, still: 0 };
   // retyped papers (content) and official PDFs kept for review (file_path)
   let q = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,content,file_path,file_size").eq("status", "review").not("source_id", "is", null).or("content.not.is.null,file_path.not.is.null").order("updated_at").limit(opts.limit ?? 150);
@@ -286,7 +286,7 @@ export async function recheckReview(sb: SupabaseClient, opts: { sourceId?: strin
 // Backfill: papers read before the crawler could cut diagrams. Downloads the PDF again (only the diagrams are kept),
 // cuts the figures and re-scores. Inbox papers that come out complete are then filed by recheckReview; a live paper that
 // still can't show its diagram is taken offline and sent to the Inbox, so students never meet a "see the original" dead end.
-export async function fixMissingFigures(sb: SupabaseClient, opts: { limit?: number; deadline?: number; log?: (s: string) => void } = {}) {
+export async function fixMissingFigures(sb: Db, opts: { limit?: number; deadline?: number; log?: (s: string) => void } = {}) {
   const log = opts.log || (() => {}); const deadline = opts.deadline ?? Date.now() + 50_000;
   const out = { fixed: 0, still: 0, pulled: 0, skipped: 0 };
   const tried = (c: PaperContent) => /\bbackfill\b/.test(c.figLog || "");
@@ -324,7 +324,7 @@ export async function fixMissingFigures(sb: SupabaseClient, opts: { limit?: numb
   return out;
 }
 
-async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, sum: RunSummary, log: (s: string) => void) {
+async function processItem(sb: Db, it: Item, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, sum: RunSummary, log: (s: string) => void) {
   const link: Link = { url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" };
   // the file's type: from its address, or from the query when the address is a download script ("…/download?file=x/BA-101.pdf")
   const u0 = new URL(it.url); const path = (/\.[a-z0-9]{2,4}$/i.test(u0.pathname) ? u0.pathname : u0.pathname + decodeURIComponent(u0.search)).toLowerCase();
@@ -419,7 +419,7 @@ async function processItem(sb: SupabaseClient, it: Item, s: Source, programs: Pr
 
 // stored: the PDF is already in storage (brought in through the admin's own browser for sites that refuse our server);
 // it was checked to be a PDF there, and is filed exactly like a downloaded one.
-export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void, stored?: { path: string; size: number }, hint?: Head) {
+export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs: ProgramRow[], subjects: SubjectRow[], body: string, bytes: Uint8Array, multi: boolean, sum: RunSummary, log: (s: string) => void, stored?: { path: string; size: number }, hint?: Head) {
   const done = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);
   if (!stored && !looksLikePdf(bytes)) {
     // form-based sites (JPSC) answer "too many requests" with their web page instead of the file: try again later, 3 times
@@ -503,7 +503,7 @@ export async function fileOne(sb: SupabaseClient, it: Item, link: Link, s: Sourc
 // Third-party sources: read the questions out of the PDF and store our own retyped version.
 // The source file itself is never stored or republished.
 const REBUILD_MIN_SCORE = 70;
-async function rebuildOne(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, subjName: string, programs: ProgramRow[], subjects: SubjectRow[], bytes: Uint8Array, sum: RunSummary, log: (s: string) => void, done: (patch: Record<string, unknown>) => PromiseLike<unknown>, session = "") {
+async function rebuildOne(sb: Db, it: Item, s: Source, g: ReturnType<typeof classify>, subjName: string, programs: ProgramRow[], subjects: SubjectRow[], bytes: Uint8Array, sum: RunSummary, log: (s: string) => void, done: (patch: Record<string, unknown>) => PromiseLike<unknown>, session = "") {
   let content: PaperContent | undefined; let lines: Awaited<ReturnType<typeof pdfLines>>["lines"] = []; let pages = 1;
   try { ({ lines, pages } = await pdfLines(bytes)); } catch { /* scanned or odd PDF: the AI reader can still see it */ }
   // Free first: when the PDF has a text layer and the rule reader gets a clean result, no AI call is spent.
@@ -616,7 +616,7 @@ export function slugInfo(url: string) {
   const subject = trusted ? words.map((w, i) => (w === "it" && i === words.length - 1 ? "IT" : i && SMALL.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ") : "";
   return { course, sem, subject, tag, year };
 }
-async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnType<typeof classify>, content: PaperContent, programs: ProgramRow[], subjects: SubjectRow[]) {
+async function nameFromPaper(sb: Db, it: Item, s: Source, g: ReturnType<typeof classify>, content: PaperContent, programs: ProgramRow[], subjects: SubjectRow[]) {
   const info = /(^| · )pages \d+-\d+$/.test(it.entry) ? null : slugInfo(it.url); const meta = content.meta || {}; // a part of a combined PDF: the file name describes the whole bundle
   const generic = !it.link_text || /^(download\b|click|view|pdf\b)/i.test(it.link_text.trim()) || /\b\w+-\w+-\w+-\w+/.test(it.link_text);
   // course: a known code in the file name, else what the paper says
@@ -666,7 +666,7 @@ async function nameFromPaper(sb: SupabaseClient, it: Item, s: Source, g: ReturnT
 
 // "Test" from the admin panel: read a source's pages (saved or not) and show what would be recorded and how each paper
 // would be filed. Nothing is written. With download=true the first paper is also fetched to prove it can be downloaded.
-export async function testSource(sb: SupabaseClient, s: Source, opts: { budgetMs?: number; download?: boolean } = {}) {
+export async function testSource(sb: Db, s: Source, opts: { budgetMs?: number; download?: boolean } = {}) {
   const deadline = Date.now() + (opts.budgetMs ?? 40_000);
   const out: { pages: string[]; links: Array<Link & { program: string | null; subject: string | null; new_subject: boolean; year: number | null; variant: string; confident: boolean; reason: string }>; note: string; download?: string } = { pages: [], links: [], note: "" };
   let links: Link[] = [];
@@ -731,7 +731,7 @@ export function examName(h: string) {
     .replace(/\b(19|20)\d{2}(\s*-\s*\d{2,4})?\b/g, " ").replace(/\b(FN|AN|Forenoon|Afternoon)\b/gi, " ").replace(/\badvt\.?\s*no\.?/gi, " ")
     .replace(/[\s,;:–-]+$/g, "").replace(/^[\s,;:–\-\d.]+/g, "").replace(/\s{2,}/g, " ").trim().slice(0, 120);
 }
-async function applyHint(sb: SupabaseClient, g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[], entry: string) {
+async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Source, programs: ProgramRow[], subjects: SubjectRow[], entry: string) {
   if (h.subject_only) { // only the name: "BAHI-302" + header "History of Uttarakhand" → "BAHI-302 History of Uttarakhand"
     const title = headSubject(h.subject || ""); if (title.length < 3 || g.subject_id) return;
     const code = (g.subject_name || "").replace(/^\[|\]$/g, "").trim(); const name = /^\d{6,}$/.test(code) || !code ? title : `${code} ${title}`;

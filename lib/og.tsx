@@ -42,8 +42,8 @@ export function Insta({ size = 24 }: { size?: number }) {
 
 type Img = { input: (s: ReadableStream) => { output: (o: { format: string; quality?: number }) => Promise<{ response: () => Response }> } };
 const imagesBinding = () => (globalThis as unknown as Record<symbol, { env?: { IMAGES?: Img } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.IMAGES;
-/** Render and hand back as a small JPEG (a paper's real first page is a photo, heavy as PNG): made by sharp (Vercel,
- *  local) or by Cloudflare Images (the site's IMAGES binding); with neither, it goes out as PNG. */
+/** Render and hand back as a small JPEG (a paper's real first page is a photo, heavy as PNG): made by sharp (local
+ *  dev) or by Cloudflare Images (the site's IMAGES binding); with neither, it goes out as PNG. */
 export async function jpeg(build: () => React.ReactElement) {
   const cache = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
   const png = () => new ImageResponse(build(), { ...OG, fonts: fonts() });

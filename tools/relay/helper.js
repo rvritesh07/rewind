@@ -2,7 +2,7 @@
 // It only reads pages and PDFs of its own site, one at a time with a pause, honours the site's robots.txt, and hands
 // them to the Rewind admin tab that opened it. It talks to nobody else.
 (() => {
-  const ADMIN = "https://rewind-pyq.vercel.app";
+  const ADMIN = "https://rewindpyq.com";
   const GAP = 5000; // ms between requests to the site (UPSC starts stalling downloads when asked faster)
   const MAX = 80 * 1024 * 1024;
   let last = 0, rules = null;

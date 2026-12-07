@@ -2,7 +2,7 @@
 // Paper requests from students, most asked first. Mark them done once the paper is on the site (with its link, so the
 // student can open it from their account), or dismiss them with a short reason the student sees.
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { fmtDate } from "./shared";
 
 type Req = { id: string; created_at: string; body: string; course: string | null; semester: string | null; subject: string; year: string | null; note: string | null; status: string; paper_id?: string | null; reason?: string | null };
@@ -10,9 +10,9 @@ const REASONS = ["Not released by the board yet", "Couldn't find it anywhere", "
 const key = (r: Req) => [r.body, r.course, r.semester, r.subject, r.year].map((x) => (x || "").toLowerCase().replace(/[^a-z0-9]/g, "")).join("|");
 
 export default function Requests() {
-  const sb = supabase();
+  const sb = client;
   const [rows, setRows] = useState<Req[] | null>(null); const [show, setShow] = useState<"open" | "all">("open");
-  const call = async (init: RequestInit = {}, q = "?all=1") => { const tok = (await sb?.auth.getSession())?.data.session?.access_token; return fetch(`/api/requests${q}`, { ...init, cache: "no-store", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) } }).then((r) => r.json()); };
+  const call = async (init: RequestInit = {}, q = "?all=1") => { const tok = (await sb.auth.getSession())?.data.session?.access_token; return fetch(`/api/requests${q}`, { ...init, cache: "no-store", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) } }).then((r) => r.json()); };
   const load = () => { call().then((d) => setRows((d.list || []) as Req[])).catch(() => setRows([])); };
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
   // the card being answered: "done" asks for the paper's link, "dismissed" for a reason

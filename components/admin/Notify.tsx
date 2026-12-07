@@ -3,7 +3,7 @@
 // Only students who turned notifications on receive it, and nobody gets more than one announcement a day.
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { fmtDate } from "./shared";
 import { askAndSubscribe, pushSupported, subscribe } from "@/lib/push";
 
@@ -17,7 +17,7 @@ const istHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric",
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
 export default function Notify() {
-  const sb = supabase();
+  const sb = client;
   const [token, setToken] = useState("");
   const [bodies, setBodies] = useState<Body[]>([]); const [progs, setProgs] = useState<Prog[]>([]);
   const [who, setWho] = useState<Who>("all"); const [bq, setBq] = useState(""); const [prog, setProg] = useState("");
@@ -35,7 +35,7 @@ export default function Notify() {
     if (Notification.permission === "denied") { setMine("blocked"); return; }
     if (Notification.permission === "granted") subscribe(token).then((ok) => setMine(ok ? "on" : "off")).catch(() => setMine("off")); else setMine("off");
   }, [token]);
-  useEffect(() => { sb?.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); fetch("/api/catalog/bodies").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {}); }, [sb]);
+  useEffect(() => { sb.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); fetch("/api/catalog/bodies").then((r) => r.json()).then((d) => setBodies(d.bodies || [])).catch(() => {}); }, [sb]);
   useEffect(() => { setProg(""); setProgs([]); if (body && sb) db.from("programs").select("id,name").eq("body_id", body.id).eq("active", true).order("name").then(({ data }) => setProgs((data || []) as Prog[])); }, [body, sb]);
 
   const audience = who === "all" ? { type: "all" } : who === "body" ? (body ? { type: "body", id: body.id } : null) : prog ? { type: "program", id: prog } : null;

@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import Link from "@/components/Link";
 import { toast, toastOff } from "@/components/StatusBox";
 import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import "./pushprompt.css";
 
 const T = {
@@ -27,11 +27,11 @@ export default function PushPrompt({ lang }: { lang: string }) {
   const t = lang === "hi" ? T.hi : T.en; const hi = lang === "hi"; const path = usePathname() || "/";
   const [view, setView] = useState<View>("");
   const [why, setWhy] = useState<"" | "request">(""); // asked after a request: the card speaks about that paper
-  const token = useCallback(async () => (await supabase()?.auth.getSession())?.data.session?.access_token, []);
+  const token = useCallback(async () => (await client.auth.getSession())?.data.session?.access_token, []);
 
   // a signed-in phone that allows notifications: keep its address on the server (also covers allowing before signing in)
   useEffect(() => {
-    const sb = supabase(); if (!sb || !pushSupported()) return;
+    const sb = client; if (!pushSupported()) return;
     const go = async () => { const tk = await token(); if (tk && pushOn()) subscribe(tk).catch(() => {}); };
     go(); const { data } = sb.auth.onAuthStateChange((e) => { if (e === "SIGNED_IN") go(); }); return () => data.subscription.unsubscribe();
   }, [token]);

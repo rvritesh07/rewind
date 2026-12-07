@@ -3,7 +3,7 @@
 // The owner adds people by email; access starts when that email signs in and ends the moment it's removed.
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { fmtDate } from "./shared";
 
 type Member = { email: string; role: Role; created_at: string };
@@ -18,7 +18,7 @@ export const ROLES: Record<Role, { name: string; can: string }> = {
 const ROLE_NAME: Record<string, string> = { owner: "Owner", admin: "Admin", uploader: "Uploader", reviewer: "Reviewer" };
 
 export default function Team({ role, myEmail }: { role: string; myEmail: string }) {
-  const sb = supabase()!;
+  const sb = client;
   const owner = role === "owner";
   const [list, setList] = useState<Member[] | null>(null); const [joined, setJoined] = useState<Record<string, boolean>>({});
   const [log, setLog] = useState<Log[] | null>(null); const [logFilter, setLogFilter] = useState("");

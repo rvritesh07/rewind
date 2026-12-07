@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { parseSubjectName, withSet } from "./subjectName";
 
 // One-off (and repeatable) tidy-up of school-board subjects: every subject whose name is really a file name ("3-2(Mathematics
@@ -17,7 +17,7 @@ async function all<T>(q: (from: number) => PromiseLike<{ data: unknown[] | null;
   return out;
 }
 
-export async function cleanSubjects(sb: SupabaseClient, o: { apply?: boolean; category?: string } = {}) {
+export async function cleanSubjects(sb: Db, o: { apply?: boolean; category?: string } = {}) {
   const cat = o.category || "school-boards";
   const bodies = await all<{ id: string }>((f) => sb.from("bodies").select("id").eq("category_id", cat).range(f, f + 999));
   const progs = await all<{ id: string; name: string }>((f) => sb.from("programs").select("id,name").in("body_id", bodies.map((b) => b.id)).range(f, f + 999));

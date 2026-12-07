@@ -52,3 +52,6 @@ export function parseFilters(sp: SP): import("./types").Filters {
 export const seal = (name: string, max = 6) => (name.length <= max ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
 
 export const classLabel = (board: string, cls: string) => (cls.toLowerCase().startsWith(board.toLowerCase()) ? cls : `${board} ${cls}`);
+
+/** Link to a stored paper PDF (all on R2: a signed link via our API). */
+export const fileUrl = (path: string) => `/api/file?p=${encodeURIComponent(path)}`;

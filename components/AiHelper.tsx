@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/i18n";
 import { exportKey, optText, ownLabels, qText } from "./revi/exportKey";
 import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import "./revi/revi.css";
 import RewardGate from "./RewardGate";
 import { useRouter } from "next/navigation";
@@ -131,14 +131,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // Revi needs a free account: limits are per student, not per Wi-Fi network
   const [me, setMe] = useState<boolean | null>(null);
   useEffect(() => {
-    const sb = supabase(); if (!sb) { setMe(false); return; }
+    const sb = client;
     sb.auth.getSession().then(({ data }) => setMe(!!data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, ses) => setMe(!!ses)); return () => sub.subscription.unsubscribe();
   }, []);
   // everything Revi has in flight (reading the paper, answers being written) shares one controller: Stop aborts it all
   const ctl = useRef<AbortController>(new AbortController());
   const api = useCallback(async (url: string, init: RequestInit = {}) => {
-    const tok = (await supabase()?.auth.getSession())?.data.session?.access_token;
+    const tok = (await client.auth.getSession())?.data.session?.access_token;
     return fetch(url, { ...init, signal: ctl.current.signal, headers: { ...(init.headers || {}), ...(tok ? { authorization: `Bearer ${tok}` } : {}) } });
   }, []);
 
@@ -324,7 +324,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     }, 1200);
     return () => clearTimeout(id);
   }, [me, cur, qs, running, done]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tokRef = useRef(""); useEffect(() => { supabase()?.auth.getSession().then(({ data }) => { tokRef.current = data.session?.access_token || ""; }); }, [open, me]);
+  const tokRef = useRef(""); useEffect(() => { client.auth.getSession().then(({ data }) => { tokRef.current = data.session?.access_token || ""; }); }, [open, me]);
   // What was open stays in memory, so going back to it is instant; a Recent item the pointer rests on is fetched ahead.
   const memo = useRef(new Map<string, { qs: Q[]; st: Record<string, St> }>()); const warming = useRef(new Set<string>());
   const warm = (h: H) => {
@@ -484,7 +484,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               </div>}
 
               {locked && paperId && state === "idle" && <div className="rv-gatebox"><RewardGate kind="revi" paper={paperId} of={locked.of} lang={lang} icon={<ReviMark size={44} />}
-                auth={async (): Promise<Record<string, string>> => { const k = (await supabase()?.auth.getSession())?.data.session?.access_token; return k ? { authorization: `Bearer ${k}` } : {}; }}
+                auth={async (): Promise<Record<string, string>> => { const k = (await client.auth.getSession())?.data.session?.access_token; return k ? { authorization: `Bearer ${k}` } : {}; }}
                 onOpen={() => { setLocked(null); setQs(null); started.current = ""; void load(); }} /></div>}
               {state === "scan" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.scan}</div>}
               {state === "error" && <div className="rv-note"><ReviMark size={72} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}

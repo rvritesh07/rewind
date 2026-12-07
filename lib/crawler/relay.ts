@@ -1,4 +1,4 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { extractLinks } from "./extract";
 import { classify } from "./classify";
 import { fileOne, loadCatalog, type Item, type RunSummary } from "./run";
@@ -15,7 +15,7 @@ import { storedPdf } from "../aiServer";
 const PDF_HEAD = 1024;
 const relayPath = (p: string) => /^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(p);
 
-async function sourceById(sb: SupabaseClient, id: string): Promise<Source> {
+async function sourceById(sb: Db, id: string): Promise<Source> {
   const { data, error } = await sb.from("crawl_sources").select("*").eq("id", id).single();
   if (error || !data) throw new Error(error?.message || "source not found");
   const s = data as Source;
@@ -24,7 +24,7 @@ async function sourceById(sb: SupabaseClient, id: string): Promise<Source> {
 }
 
 // 1) Pages read by the browser → paper links recorded (new ones only), and the next listing pages to read.
-export async function relayPages(sb: SupabaseClient, sourceId: string, pages: Array<{ url: string; html: string }>) {
+export async function relayPages(sb: Db, sourceId: string, pages: Array<{ url: string; html: string }>) {
   const s = await sourceById(sb, sourceId);
   const base = new URL(s.url);
   let found = 0, links = 0; const follow = new Set<string>();
@@ -45,7 +45,7 @@ export async function relayPages(sb: SupabaseClient, sourceId: string, pages: Ar
 }
 
 // 2) The papers still to bring in. match (optional): only those whose name / row / heading matches, e.g. one exam first.
-export async function relayPending(sb: SupabaseClient, sourceId: string, opts: { match?: string; limit?: number } = {}) {
+export async function relayPending(sb: Db, sourceId: string, opts: { match?: string; limit?: number } = {}) {
   // read every waiting link in pages of 1000 (the database hands back at most 1000 rows per request)
   const data: Array<{ id: string; url: string; link_text: string | null; row_text: string | null; heading: string | null }> = [];
   for (let from = 0; from < 20000; from += 1000) {
@@ -58,7 +58,7 @@ export async function relayPending(sb: SupabaseClient, sourceId: string, opts: {
 }
 
 // 3) One paper the browser has put in storage → checked and filed with the source's rules.
-export async function relayFile(sb: SupabaseClient, b: { itemId: string; path: string }) {
+export async function relayFile(sb: Db, b: { itemId: string; path: string }) {
   if (!relayPath(b.path)) throw new Error("file is not in the browser-run folder");
   const { data: raw, error } = await sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,status").eq("id", b.itemId).single();
   if (error || !raw) throw new Error(error?.message || "paper link not found");
@@ -90,7 +90,7 @@ export async function relayFile(sb: SupabaseClient, b: { itemId: string; path: s
 }
 
 // Dry run over the links recorded but not yet brought in: how the source's rules would file them. Nothing is changed.
-export async function relayPreview(sb: SupabaseClient, sourceId: string, opts: { match?: string } = {}) {
+export async function relayPreview(sb: Db, sourceId: string, opts: { match?: string } = {}) {
   const s = await sourceById(sb, sourceId);
   const { programs, subjects } = await loadCatalog(sb, [s.body_id]);
   const rows: Array<{ url: string; link_text: string | null; row_text: string | null; heading: string | null }> = [];

@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { r2Delete, r2Put, r2Signed, saveFigure } from "../r2";
 
 // Official files that bundle many papers in one PDF (e.g. JAC's model question papers: every subject of a class in one
@@ -55,7 +55,7 @@ export async function sheetFromBytes(bytes: Uint8Array, o: SheetOpts = {}) {
 type Part = { from: number; to: number; subject_id: string; year: number; variant: string; language: string; name?: string };
 
 /** Cut the stored official file into parts and file each as an official paper. */
-export async function pdfSplit(sb: SupabaseClient, b: { path: string; sourceUrl: string; parts: Part[]; thirdParty?: boolean }) {
+export async function pdfSplit(sb: Db, b: { path: string; sourceUrl: string; parts: Part[]; thirdParty?: boolean }) {
   if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
   if (!Array.isArray(b.parts) || !b.parts.length || b.parts.length > 60) throw new Error("1–60 parts");
   const bytes = await load(b.path);
@@ -160,7 +160,7 @@ export async function pdfPage(path: string, page: number, o: { width?: number; b
 }
 
 /** Cut a diagram out of a stored page and keep it in the public figures folder, for a retyped paper to show. */
-export async function pdfFigure(sb: SupabaseClient, path: string, page: number, box: number[]) {
+export async function pdfFigure(sb: Db, path: string, page: number, box: number[]) {
   if (!Array.isArray(box) || box.length !== 4) throw new Error("box must be [ymin, xmin, ymax, xmax]");
   const { image } = await pdfPage(path, page, { width: 1600, box });
   const sharp = (await import("sharp")).default;

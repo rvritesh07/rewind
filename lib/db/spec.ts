@@ -1,6 +1,6 @@
 // One database request from the browser, as plain data. The browser builds it (lib/db/client.ts); only our server
-// (app/api/db) runs it. Today the server runs it on Supabase as the signed-in student (same rules as before);
-// later the same requests run on Cloudflare D1 — the browser code won't change.
+// (app/api/db) runs it. The server runs it on Cloudflare D1 with the
+// signed-in student's rights.
 export type Filter = { op: "eq" | "neq" | "in" | "is" | "ilike" | "gte" | "gt" | "lte" | "lt"; col: string; val: unknown };
 export type Spec = {
   table?: string; rpc?: string; args?: Record<string, unknown>;

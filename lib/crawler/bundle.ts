@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { svc } from "../aiServer";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
 import type { Source } from "./types";
@@ -187,7 +187,7 @@ type Item = { id: string; source_id: string; url: string; entry: string; link_te
  * For the crawler: if this PDF holds several papers, store each part, record it as its own item (processed in this run
  * or the next), mark the original as split and return true. Returns false for an ordinary one-paper PDF.
  */
-export async function splitIfBundle(sb: SupabaseClient, it: Item, s: Source, bytes: Uint8Array, body: string, deadline: number, log: (m: string) => void, storedPath?: string): Promise<boolean> {
+export async function splitIfBundle(sb: Db, it: Item, s: Source, bytes: Uint8Array, body: string, deadline: number, log: (m: string) => void, storedPath?: string): Promise<boolean> {
   const prev = (it.suggested as { bundle?: { flags?: Flags } } | null)?.bundle?.flags;
   const r = await findPapers(bytes, { deadline, flags: prev });
   const upd = (patch: Record<string, unknown>) => sb.from("crawl_items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", it.id);

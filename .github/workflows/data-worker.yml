@@ -1,6 +1,5 @@
 name: Deploy data service (Cloudflare)
-# Publishes workers/data (read-only answers from D1) to rewind-data.<account>.workers.dev. The website does not use it
-# until we switch it on; .github/workflows/d1-compare.yml checks it gives the same answers as Supabase first.
+# Publishes workers/data (the data service: D1, R2 and sign-in accounts) to rewind-data.<account>.workers.dev.
 on:
   workflow_dispatch: {}
   # main, or the "data" branch to put out just the data service ahead of the site (e.g. for testing on the preview)

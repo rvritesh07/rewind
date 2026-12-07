@@ -2,7 +2,7 @@
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "./StatusBox";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { pushSupported, subscribe } from "@/lib/push";
 
 // What happened to the papers a student uploaded — shown as a toast from the top wherever they are on Rewind.
@@ -17,7 +17,7 @@ const PENDING_MS = 15 * 60_000; // after an upload, check every 20 s for a while
 
 export default function UploadNotices() {
   const [uid, setUid] = useState<string | null>(null);
-  const sb = useRef(supabase()).current;
+  const sb = useRef(client).current;
   const busy = useRef(false);
 
   // the unseen notices: each said once as a toast (the paper, and a button to it), then marked seen

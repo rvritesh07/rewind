@@ -6,7 +6,7 @@ import { roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
 import { after } from "next/server";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { coreClient } from "@/lib/coreDb";
 import { d1All } from "@/lib/d1";
 import { overlap, pieces, textOf, verdict } from "@/lib/dupes";
@@ -22,7 +22,7 @@ import type { Line } from "@/lib/rebuild/extract";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
-// no daily total any more (uploads run on Rewind's own Cloudflare container, not Vercel's free CPU hours); only a
+// no daily total any more (uploads run on Rewind's own Cloudflare container); only a
 // per-person guard against a script or a stuck phone sending the same thing over and over. Admins are not limited.
 const HOURLY_LIMIT = 15;
 const noStore = (i: RequestInfo | URL, init?: RequestInit) => fetch(i, { ...init, cache: "no-store" });
@@ -218,7 +218,7 @@ type Res = { http: number; body: Record<string, unknown> };
 const J = (body: object): Res => ({ http: 200, body: body as Record<string, unknown> });
 const E = (http: number, error: string): Res => ({ http, body: { error } });
 
-async function review(sb: SupabaseClient, id: Identity, content: unknown, fileName: string, filePath: string | null, fileSize: number | undefined, uid: string, reason: string, summary: object): Promise<Res> {
+async function review(sb: Db, id: Identity, content: unknown, fileName: string, filePath: string | null, fileSize: number | undefined, uid: string, reason: string, summary: object): Promise<Res> {
   const { data: row, error } = await sb.from("crawl_items").insert({
     source_id: null, url: `upload:${crypto.randomUUID()}`, entry: "", link_text: fileName, status: "review", reason, content, uploaded_by: uid,
     file_path: filePath, file_size: filePath ? fileSize || null : null,
@@ -229,7 +229,7 @@ async function review(sb: SupabaseClient, id: Identity, content: unknown, fileNa
 }
 
 // Creates the body / course / subject when they are not in the catalogue yet. Returns the subject id.
-async function ensureCatalog(sb: SupabaseClient, id: Identity): Promise<string> {
+async function ensureCatalog(sb: Db, id: Identity): Promise<string> {
   let bodyId = id.body_id;
   if (!bodyId && id.newBody) {
     if (id.newBody.category_id === "universities") await sb.from("categories").upsert({ id: "universities", name: "Universities", name_hi: "विश्वविद्यालय", sort: 3 }, { onConflict: "id", ignoreDuplicates: true });
@@ -269,7 +269,7 @@ async function sameAs(bodyId: string, year: number, variant: string, language: s
 }
 
 /** Where this student's latest published upload was filed: university and course (three small lookups by id). */
-async function lastPlace(sb: SupabaseClient, uid: string): Promise<{ body_id: string; program: string | null } | null> {
+async function lastPlace(sb: Db, uid: string): Promise<{ body_id: string; program: string | null } | null> {
   const { data: p } = await sb.from("papers").select("subject_id").eq("uploaded_by", uid).eq("origin", "upload").order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!p?.subject_id) return null;
   const { data: sj } = await sb.from("subjects").select("program_id").eq("id", p.subject_id).maybeSingle(); if (!sj?.program_id) return null;

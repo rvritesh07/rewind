@@ -12,7 +12,7 @@ import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
 import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
-import { fileUrl } from "@/lib/supabase";
+import { fileUrl } from "@/lib/util";
 import PdfPages, { OriginalButton } from "@/components/PdfPages";
 import { ScanDoc } from "@/components/PaperViews";
 import AdSlot from "@/components/AdSlot";

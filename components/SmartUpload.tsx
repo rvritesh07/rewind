@@ -3,8 +3,8 @@ import { fetchAll } from "./admin/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import Link from "@/components/Link";
-import type { Session } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
+import type { AuthSession as Session } from "@/lib/authClient";
+import { client } from "@/lib/authClient";
 import { uploadPaperFile } from "@/lib/clientFiles";
 import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/readPaper";
 import type { Line } from "@/lib/rebuild/extract";
@@ -65,7 +65,7 @@ async function post(token: string, body: string, on: { up: (sent: number, total:
 // Admins can drop many PDFs or a ZIP of them; those run five at a time.
 /** signedIn: the server's hint (rw_me cookie), so the first paint already has the right shape — no jump when the session is read. */
 export default function SmartUpload({ admin = false, signedIn, initial }: { admin?: boolean; signedIn?: boolean; initial?: File[] }) {
-  const sb = supabase();
+  const sb = client;
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [jobs, setJobs] = useState<Job[]>([]); const [over, setOver] = useState(false); const [keep, setKeep] = useState(true); const [unzipping, setUnzipping] = useState("");
   const running = useRef(new Set<string>()); const stopped = useRef(new Set<string>()); const xhrs = useRef(new Map<string, XMLHttpRequest>()); const keepRef = useRef(keep); keepRef.current = keep;
@@ -91,7 +91,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       .then(([c, b]) => { setCats(c); setBodyList(b); setCat((x) => x || c.find((k) => /univers/i.test(k.name))?.id || c[0]?.id || ""); }).catch(() => {});
   }, [admin, sb]);
   useEffect(() => { try { localStorage.removeItem("rw-up-body"); } catch { /* private mode */ } }, []); // the old "which university" choice, no longer asked
-  useEffect(() => { if (!sb) { setSession(null); return; } sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
+  useEffect(() => { sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
   const patch = useCallback((k: string, p: Partial<Job>) => setJobs((j) => j.map((x) => (x.key === k ? { ...x, ...p } : x))), []);
   // the student said where an unclear upload belongs: file it now (null = done, otherwise what went wrong)

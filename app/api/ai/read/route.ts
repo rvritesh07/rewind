@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { isSyncKey } from "@/lib/d1";
 import { startPdf, storedPdf } from "@/lib/aiServer";
 
-// Reads a published paper's stored PDF into questions (MuPDF + sharp). Only our own server calls this: the Cloudflare
-// copy of the site, which can't run those tools (lib/aiServer readStored). Never public: it needs the service key.
+// Reads a published paper's stored PDF into questions (MuPDF + sharp). Runs in the heavy container; only our own
+// site calls it (lib/aiServer readStored), as Workers can't run those tools. Never public: it needs the sync key.
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 

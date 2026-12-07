@@ -12,7 +12,7 @@ import { getDocumentProxy } from "unpdf";
 import { readFile, writeFile } from "./siteFiles";
 
 if (!process.env.DATA_SYNC_KEY) { console.error("Set DATA_SYNC_KEY"); process.exit(1); }
-// catalogue and paper tables are on Cloudflare D1 now (lib/coreDb); files, sign-in and the rest still via Supabase
+// catalogue and paper tables on Cloudflare D1 (lib/coreDb), files on R2
 const sb = coreClient(null);
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
 const mb = (n: number) => `${(n / 1048576).toFixed(2)} MB`;

@@ -2,7 +2,7 @@
 // Upload one PDF that holds many question papers (e.g. every B.A. Honours paper of a year). The server finds where each
 // paper starts, cuts the file into single papers and files each under the chosen board / university.
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { ensureHuman } from "../Turnstile";
 import { fetchAll, label, Msg, type Body } from "./shared";
 
@@ -10,12 +10,12 @@ type Res = { zip?: number; parts?: Array<{ from: number; to: number; title: stri
   summary?: { published: number; review: number; skipped: number; errors: number; remaining: number }; error?: string };
 
 export default function CombinedUpload({ initial }: { initial?: File[] } = {}) {
-  const sb = supabase();
+  const sb = client;
   const [bodies, setBodies] = useState<Body[]>([]); const [bodyId, setBodyId] = useState(""); const [file, setFile] = useState<File | null>(initial?.[0] || null);
   const [busy, setBusy] = useState(""); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null); const [res, setRes] = useState<Res | null>(null);
   useEffect(() => { if (sb) fetchAll<Body>(sb, "bodies", "*").then(setBodies).catch(() => {}); }, [sb]);
 
-  const token = async () => (await sb?.auth.getSession())?.data.session?.access_token || "";
+  const token = async () => (await sb.auth.getSession())?.data.session?.access_token || "";
   const call = async (body: unknown): Promise<Res> => {
     const r = await fetch("/api/admin/bundle", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await token()}` }, body: JSON.stringify(body) });
     const j = (await r.json().catch(() => ({ error: `HTTP ${r.status}` }))) as Res; if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`); return j;

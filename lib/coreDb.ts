@@ -1,17 +1,13 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { d1All, d1Batch, d1One } from "@/lib/d1";
 import { d1Client, type WriteEvent } from "@/lib/d1db";
 import { logStaff, roleOfId } from "@/lib/roles";
 import { allUsers, isAdminUser, leaderboard, leaderboardSummary, myUploadStats, myUploads, searchSummary, staffRoles, topContributors, uploaderFirstName } from "@/lib/people";
 
-// Where Rewind's catalogue and papers are saved. CORE_ON = true: Cloudflare D1 is the home of these tables (written
-// there directly, with the activity log and notifications done here instead of by Supabase triggers). Supabase keeps
-// sign-in, the team list and the activity log until those move too.
-export const CORE_ON = true;
+// The tables Rewind keeps on Cloudflare D1, written there directly, with the activity log and notifications done here.
 export const CORE_TABLES = new Set(["categories", "bodies", "programs", "subjects", "papers", "exam_notes", "crawl_sources", "crawl_items", "search_log", "paper_catalog", "team", "team_log", "admins"]);
 
-// ---- what Supabase triggers used to do (log_papers, log_inbox, notify_published, notify_rejected)
+// ---- the activity log and notifications on writes (log_papers, log_inbox, notify_published, notify_rejected)
 async function paperWhat(p: Record<string, unknown>) {
   const r = await d1One<{ s: string; g: string; b: string }>("SELECT s.name s, g.name g, COALESCE(b.short_name, b.name) b FROM subjects s JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id WHERE s.id = ?", [p.subject_id]).catch(() => null);
   return [r?.s, r ? `${r.g} · ${r.b}` : null, p.year, p.variant !== "Main exam" ? p.variant : null].filter(Boolean).join(" · ") || "a paper";
@@ -71,7 +67,7 @@ export function d1For(actor: string | null = null) {
   return d1Client((stmts, touch) => d1Batch(stmts, touch), { wantsBefore, after: afterWrite(actor) });
 }
 
-// ---- functions that read papers (they were Supabase SQL functions)
+// ---- functions that read papers
 type Args = Record<string, unknown>;
 const RPC: Record<string, (a: Args, actor: string | null) => Promise<unknown>> = {
   increment_download: async (a) => { await d1Batch([{ sql: "UPDATE papers SET downloads = downloads + 1 WHERE id = ? AND published", params: [a.pid] }]); return null; },
@@ -91,26 +87,19 @@ const RPC: Record<string, (a: Args, actor: string | null) => Promise<unknown>> =
     const ok = new Set(us.filter((u) => u.confirmed && u.email).map((u) => u.email)); return team.map((t) => ({ email: t.email, joined: ok.has(t.email) }));
   },
 };
-export const hasCoreRpc = (name: string) => CORE_ON && name in RPC;
+export const hasCoreRpc = (name: string) => name in RPC;
 export async function coreRpc(name: string, args: Args, actor: string | null) {
   try { return { data: await RPC[name](args || {}, actor), error: null }; }
   catch (e) { return { data: null, error: { message: (e as Error).message } }; }
 }
 
-// Everything Rewind keeps is on D1 now; asking for anything else is a mistake in the code, so it fails loudly.
-const NOWHERE = new Proxy({}, { get: (_t, p) => (p === "then" ? undefined : () => { throw new Error(`not on Cloudflare: ${String(p)}`); }) }) as unknown as SupabaseClient;
-/**
- * A drop-in for the old Supabase service client: the tables and functions above, all on D1.
- * `actor` = who is doing it, for the activity log. (Jobs may still pass their own `base` for anything else.)
- */
-export function coreClient(actor: string | null = null, base: SupabaseClient = NOWHERE): SupabaseClient {
-  if (!CORE_ON) return base;
+/** The server's database: the tables and functions above, all on D1. `actor` = who is doing it, for the activity log.
+ *  Asking for a table that isn't on D1 is a mistake in the code, so it fails loudly. */
+export type Db = ReturnType<typeof coreClient>;
+export function coreClient(actor: string | null = null) {
   const d1 = d1For(actor);
-  return new Proxy(base, {
-    get(target, prop, recv) {
-      if (prop === "from") return (t: string) => (CORE_TABLES.has(t) ? d1.from(t) : target.from(t));
-      if (prop === "rpc") return (name: string, args?: Args) => (name in RPC ? coreRpc(name, args || {}, actor) : target.rpc(name, args));
-      return Reflect.get(target, prop, recv);
-    },
-  }) as SupabaseClient;
+  return {
+    from<T = any>(t: string) { if (!CORE_TABLES.has(t)) throw new Error(`no such table on D1: ${t}`); return d1.from<T>(t); }, // eslint-disable-line @typescript-eslint/no-explicit-any
+    rpc(name: string, args?: Args) { if (!(name in RPC)) throw new Error(`no such function: ${name}`); return coreRpc(name, args || {}, actor); },
+  };
 }

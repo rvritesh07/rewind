@@ -1,7 +1,8 @@
 "use client";
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { supabase, fileUrl, BUCKET } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
+import { fileUrl } from "@/lib/util";
 import { ensureHuman } from "../Turnstile";
 import { removePaperFiles } from "@/lib/clientFiles";
 import type { PaperContent } from "@/lib/rebuild/types";
@@ -14,7 +15,7 @@ import { Msg, fetchAll, fmtDate, fmtDateTime, label, LangSelect, type Body, type
 export async function previewFile(path: string) {
   if (!path.startsWith("r2/")) { window.open(fileUrl(path), "_blank", "noopener"); return; }
   const w = window.open("about:blank", "_blank");
-  const sb = supabase(); const token = (await sb?.auth.getSession())?.data.session?.access_token || "";
+  const sb = client; const token = (await sb.auth.getSession())?.data.session?.access_token || "";
   await ensureHuman();
   const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path, get: true }) });
   const j = (await r.json().catch(() => ({}))) as { url?: string };
@@ -31,7 +32,7 @@ function Thumb({ path }: { path: string }) {
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
       if (!thumbs.has(path)) thumbs.set(path, (async () => {
-        const tok = (await supabase()?.auth.getSession())?.data.session?.access_token || "";
+        const tok = (await client.auth.getSession())?.data.session?.access_token || "";
         const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, "x-quiet": "1" }, body: JSON.stringify({ action: "thumb", path }) });
         const j = (await r.json().catch(() => ({}))) as { image?: string };
         return r.ok && j.image ? `data:image/jpeg;base64,${j.image}` : "";
@@ -57,7 +58,7 @@ const BLANK: Source = { name: "", url: "", body_id: "", default_program_id: null
   follow_pattern: null, max_pages: 1, program_rules: [], variant_rules: [], default_variant: "Main exam", default_language: "English", auto_publish: true, auto_create_subjects: true, min_year: new Date().getFullYear() - 10, enabled: true };
 
 async function runNow(sourceId?: string, discover = true) {
-  const sb = supabase()!; const { data } = await sb.auth.getSession();
+  const sb = client; const { data } = await sb.auth.getSession();
   const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ sourceId, discover }) });
   const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
   if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
@@ -65,7 +66,7 @@ async function runNow(sourceId?: string, discover = true) {
 }
 // Dry run: what the crawler would find on a source's pages and how it would file each paper. Writes nothing.
 async function testNow(source: Source) {
-  const sb = supabase()!; const { data } = await sb.auth.getSession();
+  const sb = client; const { data } = await sb.auth.getSession();
   const { last_run_at, last_status, ...src } = source; void last_run_at; void last_status;
   const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ action: "test", source: src, download: true }) });
   const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
@@ -87,7 +88,7 @@ function statusOf(s: Source, c?: Record<string, number>): { k: "ok" | "warn" | "
 }
 
 export function Sources() {
-  const sb = supabase()!;
+  const sb = client;
   const [rows, setRows] = useState<Source[]>([]); const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]);
   const [edit, setEdit] = useState<Source | null>(null); const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
   const [counts, setCounts] = useState<Record<string, Record<string, number>>>({});
@@ -203,7 +204,7 @@ export function Sources() {
               <td><div className="src-act"><button className="btn btn-sm" disabled={busy || !s.enabled} onClick={() => go(s.id)}>Run</button><button className="btn btn-sm btn-ghost" onClick={() => { setEdit(s); requestAnimationFrame(() => document.getElementById("src-edit")?.scrollIntoView({ behavior: "smooth" })); }}>Edit</button></div></td>
             </tr>))}
           </tbody></table></div></>; })()}
-        {!rows.length && <p className="hint">No sources yet. Add one, or run <code>supabase/starter.sql</code> to load CBSE, UPSC and GATE.</p>}
+        {!rows.length && <p className="hint">No sources yet. Add one above.</p>}
       </div>
 
       {edit && (
@@ -277,7 +278,7 @@ const tidySubject = (n: string) => {
 };
 
 export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
-  const sb = supabase()!;
+  const sb = client;
   const [status, setStatusS] = useState(only?.[0] || "review");
   const onlyKey = only?.join(",") || ""; // stable across renders (the array prop is new each time)
   const [orig, setOrig] = useState<Record<string, Draft>>({}); const [hidden, setHidden] = useState<Set<string>>(new Set()); const [from, setFrom] = useState(""); const [page, setPage] = useState(0);

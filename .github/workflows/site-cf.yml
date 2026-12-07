@@ -1,6 +1,6 @@
 name: Deploy website (Cloudflare)
 # Builds the site with OpenNext and publishes it to Cloudflare (rewindpyq.com; the old workers.dev address redirects).
-# Secrets the site needs (Supabase service key, R2 keys, Turnstile, Brevo) live in the Cloudflare dashboard.
+# Secrets the site needs (R2 keys, Turnstile, Brevo) live in the Cloudflare dashboard.
 on:
   workflow_dispatch: {}
   push: { branches: [main, cf] }
@@ -13,7 +13,8 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
-      # public values baked into the pages at build time (the same as on Vercel)
+      # public values baked into the pages at build time
+      # the old sign-in service, only to move its sessions to Rewind's own (app/api/auth "exchange"); remove after 31 January 2027
       NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_VCPlvOL4IYYovjJF2F-fZw_Tsqp72WA
       NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
@@ -24,7 +25,6 @@ jobs:
       NEXT_PUBLIC_REWARDS: ${{ vars.NEXT_PUBLIC_REWARDS }} # "on": free papers a day, then a short ad (off until the ad account is live)
       NEXT_PUBLIC_PLUS: ${{ vars.NEXT_PUBLIC_PLUS }} # "on" once Razorpay is live; until then the team tries checkout at /plus?try=1
       NEXT_PUBLIC_AD_REWARDED_UNIT: ${{ vars.NEXT_PUBLIC_AD_REWARDED_UNIT }} # Ad Manager rewarded unit path, e.g. /1234567/rewind_rewarded
-      HEAVY_URL: https://rewind-pyq.vercel.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,7 @@ jobs:
       - name: Build the heavy container's app (the same site as a plain Node server, for uploads and admin tools)
         run: |
           set -o pipefail
-          for i in 1 2 3; do STANDALONE=1 HEAVY_URL= NODE_OPTIONS=--max-old-space-size=6144 npx next build 2>&1 | tail -12 | tee -a /tmp/site.log && break; echo "build failed (try $i, Google Fonts often times out)" | tee -a /tmp/site.log; sleep 20; done
+          for i in 1 2 3; do STANDALONE=1 NODE_OPTIONS=--max-old-space-size=6144 npx next build 2>&1 | tail -12 | tee -a /tmp/site.log && break; echo "build failed (try $i, Google Fonts often times out)" | tee -a /tmp/site.log; sleep 20; done
           test -f .next/standalone/server.js || { echo "the build failed 3 times: the heavy container keeps its last good version" | tee -a /tmp/site.log; exit 1; }
           rm -rf heavy/app && mkdir -p heavy/app/.next heavy/app/node_modules/@img && cp -r .next/standalone/. heavy/app/ && cp -r .next/static heavy/app/.next/static && cp -r public heavy/app/public
           cp -r node_modules/mupdf node_modules/sharp heavy/app/node_modules/ && cp -r node_modules/@img/. heavy/app/node_modules/@img/ # their WebAssembly and native parts, whole
@@ -65,6 +65,6 @@ jobs:
         if: always()
         run: |
           U=https://rewindpyq.com
-          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; sleep 25; echo "heavy again: $(curl -s -w ' [%{http_code}]' -X POST "$U/api/admin/crawl" | head -c 300)"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
+          { echo "url: $U"; for p in / /papers /about /api/status /opengraph-image; do echo "$p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' "$U$p")"; done; echo "status: $(curl -s "$U/api/status")"; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by)' | tr -d '\r' | tr '\n' ' ')"; sleep 25; echo "heavy again: $(curl -s -w ' [%{http_code}]' -X POST "$U/api/admin/crawl" | head -c 300)"; echo; echo "--- log"; cat /tmp/site.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan site-cf-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin site-cf-out

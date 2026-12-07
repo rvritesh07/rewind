@@ -2,7 +2,7 @@ import "server-only";
 // Lists and searches of papers answered from a cached copy of the paper list, not from D1 on every page view.
 // The copy (one row per paper, ~60 bytes) is read again only when the catalog changes (same "stamp" as the finder's
 // catalog), so a busy day of searching and browsing costs a few thousand reads instead of hundreds of thousands.
-// Names come from the catalog the site already caches. If the copy can't be had, callers fall back to D1 / Supabase.
+// Names come from the catalog the site already caches. If the copy can't be had, callers read D1 directly.
 import { unstable_cache } from "next/cache";
 import type MiniSearch from "minisearch";
 import type { Facet, Filters, Paper } from "./types";
@@ -43,7 +43,7 @@ async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<strin
 }
 
 
-/** The cached copy for this catalog stamp (Vercel's data cache; ~0.5 MB). Throws if D1 can't give it. */
+/** The cached copy for this catalog stamp (Next's data cache; ~0.5 MB). Throws if D1 can't give it. */
 export const cachedIndex = (fromD1: Fetch, stamp: string) =>
   unstable_cache(() => read(fromD1), ["paper-index-v2", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
 

@@ -1,9 +1,9 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { isR2, r2On, r2Put, r2Delete, R2_PREFIX } from "./r2";
 
 /** Save a paper PDF. Goes to R2 when it is configured (returns "r2/<path>"), (all files live there now). */
-export async function savePaperFile(sb: SupabaseClient, path: string, bytes: Uint8Array): Promise<string> {
+export async function savePaperFile(sb: Db, path: string, bytes: Uint8Array): Promise<string> {
   void sb; const p = R2_PREFIX + path;
   if (r2On()) { await r2Put(p, bytes); return p; }
   // GitHub jobs (the crawler) hold no R2 keys: the site signs the upload for them (DATA_SYNC_KEY), as the other jobs do
@@ -12,7 +12,7 @@ export async function savePaperFile(sb: SupabaseClient, path: string, bytes: Uin
   const s = await presign(p); if (!s) throw new Error("storage: R2 is not set up on the site");
   await putSigned(s.url, bytes); return s.path;
 }
-export async function deletePaperFiles(sb: SupabaseClient, paths: Array<string | null | undefined>) {
+export async function deletePaperFiles(sb: Db, paths: Array<string | null | undefined>) {
   const list = paths.filter(Boolean) as string[];
   void sb; for (const p of list.filter(isR2)) await r2Delete(p).catch(() => {});
 }

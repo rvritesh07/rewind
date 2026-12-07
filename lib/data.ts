@@ -3,8 +3,7 @@ import "server-only";
 import { topContributors, uploaderFirstName } from "./people";
 import { d1All, d1Run } from "./d1";
 // Papers live on Cloudflare D1 (read through the data service below). When it can't answer, a page gets the last good
-// answer this server had for the same question (kept in memory), or nothing — never the old Supabase copy, which
-// stopped changing at the move.
+// answer this server had for the same question (kept in memory), or nothing.
 import type { Category, Facet, Filters, Note, Paper } from "./types";
 import { UUID } from "./util";
 import { searchWords } from "./searchWords";
@@ -63,7 +62,7 @@ async function readFacets(): Promise<Facet[]> {
   for (let i = 0; i < 2; i++) { const viaD1 = await fromD1<Facet[]>("catalog_facets_v2", {}, 15000); if (viaD1?.length) return viaD1; }
   throw new Error("D1 catalog unavailable");
 }
-// Every page needs the catalog (footer, finder). Reading it costs ~2 MB of Supabase egress (free plan: 5 GB a month), so
+// Every page needs the catalog (footer, finder). Reading it costs ~2 MB from D1, so
 // it is kept until the catalog actually changes: a tiny "stamp" (number of published papers + the newest one's time)
 // is checked at most every 3 hours (each check and re-read costs ~20–30k D1 rows; free plan: 5M a day), and the full catalog is read again only when the stamp is different. New papers
 // therefore show up in the finder within ~3 hours (admin edits clear it at once), while an unchanged catalog is never re-read. A failed read throws,

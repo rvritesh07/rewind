@@ -14,6 +14,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97
+      # the old sign-in service, only to move its sessions to Rewind's own (app/api/auth "exchange"); remove after 31 January 2027
       NEXT_PUBLIC_SUPABASE_URL: https://eupclkbqfiwuqregmhfa.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_VCPlvOL4IYYovjJF2F-fZw_Tsqp72WA
       NEXT_PUBLIC_SITE_URL: https://rewindpyq.com # canonical addresses still point at the real site
@@ -24,7 +25,6 @@ jobs:
       NEXT_PUBLIC_REWARDS: ${{ vars.NEXT_PUBLIC_REWARDS }}
       NEXT_PUBLIC_AD_REWARDED_UNIT: ${{ vars.NEXT_PUBLIC_AD_REWARDED_UNIT }}
       NEXT_PUBLIC_PLUS: ${{ vars.NEXT_PUBLIC_PLUS }}
-      HEAVY_URL: https://rewind-pyq.vercel.app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,7 @@ jobs:
       - name: Build the heavy container's app (the same site as a plain Node server, for uploads and admin tools)
         run: |
           set -o pipefail
-          for i in 1 2 3; do STANDALONE=1 HEAVY_URL= NODE_OPTIONS=--max-old-space-size=6144 npx next build 2>&1 | tail -12 | tee -a /tmp/p.log && break; echo "build failed (try $i, Google Fonts often times out)" | tee -a /tmp/p.log; sleep 20; done
+          for i in 1 2 3; do STANDALONE=1 NODE_OPTIONS=--max-old-space-size=6144 npx next build 2>&1 | tail -12 | tee -a /tmp/p.log && break; echo "build failed (try $i, Google Fonts often times out)" | tee -a /tmp/p.log; sleep 20; done
           test -f .next/standalone/server.js || { echo "the build failed 3 times: the heavy container keeps its last good version" | tee -a /tmp/site.log; exit 1; }
           rm -rf heavy/app && mkdir -p heavy/app/.next heavy/app/node_modules/@img && cp -r .next/standalone/. heavy/app/ && cp -r .next/static heavy/app/.next/static && cp -r public heavy/app/public
           cp -r node_modules/mupdf node_modules/sharp heavy/app/node_modules/ && cp -r node_modules/@img/. heavy/app/node_modules/@img/ # their WebAssembly and native parts, whole
@@ -53,6 +53,6 @@ jobs:
         run: |
           U=https://dev-rewind-site.rkritesh2580.workers.dev
           sleep 10
-          { echo "commit: $(git rev-parse --short HEAD)"; echo "url: $U"; for p in / /pyq/skmu/bca /about; do echo "$p $(curl -s -o /dev/null -w '%{http_code}' "$U$p")"; done; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by|x-vercel-id)' | tr -d '\r' | tr '\n' ' ')"; echo "data service read step: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://rewind-data.rkritesh2580.workers.dev/ai/read) (401 = there)"; echo; echo "--- log"; cat /tmp/p.log; } > /tmp/report.txt 2>&1
+          { echo "commit: $(git rev-parse --short HEAD)"; echo "url: $U"; for p in / /pyq/skmu/bca /about; do echo "$p $(curl -s -o /dev/null -w '%{http_code}' "$U$p")"; done; echo "heavy: $(curl -s -o /dev/null -D - -X POST "$U/api/admin/crawl" | grep -iE '^(HTTP|x-served-by)' | tr -d '\r' | tr '\n' ' ')"; echo "data service read step: $(curl -s -o /dev/null -w '%{http_code}' -X POST https://rewind-data.rkritesh2580.workers.dev/ai/read) (401 = there)"; echo; echo "--- log"; cat /tmp/p.log; } > /tmp/report.txt 2>&1
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan preview-out && git rm -rqf . && cp /tmp/report.txt report.txt && git add report.txt && git commit -qm report && git push -qf origin preview-out

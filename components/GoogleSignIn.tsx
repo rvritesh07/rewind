@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthClient } from "@/lib/authClient";
 
 // "Continue with Google" through Rewind itself: Google's own button (Google Identity Services) hands us a signed
-// Google ID token in a popup, and we turn it into a Rewind session. Google's screen says "continue to Rewind" —
-// no supabase.co address anywhere. Until NEXT_PUBLIC_GOOGLE_CLIENT_ID is set, the old redirect button is used.
+// Google ID token in a popup, and we turn it into a Rewind session. Google's screen says "continue to Rewind".
+// Until NEXT_PUBLIC_GOOGLE_CLIENT_ID is set, the redirect button is used.
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
 type Gsi = { accounts: { id: {
@@ -23,7 +23,7 @@ const loadGsi = () => (loading ??= new Promise<void>((ok, bad) => {
 
 const sha256hex = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 
-export default function GoogleSignIn({ sb, lang, onError, onStart, fallback }: { sb: SupabaseClient; lang: string; onError: (m: string) => void; onStart?: () => void; fallback: React.ReactNode }) {
+export default function GoogleSignIn({ sb, lang, onError, onStart, fallback }: { sb: AuthClient; lang: string; onError: (m: string) => void; onStart?: () => void; fallback: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {

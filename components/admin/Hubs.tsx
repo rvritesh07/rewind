@@ -5,7 +5,7 @@
 // - Catalog: boards & courses, categories, year notes, import
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db/client";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { Inbox } from "./Crawler";
 import ToSplit from "./ToSplit";
 import Requests from "./Requests";
@@ -37,7 +37,7 @@ export function InboxHub({ role }: { role: string }) {
   const [n, setN] = useState<Record<string, number>>({});
   useEffect(() => {
     const count = async () => {
-      const sb = supabase(); const tok = (await sb?.auth.getSession())?.data.session?.access_token || "";
+      const sb = client; const tok = (await sb.auth.getSession())?.data.session?.access_token || "";
       const [a, b, c, d] = await Promise.all([
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "split"),

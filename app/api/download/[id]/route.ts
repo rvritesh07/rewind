@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPaper } from "@/lib/data";
-import { fileUrl } from "@/lib/supabase";
+import { fileUrl } from "@/lib/util";
 import { coreClient } from "@/lib/coreDb";
 import { isR2, r2Signed } from "@/lib/r2";
 import { slug, paperTitle } from "@/lib/util";

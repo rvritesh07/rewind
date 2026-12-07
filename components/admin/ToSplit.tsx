@@ -4,7 +4,7 @@
 // board / university, just like a Combined PDF upload.
 import { useCallback, useEffect, useState } from "react";
 import { db } from "@/lib/db/client";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { previewFile } from "./Crawler";
 import { fmtDate, Msg } from "./shared";
 
@@ -13,7 +13,7 @@ type Res = { parts?: Array<{ from: number; to: number; title: string }>; single?
   summary?: { published: number; review: number; skipped: number; errors: number; remaining: number }; error?: string };
 
 export default function ToSplit() {
-  const sb = supabase();
+  const sb = client;
   const [rows, setRows] = useState<Row[] | null>(null); const [src, setSrc] = useState<Record<string, { name: string; enabled: boolean }>>({});
   const [busy, setBusy] = useState<string>(""); const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [res, setRes] = useState<Record<string, Res>>({}); const [q, setQ] = useState("");
@@ -28,7 +28,7 @@ export default function ToSplit() {
   useEffect(() => { load(); }, [load]);
 
   const call = async (body: unknown): Promise<Res> => {
-    const token = (await sb?.auth.getSession())?.data.session?.access_token || "";
+    const token = (await sb.auth.getSession())?.data.session?.access_token || "";
     const r = await fetch("/api/admin/bundle", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     const j = (await r.json().catch(() => ({}))) as Res; if (!r.ok) throw new Error(j.error || `failed (${r.status})`); return j;
   };

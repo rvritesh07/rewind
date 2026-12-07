@@ -4,7 +4,6 @@ import { mailOn, mailUser, sendCode } from "@/lib/mail";
 import { welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
 import { turnstileOn, verifyTurnstile } from "@/lib/human";
-import { createClient } from "@supabase/supabase-js";
 import { publicError } from "@/lib/publicError";
 import { banOf, Banned } from "@/lib/bans";
 
@@ -128,9 +127,10 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
       case "exchange": { // a session from the old sign-in service (Supabase) → a Rewind session, once, so nobody is signed out by the move
         const t = String(b.access_token || ""), rt = String((b as { refresh_token?: string }).refresh_token || ""); if (!t && !rt) return fail("Please sign in again.", 401);
         if (await tooMany([`ex:ip:${ipOf(req)}`], 20)) return fail(SLOW, 429);
-        const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
-        let id = t ? (await sb.auth.getUser(t)).data.user?.id : undefined;
-        if (!id && rt) id = (await sb.auth.refreshSession({ refresh_token: rt })).data.user?.id; // an hour-old session: its refresh token still proves who it is
+        const old = (path: string, init: RequestInit = {}) => fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/${path}`, { ...init, headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "content-type": "application/json", ...init.headers }, signal: AbortSignal.timeout(8000) })
+          .then((r) => (r.ok ? r.json() : null)).catch(() => null) as Promise<{ id?: string; user?: { id?: string } } | null>;
+        let id = t ? (await old("user", { headers: { authorization: `Bearer ${t}` } }))?.id : undefined;
+        if (!id && rt) id = (await old("token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: rt }) }))?.user?.id; // an hour-old session: its refresh token still proves who it is
         if (!id) return fail("Please sign in again.", 401);
         const u = await findById(id); return u ? ok(u) : fail("Please sign in again.", 401);
       }

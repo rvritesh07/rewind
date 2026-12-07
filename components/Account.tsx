@@ -9,8 +9,8 @@ import { createPortal } from "react-dom";
 import { SITE_KEY, Turnstile } from "./Turnstile";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/lib/supabase";
+import type { AuthUser as User } from "@/lib/authClient";
+import { client } from "@/lib/authClient";
 import { donateOn, PLUS_ON, SITE } from "@/lib/site";
 import { usePlus } from "@/lib/plusClient";
 import Prefs from "./Prefs";
@@ -78,7 +78,7 @@ const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><pa
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 
 export default function Account({ lang, google, mode: start, signedIn = false }: { lang: Lang; google: boolean; mode: "signup" | "signin"; signedIn?: boolean }) {
-  const t = T[lang]; const sb = supabase(); const router = useRouter();
+  const t = T[lang]; const sb = client; const router = useRouter();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [mode, setMode] = useState<Mode>(start);
   const [name, setName] = useState(""); const [email, setEmail] = useState(""); const [pass, setPass] = useState("");
@@ -99,21 +99,21 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   const fresh = useRef(false); // a sign-in happened on this page
   // the papers you shared: last visit's list shows at once (kept in this browser), then the fresh one replaces it
   useEffect(() => {
-    if (!sb || !user) return; const k = `rw_ups:${user.id}`;
+    if (!user) return; const k = `rw_ups:${user.id}`;
     try { const c = JSON.parse(localStorage.getItem(k) || "null") as Up[] | null; if (c) setUps(c); } catch { /* private mode */ }
     db.rpc("my_uploads").then(({ data, error }) => { if (error) return; const v = (data || []) as Up[]; setUps(v); try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full or private */ } });
   }, [sb, user]);
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string; paper_id: string | null; reason: string | null };
   const [reqs, setReqs] = useState<Rq[]>([]);
-  const reqCall = async (init: RequestInit = {}) => { const tok = (await sb?.auth.getSession())?.data.session?.access_token || ""; return fetch("/api/requests", { ...init, cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` } }); };
-  useEffect(() => { if (!sb || !user) return; reqCall().then((r) => r.json()).then((d) => setReqs((d.list || []) as Rq[])).catch(() => {}); }, [sb, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reqCall = async (init: RequestInit = {}) => { const tok = (await sb.auth.getSession())?.data.session?.access_token || ""; return fetch("/api/requests", { ...init, cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` } }); };
+  useEffect(() => { if (!user) return; reqCall().then((r) => r.json()).then((d) => setReqs((d.list || []) as Rq[])).catch(() => {}); }, [sb, user]); // eslint-disable-line react-hooks/exhaustive-deps
   // remove one request (or all) from this list; the team still sees them. Put back if the server says no.
   const clearReqs = (ids: string[]) => { const before = reqs; setReqs((r) => r.filter((x) => !ids.includes(x.id)));
     reqCall({ method: "DELETE", body: JSON.stringify({ ids }) }).then((r) => { if (!r.ok) throw new Error(); }).catch(() => setReqs(before)); };
   const plus = usePlus();
 
   useEffect(() => {
-    if (!sb) { setUser(null); return; } startSync();
+    startSync();
     sb.auth.getUser().then(({ data }) => setUser(data.user ?? null));
     const { data: sub } = sb.auth.onAuthStateChange((e, s) => { if (e === "SIGNED_IN") { fresh.current = true; veil(); /* the loading screen covers the page before the account view can flash */ } setUser(s?.user ?? null); if (e === "PASSWORD_RECOVERY") setMode("reset"); });
     if (/type=recovery/.test(window.location.hash)) setMode("reset");
@@ -146,43 +146,43 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   const go = (m: Mode) => { setMode(m); setMsg(null); };
   const run = async (fn: () => Promise<void>, needsCap = false) => { if (needsCap && SITE_KEY && !cap) { setMsg({ kind: "err", text: lang === "hi" ? "कृपया पहले नीचे की जाँच पूरी करें।" : "Please finish the quick check below first." }); return; } setBusy(true); setMsg(null); try { await fn(); } catch (e) { setMsg({ kind: "err", text: friendly((e as Error).message) }); } setBusy(false); if (needsCap) setCapKey((k) => k + 1); };
 
-  const signUp = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+  const signUp = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     if (pass.length < 8) throw new Error("at least");
     const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { data: { full_name: name.trim() }, emailRedirectTo: here(), ...capOpt } });
     if (error) throw error;
-    // Supabase hides "already registered" behind an empty identities list when confirmations are on
+    // app/api/auth answers an already-registered address with an empty identities list
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error("already registered");
     if (!data.session) { setSentTo(email.trim()); setSentKind("signup"); setMode("check"); }
   }, true); };
-  const signIn = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+  const signIn = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass, options: capOpt }); if (error) throw error;
   }, true); };
-  const magic = () => { if (!sb) return; if (!email.trim()) { setMsg({ kind: "err", text: t.err.email }); return; } run(async () => {
+  const magic = () => { if (!email.trim()) { setMsg({ kind: "err", text: t.err.email }); return; } run(async () => {
     const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: true, ...capOpt } }); if (error) throw error;
     setSentTo(email.trim()); setSentKind("magic"); setMode("check");
   }, true); };
-  const forgot = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+  const forgot = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt }); if (error) throw error;
     setSentTo(email.trim()); setSentKind("reset"); setMode("check");
   }, true); };
-  const reset = (e: React.FormEvent) => { e.preventDefault(); if (!sb) return; run(async () => {
+  const reset = (e: React.FormEvent) => { e.preventDefault(); run(async () => {
     if (pass.length < 8) throw new Error("at least");
     const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error;
     setPass(""); setMode("signin"); setMsg({ kind: "ok", text: t.done }); history.replaceState(null, "", "/account");
   }); };
-  const resend = () => { if (!sb) return; run(async () => {
+  const resend = () => { run(async () => {
     const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: here(), ...capOpt } })
       : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(sentTo, { redirectTo: here(), ...capOpt })
       : await sb.auth.signInWithOtp({ email: sentTo, options: { emailRedirectTo: here(), ...capOpt } });
     if (r.error) throw r.error; setMsg({ kind: "ok", text: t.resent });
   }, true); };
-  const withGoogle = () => { if (!sb) return; run(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } }); if (error) throw error; }); };
-  const saveName = () => { if (!sb || !newName.trim()) return; run(async () => {
+  const withGoogle = () => { run(async () => { const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } }); if (error) throw error; }); };
+  const saveName = () => { if (!newName.trim()) return; run(async () => {
     const { data, error } = await sb.auth.updateUser({ data: { full_name: newName.trim() } }); if (error) throw error;
     setUser(data.user); setEditing(false); router.refresh();
   }); };
 
-  const deleteAccount = () => { if (!sb || delText !== "DELETE") return; setSure(false); run(async () => {
+  const deleteAccount = () => { if (delText !== "DELETE") return; setSure(false); run(async () => {
     const { data } = await sb.auth.getSession(); const token = data.session?.access_token;
     const r = await fetch("/api/account/delete", { method: "POST", headers: { authorization: `Bearer ${token}` } });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "failed");
@@ -275,7 +275,7 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
           {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
         </nav>
         {/* sign out: in the side column, well away from "Delete account" */}
-        <button type="button" className="rw-btn line ac-out2" onClick={() => sb?.auth.signOut()}>{t.out}</button>
+        <button type="button" className="rw-btn line ac-out2" onClick={() => sb.auth.signOut()}>{t.out}</button>
       </aside></div>
       {sure && createPortal( // on the page itself, not inside the account column (which would hold it in place)
         <div className="acx-wrap" onClick={notSure}>

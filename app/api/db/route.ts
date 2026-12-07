@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { getPapersByIds } from "@/lib/data";
 import { RPCS, TABLES, type Spec } from "@/lib/db/spec";
-import { CORE_ON, CORE_TABLES, coreRpc, d1For, hasCoreRpc } from "@/lib/coreDb";
+import { CORE_TABLES, coreRpc, d1For, hasCoreRpc } from "@/lib/coreDb";
 import { isAdminRole, isStaff, who } from "@/lib/whoServer";
 import { publicError } from "@/lib/publicError";
 
-// Runs a browser's database request (lib/db/client.ts) as that signed-in person: the same access rules apply as
-// when the browser talked to Supabase directly. Catalogue / paper tables live on Cloudflare D1 now: for those the same
-// access rules are checked here (team roles), and the activity log / notifications are written as the database did.
-// Who may do what on D1 (same as the Supabase rules were):
+// Runs a browser's database request (lib/db/client.ts) as that signed-in person, on Cloudflare D1: the access rules
+// are checked here (team roles), and the activity log / notifications are written as the change is made.
+// Who may do what:
 //   everyone: read active categories / universities / courses / subjects, exam notes, published papers in the catalogue
 //   team (any role): read everything; add universities, courses, subjects, papers, Inbox items; change papers and Inbox
 //   owner / admin: everything (including deleting, sections, exam notes, sources) and the search log
@@ -30,7 +29,7 @@ export async function POST(req: Request) {
       if (s.rpc === "search_summary" && !isAdminRole(w)) return out({ data: [], error: null });
       return out(await coreRpc(s.rpc, s.args || {}, w?.uid || null));
     }
-    if (s.table && CORE_ON && CORE_TABLES.has(s.table)) {
+    if (s.table && CORE_TABLES.has(s.table)) {
       if (!TABLES.has(s.table)) return bad("Unknown table");
       for (const f of s.filters || []) if (!COL.test(f.col)) return bad("Bad column");
       for (const o of s.order || []) if (!COL.test(o.col)) return bad("Bad column");

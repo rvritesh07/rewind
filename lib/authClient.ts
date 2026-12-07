@@ -104,3 +104,7 @@ export const auth = {
   async signInWithOAuth(_o: unknown) { void _o; return { data: {}, error: { message: "Google sign-in didn't load. Check your connection and try the Google button again." } }; },
   async signOut() { await start(); set(null, "SIGNED_OUT"); return { error: null }; },
 };
+
+/** What the sign-in screens are handed: `client.auth` is the sign-in above. */
+export const client = { auth };
+export type AuthClient = typeof client;

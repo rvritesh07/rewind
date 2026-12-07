@@ -2,7 +2,7 @@ import "server-only";
 // "Original (clean scan)": the uploaded pages, cleaned like a scanner app would — straightened, background
 // whitened, text darkened, greyscale and compressed (~100 KB a page). Only made for papers that have figures,
 // so the exact printed diagrams are always one tap away.
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import type { ScanPage } from "./types";
 import { saveFigure } from "../r2";
 
@@ -72,7 +72,7 @@ export async function cleanPage(buf: Buffer): Promise<{ data: Buffer; w: number;
   return { data, w: info.width, h: info.height };
 }
 
-export async function makeScan(sb: SupabaseClient, images: Array<{ data: string }>): Promise<ScanPage[]> {
+export async function makeScan(sb: Db, images: Array<{ data: string }>): Promise<ScanPage[]> {
   void sb;
   const year = new Date().getFullYear(); const id = crypto.randomUUID();
   const pages = await Promise.all(images.map(async (im, i) => {

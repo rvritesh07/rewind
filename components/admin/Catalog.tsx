@@ -1,12 +1,12 @@
 "use client";
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { KINDS, LEVELS, Msg, fetchAll, label, nul, type Body, type Cat, type Program, type Subject } from "./shared";
 
 // Three linked columns: Boards/Universities/Exams → Classes/Courses → Subjects. Everything is a database row.
 export default function Catalog() {
-  const sb = supabase()!;
+  const sb = client;
   const [cats, setCats] = useState<Cat[]>([]);
   const [bodies, setBodies] = useState<Body[]>([]);
   const [programs, setPrograms] = useState<Program[]>([]);

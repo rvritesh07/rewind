@@ -10,7 +10,7 @@
 // --dry: decides but changes nothing; the decisions go to ai-review-report.json either way. SAMPLE=1 picks Inbox papers at random
 // (for a dry run that shows a mix of websites).
 import { writeFileSync } from "node:fs";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { coreClient } from "../lib/coreDb";
 import { d1All, d1JobStop, d1One } from "../lib/d1";
 import { pdfLines } from "../lib/rebuild/extract";
@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const DRY = args.includes("--dry");
 const MAX = Number(args.find((a) => /^\d+$/.test(a)) || 200);
 const deadline = Date.now() + 45 * 60_000;
-const sb: SupabaseClient = coreClient(null); // the D1 tables, through the same client the site uses
+const sb: Db = coreClient(null); // the D1 tables, through the same client the site uses
 
 type Item = { id: string; source_id: string | null; url: string; link_text: string | null; row_text: string | null; heading: string | null; reason: string | null;
   suggested: string; file_path: string | null; file_size: number | null; content: string | null; uploaded_by: string | null; created_at: string };

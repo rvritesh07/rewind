@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { getBinary, getText } from "./fetcher";
 import { r2Delete, r2Put, r2Signed } from "../r2";
 
@@ -92,7 +92,7 @@ async function readStaged(job: string, count: number) {
 }
 
 /** The chosen pages → one PDF (each page the site's image, unchanged) → filed as a paper. */
-export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; staged?: { job: string; count: number }; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string; tag?: string }) {
+export async function imagesToPaper(sb: Db, b: { urls: string[]; staged?: { job: string; count: number }; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string; tag?: string }) {
   if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
   if (!(Number.isInteger(b.year) && b.year >= 1990 && b.year <= new Date().getFullYear())) throw new Error("bad year");
   const { data: subj } = await sb.from("subjects").select("id").eq("id", b.subject_id).maybeSingle();
@@ -121,7 +121,7 @@ export async function imagesToPaper(sb: SupabaseClient, b: { urls: string[]; sta
 /** Pages that carry the site's mark (watermark, link, its own typed copy): only the questions are kept — the AI reader
  *  retypes them from the page images (diagrams cut out of the pages), credited to the source. Published only when the
  *  result passes the same quality bar as other retyped papers; otherwise nothing is saved and the reason is returned. */
-export async function imagesRetype(sb: SupabaseClient, b: { chunk?: number; staged: { job: string; count: number }; subject_id: string; year: number; variant: string; sourceUrl: string; sourceName: string }) {
+export async function imagesRetype(sb: Db, b: { chunk?: number; staged: { job: string; count: number }; subject_id: string; year: number; variant: string; sourceUrl: string; sourceName: string }) {
   const { readWithAI, aiEnabled } = await import("../rebuild/ai");
   const { scoreContent } = await import("../rebuild/parse");
   const { cropFigures, missingFigures } = await import("../rebuild/figures");
@@ -192,7 +192,7 @@ export async function selfstudysFetch(page: string) {
 
 /** A PDF already in the browser-run folder → filed as a paper (third-party copy, only when its pages are clean).
  *  from/to (1-based) leave out the site's own pages; the paper's pages themselves are not changed. */
-export async function storedToPaper(sb: SupabaseClient, b: { path: string; from?: number; to?: number; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string }) {
+export async function storedToPaper(sb: Db, b: { path: string; from?: number; to?: number; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; name?: string }) {
   if (!/^r2\/auto\/relay\/[a-z0-9/_\-.]+\.pdf$/i.test(b.path)) throw new Error("file is not in the browser-run folder");
   if (!/^https:\/\//.test(b.sourceUrl)) throw new Error("source address missing");
   if (!(Number.isInteger(b.year) && b.year >= 1990 && b.year <= new Date().getFullYear())) throw new Error("bad year");
@@ -217,7 +217,7 @@ export async function storedToPaper(sb: SupabaseClient, b: { path: string; from?
 }
 
 /** A paper retyped by hand (questions only, no answers): checked like other retyped papers, then filed as third-party. */
-export async function contentToPaper(sb: SupabaseClient, b: { content: import("../rebuild/types").PaperContent; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; dryRun?: boolean }) {
+export async function contentToPaper(sb: Db, b: { content: import("../rebuild/types").PaperContent; subject_id: string; year: number; variant: string; language: string; sourceUrl: string; dryRun?: boolean }) {
   const { scoreContent } = await import("../rebuild/parse");
   const c = b.content;
   if (!c || c.v !== 1 || !Array.isArray(c.sections) || !c.sections.length) throw new Error("content missing");

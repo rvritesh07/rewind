@@ -1,8 +1,8 @@
 "use client";
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { supabase, isConfigured } from "@/lib/supabase";
+import type { AuthSession as Session } from "@/lib/authClient";
+import { client } from "@/lib/authClient";
 import { Sources } from "./admin/Crawler";
 import { AddPapers, CatalogHub, InboxHub } from "./admin/Hubs";
 import Activity from "./admin/Activity";
@@ -32,7 +32,7 @@ const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "upload"], reviewer
 const allowed = (role: string | null, t: Tab) => !!role && (!LIMITED[role] || LIMITED[role].includes(t));
 
 export default function AdminApp() {
-  const sb = supabase();
+  const sb = client;
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<string | null | undefined>(undefined); // undefined = checking
   const isAdmin = role === undefined ? null : !!role;
@@ -68,14 +68,14 @@ export default function AdminApp() {
   // other parts of admin can send you to a tab ("Add it in the Catalog")
   useEffect(() => { const go = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (isTab(t)) setTab(t); }; addEventListener("rw:admin-tab", go); return () => removeEventListener("rw:admin-tab", go); }, [setTab]);
   useEffect(() => {
-    if (!sb) return;
+   
     sb.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, [sb]);
   const [counts, setCounts] = useState<{ inbox: number; requests: number; split: number }>({ inbox: 0, requests: 0, split: 0 });
   useEffect(() => {
-    if (!sb || !isAdmin) return;
+    if (!isAdmin) return;
     const count = async () => {
       const [a, b, c] = await Promise.all([
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
@@ -91,10 +91,9 @@ export default function AdminApp() {
     addEventListener("focus", tick); addEventListener("rw:inbox", now);
     return () => { clearInterval(t); removeEventListener("focus", tick); removeEventListener("rw:inbox", now); };
   }, [sb, isAdmin, tab]);
-  useEffect(() => { if (!sb || !session) { setRole(undefined); return; } db.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
+  useEffect(() => { if (!session) { setRole(undefined); return; } db.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
   useEffect(() => { if (role && !allowed(role, tab)) setTab("inbox"); }, [role, tab, setTab]);
 
-  if (!isConfigured || !sb) return <main className="wrap admin"><div className="panel"><h1 style={{ fontSize: "1.6rem" }}>Connect Supabase first</h1><p className="hint">Add the environment variables from the README, then reload.</p></div></main>;
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;
   const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
@@ -128,6 +127,6 @@ export default function AdminApp() {
 }
 
 function Login() {
-  const sb = supabase()!;
+  const sb = client;
   return <main className="si-page"><SignInFlow sb={sb} admin redirect="/admin" /></main>;
 }

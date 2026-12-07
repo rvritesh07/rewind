@@ -1,7 +1,7 @@
 import { r2Get, r2On } from "@/lib/r2";
 import { UUID } from "@/lib/util";
 
-// A subject's question file (lib/questions Shard), built by the "Question index" GitHub job. Kept by Vercel's CDN for a
+// A subject's question file (lib/questions Shard), built by the "Question index" GitHub job. Kept by Cloudflare's CDN for a
 // day, so each subject's file is read from R2 about once a day however many students open it. No database reads.
 export const dynamic = "force-dynamic";
 export async function GET(_: Request, props: { params: Promise<{ subject: string }> }) {

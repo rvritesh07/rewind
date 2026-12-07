@@ -1,7 +1,7 @@
 import "server-only";
 // Cuts the figures the AI located out of the page images and stores them, so the retyped paper shows the real diagrams.
 import type { Figure, PaperContent } from "./types";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Db } from "@/lib/coreDb";
 import { saveFigure } from "../r2";
 
 
@@ -19,7 +19,7 @@ function allFigureLists(c: PaperContent): Figure[][] {
 export const missingFigures = (c: PaperContent | null | undefined) =>
   !!c && c.sections.some((s) => s.questions.some((q) => q.figure && !(q.figures || []).some((f) => f.src)));
 
-export async function cropFigures(sb: SupabaseClient, c: PaperContent, images: Array<{ mime: string; data: string }>): Promise<number> {
+export async function cropFigures(sb: Db, c: PaperContent, images: Array<{ mime: string; data: string }>): Promise<number> {
   const lists = allFigureLists(c); if (!lists.length || !images.length) return 0;
   const sharp = (await import("sharp")).default;
   void sb;
@@ -183,7 +183,7 @@ export async function locateFigures(images: Array<{ data: string }>, ai: Array<{
 // One call for server-side papers (crawler, backfill): PDF bytes → page images → find each diagram → place it under its
 // question → cut it out. The whole source PDF is never stored — only the diagrams that belong to the questions.
 // useAI=false (AI quota used up) still works: drawings found on the pages go, in reading order, to the questions marked as having one.
-export async function cutFiguresFromPdf(sb: SupabaseClient, c: PaperContent, bytes: Uint8Array, opts: { useAI?: boolean; budgetMs?: number } = {}): Promise<{ cut: number; log: string }> {
+export async function cutFiguresFromPdf(sb: Db, c: PaperContent, bytes: Uint8Array, opts: { useAI?: boolean; budgetMs?: number } = {}): Promise<{ cut: number; log: string }> {
   const log: string[] = [];
   if (!hasFigureHints(c)) return { cut: 0, log: "no figure questions" };
   const { pdfToImages } = await import("./render");

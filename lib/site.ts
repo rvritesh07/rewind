@@ -23,7 +23,7 @@ export const PLUS_ON = process.env.NEXT_PUBLIC_PLUS === "on";
 export const CURRENT_YEAR = new Date().getFullYear();
 export const YEARS_BACK = 10;
 
-// Donations. Set in Vercel (plain env vars, not secrets — they're shown on the page anyway):
+// Donations. Set in the deploy workflow or wrangler.jsonc vars (plain env vars, not secrets — they're shown on the page anyway):
 //   NEXT_PUBLIC_UPI_ID      e.g. yourname@okaxis  (GPay / PhonePe / Paytm, for students in India)
 //   NEXT_PUBLIC_PAYPAL_ME   e.g. yourname          (paypal.me/yourname, for supporters abroad)
 export const DONATE = {

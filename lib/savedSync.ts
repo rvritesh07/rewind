@@ -3,7 +3,7 @@
 // source of truth: device saves are merged in ONCE, at the moment of signing in on that device. After that the
 // device only mirrors the account, so a paper removed on the phone stays removed on the laptop too (before, every
 // page load re-uploaded the device list and brought removed papers back).
-import { supabase, isConfigured } from "./supabase";
+import { client } from "@/lib/authClient";
 
 const KEY = "rw.saved";
 const OWNER = "rw.saved.owner"; // which account this device's list already mirrors
@@ -19,7 +19,7 @@ let userId: string | null = null;
 // the account's list lives on our server (Cloudflare D1): app/api/saved
 async function api(body: object): Promise<{ ids?: string[]; error?: string } | null> {
   try {
-    const tok = (await supabase()?.auth.getSession())?.data.session?.access_token; if (!tok) return null;
+    const tok = (await client.auth.getSession())?.data.session?.access_token; if (!tok) return null;
     const r = await fetch("/api/saved", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` }, body: JSON.stringify(body) });
     return await r.json();
   } catch { return null; }
@@ -30,7 +30,7 @@ let lastPull = 0;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function pull(merge: boolean) {
-  const sb = supabase(); if (!sb || !userId) return;
+  const sb = client; if (!userId) return;
   const uid = userId; const at = edits; lastPull = Date.now();
   const pend = readPend();
   for (const [id, on] of Object.entries(pend)) if (!on) { const x = await api({ id, on: false }); if (!x || x.error) return; } // still unreachable: the phone's list stays as it is
@@ -43,8 +43,8 @@ async function pull(merge: boolean) {
 }
 
 export function startSync() {
-  if (started || !isConfigured || typeof window === "undefined") return; started = true;
-  const sb = supabase(); if (!sb) return;
+  if (started || typeof window === "undefined") return; started = true;
+  const sb = client;
   sb.auth.onAuthStateChange((event, session) => {
     const uid = session?.user?.id || null;
     if (uid && uid !== userId) {
@@ -67,7 +67,7 @@ export function currentUser() { return userId; }
 export async function toggleSaved(id: string) {
   const cur = readSaved(); const on = cur.includes(id); edits++;
   writeSaved(on ? cur.filter((x) => x !== id) : [id, ...cur]);
-  const sb = supabase(); if (!sb || !userId) return;
+  const sb = client; if (!userId) return;
   const res = await api({ id, on: !on });
   if (!res || res.error) { const p = readPend(); p[id] = !on; writePend(p); } // kept on the phone; sent to the account on the next pull
 }

@@ -180,7 +180,7 @@ export async function readWithAI(input: AIInput, budgetMs = 240_000, onText?: (t
 
 // Health check for the admin: is the key set, which models does it see, and how long does one answer take?
 export async function aiCheck(opt: { model?: string; long?: boolean } = {}) {
-  const key = KEY(); if (!key) return { configured: false, ok: false, error: "No key found. Add GEMINI_API_KEY (or rewind_API_Key) in Vercel → Settings → Environment Variables, then redeploy." };
+  const key = KEY(); if (!key) return { configured: false, ok: false, error: "No key found. Add GEMINI_API_KEY (or rewind_API_Key) as a secret on the Cloudflare worker (wrangler secret put), then redeploy." };
   const H = { "content-type": "application/json", "x-goog-api-key": key };
   let models: string[] = [];
   try { const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: H, cache: "no-store" }); const j = await r.json(); models = (j.models || []).map((m: { name: string }) => m.name.replace("models/", "")).filter((n: string) => /flash/.test(n)); } catch { /* ignore */ }

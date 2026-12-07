@@ -3,7 +3,7 @@
 // next thing that email needs — its password, "use Google", or a name + password for a new account. Email codes
 // (confirm, sign in, password reset) and "set a new password" live here too. Used on /account and on /admin.
 import { useEffect, useRef, useState } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthClient } from "@/lib/authClient";
 import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
@@ -56,7 +56,7 @@ function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >
 const MAIL: Array<[RegExp, string, string]> = [[/@(gmail|googlemail)\.com$/i, "Gmail", "https://mail.google.com/mail/u/0/#search/rewind"], [/@(outlook|hotmail|live)\./i, "Outlook", "https://outlook.live.com/mail/"], [/@yahoo\./i, "Yahoo Mail", "https://mail.yahoo.com/"]];
 
 export default function SignInFlow({ sb, lang = "en", google = true, redirect = "/account", admin = false, reset = false, intent: startIntent = "signin", change, onEdgeMsg, onDone }: {
-  sb: SupabaseClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; intent?: "signin" | "signup";
+  sb: AuthClient; lang?: Lang; google?: boolean; redirect?: string; admin?: boolean; reset?: boolean; intent?: "signin" | "signup";
   change?: string; // a signed-in student changing their password: their email, straight to "send a code"
   onEdgeMsg?: string; onDone?: () => void;
 }) {

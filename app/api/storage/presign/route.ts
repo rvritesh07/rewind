@@ -3,7 +3,7 @@ import { r2On, r2Signed, R2_PREFIX } from "@/lib/r2";
 import { isStaffRequest } from "@/lib/storageAuth";
 
 export const dynamic = "force-dynamic";
-// Returns a 10-minute upload link to R2 for admins and server jobs. {fallback:true} = R2 not set up, use Supabase Storage.
+// Returns a 10-minute upload link to R2 for admins and server jobs. {fallback:true} = R2 is not set up here (local dev without keys).
 export async function POST(req: Request) {
   if (!(await isStaffRequest(req))) return NextResponse.json({ error: "Not allowed" }, { status: 403 });
   if (!r2On()) return NextResponse.json({ fallback: true });

@@ -11,15 +11,7 @@ const nextConfig = {
   // the heavy container (heavy/Dockerfile) runs the same app as a plain Node server
   ...(process.env.STANDALONE ? { output: "standalone" } : {}),
   experimental: { staleTimes: { dynamic: 120 }, scrollRestoration: true },
-  // the home scene's files: browsers and Vercel's CDN keep them for a day and refresh quietly in the background for a week
-  // On Cloudflare (HEAVY_URL set at build): routes that need MuPDF or sharp, which only run on Vercel's Node, are passed
-  // to the Vercel copy of the site. They're the rare ones: paper uploads, Revi on your own paper, the admin tools.
-  async rewrites() {
-    const heavy = process.env.HEAVY_URL?.replace(/\/$/, "");
-    if (!heavy) return [];
-    const paths = ["/api/upload", "/api/ai/upload", "/api/admin/bundle", "/api/admin/crawl", "/api/admin/retype", "/api/cron/crawl"];
-    return { beforeFiles: paths.map((p) => ({ source: p, destination: heavy + p })) };
-  },
+  // the home scene's files: browsers and Cloudflare's CDN keep them for a day and refresh quietly in the background for a week
   async headers() {
     // basic protection on every page: no embedding in other sites, no MIME guessing, only the origin sent to other sites,
     // no camera/mic/location for anything we embed

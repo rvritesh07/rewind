@@ -5,7 +5,7 @@
 // puts the PDF in our storage and asks the server to file it with the source's rules. Nothing here runs on its own:
 // it needs the signed-in admin and the site tab that opened it.
 import { useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 
 type Job = { source: string; match?: string; tag?: string; label?: string };
 type Msg = { relay: true; id?: string; ok?: boolean; error?: string; ready?: boolean; buf?: ArrayBuffer; html?: string; url?: string };
@@ -42,7 +42,7 @@ export default function RelayRunner() {
       const id = `q${++n}`; waiting.set(id, { res, rej }); opener.postMessage({ relay: true, id, cmd, url }, site);
       setTimeout(() => { if (waiting.delete(id)) rej(new Error("timeout")); }, ms);
     });
-    const token = async () => (await supabase()?.auth.getSession())?.data.session?.access_token || "";
+    const token = async () => (await client.auth.getSession())?.data.session?.access_token || "";
     const api = async (body: object) => {
       const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${await token()}` }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`); return j;

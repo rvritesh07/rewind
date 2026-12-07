@@ -1,7 +1,7 @@
 import { FIG_PREFIX, r2Get, r2On } from "@/lib/r2";
 
 // Diagrams and clean scans inside retyped papers (stored on R2 under figures/). Public, and never change once saved,
-// so browsers and Vercel's cache keep them for a year — R2 is read about once per picture.
+// so browsers and Cloudflare's cache keep them for a year — R2 is read about once per picture.
 export const dynamic = "force-dynamic";
 const TYPES: Record<string, string> = { webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png" };
 export async function GET(_req: Request, props: { params: Promise<{ p: string[] }> }) {

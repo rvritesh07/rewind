@@ -1,13 +1,13 @@
 // The Cloudflare entry for rewindpyq.com: the OpenNext site, plus the "heavy" routes (paper uploads, Revi on a
 // student's own paper, the admin crawler tools) that need MuPDF and sharp. Those can't run on Workers: with
 // HEAVY_VIA = "container" they go to the rewind-heavy container (workers/heavy), passing the site's own settings and
-// secrets along; anything else leaves them on the Vercel copy (next.config.mjs rewrites).
+// secrets along.
 // @ts-ignore: made by `opennextjs-cloudflare build`
 import site from "../../.open-next/worker.js";
 
 type Front = { serve(req: Request, vars: Record<string, string>): Promise<Response> };
 type Env = Record<string, unknown> & { HEAVY_APP: Front; HEAVY_VIA?: string };
-const HEAVY = /^\/api\/(upload|ai\/upload|admin\/bundle|admin\/crawl|admin\/retype|cron\/crawl)(\/|$)/;
+const HEAVY = /^\/api\/(upload|ai\/upload|admin\/bundle|admin\/crawl|admin\/retype)(\/|$)/;
 
 // a paper card's picture that hasn't been drawn yet: the container draws it now (app/api/thumb-draw) instead of the card
 // waiting for the next GitHub run

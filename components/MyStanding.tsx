@@ -4,7 +4,7 @@ import { db } from "@/lib/db/client";
 import BadgeIcon from "./BadgeIcon";
 import { useEffect, useState } from "react";
 import Link from "@/components/Link";
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { badgeFor, nextBadge, type MyStats, type Period } from "@/lib/leaderboard";
 import type { Lang } from "@/lib/i18n";
 
@@ -13,7 +13,7 @@ export default function MyStanding({ lang, period, signedIn = false }: { lang: L
   const hi = lang === "hi";
   const [st, setSt] = useState<MyStats | null | undefined>(undefined); // undefined = loading, null = signed out
   useEffect(() => {
-    const sb = supabase(); if (!sb) { setSt(null); return; }
+    const sb = client;
     let live = true;
     const load = async () => {
       const { data: u } = await sb.auth.getUser(); if (!u.user) { if (live) setSt(null); return; }

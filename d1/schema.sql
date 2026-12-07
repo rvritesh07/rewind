@@ -1,4 +1,4 @@
--- Rewind on Cloudflare D1 (SQLite). Same tables, columns and keys as the Supabase (Postgres) database, so every row
+-- Rewind on Cloudflare D1 (SQLite). Same tables, columns and keys as the old Postgres database it was copied from, so every row
 -- copies across unchanged: uuids and timestamps are text (ISO 8601), true/false are 1/0, JSON is text.
 PRAGMA foreign_keys = OFF;
 CREATE TABLE IF NOT EXISTS categories (id TEXT PRIMARY KEY, name TEXT NOT NULL, name_hi TEXT, sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
@@ -41,7 +41,7 @@ CREATE INDEX IF NOT EXISTS requests_status ON paper_requests(status, created_at)
 CREATE INDEX IF NOT EXISTS requests_user ON paper_requests(user_id, created_at);
 CREATE INDEX IF NOT EXISTS search_log_time ON search_log(created_at);
 
--- The same "paper catalog" the site reads in Supabase: every paper with its subject, course, board and category,
+-- The "paper catalog" the site reads: every paper with its subject, course, board and category,
 -- only where all of them are switched on, plus one lowercase "search" text to match against.
 DROP VIEW IF EXISTS paper_catalog;
 CREATE VIEW paper_catalog AS SELECT p.id, p.year, p.variant, p.language, p.memory_based, p.has_solutions, p.file_path, p.file_size, p.downloads, p.published, p.created_at,

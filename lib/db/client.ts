@@ -1,7 +1,7 @@
 "use client";
 // The browser's way to the database: the same chained style as supabase-js (db.from("papers").select("*").eq(...)),
 // but every request goes through our server (app/api/db), signed in as the student. Awaiting a query runs it.
-import { supabase } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import type { Filter, Result, Spec } from "./spec";
 
 // requests in flight, for the admin panel's activity bar ("rw:db" events); a write also says which table changed
@@ -17,7 +17,7 @@ async function run<T>(s: Spec): Promise<Result<T>> {
 }
 async function send<T>(s: Spec): Promise<Result<T>> {
   try {
-    const tok = (await supabase()?.auth.getSession())?.data.session?.access_token;
+    const tok = (await client.auth.getSession())?.data.session?.access_token;
     const r = await fetch("/api/db", { method: "POST", headers: { "content-type": "application/json", ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: JSON.stringify(s) });
     const j = (await r.json().catch(() => null)) as Result<T> | null;
     return j || { data: null, error: { message: `HTTP ${r.status}` } };

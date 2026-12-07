@@ -1,5 +1,5 @@
 // Draws the card picture (the top of the first page) for every published paper that has a file, and keeps it on R2 as
-// r2/thumbs/<id>.jpg for /api/thumb. Runs on GitHub Actions so Vercel never spends CPU drawing. Only papers not drawn
+// r2/thumbs/<id>.jpg for /api/thumb. Runs on GitHub Actions so the site never spends CPU drawing. Only papers not drawn
 // yet (r2/thumbs/manifest.json lists the done ones), within a time budget; the rest next run.
 //   DATA_SYNC_KEY=… node --conditions=react-server --import tsx scripts/thumbs.ts [minutes]
 import { d1All } from "../lib/d1";

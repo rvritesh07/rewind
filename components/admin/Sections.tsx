@@ -2,7 +2,7 @@
 import { db } from "@/lib/db/client";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import readXlsxFile from "read-excel-file";
-import { supabase, BUCKET } from "@/lib/supabase";
+import { client } from "@/lib/authClient";
 import { uploadPaperFile, removePaperFiles } from "@/lib/clientFiles";
 import { slug, fmtSize } from "@/lib/util";
 import { CURRENT_YEAR, YEARS_BACK } from "@/lib/site";
@@ -26,7 +26,7 @@ function CatRow({ c, onSave }: { c: Cat; onSave: (patch: Partial<Cat>) => Promis
   );
 }
 export function Categories() {
-  const sb = supabase()!; const [rows, setRows] = useState<Cat[]>([]); const [msg, setMsg] = useState<M>(null);
+  const sb = client; const [rows, setRows] = useState<Cat[]>([]); const [msg, setMsg] = useState<M>(null);
   const load = useCallback(() => { fetchAll<Cat>(sb, "categories", "*", "sort").then(setRows).catch((e) => setMsg({ ok: false, t: e.message })); }, [sb]);
   useEffect(load, [load]);
   const add = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -58,7 +58,7 @@ export function Categories() {
 
 /* ---------------- Exam notes ---------------- */
 export function Notes() {
-  const sb = supabase()!; const [bodies, setBodies] = useState<Body[]>([]); const [cats, setCats] = useState<Cat[]>([]); const [rows, setRows] = useState<{ id: string; body_id: string; year: number; note: string; note_hi: string | null }[]>([]); const [msg, setMsg] = useState<M>(null);
+  const sb = client; const [bodies, setBodies] = useState<Body[]>([]); const [cats, setCats] = useState<Cat[]>([]); const [rows, setRows] = useState<{ id: string; body_id: string; year: number; note: string; note_hi: string | null }[]>([]); const [msg, setMsg] = useState<M>(null);
   const [find, setFind] = useState(""); const [bq, setBq] = useState(""); const [body, setBody] = useState(""); const [confirm, setConfirm] = useState<string | null>(null);
   const years = Array.from({ length: YEARS_BACK + 6 }, (_, i) => CURRENT_YEAR - i);
   const load = useCallback(async () => { try { setBodies(await fetchAll<Body>(sb, "bodies")); setCats(await fetchAll<Cat>(sb, "categories", "*", "sort")); setRows(await fetchAll(sb, "exam_notes", "*", "year")); } catch (e) { setMsg({ ok: false, t: (e as Error).message }); } }, [sb]);
@@ -112,7 +112,7 @@ const EXAMPLES: Record<string, string> = {
 const NEEDED: Record<string, string[]> = { bodies: ["category_id", "name"], programs: ["body", "name"], subjects: ["body", "program", "name"] };
 type Pending = { title: string; count: number; head: string[]; sample: string[][]; note?: string; run: () => Promise<void> };
 export function Importer() {
-  const sb = supabase()!; const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
+  const sb = client; const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
   const [cats, setCats] = useState<Cat[]>([]); const [aisheCat, setAisheCat] = useState("");
   useEffect(() => { fetchAll<Cat>(sb, "categories", "*", "sort").then((c) => { setCats(c); setAisheCat(c.find((x) => /univ/i.test(x.id + x.name))?.id || c[0]?.id || ""); }); }, [sb]);
 
@@ -267,7 +267,7 @@ const norm = (t: string) => t.toLowerCase().replace(/\.pdf\b/g, " ").replace(/[^
 const isSetCode = (stem: string) => /^[\d\s\-_./()a-z]{0,3}[\d][\d\-_./]*[a-z]?$/i.test(stem.trim()) || /^set\b/i.test(stem.trim());
 const MAX = 25 * 1024 * 1024;
 export function Uploader({ initial }: { initial?: File[] } = {}) {
-  const sb = supabase()!;
+  const sb = client;
   const [cats, setCats] = useState<Cat[]>([]); const [bodies, setBodies] = useState<Body[]>([]); const [programs, setPrograms] = useState<Program[]>([]); const [subjects, setSubjects] = useState<Subject[]>([]);
   const [cat, setCat] = useState(""); const [bodyQ, setBodyQ] = useState(""); const [body, setBody] = useState(""); const [program, setProgram] = useState("");
   const [variant, setVariant] = useState("Main exam"); const [language, setLanguage] = useState("English"); const [memory, setMemory] = useState(false); const [solutions, setSolutions] = useState(false);
@@ -406,7 +406,7 @@ export function Uploader({ initial }: { initial?: File[] } = {}) {
 type Row = { id: string; year: number; variant: string; language: string; published: boolean; file_path: string | null; has_content: boolean; body_id: string; body_short: string; program_id: string; program: string; subject_id: string; subject: string; created_at: string };
 const MPAGE = 50;
 export function Manager() {
-  const sb = supabase()!; const [rows, setRows] = useState<Row[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
+  const sb = client; const [rows, setRows] = useState<Row[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
   const [q, setQ] = useState(""); const [body, setBody] = useState(""); const [year, setYear] = useState(""); const [live, setLive] = useState(""); const [sort, setSort] = useState("new"); const [page, setPage] = useState(0);
   const [bodies, setBodies] = useState<Body[]>([]); const [open, setOpen] = useState<string | null>(null);
   const years = Array.from({ length: YEARS_BACK + 12 }, (_, i) => CURRENT_YEAR - i);
@@ -457,7 +457,7 @@ export function Manager() {
 // Fix a paper's details in place: subject (within its course), year, session, language. Deleting lives here too,
 // away from the everyday buttons.
 function PaperEdit({ r, onDone, onError }: { r: Row; onDone: (msg: string, gone?: boolean) => void; onError: (msg: string) => void }) {
-  const sb = supabase()!; const [subjects, setSubjects] = useState<Subject[]>([]);
+  const sb = client; const [subjects, setSubjects] = useState<Subject[]>([]);
   const [subject, setSubject] = useState(r.subject_id); const [year, setYear] = useState(String(r.year)); const [variant, setVariant] = useState(r.variant); const [language, setLanguage] = useState(r.language);
   const [busy, setBusy] = useState(false); const [sure, setSure] = useState(false);
   useEffect(() => { db.from("subjects").select("*").eq("program_id", r.program_id).order("name").then(({ data }) => setSubjects((data || []) as Subject[])); }, [sb, r.program_id]);
