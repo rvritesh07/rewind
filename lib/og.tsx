@@ -28,6 +28,18 @@ export function Brand({ size = 44, color = "#FFFFFF" }: { size?: number; color?:
   );
 }
 
+/** "Follow @rewindpyq on Instagram", with the camera glyph drawn in one colour. */
+export function Insta({ size = 24 }: { size?: number }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: Math.round(size * 0.45), fontSize: size, fontWeight: 500, color: C.ink }}>
+      <svg width={size * 1.25} height={size * 1.25} viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth="2" strokeLinecap="round">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" /><circle cx="12" cy="12" r="4.3" /><circle cx="17.4" cy="6.6" r="0.6" fill={C.ink} />
+      </svg>
+      <span style={{ display: "flex", gap: "0.28em" }}><span>Follow</span><b style={{ fontWeight: 700 }}>@rewindpyq</b><span>on Instagram</span></span>
+    </div>
+  );
+}
+
 type Img = { input: (s: ReadableStream) => { output: (o: { format: string; quality?: number }) => Promise<{ response: () => Response }> } };
 const imagesBinding = () => (globalThis as unknown as Record<symbol, { env?: { IMAGES?: Img } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.IMAGES;
 /** Render and hand back as a small JPEG (a paper's real first page is a photo, heavy as PNG): made by sharp (Vercel,

@@ -1,4 +1,4 @@
-import { Brand, C, jpeg, OG, Page, Sheet } from "@/lib/og";
+import { Brand, C, Insta, jpeg, OG, Page, Sheet } from "@/lib/og";
 
 // Preview picture for links to the site itself (the menu's "Share Rewind", or anyone pasting the address): the home
 // page's hero in small — the headline on the yellow panel, papers rising from its foot.
@@ -21,6 +21,7 @@ export default async function Image() {
         <Brand size={40} color={C.ink} />
         <div style={{ display: "flex", marginTop: 44, fontSize: 70, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2.5, textAlign: "center" }}>Every PYQ paper, in one place.</div>
         <div style={{ display: "flex", marginTop: 18, fontSize: 26, fontWeight: 500, color: C.ink2 }}>Boards · Entrance exams · Universities · Govt jobs. Free.</div>
+        <div style={{ display: "flex", marginTop: 26 }}><Insta size={22} /></div>
       </div>
     </Page>,
   );

@@ -1,7 +1,7 @@
 import { getPaper } from "@/lib/data";
 import { bodyLabel, bodyProgram, seal } from "@/lib/util";
 import { r2On, r2Signed } from "@/lib/r2";
-import { Brand, C, Cover, img, jpeg, OG, Page } from "@/lib/og";
+import { Brand, C, Cover, img, Insta, jpeg, OG, Page } from "@/lib/og";
 
 // The picture WhatsApp / Telegram show when a paper link is shared: the paper's name on the left, and on the right its
 // card as the home page's hero draws it (the real top of page 1, or its header set in type when there's no picture yet).
@@ -39,6 +39,7 @@ export default async function Image({ params }: { params: { id: string } }) {
         <div style={{ display: "flex", marginTop: 12, fontSize: big, fontWeight: 700, lineHeight: 1.04, letterSpacing: -2 }}>{subject.slice(0, 80)}</div>
         {when && <div style={{ display: "flex", marginTop: 12, fontSize: 32, fontWeight: 500, color: C.ink2 }}>{when}</div>}
       </div>
+      <div style={{ display: "flex", position: "absolute", left: 72, bottom: 56 }}><Insta size={24} /></div>
     </Page>,
   );
 }
