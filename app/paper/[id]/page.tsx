@@ -21,7 +21,7 @@ import PaperFeedback from "@/components/PaperFeedback";
 import DownloadPdf from "@/components/DownloadPdf";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
-import { bodyLabel, bodyProgram, classLabel, fmtSize, fullAndShort, loc, paperTitle, shortOf, slug } from "@/lib/util";
+import { bodyLabel, bodyProgram, classLabel, fmtSize, fullAndShort, loc, paperTitle, seal, shortOf, slug } from "@/lib/util";
 import { SITE, donateOn } from "@/lib/site";
 import { paperQuestions } from "@/lib/paperText";
 import { listPaths } from "@/lib/listPath";
@@ -111,7 +111,7 @@ export default async function PaperPage(
       <div className="rw-phead"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[shortOf(p) || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
         {uploader && <p className="rw-upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div>
         <ShareButton data={share} hi={hi} className="rw-round" label={hi ? "शेयर करें" : "Share this paper"}>{SHR}</ShareButton></div>
-      <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} b={p.body_id} g={p.program_id} l={classLabel(p.body_short || p.body, loc(lang, p.program, p.program_hi))} />
+      <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} b={p.body_id} g={p.program_id} l={classLabel(seal(p.body_short || p.body, 12), loc(lang, p.program, p.program_hi))} />
       {(older || newer) && <nav className="rw-ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
         {older && <Link className="rw-chip" href={`/paper/${older.id}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link>}
         {newer && <Link className="rw-chip" href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link>}

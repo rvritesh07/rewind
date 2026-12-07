@@ -4,7 +4,7 @@ import { RecentStrip } from "@/components/RecentStrip";
 import Link from "@/components/Link";
 import { getFacetsPacked, popularSubjects, searchPapers } from "@/lib/data";
 import type { Paper } from "@/lib/types";
-import { classLabel, loc } from "@/lib/util";
+import { classLabel, loc, seal } from "@/lib/util";
 import QuickChips, { ChipsAgain } from "./QuickChips";
 import { unpackFacets } from "@/lib/facetPack";
 import { getLang } from "@/lib/lang";
@@ -72,12 +72,9 @@ async function Sources({ hi }: { hi: boolean }) {
     <Link className="rw-sources" href="/papers" aria-label={hi ? `सभी ${by.size} बोर्ड, यूनिवर्सिटी और परीक्षा संस्थाएँ देखें` : `See all ${by.size} boards, universities and exam bodies`}>
       {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><img src={b.logo} alt="" width={32} height={32} /></span>)}</span>}
       <span className="rw-src-l">{hi ? <><b>{by.size} बोर्ड, यूनिवर्सिटी और परीक्षाओं</b> के पेपर</> : <>Papers from <b>{by.size} boards, universities and exam bodies</b></>}</span>
-      <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards, universities & exams`}</b></span>
+      <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards & exams`}</b></span>
     </Link>);
 }
-
-// a short name as it is ("CBSE"), a long one as its initials (seals, and the popular links under the search) ("Indira Gandhi National Open University" → "IGNOU")
-const seal = (name: string, max = 6) => (name.length <= max ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
 
 // a recent paper from each of the five bodies with the most papers (the newest alone are often one university's batch),
 // from the cached paper index; kept for an hour so Home, drawn on every visit, never reads D1 for it

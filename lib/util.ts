@@ -48,4 +48,7 @@ export function parseFilters(sp: SP): import("./types").Filters {
 }
 
 /** A class's short name for a quick link: "CBSE Class 12", or the class alone when it already starts with the board. */
+// a short name as it is ("CBSE"), a long one as its initials (seals, and the popular links under the search) ("Indira Gandhi National Open University" → "IGNOU")
+export const seal = (name: string, max = 6) => (name.length <= max ? name : name.split(/[\s,]+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join("").slice(0, 5) || name.slice(0, 5));
+
 export const classLabel = (board: string, cls: string) => (cls.toLowerCase().startsWith(board.toLowerCase()) ? cls : `${board} ${cls}`);
