@@ -12,6 +12,13 @@ const MAX_BYTES = 400_000; // 20 seconds at the 32 kbps the browser records at i
 const SITE_DAY = 300;
 type Ai = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 const aiOf = () => (globalThis as unknown as Record<symbol, { env?: { AI?: Ai } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.AI;
+type Hear = (ai: Ai, audio: Uint8Array, type: string) => Promise<string | undefined>;
+const HEARS: [string, Hear][] = [
+  ["@cf/openai/whisper-large-v3-turbo", async (ai, a) => ((await ai.run("@cf/openai/whisper-large-v3-turbo", { audio: Buffer.from(a).toString("base64"), vad_filter: true })) as { text?: string })?.text],
+  ["@cf/openai/whisper", async (ai, a) => ((await ai.run("@cf/openai/whisper", { audio: [...a] })) as { text?: string })?.text],
+  ["@cf/deepgram/nova-3", async (ai, a, type) => ((await ai.run("@cf/deepgram/nova-3", { audio: { body: new Response(a).body, contentType: type }, detect_language: true, smart_format: true })) as
+    { results?: { channels?: { alternatives?: { transcript?: string }[] }[] } })?.results?.channels?.[0]?.alternatives?.[0]?.transcript],
+];
 const no = (error: string, status: number) => NextResponse.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
 export async function POST(req: Request) {
@@ -23,9 +30,16 @@ export async function POST(req: Request) {
   // fail closed: if the counters can't be read, nothing runs (an uncounted clip could cost money)
   const ok = await (async () => (await rateHit([`hear:h:${uid}`], 3600, 30)) && (await rateHit([`hear:d:${uid}`], 86400, 100)) && (await rateHit(["hear:all"], 86400, SITE_DAY)))().catch(() => false);
   if (!ok) return no("limit", 429);
-  try {
-    const r = (await ai.run("@cf/openai/whisper-large-v3-turbo", { audio: Buffer.from(audio).toString("base64"), vad_filter: true })) as { text?: string };
-    const text = String(r?.text || "").replace(/\s+/g, " ").trim().slice(0, 500);
-    return text ? NextResponse.json({ text }, { headers: { "cache-control": "no-store" } }) : no("empty", 422);
-  } catch (e) { console.error("hear", (e as Error).message); return no("fail", 502); }
+  // a model that errors (down, overloaded) hands the clip to the next. The free 10,000 neurons are one pool for the
+  // whole account, not one per model, so this is for outages, not for more free minutes; Deepgram costs ~10x Whisper
+  // a minute, but only runs when both Whispers fail, and still under the counts above. (Deepgram Flux is left out:
+  // it only takes a live WebSocket stream, not a recorded clip.)
+  const type = req.headers.get("content-type") || "audio/webm";
+  for (const [model, run] of HEARS) {
+    try {
+      const text = String((await run(ai, audio, type)) || "").replace(/\s+/g, " ").trim().slice(0, 500);
+      return text ? NextResponse.json({ text }, { headers: { "cache-control": "no-store" } }) : no("empty", 422); // silence: no point asking the next
+    } catch (e) { console.error("hear", model, (e as Error).message); }
+  }
+  return no("fail", 502);
 }
