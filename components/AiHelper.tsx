@@ -34,7 +34,8 @@ const T = {
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Find a paper by subject or code", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
-    send: "Send", mic: "Voice input", soon: "Coming soon", secs: "Go to a section", pop: "Popular with students",
+    send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Writing down what you said…", listening: "Listening… tap the mic again when you're done",
+    micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section", pop: "Popular with students",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
@@ -50,7 +51,8 @@ const T = {
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
     jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "विषय या कोड से पेपर खोजें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
-    send: "भेजें", mic: "बोलकर पूछें", soon: "जल्द आ रहा है", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
+    send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "आपकी बात लिख रहे हैं…", listening: "सुन रहे हैं… पूरा होने पर माइक फिर दबाएँ",
+    micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
@@ -205,8 +207,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // phones: the sheet is pulled down to close, from its top or from the content scrolled to the top (sheetDrag)
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
   // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
-  // yet; before any paper it searches Rewind's papers. The mic is a placeholder for voice, not wired up yet.
-  const router = useRouter(); const [msg, setMsg] = useState(""); const [miss, setMiss] = useState(false); const [soon, setSoon] = useState(false);
+  // yet; before any paper it searches Rewind's papers. The mic writes a spoken question into it (app/api/ai/hear).
+  const router = useRouter(); const [msg, setMsg] = useState(""); const [miss, setMiss] = useState(false);
   // quick suggestions before any paper: the papers students use Revi on most, the same for everyone (app/api/revi/popular)
   const [sugg, setSugg] = useState<{ id: string; title: string; title_hi: string }[] | null>(null);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
@@ -380,6 +382,36 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     el.animate([{ backgroundColor: "color-mix(in srgb, var(--sun, #FFD43B) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 1600, easing: "ease-out" });
     const s = st[q.key]; if (!s?.a && !s?.busy && !s?.live) void solve(q);
   };
+  // Revi's mic: a short clip (20 seconds at most), written out by app/api/ai/hear and put in the box to check and send
+  const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
+  const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false); const inRef = useRef<HTMLInputElement>(null);
+  const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
+  const mic = async () => {
+    if (rec === "on") { recRef.current?.stop(); return; } if (rec) return;
+    setNote(""); setMiss(false);
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote(t.micNo); return; }
+    const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
+    const cap = setTimeout(() => mr.state === "recording" && mr.stop(), 20_000);
+    mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    mr.onstop = async () => {
+      clearTimeout(cap); stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
+      if (dropRef.current) { dropRef.current = false; setRec(""); return; } // Revi was closed mid-clip: nothing is sent
+      const blob = new Blob(parts, { type: mr.mimeType || "audio/webm" });
+      if (blob.size < 1000) { setRec(""); setNote(t.micEmpty); return; }
+      setRec("busy");
+      try {
+        const tok = (await client.auth.getSession())?.data.session?.access_token;
+        const r = await fetch("/api/ai/hear", { method: "POST", headers: { "content-type": blob.type, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: blob });
+        const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
+        if (j.text) { const said = j.text; setMsg((m) => (m.trim() ? `${m.trim()} ${said}` : said)); inRef.current?.focus(); }
+        else setNote(j.error === "limit" ? t.micLimit : j.error === "empty" ? t.micEmpty : t.micFail);
+      } catch { setNote(t.micFail); }
+      setRec("");
+    };
+    mr.start(); setRec("on");
+  };
+  useEffect(() => { if (!open && recRef.current) { dropRef.current = true; recRef.current.stop(); } }, [open]);
   const send = (e: React.FormEvent) => {
     e.preventDefault(); const s = msg.trim(); if (!s) return;
     if (qs?.length) { const q = findQ(qs, s); if (!q) { setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
@@ -526,12 +558,13 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
               {!qs && !paperId && !up && !msg && !!sugg?.length && <nav className="rv-sugg" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
               {miss && <p className="rv-miss" role="status">{t.nope}</p>}
+              {note && !miss && <p className="rv-miss" role="status">{note}</p>}
               <form className="rv-box" onSubmit={send}>
-                <input value={msg} onChange={(e) => { setMsg(e.target.value); setMiss(false); }} placeholder={qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint={qs?.length ? "go" : "search"} />
-                <span className="rv-mic-w">
-                  <button type="button" className="rv-mic" aria-disabled="true" aria-label={`${t.mic}: ${t.soon}`} onClick={() => { setSoon(true); setTimeout(() => setSoon(false), 1600); }}>{Mic}</button>
-                  <span className={`rv-soon${soon ? " on" : ""}`} aria-hidden="true">{t.soon}</span>
-                </span>
+                <input ref={inRef} value={msg} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }} placeholder={rec === "on" ? t.listening : qs?.length ? t.jumpPh : t.findPh} aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint={qs?.length ? "go" : "search"} />
+                {canMic && <span className="rv-mic-w">
+                  <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} onClick={() => void mic()}>{Mic}</button>
+                  <span className={`rv-soon${rec ? " on" : ""}`} aria-hidden="true">{rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic}</span>
+                </span>}
                 <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim()}>{Send}</button>
               </form>
             </div> : null}
