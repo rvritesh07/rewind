@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import Anim from "@/components/Anim";
 import type { Shard } from "@/lib/questions";
-import { DIM, unpackVectors } from "@/lib/questions";
+import { DIM, isInstruction, realRepeats, unpackVectors } from "@/lib/questions";
 import type { Lang } from "@/lib/i18n";
 
 type Hit = { i: number; score: number };
@@ -17,7 +17,7 @@ async function makeDB(s: Shard): Promise<DB> {
   const { create, insertMultiple, search } = await import("@orama/orama");
   const vec = unpackVectors(s.e);
   const db = create({ schema: { text: "string", i: "number", embedding: `vector[${DIM}]` } as const });
-  await insertMultiple(db, s.q.map((q, i) => ({ text: q[3], i, embedding: Array.from(vec.subarray(i * DIM, (i + 1) * DIM)) })));
+  await insertMultiple(db, s.q.map((q, i) => ({ text: q[3], i, embedding: Array.from(vec.subarray(i * DIM, (i + 1) * DIM)) })).filter((x) => !isInstruction(x.text)));
   return {
     db,
     search: async (term, v) => {
@@ -52,7 +52,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
     }, 200);
     return () => { live = false; clearTimeout(t); };
   }, [q, shard]);
-  const repeats = useMemo(() => (shard?.rep || []).slice(0, 8).map((g) => {
+  const repeats = useMemo(() => (shard ? realRepeats(shard) : []).slice(0, 8).map((g) => {
     const years = [...new Set(g.map((i) => shard!.papers[shard!.q[i][0]][1]))].sort();
     const newest = g.reduce((a, i) => (shard!.papers[shard!.q[i][0]][1] > shard!.papers[shard!.q[a][0]][1] ? i : a), g[0]);
     return { i: newest, years };

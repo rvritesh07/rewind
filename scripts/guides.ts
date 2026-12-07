@@ -5,7 +5,7 @@
 //   DATA_SYNC_KEY=… node --conditions=react-server --import tsx scripts/guides.ts        (PREVIEW=1: one of each kind)
 import { d1All, d1Run } from "../lib/d1";
 import { GUIDES_TABLE, guideSig, type GuideData, type GuideKind, type GuideLink } from "../lib/guides";
-import type { Shard } from "../lib/questions";
+import { realRepeats, type Shard } from "../lib/questions";
 import { slug } from "../lib/util";
 import { sitePost } from "./siteFiles";
 
@@ -35,7 +35,7 @@ async function repeated(done: Set<string>): Promise<Draft | null> {
     FROM paper_catalog WHERE published AND subject_id IN (${ids.slice(i, i + 90).map(() => "?").join(",")}) GROUP BY subject_id`, ids.slice(i, i + 90)));
   for (const c of rows.filter((r) => Number(r.n) >= 3).sort((a, b) => Number(b.n) - Number(a.n)).slice(0, 15)) {
     const sh = await readJSON<Shard>(`r2/qindex/${c.subject_id}.json`); if (!sh?.rep?.length) continue;
-    const groups = sh.rep.map((g) => {
+    const groups = realRepeats(sh).map((g) => {
       const papers = [...new Map(g.map((i) => [sh.q[i][0], i])).entries()].sort((a, b) => sh.papers[b[0]][1] - sh.papers[a[0]][1]);
       const years = [...new Set(papers.map(([p]) => sh.papers[p][1]))].sort();
       return { text: sh.q[papers[0][1]][3], years, links: papers.slice(0, 6).map(([p, i]): GuideLink => ({ label: `${sh.papers[p][1]}${sess(sh.papers[p][2])}`, href: `/paper/${sh.papers[p][0]}${sh.q[i][1] ? `#q${sh.q[i][1]}` : ""}` })) };

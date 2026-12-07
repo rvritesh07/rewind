@@ -10,15 +10,33 @@ export type Shard = { v: 1; subject: string; built: string; papers: [string, num
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 const whole = (q: Question) => clean([q.text, ...(q.parts || []).map((p) => `(${p.n}) ${p.text}`), ...(q.options || [])].filter(Boolean).join(" "));
-// instructions that look like questions ("Answer any five questions") are not worth listing
-const FILLER = /^(answer|attempt)\s+(any|all)\b|^all\s+questions\s+are\s+compulsory/i;
+// Exam instructions read as questions by the splitter ("Part A carries 150 marks", "Scribble pads will be provided"): the
+// same every year, so without this they top every "asked again" list. English and Hindi.
+const INSTRUCTION = new RegExp([
+  String.raw`^(answer|attempt)\s+(any|all)\b`, String.raw`\ball\s+questions\s+(are|in\b.*\bare)\s+(compulsory|mandatory)`,
+  String.raw`\b(invigilator|scribble\s+pads?|rough\s+work|answer\s+(booklet|sheet|script)|OMR|virtual\s+keyboard|admit\s+card|roll\s+number)`,
+  String.raw`\b(will|shall)\s+be\s+awarded\b`, String.raw`\b(negative|partial)\s+marking\b`, String.raw`\bmarking\s+scheme\b`,
+  String.raw`^(part|section)\s+[a-z0-9]+\s+(carries|contains|consists|has)\b`, String.raw`\bcarries\s+a\s+total\s+of\b`,
+  String.raw`\bwill\s+appear\s+on\s+the\s+(computer|screen|monitor)`, String.raw`\b(calculators?|mobile\s+phones?|electronic\s+(devices?|gadgets?))\b.*\b(not\s+)?(allowed|permitted|prohibited)\b`,
+  String.raw`\b(colour|color)\s+pencils?\b.*\bmay\s+be\s+used`, String.raw`^each\s+(mcq|msq|nat|question)\s+(has|carries)\b`,
+  String.raw`^(time\s+allowed|maximum\s+marks|read\s+the\s+(following\s+)?instructions|candidates?\s+(must|should|are\s+required))`,
+  String.raw`\b(question\s+booklet|bubbles?|ball[-\s]?point\s+pen|hb\s+pencil|fill\s+in\s+the\s+answers)\b`,
+  String.raw`^(this\s+)?sections?\s+[a-z0-9]+(\s+(to|and)\s+[a-z0-9]+)?\s+(is|are|contains|carries|consists)\b`,
+  // answer-key scraps ("19 ( A ) Section 2 BIOLOGY 2.1 ( C"): never shown, the site posts questions, not answers
+  String.raw`^\d+\s*\(\s*[a-d]\s*\)|section\s*\d+\s*(biology|chemistry|mathematics|physics)\s*\d|\banswer\s*:?\s*\(\s*[a-d]\s*\)`,
+  "सभी\\s+प्रश्न\\s+अनिवार्य", "परीक्षार्थी", "निरीक्षक", "उत्तर[-\\s]?पुस्तिका",
+].join("|"), "i");
+export const isInstruction = (text: string) => INSTRUCTION.test(text);
+/** The repeat groups worth showing: asked in two or more different years (not one year's two regional papers), and none
+ *  whose wording is an exam instruction (question files built before this filter still have them). */
+export const realRepeats = (s: Shard) => s.rep.filter((g) => new Set(g.map((i) => s.papers[s.q[i][0]][1])).size >= 2 && !g.some((i) => isInstruction(s.q[i][3])));
 
 /** The questions of a typed-out paper. anchor = "<section>-<question>", the id the paper page gives each question. */
 export function flatten(c: PaperContent): { anchor: string; n: string; text: string; marks: number | null }[] {
   const out: { anchor: string; n: string; text: string; marks: number | null }[] = [];
   c.sections.forEach((s, si) => s.questions.forEach((q, qi) => {
     const text = whole(q).slice(0, 600);
-    if (text.length >= 20 && !FILLER.test(text)) out.push({ anchor: `${si}-${qi}`, n: q.n, text, marks: q.marks ?? null });
+    if (text.length >= 20 && !isInstruction(text)) out.push({ anchor: `${si}-${qi}`, n: q.n, text, marks: q.marks ?? null });
   }));
   return out;
 }
