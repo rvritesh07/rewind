@@ -1,7 +1,7 @@
 // The source finder's page rules (lib/crawler/findSource). Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COLLEGE_EXCLUDE, csvField, nameKey, paperPages, paperPdfs, parseCsvLine, sameSite } from "../lib/crawler/findSource";
+import { COLLEGE_EXCLUDE, csvField, nameKey, paperPages, paperPdfs, parseCsvLine, sameSite, universityFinder } from "../lib/crawler/findSource";
 
 const home = "https://www.abcu.ac.in/";
 test("finds the question-paper links on a home page, on the university's own site only", () => {
@@ -26,4 +26,13 @@ test("college extras: CSV round trip, university names, internal tests left out"
   const html = '<a href="/a.pdf">BA Sem 1 2023</a><a href="/b.pdf">Internal test 2023</a><a href="/c.pdf">Model question paper</a>';
   assert.equal(paperPdfs(html, "https://c.in/", COLLEGE_EXCLUDE).length, 1);
   assert.equal(paperPdfs(html, "https://c.in/").length, 3);
+});
+
+test("a college's university is found by its name in AISHE's spelling, never the wrong one", () => {
+  const find = universityFinder([{ id: "r", name: "Ranchi University" }, { id: "a", name: "Dr. B. R. Ambedkar University, Agra" },
+    { id: "d", name: "Dr. B. R. Ambedkar University Delhi" }, { id: "p", name: "Professor Rajendra Singh (Rajju Bhaiya) University, Prayagraj, Uttar Pradesh" }]);
+  assert.equal(find("Ranchi University, Ranchi"), "r");
+  assert.equal(find("Dr. B. R. Ambedkar University, Agra"), "a");
+  assert.equal(find("Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj"), "p");
+  assert.equal(find("Dr. B. R. Ambedkar University, Lucknow"), ""); // two could be meant: none
 });

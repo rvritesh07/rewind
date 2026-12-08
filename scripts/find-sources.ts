@@ -11,7 +11,7 @@ import { coreClient } from "../lib/coreDb";
 import { d1All, d1JobStop, d1One, d1Run } from "../lib/d1";
 import { getText } from "../lib/crawler/fetcher";
 import { readFileSync } from "node:fs";
-import { COLLEGE_EXCLUDE, EXCLUDE, hubPages, nameKey, paperPages, paperPdfs, parseCsvLine } from "../lib/crawler/findSource";
+import { COLLEGE_EXCLUDE, EXCLUDE, hubPages, paperPages, paperPdfs, parseCsvLine, universityFinder } from "../lib/crawler/findSource";
 
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry");
@@ -65,9 +65,9 @@ async function colleges(from: number, n: number): Promise<{ sites: Site[]; end: 
   const rows = readFileSync("data/colleges.csv", "utf8").trim().split("\n").slice(1).map(parseCsvLine);
   // shortcut: reads every university's name once a run (~1,500 rows), fine for a daily job, not for a page
   const unis = await d1All<{ id: string; name: string }>("SELECT id, name FROM bodies WHERE active AND category_id = 'universities'");
-  const byName = new Map(unis.map((u) => [nameKey(u.name), u.id]));
+  const find = universityFinder(unis);
   const part = rows.slice(from, from + n);
-  const sites = part.map(([, name, uni, website], i) => ({ key: String(from + i + 1), label: `${name} (${uni})`, website, body_id: byName.get(nameKey(uni)) || "", college: true }))
+  const sites = part.map(([, name, uni, website], i) => ({ key: String(from + i + 1), label: `${name} (${uni})`, website, body_id: find(uni), college: true }))
     .filter((c) => c.body_id && c.website);
   console.log(`${part.length - sites.length} of rows ${from + 1}–${from + part.length} skipped: their university is not in the catalogue`);
   return { sites, end: from + n >= rows.length ? "" : String(from + n) };

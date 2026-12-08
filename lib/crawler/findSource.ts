@@ -53,7 +53,17 @@ export function paperPdfs(html: string, pageUrl: string, exclude = EXCLUDE) {
 }
 
 /** A university's name in a form two lists agree on ("The University of Mumbai (Id: U-0123)" → "universityofmumbai"). */
-export const nameKey = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
+export const nameKey = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/\bprof\b\.?/g, "professor").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
+
+/** Finds a university by name in another list's spelling: the same name, or the same once one of the two drops its trailing
+ * place ("Ranchi University, Ranchi" → "Ranchi University"); never when both must drop one (Ambedkar University, Agra ≠ …, Lucknow),
+ * and a shortened name shared by two universities finds neither. */
+export function universityFinder(unis: { id: string; name: string }[]) {
+  const cut = (n: string) => nameKey(n.replace(/,[^,]*$/, ""));
+  const full = new Map(unis.map((u) => [nameKey(u.name), u.id])), short = new Map<string, string | null>();
+  for (const u of unis) { const k = cut(u.name); short.set(k, short.has(k) ? null : u.id); }
+  return (name: string) => full.get(nameKey(name)) || full.get(cut(name)) || short.get(nameKey(name)) || "";
+}
 
 /** One line of a CSV file: commas split fields, a field in quotes may hold commas, "" is a quote. */
 export function parseCsvLine(line: string) {
