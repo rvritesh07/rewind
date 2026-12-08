@@ -1,0 +1,114 @@
+inbox by status: [{"status":"new","n":72051},{"status":"review","n":15601},{"status":"published","n":13424},{"status":"skipped","n":4756},{"status":"error","n":1468},{"status":"rejected","n":756},{"status":"split","n":456}]
+inbox waiting, by why (top 12): [{"why":"Waiting for approval","n":3692},{"why":"class/course not recognised, year not found","n":3601},{"why":"class/course not recognised","n":1819},{"why":"year not found","n":1780},{"why":"class/course not recognised, looks like a paper already on t","n":496},{"why":"Retyped — check before publishing: subject not recognised; q","n":97},{"why":"AI checked: course: the link and the paper point to differen","n":63},{"why":"Retyped — check before publishing: quality 65/100; marks add","n":56},{"why":"looks like a paper already on the site (/paper/146b6e5e-e5fd","n":51},{"why":"looks like a paper already on the site (/paper/63119081-d604","n":49},{"why":"Retyped — check before publishing: subject not recognised","n":47},{"why":"looks like a paper already on the site (/paper/741d901b-c4e7","n":43}]
+published papers: [{"n":16226,"typed":1260,"pdf":15407}]
+PDFs not read into text yet: [{"n":12910}]
+Cloudflare PDF reading so far (workers/data/src/readpdf.ts): [{"v":"{\"after\":7232,\"pass\":0,\"read\":4698,\"retype\":0,\"below\":0,\"text\":0,\"scan\":4698,\"err\":\"4606227f-49c5-4190-9ff5-d1bfb225b800: get: Please look at https://www.cloudflarestatus.com for issues or contact customer support. (10043)\"}"}]
+Why the AI reviewer left papers for a person (2 days): [{"why":"AI checked: course: the link and the paper point to different courses · looks like a paper","n":7},{"why":"AI checked: subject: the link says \"CL325 Chemical Reaction Engineering Paper II\", the pap","n":4},{"why":"AI checked: subject: the link says \"CL301 Mass Transfer Operation Paper II\", the paper say","n":4},{"why":"AI checked: subject: the link says \"CL223 Chemical Reaction Engineering Paper I\", the pape","n":4},{"why":"AI checked: subject: the link says \"CL215 Mass Transfer Operations Paper I\", the paper say","n":2},{"why":"AI checked: subject: the link says \"CL215 Mass Transfer Operation Paper I\", the paper says","n":2},{"why":"AI checked: subject: the link says \"Session: Monsoon 2025\", the paper says \"THERMODYNAMICS","n":1},{"why":"AI checked: subject: the link says \"Mscit–13, Mca–16\", the paper says \"Programming in Java","n":1},{"why":"AI checked: subject: the link says \"Mca–E8\", the paper says \"INFORMATION SYSTEM FOR BUSINE","n":1},{"why":"AI checked: subject: the link says \"Mca–E12\", the paper says \"CLOUD COMPUTING\" · looks lik","n":1},{"why":"AI checked: subject: the link says \"Mca-E9, Mcs-E9\", the paper says \"Project Management\" ·","n":1},{"why":"AI checked: subject: the link says \"Mca-E8, Mcs-E8\", the paper says \"Information System fo","n":1},{"why":"AI checked: subject: the link says \"Mca-E12, Mcs-E12\", the paper says \"Cloud Computing\" · ","n":1},{"why":"AI checked: subject: the link says \"Mca-E10, Mcs-E10\", the paper says \"Wireless Networks\" ","n":1},{"why":"AI checked: subject: the link says \"Masl–205 Sanskrit\", the paper says \"संस्कृत साहित्य की","n":1}]
+Paper requests, last 2 days: [{"id":"3ec863ca","created_at":"2026-12-06T20:08:34.641Z","status":"dismissed","reason":"Not yet !","signed_in":0,"verified":0,"opted_out":null,"subject":"Economics"},{"id":"456d0930","created_at":"2026-12-06T19:16:19.926Z","status":"dismissed","reason":"Received","signed_in":1,"verified":1,"opted_out":null,"subject":"Test"},{"id":"06f20247","created_at":"2026-12-06T06:49:50.020Z","status":"dismissed","reason":"Couldn't find it anywhere","signed_in":0,"verified":0,"opted_out":null,"subject":"Bba"}]
+AI reviewer decisions per day (7 days): [{"day":"2026-12-01","status":"published","n":113},{"day":"2026-12-01","status":"review","n":79},{"day":"2026-12-01","status":"skipped","n":8},{"day":"2026-12-02","status":"published","n":29},{"day":"2026-12-02","status":"review","n":74},{"day":"2026-12-02","status":"skipped","n":6},{"day":"2026-12-03","status":"published","n":293},{"day":"2026-12-03","status":"review","n":342},{"day":"2026-12-03","status":"skipped","n":4},{"day":"2026-12-04","status":"published","n":378},{"day":"2026-12-04","status":"review","n":185},{"day":"2026-12-04","status":"skipped","n":2},{"day":"2026-12-05","status":"published","n":414},{"day":"2026-12-05","status":"review","n":65},{"day":"2026-12-05","status":"skipped","n":3},{"day":"2026-12-06","status":"published","n":346},{"day":"2026-12-06","status":"review","n":61},{"day":"2026-12-07","status":"published","n":161},{"day":"2026-12-07","status":"review","n":31},{"day":"2026-12-07","status":"skipped","n":46},{"day":"2026-12-08","status":"published","n":219},{"day":"2026-12-08","status":"review","n":56},{"day":"2026-12-08","status":"skipped","n":17}]
+crawler finds per day (7 days): [{"day":"2026-12-01","n":7928},{"day":"2026-12-02","n":4672},{"day":"2026-12-03","n":7834},{"day":"2026-12-04","n":24646},{"day":"2026-12-05","n":11276},{"day":"2026-12-06","n":5742},{"day":"2026-12-07","n":3175},{"day":"2026-12-08","n":14107}]
+papers published per day (7 days): [{"day":"2026-12-01","n":1502},{"day":"2026-12-02","n":745},{"day":"2026-12-03","n":1113},{"day":"2026-12-04","n":2044},{"day":"2026-12-05","n":586},{"day":"2026-12-06","n":526},{"day":"2026-12-07","n":233},{"day":"2026-12-08","n":579}]
+none · Tourism and Hospitality 2023
+text · Social Case Work (102) 2022 · score 40 · 0 q
+text · FE301 Food Microbiology 2025 · score 50 · 0 q
+none · Accountancy 2023
+text · Accounting-2 (Elective) 2022 · score 40 · 0 q
+none · Agriculture Paper I 2020
+none · BSOC-106 Sociology of Religion 2022
+text · Advanced Java Programming 2022 · score 40 · 0 q
+none · Carnatic Music Melodic Instruments 2026
+none · Carnatic Music Melodic Instruments 2026
+text · Discrete Mathematics 2022 · score 40 · 0 q
+below · EPA-01 Administrative Theory 2021 · score 60 · 16 q
+   e.g. Q2. Discuss the relationship generalists and the between the specialists in administration. BACHELOR’S DEGREE PROGRAMME (BDP) | Q3. Describe the factors affecting centralisation and decentralisation. Term-End Examination
+retype · MAT-502 2025 · score 100 · 13 q
+text · FE303 Food Quality Control, Laws, Standard & Regulation 2025 · score 50 · 0 q
+none · Assistant Professor - Information Technolo0gy- Technical Education -Engineering Dcolleges 2016
+text · Event Management 2022 · score 40 · 0 q
+text · CL329 Transport Phenomena 2024 · score 50 · 0 q
+text · AR607 Sustainable City Planning 2024 · score 50 · 0 q
+none · BFLS-183 2023
+text · Bapy-101bapsy-101 2023 · score 65 · 12 q
+text · Botany 2022 · score 40 · 0 q
+retype · Advance Java Programming (J2ee) CS-25 2022 · score 80 · 50 q
+below · MSCZO-604 Microbiology & Immunology 2023 · score 65 · 13 q
+   e.g. Q1. Write an essay on the classification of Bacteria. | Q2. Differentiate between simple and differential stains. Describe the unique features and use of commonly used stains.
+none · Paper II Chemistry 2024
+none · Applied Economics 2019
+Syntax Error (336979): Bad block header in flate stream
+Syntax Error (340284): Bad block header in flate stream
+Syntax Error (345767): Bad block header in flate stream
+Syntax Error (348721): Bad block header in flate stream
+Syntax Error (352272): Bad block header in flate stream
+Syntax Error (354471): Bad block header in flate stream
+Syntax Error (360225): Bad block header in flate stream
+none · Geol 2023
+none · BANS-184 Public Health and Epidemiology 2022
+text · CL441 Paints and Surface Coating Technology 2024 · score 50 · 0 q
+text · Communication Skills in ENGLISH - 1 2022 · score 40 · 0 q
+retype · Maed–601 Guidance and Counselling 2024 · score 100 · 13 q
+retype · Instrumentation, Forest and Forestry, Micro Techniques B-603 2022 · score 80 · 45 q
+none · 16th & 17th Century English Drama 2025
+text · EE351 Control Theory 2023 · score 50 · 0 q
+none · Design 2023
+none · Advance Statistics-5 2022
+text · MCS-014 Systems Analysis and Design 2022 · score 65 · 5 q
+retype · Mca–20a Linux System Administration 2024 · score 80 · 12 q
+none · Sanskrit Literature Paper II 2024
+none · Physics 2023
+retype · MAEC-608 Ma Economics 2024 · score 80 · 13 q
+text · MT415 Cost Management 2024 · score 50 · 0 q
+below · BSOS-185 2024 · score 65 · 10 q
+   e.g. Q1. “Visuals effectively portray the socio-cultural complexities of social life.” Discuss critically. 10 | Q2. Explain the ways of incorporating voice of informant in the film with suitable illustrations.
+none · Adhunik Hindi Chhatavadotar Kavya Vaibhav (ELT-2) 2022
+text · Constitutional LAW-1 and Right to Information 2022 · score 40 · 0 q
+none · General Studies Paper II 2025
+none · Engineering Graphics 2025
+none · Manipuri Literature Paper II 2023
+text · ME307 Robotics Engineering 2025 · score 50 · 0 q
+below · MSEI-023 Cyber security 2021 · score 65 · 21 q
+   e.g. Q1. A is an application or device that can read, monitor and capture network packets. | Q2. is the art of manipulating people so they give up confidential information.
+text · EE303 Introduction to Microprocessor & Microcontrollers 2024 · score 50 · 0 q
+text · CE506 Finite Element Method 2022 · score 50 · 0 q
+none · Marathi (Compulsory) 2022
+none · Animal Husbandry & Veterinary Services Paper I 2024
+text · Community Health and Nutrition Program and Policies 2022 · score 40 · 0 q
+none · Hindi A 2025
+Syntax Error (1259005): Bad block header in flate stream
+Syntax Error (1272067): Bad block header in flate stream
+Syntax Error (1285127): Bad block header in flate stream
+Syntax Error (1291718): Bad block header in flate stream
+Syntax Error (1302170): Bad block header in flate stream
+Syntax Error (1306226): Bad block header in flate stream
+Syntax Error (1309405): Bad block header in flate stream
+Syntax Error (1311782): Bad block header in flate stream
+Syntax Error (1324528): Bad block header in flate stream
+Syntax Error (1338358): Bad block header in flate stream
+Syntax Error (1344041): Bad block header in flate stream
+Syntax Error (1346732): Bad block header in flate stream
+Syntax Error (1350072): Bad block header in flate stream
+Syntax Error (1354703): Bad block header in flate stream
+Syntax Error (1366696): Bad block header in flate stream
+Syntax Error (1376620): Bad block header in flate stream
+Syntax Error (1382055): Bad block header in flate stream
+Syntax Error (1385737): Bad block header in flate stream
+Syntax Error (1389273): Bad block header in flate stream
+Syntax Error (1397090): Bad block header in flate stream
+Syntax Error (1410022): Bad block header in flate stream
+Syntax Error (1414146): Bad block header in flate stream
+Syntax Error (1422044): Bad block header in flate stream
+Syntax Error (1425377): Bad block header in flate stream
+Syntax Error (1427280): Bad block header in flate stream
+Syntax Error (1429288): Bad block header in flate stream
+Syntax Error (1430980): Bad block header in flate stream
+Syntax Error (1436158): Bad block header in flate stream
+Syntax Error (1440830): Bad block header in flate stream
+none · Hist 2023
+text · ME219 Non-Destructive Testing 2025 · score 50 · 0 q
+below · MSCCH-603 Bio-Inorganic, Bio-Organic and Bio-Physical Chemistry 2026 · score 65 · 13 q
+   e.g. Q4. Active site of an enzyme What are the different methods of determination of the shape of particles of biopolymers ? | Q5. Discuss the techniques and methods of immobilization of enzymes.
+none · Mathematics Basic 2022
+retype · Maed–505 Education (f'k{kk ds nk'kZfud ,oa lekt'kkL=h; vk/kkj) 2025 · score 100 · 13 q
+
+60 papers: 7 typed out, 5 PDF + questions as text, 22 text only, 26 scans or unreadable
+{"data":{"viewer":{"accounts":[{"aiInferenceAdaptiveGroups":[{"count":100,"dimensions":{"date":"2026-12-01","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":63910,"totalNeurons":774.8817753791809,"totalOutputTokens":8389}},{"count":3917,"dimensions":{"date":"2026-12-01","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":2259114,"totalNeurons":150538.61232566833,"totalOutputTokens":1774682}},{"count":579,"dimensions":{"date":"2026-12-02","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":483475,"totalNeurons":10075.463424682617,"totalOutputTokens":213022}},{"count":2650,"dimensions":{"date":"2026-12-02","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":1541169,"totalNeurons":101943.21645736694,"totalOutputTokens":1193620}},{"count":48,"dimensions":{"date":"2026-12-03","modelId":"@cf/black-forest-labs/flux-2-dev"},"sum":{"totalInputTokens":0,"totalNeurons":500564.5751953125,"totalOutputTokens":0}},{"count":12,"dimensions":{"date":"2026-12-03","modelId":"@cf/black-forest-labs/flux-2-klein-9b"},"sum":{"totalInputTokens":0,"totalNeurons":17215.54287996638,"totalOutputTokens":0}},{"count":1499,"dimensions":{"date":"2026-12-03","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":876532,"totalNeurons":23270.0403663,"totalOutputTokens":268881}},{"count":332,"dimensions":{"date":"2026-12-03","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":376752,"totalNeurons":4203.218074321747,"totalOutputTokens":28950}},{"count":7,"dimensions":{"date":"2026-12-04","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":3603,"totalNeurons":227.32659530639648,"totalOutputTokens":1705}},{"count":1499,"dimensions":{"date":"2026-12-04","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":885327,"totalNeurons":23622.658195500004,"totalOutputTokens":275947}},{"count":251,"dimensions":{"date":"2026-12-04","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":273712,"totalNeurons":3299.4817366600037,"totalOutputTokens":30085}},{"count":6,"dimensions":{"date":"2026-12-04","modelId":"@cf/black-forest-labs/flux-2-dev"},"sum":{"totalInputTokens":0,"totalNeurons":62570.57189941406,"totalOutputTokens":0}},{"count":1,"dimensions":{"date":"2026-12-05","modelId":"@cf/openai/gpt-oss-120b"},"sum":{"totalInputTokens":781,"totalNeurons":42.40894317626953,"totalOutputTokens":265}},{"count":1505,"dimensions":{"date":"2026-12-05","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":824309,"totalNeurons":23650.812712799998,"totalOutputTokens":317658}},{"count":332,"dimensions":{"date":"2026-12-05","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":589762,"totalNeurons":6453.29984664917,"totalOutputTokens":40535}},{"count":3,"dimensions":{"date":"2026-12-05","modelId":"@cf/black-forest-labs/flux-2-dev"},"sum":{"totalInputTokens":0,"totalNeurons":31285.28594970703,"totalOutputTokens":0}},{"count":1379,"dimensions":{"date":"2026-12-06","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":768504,"totalNeurons":21547.1239074,"totalOutputTokens":277726}},{"count":14,"dimensions":{"date":"2026-12-06","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":8990,"totalNeurons":103.40908765792847,"totalOutputTokens":795}},{"count":3,"dimensions":{"date":"2026-12-06","modelId":"@cf/black-forest-labs/flux-2-dev"},"sum":{"totalInputTokens":0,"totalNeurons":31285.28594970703,"totalOutputTokens":0}},{"count":685,"dimensions":{"date":"2026-12-07","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":381539,"totalNeurons":11001.4071804,"totalOutputTokens":149026}},{"count":21,"dimensions":{"date":"2026-12-07","modelId":"@cf/openai/whisper-large-v3-turbo"},"sum":{"totalInputTokens":0,"totalNeurons":79.551185523024,"totalOutputTokens":0}},{"count":20,"dimensions":{"date":"2026-12-07","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":16468,"totalNeurons":184.20908784866333,"totalOutputTokens":1265}},{"count":1506,"dimensions":{"date":"2026-12-08","modelId":"@cf/openai/gpt-oss-20b"},"sum":{"totalInputTokens":877773,"totalNeurons":23718.521736000002,"totalOutputTokens":284498}},{"count":33,"dimensions":{"date":"2026-12-08","modelId":"@cf/black-forest-labs/flux-2-klein-9b"},"sum":{"totalInputTokens":0,"totalNeurons":48973.538485424375,"totalOutputTokens":0}},{"count":16,"dimensions":{"date":"2026-12-08","modelId":"@cf/openai/whisper-large-v3-turbo"},"sum":{"totalInputTokens":0,"totalNeurons":66.774500392128,"totalOutputTokens":0}},{"count":105,"dimensions":{"date":"2026-12-08","modelId":"@cf/google/gemma-4-26b-a4b-it"},"sum":{"totalInputTokens":132568,"totalNeurons":1442.2545142173767,"totalOutputTokens":8768}}]}]}},"errors":null}
