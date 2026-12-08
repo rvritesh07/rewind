@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // @ts-expect-error: a plain script of the Instagram job, which has no types
-import { plan, istDay, guide } from "../scripts/social/plan.mjs";
+import { plan, istDay, guide, storyAt } from "../scripts/social/plan.mjs";
 
 const week = ["paper", "type", "ask", "photo", "shelf", "feature", "asked"];
 const day = (i: number) => new Date(Date.UTC(2026, 11, 8) + i * 864e5).toISOString().slice(0, 10);
@@ -18,6 +18,12 @@ test("a kind's items come up in turn, without gaps or repeats", () => {
 test("the publish day is India's date", () => {
   assert.equal(istDay("2026-12-08T19:00:00Z"), "2026-12-09"); // 00:30 in India
   assert.equal(istDay("2026-12-08T14:00:00Z"), "2026-12-08");
+});
+
+test("the story goes out at 9 am in India, at least half an hour after the job", () => {
+  assert.equal(storyAt(Date.parse("2026-12-08T12:45:00Z")), "2026-12-09T03:30:00.000Z"); // the evening job: tomorrow morning
+  assert.equal(storyAt(Date.parse("2026-12-09T02:37:00Z")), "2026-12-09T03:30:00.000Z"); // a late job: still this morning
+  assert.equal(storyAt(Date.parse("2026-12-09T03:10:00Z")), "2026-12-10T03:30:00.000Z"); // too close: the next day
 });
 
 test("a guide's repeated questions: English and Hindi apart, each year once", () => {

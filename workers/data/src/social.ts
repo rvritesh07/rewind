@@ -1,5 +1,6 @@
 // Rewind's Instagram posts (made by scripts/social/post.mjs, daily from .github/workflows/social.yml):
 //   POST /social/upload  {id, image (base64 JPEG), images? (a carousel: 2–10, the first = image), caption, publish_at}
+//                        an id starting "story-" goes out as a story (1080 × 1920; Instagram shows no caption on one)
 //                        (x-sync-key) → kept in R2 (social/<id>.jpg, then social/<id>-2.jpg …) and
 //                        in D1 (social_posts) as "pending"; answers the public picture address and a Skip link
 //   GET  /social/<id>.jpg  the picture, public (Instagram fetches it from here to publish)
@@ -92,7 +93,8 @@ export async function publishDue(env: SocialEnv) {
   try {
     const n = Number((await env.PAPERS?.head(slide(p.id, 1)))?.customMetadata?.slides) || 1;
     let c;
-    if (n > 1) { // a carousel: one container per picture, then the carousel around them
+    if (p.id.startsWith("story-")) c = await call(`${IG}/media`, { image_url: `${BASE}/social/${p.id}.jpg`, media_type: "STORIES" });
+    else if (n > 1) { // a carousel: one container per picture, then the carousel around them
       const kids: string[] = [];
       for (let i = 1; i <= n; i++) { const k = await call(`${IG}/media`, { image_url: `${BASE}/${slide(p.id, i)}`, is_carousel_item: "true" }); await ready(String(k.id)); kids.push(String(k.id)); }
       c = await call(`${IG}/media`, { media_type: "CAROUSEL", children: kids.join(","), caption: p.caption });

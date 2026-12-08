@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       now: { description: "Post right away (not at 7:30 pm)", type: boolean, default: true }
+      story: { description: "The story only (not the post)", type: boolean, default: false }
 permissions: { contents: read }
 jobs:
   post:
@@ -21,4 +22,4 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: mkdir -p /tmp/out /tmp/sw && cp scripts/social/post.mjs scripts/social/plan.mjs scripts/social/series.json /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 @fontsource/inter@5.2.8 @fontsource/source-serif-4@5.3.2 @fontsource/mukta@5.3.1 2>&1 | tail -3
-      - run: cd /tmp/sw && NOW=${{ (github.event_name == 'push' || inputs.now) && '1' || '0' }} PER=3 PW_CHANNEL=chrome node post.mjs /tmp/out
+      - run: cd /tmp/sw && NOW=${{ (github.event_name == 'push' || inputs.now) && '1' || '0' }} PER=3 PW_CHANNEL=chrome STORY=${{ inputs.story && '1' || '0' }} node post.mjs /tmp/out

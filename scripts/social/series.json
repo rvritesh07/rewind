@@ -202,5 +202,68 @@
       },
       "caption": "Class 10 or Class 12? Rewind has board papers year by year: CBSE, ICSE and state boards.\n\nStart with last year's paper. It's the best mock test there is.\n\n🔗 rewindpyq.com\n\n#BoardExams #CBSE #Class12 #Class10 #PYQ #Rewind"
     }
+  ],
+  "stories": [
+    "tip",
+    "guess",
+    "new",
+    "revi",
+    "guess",
+    "tip",
+    "paper"
+  ],
+  "tip": [
+    {
+      "t": "Read the whole paper first. [Five minutes saves thirty.]",
+      "s": "Tick the questions you're sure of, and start with those."
+    },
+    {
+      "t": "Time yourself. [Three hours means three hours.]",
+      "s": "Phone in another room. Water on the table. Go."
+    },
+    {
+      "t": "Seen a question before? [Circle it.]",
+      "s": "Do that across five old papers and the pattern draws itself."
+    },
+    {
+      "t": "Underline what the question asks. [Answer only that.]",
+      "s": "\"Explain\", \"compare\" and \"discuss\" want three different answers."
+    },
+    {
+      "t": "Revise from papers, [not just notes.]",
+      "s": "Notes tell you what's in the syllabus. Papers tell you what gets asked."
+    },
+    {
+      "t": "One old paper a week. [In exam conditions.]",
+      "s": "By exam day, the real one feels like the sixth."
+    },
+    {
+      "t": "Short questions [add up fast.]",
+      "s": "Five two-markers are worth more than one long answer you half know."
+    },
+    {
+      "t": "Night before the exam? [Sleep wins.]",
+      "s": "One more chapter at 2 am is worth less than a clear head at 9."
+    },
+    {
+      "t": "{papers} papers. [All free.]",
+      "s": "No sign-up, no paywall. Search your exam on rewindpyq.com."
+    },
+    {
+      "t": "Leave ten minutes [to read it back.]",
+      "s": "Most lost marks are a skipped part (b), not a wrong answer."
+    }
+  ],
+  "scenes": [
+    "A warm off-white plaster wall in late-morning sun, soft shadows of palm leaves moving across it; at the very bottom, the edge of a wooden desk with a neat stack of printed exam papers",
+    "Top-down view of a white cotton bedsheet in soft window light with gentle folds; an open notebook and a pencil at the bottom edge of the frame",
+    "A clear pale-blue sky with a few thin clouds; at the very bottom, the top of a red sandstone college building with arches, in warm sunlight",
+    "A terracotta-coloured lime-washed wall in golden afternoon light; at the bottom, a stone ledge with a steel water bottle and a folded question paper",
+    "A young Indian student seen from behind, sitting at a desk by a large window at dusk, soft city lights out of focus outside; the window and wall fill the top of the frame",
+    "A sheer linen curtain glowing with morning sunlight, soft vertical folds and a hint of green plants behind it; the bottom of the frame is a plain wooden floor",
+    "Wide concrete library steps with long clean shadows in the morning sun; a canvas backpack sits on the lowest step at the bottom of the frame",
+    "A glass of chai and a printed exam paper on a stone windowsill in cool early-morning light, the window and soft blue sky filling the top of the frame",
+    "Close-up of a hand holding a printed question paper over a wooden table in warm morning light; the paper is at the bottom of the frame, a plain warm wall above",
+    "A quiet empty classroom in soft daylight, rows of wooden desks at the bottom of the frame, a plain pale-green wall above them"
   ]
 }

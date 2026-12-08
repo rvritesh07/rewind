@@ -9,6 +9,8 @@ export function plan(iso, week) {
 }
 // the publish day in India (YYYY-MM-DD) of a moment
 export const istDay = (t) => new Date(new Date(t).getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
+// the story's time: 9 am in India (03:30 UTC), the first one at least 30 minutes away (the job runs in the evening, or late)
+export const storyAt = (now = Date.now()) => { const d = new Date(now); d.setUTCHours(3, 30, 0, 0); if (d.getTime() < now + 30 * 60e3) d.setUTCDate(d.getUTCDate() + 1); return d.toISOString(); };
 // a fixed, well-spread number for a day, so each day picks a different paper (but the same one if run twice)
 export const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 

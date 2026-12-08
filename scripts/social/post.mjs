@@ -6,10 +6,11 @@
 // are new every time.
 //   node post.mjs <outDir>     make today's post and hand it to the data service, which posts it at publish time
 //   env: DATA_SYNC_KEY; PREVIEW=n: make the next n days' posts, hand nothing over; ONLY=kind,kind (with PREVIEW);
+//        STORY=1: the story only (with NOW=1: post it right away; with PREVIEW: the next n days' stories)
 //        PER=photo tries; PW_CHANNEL=chrome (GitHub's runners have Chrome); MOCK_PHOTO=file.png (no image calls)
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { plan, istDay, hash, guide } from "./plan.mjs";
+import { plan, istDay, hash, guide, storyAt, dayNo } from "./plan.mjs";
 
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 const SITE = "https://rewindpyq.com";
@@ -68,7 +69,7 @@ const ROOM = {
 };
 const STYLE = (scene, room) => `Candid 35mm film photograph, Kodak Portra 400, 50mm lens at f/2. ${scene}. Natural, relaxed, genuine expression, face visible but not a close-up: a medium-wide shot, the person turned three-quarters, caught mid-moment. Real skin texture with pores and uneven tone, slightly messy hair, everyday cotton clothes with creases, an ordinary-looking person rather than a model, asymmetrical natural smile, no perfect teeth. One soft natural light source. Simple uncluttered composition with very few objects. ${room} Muted, slightly faded colours, low contrast, soft highlights, lifted shadows, fine natural film grain, a little softness, slightly imperfect framing, like a real photo by a documentary photographer. Not a stock photo, not glossy, no HDR, no oversharpening. No text, letters, logos or watermarks.`;
 const CHECK = (room) => `You are a strict photo editor. Look at this photo and reply with ONLY JSON: {"real": 0-10, "problems": "", "clear": true}.
-- real: how much it looks like a real film photograph of real people (10) rather than an AI image (0). Lower it for waxy or plastic skin, perfect symmetrical faces, extra or broken fingers, melted objects, garbled text, a glossy stock-photo look.
+- real: how much it looks like a real photograph (10) rather than an AI image (0). Lower it for waxy or plastic skin, perfect symmetrical faces, extra or broken fingers, melted objects, garbled text, a glossy stock-photo look.
 - problems: a few words naming anything wrong, or "".
 - clear: true only if this part of the photo is plain enough for big text to sit on it, with no face or head in it: ${room}`;
 async function judge(b64, room) {
@@ -79,12 +80,13 @@ async function judge(b64, room) {
   } catch (e) { return { real: 5, clear: true, problems: `check failed: ${e.message}` }; } // no check: keep the photo usable
 }
 const ROOM_OF = { stack: "top", chip: "top", agent: "top", bottom: "bottom", center: "middle" };
-async function bestPhoto(b, id) {
+const bestPhoto = (b, id) => { const room = ROOM[ROOM_OF[b.layout] || "top"]; return shoot(STYLE(b.scene, room), room, 1080, 1350, id); };
+async function shoot(prompt, room, width, height, id) {
   if (process.env.MOCK_PHOTO) return readFileSync(process.env.MOCK_PHOTO).toString("base64");
-  const room = ROOM[ROOM_OF[b.layout] || "top"]; const shots = [];
+  const shots = [];
   for (let k = 1; k <= (Number(process.env.PER) || 3); k++) {
     try {
-      const { image } = await call("/ai/image", { prompt: STYLE(b.scene, room), width: 1080, height: 1350, model: process.env.IMAGE_MODEL }); // none: the data service tries FLUX.2 klein 9B, then dev, then schnell
+      const { image } = await call("/ai/image", { prompt, width, height, model: process.env.IMAGE_MODEL }); // none: the data service tries FLUX.2 klein 9B, then dev, then schnell
       const v = await judge(image, room); shots.push({ image, ...v });
       console.log(`${id} photo ${k}: real ${v.real}/10${v.clear ? "" : ", text area busy"}${v.problems ? ` (${v.problems})` : ""}`);
     } catch (e) { console.log(`${id} photo ${k} failed: ${e.message}`); }
@@ -200,6 +202,48 @@ function photoCard(c) {
   return `<div class="card done sm"><i class="okc">${ICON.check}</i><div><b>${esc(c.title)}</b><small>${esc(c.sub)}</small></div></div>`;
 }
 
+// ---- the daily story (1080 × 1920, 9 am): its own week (series.json "stories"), never the day's post again ----------
+// A natural, textured photo (series.json "scenes", a new one each day) with our type and one card on top. Modern and
+// crisp, unlike the film look of the feed's photo. Instagram covers the top ~230px and the bottom ~300px: kept clear.
+const SCENE = (scene) => `Modern editorial photograph, full-frame digital camera, 35mm lens, natural daylight. ${scene}. Crisp and true-to-life colours, gentle contrast, soft natural shadows, rich fine texture you could almost touch. Calm, minimal and uncluttered, like a 2025 brand campaign. The top half of the frame is a plain, softly lit surface (wall, sky, fabric or window) with nothing in it. Not vintage, not film, not faded, no grain, no HDR, not oversaturated. No text, letters, logos or watermarks.`;
+const SROOM = "The top half of the frame, where the headline goes.";
+const bold = (s) => esc(s).replaceAll("\n", "<br>").replace(/\[([^\]]+)\]/g, "<b>$1</b>"); // on a photo, [words] go bold, no highlighter
+const STORY = {
+  // a repeated question; how often it came back is printed upside down, like the answers in a puzzle book
+  async guess(day, b, k) {
+    const list = await GUIDES(); if (!list.length) throw new Error("no repeated-questions guide yet");
+    const slug = list[k % list.length], g = guide(await (await fetch(`${SITE}/guides/${slug}`)).text());
+    const q = g.qs[Math.floor(k / list.length) % g.qs.length];
+    return { note: `Guess: ${q.en}`, body: `<h1 class="sh">${bold("Guess how many years\nthis one [has come up.]")}</h1>
+      <div class="scard"><p class="sq" data-fit="560">${esc(q.en)}</p>${q.hi && q.hi.length < 140 ? `<p class="shi">${esc(q.hi)}</p>` : ""}<p class="smeta">${esc(g.body)} · ${esc(g.subject)}</p></div>
+      <div class="sglass flip"><b>${q.years.length} of the last ${g.to - g.from + 1} years</b><span>${q.years.join(", ")}</span></div>` };
+  },
+  // a study habit, in one line of type
+  async tip(day, b) {
+    return { note: b.t.replace(/[[\]]/g, ""), body: `<h1 class="sh big" data-fit="700">${bold(b.t)}</h1><p class="ssub">${esc(b.s)}</p>` };
+  },
+  // papers just added
+  async new(day) {
+    const l = (await allPapers()).slice(0, 240), s = hash(day + "new") % l.length;
+    const ps = await papers([...l.slice(s), ...l.slice(0, s)].map((p) => p.id), 3);
+    return { note: `Fresh on Rewind: ${ps.map((p) => p.name).join(", ")}`, body: `<h1 class="sh">${bold("Fresh on Rewind.\n[Free to read.]")}</h1>
+      <div class="scard slist">${ps.map((p) => `<div class="sv"><img src="${p.pic}"><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${esc(p.year)}</small></span></div>`).join("")}</div>` };
+  },
+  // a student asking Revi, as the app's prompt box, and the start of its reply
+  async revi(day, b, k) {
+    const a = SERIES.ask[(k + 2) % SERIES.ask.length];
+    return { note: `Ask Revi: ${a.q}`, body: `<h1 class="sh">${bold("Stuck on a question?\n[Ask Revi.]")}</h1>
+      <div class="scard ask"><p>${esc(a.q)}</p><span class="go">${ICON.up}</span></div>
+      <div class="sglass reply"><span class="av">${MARK(40)}</span><p>${esc(a.r)}</p></div>` };
+  },
+  // tonight's practice paper
+  async paper(day) {
+    const [p] = await papers(await fromDay(day, "story"), 1);
+    return { note: `Tonight's practice paper: ${p.name} ${p.year}`, body: `<h1 class="sh">${bold("Tonight's paper.\n[Three hours, phone away.]")}</h1>
+      <div class="scov">${cover(p, "big")}</div>` };
+  },
+};
+
 const CSS = `
 @font-face{font-family:I;font-weight:500;src:url(${FONT("inter", "inter-latin-500-normal")})}
 @font-face{font-family:I;font-weight:600;src:url(${FONT("inter", "inter-latin-600-normal")})}
@@ -308,8 +352,24 @@ h1.end{margin-top:auto;font-size:100px}
 .foot{margin-top:auto;font-size:32px;font-weight:500;text-shadow:0 1px 14px rgba(0,0,0,.45)}.foot.fc{text-align:center}
 .low{margin-top:auto}.low .foot{margin-top:36px}.low h1{margin-top:40px}
 .center .c{align-items:center;text-align:center}.center .logo{align-self:flex-start}
+.tall{height:1920px;padding:0;color:#fff;background:#3A342E}.tall .ph{filter:none}
+.tall:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(12,12,12,.5) 0%,rgba(12,12,12,.22) 30%,rgba(12,12,12,0) 50%),linear-gradient(0deg,rgba(12,12,12,.35) 0%,rgba(12,12,12,0) 22%)}
+.sc{position:absolute;inset:0;z-index:3;padding:236px 76px 300px;display:flex;flex-direction:column}
+.sc>.logo{font-size:40px;gap:12px}
+.sh{margin-top:52px;font-size:78px;font-weight:500;line-height:1.08;letter-spacing:-.035em;text-shadow:0 2px 24px rgba(0,0,0,.25);text-wrap:balance}.sh b{font-weight:700}
+.sh.big{font-size:104px;line-height:1.02}
+.ssub{margin-top:30px;font-size:38px;line-height:1.38;opacity:.92;max-width:860px;text-shadow:0 1px 16px rgba(0,0,0,.3)}
+.scard{margin-top:auto;background:#fff;color:#16181D;border-radius:40px;padding:44px 48px;box-shadow:0 30px 70px -24px rgba(0,0,0,.45)}
+.sq{font:600 50px/1.3 S;letter-spacing:-.005em}.shi{margin-top:22px;font:400 32px/1.5 M,I;color:#4A4D56;text-wrap:pretty}.smeta{margin-top:26px;font:400 26px S;color:#6D7079}
+.sglass{margin-top:22px;background:rgba(18,18,18,.38);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.18);border-radius:32px;padding:28px 40px}
+.flip{transform:rotate(180deg);text-align:center;font-size:28px;opacity:.95}.flip b{display:block;font-size:40px;font-weight:600;letter-spacing:-.02em}
+.slist{padding:16px 40px}.slist .sv{padding:30px 0}.slist .sv img{width:170px;height:119px}.slist .sv b{font-size:34px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.slist .sv small{font-size:26px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask{display:flex;align-items:flex-end;gap:24px;padding:40px 30px 30px 44px}.ask p{flex:1;font-size:48px;font-weight:500;line-height:1.25;letter-spacing:-.02em}
+.go{width:76px;height:76px;border-radius:50%;background:#16181D;color:#fff;display:grid;place-items:center;flex:none}.go svg{width:36px}
+.reply{display:flex;gap:20px;align-items:flex-start}.reply p{font-size:34px;line-height:1.4}.av{flex:none;margin-top:4px}
+.scov{margin-top:auto;align-self:center;width:800px}.scov .cover.big{height:auto;border:0;border-radius:.6em;box-shadow:0 30px 70px -24px rgba(0,0,0,.5)}
 h1.mid{margin-top:auto;font-size:100px;font-weight:700;line-height:1;letter-spacing:-.045em;text-shadow:0 2px 30px rgba(0,0,0,.25)}`;
-const page = (v) => `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="p ${v.theme}">${v.body}</div></body></html>`;
+const page = (v, cls = "") => `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body><div class="p ${v.theme} ${cls}">${v.body}</div></body></html>`;
 
 // headlines shrink until they fit their room (data-fit="max height in px", or 3 lines' worth)
 const fit = () => { for (const h of document.querySelectorAll("[data-fit]")) { const max = Number(h.dataset.fit) || parseFloat(getComputedStyle(h).fontSize) * 3.3; let s = parseFloat(getComputedStyle(h).fontSize); while (h.offsetHeight > max && s > 40) h.style.fontSize = `${(s -= 4)}px`; } };
@@ -332,6 +392,24 @@ async function make(day, live, out, pg) {
   }
   console.log(`${id}: made${files.length > 1 ? ` (${files.length} slides)` : ""}`); return { files, id, caption: v.caption };
 }
+// the day's story: its kind, or the tip (it needs nothing) when the site or a guide fails
+async function makeStory(day, live, out, pg) {
+  let { kind, k } = plan(day, SERIES.stories), v;
+  for (const tryKind of [kind, "tip"]) {
+    if (tryKind !== kind) k = plan(day, SERIES.stories).n;
+    const pool = SERIES[tryKind], b = Array.isArray(pool) ? fill(pool[k % pool.length], live) : null;
+    try { v = await STORY[tryKind](day, b, k, live); break; } catch (e) { console.log(`story-${day} (${tryKind}): ${e.message}`); }
+  }
+  if (!v) return null;
+  const id = `story-${day}`, file = `${out}/${id}.jpg`;
+  let bg = ""; // no photo good enough: the same story on a plain warm-dark ground
+  try { bg = `<div class="ph" style="background-image:url(data:image/png;base64,${await shoot(SCENE(SERIES.scenes[dayNo(day) % SERIES.scenes.length]), SROOM, 1008, 1792, id)})"></div>`; } catch (e) { console.log(`${id}: ${e.message}, no photo`); }
+  v = { theme: "", body: `${bg}<div class="sc">${LOGO(50, "rgba(0,0,0,.3)")}${v.body}</div>` };
+  writeFileSync(`${HERE}.post.html`, page(v, "tall"));
+  await pg.goto(`file://${HERE}.post.html`, { waitUntil: "load" }); await pg.evaluate(() => document.fonts.ready); await pg.evaluate(fit);
+  await pg.screenshot({ path: file, type: "jpeg", quality: 92 });
+  console.log(`${id}: made`); return { file, id, note: v.note };
+}
 // {papers} in any text becomes the live count, e.g. "15,000+"
 const fill = (v, live) => typeof v === "string" ? v.replaceAll("{papers}", `${(Math.floor(live.papers / 1000) * 1000).toLocaleString("en-IN")}+`)
   : Array.isArray(v) ? v.map((x) => fill(x, live)) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([a, x]) => [a, fill(x, live)])) : v;
@@ -344,17 +422,29 @@ async function main() {
   const live = await (await fetch(`${API}/social/stats`)).json(); // live numbers from Rewind, never hard-coded
   if (!(live.papers > 0)) throw new Error("couldn't read the live paper count");
   const out = process.argv[2] || "."; const preview = Number(process.env.PREVIEW) || 0;
+  const NOW = process.env.NOW === "1", storyOnly = process.env.STORY === "1";
   const when = publishAt(); const first = istDay(when);
-  let days = [first];
+  const sWhen = NOW ? when : storyAt(); const sDay = istDay(sWhen);
+  let days = storyOnly ? [] : [first], sDays = storyOnly || (!preview && !NOW) ? [sDay] : []; // "post now" posts the post only
   if (preview) { // the next n days, or only the kinds asked for
     const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
-    days = Array.from({ length: preview }, (_, i) => istDay(Date.parse(`${first}T12:00:00Z`) + i * 864e5)).filter((d) => !only || only.includes(plan(d, SERIES.week).kind));
+    const next = Array.from({ length: preview }, (_, i) => istDay(Date.parse(`${first}T12:00:00Z`) + i * 864e5));
+    if (storyOnly) sDays = next; else days = next.filter((d) => !only || only.includes(plan(d, SERIES.week).kind));
   } else {
     const done = ((await (await fetch(`${API}/social/list`, { headers: { "x-sync-key": KEY } })).json()).posts || []).filter((p) => p.status !== "failed").map((p) => p.id);
-    if (done.some((id) => id.endsWith(`-${first}`)) && process.env.NOW !== "1") { console.log(`The post for ${first} is already made. Nothing to do.`); return; }
+    if (!NOW && done.some((id) => !id.startsWith("story-") && id.endsWith(`-${first}`))) { console.log(`The post for ${first} is already made.`); days = []; }
+    if (!NOW && done.includes(`story-${sDay}`)) { console.log(`The story for ${sDay} is already made.`); sDays = []; }
   }
   const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
   const pg = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+  const spg = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  for (const day of sDays) {
+    const m = await makeStory(day, live, out, spg); if (!m || preview) continue;
+    const id = NOW ? `${m.id}-now${Date.now() % 1e5}` : m.id;
+    const up = await call("/social/upload", { id, image: readFileSync(m.file).toString("base64"), caption: m.note, publish_at: sWhen });
+    if (NTFY) await fetch(NTFY, { method: "POST", headers: { Title: NOW ? "Instagram story going out in ~5 minutes" : "Tomorrow's Instagram story (9 am)", Tags: "camera", Attach: up.image, Actions: `view, Skip this story, ${up.skip}` }, body: m.note });
+    console.log(`${id}: handed over, goes out at ${sWhen}`);
+  }
   for (const day of days) {
     const m = await make(day, live, out, pg); if (!m) continue;
     if (preview) { writeFileSync(`${out}/${m.id}.txt`, m.caption); continue; }
