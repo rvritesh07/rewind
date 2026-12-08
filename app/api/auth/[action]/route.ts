@@ -17,7 +17,13 @@ const fail = (message: string, status = 400) => NextResponse.json({ error: { mes
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const view = (u: User) => ({ id: u.id, email: u.email, email_confirmed_at: u.email_confirmed_at, created_at: u.created_at, user_metadata: { full_name: u.full_name || undefined, avatar_url: u.avatar_url || undefined }, identities: [{ provider: u.google_sub ? "google" : "email" }] });
 async function session(u: User) { const until = await banOf(u.id); if (until) throw new Banned(until); const { token, claims } = await sign(u); void signedIn(u.id); return { access_token: token, expires_at: claims.exp, user: view(u) }; }
-const ok = async (u: User) => NextResponse.json({ session: await session(u) }, { headers: { "cache-control": "no-store" } });
+// a suspended account: the browser shows only the suspended screen (components/Suspended.tsx) until `banned`
+const suspended = (e: Banned) => NextResponse.json({ error: { message: e.message, banned: e.until } }, { status: 403, headers: { "cache-control": "no-store" } });
+// caught here, not only below: the cases `return ok(u)` without await, so the outer catch never sees its errors
+const ok = async (u: User) => {
+  try { return NextResponse.json({ session: await session(u) }, { headers: { "cache-control": "no-store" } }); }
+  catch (e) { if (e instanceof Banned) return suspended(e); throw e; }
+};
 /** A code or link proved the email is theirs: confirm it (a new account also gets its welcome email). Anyone can sign up
  *  with someone else's address and a password of their own, so unless this is that sign-up's own code, the password an
  *  unconfirmed account carries is dropped (the owner can set one later with "forgot password"). */
@@ -147,8 +153,7 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
       default: return fail("Unknown action", 404);
     }
   } catch (e) {
-    // a suspended account: the browser shows only the suspended screen (components/Suspended.tsx) until `banned`
-    if (e instanceof Banned) return NextResponse.json({ error: { message: e.message, banned: e.until } }, { status: 403, headers: { "cache-control": "no-store" } });
+    if (e instanceof Banned) return suspended(e);
     return fail(publicError(e, `auth ${a}`), 503);
   }
 }
