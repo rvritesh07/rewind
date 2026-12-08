@@ -28,7 +28,7 @@ export default function Prefs({ lang, onNotify }: { lang: Lang; onNotify?: () =>
   useEffect(() => { setDark(pickedLook() === "night"); setSnd(soundOn()); setNotif(pushSupported() ? pushOn() : null); }, []);
   const chooseDark = (on: boolean) => { setDark(on); setLook(on ? "night" : null); };
   const chooseNotif = (on: boolean) => { if (on) { onNotify?.(); openNotify(); } else { setNotif(false); void turnOff(); } };
-  const chooseSound = (on: boolean) => { setSnd(on); setSound(on); if (on) sfx("save"); }; // turning it on plays one, so they hear what it is
+  const chooseSound = (on: boolean) => { setSnd(on); setSound(on); if (on) sfx("ok"); }; // turning it on plays one, so they hear what it is
   const setLang = (l: Lang) => { if (l === lang) return; document.cookie = `lang=${l}; path=/; max-age=31536000; samesite=lax`; router.refresh(); };
   return <>
     {notif !== null && <Switch label={t.notif} on={notif} flip={chooseNotif} />}

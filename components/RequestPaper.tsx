@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ensureHuman } from "./Turnstile";
 import { authHeader } from "./feedbackSend";
 import { offerNotify } from "@/lib/push";
+import { sfx } from "@/lib/sound";
 import type { Lang } from "@/lib/i18n";
 
 type Pre = { body?: string; course?: string; semester?: string; subject?: string; year?: string };
@@ -27,7 +28,7 @@ export default function RequestPaper({ lang, pre = {}, open: start = false, band
       const r = await fetch("/api/request", { method: "POST", headers: { "content-type": "application/json", ...(await authHeader()) }, body: JSON.stringify({ body: f.body.trim().slice(0, 120), course: clean(f.course, 80), semester: clean(f.semester, 40), subject: f.subject.trim().slice(0, 120), year: clean(f.year, 20), note: clean(f.note, 500), company: hp }) });
       ok = r.ok;
     } catch { ok = false; }
-    setBusy(false); if (!ok) setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); else { setSent(true); offerNotify("request"); }
+    setBusy(false); if (!ok) { sfx("wrong"); setErr(hi ? "भेज नहीं पाए। फिर से कोशिश करें।" : "Couldn't send. Please try again."); } else { sfx("ok"); setSent(true); offerNotify("request"); }
   };
   if (sent) return <div ref={box} className="rq rq-done" role="status"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
   if (!open && band) return (

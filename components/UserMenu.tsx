@@ -132,7 +132,7 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
             <Link href={`/account?mode=signup${path && path !== "/" && !path.startsWith("/account") ? `&next=${encodeURIComponent(path)}` : ""}`} className="rw-btn line">{t.create}</Link>
           </div>
         </>}
-        {PLUS_ON && plus === null && <PlusOffer lang={lang} onClick={() => setOpen(false)} />}
+        {PLUS_ON && plus === null && <PlusOffer lang={lang} onClick={path === "/plus" ? () => setOpen(false) : undefined} />}
         {cats.length > 0 && <nav className="rw-dr-cats" aria-label={lang === "hi" ? "श्रेणियाँ" : "Categories"}>
           {cats.map((c) => <Link key={c.id} href={`/papers?category=${c.id}`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[CAT_KEY(c.id, c.name)]} /></svg>{loc(lang, c.name, c.name_hi)}</Link>)}
         </nav>}

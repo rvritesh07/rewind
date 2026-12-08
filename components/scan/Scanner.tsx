@@ -11,7 +11,6 @@ import type { PageOut } from "@/lib/scan/ops";
 import { job, stopWorker } from "@/lib/scan/client";
 import { paperLike, sigDiff } from "@/lib/scan/paper";
 import "./scanner.css";
-import { sfx } from "@/lib/sound";
 
 const MAX = 16;
 type Page = { id: string; out: Blob; url: string };
@@ -98,7 +97,6 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     const v = video.current; if (!v || !v.videoWidth || shooting.current || pagesRef.current.length >= MAX) return;
     shooting.current = true; setBusy((b) => b + 1);
     try { navigator.vibrate?.(12); } catch { /* no vibration */ }
-    sfx("shutter");
     const fresh = performance.now() - seen.current < 400 ? target.current : null;
     // the preview frame: for the little "flying into the stack" picture, and kept if it's the sharper picture
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;

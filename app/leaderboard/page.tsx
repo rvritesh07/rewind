@@ -19,6 +19,8 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
   const [firstRows, sum] = await Promise.all([getLeaderboard(period, 50), getLbSummary()]);let rows = firstRows;
   if (!searchParams.p && !rows.length && sum.students > 0) { period = "all"; rows = await getLeaderboard("all", 50); }
   const label = { week: hi ? "इस हफ़्ते" : "This week", month: hi ? "इस महीने" : "This month", all: hi ? "अब तक" : "All time" };
+  // whole days left before Monday 00:00 in India, when the weekly board starts again (0 on Sunday: "tonight")
+  const reset = 6 - ((new Date(Date.now() + 5.5 * 3600_000).getUTCDay() + 6) % 7);
   const papers = (n: number) => (hi ? `${n} पेपर` : `${n} paper${n === 1 ? "" : "s"}`);
 
   return (
@@ -28,11 +30,11 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
           <p>{hi ? "हर अप्रूव्ड पेपर = एक पॉइंट। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper is one point. The weekly board starts fresh every Monday."}</p></div>
         <Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
       </header>
-      <div className="rw-stats">
-        <div className="rw-card"><b>{sum.students}</b><span>{hi ? "स्टूडेंट्स शेयर कर रहे" : sum.students === 1 ? "student sharing" : "students sharing"}</span></div>
-        <div className="rw-card"><b>{sum.papers}</b><span>{hi ? "पेपर शेयर हुए" : "papers shared"}</span></div>
-        <div className="rw-card"><b>{sum.week_papers}</b><span>{hi ? "इस हफ़्ते" : "this week"}</span></div>
-        <div className="rw-card"><b>{hi ? "सोमवार" : "Monday"}</b><span>{hi ? "अगली शुरुआत" : "next reset"}</span></div>
+      <div className="rw-card lbx-stats">
+        <div><b>{sum.students}</b><span>{hi ? "स्टूडेंट्स शेयर कर रहे" : sum.students === 1 ? "student sharing" : "students sharing"}</span></div>
+        <div><b>{sum.papers}</b><span>{hi ? "पेपर शेयर हुए" : "papers shared"}</span></div>
+        <div><b>{sum.week_papers}</b><span>{hi ? "इस हफ़्ते" : "this week"}</span></div>
+        <div className="lbx-reset"><b>{reset === 0 ? (hi ? "आज रात" : "Tonight") : hi ? `${reset} दिन` : `${reset} day${reset === 1 ? "" : "s"}`}</b><span>{hi ? "हफ़्ते की रैंकिंग नई होने तक" : "until the weekly board resets"}</span></div>
       </div>
       <div className="rw-split">
         <div>
@@ -46,12 +48,23 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
               <Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
             </div>
           ) : (
-            <ol className="rw-card rw-lb-list">
-              {rows.map((r) => { const b = badgeFor(r.papers); return (
-                <li key={r.rank + r.name}><span className="rk">{r.rank}</span><LbAvatar r={r} sm />
-                  <span className="nm"><b>{r.name}{r.plus && <PlusMark />}</b>{b && <small>{hi ? b.hi : b.en}</small>}</span>
-                  <span className="pts">{papers(r.papers)}</span></li>); })}
-            </ol>
+            <>
+              {/* the top three on a podium (1 in the middle); a place nobody holds yet is an open spot to claim */}
+              <ol className="lbx-pod" aria-label={hi ? "टॉप 3" : "Top three"}>
+                {[0, 1, 2].map((i) => { const r = rows[i]; const b = r && badgeFor(r.papers); return (
+                  <li key={i} className={`p${i + 1}${r ? "" : " open"}`}>
+                    {r ? <>{i === 0 && <Crown />}<LbAvatar r={r} /><b>{r.name}{r.plus && <PlusMark />}</b><small>{papers(r.papers)}{b ? ` · ${hi ? b.hi : b.en}` : ""}</small></>
+                      : <><span className="lbx-ghost" aria-hidden="true">?</span><b>{hi ? "खाली जगह" : "Open spot"}</b><Link href="/upload">{hi ? "अपलोड करके पाएँ" : "Upload to claim it"}</Link></>}
+                    <span className="lbx-step" aria-label={hi ? `रैंक ${i + 1}` : `Rank ${i + 1}`}>{i + 1}</span>
+                  </li>); })}
+              </ol>
+              {rows.length > 3 && <ol className="rw-card rw-lb-list" start={4}>
+                {rows.slice(3).map((r) => { const b = badgeFor(r.papers); return (
+                  <li key={r.rank + r.name}><span className="rk">{r.rank}</span><LbAvatar r={r} sm />
+                    <span className="nm"><b>{r.name}{r.plus && <PlusMark />}</b>{b && <small>{hi ? b.hi : b.en}</small>}</span>
+                    <span className="pts">{papers(r.papers)}</span></li>); })}
+              </ol>}
+            </>
           )}
           <p className="rw-note">{hi ? "सिर्फ़ अप्रूव्ड पेपर गिने जाते हैं। नाम में पहला नाम और सरनेम का पहला अक्षर दिखता है, ईमेल कभी नहीं।" : "Only approved papers count. We show your first name and last initial, never your email."}</p>
         </div>
@@ -66,8 +79,8 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
       <section className="rw-group">
         <h2 className="rw-h-sm">{hi ? "बैज" : "Badges"}</h2>
         <p className="rw-muted">{hi ? "हर अप्रूव्ड पेपर आपको आगे बढ़ाता है। बैज कुल (ऑल-टाइम) पेपर पर मिलते हैं।" : "Every approved paper moves you along the track. Badges count all-time papers."}</p>
-        <ol className="rw-badges">{BADGES.map((b) => (
-          <li key={b.at} className="rw-card"><span className="ic"><BadgeIcon k={b.icon} size={20} /></span><b>{hi ? b.hi : b.en}</b><small>{hi ? `${b.at} पेपर` : `${b.at} paper${b.at > 1 ? "s" : ""}`}</small></li>))}
+        <ol className="lbx-track">{BADGES.map((b) => (
+          <li key={b.at}><span className="ic"><BadgeIcon k={b.icon} size={20} /></span><b>{hi ? b.hi : b.en}</b><small>{hi ? `${b.at} पेपर` : `${b.at} paper${b.at > 1 ? "s" : ""}`}</small></li>))}
         </ol>
       </section>
     </main>
@@ -87,6 +100,8 @@ function LbAvatar({ r, sm = false }: { r: LbRow; sm?: boolean }) {
     </span>
   );
 }
+
+const Crown = () => <svg className="lbx-crown" viewBox="0 0 24 24" width="26" height="26" fill="#FFD43B" stroke="#16181D" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" /></svg>;
 
 // Students on Plus get a small mark next to their name.
 const PlusMark = () => <span className="plus-chip sm" title="Rewind Plus">Plus</span>;

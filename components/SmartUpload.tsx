@@ -9,6 +9,7 @@ import { uploadPaperFile } from "@/lib/clientFiles";
 import { ocrPages, pagesToJpeg, pdfPages, pdfText, photosToPages } from "@/lib/readPaper";
 import type { Line } from "@/lib/rebuild/extract";
 import { askAndSubscribe, shouldAsk } from "@/lib/push";
+import { sfx } from "@/lib/sound";
 import "./upload.css";
 import PlaceForm, { type Ask, type Placed } from "./PlaceForm";
 import dynamic from "next/dynamic";
@@ -86,6 +87,15 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
     const t = q.trim().toLowerCase();
     return bodyList.filter((b) => b.category_id === cat && (!t || b.name.toLowerCase().includes(t) || (b.short_name || "").toLowerCase().includes(t)));
   }, [bodyList, cat, q]);
+  // the student's "University, board or exam" list: one box that opens with its own search on top (a native select can't)
+  const [pickOpen, setPickOpen] = useState(false); const pickRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pickOpen) return;
+    const off = (e: PointerEvent) => { if (!pickRef.current?.contains(e.target as Node)) setPickOpen(false); };
+    document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
+  }, [pickOpen]);
+  const bodyText = (b: B) => (b.short_name ? `${b.name} (${b.short_name})` : b.name);
+  const pickBody = (id: string) => { setFromId(id); setPickOpen(false); setQ(""); };
   // admin: dropped papers wait here until Start, so "From" can be set first (it used to start at once, before it was picked)
   const [go, setGo] = useState(false);
   const start = () => {
@@ -186,7 +196,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
           xhr: (x) => xhrs.current.set(job.key, x),
           ev: (e) => {
             if (e.t === "received") {
-              show({ received: true }); if (!admin && shouldAsk()) setAsk((a) => (a === "no" ? "show" : a));
+              show({ received: true }); if (!admin) sfx("ok"); if (!admin && shouldAsk()) setAsk((a) => (a === "no" ? "show" : a));
               // the result comes back as a pop-up anywhere on Rewind (components/UploadNotices), even after leaving this page
               if (!admin) { try { localStorage.setItem("rw-up-pending", String(Date.now())); } catch { /* private mode */ } window.dispatchEvent(new Event("rw-upload-sent")); }
             }
@@ -215,7 +225,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Received — we’ll file it after a quick check" });
     } catch (e) {
       if (stopped.current.has(job.key)) patch(job.key, { state: "cancelled", msg: "Cancelled", detail: "" });
-      else patch(job.key, { state: "error", msg: (e as Error).message || "Something went wrong", detail: "" });
+      else { sfx("wrong"); patch(job.key, { state: "error", msg: (e as Error).message || "Something went wrong", detail: "" }); }
     } finally { clearInterval(creep); xhrs.current.delete(job.key); }
   }, [admin, sb, patch]);
 
@@ -254,13 +264,21 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         <legend>About this paper</legend>
         <div className="up-row">
           <label className="up-f"><span>Type</span><select value={cat} onChange={(e) => { setCat(e.target.value); setFromId(""); setQ(""); }}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-          <label className="up-f grow"><span>University, board or exam <i aria-hidden="true">*</i></span>
-            <span className="up-pick"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the list" />
-              <select required value={fromId} onChange={(e) => setFromId(e.target.value)} aria-label="University, board or exam">
-                <option value="">{!bodyList.length ? "Loading…" : inCat.length ? `Choose (${inCat.length})` : "Nothing matches"}</option>
-                {inCat.map((b) => <option key={b.id} value={b.id}>{b.short_name ? `${b.name} (${b.short_name})` : b.name}</option>)}
-                <option value={OTHER}>Not in the list — type its name</option>
-              </select></span></label>
+          <div className="up-f grow up-cb" ref={pickRef} onKeyDown={(e) => { if (e.key === "Escape" && pickOpen) { e.stopPropagation(); setPickOpen(false); } }}>
+            <span id="up-cb-l">University, board or exam <i aria-hidden="true">*</i></span>
+            <button type="button" className={`up-cb-btn${fromId ? "" : " ph"}`} aria-haspopup="listbox" aria-expanded={pickOpen} aria-labelledby="up-cb-l up-cb-v" disabled={!bodyList.length} onClick={() => { setQ(""); setPickOpen((o) => !o); }}>
+              <span id="up-cb-v">{fromId === OTHER ? "Not in the list" : (bodyList.find((b) => b.id === fromId) && bodyText(bodyList.find((b) => b.id === fromId)!)) || (!bodyList.length ? "Loading…" : `Choose (${inCat.length})`)}</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            {pickOpen && <div className="up-cb-pop">
+              <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or short name" aria-label="Search the list" />
+              <div className="up-cb-list" role="listbox" aria-labelledby="up-cb-l">
+                {inCat.map((b) => <button key={b.id} type="button" role="option" aria-selected={fromId === b.id} className={fromId === b.id ? "on" : ""} onClick={() => pickBody(b.id)}>{bodyText(b)}</button>)}
+                {!inCat.length && <p className="up-cb-none">Nothing matches &ldquo;{q.trim()}&rdquo;</p>}
+                <button type="button" role="option" aria-selected={fromId === OTHER} className="up-cb-other" onClick={() => pickBody(OTHER)}>Not in the list — type its name</button>
+              </div>
+            </div>}
+          </div>
         </div>
         {fromId === OTHER && <label className="up-f"><span>Its full name <i aria-hidden="true">*</i></span><input required value={other} onChange={(e) => setOther(e.target.value)} maxLength={120} placeholder="e.g. Ranchi University" /></label>}
         <div className="up-row">

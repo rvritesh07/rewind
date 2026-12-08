@@ -155,7 +155,7 @@ html[data-ui="sky"] .bnav .cnt { top: 0; left: calc(50% + 10px) }
 html[data-ui="sky"] { scroll-padding-top: 76px }
 /* phones and tablets have no hover: nothing lifts and stays lifted after a tap. Not sheets, pop-ups or Revi's button,
    which move by themselves: a tap leaves them "hovered", and this stopped a closing sheet half way (it slid back up) */
-@media (hover: none) { html[data-ui="sky"] *:hover:not(:active):not([role="dialog"], [role="alertdialog"], [role="status"], .rv-dock) { transform: none !important } }
+@media (hover: none) { html[data-ui="sky"] *:hover:not(:active):not([role="dialog"], [role="alertdialog"], [role="status"], .rv-dock, .chev) { transform: none !important } }
 /* long exam names wrap instead of running past the screen */
 html[data-ui="sky"] .yc { max-width: 100%; white-space: normal; text-align: start; height: auto }
 /* press feedback no smaller than 0.96 */

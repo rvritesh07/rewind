@@ -78,9 +78,10 @@ export async function leaderboardSummary() {
 export async function myUploadStats(uid: string) {
   const staff = await staffRoles(); const out: Record<string, number | null> = {};
   for (const period of ["all", "week", "month"]) {
-    const rows = ranked((await perUploader(period)).filter((p) => !staff.has(p.uid) || p.uid === uid));
-    const me = rows.find((r) => r.uid === uid);
-    out[`papers_${period}`] = me?.papers || 0; out[`rank_${period}`] = me?.rank ?? null; if (period === "all") out.helped = me?.helped || 0;
+    const all = await perUploader(period); const rows = ranked(all.filter((p) => !staff.has(p.uid)));
+    // a team account is never on the public board, so it gets its paper count but no rank (it used to show "#1" above a board without it)
+    const me = rows.find((r) => r.uid === uid), mine = me || all.find((p) => p.uid === uid);
+    out[`papers_${period}`] = mine?.papers || 0; out[`rank_${period}`] = me?.rank ?? null; if (period === "all") out.helped = mine?.helped || 0;
   }
   out.pending = (await d1All<{ n: number }>("SELECT COUNT(*) n FROM crawl_items WHERE uploaded_by = ? AND status IN ('review','new')", [uid]))[0]?.n || 0;
   return out;

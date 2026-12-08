@@ -11,7 +11,7 @@ import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
 import { client } from "@/lib/authClient";
 import "./revi/revi.css";
-import { sfx } from "@/lib/sound";
+import { buzz, sfx } from "@/lib/sound";
 import { tidySpeech } from "@/lib/speech";
 import RewardGate from "./RewardGate";
 import { useRouter } from "next/navigation";
@@ -412,7 +412,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const submit = (text: string) => {
     const s = text.trim(); if (!s || chatLive) return;
     if (qs?.length) { const q = findQ(qs, s); if (!q) { setMsg(s); setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
-    setMsg(""); void ask(s);
+    buzz(8); setMsg(""); void ask(s);
   };
   const msgRef = useRef(msg); msgRef.current = msg;
   const send = (e: React.FormEvent) => { e.preventDefault(); if (recRef.current) { sfx("micOff"); recRef.current.stop(); return; } if (!rec) submit(msg); };
@@ -429,7 +429,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // the browser's own speech recognition (where there is one) shows the words in the box as they come; when they stop,
   // app/api/ai/hear writes the clip out properly (Hindi and mixed too), tidied (lib/speech), into the box to check and send.
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
-  const recRef = useRef<MediaRecorder | null>(null); const dropRef = useRef(false);
+  const recRef = useRef<{ stop(): void } | null>(null); const dropRef = useRef(false);
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const mic = async () => {
     if (rec === "on") { sfx("micOff"); recRef.current?.stop(); return; } if (rec) return;
@@ -437,10 +437,29 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     // the words as they're said (Chrome, Edge, Safari), started before the recorder: a phone gives the mic to whoever asks first.
     // A phone also ends it after each phrase, so it starts again (keeping what was said) until the clip stops.
     type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
-    type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: (e: Heard) => void; onerror: () => void; onend: () => void; start(): void; abort(): void };
+    type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: (e: Heard) => void; onerror: (e: { error?: string }) => void; onend: () => void; start(): void; stop(): void; abort(): void };
     const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
     const SR = W.SpeechRecognition || W.webkitSpeechRecognition; let sr: Rec | null = null, live = "", done = "", on = true;
     const before = msgRef.current.trim(), join = (x: string) => (before && x ? `${before} ${x}` : before || x);
+    // Phones and tablets give the mic to one listener only: recording the clip as well left the speech recognition deaf
+    // there, so no words ever showed. On a touch screen the recognition listens alone, writes as the student speaks, and
+    // stops when they go quiet (its own end of speech); the clip-to-server path is for desktops and browsers without it.
+    if (SR && matchMedia("(pointer: coarse)").matches) try {
+      const one = new SR(); one.lang = lang === "hi" ? "hi-IN" : "en-IN"; one.interimResults = true; one.continuous = false;
+      let said = "", err = "", ended = false;
+      const cap = setTimeout(() => one.stop(), 20_000);
+      one.onresult = (e) => { said = Array.from(e.results, (r) => r[0].transcript).join("").trim(); setMsg(join(said)); };
+      one.onerror = (e) => { err = e.error || "x"; };
+      one.onend = () => {
+        if (ended) return; ended = true; clearTimeout(cap); recRef.current = null;
+        if (dropRef.current) { dropRef.current = false; setMsg(before); setRec(""); return; } // Revi was closed mid-sentence
+        const l = tidySpeech(said); setMsg(join(l));
+        if (!l) setNote(/not-allowed|service-not-allowed|audio-capture/.test(err) ? t.micNo : err && err !== "no-speech" && err !== "aborted" ? t.micFail : t.micEmpty);
+        setRec("");
+      };
+      recRef.current = { stop: () => one.stop() };
+      one.start(); setRec("on"); return;
+    } catch { recRef.current = null; /* fall through to the recorded clip */ }
     if (SR) try {
       sr = new SR(); sr.lang = lang === "hi" ? "hi-IN" : "en-IN"; sr.interimResults = true; sr.continuous = true;
       sr.onresult = (e) => { live = `${done} ${Array.from(e.results, (r) => r[0].transcript).join("")}`.trim(); setMsg(join(live)); };

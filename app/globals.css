@@ -1689,3 +1689,5 @@ body > main { flex: 1 0 auto; width: 100% }
 .gd-more { margin: 18px 0 }
 .gd-foot { color: var(--ink-3); font-size: .86rem; margin-top: 28px }
 .gd-preview { padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--sun) 30%, var(--surface)); font-weight: 600 }
+/* every text box: a long placeholder or value ends in "…" on narrow screens instead of being cut mid-word */
+input, input::placeholder { text-overflow: ellipsis }

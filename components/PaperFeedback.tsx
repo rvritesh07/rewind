@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/i18n";
 import { authHeader } from "./feedbackSend";
+import { sfx } from "@/lib/sound";
 import "./feedback.css";
 
 const T = {
@@ -36,9 +37,9 @@ export default function PaperFeedback({ paper, lang }: { paper: string; lang: La
     <div className="fbk" role="dialog" aria-label={t.q}>
       {X}
       {step === "ask" && <><h3>{t.q}</h3><div className="fbk-row thumbs">
-        <button type="button" aria-label="Yes" onClick={() => { send(1); setMsg(t.thanks); setStep("done"); }}>👍</button>
+        <button type="button" aria-label="Yes" onClick={() => { send(1); sfx("ok"); setMsg(t.thanks); setStep("done"); }}>👍</button>
         <button type="button" aria-label="No" onClick={() => setStep("why")}>👎</button></div></>}
-      {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(-1, reason || "other", note); setMsg(t.fix); setStep("done"); }}>
+      {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(-1, reason || "other", note); sfx("ok"); setMsg(t.fix); setStep("done"); }}>
         <h3>{t.what}</h3>
         <div className="fbk-row chips">{(["wrong", "blurry", "missing", "other"] as const).map((k) => <button key={k} type="button" aria-pressed={reason === k} onClick={() => setReason(k)}>{t[k]}</button>)}</div>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder={t.note} aria-label={t.note} />

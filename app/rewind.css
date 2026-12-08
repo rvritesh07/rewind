@@ -69,7 +69,6 @@ html[data-ui="sky"] .rw-search .sky-ask input:focus, html[data-ui="sky"] .rw-sea
 html[data-ui="sky"] .rw-search .sky-ask { transition: box-shadow .2s ease }
 .rw-search .sky-mag { flex: none; color: #6D7079 }
 html[data-ui="sky"] .rw-search .sky-ask input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font-size: 16px; color: #16181D }
-html[data-ui="sky"] .rw-search .sky-ask input, html[data-ui="sky"] .rw-search .sky-ask input::placeholder { text-overflow: ellipsis } /* a long placeholder ends in "..." on narrow phones instead of being cut mid-word */
 html[data-ui="sky"] .rw-search .sky-ask input::placeholder { color: #6D7079 }
 html[data-ui="sky"] .rw-search .sky-ask input::-webkit-search-cancel-button { display: none }
 html[data-ui="sky"] .rw-search .sky-ask button { flex: none; width: auto; height: 46px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; background: #16181D; color: #fff; font: 500 15px var(--f-body); white-space: nowrap; transition: background-color .15s ease, transform .15s ease }
@@ -356,6 +355,10 @@ html[data-ui="sky"] .rw-foot h4 { margin: 0 0 14px; font: 600 14px var(--f-body)
 html[data-ui="sky"] .rw-insta { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; color: #fff; text-decoration: none }
 html[data-ui="sky"] .rw-insta b { font-weight: 600; color: #FFD43B }
 html[data-ui="sky"] .rw-insta:hover { text-decoration: underline; text-underline-offset: 3px }
+/* the footer is dark: the old theme's footer hover (globals.css: color var(--brand), which is ink here) turned the logo, the
+   Instagram link and the ghost "Upload a paper" button black on black. Each keeps its own colour on hover instead. */
+html[data-ui="sky"] .footer :is(.logo, .rw-insta, .rw-btn.ghost-light):hover { color: #fff }
+html[data-ui="sky"] .footer .rw-btn.sun:hover { color: #16181D }
 .rw-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn) { color: rgba(255, 255, 255, .72); text-decoration: none }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn):hover { color: #fff }
@@ -419,7 +422,7 @@ html[data-ui="sky"] .rw-mini .big-search input { flex: 1; min-width: 0; height: 
 html[data-ui="sky"] .rw-mini .big-search button[type="submit"] { flex: none; height: 38px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: var(--bg); font: 500 14px var(--f-body) }
 
 .rw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px }
-.rw-chip[aria-current="page"], .rw-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+.rw-chip[aria-current="page"], .rw-chip.on, .rw-chip[aria-current="page"]:hover, .rw-chip.on:hover { background: var(--ink); border-color: var(--ink); color: var(--bg) } /* the chosen chip stays readable under the pointer (hover used to turn its text ink on ink) */
 .rw-chip .n { font-weight: 400; opacity: .7 }
 .rw-chip.on span { margin-left: 2px; opacity: .7 }
 .rw-group { margin-bottom: 48px }
@@ -583,10 +586,10 @@ html[data-ui="sky"] .rw-side .btn:not(.dl):hover { border-color: var(--ink) }
 .rw-dr-sec h3 { font: 600 13px var(--f-body); color: var(--ink-3) }
 .rw-pref { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px; color: var(--ink) }
 .rw-sw { position: relative; flex: none; width: 46px; height: 28px; padding: 0; border: 0; border-radius: 14px; background: var(--line-2); cursor: pointer; transition: background-color .16s ease }
-.rw-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .16s ease }
+.rw-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .18s cubic-bezier(.3, .7, .4, 1) }
 /* on = filled track, white knob on the right, in both themes (dark used to invert the knob, so "on" looked like "off") */
 .rw-sw[aria-checked="true"] { background: #16181D }
-.rw-sw[aria-checked="true"] i { transform: translateX(18px) }
+.rw-sw[aria-checked="true"] i { left: 21px } /* "left", not a transform: on phones a tapped button keeps :hover, and unslop.css drops transforms there, so the knob sprang back and forth */
 html[data-theme="dark"] .rw-sw { background: rgba(255, 255, 255, .18) }
 html[data-theme="dark"] .rw-sw[aria-checked="true"] { background: #FFD43B }
 .rw-sw:focus-visible, .rw-seg button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
@@ -644,11 +647,10 @@ html[data-ui="sky"] .rw-page { padding-top: 40px; padding-bottom: 64px }
 .rw-page .rw-group > .rw-muted { margin: 6px 0 16px }
 /* the leaderboard */
 .lb .rw-chips { margin-bottom: 16px }
-.rw-lb-list { list-style: none; margin: 0; padding: 4px 20px }
+.rw-lb-list { list-style: none; margin: 12px 0 0; padding: 4px 20px }
 .rw-lb-list li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line) }
 .rw-lb-list li:first-child { border-top: 0 }
 .rw-lb-list .rk { flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--surface-2); font: 600 14px var(--f-body); color: var(--ink); font-variant-numeric: tabular-nums }
-.rw-lb-list li:nth-child(-n+3) .rk { background: var(--sun); color: #16181D }
 .rw-lb-list .nm { flex: 1; min-width: 0 }
 .rw-lb-list .nm b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink) }
 .rw-lb-list .nm small { display: block; font-size: 13px; color: var(--ink-3) }
@@ -677,12 +679,12 @@ html[data-ui="sky"] .rw-aside .lb-me .btn { height: 42px; padding: 0 18px; borde
 .rw-page .sv-sk { aspect-ratio: 10 / 11; border-radius: 16px; background: var(--surface-2) }
 /* the upload page */
 html[data-ui="sky"] .rw-page.upx { display: block }
-.rw-up { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; padding: 24px; align-items: start }
+.rw-up { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); gap: 32px; padding: 24px; align-items: start } /* the form gets the width; the three steps stack beside it */
 .rw-up .upx-box { grid-area: auto }
 html[data-ui="sky"] .rw-up .upx-box > * { margin: 0; border: 0; box-shadow: none; background: none; padding: 0 }
-.rw-up-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px }
-.rw-up-steps li { display: grid; gap: 4px; align-content: start; padding: 16px; border-radius: 12px; background: var(--surface-2) }
-.rw-up-steps .n { width: 26px; height: 26px; display: grid; place-items: center; margin-bottom: 8px; border-radius: 7px; background: var(--sun); color: #16181D; font: 600 13px var(--f-body) }
+.rw-up-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px }
+.rw-up-steps li { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; align-content: start; padding: 16px; border-radius: 12px; background: var(--surface-2) }
+.rw-up-steps .n { width: 26px; height: 26px; display: grid; place-items: center; margin: 0; grid-row: span 2; border-radius: 7px; background: var(--sun); color: #16181D; font: 600 13px var(--f-body) }
 .rw-up-steps b { font-size: 15px; font-weight: 600; color: var(--ink) }
 .rw-up-steps small { font-size: 13.5px; line-height: 1.4; color: var(--ink-3) }
 .rw-up-hero { flex-direction: row; align-items: center; gap: 16px; margin-top: 16px; padding: 20px 24px; text-decoration: none }
@@ -691,7 +693,8 @@ html[data-ui="sky"] .rw-up .upx-box > * { margin: 0; border: 0; box-shadow: none
 .rw-up-hero small { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-3) }
 .rw-up-hero svg { color: var(--ink-3) }
 .rw-up-hero:hover { border-color: var(--ink) }
-@media (max-width: 1100px) { .rw-up { grid-template-columns: 1fr } }
+@media (max-width: 1100px) and (min-width: 721px) { .rw-up { grid-template-columns: 1fr } .rw-up-steps { grid-template-columns: repeat(3, 1fr) } }
+@media (max-width: 720px) { .rw-up { grid-template-columns: 1fr } }
 @media (max-width: 720px) { .rw-up { padding: 16px } .rw-up-steps { grid-template-columns: 1fr } .rw-up-steps li { grid-template-columns: auto 1fr; column-gap: 12px } .rw-up-steps .n { grid-row: span 2; margin: 0 } }
 /* the request page: the request form, open, in a card */
 .rw-rq { padding: 24px }
@@ -852,3 +855,55 @@ html.rw-suspended body > :not(.susp) { display: none !important }
 
 /* signing in, signing up and confirming an email are a step on the way in: no site footer under them */
 body:has(#content .si-page, #content .vf) > .footer { display: none }
+
+/* the leaderboard (app/leaderboard/page.tsx): one stats strip, the top three on a podium, the rest as a list, badges as a track */
+.lbx-stats { display: grid; grid-template-columns: repeat(3, 1fr) 1.3fr; padding: 0; overflow: hidden }
+.lbx-stats > div { padding: 20px 24px; border-left: 1px solid var(--line) }
+.lbx-stats > div:first-child { border-left: 0 }
+.lbx-stats b { display: block; font: 600 30px/1.1 var(--f-body); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums }
+.lbx-stats span { display: block; margin-top: 6px; font-size: 14px; color: var(--ink-3) }
+.lbx-stats .lbx-reset { background: var(--sun-tint) }
+.lbx-stats .lbx-reset span { color: var(--sun-ink) }
+html[data-theme="dark"] .lbx-stats .lbx-reset { background: color-mix(in srgb, var(--sun) 12%, var(--surface)) }
+html[data-theme="dark"] .lbx-stats .lbx-reset span { color: var(--ink-2) }
+/* the period tabs: one segmented control */
+.lb .rw-chips { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 4px; margin-bottom: 16px; border-radius: 999px; background: var(--surface-2); max-width: 100% }
+.lb .rw-chips .rw-chip { height: 34px; border: 0; background: none; color: var(--ink-2) }
+.lb .rw-chips .rw-chip:not([aria-current]):hover { background: var(--surface); color: var(--ink) }
+.lb .rw-chips .rw-chip[aria-current="page"] { background: var(--ink); color: var(--bg) }
+.lbx-pod { list-style: none; margin: 0; padding: 28px 24px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 14px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+  background: radial-gradient(60% 70% at 50% 0%, var(--sun-tint), transparent 70%), var(--surface) }
+.lbx-pod li { grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center }
+.lbx-pod .p1 { grid-column: 2 } .lbx-pod .p2 { grid-column: 1 } .lbx-pod .p3 { grid-column: 3 }
+.lbx-pod .lb-av { width: 60px; height: 60px; margin-bottom: 6px; font-size: 1.2rem }
+.lbx-pod .p1 .lb-av { width: 76px; height: 76px; font-size: 1.45rem; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #FFD43B }
+.lbx-crown { margin-bottom: -2px }
+.lbx-pod b { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-size: 15.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lbx-pod small { font-size: 13px; color: var(--ink-3) }
+.lbx-pod .open b { color: var(--ink-3) }
+.lbx-pod .open a { font-size: 13px; font-weight: 500; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px }
+.lbx-pod .open a:hover { text-decoration-color: currentColor }
+.lbx-ghost { width: 60px; height: 60px; margin-bottom: 6px; display: grid; place-items: center; border-radius: 50%; border: 2px dashed var(--line-2); color: var(--ink-3); font: 600 20px var(--f-body) }
+.lbx-step { width: 100%; margin-top: 14px; display: grid; place-items: start center; padding-top: 12px; border-radius: 12px 12px 0 0; background: var(--surface-2); font: 700 22px var(--f-body); color: var(--ink-3) }
+.lbx-pod .p1 .lbx-step { height: 112px; background: #FFD43B; color: #16181D }
+.lbx-pod .p2 .lbx-step { height: 80px } .lbx-pod .p3 .lbx-step { height: 58px }
+.lbx-pod .open .lbx-step { background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, transparent 8px 16px); color: var(--line-2) }
+.lbx-track { list-style: none; margin: 20px 0 0; padding: 28px 16px 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
+.lbx-track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center }
+.lbx-track li + li::before { content: ""; position: absolute; top: 23px; left: calc(-50% + 34px); right: calc(50% + 34px); border-top: 2px dashed var(--line-2) }
+.lbx-track .ic { width: 46px; height: 46px; display: grid; place-items: center; margin-bottom: 8px; border-radius: 50%; background: var(--sun-tint); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sun) 55%, transparent) }
+.lbx-track b { font-size: 15px; font-weight: 600; color: var(--ink) }
+.lbx-track small { font-size: 13px; color: var(--ink-3) }
+/* "Your rank": the logo yellow, not the old blue */
+html[data-ui="sky"] .rw-aside .lb-me-rank { background: var(--sun-tint); color: var(--ink) }
+html[data-ui="sky"] .rw-aside .lb-me-bar span { background: #FFD43B }
+@media (max-width: 900px) { .lbx-stats { grid-template-columns: 1fr 1fr } .lbx-stats > div:nth-child(3) { border-left: 0 } .lbx-stats > div:nth-child(n+3) { border-top: 1px solid var(--line) } }
+@media (max-width: 720px) {
+  .lbx-stats > div { padding: 16px } .lbx-stats b { font-size: 24px }
+  .lbx-pod { padding: 20px 10px 0; gap: 8px }
+  .lbx-pod .lb-av, .lbx-ghost { width: 48px; height: 48px; font-size: 1rem } .lbx-pod .p1 .lb-av { width: 60px; height: 60px }
+  .lbx-pod b { font-size: 14px } .lbx-pod small, .lbx-pod .open a { font-size: 12px }
+  .lbx-pod .p1 .lbx-step { height: 88px } .lbx-pod .p2 .lbx-step { height: 64px } .lbx-pod .p3 .lbx-step { height: 46px }
+  .lbx-track { padding: 20px 6px 18px } .lbx-track .ic { width: 40px; height: 40px } .lbx-track li + li::before { top: 20px; left: calc(-50% + 28px); right: calc(50% + 28px) }
+  .lbx-track b { font-size: 13px } .lbx-track small { font-size: 12px }
+}

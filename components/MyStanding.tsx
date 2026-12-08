@@ -59,7 +59,8 @@ export default function MyStanding({ lang, period, signedIn = false }: { lang: L
         {nb && <span className="nx">{hi ? `${nb.hi} बैज तक ${nb.at - st.papers_all} पेपर और` : <>{nb.at - st.papers_all} more to <BadgeIcon k={nb.icon} /> {nb.en}</>}</span>}
       </div>
       <div className="lb-me-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: `${Math.max(4, pct)}%` }} /></div>
-      {!rank && <p className="lb-me-hint">{hi ? `${per} अभी आपका कोई अप्रूव्ड पेपर नहीं है। एक अपलोड करें और बोर्ड पर आएँ।` : `No approved papers ${per} yet. Upload one to join the board.`}</p>}
+      {!rank && n > 0 && <p className="lb-me-hint">{hi ? "टीम अकाउंट सार्वजनिक बोर्ड पर रैंक नहीं होते।" : "Team accounts aren't ranked on the public board."}</p>}
+      {!rank && !n && <p className="lb-me-hint">{hi ? `${per} अभी आपका कोई अप्रूव्ड पेपर नहीं है। एक अपलोड करें और बोर्ड पर आएँ।` : `No approved papers ${per} yet. Upload one to join the board.`}</p>}
       <Link className="btn lb-up" href="/upload">{hi ? "एक और पेपर अपलोड करें" : "Upload another paper"}</Link>
     </div>
   );
