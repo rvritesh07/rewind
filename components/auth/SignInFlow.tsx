@@ -27,7 +27,7 @@ const T = {
     newT: "Create your account", newS: "Just your name and a password.", name: "Your name", newPass: "Create a password", create: "Create account",
     gT: "This account uses Google", gS: "You signed up with Google — continue with it to get in.", orPw: "Set a password instead",
     fgT: "Reset your password", chgT: "Change your password", fgS: "We'll email you a code to choose a new one.", send: "Send code", cancel: "Cancel",
-    chkT: "Check your email", chkS: "Enter the 6-digit code we just sent.", codeL: "6-digit code", verify: "Continue", openMail: (p: string) => `Open ${p}`, resend: "Resend code", resendIn: (s: number) => `Resend in ${s}s`, resent: "New code sent.", spam: "Not there? Check spam or promotions.",
+    chkT: "Check your email", chkS: "Enter the 6-digit code we just sent.", codeL: "6-digit code", verify: "Continue", openMail: (p: string) => `Open ${p}`, resend: "Resend code", resendIn: (s: number) => `Resend in ${s}s`, resent: "New code sent.", paste: "Paste code", spam: "Not there? Check spam or promotions.",
     rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in", saved: "Password changed",
     change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
     fine: "We never share your email.",
@@ -44,7 +44,7 @@ const T = {
     newT: "अपना अकाउंट बनाएँ", newS: "बस आपका नाम और एक पासवर्ड।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
     gT: "यह अकाउंट Google से है", gS: "आपने Google से साइन अप किया था — उसी से जारी रखें।", orPw: "इसकी जगह पासवर्ड बनाएँ",
     fgT: "पासवर्ड रीसेट करें", chgT: "पासवर्ड बदलें", fgS: "नया पासवर्ड चुनने का कोड हम ईमेल करेंगे।", send: "कोड भेजें", cancel: "रद्द करें",
-    chkT: "अपना ईमेल देखें", chkS: "अभी भेजा गया 6 अंकों का कोड डालें।", codeL: "6 अंकों का कोड", verify: "आगे बढ़ें", openMail: (p: string) => `${p} खोलें`, resend: "कोड फिर भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "नया कोड भेज दिया।", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
+    chkT: "अपना ईमेल देखें", chkS: "अभी भेजा गया 6 अंकों का कोड डालें।", codeL: "6 अंकों का कोड", verify: "आगे बढ़ें", openMail: (p: string) => `${p} खोलें`, resend: "कोड फिर भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "नया कोड भेज दिया।", paste: "कोड पेस्ट करें", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
     rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें", saved: "पासवर्ड बदल गया",
     change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
     fine: "आपका ईमेल किसी से शेयर नहीं होता।",
@@ -155,6 +155,11 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     if (type === "recovery") setTimeout(() => { setCodeOk(false); setPass(""); go("reset"); }, HOLD);
   }, false);
   const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); toast({ text: t.saved, kind: "ok" }); onDone?.(); }, false); };
+  // for a code copied from the email (Gmail's "Copy code"); typing and phone autofill go through the field itself
+  const pasteCode = async () => {
+    const v = ((await navigator.clipboard.readText().catch(() => "")).match(/\b\d{6}\b/) || [""])[0];
+    if (v) { setCode(v); clear(); verify(v); } else field.current?.focus(); // nothing like a code on the clipboard: let them type it
+  };
   const resend = () => run(async () => {
     const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: here(), ...capOpt } })
       : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt })
@@ -255,6 +260,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   else if (step === "code") body = (<>
     <h1>{t.chkT}</h1><p className="si-sub">{t.chkS}</p>{chip}
     <form onSubmit={(e) => { e.preventDefault(); if (code.length === 6) verify(code); else fail(t.err.badCode, "code"); }} className="si-form" noValidate>{codeBox}{primary(t.verify)}</form>
+    {!code && !busy && typeof navigator !== "undefined" && "clipboard" in navigator && <button type="button" className="si-link" onClick={pasteCode}>{t.paste}</button>}
     {mail && <a className="si-ghost" href={mail[2]} target="_blank" rel="noopener">{t.openMail(mail[1])}</a>}
     <button type="button" className="si-link" disabled={busy || wait > 0} onClick={resend}>{wait > 0 ? t.resendIn(wait) : t.resend}</button>
     <p className="si-fine">{t.spam}</p>

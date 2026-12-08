@@ -939,3 +939,7 @@ html[data-ui="sky"] .rw-aside .lb-me-bar span { background: #FFD43B }
   .lbx-track { padding: 20px 6px 18px } .lbx-track .ic { width: 40px; height: 40px } .lbx-track li + li::before { top: 20px; left: calc(-50% + 28px); right: calc(50% + 28px) }
   .lbx-track b { font-size: 13px } .lbx-track small { font-size: 12px }
 }
+/* the human check couldn't load (an ad blocker, a bad connection): a short note and Try again, wherever the check sits */
+.ts-blocked { display: grid; gap: 10px; justify-items: center; text-align: center }
+.vf-card .ts-box.ts-blocked { flex-direction: column; align-items: center }
+.ts-blocked p, .hg .ts-blocked p { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--ink-2) }

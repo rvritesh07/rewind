@@ -75,7 +75,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const [scanning, setScanning] = useState(false);
   // admin: where a batch of papers is from, for the ones that don't print their university / board (most college papers)
   type B = { id: string; name: string; short_name: string | null; category_id: string };
-  const [cats, setCats] = useState<{ id: string; name: string }[]>([]); const [bodyList, setBodyList] = useState<B[]>([]);
+  const [cats, setCats] = useState<{ id: string; name: string }[]>([]); const [bodyList, setBodyList] = useState<B[]>([]); const [listErr, setListErr] = useState(false); const [listTry, setListTry] = useState(0);
   const [cat, setCat] = useState(""); const [q, setQ] = useState(""); const [fromId, setFromId] = useState("");
   const fromRef = useRef(""); fromRef.current = fromId;
   const fromName = bodyList.find((b) => b.id === fromId)?.name || "";
@@ -109,13 +109,13 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       fetch("/api/catalog/bodies").then((r) => r.json()).then((d: { bodies: B[] }) => {
         const ids = [...new Set(d.bodies.map((b) => b.category_id))].sort((a, b) => Object.keys(NAMES).indexOf(a) - Object.keys(NAMES).indexOf(b));
         setBodyList(d.bodies); setCats(ids.map((id) => ({ id, name: NAMES[id] || id }))); setCat((x) => x || ids[0] || "");
-      }).catch(() => {});
+      }).catch(() => setListErr(true)); // the picker says so and offers a retry, instead of "Loading…" forever
       return;
     }
     if (!sb) return;
     Promise.all([fetchAll<{ id: string; name: string }>(sb, "categories", "id,name", "sort"), fetchAll<B>(sb, "bodies", "id,name,short_name,category_id")])
-      .then(([c, b]) => { setCats(c); setBodyList(b); setCat((x) => x || c.find((k) => /univers/i.test(k.name))?.id || c[0]?.id || ""); }).catch(() => {});
-  }, [admin, sb]);
+      .then(([c, b]) => { setCats(c); setBodyList(b); setCat((x) => x || c.find((k) => /univers/i.test(k.name))?.id || c[0]?.id || ""); }).catch(() => setListErr(true));
+  }, [admin, sb, listTry]);
   useEffect(() => { try { localStorage.removeItem("rw-up-body"); } catch { /* private mode */ } }, []); // the old "which university" choice, no longer asked
   useEffect(() => { sb.auth.getSession().then(({ data }) => setSession(data.session)); const { data: s } = sb.auth.onAuthStateChange((_e, x) => setSession(x)); return () => s.subscription.unsubscribe(); }, [sb]);
 
@@ -266,8 +266,8 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
           <label className="up-f"><span>Type</span><select value={cat} onChange={(e) => { setCat(e.target.value); setFromId(""); setQ(""); }}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <div className="up-f grow up-cb" ref={pickRef} onKeyDown={(e) => { if (e.key === "Escape" && pickOpen) { e.stopPropagation(); setPickOpen(false); } }}>
             <span id="up-cb-l">University, board or exam <i aria-hidden="true">*</i></span>
-            <button type="button" className={`up-cb-btn${fromId ? "" : " ph"}`} aria-haspopup="listbox" aria-expanded={pickOpen} aria-labelledby="up-cb-l up-cb-v" disabled={!bodyList.length} onClick={() => { setQ(""); setPickOpen((o) => !o); }}>
-              <span id="up-cb-v">{fromId === OTHER ? "Not in the list" : (bodyList.find((b) => b.id === fromId) && bodyText(bodyList.find((b) => b.id === fromId)!)) || (!bodyList.length ? "Loading…" : `Choose (${inCat.length})`)}</span>
+            <button type="button" className={`up-cb-btn${fromId ? "" : " ph"}`} aria-haspopup="listbox" aria-expanded={pickOpen} aria-labelledby="up-cb-l up-cb-v" disabled={!bodyList.length && !listErr} onClick={() => { if (listErr) { setListErr(false); setListTry((n) => n + 1); return; } setQ(""); setPickOpen((o) => !o); }}>
+              <span id="up-cb-v">{fromId === OTHER ? "Not in the list" : (bodyList.find((b) => b.id === fromId) && bodyText(bodyList.find((b) => b.id === fromId)!)) || (!bodyList.length ? (listErr ? "Couldn't load the list. Tap to try again" : "Loading…") : `Choose (${inCat.length})`)}</span>
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
             </button>
             {pickOpen && <div className="up-cb-pop">

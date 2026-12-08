@@ -13,6 +13,8 @@ export default async function Unsubscribe(props: { searchParams: Promise<Record<
   return (
     <main className="wrap rw-state unsub">
       {!email ? <><h1>This link has expired.</h1><p>Open the latest email from Rewind and use its unsubscribe link.</p></>
+        : sp.err || sp.errb ? <><h1>That didn&apos;t go through.</h1><p>Nothing changed for <b>{email}</b>. Please try again in a moment.</p>
+          <form method="post" action={`/api/unsubscribe?${q}${sp.errb ? "&undo=1" : ""}`}><button className="rw-btn ink">Try again</button></form></>
         : sp.done ? <><h1>You&apos;re unsubscribed.</h1><p>No more updates to <b>{email}</b>. Receipts and sign-in emails will still arrive.</p>
           <form method="post" action={`/api/unsubscribe?${q}&undo=1`}><button className="rw-btn line">Subscribe again</button></form></>
         : sp.back ? <><h1>Welcome back.</h1><p>Updates will reach <b>{email}</b> again.</p></>

@@ -20,16 +20,22 @@ export function loadTurnstile() {
 /** A Turnstile widget. Gives a fresh token through onToken; resetKey changes make it run again (tokens are single-use). */
 export function Turnstile({ onToken, onNeedTap, action, appearance = "always", resetKey = 0, className = "" }: { onToken: (t: string) => void; onNeedTap?: () => void; action?: string; appearance?: "always" | "interaction-only" | "execute"; resetKey?: number; className?: string }) {
   const el = useRef<HTMLDivElement>(null); const id = useRef<string>(""); const cb = useRef(onToken); cb.current = onToken; const tap = useRef(onNeedTap); tap.current = onNeedTap;
+  const [blocked, setBlocked] = useState(false); const [again, setAgain] = useState(0);
   useEffect(() => {
     if (!SITE_KEY) return; let gone = false;
     loadTurnstile().then(() => {
       if (gone || !el.current || !window.turnstile) return;
       id.current = window.turnstile.render(el.current, { sitekey: SITE_KEY, action, appearance, theme: "auto", size: "flexible", callback: (t: string) => cb.current(t), "expired-callback": () => cb.current(""), "error-callback": () => { cb.current(""); tap.current?.(); }, "before-interactive-callback": () => tap.current?.(), "unsupported-callback": () => tap.current?.() });
-    }).catch(() => {});
+    }).catch(() => { if (!gone) { setBlocked(true); tap.current?.(); } }); // the background check's card slides up with it // an ad blocker or a bad connection: say so, or the check waits forever
     return () => { gone = true; if (id.current && window.turnstile) try { window.turnstile.remove(id.current); } catch { /* already gone */ } };
-  }, [action, appearance]);
+  }, [action, appearance, again]);
   useEffect(() => { if (resetKey && id.current && window.turnstile) { cb.current(""); window.turnstile.reset(id.current); } }, [resetKey]);
   if (!SITE_KEY) return null;
+  if (blocked) return (
+    <div className={`ts-box ts-blocked ${className}`} role="alert">
+      <p>The security check didn&apos;t load. If you use an ad blocker, allow this site, or check your connection.</p>
+      <button type="button" className="rw-btn line" onClick={() => { setBlocked(false); setAgain((n) => n + 1); }}>Try again</button>
+    </div>);
   return <div ref={el} className={`ts-box ${className}`} />;
 }
 

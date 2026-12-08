@@ -12,18 +12,20 @@ import type { Lang } from "@/lib/i18n";
 export default function MyStanding({ lang, period, signedIn = false }: { lang: Lang; period: Period; signedIn?: boolean }) {
   const hi = lang === "hi";
   const [st, setSt] = useState<MyStats | null | undefined>(undefined); // undefined = loading, null = signed out
+  const [gone, setGone] = useState(false);
   useEffect(() => {
     const sb = client;
     let live = true;
     const load = async () => {
       const { data: u } = await sb.auth.getUser(); if (!u.user) { if (live) setSt(null); return; }
-      const { data } = await db.rpc("my_upload_stats"); if (live) setSt(((data || [])[0] as MyStats) || { papers_all: 0, papers_week: 0, papers_month: 0, rank_all: null, rank_week: null, rank_month: null, helped: 0, pending: 0 });
+      const { data, error } = await db.rpc("my_upload_stats"); if (error) { if (live) setGone(true); return; } /* the card steps aside rather than showing zeros as if they had none */ if (live) setSt(((data || [])[0] as MyStats) || { papers_all: 0, papers_week: 0, papers_month: 0, rank_all: null, rank_week: null, rank_month: null, helped: 0, pending: 0 });
     };
     load(); const { data: sub } = sb.auth.onAuthStateChange(() => load());
     return () => { live = false; sub.subscription.unsubscribe(); };
   }, []);
 
   // while loading: the same card, empty — so nothing jumps when the numbers arrive
+  if (gone) return null;
   if (st === undefined && signedIn) return (
     <div className="lb-me sk" aria-hidden="true">
       <div className="lb-me-top"><div className="lb-me-rank"><small>&nbsp;</small><b>&nbsp;</b></div><div className="lb-me-nums"><span><i className="skl" style={{ width: 120 }} /></span><span><i className="skl" style={{ width: 150 }} /></span></div></div>

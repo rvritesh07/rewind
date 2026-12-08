@@ -9,7 +9,10 @@ export async function POST(req: Request) {
   const email = await unsubWho(sp.get("e"), sp.get("t"));
   if (!email) return NextResponse.json({ error: "This link isn't valid." }, { status: 400 });
   const undo = sp.get("undo") === "1";
-  await setOptOut(email, !undo);
-  if ((req.headers.get("accept") || "").includes("text/html")) return NextResponse.redirect(new URL(`/unsubscribe?${sp.toString().replace(/&?undo=1/, "")}&${undo ? "back" : "done"}=1`, req.url), 303);
+  const html = (req.headers.get("accept") || "").includes("text/html");
+  const back = (x: string) => NextResponse.redirect(new URL(`/unsubscribe?${sp.toString().replace(/&?undo=1/, "")}&${x}=1`, req.url), 303);
+  // a failed save goes back to the page with a "try again" line, not a bare server error
+  try { await setOptOut(email, !undo); } catch { return html ? back(undo ? "errb" : "err") : NextResponse.json({ error: "Couldn't save that. Please try again." }, { status: 503 }); }
+  if (html) return back(undo ? "back" : "done");
   return NextResponse.json({ ok: true });
 }
