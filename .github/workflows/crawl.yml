@@ -1,14 +1,15 @@
 name: Fetch papers
 on:
-  schedule: [{ cron: "20 */3 * * *" }]   # every 3 hours (8 a day) while ~60,000 found links wait; the repository is public, so
-  # GitHub's minutes are free. D1's daily share (lib/d1 d1JobStop) still stops a run early. Fewer once the queue is short.
+  schedule: [{ cron: "20 */6 * * *" }]   # every 6 hours, each run working ~5 hours, while ~60,000 found links wait (GitHub
+  # skips many scheduled runs, so short runs only worked ~1 hour a day). The repository is public, so GitHub's minutes are
+  # free. D1's daily share (lib/d1 d1JobStop) and the paid-AI daily cap still stop or pause a run. Shorter once the queue is.
   workflow_dispatch: {}                 # or run it by hand from the Actions tab
   push: { branches: [main], paths: [".github/crawl-now"] } # or start it by changing that file
 concurrency: { group: crawl, cancel-in-progress: false }
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 350
     env:
       NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
@@ -29,7 +30,7 @@ jobs:
       - if: steps.ok.outputs.go
         run: docker pull -q h4ckf0r0day/obscura:0.2.7 && echo "OBSCURA_IMAGE=h4ckf0r0day/obscura:0.2.7" >> "$GITHUB_ENV" || echo "browser not available this run"
       - if: steps.ok.outputs.go
-        run: node --conditions=react-server --import tsx scripts/crawl.ts 35
+        run: node --conditions=react-server --import tsx scripts/crawl.ts 320
       - if: steps.ok.outputs.go
         run: sudo apt-get install -y -qq ghostscript >/dev/null
       - if: steps.ok.outputs.go

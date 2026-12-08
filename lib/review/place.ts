@@ -40,6 +40,7 @@ export async function placeWithAI(input: { clues: string; programs: Opt[]; text?
   const g = geminiOut > Date.now() ? { error: "Gemini's free quota is used up for now", quota: true } : await placeWithGemini(input, budgetMs);
   if (!("error" in g)) return g;
   if (g.quota) geminiOut = Date.now() + 3600_000; // don't ask it again for an hour
+  if (process.env.AI_FREE_ONLY) return g; // the AI reviewer: Gemini's free quota only, never Cloudflare's paid model
   const c = await placeOnCloudflare(input).catch((e) => ({ error: `workers-ai: ${(e as Error).message}` }));
   return "error" in c ? { error: `${g.error} | ${c.error}`, quota: g.quota } : c;
 }

@@ -89,7 +89,7 @@ const now = () => new Date().toISOString();
     }
     const ai = await placeWithAI({ clues, programs, text, pdf, page: pdf ? () => firstPageThumb(pdf!, 1400) : undefined });
     if ("error" in ai) {
-      if (ai.quota && /workers-ai: (HTTP 429|.*(limit|quota|neuron))/i.test(ai.error)) { console.log(`AI limits reached for today (${ai.error}); the rest next run`); break; }
+      if (ai.quota && (process.env.AI_FREE_ONLY || /workers-ai: (HTTP 429|.*(limit|quota|neuron))/i.test(ai.error))) { console.log(`AI limits reached for today (${ai.error}); the rest next run`); break; }
       out({ action: "left", why: `AI error: ${ai.error.slice(0, 150)}` }); continue;
     }
     // the paper it looked like, for the "same paper?" question
