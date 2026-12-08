@@ -6,6 +6,7 @@
 // are new every time.
 //   node post.mjs <outDir>     make today's post and hand it to the data service, which posts it at publish time
 //   env: DATA_SYNC_KEY; PREVIEW=n: make the next n days' posts, hand nothing over; ONLY=kind,kind (with PREVIEW);
+//        AT=<time>: the story's time, once (instead of 9 am)
 //        STORY=1: the story only (with NOW=1: post it right away; with PREVIEW: the next n days' stories)
 //        PER=photo tries; PW_CHANNEL=chrome (GitHub's runners have Chrome); MOCK_PHOTO=file.png (no image calls)
 import { readFileSync, writeFileSync } from "node:fs";
@@ -205,7 +206,7 @@ function photoCard(c) {
 // ---- the daily story (1080 × 1920, 9 am): its own week (series.json "stories"), never the day's post again ----------
 // A natural, textured photo (series.json "scenes", a new one each day) with our type and one card on top. Modern and
 // crisp, unlike the film look of the feed's photo. Instagram covers the top ~230px and the bottom ~300px: kept clear.
-const SCENE = (scene) => `Modern editorial photograph, full-frame digital camera, 35mm lens, natural daylight. ${scene}. Crisp and true-to-life colours, gentle contrast, soft natural shadows, rich fine texture you could almost touch. Calm, minimal and uncluttered, like a 2025 brand campaign. The top half of the frame is a plain, softly lit surface (wall, sky, fabric or window) with nothing in it. Not vintage, not film, not faded, no grain, no HDR, not oversaturated. No text, letters, logos or watermarks.`;
+const SCENE = (scene) => `Modern editorial photograph, full-frame digital camera, 35mm lens, natural daylight. ${scene}. Crisp and true-to-life colours, gentle contrast, soft natural shadows, rich fine texture you could almost touch. Set in India, in the everyday world of students and exams. Calm, minimal and uncluttered, like a 2025 brand campaign. The top half of the frame is a plain surface (wall, window or shade) with nothing in it, in deep, rich mid-to-dark tones. Not vintage, not film, not faded, no grain, no HDR, not oversaturated. No text, letters, logos or watermarks.`;
 const SROOM = "The top half of the frame, where the headline goes.";
 const bold = (s) => esc(s).replaceAll("\n", "<br>").replace(/\[([^\]]+)\]/g, "<b>$1</b>"); // on a photo, [words] go bold, no highlighter
 const STORY = {
@@ -353,7 +354,9 @@ h1.end{margin-top:auto;font-size:100px}
 .low{margin-top:auto}.low .foot{margin-top:36px}.low h1{margin-top:40px}
 .center .c{align-items:center;text-align:center}.center .logo{align-self:flex-start}
 .tall{height:1920px;padding:0;color:#fff;background:#3A342E}.tall .ph{filter:none}
-.tall:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(12,12,12,.56) 0%,rgba(12,12,12,.34) 28%,rgba(12,12,12,0) 52%),linear-gradient(0deg,rgba(12,12,12,.35) 0%,rgba(12,12,12,0) 22%)}
+.tall:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(12,12,12,var(--s,.5)) 0%,rgba(12,12,12,calc(var(--s,.5)*.62)) 30%,rgba(12,12,12,0) 56%),linear-gradient(0deg,rgba(12,12,12,.35) 0%,rgba(12,12,12,0) 22%)}
+.tall.lite{color:#16181D}.tall.lite:before{background:linear-gradient(180deg,rgba(255,255,255,var(--s)) 0%,rgba(255,255,255,calc(var(--s)*.6)) 30%,rgba(255,255,255,0) 56%),linear-gradient(0deg,rgba(12,12,12,.3) 0%,rgba(12,12,12,0) 22%)}
+.tall.lite .sh,.tall.lite .ssub{text-shadow:none}
 .sc{position:absolute;inset:0;z-index:3;padding:236px 76px 300px;display:flex;flex-direction:column}
 .sc>.logo{font-size:40px;gap:12px}
 .sh{margin-top:52px;font-size:78px;font-weight:500;line-height:1.08;letter-spacing:-.035em;text-shadow:0 2px 24px rgba(0,0,0,.25);text-wrap:balance}.sh b{font-weight:700}
@@ -362,6 +365,7 @@ h1.end{margin-top:auto;font-size:100px}
 .scard{margin-top:auto;background:#fff;color:#16181D;border-radius:40px;padding:44px 48px;box-shadow:0 30px 70px -24px rgba(0,0,0,.45)}
 .sq{font:600 50px/1.3 S;letter-spacing:-.005em}.shi{margin-top:22px;font:400 32px/1.5 M,I;color:#4A4D56;text-wrap:pretty}.smeta{margin-top:26px;font:400 26px S;color:#6D7079}
 .sglass{margin-top:22px;background:rgba(18,18,18,.38);-webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);border:1px solid rgba(255,255,255,.18);border-radius:32px;padding:28px 40px}
+.sglass.gl{background:rgba(255,255,255,.62);color:#16181D;border-color:rgba(255,255,255,.7)}
 .flip{transform:rotate(180deg);text-align:center;font-size:28px;opacity:.95}.flip b{display:block;font-size:40px;font-weight:600;letter-spacing:-.02em}
 .slist{padding:16px 40px}.slist .sv{padding:30px 0}.slist .sv img{width:170px;height:119px}.slist .sv b{font-size:34px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.slist .sv small{font-size:26px;display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ask{display:flex;align-items:flex-end;gap:24px;padding:40px 30px 30px 44px}.ask p{flex:1;font-size:48px;font-weight:500;line-height:1.25;letter-spacing:-.02em}
@@ -373,6 +377,23 @@ const page = (v, cls = "") => `<!doctype html><html><head><meta charset="utf-8">
 
 // headlines shrink until they fit their room (data-fit="max height in px", or 3 lines' worth)
 const fit = () => { for (const h of document.querySelectorAll("[data-fit]")) { const max = Number(h.dataset.fit) || parseFloat(getComputedStyle(h).fontSize) * 3.3; let s = parseFloat(getComputedStyle(h).fontSize); while (h.offsetHeight > max && s > 40) h.style.fontSize = `${(s -= 4)}px`; } };
+
+// a story's type takes its colour from the photo behind it: ink on a bright part, white on a darker one with more shade
+// the brighter it is; the glass cards the same way
+const tone = async () => {
+  const ph = document.querySelector(".ph"); if (!ph) return "no photo";
+  const img = new Image(); img.src = getComputedStyle(ph).backgroundImage.slice(5, -2); await img.decode();
+  const c = document.createElement("canvas"); c.width = 108; c.height = 192; const x = c.getContext("2d"); x.drawImage(img, 0, 0, 108, 192);
+  const lum = (els) => { // mean brightness (0–1) of the photo behind these elements
+    const r = els.map((e) => e.getBoundingClientRect()), y0 = Math.max(0, Math.floor(Math.min(...r.map((b) => b.top)) / 10)), y1 = Math.ceil(Math.max(...r.map((b) => b.bottom)) / 10);
+    const d = x.getImageData(7, y0, 94, Math.max(1, y1 - y0)).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255; return s / (d.length / 4);
+  };
+  const p = document.querySelector(".p"), L = lum([...document.querySelectorAll(".sc>.logo,.sh,.ssub")]);
+  if (L > 0.62) { p.classList.add("lite"); p.style.setProperty("--s", String(Math.min(0.4, Math.max(0.15, (0.8 - L) * 1.5)))); }
+  else p.style.setProperty("--s", String(Math.min(0.66, Math.max(0.3, 0.3 + (L - 0.3) * 1.1))));
+  for (const g of document.querySelectorAll(".sglass")) if (lum([g]) > 0.55) g.classList.add("gl");
+  return `headline area ${L.toFixed(2)}${L > 0.62 ? ", ink type" : ""}`;
+};
 
 // ---- making a post --------------------------------------------------------------------------------------------
 async function make(day, live, out, pg) {
@@ -398,15 +419,17 @@ async function makeStory(day, live, out, pg) {
   for (const tryKind of [kind, "tip"]) {
     if (tryKind !== kind) k = plan(day, SERIES.stories).n;
     const pool = SERIES[tryKind], b = Array.isArray(pool) ? fill(pool[k % pool.length], live) : null;
-    try { v = await STORY[tryKind](day, b, k, live); break; } catch (e) { console.log(`story-${day} (${tryKind}): ${e.message}`); }
+    try { v = await STORY[tryKind](day, b, k, live); kind = tryKind; break; } catch (e) { console.log(`story-${day} (${tryKind}): ${e.message}`); }
   }
   if (!v) return null;
   const id = `story-${day}`, file = `${out}/${id}.jpg`;
   let bg = ""; // no photo good enough: the same story on a plain warm-dark ground
-  try { bg = `<div class="ph" style="background-image:url(data:image/png;base64,${await shoot(SCENE(SERIES.scenes[dayNo(day) % SERIES.scenes.length]), SROOM, 1008, 1792, id)})"></div>`; } catch (e) { console.log(`${id}: ${e.message}, no photo`); }
+  const sc = SERIES.scenes[kind]; // kind: the one that worked
+  try { bg = `<div class="ph" style="background-image:url(data:image/png;base64,${await shoot(SCENE(sc[Math.floor(dayNo(day) / 7) % sc.length]), SROOM, 1008, 1792, id)})"></div>`; } catch (e) { console.log(`${id}: ${e.message}, no photo`); }
   v = { theme: "", body: `${bg}<div class="sc">${LOGO(50, "rgba(0,0,0,.3)")}${v.body}</div>` };
   writeFileSync(`${HERE}.post.html`, page(v, "tall"));
   await pg.goto(`file://${HERE}.post.html`, { waitUntil: "load" }); await pg.evaluate(() => document.fonts.ready); await pg.evaluate(fit);
+  console.log(`${id}: ${kind}, ${await pg.evaluate(tone)}`);
   await pg.screenshot({ path: file, type: "jpeg", quality: 92 });
   console.log(`${id}: made`); return { file, id, note: v.note };
 }
@@ -424,7 +447,7 @@ async function main() {
   const out = process.argv[2] || "."; const preview = Number(process.env.PREVIEW) || 0;
   const NOW = process.env.NOW === "1", storyOnly = process.env.STORY === "1";
   const when = publishAt(); const first = istDay(when);
-  const sWhen = NOW ? when : storyAt(); const sDay = istDay(sWhen);
+  const sWhen = process.env.AT ? new Date(process.env.AT).toISOString() : NOW ? when : storyAt(); const sDay = istDay(sWhen); // AT: a one-off time
   let days = storyOnly ? [] : [first], sDays = storyOnly || (!preview && !NOW) ? [sDay] : []; // "post now" posts the post only
   if (preview) { // the next n days, or only the kinds asked for
     const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
@@ -442,7 +465,7 @@ async function main() {
     const m = await makeStory(day, live, out, spg); if (!m || preview) continue;
     const id = NOW ? `${m.id}-now${Date.now() % 1e5}` : m.id;
     const up = await call("/social/upload", { id, image: readFileSync(m.file).toString("base64"), caption: m.note, publish_at: sWhen });
-    if (NTFY) await fetch(NTFY, { method: "POST", headers: { Title: NOW ? "Instagram story going out in ~5 minutes" : "Tomorrow's Instagram story (9 am)", Tags: "camera", Attach: up.image, Actions: `view, Skip this story, ${up.skip}` }, body: m.note });
+    if (NTFY) await fetch(NTFY, { method: "POST", headers: { Title: NOW ? "Instagram story going out in ~5 minutes" : `Instagram story, ${new Date(sWhen).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", hour: "numeric", minute: "2-digit" })}`, Tags: "camera", Attach: up.image, Actions: `view, Skip this story, ${up.skip}` }, body: m.note });
     console.log(`${id}: handed over, goes out at ${sWhen}`);
   }
   for (const day of days) {

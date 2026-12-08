@@ -9,6 +9,7 @@ on:
     inputs:
       now: { description: "Post right away (not at 7:30 pm)", type: boolean, default: true }
       story: { description: "The story only (not the post)", type: boolean, default: false }
+      at: { description: "The story's time, once (e.g. 2026-12-08T04:30:00Z); empty = 9 am", type: string, default: "" }
 permissions: { contents: read }
 jobs:
   post:
@@ -17,6 +18,7 @@ jobs:
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      AT: ${{ inputs.at }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

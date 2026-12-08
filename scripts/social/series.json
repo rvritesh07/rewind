@@ -254,16 +254,27 @@
       "s": "Most lost marks are a skipped part (b), not a wrong answer."
     }
   ],
-  "scenes": [
-    "A warm off-white plaster wall in late-morning sun, soft shadows of palm leaves moving across it; at the very bottom, the edge of a wooden desk with a neat stack of printed exam papers",
-    "Top-down view of a white cotton bedsheet in soft window light with gentle folds; an open notebook and a pencil at the bottom edge of the frame",
-    "A clear pale-blue sky with a few thin clouds; at the very bottom, the top of a red sandstone college building with arches, in warm sunlight",
-    "A terracotta-coloured lime-washed wall in golden afternoon light; at the bottom, a stone ledge with a steel water bottle and a folded question paper",
-    "A young Indian student seen from behind, sitting at a desk by a large window at dusk, soft city lights out of focus outside; the window and wall fill the top of the frame",
-    "A sheer linen curtain glowing with morning sunlight, soft vertical folds and a hint of green plants behind it; the bottom of the frame is a plain wooden floor",
-    "Wide concrete library steps with long clean shadows in the morning sun; a canvas backpack sits on the lowest step at the bottom of the frame",
-    "A glass of chai and a printed exam paper on a stone windowsill in cool early-morning light, the window and soft blue sky filling the top of the frame",
-    "Close-up of a hand holding a printed question paper over a wooden table in warm morning light; the paper is at the bottom of the frame, a plain warm wall above",
-    "A quiet empty classroom in soft daylight, rows of wooden desks at the bottom of the frame, a plain pale-green wall above them"
-  ]
+  "scenes": {
+    "tip": [
+      "A small hostel-room study desk by a window in early morning, a steel water bottle, a small analog alarm clock and a neat stack of printed question papers; the plain wall above the desk",
+      "A wristwatch and a blue pen resting on a printed exam answer booklet on a wooden desk, morning side light; a plain wall above",
+      "A student's study corner in a small Indian home at night, a warm desk lamp lighting an open notebook and a yellow highlighter; the wall above in soft shadow"
+    ],
+    "guess": [
+      "An Indian university exam hall in morning light, rows of old wooden benches with printed question papers laid face down on them; tall plain walls and high windows above",
+      "A bundle of old printed question papers tied with white string on a wooden table, soft side light from a window; a plain wall in soft shade above"
+    ],
+    "new": [
+      "Tall wooden shelves in an Indian college library holding stacks of bound question papers and cloth-covered files, soft daylight from a high window; the upper shelves fade into soft shade",
+      "Neat stacks of freshly printed exam papers on a photocopy-shop counter in soft morning light; a plain painted wall above"
+    ],
+    "revi": [
+      "A phone lying on an open notebook full of handwritten notes, beside a glass of chai on a study desk at dusk, warm lamp light; the wall above in soft shade",
+      "A student's hands holding a phone over a desk with a printed question paper, evening light, the room behind softly out of focus and in shade"
+    ],
+    "paper": [
+      "A printed question paper, a pen and a steel water bottle on a wooden exam bench, a classroom wall in soft shade above",
+      "A student seen from behind over the shoulder, writing a practice paper at a desk by a window in late-afternoon light, a small timer on the desk; the wall above in shade"
+    ]
+  }
 }
