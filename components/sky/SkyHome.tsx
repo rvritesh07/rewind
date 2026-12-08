@@ -2,6 +2,7 @@ import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
 import Link from "@/components/Link";
+import LbPodium from "@/components/LbPodium";
 import { getFacetsPacked, popularSubjects, searchPapers } from "@/lib/data";
 import type { Paper } from "@/lib/types";
 import { classLabel, loc, seal } from "@/lib/util";
@@ -144,7 +145,6 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
   }
   // this week's top three, then open places (the first one is yours)
   const rows = [0, 1, 2].map((i) => top[i]);
-  const firstOpen = rows.findIndex((r) => !r);
   return (
     <>
       <section className="rw-sec" aria-labelledby="browse-h"><div className="wrap">
@@ -177,11 +177,7 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
             <h3>{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</h3>
             <p>{hi ? "हर अप्रूव्ड अपलोड एक पॉइंट है। बोर्ड हर सोमवार नया शुरू होता है, तो इस हफ़्ते कोई भी टॉप कर सकता है।" : "Every approved upload is one point. The board resets every Monday, so anyone can top it this week."}
               {lbs.students >= 10 && (hi ? ` अब तक ${lbs.students} स्टूडेंट्स ने ${lbs.papers} पेपर शेयर किए।` : ` So far ${lbs.students} students have shared ${lbs.papers} papers.`)}</p>
-            <ol className="rw-ui rw-lb" aria-label={hi ? "इस हफ़्ते के टॉप तीन" : "This week's top three"}>
-              {rows.map((r, i) => r
-                ? <li key={i} className={i === 0 ? "top" : undefined}><span className="rk">{i + 1}</span><span className="nm">{r.name}</span><span className="pts">{hi ? `${r.papers} पेपर` : `${r.papers} paper${r.papers === 1 ? "" : "s"}`}</span></li>
-                : <li key={i} className={i === firstOpen ? "you" : undefined}><span className="rk">{i + 1}</span><span className="nm">{i === firstOpen ? (hi ? "यहाँ आपका नाम" : "Your name here") : (hi ? "खाली" : "Open")}</span><span className="pts">{i === firstOpen ? (hi ? "1 पेपर" : "1 paper") : "0"}</span></li>)}
-            </ol>
+            <LbPodium rows={rows} hi={hi} mini label={hi ? "इस हफ़्ते के टॉप तीन" : "This week's top three"} />
             <div className="rw-actions"><Link className="rw-btn line" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"}</Link></div>
           </article>
         </div>

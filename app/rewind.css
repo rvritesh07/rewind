@@ -926,6 +926,13 @@ html[data-theme="dark"] .lbx-stats .lbx-reset span { color: var(--ink-2) }
 .lbx-track .ic { width: 46px; height: 46px; display: grid; place-items: center; margin-bottom: 8px; border-radius: 50%; background: var(--sun-tint); color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sun) 55%, transparent) }
 .lbx-track b { font-size: 15px; font-weight: 600; color: var(--ink) }
 .lbx-track small { font-size: 13px; color: var(--ink-3) }
+/* the same podium, smaller, in the home page leaderboard card */
+.lbx-pod.mini { margin-top: 24px; padding: 20px 14px 0; gap: 10px }
+.lbx-pod.mini .lb-av, .lbx-pod.mini .lbx-ghost { width: 46px; height: 46px; font-size: 1rem }
+.lbx-pod.mini .p1 .lb-av { width: 56px; height: 56px; font-size: 1.15rem }
+.lbx-pod.mini b { font-size: 14px } .lbx-pod.mini small, .lbx-pod.mini .open a { font-size: 12.5px }
+.lbx-pod.mini .lbx-step { margin-top: 10px; padding-top: 8px; font-size: 18px }
+.lbx-pod.mini .p1 .lbx-step { height: 72px } .lbx-pod.mini .p2 .lbx-step { height: 52px } .lbx-pod.mini .p3 .lbx-step { height: 38px }
 /* "Your rank": the logo yellow, not the old blue */
 html[data-ui="sky"] .rw-aside .lb-me-rank { background: var(--sun-tint); color: var(--ink) }
 html[data-ui="sky"] .rw-aside .lb-me-bar span { background: #FFD43B }
