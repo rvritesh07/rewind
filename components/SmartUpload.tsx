@@ -261,7 +261,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   return (
     <div className="up">
       {!admin && <fieldset className="up-form">
-        <legend>About this paper</legend>
+        <legend><span className="up-n" aria-hidden>1</span>About this paper</legend>
         <div className="up-row">
           <label className="up-f"><span>Type</span><select value={cat} onChange={(e) => { setCat(e.target.value); setFromId(""); setQ(""); }}>{cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <div className="up-f grow up-cb" ref={pickRef} onKeyDown={(e) => { if (e.key === "Escape" && pickOpen) { e.stopPropagation(); setPickOpen(false); } }}>
@@ -287,6 +287,8 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
           <label className="up-f"><span>Subject <small>optional</small></span><input value={subj} onChange={(e) => setSubj(e.target.value)} maxLength={120} placeholder="e.g. Physics" /></label>
         </div>
       </fieldset>}
+      {!admin && <h3 className="up-h"><span className="up-n" aria-hidden>2</span>Add the pages</h3>}
+      <div className="up-add">
       <label className={`up-drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}>
         <input type="file" accept={`application/pdf,.pdf,image/*${admin ? ",.zip,application/zip" : ""}`} multiple onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <span className="up-ico" aria-hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M6 10l6-6 6 6" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></svg></span>
@@ -297,6 +299,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" /><path d="M8 12h8" /></svg>
         {admin ? "Scan pages with the camera" : "Scan with camera"}
       </button>
+      </div>
       {scanning && <Scanner onClose={() => setScanning(false)} onDone={(files) => {
         setScanning(false); setGo(false); // waits for Upload, like dropped files
         setJobs((j) => [...j, newJob({ name: files.length === 1 ? "Scanned page" : `${files.length} scanned pages · one paper`, kind: "images", files, scanned: true })]);
@@ -366,7 +369,6 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
 
       {shown.length > 0 && <ul className="up-list">{shown.map((j) => <Row key={j.key} j={j} admin={admin} onPlace={(p) => place(j, p)} onRemove={() => setJobs((x) => x.filter((y) => y.key !== j.key))} onCancel={() => cancel([j.key])} onRetry={() => { stopped.current.delete(j.key); patch(j.key, { state: "wait", msg: "Waiting", pct: 0, step: "prepare", detail: "", sent: undefined }); }} />)}</ul>}
 
-      {!admin && <p className="up-muted up-foot">Question papers only. No notes or answer keys.</p>}
     </div>
   );
 }

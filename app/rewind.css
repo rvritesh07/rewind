@@ -679,23 +679,55 @@ html[data-ui="sky"] .rw-aside .lb-me .btn { height: 42px; padding: 0 18px; borde
 .rw-page .sv-sk { aspect-ratio: 10 / 11; border-radius: 16px; background: var(--surface-2) }
 /* the upload page */
 html[data-ui="sky"] .rw-page.upx { display: block }
-.rw-up { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); gap: 32px; padding: 24px; align-items: start } /* the form gets the width; the three steps stack beside it */
-.rw-up .upx-box { grid-area: auto }
-html[data-ui="sky"] .rw-up .upx-box > * { margin: 0; border: 0; box-shadow: none; background: none; padding: 0 }
-.rw-up-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px }
-.rw-up-steps li { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; align-content: start; padding: 16px; border-radius: 12px; background: var(--surface-2) }
-.rw-up-steps .n { width: 26px; height: 26px; display: grid; place-items: center; margin: 0; grid-row: span 2; border-radius: 7px; background: var(--sun); color: #16181D; font: 600 13px var(--f-body) }
-.rw-up-steps b { font-size: 15px; font-weight: 600; color: var(--ink) }
-.rw-up-steps small { font-size: 13.5px; line-height: 1.4; color: var(--ink-3) }
-.rw-up-hero { flex-direction: row; align-items: center; gap: 16px; margin-top: 16px; padding: 20px 24px; text-decoration: none }
-.rw-up-hero > span { flex: 1 }
-.rw-up-hero b { display: block; font-size: 17px; font-weight: 600 }
-.rw-up-hero small { display: block; margin-top: 4px; font-size: 14px; color: var(--ink-3) }
-.rw-up-hero svg { color: var(--ink-3) }
-.rw-up-hero:hover { border-color: var(--ink) }
-@media (max-width: 1100px) and (min-width: 721px) { .rw-up { grid-template-columns: 1fr } .rw-up-steps { grid-template-columns: repeat(3, 1fr) } }
-@media (max-width: 720px) { .rw-up { grid-template-columns: 1fr } }
-@media (max-width: 720px) { .rw-up { padding: 16px } .rw-up-steps { grid-template-columns: 1fr } .rw-up-steps li { grid-template-columns: auto 1fr; column-gap: 12px } .rw-up-steps .n { grid-row: span 2; margin: 0 } }
+/* the upload page: the form card beside "what happens next" and the rules; the Paper Hero pill by the heading */
+.upz-head { align-items: flex-end }
+.upz-hero { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .15s }
+.upz-hero:hover { border-color: var(--ink) }
+.upz-hero-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #16181D }
+.upz-hero small { display: block; font-size: 12px; color: var(--ink-3) }
+.upz-hero b { display: block; font-size: 14.5px; font-weight: 600; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.upz-hero > svg { color: var(--ink-3) }
+.upz { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start }
+.upz-main { padding: 28px }
+html[data-ui="sky"] .upz-main .up-signin { margin: 0; border: 0; box-shadow: none; background: none }
+.upz-side { display: grid; gap: 16px; position: sticky; top: 88px }
+.upz-side .rw-card { padding: 22px }
+.upz-side h2 { margin: 0 0 16px; font: 600 15px var(--f-body); color: var(--ink) }
+.upz-next ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; position: relative }
+.upz-next ol::before { content: ""; position: absolute; left: 13px; top: 26px; bottom: 26px; border-left: 1.5px dashed var(--line) } /* the path between the steps */
+.upz-next li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 2px 12px }
+.upz-next .n { grid-row: span 2; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #16181D; font: 600 13px var(--f-body); box-shadow: 0 0 0 4px var(--surface) }
+.upz-next b { font-size: 14.5px; font-weight: 600; color: var(--ink) }
+.upz-next small { font-size: 13px; line-height: 1.4; color: var(--ink-3) }
+.upz-rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
+.upz-rules li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2) }
+.upz-rules li > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--sun-tint); color: #16181D }
+/* inside the card: two numbered sections, "About this paper" then "Add the pages" */
+.upz-main .up { gap: 16px }
+.upz-main .up-n { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 600 12.5px var(--f-body); vertical-align: 1px }
+.upz-main .up-form legend { margin-bottom: 6px }
+.upz-main .up-h { margin: 12px 0 0; padding-top: 22px; border-top: 1px solid var(--line); font: 600 16px var(--f-body); color: var(--ink) }
+.upz-main .up-add { display: grid; gap: 10px }
+html[data-ui="sky"] .upz-main .up-drop { padding: 36px 20px; border: 1.5px dashed color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 18px; background: var(--sun-tint) }
+html[data-ui="sky"] .upz-main .up-drop:is(:hover, .over) { border-color: var(--ink); background: color-mix(in srgb, var(--sun) 30%, var(--sun-tint)) }
+html[data-ui="sky"] .upz-main .up-drop .up-ico { background: var(--sun); color: #16181D }
+html[data-ui="sky"] .upz-main .up-drop:is(:hover, .over) .up-ico { background: var(--ink); color: var(--bg) }
+.upz-main .up-start { width: 100%; height: 50px; justify-content: center }
+.upz-main .up-go { display: grid; gap: 8px }
+@media (max-width: 960px) { .upz { grid-template-columns: 1fr } .upz-side { position: static; grid-template-columns: 1fr 1fr } }
+@media (max-width: 720px) {
+  .upz-head { flex-direction: column; align-items: stretch; gap: 16px }
+  .upz-hero { border-radius: 16px } .upz-hero > span:not(.upz-hero-ic) { flex: 1; min-width: 0 } .upz-hero b { max-width: none }
+  .upz-main { padding: 18px } .upz-side { grid-template-columns: 1fr }
+  /* phones: choosing files and the camera side by side, shorter */
+  html[data-ui="sky"] .upz-main .up-drop { padding: 18px 12px }
+}
+@media (max-width: 720px) and (pointer: coarse) {
+  .upz-main .up-add { grid-template-columns: 1fr 1fr }
+  .upz-main .up-scan { height: auto; flex-direction: column; gap: 8px; border-radius: 18px; font-size: 15px; font-weight: 600 }
+  .upz-main .up-scan svg { width: 44px; height: 44px; padding: 11px; border-radius: 14px; background: var(--surface-2) }
+  html[data-ui="sky"] .upz-main .up-drop b { margin-top: 8px; font-size: 15px; font-weight: 600 } .upz-main .up-drop .up-muted { display: none }
+}
 /* the request page: the request form, open, in a card */
 .rw-rq { padding: 24px }
 html[data-ui="sky"] .rw-rq .rq { margin: 0; border: 0; padding: 0; background: none; box-shadow: none }

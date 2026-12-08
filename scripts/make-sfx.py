@@ -64,25 +64,23 @@ def write(name, x):
 
 
 BELL = ((1, 1.0), (2.0, 0.22), (3.0, 0.08), (4.2, 0.03))   # a soft glass bell
+SOFT = ((1, 1.0), (2.0, 0.06))                              # nearly pure sine: round and soft
 WOOD = ((1, 1.0), (3.93, 0.18), (9.2, 0.03))               # marimba-like: warm, short
-NOTE = {"D5": 587.33, "E5": 659.25, "G5": 783.99, "A5": 880.0, "C6": 1046.5, "D6": 1174.66, "E6": 1318.5, "G6": 1567.98, "C7": 2093.0, "A4": 440.0, "F#4": 369.99, "D4": 293.66}
+NOTE = {"G4": 392.0, "B4": 493.88, "D5": 587.33, "E5": 659.25, "G5": 783.99, "A5": 880.0, "C6": 1046.5, "D6": 1174.66, "E6": 1318.5, "G6": 1567.98, "C7": 2093.0, "A4": 440.0, "F#4": 369.99, "D4": 293.66}
 
-# ok: a warm major third, bell
-s = []; mix(s, tone(NOTE["C6"], 0.5, BELL, decay=0.16)); mix(s, tone(NOTE["E6"], 0.7, BELL, decay=0.24), 0.085)
-write("ok", finish(room(s), 0.6))
+# ok: two warm, low notes (a soft major third) with a slow, rounded attack: pleasant, never piercing
+s = []; mix(s, tone(NOTE["G4"], 0.7, SOFT, attack=0.018, decay=0.22)); mix(s, tone(NOTE["B4"], 0.9, SOFT, attack=0.018, decay=0.3), 0.11, 0.8)
+write("ok", finish(room(s, 0.1, 0.4), 0.5))
 # wrong: two low, muted notes falling, never a buzzer
 s = []; mix(s, tone(NOTE["A4"], 0.3, WOOD, decay=0.07)); mix(s, tone(NOTE["F#4"], 0.4, WOOD, decay=0.1), 0.11)
 write("wrong", finish(room(s, 0.1), 0.6))
-# reply: Revi's answer is ready, a clear two-note glass ding
-s = []; mix(s, tone(NOTE["D6"], 0.5, BELL, decay=0.14), 0, 0.7); mix(s, tone(NOTE["G6"], 0.9, BELL, decay=0.32), 0.1)
-write("reply", finish(room(s, 0.16, 0.45), 0.55))
-# plus: a bright four-note arpeggio with a shimmer tail, for joining Rewind Plus
+# reply: Revi's answer is ready, one soft round note, a little higher than ok
+s = tone(NOTE["D5"], 0.9, SOFT, attack=0.02, decay=0.3)
+write("reply", finish(room(s, 0.1, 0.4), 0.45))
+# plus: a gentle rising arpeggio in the low-middle register, each note eased in, for joining Rewind Plus
 s = []
-for i, k in enumerate(("C6", "E6", "G6", "C7")): mix(s, tone(NOTE[k], 1.1, BELL, decay=0.18 + i * 0.08), i * 0.075, 0.8 + i * 0.05)
-mix(s, tone(NOTE["C7"] * 2, 0.9, ((1, 1.0),), attack=0.08, decay=0.3), 0.25, 0.08)
-write("plus", finish(room(s, 0.18, 0.6), 0.6))
-# mic: on rises, off falls; soft sine bells
-s = []; mix(s, tone(NOTE["D5"], 0.25, ((1, 1), (2, 0.1)), decay=0.07)); mix(s, tone(NOTE["A5"], 0.3, ((1, 1), (2, 0.1)), decay=0.09), 0.07)
-write("micOn", finish(room(s, 0.08), 0.5))
-s = []; mix(s, tone(NOTE["A5"], 0.25, ((1, 1), (2, 0.1)), decay=0.07)); mix(s, tone(NOTE["D5"], 0.3, ((1, 1), (2, 0.1)), decay=0.09), 0.07)
-write("micOff", finish(room(s, 0.08), 0.5))
+for i, k in enumerate(("G4", "B4", "D5", "G5")): mix(s, tone(NOTE[k], 1.2, SOFT, attack=0.02, decay=0.25 + i * 0.08), i * 0.11, 0.75 + i * 0.05)
+write("plus", finish(room(s, 0.12, 0.6), 0.5))
+# mic: one soft note each (on: up, off: down), so nothing overlaps
+write("micOn", finish(room(tone(NOTE["A4"] * 1.5, 0.45, SOFT, attack=0.012, decay=0.12), 0.06), 0.4))
+write("micOff", finish(room(tone(NOTE["A4"], 0.45, SOFT, attack=0.012, decay=0.12), 0.06), 0.4))

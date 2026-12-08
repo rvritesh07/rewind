@@ -415,7 +415,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     buzz(8); setMsg(""); void ask(s);
   };
   const msgRef = useRef(msg); msgRef.current = msg;
-  const send = (e: React.FormEvent) => { e.preventDefault(); if (recRef.current) { sfx("micOff"); recRef.current.stop(); return; } if (!rec) submit(msg); };
+  const send = (e: React.FormEvent) => { e.preventDefault(); if (recRef.current) { micCue(false); recRef.current.stop(); return; } if (!rec) submit(msg); };
   // the box grows a line at a time as the student types (up to the CSS max-height), and shrinks back when it's cleared
   const msgIn = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => { const el = msgIn.current; if (!el) return; el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? "auto" : "hidden"; }, [msg]);
@@ -430,10 +430,12 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // app/api/ai/hear writes the clip out properly (Hindi and mixed too), tidied (lib/speech), into the box to check and send.
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
   const recRef = useRef<{ stop(): void } | null>(null); const dropRef = useRef(false);
+  // phones and tablets beep themselves when speech recognition starts and stops, so a chime of ours on top clashed: a buzz there
+  const micCue = (on: boolean) => { if (matchMedia("(pointer: coarse)").matches) buzz(10); else sfx(on ? "micOn" : "micOff"); };
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const mic = async () => {
-    if (rec === "on") { sfx("micOff"); recRef.current?.stop(); return; } if (rec) return;
-    setNote(""); setMiss(false); sfx("micOn"); // before the mic opens, so the chime isn't in the clip
+    if (rec === "on") { micCue(false); recRef.current?.stop(); return; } if (rec) return;
+    setNote(""); setMiss(false); micCue(true); // before the mic opens, so the chime isn't in the clip
     // the words as they're said (Chrome, Edge, Safari), started before the recorder: a phone gives the mic to whoever asks first.
     // A phone also ends it after each phrase, so it starts again (keeping what was said) until the clip stops.
     type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
@@ -480,7 +482,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
         an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const lvl = Math.sqrt(sum / buf.length);
         if (n < 4) { floor = Math.max(floor, lvl); n++; return; }
         if (lvl > Math.max(0.02, floor * 2.5)) { spoke = true; quiet = 0; } else quiet += 100;
-        if ((spoke && quiet >= 1500) || (!spoke && Date.now() - t0 > 7000)) { sfx("micOff"); stop(); }
+        if ((spoke && quiet >= 1500) || (!spoke && Date.now() - t0 > 7000)) { micCue(false); stop(); }
       }, 100);
     } catch { /* no Web Audio: the student stops it, or the 20 seconds do */ }
     mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
