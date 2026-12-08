@@ -498,11 +498,13 @@ html[data-ui="sky"] .rw-empty h2 { margin: 0; font: 600 22px var(--f-body); lett
   .pc-y { font-size: 12.5px }
 }
 /* while a card's picture loads: the same soft lights and sheen as the list cards (app/quiet.css .th-glow), then the page fades in */
-.pc-thumb img { position: relative; z-index: 1 }
-.pc-thumb img.th-wait { opacity: 0; transform: scale(1.03) }
-.pc-thumb img.th-wait.th-in { opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1) }
-.pc-thumb .th-glow:has(+ img.th-in)::before, .pc-thumb .th-glow:has(+ img.th-in)::after { animation: none; opacity: 0; transition: opacity .6s }
-@media (prefers-reduced-motion: reduce) { .pc-thumb img.th-wait { transform: none } }
+/* (the Recently viewed cards too: without z-index the glow, being positioned, covered the picture after it landed) */
+.pc-thumb img, .rw-pc-pic img { position: relative; z-index: 1 }
+.pc-thumb img.th-wait, .rw-pc-pic img.th-wait { opacity: 0; transform: scale(1.03) }
+.pc-thumb img.th-wait.th-in, .rw-pc-pic img.th-wait.th-in { opacity: 1; transform: none; transition: opacity .5s ease, transform .6s cubic-bezier(.2,.7,.2,1) }
+.pc-thumb .th-glow:has(+ img.th-in)::before, .pc-thumb .th-glow:has(+ img.th-in)::after,
+.rw-pc-pic .th-glow:has(+ img.th-in)::before, .rw-pc-pic .th-glow:has(+ img.th-in)::after { animation: none; opacity: 0; transition: opacity .6s }
+@media (prefers-reduced-motion: reduce) { .pc-thumb img.th-wait, .rw-pc-pic img.th-wait { transform: none } }
 
 /* ===== step 6: the paper page (prototype pages.paper): title with a round share button, older/newer chips,
    the paper beside a sticky card of actions and details, then "about", more of this subject, other subjects ===== */
