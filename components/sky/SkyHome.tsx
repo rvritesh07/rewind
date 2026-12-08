@@ -133,7 +133,10 @@ function LowerHold() {
     </div></section>);
 }
 async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
-  const [cats, packed, top, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 3), getLbSummary()]);
+  const [cats, packed, week, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 3), getLbSummary()]);
+  // a quiet week falls back to all time, like the leaderboard page does
+  const allTime = !week.length && lbs.students > 0;
+  const top = allTime ? await getLeaderboard("all", 3) : week;
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
   // under each category tile: its three biggest boards / universities / exams by name
@@ -177,7 +180,7 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
             <h3>{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</h3>
             <p>{hi ? "हर अप्रूव्ड अपलोड एक पॉइंट है। बोर्ड हर सोमवार नया शुरू होता है, तो इस हफ़्ते कोई भी टॉप कर सकता है।" : "Every approved upload is one point. The board resets every Monday, so anyone can top it this week."}
               {lbs.students >= 10 && (hi ? ` अब तक ${lbs.students} स्टूडेंट्स ने ${lbs.papers} पेपर शेयर किए।` : ` So far ${lbs.students} students have shared ${lbs.papers} papers.`)}</p>
-            <LbPodium rows={rows} hi={hi} mini label={hi ? "इस हफ़्ते के टॉप तीन" : "This week's top three"} />
+            <LbPodium rows={rows} hi={hi} mini label={allTime ? (hi ? "अब तक के टॉप तीन" : "Top three so far") : hi ? "इस हफ़्ते के टॉप तीन" : "This week's top three"} />
             <div className="rw-actions"><Link className="rw-btn line" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"}</Link></div>
           </article>
         </div>
