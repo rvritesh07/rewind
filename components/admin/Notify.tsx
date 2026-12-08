@@ -15,11 +15,18 @@ type Who = "all" | "body" | "program";
 
 const bodyLabel = (b: Body) => (b.short_name && b.short_name !== b.name ? `${b.name} (${b.short_name})` : b.name);
 const istHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
-/** The picked picture made ready for phones: at most 1024 px wide, as JPEG, so it is small and every phone can show it. */
+const MAX_IN = 2 * 1024 * 1024, TARGET = 50 * 1024; // what may be picked; what phones download (shows at once even on 3G)
+/** The picked picture made ready for phones: cut to 2 : 1 from the middle (what Android shows anyway), 720 × 360 at most,
+ *  white behind see-through parts, then JPEG at the best quality that stays under 50 KB. */
 async function shrink(f: File): Promise<Blob> {
-  const bm = await createImageBitmap(f); const w = Math.min(1024, bm.width), h = Math.round(bm.height * (w / bm.width));
-  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d")!.drawImage(bm, 0, 0, w, h); bm.close();
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Couldn't read that picture."))), "image/jpeg", 0.85));
+  const bm = await createImageBitmap(f);
+  const sw = Math.min(bm.width, bm.height * 2), sh = sw / 2, w = Math.min(720, Math.round(sw)), h = Math.round(w / 2);
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(bm, (bm.width - sw) / 2, (bm.height - sh) / 2, sw, sh, 0, 0, w, h); bm.close();
+  const jpeg = (q: number) => new Promise<Blob>((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error("Couldn't read that picture."))), "image/jpeg", q));
+  let out = await jpeg(0.82);
+  for (const q of [0.7, 0.6, 0.5, 0.42]) { if (out.size <= TARGET) break; out = await jpeg(q); }
+  return out;
 }
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
@@ -33,7 +40,7 @@ export default function Notify() {
   const [when, setWhen] = useState<"now" | "later">("now"); const [at, setAt] = useState(() => { const d = new Date(Date.now() + 3600_000); d.setMinutes(0, 0, 0); return localInput(d); });
   const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [hist, setHist] = useState<Ann[] | null>(null);
-  const [pic, setPic] = useState<{ path: string; src: string } | null>(null); const [picBusy, setPicBusy] = useState(false);
+  const [pic, setPic] = useState<{ path: string; src: string; kb: number } | null>(null); const [picBusy, setPicBusy] = useState(false);
   const [mine, setMine] = useState<"unknown" | "on" | "off" | "blocked" | "unsupported">("unknown"); // this device
 
   const body = useMemo(() => bodies.find((b) => bodyLabel(b) === bq || b.name === bq) || null, [bodies, bq]);
@@ -68,13 +75,14 @@ export default function Notify() {
   // shortcut: pictures of tests, cancelled or replaced notifications stay on R2 (a few tens of KB each); clear r2/notify/ if it ever matters
   const addPic = async (f: File | undefined) => {
     if (!f) return; if (!/^image\//.test(f.type)) { setNote({ ok: false, text: "Pick a picture (JPG, PNG or WebP)." }); return; }
+    if (f.size > MAX_IN) { setNote({ ok: false, text: `That picture is ${(f.size / 1048576).toFixed(1)} MB. Pick one up to 2 MB.` }); return; }
     setPicBusy(true); setNote(null);
     try {
       const blob = await shrink(f); await ensureHuman(); // uploads pass the quick human check (middleware), as Add papers does
       const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path: `notify/${crypto.randomUUID()}.jpg` }) });
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || "Picture storage isn't available right now.");
       const put = await fetch(j.url, { method: "PUT", body: blob, headers: { "content-type": "image/jpeg" } }); if (!put.ok) throw new Error(`Upload failed (${put.status})`);
-      setPic({ path: j.path, src: URL.createObjectURL(blob) });
+      setPic({ path: j.path, src: URL.createObjectURL(blob), kb: Math.max(1, Math.round(blob.size / 1024)) });
     } catch (e) { setNote({ ok: false, text: (e as Error).message }); }
     finally { setPicBusy(false); }
   };
@@ -132,11 +140,11 @@ export default function Notify() {
           <div className="field"><label>Message <span className="nf-n">{msg.length}/140</span></label><textarea className="input" rows={2} maxLength={140} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="One short line. e.g. All 12 subjects, free to download." /></div>
           <div className="field"><label>Picture <span className="nf-n">optional</span></label>
             {pic ? (
-              <div className="nf-pick"><img src={pic.src} alt="" /><button className="btn btn-sm" onClick={() => setPic(null)}>Remove</button></div>
+              <div className="nf-pick"><img src={pic.src} alt="" /><span className="hint">Ready · {pic.kb} KB</span><button className="btn btn-sm" onClick={() => setPic(null)}>Remove</button></div>
             ) : (
               <label className="btn btn-sm nf-add">{picBusy ? "Adding…" : "Add a picture"}<input type="file" accept="image/*" hidden disabled={picBusy} onChange={(e) => { void addPic(e.target.files?.[0]); e.target.value = ""; }} /></label>
             )}
-            <p className="hint">Shown under the message on Android phones and Chrome on Windows; iPhones and Macs show the text only. A wide picture (2 : 1, e.g. 1024 × 512) fits best.</p>
+            <p className="hint">Shown under the message on Android phones and Chrome on Windows; iPhones and Macs show the text only. Up to 2 MB; it is cut to 2 : 1 from the middle and made small (about 50 KB) so it shows at once.</p>
           </div>
           <div className="field"><label>Opens</label>
             <div className="select"><select className="input" value={open} onChange={(e) => setOpen(e.target.value)}>
