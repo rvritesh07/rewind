@@ -1,10 +1,11 @@
 name: Find paper pages
 # The source finder (scripts/find-sources.ts): looks for the question-paper page on universities' own websites and saves
 # each one it finds as a crawler source (the crawler then files its papers into the Inbox; the AI reviewer publishes).
+# Then the same on affiliated colleges' websites (data/colleges.csv from scripts/colleges-csv.ts), filed under their university.
 on:
   schedule: [{ cron: "40 22 * * *" }]   # once a day, 4:10 am IST: ~150 universities a run, the whole list in ~10 days
-  workflow_dispatch: { inputs: { max: { description: "How many universities", default: "150" }, dry: { description: "Look only, save nothing", type: boolean, default: false } } }
-  push: { branches: [preview], paths: [scripts/find-sources.ts, lib/crawler/findSource.ts, .github/workflows/find-sources.yml] } # a dry run of 40
+  workflow_dispatch: { inputs: { max: { description: "How many universities", default: "150" }, colleges: { description: "How many colleges", default: "300" }, dry: { description: "Look only, save nothing", type: boolean, default: false } } }
+  push: { branches: [preview], paths: [data/colleges.csv, scripts/find-sources.ts, lib/crawler/findSource.ts, .github/workflows/find-sources.yml] } # a dry run of 40 + 24
 concurrency: { group: find-sources, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
@@ -19,6 +20,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: node --conditions=react-server --import tsx scripts/find-sources.ts ${{ github.event_name == 'push' && '40 --dry' || format('{0} {1}', inputs.max || '150', inputs.dry && '--dry' || '') }} 2>&1 | tee /tmp/log.txt
+      - if: hashFiles('data/colleges.csv') != ''
+        run: node --conditions=react-server --import tsx scripts/find-sources.ts colleges ${{ github.event_name == 'push' && '24 --dry' || format('{0} {1}', inputs.colleges || '300', inputs.dry && '--dry' || '') }} 2>&1 | tee -a /tmp/log.txt
       - name: Report to the find-out branch
         if: always()
         run: |

@@ -4,6 +4,8 @@ import * as cheerio from "cheerio";
 /** Files on a paper page that are not papers: answer keys, syllabi, notices and the like. */
 export const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|scheme|brochure|poster|notice|circular|date[ _-]?sheet|time[ _-]?table|result|admit|prospectus|mock)";
 const NOT_PAPER = new RegExp(EXCLUDE, "i");
+/** On a college's site also its own tests, which are not the university's papers. */
+export const COLLEGE_EXCLUDE = EXCLUDE.replace(/\)$/, "|internal|unit[ _-]?test|class[ _-]?test|model[ _-]?(question|paper|qp))");
 /** How a link to a question-paper page is worded ("Previous Year Question Papers", "Old Papers", "Question Bank", "PYQ"). */
 const QP = /question[\s_-]*(paper|bank)|previous[\s_-]*years?[\s_-]*(question|paper)|old[\s_-]*(question|papers?)|past[\s_-]*papers?|\bpyqs?\b/i;
 const PDF = /\.pdf(\?.*)?$/i;
@@ -44,8 +46,24 @@ export function hubPages(html: string, pageUrl: string, base: string, max = 4) {
 }
 
 /** The PDFs on a page that may be papers (anything named as an answer key, syllabus, notice… left out). */
-export function paperPdfs(html: string, pageUrl: string) {
-  const out = new Set<string>();
-  for (const a of anchors(html, pageUrl)) if (PDF.test(a.url) && !NOT_PAPER.test(`${a.text} ${dec(a.url)}`)) out.add(a.url);
+export function paperPdfs(html: string, pageUrl: string, exclude = EXCLUDE) {
+  const out = new Set<string>(); const not = exclude === EXCLUDE ? NOT_PAPER : new RegExp(exclude, "i");
+  for (const a of anchors(html, pageUrl)) if (PDF.test(a.url) && !not.test(`${a.text} ${dec(a.url)}`)) out.add(a.url);
   return [...out];
 }
+
+/** A university's name in a form two lists agree on ("The University of Mumbai (Id: U-0123)" → "universityofmumbai"). */
+export const nameKey = (s: string) => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
+
+/** One line of a CSV file: commas split fields, a field in quotes may hold commas, "" is a quote. */
+export function parseCsvLine(line: string) {
+  const out: string[] = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === ",") { out.push(cur); cur = ""; } else cur += c;
+  }
+  out.push(cur); return out;
+}
+/** The other way: a field written so parseCsvLine reads it back. */
+export const csvField = (s: string) => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""').replace(/\n/g, " ")}"` : s;

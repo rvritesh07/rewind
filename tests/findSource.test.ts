@@ -1,7 +1,7 @@
 // The source finder's page rules (lib/crawler/findSource). Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paperPages, paperPdfs, sameSite } from "../lib/crawler/findSource";
+import { COLLEGE_EXCLUDE, csvField, nameKey, paperPages, paperPdfs, parseCsvLine, sameSite } from "../lib/crawler/findSource";
 
 const home = "https://www.abcu.ac.in/";
 test("finds the question-paper links on a home page, on the university's own site only", () => {
@@ -17,4 +17,13 @@ test("counts paper PDFs, leaving out answer keys and syllabi", () => {
 test("a subdomain is the same university, a look-alike name is not", () => {
   assert.ok(sameSite("https://exam.abcu.ac.in/x", home));
   assert.ok(!sameSite("https://xabcu.ac.in/x", home));
+});
+
+test("college extras: CSV round trip, university names, internal tests left out", () => {
+  const row = ['C-1', 'St. Xavier\'s College, "Autonomous"', "University of Mumbai", "xaviers.edu"];
+  assert.deepEqual(parseCsvLine(row.map(csvField).join(",")), row);
+  assert.equal(nameKey("The University of Mumbai (Id: U-0429)"), nameKey("University  of Mumbai"));
+  const html = '<a href="/a.pdf">BA Sem 1 2023</a><a href="/b.pdf">Internal test 2023</a><a href="/c.pdf">Model question paper</a>';
+  assert.equal(paperPdfs(html, "https://c.in/", COLLEGE_EXCLUDE).length, 1);
+  assert.equal(paperPdfs(html, "https://c.in/").length, 3);
 });
