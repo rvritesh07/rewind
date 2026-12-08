@@ -426,7 +426,7 @@ async function makeStory(day, live, out, pg) {
   let bg = ""; // no photo good enough: the same story on a plain warm-dark ground
   const sc = SERIES.scenes[kind]; // kind: the one that worked
   try { bg = `<div class="ph" style="background-image:url(data:image/png;base64,${await shoot(SCENE(sc[Math.floor(dayNo(day) / 7) % sc.length]), SROOM, 1008, 1792, id)})"></div>`; } catch (e) { console.log(`${id}: ${e.message}, no photo`); }
-  v = { theme: "", body: `${bg}<div class="sc">${LOGO(50, "rgba(0,0,0,.3)")}${v.body}</div>` };
+  v = { ...v, theme: "", body: `${bg}<div class="sc">${LOGO(50, "rgba(0,0,0,.3)")}${v.body}</div>` }; // keeps v.note, the upload's caption
   writeFileSync(`${HERE}.post.html`, page(v, "tall"));
   await pg.goto(`file://${HERE}.post.html`, { waitUntil: "load" }); await pg.evaluate(() => document.fonts.ready); await pg.evaluate(fit);
   console.log(`${id}: ${kind}, ${await pg.evaluate(tone)}`);
