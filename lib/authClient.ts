@@ -37,6 +37,8 @@ function suspend(until: string, token?: string) {
   if (current) set(null, "SIGNED_OUT");
   window.dispatchEvent(new Event("rw-suspended"));
 }
+/** "Continue without an account": the screen goes, the student stays signed out (signing in again shows it again). */
+export function leaveSuspension() { try { localStorage.removeItem(BAN); } catch { /* private mode */ } }
 /** "Check again": true when the suspension is over (lifted early, or its time is up). */
 export async function recheckSuspension(): Promise<boolean> {
   const b = suspension(); if (!b) return true;

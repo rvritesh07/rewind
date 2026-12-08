@@ -1,10 +1,11 @@
 "use client";
 // The only thing a suspended student sees (lib/bans, lib/authClient): the whole site is hidden behind this screen, with
 // until when, and the support address to appeal. Shown on signing in, on any sign-in call, or within ten minutes of the
-// next visit for someone suspended while signed in. Ends when the time is up or "Check again" finds it lifted.
+// next visit for someone suspended while signed in. Ends when the time is up, "Check again" finds it lifted, or the
+// student goes on without an account (like any visitor who hasn't signed in).
 import { useEffect, useState } from "react";
 import Anim from "./Anim";
-import { recheckSuspension, suspension } from "@/lib/authClient";
+import { leaveSuspension, recheckSuspension, suspension } from "@/lib/authClient";
 import { SITE } from "@/lib/site";
 
 const when = (iso: string, hi: boolean) => new Date(iso).toLocaleString(hi ? "hi-IN" : "en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -37,6 +38,7 @@ export default function Suspended() {
           : (hi ? `यह खाता ${when(until, hi)} तक निलंबित है।` : `This account is suspended until ${when(until, hi)}.`)}
           {" "}{hi ? "अगर आपको लगता है कि यह गलती है, तो हमें लिखें।" : "If you think this is a mistake, write to us."}</p>
         <a className="rw-btn ink" href={mail} autoFocus>{hi ? "अपील करें" : "Appeal by email"}</a>
+        <button type="button" className="rw-btn line" onClick={() => { leaveSuspension(); setUntil(null); }}>{hi ? "बिना खाते के आगे बढ़ें" : "Continue without an account"}</button>
         <p className="susp-mail">{SITE.support}</p>
         <button type="button" className="rw-link" onClick={check} disabled={busy}>{busy ? (hi ? "देख रहे हैं…" : "Checking…") : (hi ? "फिर से देखें" : "Check again")}</button>
         {still && <p className="susp-still" role="status">{hi ? "खाता अभी भी निलंबित है।" : "The account is still suspended."}</p>}

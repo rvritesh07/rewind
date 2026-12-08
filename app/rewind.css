@@ -847,3 +847,7 @@ html.rw-suspended body > :not(.susp) { display: none !important }
 .susp-in .rw-btn { margin-top: 8px; min-width: 220px }
 .susp-in .susp-mail { font-size: 14px; color: var(--ink-3); user-select: all }
 .susp-in .susp-still { font-size: 14px; color: var(--ink) }
+.susp-in .rw-btn.line { margin-top: 0 }
+
+/* signing in, signing up and confirming an email are a step on the way in: no site footer under them */
+body:has(#content .si-page, #content .vf) > .footer { display: none }
