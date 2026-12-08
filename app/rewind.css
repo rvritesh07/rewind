@@ -184,8 +184,11 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   .rw-src-l { display: none }
   .rw-src-s { display: block }
   .rw-panel .rw-dither { color: rgba(255, 255, 255, .48) }
-  .rw-covers { width: calc(100% - 28px); height: 196px; margin-top: 32px; gap: 8px }
-  .rw-cover { padding: 10px 8px 0; border-radius: 10px 10px 0 0 }
+  /* the row is as tall as the covers' content (a fixed height left an empty white strip under short titles); every title
+     keeps two lines so the three match, and the 14px each cover hangs off the panel is blank padding */
+  .rw-covers { width: calc(100% - 28px); height: auto; margin-top: 32px; gap: 8px; align-items: stretch }
+  .rw-cover { height: auto; padding: 10px 8px 14px; border-radius: 10px 10px 0 0 }
+  .rw-cv-t b { min-height: 2.4em }
   .rw-cv-top { display: none }
   .rw-cv-pic { margin-top: 0 }
   .rw-cv-t { margin-top: 8px; padding: 8px 0; gap: 2px }
@@ -210,7 +213,9 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   .rw-hero { padding-bottom: 12px }
   .rw-panel { height: calc(100svh - 64px - 12px - 94px - env(safe-area-inset-bottom, 0px)); min-height: 470px }
   .rw-copy { padding-top: clamp(20px, 4svh, 36px) }
-  .rw-covers { flex: 1 1 0; height: auto; min-height: 72px; max-height: 250px; margin-top: auto; padding-top: 18px }
+  /* the covers keep their own height (filling the leftover room left a white strip under each title); spare room goes
+     above them, and on a short screen they shrink to peek (at least 72px) */
+  .rw-covers { flex: 0 1 auto; height: auto; min-height: 72px; max-height: 250px; margin-top: auto; padding-top: 18px }
 }
 @media (max-width: 720px) and (max-height: 760px) {
   html[data-ui="sky"] .rw-hero h1 { font-size: 32px }
@@ -730,9 +735,10 @@ html[data-ui="sky"] .upz-main .up-drop:is(:hover, .over) .up-ico { background: v
 }
 /* the request page: the request form, open, in a card */
 .rw-rq { padding: 24px }
-html[data-ui="sky"] .rw-rq .rq { margin: 0; border: 0; padding: 0; background: none; box-shadow: none }
+/* main.rw-page: outranks the sky skin's card border on every .rq (main:not(.sky-home) :is(… .rq …)), which drew a box in the box */
+html[data-ui="sky"] main.rw-page .rw-rq .rq { margin: 0; border: 0; border-radius: 0; padding: 0; background: none; box-shadow: none }
 .rw-aside-card .rw-btn { margin-top: 16px; align-self: flex-start }
-.rw-rq .rq-x { display: none }
+.rw-rq .rq-x, .rw-rq .rq-head { display: none } /* the page's own heading already says "Request a paper" */
 /* the info pages (about, contact, privacy, terms, refunds, shipping, removal, guides) */
 html[data-ui="sky"] .rw-page.info { max-width: 1360px }
 html[data-ui="sky"] .info .info-up { display: block; margin-top: 10px; font-size: 13.5px; color: var(--ink-3) }
