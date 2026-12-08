@@ -35,7 +35,7 @@ export default function Suspended() {
         <p id="susp-p">{forever
           ? (hi ? "इस खाते से Rewind अभी इस्तेमाल नहीं किया जा सकता।" : "You can't use Rewind with this account right now.")
           : (hi ? `यह खाता ${when(until, hi)} तक निलंबित है।` : `This account is suspended until ${when(until, hi)}.`)}
-          {" "}{hi ? "अगर आपको लगता है कि यह गलती है, तो हमें लिखें। हम हर अपील पढ़ते हैं।" : "If you think this is a mistake, write to us. We read every appeal."}</p>
+          {" "}{hi ? "अगर आपको लगता है कि यह गलती है, तो हमें लिखें।" : "If you think this is a mistake, write to us."}</p>
         <a className="rw-btn ink" href={mail} autoFocus>{hi ? "अपील करें" : "Appeal by email"}</a>
         <p className="susp-mail">{SITE.support}</p>
         <button type="button" className="rw-link" onClick={check} disabled={busy}>{busy ? (hi ? "देख रहे हैं…" : "Checking…") : (hi ? "फिर से देखें" : "Check again")}</button>
