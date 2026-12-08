@@ -215,7 +215,10 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
   .rw-copy { padding-top: clamp(20px, 4svh, 36px) }
   /* the covers keep their own height (filling the leftover room left a white strip under each title); spare room goes
      above them, and on a short screen they shrink to peek (at least 72px) */
-  .rw-covers { flex: 0 1 auto; height: auto; min-height: 72px; max-height: 250px; margin-top: auto; padding-top: 18px }
+  .rw-covers { flex: 0 1 auto; height: auto; min-height: 72px; max-height: 250px; margin-top: 0; padding-top: 18px }
+  /* a taller screen (the installed app has no address bar) gives the spare room half above the heading, half above the
+     covers, instead of one big yellow gap over the covers */
+  .rw-copy { margin-block: auto }
 }
 @media (max-width: 720px) and (max-height: 760px) {
   html[data-ui="sky"] .rw-hero h1 { font-size: 32px }
