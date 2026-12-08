@@ -1,0 +1,114 @@
+/* Admin in the site's 2026 look (rewind.css tokens): a work sidebar on the page colour, the current section in the logo
+   yellow (as the bottom bar marks the current tab), flat white panels with hairlines, ink buttons, underline tabs for the
+   views inside a section, plain numbers instead of badges. Everything is scoped to .adm, so the student site is untouched.
+   `html[data-ui] .adm` outranks the older admin rules in globals / unslop / quiet. */
+
+html[data-ui] .wrap.adm { max-width: 1480px; padding: 0 24px 64px }
+html[data-ui] .adm .admin-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 0 40px; align-items: start }
+.adm-alone { max-width: 560px; margin: 48px auto }
+.adm-alone .panel { display: grid; gap: 12px; justify-items: start }
+
+/* ---- sidebar ---- */
+.adm-side { position: sticky; top: 68px; height: calc(100dvh - 68px); display: flex; flex-direction: column; gap: 18px; padding: 24px 16px 20px 0;
+  border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin }
+.adm-me { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 10px }
+.adm-av { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font: 600 14px var(--f-body) }
+.adm-who { display: grid; min-width: 0; line-height: 1.25 }
+.adm-who b { font: 650 15px var(--f-body); color: var(--ink) }
+.adm-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-3) }
+html[data-ui] .adm .admin-nav { position: static; display: grid; gap: 16px; flex: 1 }
+html[data-ui] .adm .an-group { display: grid; gap: 2px }
+html[data-ui] .adm .an-head { padding: 0 10px 4px; font: 500 12.5px var(--f-body); color: var(--ink-3); text-transform: none; letter-spacing: 0 }
+html[data-ui] .adm .admin-nav button { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 10px; border: 0; border-radius: 10px;
+  background: transparent; box-shadow: none; color: var(--ink-2); font: 500 14.5px var(--f-body); text-align: left; cursor: pointer; transition: background-color .15s var(--ease), color .15s var(--ease) }
+html[data-ui] .adm .admin-nav button svg { flex: none; color: var(--ink-3) }
+html[data-ui] .adm .admin-nav button > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (hover: hover) { html[data-ui] .adm .admin-nav button:hover { background: var(--surface-2); color: var(--ink) } }
+html[data-ui] .adm .admin-nav button[aria-current="page"] { background: var(--sun); border: 0; color: #16181D; font-weight: 600 }
+html[data-ui] .adm .admin-nav button[aria-current="page"] svg { color: #16181D }
+.an-n { font: 600 12.5px var(--f-body); font-variant-numeric: tabular-nums; color: var(--ink) }
+.adm-foot { display: grid; justify-items: start; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line) }
+html[data-ui] .adm .adm-foot .btn { height: 34px; padding: 0 10px; color: var(--ink-2); font-weight: 500 }
+
+/* ---- the section ---- */
+html[data-ui] .adm .admin-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; padding-top: 28px }
+html[data-ui] .adm .admin-head { padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line) }
+html[data-ui] .adm .admin-head h1 { margin: 0; font: 650 clamp(1.5rem, 2.4vw, 1.9rem)/1.15 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
+html[data-ui] .adm .admin-head p { margin: 6px 0 0; max-width: 70ch; color: var(--ink-2); font-size: .95rem }
+html[data-ui] .adm h2, html[data-ui] .adm h3 { font-family: var(--f-body); letter-spacing: -.01em }
+
+/* panels: flat white cards with a hairline */
+html[data-ui] .adm .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: none; padding: 20px }
+html[data-ui] .adm .hint { color: var(--ink-3) }
+
+/* views inside a section (Inbox: Papers to check, Done by AI…): underline tabs, counts as plain numbers */
+html[data-ui] .adm .seg2[role="tablist"] { flex-wrap: nowrap; gap: 22px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line) }
+html[data-ui] .adm .seg2[role="tablist"]::-webkit-scrollbar { display: none }
+html[data-ui] .adm .seg2[role="tablist"] button { flex: none; height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px;
+  background: none; color: var(--ink-2); font: 500 14.5px var(--f-body) }
+@media (hover: hover) { html[data-ui] .adm .seg2[role="tablist"] button:hover { color: var(--ink) } }
+html[data-ui] .adm .seg2[role="tablist"] button[aria-selected="true"] { background: none; color: var(--ink); border-bottom-color: var(--ink); font-weight: 600 }
+html[data-ui] .adm .seg2[role="tablist"] em { opacity: 1; color: var(--ink-3); margin-left: 6px }
+html[data-ui] .adm .seg2[role="tablist"] button[aria-selected="true"] em { color: var(--ink) }
+/* choice rows that aren't tabs (a radio group of options) stay chips, in the site's chip style */
+html[data-ui] .adm .seg2:not([role="tablist"]) button { height: 36px; border-radius: 10px }
+html[data-ui] .adm .seg { border-radius: 12px; padding: 3px }
+html[data-ui] .adm .seg button { border-radius: 9px }
+html[data-ui] .adm .seg button[aria-selected="true"] { box-shadow: none; border: 1px solid var(--line) }
+html[data-ui] .adm .seg button[aria-selected="true"] em { background: var(--ink); color: var(--bg) }
+
+/* buttons: ink for the main action, white with a hairline otherwise */
+html[data-ui] .adm .btn { height: 38px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--ink); font: 600 14px var(--f-body); box-shadow: none }
+@media (hover: hover) { html[data-ui] .adm .btn:hover:not(:disabled) { border-color: var(--ink-3) } }
+html[data-ui] .adm .btn-sm { height: 32px; padding: 0 11px; font-size: 13.5px; border-radius: 9px }
+html[data-ui] .adm .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+@media (hover: hover) { html[data-ui] .adm .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); border-color: transparent } }
+html[data-ui] .adm .btn-ghost { background: transparent; border-color: transparent }
+@media (hover: hover) { html[data-ui] .adm .btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: transparent } }
+html[data-ui] .adm .btn-danger { color: #B42323 }
+html[data-ui] .adm .btn-danger.btn-primary { background: #B42323; border-color: #B42323; color: #fff }
+
+/* fields: the site's inputs; labels in sentence case (an old rule made them small capitals in a code font) */
+html[data-ui] .adm .field { gap: 6px }
+html[data-ui] .adm .field > label { font: 500 13px var(--f-body); text-transform: none; letter-spacing: 0; color: var(--ink-2) }
+html[data-ui] .adm :is(.input, .select select, textarea.input) { min-height: 40px; padding: 9px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--ink); font: 400 14.5px var(--f-body) }
+html[data-ui] .adm .select select { padding-right: 34px }
+html[data-ui] .adm :is(.input, .select select):focus { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 3px var(--sun-tint) }
+html[data-ui] .adm .check input { accent-color: var(--ink) }
+html[data-ui] .adm .toggle[aria-checked="true"] { background: var(--ink) }
+
+/* tables: quiet headers, hairline rows, a light row hover */
+html[data-ui] .adm .table th { font: 500 12.5px var(--f-body); color: var(--ink-3); text-transform: none; letter-spacing: 0; padding: 10px 10px; border-bottom: 1px solid var(--line); background: none }
+html[data-ui] .adm .table td { padding: 11px 10px; border-bottom: 1px solid var(--line) }
+html[data-ui] .adm .table tr:last-child td { border-bottom: 0 }
+@media (hover: hover) { html[data-ui] .adm .table tbody tr:hover td { background: var(--raised) } }
+
+/* messages: flat tints */
+html[data-ui] .adm .msg { border-radius: 10px; padding: 10px 14px; font-size: 14px }
+html[data-ui] .adm .msg.ok { background: #E8F4EC; color: #17633A }
+html[data-ui] .adm .msg.err { background: #FBEAEA; color: #A12020 }
+html[data-theme="dark"] .adm .msg.ok { background: #16281D; color: #8FD3A8 }
+html[data-theme="dark"] .adm .msg.err { background: #2E1818; color: #F2A3A3 }
+
+/* Inbox: the paper's first page on a plain tile (no ruled lines); the reason in plain text, not a yellow chip */
+html[data-ui] .adm .ii-pdf { background: var(--surface-2) }
+html[data-ui] .adm .ii-reason { padding: 0; background: none; color: var(--ink-2) }
+html[data-ui] .adm .ii-reason b { color: var(--ink) }
+html[data-ui] .adm .src-stats div { border-radius: 12px }
+html[data-ui] .adm .add-drop { border-width: 1.5px; border-radius: 14px; background: var(--surface) }
+html[data-ui] .adm .add-drop.over { background: var(--sun-tint) }
+
+/* phones and small tablets: no sidebar, one menu at the top that stays in reach */
+html[data-ui] .adm .admin-pick { display: none }
+@media (max-width: 900px) {
+  html[data-ui] .wrap.adm { padding: 0 16px 48px }
+  html[data-ui] .adm .admin-grid { grid-template-columns: minmax(0, 1fr) }
+  .adm-side { display: none }
+  html[data-ui] .adm .admin-pick { display: block; position: sticky; top: 58px; z-index: 5; margin: 0 -16px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line) }
+  html[data-ui] .adm .admin-pick::after { right: 31px }
+  html[data-ui] .adm .admin-pick select { font-weight: 600; box-shadow: none }
+  html[data-ui] .adm .admin-main { padding-top: 18px }
+  html[data-ui] .adm .panel { padding: 16px; border-radius: 12px }
+}
+@media (max-width: 760px) { html[data-ui] .adm :is(.input, .select select, textarea.input) { font-size: 16px } } /* iPhones zoom in under 16px */
+@media (prefers-reduced-motion: reduce) { html[data-ui] .adm .admin-nav button { transition: none } }

@@ -12,6 +12,7 @@ import Team from "./admin/Team";
 import Students from "./admin/Students";
 import SignInFlow from "./auth/SignInFlow";
 import { Manager } from "./admin/Sections";
+import "./admin/admin.css";
 
 // The admin sections, grouped the way the work happens: what needs you now, the papers themselves, the structure of
 // the site, and what students look for. Each tab has its own address (/admin?tab=…) so refresh and Back work.
@@ -23,6 +24,19 @@ const GROUPS = [
   { name: "Team", tabs: [["team", "Team", "Who else can work here, with what role, and what everyone did."]] },
 ] as const;
 // older addresses (/admin?tab=split …) open their new home
+// one line icon per section (24px grid, drawn with the current text colour)
+const ICON: Record<string, string> = {
+  inbox: "M4 13h4l1.5 3h5L16 13h4M5.5 6h13L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5z",
+  upload: "M12 16V5m0 0-4 4m4-4 4 4M5 19h14",
+  manage: "M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v4h4M9 13h6M9 17h4",
+  sources: "M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4",
+  catalog: "M4 7l8-4 8 4-8 4zm0 5 8 4 8-4M4 17l8 4 8-4",
+  students: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6 9c0-3.3 2.7-6 6-6s6 2.7 6 6m1-16a3.5 3.5 0 0 1 0 7m2 3c2.3.6 4 2.8 4 5.4",
+  notify: "M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zm4 4h4",
+  searches: "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm5-2 4 4",
+  team: "M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6z",
+};
+const Icon = ({ k }: { k: string }) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON[k]} /></svg>;
 const MOVED: Record<string, [string, string]> = { split: ["inbox", "split"], requests: ["inbox", "requests"], categories: ["catalog", "categories"], notes: ["catalog", "notes"], import: ["catalog", "import"] };
 type Tab = (typeof GROUPS)[number]["tabs"][number][0];
 const ALL = (GROUPS as unknown as { tabs: [Tab, string, string][] }[]).flatMap((g) => g.tabs);
@@ -97,27 +111,37 @@ export default function AdminApp() {
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;
   const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
-  const badge = (k: Tab) => { const n = k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : 0; return n > 0 ? <span className="nav-badge" aria-label={`${n} waiting`}>{n > 99 ? "99+" : n}</span> : null; };
+  const waiting = (k: Tab) => (k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : 0);
+  // a plain number, not a red badge: how many things wait in that section
+  const badge = (k: Tab) => { const n = waiting(k); return n > 0 ? <span className="an-n" aria-label={`${n} waiting`}>{n > 999 ? "999+" : n.toLocaleString("en-IN")}</span> : null; };
+  const who = session.user.email || "";
   return (
-    <main className="wrap admin">
+    <main className="wrap admin adm">
       <Activity />
-      <div className="admin-top"><h1>Admin</h1>
-        <span className="hint admin-who">{session.user.email}{role && role !== "owner" ? ` · ${role[0].toUpperCase()}${role.slice(1)}` : ""}<button className="btn btn-sm" onClick={() => { void fetch("/api/admin/pass", { method: "DELETE" }); void sb.auth.signOut(); }}>Sign out</button></span></div>
       {isAdmin === false ? (
-        <div className="panel"><div className="msg err">This account isn’t on the Rewind team.</div><p className="hint">If you were added, make sure you signed in with the same email the owner added. Otherwise, ask the owner to add you on the Team page.</p></div>
-      ) : isAdmin === null ? <p className="hint">Checking access…</p> : (
+        <div className="adm-alone"><div className="panel"><div className="msg err">This account isn’t on the Rewind team.</div><p className="hint">If you were added, make sure you signed in with the same email the owner added. Otherwise, ask the owner to add you on the Team page.</p>
+          <button className="btn btn-sm" onClick={() => { void fetch("/api/admin/pass", { method: "DELETE" }); void sb.auth.signOut(); }}>Sign out</button></div></div>
+      ) : isAdmin === null ? <p className="hint adm-alone">Checking access…</p> : (
         <div className="admin-grid">
-          <nav className="admin-nav" aria-label="Admin sections">
-            {groups.map((g) => <div key={g.name} className="an-group"><span className="an-head">{g.name}</span>
-              {g.tabs.map(([k, l]) => <button key={k} aria-current={tab === k} onClick={() => setTab(k)}><span>{l}</span>{badge(k)}</button>)}</div>)}
-          </nav>
+          <aside className="adm-side">
+            <div className="adm-me"><span className="adm-av" aria-hidden="true">{(who[0] || "?").toUpperCase()}</span>
+              <span className="adm-who"><b>Admin</b><small title={who}>{who}{role && role !== "owner" ? ` · ${role[0].toUpperCase()}${role.slice(1)}` : ""}</small></span></div>
+            <nav className="admin-nav" aria-label="Admin sections">
+              {groups.map((g) => <div key={g.name} className="an-group"><span className="an-head">{g.name}</span>
+                {g.tabs.map(([k, l]) => <button key={k} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}><Icon k={k} /><span>{l}</span>{badge(k)}</button>)}</div>)}
+            </nav>
+            <div className="adm-foot">
+              <a className="btn btn-sm btn-ghost" href="/">Back to the site</a>
+              <button className="btn btn-sm btn-ghost" onClick={() => { void fetch("/api/admin/pass", { method: "DELETE" }); void sb.auth.signOut(); }}>Sign out</button>
+            </div>
+          </aside>
           {/* phones: one tidy menu instead of a sideways strip of tabs */}
           <div className="admin-pick select"><select aria-label="Admin section" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
-            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : 0; return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
+            {groups.map((g) => <optgroup key={g.name} label={g.name}>{g.tabs.map(([k, l]) => { const n = waiting(k); return <option key={k} value={k}>{l}{n ? ` (${n})` : ""}</option>; })}</optgroup>)}
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
-            <header className="admin-head"><h2 id="admin-title">{current[1]}</h2><p className="hint">{current[2]}</p></header>
-            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "students" ? <Students /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={session.user.email || ""} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
+            <header className="admin-head"><h1 id="admin-title">{current[1]}</h1><p>{current[2]}</p></header>
+            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "students" ? <Students /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "team" ? <Team role={role || ""} myEmail={who} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
               : tab === "manage" ? <Manager /> : <CatalogHub />}
           </section>
         </div>
