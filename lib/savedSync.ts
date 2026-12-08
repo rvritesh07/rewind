@@ -4,6 +4,7 @@
 // device only mirrors the account, so a paper removed on the phone stays removed on the laptop too (before, every
 // page load re-uploaded the device list and brought removed papers back).
 import { client } from "@/lib/authClient";
+import { startRecentSync } from "@/lib/recentSync";
 
 const KEY = "rw.saved";
 const OWNER = "rw.saved.owner"; // which account this device's list already mirrors
@@ -44,6 +45,7 @@ async function pull(merge: boolean) {
 
 export function startSync() {
   if (started || typeof window === "undefined") return; started = true;
+  startRecentSync(); // before the first auth event, which pulls the account's Recently viewed
   const sb = client;
   sb.auth.onAuthStateChange((event, session) => {
     const uid = session?.user?.id || null;

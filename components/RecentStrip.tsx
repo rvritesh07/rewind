@@ -1,11 +1,13 @@
 "use client";
 // "Recently viewed" on the home page: the papers last opened on this device (with their first page) and the last few
 // searches, shown only when there are any, with a way to clear both. What's kept on the phone can go stale (a paper
-// renamed, hidden or removed), so the papers are checked against the site first.
+// renamed, hidden or removed), so the papers are checked against the site first. Signed in, the lists also come from
+// the account (lib/recentSync.ts), so what was opened on the laptop shows on the phone.
 import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
 import { clearRecent, clearSearches, readRecent, readSearches, writeRecent, type Recent } from "@/lib/recent";
 import { PaperThumb } from "./ClientBits";
+import { clearRecentEverywhere } from "@/lib/recentSync";
 import type { Lang } from "@/lib/i18n";
 
 const CLOCK = <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;
@@ -27,9 +29,14 @@ export function RecentStrip({ lang }: { lang: Lang }) {
     }).catch(() => {});
     return () => { live = false; };
   }, []);
+  // the account's list arrived (lib/recentSync.ts): show it
+  useEffect(() => {
+    const f = () => { if (stale.current) return; setList(readRecent().slice(0, 4)); setQs(readSearches()); };
+    window.addEventListener("rw-recent", f); return () => window.removeEventListener("rw-recent", f);
+  }, []);
   if (!list.length && !qs.length) return null;
   const hi = lang === "hi";
-  const clear = () => { stale.current = true; clearRecent(); clearSearches(); setList([]); setQs([]); };
+  const clear = () => { stale.current = true; clearRecent(); clearSearches(); setList([]); setQs([]); clearRecentEverywhere(); };
   return (
     <section className="rw-sec" aria-labelledby="recent-h"><div className="wrap">
       <div className="rw-sec-head">
