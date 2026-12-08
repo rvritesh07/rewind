@@ -1,7 +1,7 @@
 name: Paper pictures
 # Draws the card picture for new papers (scripts/thumbs.ts) and keeps it on R2, so the website never draws them.
 on:
-  schedule: [{ cron: "15 10,16 * * *" }]   # twice a day, after the crawls (~3:45 pm and 9:45 pm IST) while the backlog is filed
+  schedule: [{ cron: "15 * * * *" }]   # every hour (free: the repo is public), so few cards are left for the paid container to draw
   workflow_dispatch: {}
   push: { branches: [main], paths: [".github/thumbs-now"] } # or start it by changing that file
 concurrency: { group: thumbs, cancel-in-progress: false }

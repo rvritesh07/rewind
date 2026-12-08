@@ -3,7 +3,7 @@
 // hands each such request here with its own settings, so the container uses the site's secrets and none are kept
 // twice. Woken on demand, asleep after 4 idle minutes. Deployed by site-cf.yml (rewind-heavy) and site-preview.yml
 // (rewind-heavy-dev, for the preview address).
-import { Container, getRandom } from "@cloudflare/containers";
+import { Container, getContainer, getRandom } from "@cloudflare/containers";
 import { WorkerEntrypoint } from "cloudflare:workers";
 
 type Env = { HEAVY: DurableObjectNamespace<Heavy> };
@@ -20,8 +20,11 @@ export class Heavy extends Container<Env> {
 
 export class Front extends WorkerEntrypoint<Env> {
   serve(req: Request, vars: Record<string, string>) {
-    // spread over the copies: one copy handled every upload in turn, so a batch of papers queued behind each other
-    return getRandom(this.env.HEAVY, COPIES).then((c) => c.serve(req, vars));
+    // uploads and admin batches spread over the copies (on one copy a batch of papers queued behind each other); the
+    // small jobs (a card picture, Revi reading a paper) all go to the first copy, so they keep one copy awake, not four
+    const spread = /^\/api\/(upload|ai\/upload|admin)\//.test(new URL(req.url).pathname + "/");
+    const c = spread ? getRandom(this.env.HEAVY, COPIES) : Promise.resolve(getContainer(this.env.HEAVY, "instance-0"));
+    return c.then((x) => x.serve(req, vars));
   }
 }
 

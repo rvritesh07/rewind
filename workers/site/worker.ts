@@ -31,11 +31,18 @@ export default {
     }
     const m = THUMB.exec(path);
     if (m && res.status === 404 && env.HEAVY_VIA === "container" && typeof env.DATA_SYNC_KEY === "string") {
+      // a picture the container couldn't draw is remembered, so each view of that card doesn't wake (and pay for) the
+      // container again: a day for a paper with no PDF (it never gets one), an hour after a failure
+      const tried = new URL(`/__thumb-tried/${m[1]}`, req.url).toString(); // a cache key only, never a real page
+      if (await edge.match(tried).catch(() => undefined)) return res;
+      let wait = 3600;
       try {
         const draw = new Request(new URL(`/api/thumb-draw/${m[1]}`, req.url), { method: "POST", headers: { "x-sync-key": env.DATA_SYNC_KEY.trim() } });
         const r = await env.HEAVY_APP.serve(draw, strings(env));
         if (r.ok) return new Response(r.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable", "x-served-by": "heavy" } });
+        if (r.status === 404) wait = 86400;
       } catch (e) { console.error("thumb draw", (e as Error).message); }
+      ctx.waitUntil(edge.put(tried, new Response("", { headers: { "cache-control": `public, s-maxage=${wait}` } })).catch(() => {}));
     }
     return res;
   },
