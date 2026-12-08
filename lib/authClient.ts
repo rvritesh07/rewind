@@ -24,10 +24,35 @@ function set(s: AuthSession | null, e: Event) {
   try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* private mode */ }
   for (const cb of subs) { try { cb(e, s); } catch { /* a listener's own problem */ } }
 }
+// A suspended account (lib/bans): the server says until when, the session is dropped and components/Suspended.tsx
+// covers the whole site. Kept on the device with the session's token, so "Check again" can ask if it was lifted.
+const BAN = "rw-suspended";
+export type Suspension = { until: string; token?: string };
+export function suspension(): Suspension | null {
+  try { const b = JSON.parse(localStorage.getItem(BAN) || "null") as Suspension | null; if (b && b.until > new Date().toISOString()) return b; localStorage.removeItem(BAN); } catch { /* private mode */ }
+  return null;
+}
+function suspend(until: string, token?: string) {
+  try { localStorage.setItem(BAN, JSON.stringify({ until, token })); } catch { /* private mode */ }
+  if (current) set(null, "SIGNED_OUT");
+  window.dispatchEvent(new Event("rw-suspended"));
+}
+/** "Check again": true when the suspension is over (lifted early, or its time is up). */
+export async function recheckSuspension(): Promise<boolean> {
+  const b = suspension(); if (!b) return true;
+  if (!b.token) return false; // suspended while signing in: no session to ask about; the screen ends when `until` passes
+  const r = await call("check", {}, b.token);
+  if (r.error?.status === 403 || (r.error && !r.error.status)) return false; // still suspended, or offline
+  // lifted (or the session ran out): sign in again as usual
+  try { localStorage.removeItem(BAN); } catch { /* private mode */ }
+  return true;
+}
+const CHECKED = "rw-ban-checked";
 async function call(action: string, body: object, token?: string): Promise<{ session?: AuthSession; user?: AuthUser; type?: string; error?: Err }> {
   try {
     const r = await fetch(`/api/auth/${action}`, { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
+    if (j.error?.banned) suspend(j.error.banned, token);
     return { ...j, error: j.error ? { message: j.error.message, status: r.status } : null };
   } catch { return { error: { message: "Network error — check your connection and try again." } }; }
 }
@@ -48,7 +73,12 @@ function start() {
         const old = JSON.parse(localStorage.getItem(OLD) || "null") as { access_token?: string; refresh_token?: string } | null;
         if (old?.access_token || old?.refresh_token) { const r = await call("exchange", { access_token: old.access_token, refresh_token: old.refresh_token }); localStorage.removeItem(OLD); if (r.session) { current = r.session; localStorage.setItem(KEY, JSON.stringify(r.session)); } }
       } catch { /* nothing to carry over */ }
-    } else if (current.expires_at - Date.now() / 1000 < 27 * 86400) {
+    } else if (Date.now() - Number(localStorage.getItem(CHECKED) || 0) > 10 * 60_000) {
+      // a student suspended while signed in: noticed within ten minutes of their next visit (one cached read on the server)
+      try { localStorage.setItem(CHECKED, String(Date.now())); } catch { /* private mode */ }
+      void call("check", {}, current.access_token);
+    }
+    if (current && current.expires_at - Date.now() / 1000 < 27 * 86400) {
       // older than ~3 days: get a fresh one quietly (keeps an active student signed in)
       void call("refresh", {}, current.access_token).then((r) => { if (r.session) set(r.session, "TOKEN_REFRESHED"); else if (r.error?.status === 401) set(null, "SIGNED_OUT"); });
     }

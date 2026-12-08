@@ -309,8 +309,6 @@ html[data-ui="sky"] .pk-q { margin: 0; font: 600 18px var(--f-body); letter-spac
 .rw-sec .rq { margin-top: 16px }
 
 /* recently viewed: search chips, then the papers with their first page */
-.rw-recent-q { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px }
-.rw-recent-q > span { margin-right: 4px; font-size: 14px; color: var(--ink-3) }
 .rw-chip { display: inline-flex; align-items: center; gap: 6px; height: 38px; max-width: 100%; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); font-size: 14px; font-weight: 500; color: var(--ink-2); text-decoration: none; transition: border-color .15s ease, color .15s ease }
 .rw-chip:hover { border-color: var(--ink); color: var(--ink) }
 .rw-chip svg { flex: none; color: var(--ink-3) }
@@ -838,3 +836,14 @@ html[data-ui="sky"] .bn-off h2 { margin: 4px 0 0; font: 600 22px var(--f-body); 
 .ic.bm .bm-mono[data-n="6"] { font-size: 7.5px }
 .ic.bm:has(.bm-mono) { background: var(--sun-tint) ; border-color: transparent }
 html[data-theme="dark"] .ic.bm:has(.bm-logo) { background: #fff }
+
+/* a suspended account (components/Suspended.tsx): nothing of the site shows, only this screen */
+html.rw-suspended, html.rw-suspended body { overflow: hidden }
+html.rw-suspended body > :not(.susp) { display: none !important }
+.susp { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 24px; background: var(--bg); overflow-y: auto }
+.susp-in { max-width: 440px; text-align: center; display: grid; justify-items: center; gap: 14px }
+.susp-in h1 { margin: 0; font: 600 clamp(26px, 5vw, 34px)/1.15 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
+.susp-in p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-2) }
+.susp-in .rw-btn { margin-top: 8px; min-width: 220px }
+.susp-in .susp-mail { font-size: 14px; color: var(--ink-3); user-select: all }
+.susp-in .susp-still { font-size: 14px; color: var(--ink) }

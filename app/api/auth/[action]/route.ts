@@ -140,7 +140,15 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         if (!id) return fail("Please sign in again.", 401);
         const u = await findById(id); return u ? ok(u) : fail("Please sign in again.", 401);
       }
+      case "check": { // is this session's account suspended? (the browser asks now and then: lib/authClient). One cached key read.
+        const c = await verify((req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "")); if (!c) return fail("Please sign in again.", 401);
+        const until = await banOf(c.sub); if (until) throw new Banned(until);
+        return NextResponse.json({ ok: true }, { headers: { "cache-control": "no-store" } }); }
       default: return fail("Unknown action", 404);
     }
-  } catch (e) { return e instanceof Banned ? fail(e.message, 401) : fail(publicError(e, `auth ${a}`), 503); }
+  } catch (e) {
+    // a suspended account: the browser shows only the suspended screen (components/Suspended.tsx) until `banned`
+    if (e instanceof Banned) return NextResponse.json({ error: { message: e.message, banned: e.until } }, { status: 403, headers: { "cache-control": "no-store" } });
+    return fail(publicError(e, `auth ${a}`), 503);
+  }
 }

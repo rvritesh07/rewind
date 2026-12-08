@@ -1,8 +1,10 @@
 "use client";
-// Registers the service worker, keeps saved papers cached for offline use, and remembers the "install app" prompt.
+// Registers the service worker, keeps saved papers cached for offline use, remembers the "install app" prompt, and
+// shows the suspended-account screen when there is one (components/Suspended.tsx).
 import { useEffect } from "react";
 import { readSaved, writeSaved } from "@/lib/savedSync";
 import { loadPdfReader } from "@/lib/pdfReader";
+import Suspended from "./Suspended";
 
 declare global { interface Window { __rwInstall?: Event & { prompt?: () => Promise<void> } } }
 
@@ -37,5 +39,5 @@ export default function AppShell() {
     window.addEventListener("rw-saved", cacheSaved);
     return () => { window.removeEventListener("beforeinstallprompt", onPrompt); window.removeEventListener("rw-saved", cacheSaved); };
   }, []);
-  return null;
+  return <Suspended />; // a suspended account sees only this screen
 }
