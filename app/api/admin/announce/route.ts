@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdminRole, who } from "@/lib/whoServer";
 import { d1All, d1Run, uuid } from "@/lib/d1";
-import { audienceUsers, sendAnnouncement, type Audience } from "@/lib/pushServer";
+import { announceImageCol, audienceUsers, NOTIFY_IMAGE, sendAnnouncement, type Audience } from "@/lib/pushServer";
 
 // Admin → "Notifications": count an audience, send a test, send now or schedule.
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const me = await admin(req);
   if (!me) return bad("Admins only.", 403);
-  const b = (await req.json().catch(() => ({}))) as { action?: string; audience?: Audience; label?: string; title?: string; body?: string; url?: string; at?: string; id?: string };
+  const b = (await req.json().catch(() => ({}))) as { action?: string; audience?: Audience; label?: string; title?: string; body?: string; url?: string; image?: string; at?: string; id?: string };
   const aud: Audience = { type: (["all", "body", "program", "me"] as const).find((t) => t === b.audience?.type) || "all", ...(b.audience?.id && /^[0-9a-f-]{36}$/.test(b.audience.id) ? { id: b.audience.id } : {}) };
   if ((aud.type === "body" || aud.type === "program") && !aud.id) return bad("Pick who it's for.");
 
@@ -40,13 +40,16 @@ export async function POST(req: Request) {
     let url = String(b.url || "/").trim() || "/";
     try { const x = new URL(url, "https://x.invalid"); if (x.host !== "x.invalid" && !/rewind/i.test(x.host)) return bad("Links must open a page on Rewind."); url = x.pathname + x.search; } catch { return bad("That link doesn't look right."); }
     if (!title || !body) return bad("Write a title and a message.");
+    const image = b.image ? String(b.image) : null;
+    if (image && !NOTIFY_IMAGE.test(image)) return bad("That picture didn't upload properly. Add it again.");
     const test = b.action === "test";
     const at = b.action === "schedule" ? new Date(String(b.at)) : new Date();
     if (b.action === "schedule" && (isNaN(+at) || +at < Date.now() - 60_000)) return bad("Pick a time in the future.");
     const a = { id: uuid() };
     try {
-      await d1Run("INSERT INTO announcements (id, created_by, title, body, url, audience, audience_label, status, send_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', ?)",
-        [a.id, me, title, body, url, JSON.stringify(test ? { type: "me" } : aud), test ? "Test — only you" : String(b.label || "Everyone").slice(0, 120), at.toISOString()]);
+      if (image) await announceImageCol();
+      await d1Run("INSERT INTO announcements (id, created_by, title, body, url, audience, audience_label, status, send_at" + (image ? ", image" : "") + ") VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', ?" + (image ? ", ?" : "") + ")",
+        [a.id, me, title, body, url, JSON.stringify(test ? { type: "me" } : aud), test ? "Test — only you" : String(b.label || "Everyone").slice(0, 120), at.toISOString(), ...(image ? [image] : [])]);
     } catch (e) { return bad((e as Error).message, 500); }
     if (b.action === "schedule") return NextResponse.json({ ok: true, scheduled: at.toISOString() });
     const r = await sendAnnouncement(a.id);

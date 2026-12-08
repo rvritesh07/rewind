@@ -126,9 +126,16 @@ export async function audienceUsers(aud: Audience, me?: string): Promise<string[
   return rows.map((r) => r.user_id);
 }
 
+/** A notification's picture on R2 (uploaded from Admin → Notifications): r2/notify/<uuid>.jpg, nothing else. */
+export const NOTIFY_IMAGE = /^r2\/notify\/[0-9a-f-]{36}\.jpg$/;
+// the picture column came after the table (workers/data/src/store.ts makes it in new databases); added once per worker
+// copy, and the "duplicate column" error after the first time is expected
+let imageCol = false;
+export async function announceImageCol() { if (!imageCol) { await d1Run("ALTER TABLE announcements ADD COLUMN image TEXT").catch(() => {}); imageCol = true; } }
+
 const DAY = 20 * 3600_000; // "one a day": nobody gets two announcements within 20 hours
 
-type Ann = { id: string; created_by: string | null; title: string; body: string; url: string; audience: string; audience_label: string | null; status: string };
+type Ann = { id: string; created_by: string | null; title: string; body: string; url: string; image?: string | null; audience: string; audience_label: string | null; status: string };
 /** Sends a saved announcement now. Tests ("me") skip the daily limit and leave no trace in the stats. */
 export async function sendAnnouncement(id: string) {
   // claim it, so two runs never send the same one
@@ -146,7 +153,9 @@ export async function sendAnnouncement(id: string) {
     }
     const subs: Sub[] = [];
     for (let i = 0; i < allowed.length; i += 90) subs.push(...await d1All<Sub>(`SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id IN (${marks(allowed.slice(i, i + 90))})`, allowed.slice(i, i + 90)));
-    const data = JSON.stringify({ title: a.title, body: a.body, url: a.url, tag: `announce-${a.id}`, aid: test ? null : a.id });
+    // the picture: Android and Chrome on Windows show it under the text; iPhones and Macs leave it out
+    const image = a.image && NOTIFY_IMAGE.test(a.image) ? `${SITE}/api/push/image?p=${encodeURIComponent(a.image)}` : undefined;
+    const data = JSON.stringify({ title: a.title, body: a.body, url: a.url, image, tag: `announce-${a.id}`, aid: test ? null : a.id });
     const { ok, okUsers } = await blast(subs, data);
     if (!test && okUsers.size) {
       const us = [...okUsers];

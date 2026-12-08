@@ -178,6 +178,7 @@ self.addEventListener("push", (e) => {
   if (d.hello) e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => cs.forEach((c) => c.postMessage({ type: "push-hello" }))));
   e.waitUntil(self.registration.showNotification(d.title || "Rewind", {
     body: d.body || "", tag: d.tag, badge: "/icons/badge-96.png", // no large icon: the phone already shows Rewind's icon on the left
+    image: d.image || undefined, // an announcement's picture: shown under the text on Android and Windows, left out by iPhones and Macs
     data: { url: d.url || "/", paper: d.paper || null, aid: d.aid || null }, actions,
   }));
 });

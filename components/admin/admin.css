@@ -116,3 +116,9 @@ html[data-ui] .adm .admin-pick { display: none }
 /* Notifications: the search page's "nothing found" card shares the .nf name (app/quiet.css, 460px wide, centred); here
    the panel takes the section's width so the form and its phone preview sit side by side */
 html[data-ui] .adm .nf { max-width: 920px; margin: 0 }
+/* the notification's picture: the picked one beside Remove, and in the preview under the message (as Android shows it) */
+html[data-ui] .adm .nf-add { justify-self: start; cursor: pointer }
+.nf-pick { display: flex; align-items: center; gap: 12px }
+.nf-pick img { width: 128px; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line) }
+.nf-card-pic { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 10px; margin-top: 8px }
+.nf-card:has(.nf-card-pic) > div { flex: 1 }

@@ -14,6 +14,12 @@ type Who = "all" | "body" | "program";
 
 const bodyLabel = (b: Body) => (b.short_name && b.short_name !== b.name ? `${b.name} (${b.short_name})` : b.name);
 const istHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" }).format(new Date()));
+/** The picked picture made ready for phones: at most 1024 px wide, as JPEG, so it is small and every phone can show it. */
+async function shrink(f: File): Promise<Blob> {
+  const bm = await createImageBitmap(f); const w = Math.min(1024, bm.width), h = Math.round(bm.height * (w / bm.width));
+  const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d")!.drawImage(bm, 0, 0, w, h); bm.close();
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("Couldn't read that picture."))), "image/jpeg", 0.85));
+}
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 
 export default function Notify() {
@@ -26,6 +32,7 @@ export default function Notify() {
   const [when, setWhen] = useState<"now" | "later">("now"); const [at, setAt] = useState(() => { const d = new Date(Date.now() + 3600_000); d.setMinutes(0, 0, 0); return localInput(d); });
   const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [hist, setHist] = useState<Ann[] | null>(null);
+  const [pic, setPic] = useState<{ path: string; src: string } | null>(null); const [picBusy, setPicBusy] = useState(false);
   const [mine, setMine] = useState<"unknown" | "on" | "off" | "blocked" | "unsupported">("unknown"); // this device
 
   const body = useMemo(() => bodies.find((b) => bodyLabel(b) === bq || b.name === bq) || null, [bodies, bq]);
@@ -57,17 +64,30 @@ export default function Notify() {
     return () => clearTimeout(t);
   }, [audKey, token]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ready = title.trim() && msg.trim() && audience;
+  // shortcut: pictures of tests, cancelled or replaced notifications stay on R2 (a few tens of KB each); clear r2/notify/ if it ever matters
+  const addPic = async (f: File | undefined) => {
+    if (!f) return; if (!/^image\//.test(f.type)) { setNote({ ok: false, text: "Pick a picture (JPG, PNG or WebP)." }); return; }
+    setPicBusy(true); setNote(null);
+    try {
+      const blob = await shrink(f);
+      const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path: `notify/${crypto.randomUUID()}.jpg` }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || "Picture storage isn't available right now.");
+      const put = await fetch(j.url, { method: "PUT", body: blob, headers: { "content-type": "image/jpeg" } }); if (!put.ok) throw new Error(`Upload failed (${put.status})`);
+      setPic({ path: j.path, src: URL.createObjectURL(blob) });
+    } catch (e) { setNote({ ok: false, text: (e as Error).message }); }
+    finally { setPicBusy(false); }
+  };
+  const ready = title.trim() && msg.trim() && audience && !picBusy;
   const go = async (action: "test" | "send" | "schedule") => {
     if (!ready || busy) return;
     if (action === "send" && !window.confirm(`Send “${title.trim()}” to ${count != null && count >= 0 ? count : "all matching"} student${count === 1 ? "" : "s"} now? This can't be undone.`)) return;
     setBusy(action); setNote(null);
     try {
-      const d = await call({ action, audience, label: audLabel, title, body: msg, url, at: action === "schedule" ? new Date(at).toISOString() : undefined });
+      const d = await call({ action, audience, label: audLabel, title, body: msg, url, image: pic?.path, at: action === "schedule" ? new Date(at).toISOString() : undefined });
       if (action === "test") setNote({ ok: d.delivered > 0, text: d.delivered > 0 ? "Sent to your phone. Check how it looks." : "None of your devices get notifications yet. Open this page on your phone and tap “Turn on for this device”." });
       else if (action === "schedule") setNote({ ok: true, text: `Scheduled for ${new Date(d.scheduled).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}.` });
       else setNote({ ok: true, text: `Sent to ${d.reached} student${d.reached === 1 ? "" : "s"}${d.skipped ? ` · ${d.skipped} skipped (already got one today)` : ""}.` });
-      if (action !== "test") { setTitle(""); setMsg(""); loadHist(); }
+      if (action !== "test") { setTitle(""); setMsg(""); setPic(null); loadHist(); }
     } catch (e) { setNote({ ok: false, text: (e as Error).message }); }
     finally { setBusy(""); }
   };
@@ -109,6 +129,14 @@ export default function Notify() {
 
           <div className="field"><label>Title <span className="nf-n">{title.length}/60</span></label><input className="input" maxLength={60} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. JAC Class 12 papers 2026 are up" /></div>
           <div className="field"><label>Message <span className="nf-n">{msg.length}/140</span></label><textarea className="input" rows={2} maxLength={140} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="One short line. e.g. All 12 subjects, free to download." /></div>
+          <div className="field"><label>Picture <span className="nf-n">optional</span></label>
+            {pic ? (
+              <div className="nf-pick"><img src={pic.src} alt="" /><button className="btn btn-sm" onClick={() => setPic(null)}>Remove</button></div>
+            ) : (
+              <label className="btn btn-sm nf-add">{picBusy ? "Adding…" : "Add a picture"}<input type="file" accept="image/*" hidden disabled={picBusy} onChange={(e) => { void addPic(e.target.files?.[0]); e.target.value = ""; }} /></label>
+            )}
+            <p className="hint">Shown under the message on Android phones and Chrome on Windows; iPhones and Macs show the text only. A wide picture (2 : 1, e.g. 1024 × 512) fits best.</p>
+          </div>
           <div className="field"><label>Opens</label>
             <div className="select"><select className="input" value={open} onChange={(e) => setOpen(e.target.value)}>
               <option value="home">Home page</option>
@@ -137,7 +165,7 @@ export default function Notify() {
           <div className="nf-phone">
             <div className="nf-card">
               <span className="nf-ic" aria-hidden><svg viewBox="0 0 40 40" width="30" height="30"><rect x="2" y="2" width="36" height="36" rx="10" fill="#FFD43B" /><path d="M18.5 12 11.5 20l7 8M28.5 12l-7 8 7 8" fill="none" stroke="#16181D" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-              <div><div className="nf-h"><b>{title || "Title"}</b><span>Rewind · now</span></div><p>{msg || "Your message"}</p></div>
+              <div><div className="nf-h"><b>{title || "Title"}</b><span>Rewind · now</span></div><p>{msg || "Your message"}</p>{pic && <img className="nf-card-pic" src={pic.src} alt="" />}</div>
             </div>
           </div>
           <span className="hint">Opens: {url}</span>
