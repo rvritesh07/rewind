@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { client } from "@/lib/authClient";
 import { fmtDate } from "./shared";
 import { askAndSubscribe, pushSupported, subscribe } from "@/lib/push";
+import { ensureHuman } from "@/components/Turnstile";
 
 type Body = { id: string; name: string; short_name: string | null };
 type Prog = { id: string; name: string };
@@ -69,7 +70,7 @@ export default function Notify() {
     if (!f) return; if (!/^image\//.test(f.type)) { setNote({ ok: false, text: "Pick a picture (JPG, PNG or WebP)." }); return; }
     setPicBusy(true); setNote(null);
     try {
-      const blob = await shrink(f);
+      const blob = await shrink(f); await ensureHuman(); // uploads pass the quick human check (middleware), as Add papers does
       const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path: `notify/${crypto.randomUUID()}.jpg` }) });
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || "Picture storage isn't available right now.");
       const put = await fetch(j.url, { method: "PUT", body: blob, headers: { "content-type": "image/jpeg" } }); if (!put.ok) throw new Error(`Upload failed (${put.status})`);
