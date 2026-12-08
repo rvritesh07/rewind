@@ -1,0 +1,39 @@
+feature-2026-12-08: made
+asked-2026-12-09: made (7 slides)
+paper-2026-12-10: made
+type-2026-12-11: made
+ask-2026-12-12: made
+photo-2026-12-13 photo 1: real 9/10, text area busy
+photo-2026-12-13 photo 2: real 9/10, text area busy (slight waxy skin texture)
+photo-2026-12-13 photo 3: real 9/10, text area busy
+photo-2026-12-13: no photo good enough, making the type post instead
+type-2026-12-13: made
+shelf-2026-12-14: made
+story-2026-12-08 photo 1: real 10/10
+story-2026-12-08 photo 2: real 9/10
+story-2026-12-08 photo 3: real 9/10
+story-2026-12-08: made
+story-2026-12-09 photo 1: real 10/10
+story-2026-12-09 photo 2: real 10/10
+story-2026-12-09 photo 3: real 10/10
+story-2026-12-09: made
+story-2026-12-10 photo 1: real 9/10 (garbled text on paper)
+story-2026-12-10 photo 2: real 9/10
+story-2026-12-10 photo 3: real 9/10
+story-2026-12-10: made
+story-2026-12-11 photo 1: real 9/10
+story-2026-12-11 photo 2: real 4/10 (garbled text, melted fingers, AI artifacts)
+story-2026-12-11 photo 3: real 10/10
+story-2026-12-11: made
+story-2026-12-12 photo 1: real 10/10
+story-2026-12-12 photo 2: real 10/10
+story-2026-12-12 photo 3: real 10/10
+story-2026-12-12: made
+story-2026-12-13 photo 1: real 9/10
+story-2026-12-13 photo 2: real 10/10
+story-2026-12-13 photo 3: real 10/10
+story-2026-12-13: made
+story-2026-12-14 photo 1: real 10/10
+story-2026-12-14 photo 2: real 10/10
+story-2026-12-14 photo 3: real 10/10
+story-2026-12-14: made
