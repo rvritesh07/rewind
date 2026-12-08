@@ -139,6 +139,6 @@
 .up-go small { color: var(--ink-3); font-size: 13px }
 .up-start:disabled { opacity: .5; cursor: not-allowed }
 @media (max-width: 640px) {
-  .up-form .up-row { grid-template-columns: 1fr } .up-form .up-f.grow { grid-column: auto }
+  .up-form .up-row { grid-template-columns: minmax(0, 1fr) } .up-form .up-f.grow { grid-column: auto }
   .up-form :is(input, select) { font-size: 16px } /* no zoom-in on iPhone */
 }
