@@ -112,3 +112,7 @@ html[data-ui] .adm .admin-pick { display: none }
 }
 @media (max-width: 760px) { html[data-ui] .adm :is(.input, .select select, textarea.input) { font-size: 16px } } /* iPhones zoom in under 16px */
 @media (prefers-reduced-motion: reduce) { html[data-ui] .adm .admin-nav button { transition: none } }
+
+/* Notifications: the search page's "nothing found" card shares the .nf name (app/quiet.css, 460px wide, centred); here
+   the panel takes the section's width so the form and its phone preview sit side by side */
+html[data-ui] .adm .nf { max-width: 920px; margin: 0 }

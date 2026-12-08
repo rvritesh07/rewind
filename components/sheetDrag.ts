@@ -75,7 +75,13 @@ export function useSheetDrag(sheet: RefObject<HTMLElement | null>, scroller: Ref
   useEffect(() => {
     const sc = scroller.current; if (!open || !sc) return;
     let y0 = 0, x0 = 0, armed = false;
-    const ts = (e: TouchEvent) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = isPhone() && (hz || sc.scrollTop <= 0); };
+    // a touch inside a smaller list that scrolls on its own (Revi's "Popular" list) scrolls that list, never the sheet
+    const inner = (t: EventTarget | null) => {
+      for (let el = t as HTMLElement | null; el && el !== sc; el = el.parentElement)
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
+      return false;
+    };
+    const ts = (e: TouchEvent) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; armed = isPhone() && (hz || sc.scrollTop <= 0) && !inner(e.target); };
     const tm = (e: TouchEvent) => {
       const y = e.touches[0].clientY, x = e.touches[0].clientX;
       if (hz) { // a drawer: a sideways swipe towards its edge moves it; an up/down one scrolls its list as usual

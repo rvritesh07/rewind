@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { d1All, d1One, d1Run } from "@/lib/d1";
+import { d1All, d1Batch, d1One, d1Run } from "@/lib/d1";
 import { emailCode, useCode, tooMany } from "@/lib/auth";
 import { personOf, roleOf, isFullRole } from "@/lib/roles";
 import { isAdminUser } from "@/lib/people";
@@ -34,7 +34,7 @@ const audit = (a: { id: string; email: string | null }, action: string, target: 
 
 export async function GET(req: Request) {
   const a = await admin(req); if (!a) return NextResponse.json({ error: "not allowed" }, { status: 403 });
-  await tables();
+  try { await tables(); } catch (e) { return NextResponse.json({ error: `Couldn't load accounts: ${(e as Error).message.slice(0, 200)}` }, { status: 500 }); }
   const u = new URL(req.url); const id = u.searchParams.get("id");
   if (id) {
     if (!UUID.test(id)) return NextResponse.json({ error: "bad id" }, { status: 400 });
@@ -57,20 +57,28 @@ export async function GET(req: Request) {
   if (f === "banned") where.push("bn.until > strftime('%Y-%m-%dT%H:%M:%fZ','now')");
   if (f === "paid") where.push("EXISTS (SELECT 1 FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0)");
   const W = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const rows = await d1All(`SELECT u.id, u.email, u.full_name, u.created_at, u.last_sign_in_at, u.email_confirmed_at IS NOT NULL AS confirmed,
-      pl.plan, pl.until, pl.test, CASE WHEN bn.until > strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN bn.until END AS banned,
-      (SELECT COUNT(*) FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0 AND COALESCE(x.refunded, 0) = 0) AS pays,
-      (SELECT COALESCE(SUM(amount), 0) FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0 AND COALESCE(x.refunded, 0) = 0) AS paid,
-      (SELECT COUNT(*) FROM papers p WHERE p.uploaded_by = u.id AND p.published) AS uploads
-    FROM users u LEFT JOIN plus pl ON pl.user_id = u.id LEFT JOIN user_bans bn ON bn.user_id = u.id ${W} ORDER BY u.created_at DESC LIMIT 50 OFFSET ?`, [...args, page * 50]);
-  const [n] = await d1All<{ n: number }>(`SELECT COUNT(*) AS n FROM users u LEFT JOIN plus pl ON pl.user_id = u.id LEFT JOIN user_bans bn ON bn.user_id = u.id ${W}`, args);
-  const [t] = await d1All(`SELECT COUNT(*) AS users,
-      SUM(created_at >= datetime('now', '-7 days')) AS new7,
-      SUM(last_sign_in_at >= datetime('now', '-30 days')) AS active30,
-      (SELECT COUNT(*) FROM plus WHERE until > strftime('%Y-%m-%dT%H:%M:%fZ','now') AND COALESCE(test, 0) = 0) AS plus,
-      (SELECT COALESCE(SUM(amount), 0) FROM plus_pay WHERE COALESCE(test, 0) = 0 AND COALESCE(refunded, 0) = 0) AS revenue
-    FROM users`);
-  return NextResponse.json({ rows, total: n?.n || 0, page, totals: t }, NO);
+  const J = "FROM users u LEFT JOIN plus pl ON pl.user_id = u.id LEFT JOIN user_bans bn ON bn.user_id = u.id";
+  try {
+    // the page of 50 is picked first, so the per-account counts below run for those 50 rows only, not every account
+    const [rows, [n], [t]] = await d1Batch([{ sql: `SELECT u.*,
+        (SELECT COUNT(*) FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0 AND COALESCE(x.refunded, 0) = 0) AS pays,
+        (SELECT COALESCE(SUM(amount), 0) FROM plus_pay x WHERE x.user_id = u.id AND COALESCE(x.test, 0) = 0 AND COALESCE(x.refunded, 0) = 0) AS paid,
+        (SELECT COUNT(*) FROM papers p WHERE p.uploaded_by = u.id AND p.published) AS uploads
+      FROM (SELECT u.id, u.email, u.full_name, u.created_at, u.last_sign_in_at, u.email_confirmed_at IS NOT NULL AS confirmed,
+        pl.plan, pl.until, pl.test, CASE WHEN bn.until > strftime('%Y-%m-%dT%H:%M:%fZ','now') THEN bn.until END AS banned
+        ${J} ${W} ORDER BY u.created_at DESC LIMIT 50 OFFSET ?) u ORDER BY u.created_at DESC`, params: [...args, page * 50] },
+      { sql: `SELECT COUNT(*) AS n ${J} ${W}`, params: args },
+      { sql: `SELECT COUNT(*) AS users,
+        SUM(created_at >= datetime('now', '-7 days')) AS new7,
+        SUM(last_sign_in_at >= datetime('now', '-30 days')) AS active30,
+        (SELECT COUNT(*) FROM plus WHERE until > strftime('%Y-%m-%dT%H:%M:%fZ','now') AND COALESCE(test, 0) = 0) AS plus,
+        (SELECT COALESCE(SUM(amount), 0) FROM plus_pay WHERE COALESCE(test, 0) = 0 AND COALESCE(refunded, 0) = 0) AS revenue
+      FROM users` }]);
+    return NextResponse.json({ rows, total: Number(n?.n) || 0, page, totals: t }, NO);
+  } catch (e) { // owner and admins only, so the real reason is shown rather than a bare "error 500"
+    console.error("admin students", (e as Error).message);
+    return NextResponse.json({ error: `Couldn't load accounts: ${(e as Error).message.slice(0, 200)}` }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {

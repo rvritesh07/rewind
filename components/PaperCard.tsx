@@ -4,7 +4,7 @@ import { DICT, type Lang } from "@/lib/i18n";
 import { loc, bodyLabel, langTag } from "@/lib/util";
 import { PaperThumb, SaveButton } from "./ClientBits";
 
-/** One paper as a card: the real top of page 1, then the title and year, where it's from, and a save button. The whole
+/** One paper as a card: the real top of page 1, then the title, where it's from, and the year beside a save button. The whole
  *  card opens the paper (downloading lives on the paper's own page).
  *  known: what the page already says (e.g. the university you filtered by), so each card doesn't repeat it; on a
  *  subject's own list the title is the exam (December exam, Main exam) instead of the subject again. */
@@ -28,9 +28,9 @@ export default function PaperCard({ p, i = 0, lang, known = {} }: { p: Paper; i?
     <article className="pcard" style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
       <span className="pc-thumb" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} wide first={i < 4} fallback={head} /> : head}</span>
       <div className="pc-body">
-        <div className="pc-line"><Link className="pc-t" href={href} prefetch={false} aria-label={`${loc(lang, p.subject, p.subject_hi)} ${p.year}${session ? `, ${session}` : ""}`}>{title}</Link><span className="pc-y">{p.year}</span></div>
+        <div className="pc-line"><Link className="pc-t" href={href} prefetch={false} aria-label={`${loc(lang, p.subject, p.subject_hi)} ${p.year}${session ? `, ${session}` : ""}`}>{title}</Link></div>
         {meta && <div className="pc-sub">{meta}</div>}
-        <div className="pc-act"><span className="pc-open" aria-hidden="true">{lang === "hi" ? "पेपर खोलें" : "Open paper"}</span><SaveButton id={p.id} lang={lang} /></div>
+        <div className="pc-act"><span className="pc-y">{p.year}</span><SaveButton id={p.id} lang={lang} /></div>
       </div>
     </article>
   );
