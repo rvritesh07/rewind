@@ -24,9 +24,15 @@ html[data-ui="sky"] .circ svg { width: 20px; height: 20px }
 /* phone tab bar: a floating rounded bar; the tab you're on gets a soft yellow pill behind its icon (unslop.css) */
 @media (max-width: 760px) {
   html[data-ui="sky"] body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
-  html[data-ui="sky"] .bnav { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 70px; padding: 6px; border: 1px solid var(--line);
+  html[data-ui="sky"] .bnav { left: 12px; right: 12px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); height: 70px; padding: 6px; border: 1px solid var(--line);
     border-radius: 35px; background: color-mix(in srgb, var(--surface) 96%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 8px 30px rgba(0, 0, 0, .08); align-items: stretch }
   html[data-ui="sky"] .bnav a { justify-content: flex-start; padding: 4px 0 0 } /* icon at 4px, where the pill sits */
+  /* under the floating tab bar the page fades and blurs into the page colour, so content doesn't end in a hard line at the
+     screen's foot; it lets taps through and goes wherever the bar goes */
+  html[data-ui="sky"] body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 44; pointer-events: none; height: calc(100px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, var(--bg) 0, color-mix(in srgb, var(--bg) 75%, transparent) 40%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent) }
+  html[data-ui="sky"]:is(.typing, .admin-on) body::after, html[data-ui="sky"] body:has(.pact)::after { display: none }
 }
 
 /* lists of papers (components/PaperCard): one white block, a hairline between rows */

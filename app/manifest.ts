@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     background_color: "#F4F7FD",
-    theme_color: "#FFFFFF", // the installed app paints Android's bottom bar with this: white, like the tab bar above it
+    theme_color: "#F6F4EE", // the installed app paints Android's bottom bar with this: the page colour, so it melts into the fade under the tab bar
     orientation: "portrait",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
