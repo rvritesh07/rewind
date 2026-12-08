@@ -113,7 +113,6 @@ const ICON = {
 const cover = (p, cls = "") => `<div class="cover ${cls}"><div class="cv-top"><span>Question paper</span><span>${esc(p.year)}</span></div><div class="cv-pic"><img src="${p.pic}"></div><div class="cv-t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></div></div>`;
 const head = (a, b, cls = "") => `<h1 class="${cls}" data-fit>${br(a)}${b ? `<br>${br(`[${b}]`)}` : ""}</h1>`;
 const search = (t) => `<div class="sbar"><span class="q">${ICON.search}<span>${esc(t)}<i class="caret"></i></span></span><b>Find papers ${ICON.arrow}</b></div>`;
-const stamp = (t, cls = "") => `<div class="stamp ${cls}">${esc(t)}</div>`;
 const yearsRow = (q, g) => { const all = []; for (let y = g.from; y <= g.to; y++) all.push(y);
   return `<div class="yrs">${all.map((y) => `<span class="${q.years.includes(y) ? "on" : ""}">${q.years.includes(y) ? ICON.check : ""}<b>’${String(y).slice(2)}</b></span>`).join("")}</div>`; };
 const GUIDES = async () => { const x = await (await fetch(`${SITE}/sitemap.xml`)).text(); return [...new Set([...x.matchAll(/\/guides\/([a-z0-9-]+-repeated-questions)<\/loc>/g)].map((m) => m[1]))].sort(); };
@@ -126,13 +125,12 @@ const KINDS = {
     let at = Math.floor(k / list.length) * 5; if (at > g.qs.length - 3) at = 0; // the same guide again: its next five
     const qs = g.qs.slice(at, at + 5), n = qs.length, sub = `${g.subject} · ${g.body}`;
     const slides = [{ theme: "sun", body: `<div class="top">${LOGO()}<span class="meta swipe">Swipe ${ICON.arrow}</span></div>
-      <div class="kick">${esc(g.body)}<br>${esc(g.subject)}</div>
       <h1 class="cvh" data-fit="560">${n} questions<br>that keep<br>${br("[coming back.]")}</h1>
-      <div class="from">From ${g.papers || "all the"} papers, ${g.from}–${g.to}</div>
-      <div class="sheet tilt"><div class="sh-h"><span>${esc(g.body)}</span><span>${esc(g.subject)}</span></div><p class="qt"><b>1.</b> <span class="hl">${esc(qs[0].en)}</span></p>${stamp(`Asked in ${qs[0].years.length} years`)}</div>` },
+      <div class="from">${esc(sub)}<br>From ${g.papers || "all the"} papers, ${g.from}–${g.to}</div>
+      <div class="sheet low"><div class="sh-h"><span>${esc(g.body)}</span><span>${esc(g.subject)}</span></div><p class="qt"><b>1.</b> <span class="hl">${esc(qs[0].en)}</span></p><p class="yr">Asked in ${qs[0].years.join(", ")}</p></div>` },
       ...qs.map((q, i) => ({ theme: "paper", body: `<div class="top"><div class="qn"><b>Q${i + 1}</b><span>of ${n}</span></div><span class="meta r">${esc(g.subject)}<br>${esc(g.body)}</span></div>
-      <div class="qbox">${stamp(`Asked in ${q.years.length} years`)}<p class="qt big" data-fit="560"><span class="hl">${esc(q.en)}</span></p>${q.hi ? `<p class="hi">${esc(q.hi)}</p>` : ""}</div>
-      <div class="when"><b>Asked in ${q.years.length} of ${g.to - g.from + 1} years</b>${yearsRow(q, g)}</div>${FOOT()}` })),
+      <div class="qbox"><p class="qt big" data-fit="560"><span class="hl">${esc(q.en)}</span></p>${q.hi ? `<p class="hi">${esc(q.hi)}</p>` : ""}</div>
+      <div class="when"><b>Asked in <em>${q.years.length} of ${g.to - g.from + 1}</em> years</b>${yearsRow(q, g)}</div>${FOOT()}` })),
       { theme: "ink", body: `<h1 class="end" data-fit="600">All ${g.total} questions<br>that come back,<br>${br("[with the papers.]")}</h1>
       <div class="sbar go"><span class="q">${ICON.search}<span>${esc(`${g.body} ${g.subject}`)}</span></span><b>Guides ${ICON.arrow}</b></div>
       <div class="savep">${ICON.save}<span>Save this post for your exam</span></div>${FOOT("#F6F4EF")}` }];
@@ -144,7 +142,7 @@ const KINDS = {
     const [p] = await papers(await fromDay(day, "paper"), 1);
     return { theme: "sun", body: `<div class="top">${LOGO()}<span class="meta">Today's paper</span></div>
       <div class="ptext"><h1 data-fit="330">${esc(p.name)}</h1><div class="psub">${esc(p.sub)}${p.year ? ` · ${p.year}` : ""}</div></div>
-      <div class="pile"><div class="ghost g1"></div><div class="ghost g2"></div>${cover(p, "big")}${stamp("Free · Full paper", "onp")}</div>`,
+      <div class="pile">${cover(p, "big")}</div>`,
       caption: `Today's paper: ${p.name}${p.year ? `, ${p.year}` : ""}.\n${p.sub}.\n\nThe full question paper, free to read on Rewind. Set a timer and try it like the real exam.\n\n🔗 rewindpyq.com/paper/${p.id}\n\n#PYQ #${tag(p.sub)} #QuestionPaper #ExamPrep #Rewind` };
   },
   // three papers just added
@@ -167,10 +165,7 @@ const KINDS = {
   // one big line of type, a word of it highlighted
   async type(day, b, k) {
     const theme = ["warm", "ink", "sun"][k % 3];
-    const ui = !b.ui ? "" : b.ui.kind === "search" ? search(b.ui.text)
-      : b.ui.kind === "timer" ? `<div class="pill">${ICON.clock}<b>${esc(b.ui.text)}</b><span>${esc(b.ui.sub)}</span></div>`
-      : b.ui.kind === "years" ? `<div class="years">${b.ui.text.split(" ").map((y, i) => `<span${i ? "" : ' class="on"'}>${y}</span>`).join("")}</div>`
-      : `<div class="pill"><i class="ok">${b.ui.kind === "saved" ? ICON.save : ICON.check}</i><b>${esc(b.ui.text)}</b></div>`;
+    const ui = b.search ? search(b.search) : "";
     return { theme, body: `<h1 class="huge" data-fit="760">${br(b.t)}</h1><div class="tui">${ui}</div>${FOOT(theme === "ink" ? "#F6F4EF" : undefined)}`, caption: b.caption };
   },
   // a feature of the app, drawn as its card
@@ -180,7 +175,7 @@ const KINDS = {
     if (b.ui === "upload") { const [p] = await papers(await fromDay(day, "upload"), 1, false); card = `<div class="upic"><img src="${p.pic}"></div><div class="card done"><i class="okc">${ICON.check}</i><div><b>Your paper is live</b><small>${esc(p.name)} · ${esc(p.year)}</small><small class="cr">Shared by you. Thank you!</small></div></div>`; }
     if (b.ui === "saved") {
       const ps = await papers(await fromDay(day, "saved"), 3);
-      card = `<div class="card saved">${ps.map((p) => `<div class="sv"><img src="${p.pic}"><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${esc(p.year)}</small></span><em>${ICON.check} Offline</em></div>`).join("")}</div>`;
+      card = `<div class="card saved">${ps.map((p) => `<div class="sv"><img src="${p.pic}"><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${esc(p.year)}</small></span><em>${ICON.check}Offline</em></div>`).join("")}</div>`;
     }
     if (b.ui === "count") return { theme: "ink", body: `<div class="count"><b>${live.papers.toLocaleString("en-IN")}</b>${head(b.a, b.b)}<div class="kinds">School boards · Universities · Entrance exams · Govt jobs</div></div>${FOOT("#F6F4EF")}`, caption: b.caption };
     return { theme, body: `${head(b.a, b.b, "ftop")}<div class="fcard">${card}</div>${FOOT()}`, caption: b.caption };
@@ -192,7 +187,7 @@ const KINDS = {
     const pc = photoCard(b.card);
     const inner = b.layout === "bottom" ? `${LOGO(58, "rgba(0,0,0,.35)")}<div class="low">${pc}${h}<div class="foot">rewindpyq.com</div></div>`
       : b.layout === "center" ? `${LOGO(58, "rgba(0,0,0,.35)")}<h1 class="mid">${br(b.light)}<br>${br(b.bold)}</h1><div class="foot fc">rewindpyq.com</div>`
-      : `${LOGO(58, "rgba(0,0,0,.35)")}${b.chips ? `<div class="chips">${b.chips.map((x, i) => `<span${i ? "" : ' class="on"'}>${esc(x)}</span>`).join("")}</div>` : ""}${h}${pc}<div class="foot">rewindpyq.com</div>`;
+      : `${LOGO(58, "rgba(0,0,0,.35)")}${h}${pc}<div class="foot">rewindpyq.com</div>`;
     return { theme: `photo ${b.layout} r-${room}`, body: `<div class="ph" style="background-image:url(data:image/png;base64,${img})"></div><div class="c">${inner}</div>`, caption: `${b.caption}\n\n(Photo: AI-generated)` };
   },
 };
@@ -228,39 +223,31 @@ h1.huge{margin-top:auto;font-size:128px;line-height:1.02;letter-spacing:-.05em;t
 .sun .hl{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M1.5 3.4C24 1.7 62 2.5 99 1.6l-1.3 15.9C68 19.3 33 18.5.6 18.7z' fill='%2316181D'/></svg>");color:#FFD43B}
 .sun .sheet .hl{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M1.5 3.4C24 1.7 62 2.5 99 1.6l-1.3 15.9C68 19.3 33 18.5.6 18.7z' fill='%23FFD43B'/></svg>");color:#16181D}
 .ft{margin-top:auto;padding-top:40px;display:flex;justify-content:space-between;align-items:center}.ft .logo{font-size:36px;gap:12px}.ft>span{font-size:28px;font-weight:500;color:var(--m)}
-/* an exam-hall rubber stamp */
-.stamp{display:inline-block;align-self:flex-start;font:700 25px I;letter-spacing:.12em;text-transform:uppercase;color:#D9483A;border:3px solid currentColor;outline:1.5px solid currentColor;outline-offset:4px;border-radius:8px;padding:9px 16px 8px;transform:rotate(-5deg);white-space:nowrap}
 /* asked again: the carousel */
-.kick{margin-top:76px;font-size:34px;font-weight:600;line-height:1.28;opacity:.7}
-h1.cvh{margin-top:22px;font-size:126px;line-height:.98;letter-spacing:-.052em}
-.from{margin-top:30px;font-size:32px;font-weight:500;color:var(--m)}
+h1.cvh{margin-top:110px;font-size:126px;line-height:.98;letter-spacing:-.052em}
+.from{margin-top:34px;font-size:32px;font-weight:500;line-height:1.4;color:var(--m)}
 .sheet{background:#fff;color:#16181D;border:2px solid #16181D;border-radius:20px;padding:36px 44px;box-shadow:0 6px 0 #16181D}
-.sheet.tilt{position:absolute;left:92px;right:64px;bottom:-70px;padding-bottom:120px;transform:rotate(-3deg)}
-.sheet .stamp{position:absolute;right:30px;top:-30px;background:#fff}
+.sheet.low{position:absolute;left:84px;right:84px;bottom:-24px;padding-bottom:60px}.sheet .yr{margin-top:26px;font:400 26px S;color:#6D7079}
 .sh-h{display:flex;justify-content:space-between;gap:30px;font:400 24px S;color:#6D7079;border-bottom:1.5px solid #16181D;padding-bottom:16px;margin-bottom:26px;white-space:nowrap;overflow:hidden}
 .qt{font:600 44px/1.34 S;letter-spacing:-.005em}.qt b{font-weight:600}
 .qn{display:flex;align-items:baseline;gap:12px}.qn b{font-size:92px;font-weight:700;letter-spacing:-.05em;line-height:.85}.qn span{font-size:30px;font-weight:500;color:var(--m)}
 .meta.r{text-align:right;line-height:1.35;font-size:26px}
-.qbox{margin-top:auto;display:flex;flex-direction:column}.qbox .stamp{margin-bottom:44px}
+.qbox{margin-top:auto;display:flex;flex-direction:column}
 .qt.big{font-size:74px;line-height:1.3}.swipe{display:flex;align-items:center;gap:12px}.swipe svg{width:34px}
 .hi{margin-top:34px;font:400 40px/1.55 M,I;color:#4A4D56}
-.when{margin-top:auto;padding-top:56px}.when>b{display:block;font-size:30px;font-weight:600;margin-bottom:18px}.when+.ft{margin-top:44px}
+.when{margin-top:auto;padding-top:56px}.when>b{display:block;font-size:34px;font-weight:500;margin-bottom:20px}.when em{font-style:normal;font-weight:700}.when+.ft{margin-top:44px}
 .yrs{display:flex;gap:10px}.yrs span{flex:1;height:104px;border-radius:14px;border:2px dashed #CFCAC0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16px;gap:6px;color:#B3AEA4}
 .yrs b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.yrs svg{width:30px}
 .yrs .on{background:#16181D;border:2px solid #16181D;color:#FFD43B}
 h1.end{margin-top:auto;font-size:100px}
 .sbar.go{margin-top:64px}.savep{margin-top:34px;display:flex;align-items:center;gap:14px;font-size:30px;color:var(--m)}.savep svg{width:32px}
 /* the house card: ink line, a small ink shadow, like the site's search bar */
-.sbar,.card,.pill{background:#fff;color:#16181D;border:2px solid #16181D;border-radius:22px;box-shadow:0 4px 0 #16181D}
+.sbar,.card{background:#fff;color:#16181D;border:2px solid #16181D;border-radius:22px;box-shadow:0 4px 0 #16181D}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 14px 14px 30px;font-size:34px;font-weight:500}
 .sbar .q{display:flex;align-items:center;gap:18px;min-width:0;white-space:nowrap}.sbar .q svg{width:36px;color:#6D7079}
 .caret{display:inline-block;width:3px;height:40px;background:#16181D;margin-left:4px;vertical-align:-8px}
 .sbar b{display:flex;align-items:center;gap:12px;background:#16181D;color:#fff;font-size:28px;font-weight:600;padding:18px 26px;border-radius:14px;white-space:nowrap}.sbar b svg{width:28px}
 .tui{margin-top:56px;display:flex}
-.pill{display:flex;align-items:center;gap:18px;padding:22px 32px;font-size:32px}.pill svg{width:38px}.pill b{font-weight:600}.pill span{color:#6D7079;font-size:28px}
-.pill .ok{width:52px;height:52px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center}.pill .ok svg{width:28px}
-.years{display:flex;gap:14px}.years span{font-size:34px;font-weight:600;padding:16px 26px;border-radius:16px;border:2px solid var(--ink);color:var(--ink);font-variant-numeric:tabular-nums}
-.years .on{background:#16181D;color:#FFD43B;border-color:#16181D}.ink .years .on{background:#FFD43B;color:#16181D}
 /* paper of the day */
 .ptext h1{margin-top:110px;font-size:100px;line-height:1.02;letter-spacing:-.045em}
 .psub{margin-top:26px;font-size:36px;font-weight:500;color:var(--m)}
@@ -270,9 +257,7 @@ h1.end{margin-top:auto;font-size:100px}
 .cv-t{margin-top:.5em;padding:.6em 0 1em;border-top:1px solid #D3CFC5;text-align:center;display:flex;flex-direction:column;gap:.25em}
 .cv-t b{font-size:1em;font-weight:600;letter-spacing:-.02em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cv-t small{font-size:.6em;color:#4A4D56;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pile{position:absolute;left:50%;bottom:-2px;width:760px;transform:translateX(-50%)}
-.cover.big{position:relative;font-size:38px;height:720px}.pile .onp{position:absolute;right:-26px;top:-34px;z-index:3;background:#fff}
-.ghost{position:absolute;inset:0 0 -40px;height:740px;background:#fff;border:2px solid #16181D;border-radius:22px 22px 0 0}
-.g1{transform:rotate(-5deg) translate(-26px,30px);background:#FFF7D6}.g2{transform:rotate(4deg) translate(28px,24px)}
+.cover.big{position:relative;font-size:38px;height:720px}
 /* papers just added */
 .shelf{position:absolute;left:60px;right:60px;bottom:-60px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:end}
 .shelf .cover{font-size:25px;padding-bottom:60px;border-color:#F6F4EF}.shelf .s1{margin-bottom:70px}
@@ -295,11 +280,11 @@ h1.end{margin-top:auto;font-size:100px}
 .steps .ct{font-size:36px}.steps .st{font-size:40px;margin-top:30px}.steps .st i{width:64px;height:64px}.steps .st i svg{width:32px}
 .done{display:flex;align-items:center;gap:30px;padding:40px 48px 40px 40px}.okc{width:84px;height:84px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center;flex:none}.okc svg{width:44px}
 .done b{display:block;font-size:46px;font-weight:600;letter-spacing:-.02em}.done small{display:block;font-size:32px;color:#4A4D56;margin-top:6px}.done .cr{color:#1E8A4C;font-weight:500}
-.upic{align-self:center;width:520px;margin-bottom:-14px;padding:22px 22px 36px;background:#fff;border:2px solid #16181D;border-radius:22px 22px 0 0;transform:rotate(-3deg)}.upic img{width:100%;display:block;border:1px solid #E5E2DA;border-radius:6px}
+.upic{align-self:center;width:520px;margin-bottom:-14px;padding:22px 22px 36px;background:#fff;border:2px solid #16181D;border-radius:22px 22px 0 0;}.upic img{width:100%;display:block;border:1px solid #E5E2DA;border-radius:6px}
 .saved{width:100%;padding:12px 30px}.sv{display:flex;align-items:center;gap:26px;padding:28px 0;border-bottom:1px solid #E5E2DA}.sv:last-child{border:0}
 .sv img{width:150px;height:105px;object-fit:cover;object-position:top;border:1px solid #D3CFC5;border-radius:8px}.sv span{flex:1;min-width:0}
 .sv b{display:block;font-size:34px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sv small{font-size:26px;color:#6D7079}
-.sv em{font-style:normal;display:flex;align-items:center;gap:8px;font-size:24px;font-weight:600;color:#1E8A4C;background:#E8F5EC;padding:10px 16px;border-radius:999px;white-space:nowrap}.sv em svg{width:22px}
+.sv em{font-style:normal;display:flex;align-items:center;gap:8px;font-size:26px;font-weight:500;color:#1E8A4C;white-space:nowrap}.sv em svg{width:26px}
 .count{margin-top:auto;margin-bottom:auto}.count>b{display:block;font-size:250px;font-weight:700;letter-spacing:-.06em;line-height:.9;color:#FFD43B;font-variant-numeric:tabular-nums}
 .count h1{margin-top:30px}.kinds{margin-top:44px;font-size:30px;color:var(--m)}
 /* photos */
@@ -314,14 +299,12 @@ h1.end{margin-top:auto;font-size:100px}
 .photo .card,.glass,.pchat{margin-top:44px;align-self:flex-start}
 .photo .card{border:0;box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
 .list{padding:12px 30px;width:640px}.row{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #E5E2DA}.row:last-child{border:0}
-.row b{display:block;font-size:32px;font-weight:600}.row small{font-size:25px;color:#545C73}.row em{font-style:normal;font-size:26px;font-weight:600;background:#FFF4C7;padding:8px 18px;border-radius:999px}
+.row b{display:block;font-size:32px;font-weight:600}.row small{font-size:25px;color:#545C73}.row em{font-style:normal;font-size:28px;font-weight:500;color:#545C73;font-variant-numeric:tabular-nums}
 .done.sm b{font-size:34px}.done.sm .okc{width:64px;height:64px}.done.sm .okc svg{width:32px}
 .glass{background:rgba(16,20,34,.42);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);border-radius:30px;padding:30px 38px;min-width:600px}
 .glass .st i{background:rgba(255,255,255,.16);color:#fff}.glass .st.dim i{border-color:rgba(255,255,255,.6);color:#fff}
 .pchat{display:flex;flex-direction:column;gap:16px;max-width:760px}.pchat .me{background:#fff;color:#16181D}
 .pchat .rv p{background:rgba(16,20,34,.45);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:30px;padding:20px 28px;border-radius:26px 26px 26px 8px;-webkit-mask-image:none;mask-image:none}
-.chips{margin-top:48px;align-self:flex-start;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-.chips span{padding:14px 30px;border-radius:999px;font-size:28px;font-weight:500;color:rgba(255,255,255,.82)}.chips .on{background:#fff;color:#16181D}
 .foot{margin-top:auto;font-size:32px;font-weight:500;text-shadow:0 1px 14px rgba(0,0,0,.45)}.foot.fc{text-align:center}
 .low{margin-top:auto}.low .foot{margin-top:36px}.low h1{margin-top:40px}
 .center .c{align-items:center;text-align:center}.center .logo{align-self:flex-start}

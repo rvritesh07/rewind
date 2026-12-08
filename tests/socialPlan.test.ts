@@ -24,9 +24,10 @@ test("a guide's repeated questions: English and Hindi apart, each year once", ()
   const q = (p: string, ys: string) => `<li><p>${p}</p><div class="gd-meta"><span class="gd-n">Asked <!-- -->in 2 years</span>${ys}</div></li>`;
   const a = (y: string) => `<a href="/paper/x#q1-0">${y} · Semester 1</a>`;
   const html = `<h1>Childhood &amp; Growing Up (KU B.Ed): questions asked again and again, 2015–2022</h1><ul class="info-stats"><li><b>8</b><span>papers read</span></li><li><b>16</b><span>repeated questions</span></li></ul><ol class="gd-rep">${
-    q("Define Creativity ? / सृजनशीलता को परिभाषित करें ।", a("2019") + a("2016") + a("2019"))}${q("Explain play.", a("2018") + a("2015"))}${q("What is growth? विकास क्या है?", a("2021") + a("2017"))}${q("Asked once.", a("2020"))}</ol>`;
+    q("Define Creativity ? / सृजनशीलता को परिभाषित करें ।", a("2019") + a("2016") + a("2019"))}${q("Explain play.", a("2018") + a("2015"))}${q("What is growth? विकास क्या है?", a("2021") + a("2017"))}${q("Discuss NCF 2005. NCF 2005 की चर्चा कीजिए।", a("2019") + a("2016"))}${q("Write short notes on any two of the following:", a("2019") + a("2016"))}${q("Asked once.", a("2020"))}</ol>`;
   const g = guide(html);
   assert.deepEqual([g.subject, g.body, g.from, g.to, g.papers, g.total], ["Childhood & Growing Up", "KU B.Ed", 2015, 2022, 8, 16]);
   assert.deepEqual(g.qs[0], { en: "Define Creativity?", hi: "सृजनशीलता को परिभाषित करें ।", years: [2016, 2019] });
-  assert.equal(g.qs[2].hi, "विकास क्या है?"); assert.equal(g.qs.length, 3); // a question asked once is left out
+  assert.equal(g.qs[2].hi, "विकास क्या है?"); assert.deepEqual([g.qs[3].en, g.qs[3].hi], ["Discuss NCF 2005.", "NCF 2005 की चर्चा कीजिए।"]);
+  assert.equal(g.qs.length, 4); // an instruction, and a question asked once, are left out
 });

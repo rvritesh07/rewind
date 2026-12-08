@@ -21,10 +21,12 @@ export function guide(html) {
   const t = h1.match(/^(.*?) \(([^)]+)\):.*?((?:19|20)\d\d)[–-]((?:19|20)\d\d)$/);
   const ol = (html.split('<ol class="gd-rep">')[1] || "").split("</ol>")[0];
   const qs = [...ol.matchAll(/<li><p>([\s\S]*?)<\/p><div class="gd-meta">([\s\S]*?)<\/div><\/li>/g)].map((m) => {
-    const text = ent(m[1]).replace(/\s+([?.,:;!])/g, "$1").trim(), at = text.search(/[ऀ-ॿ]/);
+    const text = ent(m[1]).replace(/\s+([?.,:;!])/g, "$1").trim();
+    let at = text.search(/[ऀ-ॿ]/); // the Hindi half; a few Latin words just before it (a term like "NCF 2005") belong to it
+    const tail = at < 0 ? null : text.slice(0, at).match(/[.?!]\s+([^.?!/]{1,24})$/); if (tail && /[A-Za-z0-9]/.test(tail[1])) at -= tail[1].length;
     const en = (at < 0 ? text : text.slice(0, at)).replace(/[\s/]+$/, ""), hi = at < 0 ? "" : text.slice(at).trim();
     return { en, hi, years: [...new Set([...m[2].matchAll(/>((?:19|20)\d\d) ·/g)].map((y) => Number(y[1])))].sort() };
-  }).filter((q) => q.en.length > 8 && q.years.length > 1);
+  }).filter((q) => q.en.length > 8 && !q.en.endsWith(":") && q.years.length > 1); // "Write short notes on…:" is an instruction, not a question
   if (!t || qs.length < 3) throw new Error("couldn't read the guide");
   const stat = (label) => Number((html.match(new RegExp(`<b>([\\d,]+)</b><span>${label}</span>`)) || [])[1]?.replace(/,/g, "")) || 0;
   return { subject: t[1], body: t[2], from: Number(t[3]), to: Number(t[4]), papers: stat("papers read"), total: stat("repeated questions") || qs.length, qs };

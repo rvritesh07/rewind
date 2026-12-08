@@ -11,64 +11,37 @@
   "type": [
     {
       "t": "Examiners repeat themselves. [A lot.]",
-      "ui": {
-        "kind": "repeat",
-        "text": "Asked in 2022, 2023 and 2025"
-      },
       "caption": "Examiners repeat themselves. A lot.\n\nRead three or four years of papers for your subject and you'll see the same questions come back. Rewind's guides point them out for you.\n\n🔗 rewindpyq.com/guides\n\n#RepeatedQuestions #PYQ #ExamPrep #Rewind"
     },
     {
       "t": "The best mock test was written [by your examiners.]",
-      "ui": {
-        "kind": "timer",
-        "text": "3:00:00",
-        "sub": "Set a timer. Write it like the real thing."
-      },
       "caption": "The best mock test was already written. By your examiners, last year.\n\nPick a paper, set a 3 hour timer, and write it like the real thing. Then do the year before.\n\n🔗 rewindpyq.com\n\n#MockTest #PYQ #BoardExams #Rewind"
     },
     {
       "t": "Last year's paper, [before your chai gets cold.]",
-      "ui": {
-        "kind": "search",
-        "text": "CBSE class 12 physics 2025"
-      },
+      "search": "CBSE class 12 physics 2025",
       "caption": "Last year's paper, in the time it takes to sip your chai.\n\nType your subject, board or paper code. Rewind finds it.\n\n🔗 rewindpyq.com\n\n#PYQ #ExamPrep #StudyTips #Rewind"
     },
     {
       "t": "{papers} papers.\nNo sign-up.\n[No paywall.]",
-      "ui": null,
       "caption": "{papers} question papers. Open any of them right now. No sign-up, no paywall.\n\n🔗 rewindpyq.com\n\n#FreeStudyMaterial #PYQ #Students #Rewind"
     },
     {
       "t": "Ten websites. [Or one search.]",
-      "ui": {
-        "kind": "search",
-        "text": "BCA semester 3 SKMU"
-      },
+      "search": "BCA semester 3 SKMU",
       "caption": "No more hunting across ten websites and broken Drive links.\n\nSchool boards, universities, entrance exams and govt jobs: {papers} question papers, in one place.\n\n🔗 rewindpyq.com\n\n#PYQ #CollegeLife #Students #Rewind"
     },
     {
       "t": "Exam tomorrow? Open [last year's paper] first.",
-      "ui": {
-        "kind": "search",
-        "text": "B.Com 2nd year accounts 2025"
-      },
+      "search": "B.Com 2nd year accounts 2025",
       "caption": "Exam tomorrow? Don't open the textbook first.\n\nOpen last year's paper. See what they ask and how they ask it. Then revise only that.\n\n🔗 rewindpyq.com\n\n#ExamTomorrow #LastMinutePrep #PYQ #Rewind"
     },
     {
       "t": "Read it on the bus. [Even with no signal.]",
-      "ui": {
-        "kind": "saved",
-        "text": "Saved for offline"
-      },
       "caption": "Save a paper once and it opens anywhere: on the bus, in the hostel, in the exam hall corridor. Even with no internet.\n\n🔗 rewindpyq.com\n\n#StudyAnywhere #PYQ #Offline #Rewind"
     },
     {
       "t": "Don't guess the pattern. [Read the last five papers.]",
-      "ui": {
-        "kind": "years",
-        "text": "2025 2024 2023 2022 2021"
-      },
       "caption": "The exam pattern isn't a secret. It's sitting in the last five papers.\n\nMarks per section, the kind of questions, what's compulsory. Read them before you plan your revision.\n\n🔗 rewindpyq.com\n\n#ExamPattern #PYQ #StudySmart #Rewind"
     }
   ],
@@ -175,10 +148,6 @@
     {
       "layout": "chip",
       "scene": "Two ordinary Indian college friends at a library table, one explaining something to the other with a pen, both smiling, soft window light, tall plain bookshelves blurred behind",
-      "chips": [
-        "Paper",
-        "Revi"
-      ],
       "light": "Stuck on a question?",
       "bold": "Revi explains it,\nstep by step.",
       "card": {
