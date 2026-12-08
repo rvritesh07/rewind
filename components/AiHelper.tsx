@@ -375,9 +375,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   closeRef.current = close;
   useEffect(() => {
-    if (!open || paperId || sugg) return;
+    if (paperId || sugg) return; // as soon as Revi is on the page, so the list is there when it opens
     fetch("/api/revi/popular").then((r) => r.json()).then((j) => setSugg(j.items || [])).catch(() => setSugg([]));
-  }, [open, paperId, sugg]);
+  }, [paperId, sugg]);
   const secs = [...new Set((qs || []).map((q) => q.section).filter((x): x is string => !!x))].slice(0, 8);
   const go = (q: Q, answer = true) => {
     const el = mainRef.current?.querySelector(`[data-key="${CSS.escape(q.key)}"]`) as HTMLElement | null; if (!el) return;
@@ -415,7 +415,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     setMsg(""); void ask(s);
   };
   const msgRef = useRef(msg); msgRef.current = msg;
-  const send = (e: React.FormEvent) => { e.preventDefault(); submit(msg); };
+  const send = (e: React.FormEvent) => { e.preventDefault(); if (recRef.current) { sfx("micOff"); recRef.current.stop(); return; } if (!rec) submit(msg); };
   // the box grows a line at a time as the student types (up to the CSS max-height), and shrinks back when it's cleared
   const msgIn = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => { const el = msgIn.current; if (!el) return; el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; el.style.overflowY = el.scrollHeight > el.clientHeight + 1 ? "auto" : "hidden"; }, [msg]);
@@ -425,7 +425,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     if (!add) return; const off = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".rv-add")) setAdd(false); };
     document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
   }, [add]);
-  // Revi's mic: a short clip (20 seconds at most) that stops by itself a second after the student goes quiet. While they speak,
+  // Revi's mic: a short clip (20 seconds at most) that stops by itself 1.5 seconds after the student goes quiet. While they speak,
   // the browser's own speech recognition (where there is one) shows the words in the box as they come; when they stop,
   // app/api/ai/hear writes the clip out properly (Hindi and mixed too), tidied (lib/speech), into the box to check and send.
   const [rec, setRec] = useState<"" | "on" | "busy">(""); const [note, setNote] = useState("");
@@ -434,13 +434,25 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const mic = async () => {
     if (rec === "on") { sfx("micOff"); recRef.current?.stop(); return; } if (rec) return;
     setNote(""); setMiss(false); sfx("micOn"); // before the mic opens, so the chime isn't in the clip
-    let stream: MediaStream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { setNote(t.micNo); return; }
-    const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
+    // the words as they're said (Chrome, Edge, Safari), started before the recorder: a phone gives the mic to whoever asks first.
+    // A phone also ends it after each phrase, so it starts again (keeping what was said) until the clip stops.
+    type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+    type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: (e: Heard) => void; onerror: () => void; onend: () => void; start(): void; abort(): void };
+    const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
+    const SR = W.SpeechRecognition || W.webkitSpeechRecognition; let sr: Rec | null = null, live = "", done = "", on = true;
     const before = msgRef.current.trim(), join = (x: string) => (before && x ? `${before} ${x}` : before || x);
+    if (SR) try {
+      sr = new SR(); sr.lang = lang === "hi" ? "hi-IN" : "en-IN"; sr.interimResults = true; sr.continuous = true;
+      sr.onresult = (e) => { live = `${done} ${Array.from(e.results, (r) => r[0].transcript).join("")}`.trim(); setMsg(join(live)); };
+      sr.onend = () => { done = live; if (on) try { sr!.start(); } catch { /* already going */ } };
+      sr.onerror = () => {}; sr.start();
+    } catch { sr = null; }
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { on = false; sr?.abort(); setNote(t.micNo); return; }
+    const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
     const stop = () => { if (mr.state === "recording") mr.stop(); };
     const cap = setTimeout(stop, 20_000);
-    // quiet for 1 s after speaking (or nothing said in 7 s) stops it; "loud" is measured against the room's own hum
+    // quiet for 1.5 s after speaking (or nothing said in 7 s) stops it; "loud" is measured against the room's own hum
     let ac: AudioContext | null = null, tick: ReturnType<typeof setInterval> | undefined;
     try {
       ac = new AudioContext(); const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
@@ -449,22 +461,12 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
         an.getFloatTimeDomainData(buf); let sum = 0; for (const v of buf) sum += v * v; const lvl = Math.sqrt(sum / buf.length);
         if (n < 4) { floor = Math.max(floor, lvl); n++; return; }
         if (lvl > Math.max(0.02, floor * 2.5)) { spoke = true; quiet = 0; } else quiet += 100;
-        if ((spoke && quiet >= 1000) || (!spoke && Date.now() - t0 > 7000)) { sfx("micOff"); stop(); }
+        if ((spoke && quiet >= 1500) || (!spoke && Date.now() - t0 > 7000)) { sfx("micOff"); stop(); }
       }, 100);
     } catch { /* no Web Audio: the student stops it, or the 20 seconds do */ }
-    // the words as they're said (Chrome, Edge, Safari); a browser without it just shows "Listening…"
-    type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
-    type Rec = { lang: string; interimResults: boolean; continuous: boolean; onresult: (e: Heard) => void; onerror: () => void; start(): void; abort(): void };
-    const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
-    const SR = W.SpeechRecognition || W.webkitSpeechRecognition; let sr: Rec | null = null, live = "";
-    if (SR) try {
-      sr = new SR(); sr.lang = lang === "hi" ? "hi-IN" : "en-IN"; sr.interimResults = true; sr.continuous = true;
-      sr.onresult = (e) => { live = Array.from(e.results, (r) => r[0].transcript).join(""); setMsg(join(live.trim())); };
-      sr.onerror = () => {}; sr.start();
-    } catch { sr = null; }
     mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     mr.onstop = async () => {
-      clearTimeout(cap); clearInterval(tick); void ac?.close().catch(() => {}); sr?.abort();
+      clearTimeout(cap); clearInterval(tick); void ac?.close().catch(() => {}); on = false; sr?.abort();
       stream.getTracks().forEach((x) => x.stop()); recRef.current = null;
       if (dropRef.current) { dropRef.current = false; setMsg(before); setRec(""); return; } // Revi was closed mid-clip: nothing is sent
       const blob = new Blob(parts, { type: mr.mimeType || "audio/webm" });
@@ -573,8 +575,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 {/* the glow eases in: a still copy on top fades away over a couple of seconds, so it never starts with a jump */}
                 <span className="rv-ease"><ReviMark size={68} mode="think" tile={false} /><ReviMark size={68} tile={false} /></span>
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
-                {/* popular papers sit under the hello and scroll with it (in the composer they pushed the hello out of view on phones) */}
-                {!up && !msg && !!sugg?.length && <nav className="rv-sugg rv-pop" aria-label={t.pop}><b>{t.pop}</b>{sugg.map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</nav>}
+                {/* popular papers under the hello, in a fixed-height box of their own that scrolls inside, faded at the top and bottom:
+                    the hello never moves, not while the list loads nor while the student types; it goes when a question is sent */}
+                {!up && <nav className="rv-pop" aria-label={t.pop}><b>{t.pop}</b><div className="rv-sugg rv-pop-list">{(sugg || []).map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</div></nav>}
               </div>}
               {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
                 <p className="rv-you">{c.q}</p>
@@ -646,7 +649,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   {!msg && <span className="rv-ph" aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh}</span>}
                 </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
-                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || !!rec}>{Send}</button>
+                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy"}>{Send}</button>
               </form>
             </div> : null}
             <footer className="rv-foot">{t.foot}</footer>
