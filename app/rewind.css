@@ -69,6 +69,7 @@ html[data-ui="sky"] .rw-search .sky-ask input:focus, html[data-ui="sky"] .rw-sea
 html[data-ui="sky"] .rw-search .sky-ask { transition: box-shadow .2s ease }
 .rw-search .sky-mag { flex: none; color: #6D7079 }
 html[data-ui="sky"] .rw-search .sky-ask input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font-size: 16px; color: #16181D }
+html[data-ui="sky"] .rw-search .sky-ask input, html[data-ui="sky"] .rw-search .sky-ask input::placeholder { text-overflow: ellipsis } /* a long placeholder ends in "..." on narrow phones instead of being cut mid-word */
 html[data-ui="sky"] .rw-search .sky-ask input::placeholder { color: #6D7079 }
 html[data-ui="sky"] .rw-search .sky-ask input::-webkit-search-cancel-button { display: none }
 html[data-ui="sky"] .rw-search .sky-ask button { flex: none; width: auto; height: 46px; padding: 0 20px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; background: #16181D; color: #fff; font: 500 15px var(--f-body); white-space: nowrap; transition: background-color .15s ease, transform .15s ease }
