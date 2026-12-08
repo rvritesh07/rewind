@@ -1,89 +1,237 @@
 {
-  "week": ["ask", "photo", "shelf", "feature", "photo", "type", "paper"],
-
+  "week": [
+    "paper",
+    "type",
+    "ask",
+    "photo",
+    "shelf",
+    "feature",
+    "asked"
+  ],
   "type": [
-    { "a": "Find last year's paper.", "b": "Before your chai gets cold.", "ui": { "kind": "search", "text": "CBSE class 12 physics 2025" },
-      "caption": "Last year's paper, in the time it takes to sip your chai.\n\nType your subject, board or paper code. Rewind finds it.\n\n🔗 rewindpyq.com\n\n#PYQ #ExamPrep #StudyTips #Rewind" },
-    { "a": "Last year's paper", "b": "is the best mock test.", "ui": { "kind": "timer", "text": "3:00:00", "sub": "Set a timer. Write it like the real thing." },
-      "caption": "The best mock test was already written. By your examiners, last year.\n\nPick a paper, set a 3 hour timer, and write it like the real thing. Then do the year before.\n\n🔗 rewindpyq.com\n\n#MockTest #PYQ #BoardExams #Rewind" },
-    { "a": "Ten websites.", "b": "Or one.", "ui": { "kind": "search", "text": "BCA semester 3 SKMU" },
-      "caption": "No more hunting across ten websites and broken Drive links.\n\nSchool boards, universities, entrance exams and govt jobs: {papers} question papers, in one place.\n\n🔗 rewindpyq.com\n\n#PYQ #CollegeLife #Students #Rewind" },
-    { "a": "Same syllabus.", "b": "Same questions. Mostly.", "ui": { "kind": "repeat", "text": "Asked in 2022, 2023 and 2025" },
-      "caption": "Examiners repeat themselves. A lot.\n\nRead three or four years of papers for your subject and you'll see the same questions come back. Rewind's guides point them out for you.\n\n🔗 rewindpyq.com/guides\n\n#RepeatedQuestions #PYQ #ExamPrep #Rewind" },
-    { "a": "Exam tomorrow?", "b": "Start with 2025.", "ui": { "kind": "search", "text": "B.Com 2nd year accounts 2025" },
-      "caption": "Exam tomorrow? Don't open the textbook first.\n\nOpen last year's paper. See what they ask and how they ask it. Then revise only that.\n\n🔗 rewindpyq.com\n\n#ExamTomorrow #LastMinutePrep #PYQ #Rewind" },
-    { "a": "{papers} papers.", "b": "No sign-up. No paywall.", "ui": null,
-      "caption": "{papers} question papers. Open any of them right now. No sign-up, no paywall.\n\n🔗 rewindpyq.com\n\n#FreeStudyMaterial #PYQ #Students #Rewind" },
-    { "a": "Read it on the bus.", "b": "Even with no signal.", "ui": { "kind": "saved", "text": "Saved for offline" },
-      "caption": "Save a paper once and it opens anywhere: on the bus, in the hostel, in the exam hall corridor. Even with no internet.\n\n🔗 rewindpyq.com\n\n#StudyAnywhere #PYQ #Offline #Rewind" },
-    { "a": "Don't guess the pattern.", "b": "Read the last five papers.", "ui": { "kind": "years", "text": "2025 2024 2023 2022 2021" },
-      "caption": "The exam pattern isn't a secret. It's sitting in the last five papers.\n\nMarks per section, the kind of questions, what's compulsory. Read them before you plan your revision.\n\n🔗 rewindpyq.com\n\n#ExamPattern #PYQ #StudySmart #Rewind" }
+    {
+      "t": "Examiners repeat themselves. [A lot.]",
+      "ui": {
+        "kind": "repeat",
+        "text": "Asked in 2022, 2023 and 2025"
+      },
+      "caption": "Examiners repeat themselves. A lot.\n\nRead three or four years of papers for your subject and you'll see the same questions come back. Rewind's guides point them out for you.\n\n🔗 rewindpyq.com/guides\n\n#RepeatedQuestions #PYQ #ExamPrep #Rewind"
+    },
+    {
+      "t": "The best mock test was written [by your examiners.]",
+      "ui": {
+        "kind": "timer",
+        "text": "3:00:00",
+        "sub": "Set a timer. Write it like the real thing."
+      },
+      "caption": "The best mock test was already written. By your examiners, last year.\n\nPick a paper, set a 3 hour timer, and write it like the real thing. Then do the year before.\n\n🔗 rewindpyq.com\n\n#MockTest #PYQ #BoardExams #Rewind"
+    },
+    {
+      "t": "Last year's paper, [before your chai gets cold.]",
+      "ui": {
+        "kind": "search",
+        "text": "CBSE class 12 physics 2025"
+      },
+      "caption": "Last year's paper, in the time it takes to sip your chai.\n\nType your subject, board or paper code. Rewind finds it.\n\n🔗 rewindpyq.com\n\n#PYQ #ExamPrep #StudyTips #Rewind"
+    },
+    {
+      "t": "{papers} papers.\nNo sign-up.\n[No paywall.]",
+      "ui": null,
+      "caption": "{papers} question papers. Open any of them right now. No sign-up, no paywall.\n\n🔗 rewindpyq.com\n\n#FreeStudyMaterial #PYQ #Students #Rewind"
+    },
+    {
+      "t": "Ten websites. [Or one search.]",
+      "ui": {
+        "kind": "search",
+        "text": "BCA semester 3 SKMU"
+      },
+      "caption": "No more hunting across ten websites and broken Drive links.\n\nSchool boards, universities, entrance exams and govt jobs: {papers} question papers, in one place.\n\n🔗 rewindpyq.com\n\n#PYQ #CollegeLife #Students #Rewind"
+    },
+    {
+      "t": "Exam tomorrow? Open [last year's paper] first.",
+      "ui": {
+        "kind": "search",
+        "text": "B.Com 2nd year accounts 2025"
+      },
+      "caption": "Exam tomorrow? Don't open the textbook first.\n\nOpen last year's paper. See what they ask and how they ask it. Then revise only that.\n\n🔗 rewindpyq.com\n\n#ExamTomorrow #LastMinutePrep #PYQ #Rewind"
+    },
+    {
+      "t": "Read it on the bus. [Even with no signal.]",
+      "ui": {
+        "kind": "saved",
+        "text": "Saved for offline"
+      },
+      "caption": "Save a paper once and it opens anywhere: on the bus, in the hostel, in the exam hall corridor. Even with no internet.\n\n🔗 rewindpyq.com\n\n#StudyAnywhere #PYQ #Offline #Rewind"
+    },
+    {
+      "t": "Don't guess the pattern. [Read the last five papers.]",
+      "ui": {
+        "kind": "years",
+        "text": "2025 2024 2023 2022 2021"
+      },
+      "caption": "The exam pattern isn't a secret. It's sitting in the last five papers.\n\nMarks per section, the kind of questions, what's compulsory. Read them before you plan your revision.\n\n🔗 rewindpyq.com\n\n#ExamPattern #PYQ #StudySmart #Rewind"
+    }
   ],
-
   "ask": [
-    { "a": "Stuck on a question?", "b": "Ask Revi.", "q": "What is Q4(b) actually asking?",
+    {
+      "q": "What is Q4(b) actually asking?",
       "r": "It's asking two things. First, define the term in one line. Then use the numbers in the table to show the change, step by step…",
-      "caption": "Stuck on a question in an old paper? Ask Revi, Rewind's study helper.\n\nIt reads the paper with you and explains what each question wants, step by step, in plain words.\n\n🔗 rewindpyq.com\n\n#StudySmart #PYQ #AIforStudents #Rewind" },
-    { "a": "Paper in English?", "b": "Ask in Hindi.", "q": "Q2 ko simple Hindi mein samjhao",
+      "caption": "Stuck on a question in an old paper? Ask Revi, Rewind's study helper.\n\nIt reads the paper with you and explains what each question wants, step by step, in plain words.\n\n🔗 rewindpyq.com\n\n#StudySmart #PYQ #AIforStudents #Rewind"
+    },
+    {
+      "q": "Q2 ko simple Hindi mein samjhao",
       "r": "Zaroor! Q2 mein do cheezein poochi gayi hain. Pehle definition likhni hai, phir ek example dena hai…",
-      "caption": "Revi speaks your language. Ask about any question in English or Hindi and get the explanation the way you'd explain it to a friend.\n\n🔗 rewindpyq.com\n\n#HindiMedium #PYQ #StudyHelp #Rewind" },
-    { "a": "\"Comment critically\"?", "b": "Revi explains it.", "q": "What does 'comment critically' mean here?",
+      "caption": "Revi speaks your language. Ask about any question in English or Hindi and get the explanation the way you'd explain it to a friend.\n\n🔗 rewindpyq.com\n\n#HindiMedium #PYQ #StudyHelp #Rewind"
+    },
+    {
+      "q": "What does 'comment critically' mean here?",
       "r": "It means give your own view, with reasons on both sides, not just a summary. A good answer has three parts…",
-      "caption": "Discuss. Evaluate. Comment critically. Every word in a question tells you what kind of answer they want.\n\nNot sure? Ask Revi. It explains the question before you write.\n\n🔗 rewindpyq.com\n\n#ExamTips #AnswerWriting #PYQ #Rewind" },
-    { "a": "Two days left?", "b": "Plan it with Revi.", "q": "I have 2 days. What should I revise first?",
+      "caption": "Discuss. Evaluate. Comment critically. Every word in a question tells you what kind of answer they want.\n\nNot sure? Ask Revi. It explains the question before you write.\n\n🔗 rewindpyq.com\n\n#ExamTips #AnswerWriting #PYQ #Rewind"
+    },
+    {
+      "q": "I have 2 days. What should I revise first?",
       "r": "Start with the questions that come back every year. Day 1: the long questions from the last three papers…",
-      "caption": "Two days left and a whole syllabus? Ask Revi for a plan built from the real papers, not guesses.\n\n🔗 rewindpyq.com\n\n#ExamPlan #LastMinutePrep #PYQ #Rewind" },
-    { "a": "Can't read the scan?", "b": "Revi reads it for you.", "q": "Type out Q6 for me, the print is blurry",
+      "caption": "Two days left and a whole syllabus? Ask Revi for a plan built from the real papers, not guesses.\n\n🔗 rewindpyq.com\n\n#ExamPlan #LastMinutePrep #PYQ #Rewind"
+    },
+    {
+      "q": "Type out Q6 for me, the print is blurry",
       "r": "Here's Q6 as printed: \"Explain the main features of…\" Want me to break it into parts?",
-      "caption": "Old scans can be hard to read. Ask Revi to type out any question for you, then explain it.\n\n🔗 rewindpyq.com\n\n#PYQ #StudyHelp #Students #Rewind" }
+      "caption": "Old scans can be hard to read. Ask Revi to type out any question for you, then explain it.\n\n🔗 rewindpyq.com\n\n#PYQ #StudyHelp #Students #Rewind"
+    }
   ],
-
   "feature": [
-    { "ui": "request", "a": "Paper not here yet?", "b": "Tell us. We'll find it.",
-      "steps": ["Searched {papers} papers", "Looking for SKMU · BA Hindi · 2024", "We'll let you know when it's in"],
-      "caption": "Can't find your paper on Rewind? Request it.\n\nTell us the university or board, course and subject. We'll look for it and let you know the moment it's added.\n\n🔗 rewindpyq.com/request\n\n#PYQ #University #ExamPrep #Rewind" },
-    { "ui": "count", "a": "question papers.", "b": "Free to read.",
-      "caption": "{papers} question papers and counting: school boards, universities, entrance exams and govt jobs.\n\nAll free to read. New ones every day.\n\n🔗 rewindpyq.com\n\n#PYQ #PreviousYearPapers #FreeStudyMaterial #Rewind" },
-    { "ui": "upload", "a": "Have last year's paper?", "b": "Share it. Help a junior.",
-      "caption": "Got an old question paper lying around? Snap it and share it on Rewind.\n\nWe clean it up, check it and publish it, with your name on it. Every paper helps a junior.\n\n🔗 rewindpyq.com/upload\n\n#PaperHero #PYQ #Juniors #Rewind" },
-    { "ui": "saved", "a": "No internet?", "b": "Your saved papers still open.",
-      "caption": "Tap Save on any paper and it's on your phone. It opens on the train, in the hostel, anywhere, even offline.\n\n🔗 rewindpyq.com/saved\n\n#StudyAnywhere #PYQ #Offline #Rewind" }
+    {
+      "ui": "request",
+      "a": "Paper not here yet?",
+      "b": "Tell us. We'll find it.",
+      "steps": [
+        "Searched {papers} papers",
+        "Looking for SKMU · BA Hindi · 2024",
+        "We'll let you know when it's in"
+      ],
+      "caption": "Can't find your paper on Rewind? Request it.\n\nTell us the university or board, course and subject. We'll look for it and let you know the moment it's added.\n\n🔗 rewindpyq.com/request\n\n#PYQ #University #ExamPrep #Rewind"
+    },
+    {
+      "ui": "count",
+      "a": "question papers.",
+      "b": "Free to read.",
+      "caption": "{papers} question papers and counting: school boards, universities, entrance exams and govt jobs.\n\nAll free to read. New ones every day.\n\n🔗 rewindpyq.com\n\n#PYQ #PreviousYearPapers #FreeStudyMaterial #Rewind"
+    },
+    {
+      "ui": "upload",
+      "a": "Have last year's paper?",
+      "b": "Share it. Help a junior.",
+      "caption": "Got an old question paper lying around? Snap it and share it on Rewind.\n\nWe clean it up, check it and publish it, with your name on it. Every paper helps a junior.\n\n🔗 rewindpyq.com/upload\n\n#PaperHero #PYQ #Juniors #Rewind"
+    },
+    {
+      "ui": "saved",
+      "a": "No internet?",
+      "b": "Your saved papers still open.",
+      "caption": "Tap Save on any paper and it's on your phone. It opens on the train, in the hostel, anywhere, even offline.\n\n🔗 rewindpyq.com/saved\n\n#StudyAnywhere #PYQ #Offline #Rewind"
+    }
   ],
-
   "photo": [
-    { "layout": "center",
+    {
+      "layout": "center",
       "scene": "An ordinary young Indian man college student revising on a rooftop terrace at night under a single bare bulb, sitting on a plastic chair with printed papers on his knee, looking up thoughtfully, deep dark night sky",
-      "light": "The night before the exam,", "bold": "everything in one place.",
-      "caption": "The night before the exam is not the time to search ten websites.\n\nEvery PYQ for your course, in one place. Read it online or save it for offline.\n\n🔗 rewindpyq.com\n\n#ExamNight #PYQ #StudyMotivation #Rewind" },
-    { "layout": "stack",
+      "light": "The night before the exam,",
+      "bold": "everything in one place.",
+      "caption": "The night before the exam is not the time to search ten websites.\n\nEvery PYQ for your course, in one place. Read it online or save it for offline.\n\n🔗 rewindpyq.com\n\n#ExamNight #PYQ #StudyMotivation #Rewind"
+    },
+    {
+      "layout": "stack",
       "scene": "An ordinary young Indian man college student at a cluttered hostel desk photographing a printed question paper with his phone held flat above it (the back of the phone faces the camera), soft lamp light, a plain wall with a few old posters",
-      "light": "Have last year's paper?", "bold": "Share it.\nHelp your juniors.",
-      "card": { "kind": "found", "title": "Your paper is live", "sub": "SKMU · BCA · 2024 · Thank you!" },
-      "caption": "Got an old question paper lying around? Snap it and share it on Rewind.\n\nWe clean it up, check it, and publish it, with your name on it. Every paper helps a junior.\n\n🔗 rewindpyq.com/upload\n\n#PaperHero #PYQ #Juniors #Rewind" },
-    { "layout": "bottom",
+      "light": "Have last year's paper?",
+      "bold": "Share it.\nHelp your juniors.",
+      "card": {
+        "kind": "found",
+        "title": "Your paper is live",
+        "sub": "SKMU · BCA · 2024 · Thank you!"
+      },
+      "caption": "Got an old question paper lying around? Snap it and share it on Rewind.\n\nWe clean it up, check it, and publish it, with your name on it. Every paper helps a junior.\n\n🔗 rewindpyq.com/upload\n\n#PaperHero #PYQ #Juniors #Rewind"
+    },
+    {
+      "layout": "bottom",
       "scene": "An ordinary young Indian woman student reading a printed paper by the open window of a moving train, wind in her hair, soft daylight, green fields blurred outside",
-      "light": "No internet?", "bold": "Your saved papers\nstill open.",
-      "card": { "kind": "list", "rows": [["English Core", "CBSE · Class 12", "Saved"], ["Hindi Kavita", "SKMU · BA", "Saved"]] },
-      "caption": "Save a paper once, read it anywhere. On the train, in the hostel, in the exam hall corridor. Your saved papers open even without internet.\n\n🔗 rewindpyq.com\n\n#StudyAnywhere #PYQ #Offline #Rewind" },
-    { "layout": "chip",
+      "light": "No internet?",
+      "bold": "Your saved papers\nstill open.",
+      "card": {
+        "kind": "list",
+        "rows": [
+          [
+            "English Core",
+            "CBSE · Class 12",
+            "Saved"
+          ],
+          [
+            "Hindi Kavita",
+            "SKMU · BA",
+            "Saved"
+          ]
+        ]
+      },
+      "caption": "Save a paper once, read it anywhere. On the train, in the hostel, in the exam hall corridor. Your saved papers open even without internet.\n\n🔗 rewindpyq.com\n\n#StudyAnywhere #PYQ #Offline #Rewind"
+    },
+    {
+      "layout": "chip",
       "scene": "Two ordinary Indian college friends at a library table, one explaining something to the other with a pen, both smiling, soft window light, tall plain bookshelves blurred behind",
-      "chips": ["Paper", "Revi"],
-      "light": "Stuck on a question?", "bold": "Revi explains it,\nstep by step.",
-      "card": { "kind": "chat", "q": "Explain Q4(b) simply", "a": "Sure! It's asking two things…" },
-      "caption": "Stuck on a question in an old paper? Ask Revi, Rewind's study helper. It explains what the question wants, step by step, in plain words.\n\n🔗 rewindpyq.com\n\n#StudySmart #PYQ #ExamPrep #Rewind" },
-    { "layout": "center",
+      "chips": [
+        "Paper",
+        "Revi"
+      ],
+      "light": "Stuck on a question?",
+      "bold": "Revi explains it,\nstep by step.",
+      "card": {
+        "kind": "chat",
+        "q": "Explain Q4(b) simply",
+        "a": "Sure! It's asking two things…"
+      },
+      "caption": "Stuck on a question in an old paper? Ask Revi, Rewind's study helper. It explains what the question wants, step by step, in plain words.\n\n🔗 rewindpyq.com\n\n#StudySmart #PYQ #ExamPrep #Rewind"
+    },
+    {
+      "layout": "center",
       "scene": "An ordinary young Indian woman college student walking alone down a long, quiet, sunlit college corridor with arches, holding a few papers, seen from a distance, warm morning light and long shadows",
-      "light": "Your university.", "bold": "Your semester.\nYour paper.",
-      "caption": "Not just boards. Rewind has university papers too, sorted by course and semester.\n\nBCA, BA, B.Sc, B.Com, B.Ed and more. Find yours.\n\n🔗 rewindpyq.com\n\n#University #CollegeStudents #PYQ #Semester #Rewind" },
-    { "layout": "agent",
+      "light": "Your university.",
+      "bold": "Your semester.\nYour paper.",
+      "caption": "Not just boards. Rewind has university papers too, sorted by course and semester.\n\nBCA, BA, B.Sc, B.Com, B.Ed and more. Find yours.\n\n🔗 rewindpyq.com\n\n#University #CollegeStudents #PYQ #Semester #Rewind"
+    },
+    {
+      "layout": "agent",
       "scene": "An ordinary young Indian man at a roadside chai stall at dusk, mid-laugh while talking to a friend just out of frame, holding a small clay kulhad, a warm bulb lighting his face, a deep blue evening sky",
-      "light": "Paper not here yet?", "bold": "Tell us. We'll find it.",
-      "card": { "kind": "agent", "title": "Finding your paper", "steps": ["Searching {papers} papers", "Checking SKMU · BA Hindi · 2024", "We'll let you know"] },
-      "caption": "Can't find your paper on Rewind? Request it.\n\nTell us the university or board, course and subject. We'll look for it and notify you the moment it's added.\n\n🔗 rewindpyq.com/request\n\n#PYQ #University #ExamPrep #Rewind" },
-    { "layout": "bottom",
+      "light": "Paper not here yet?",
+      "bold": "Tell us. We'll find it.",
+      "card": {
+        "kind": "agent",
+        "title": "Finding your paper",
+        "steps": [
+          "Searching {papers} papers",
+          "Checking SKMU · BA Hindi · 2024",
+          "We'll let you know"
+        ]
+      },
+      "caption": "Can't find your paper on Rewind? Request it.\n\nTell us the university or board, course and subject. We'll look for it and notify you the moment it's added.\n\n🔗 rewindpyq.com/request\n\n#PYQ #University #ExamPrep #Rewind"
+    },
+    {
+      "layout": "bottom",
       "scene": "Three ordinary Indian school students of about sixteen in plain uniforms sitting on a low wall outside school in the morning, one reading a printed question paper aloud while the other two lean in, soft early sunlight, a plain pale sky",
-      "light": "Boards in a few months?", "bold": "Start with last\nyear's paper.",
-      "card": { "kind": "list", "rows": [["Physics", "CBSE · Class 12", "2025"], ["Mathematics", "CBSE · Class 10", "2025"]] },
-      "caption": "Class 10 or Class 12? Rewind has board papers year by year: CBSE, ICSE and state boards.\n\nStart with last year's paper. It's the best mock test there is.\n\n🔗 rewindpyq.com\n\n#BoardExams #CBSE #Class12 #Class10 #PYQ #Rewind" }
+      "light": "Boards in a few months?",
+      "bold": "Start with last\nyear's paper.",
+      "card": {
+        "kind": "list",
+        "rows": [
+          [
+            "Physics",
+            "CBSE · Class 12",
+            "2025"
+          ],
+          [
+            "Mathematics",
+            "CBSE · Class 10",
+            "2025"
+          ]
+        ]
+      },
+      "caption": "Class 10 or Class 12? Rewind has board papers year by year: CBSE, ICSE and state boards.\n\nStart with last year's paper. It's the best mock test there is.\n\n🔗 rewindpyq.com\n\n#BoardExams #CBSE #Class12 #Class10 #PYQ #Rewind"
+    }
   ]
 }

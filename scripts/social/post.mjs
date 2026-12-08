@@ -1,13 +1,15 @@
 // Rewind's daily Instagram post. A week of different kinds (series.json "week", picked by plan.mjs), so the grid never
-// repeats itself: a real paper of the day, papers just added, Revi at work, a bold line of type, an app feature, and two
-// AI photos (Cloudflare FLUX.2 klein 9B through the data service, POST /ai/image, the best of a few tries by an AI check).
-// Papers come live from rewindpyq.com (its sitemap, /api/papers/brief, /api/thumb), so those posts are new every day.
+// repeats itself: a real paper of the day, a line of type, Revi at work, one AI photo (Cloudflare FLUX.2 klein 9B through
+// the data service, the best of a few tries by an AI check), papers just added, an app feature, and the week's anchor:
+// "Asked again", a carousel of the questions one exam keeps asking, from the guides on the site.
+// Papers and guides come live from rewindpyq.com (its sitemap, /api/papers/brief, /api/thumb, /guides), so those posts
+// are new every time.
 //   node post.mjs <outDir>     make today's post and hand it to the data service, which posts it at publish time
 //   env: DATA_SYNC_KEY; PREVIEW=n: make the next n days' posts, hand nothing over; ONLY=kind,kind (with PREVIEW);
 //        PER=photo tries; PW_CHANNEL=chrome (GitHub's runners have Chrome); MOCK_PHOTO=file.png (no image calls)
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { plan, istDay, hash } from "./plan.mjs";
+import { plan, istDay, hash, guide } from "./plan.mjs";
 
 const API = (process.env.AI_API_URL || "https://rewind-data.rkritesh2580.workers.dev").replace(/\/$/, "");
 const SITE = "https://rewindpyq.com";
@@ -92,10 +94,14 @@ async function bestPhoto(b, id) {
 }
 
 // ---- the pieces, drawn like the app (rewindpyq.com) ---------------------------------------------------------------
+// The house mark is the highlighter: Rewind's yellow is the stroke every student draws over the question that matters.
+// In copy, [words in brackets] get it. On the yellow posts it turns to ink.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const br = (s) => esc(s).replaceAll("\n", "<br>");
+const br = (s) => esc(s).replaceAll("\n", "<br>").replace(/\[([^\]]+)\]/g, '<span class="hl">$1</span>');
 const MARK = (n, ink = "#16181D") => `<svg viewBox="0 0 40 40" width="${n}" height="${n}"><rect x="5.5" y="5.5" width="32" height="32" rx="9" fill="${ink}"/><rect x="2" y="2" width="32" height="32" rx="9" fill="#FFD43B" stroke="#16181D" stroke-width="2.6"/><path d="M17.5 12 11.5 18l6 6M25.5 12l-6 6 6 6" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const LOGO = (n = 58, ink) => `<div class="logo">${MARK(n, ink)}<span>rewind<i>.</i></span></div>`;
+// every post signs off the same way, at the bottom: the logo and the address
+const FOOT = (ink, url = "rewindpyq.com") => `<div class="ft">${LOGO(46, ink)}<span>${esc(url)}</span></div>`;
 const I = (d, w = 2.4) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICON = {
   arrow: I(`<path d="M5 12h14M13 6l6 6-6 6"/>`, 2.6), up: I(`<path d="M12 19V5M6 11l6-6 6 6"/>`, 2.8),
@@ -105,16 +111,40 @@ const ICON = {
 };
 // a paper's card, as on the site's home page (.rw-cover); sized by its font-size
 const cover = (p, cls = "") => `<div class="cover ${cls}"><div class="cv-top"><span>Question paper</span><span>${esc(p.year)}</span></div><div class="cv-pic"><img src="${p.pic}"></div><div class="cv-t"><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></div></div>`;
-const head = (a, b, cls = "") => `<h1 class="${cls}" data-fit>${br(a)}<span class="m">${b ? "<br>" + br(b) : ""}</span></h1>`;
+const head = (a, b, cls = "") => `<h1 class="${cls}" data-fit>${br(a)}${b ? `<br>${br(`[${b}]`)}` : ""}</h1>`;
 const search = (t) => `<div class="sbar"><span class="q">${ICON.search}<span>${esc(t)}<i class="caret"></i></span></span><b>Find papers ${ICON.arrow}</b></div>`;
+const stamp = (t, cls = "") => `<div class="stamp ${cls}">${esc(t)}</div>`;
+const yearsRow = (q, g) => { const all = []; for (let y = g.from; y <= g.to; y++) all.push(y);
+  return `<div class="yrs">${all.map((y) => `<span class="${q.years.includes(y) ? "on" : ""}">${q.years.includes(y) ? ICON.check : ""}<b>’${String(y).slice(2)}</b></span>`).join("")}</div>`; };
+const GUIDES = async () => { const x = await (await fetch(`${SITE}/sitemap.xml`)).text(); return [...new Set([...x.matchAll(/\/guides\/([a-z0-9-]+-repeated-questions)<\/loc>/g)].map((m) => m[1]))].sort(); };
 
 const KINDS = {
+  // the week's anchor, a carousel: the questions one subject's exam keeps asking, from a guide Ritesh reviewed
+  async asked(day, b, k) {
+    const list = await GUIDES(); if (!list.length) throw new Error("no repeated-questions guide yet");
+    const slug = list[k % list.length], g = guide(await (await fetch(`${SITE}/guides/${slug}`)).text());
+    let at = Math.floor(k / list.length) * 5; if (at > g.qs.length - 3) at = 0; // the same guide again: its next five
+    const qs = g.qs.slice(at, at + 5), n = qs.length, sub = `${g.subject} · ${g.body}`;
+    const slides = [{ theme: "sun", body: `<div class="top">${LOGO()}<span class="meta swipe">Swipe ${ICON.arrow}</span></div>
+      <div class="kick">${esc(g.body)}<br>${esc(g.subject)}</div>
+      <h1 class="cvh" data-fit="560">${n} questions<br>that keep<br>${br("[coming back.]")}</h1>
+      <div class="from">From ${g.papers || "all the"} papers, ${g.from}–${g.to}</div>
+      <div class="sheet tilt"><div class="sh-h"><span>${esc(g.body)}</span><span>${esc(g.subject)}</span></div><p class="qt"><b>1.</b> <span class="hl">${esc(qs[0].en)}</span></p>${stamp(`Asked in ${qs[0].years.length} years`)}</div>` },
+      ...qs.map((q, i) => ({ theme: "paper", body: `<div class="top"><div class="qn"><b>Q${i + 1}</b><span>of ${n}</span></div><span class="meta r">${esc(g.subject)}<br>${esc(g.body)}</span></div>
+      <div class="qbox">${stamp(`Asked in ${q.years.length} years`)}<p class="qt big" data-fit="560"><span class="hl">${esc(q.en)}</span></p>${q.hi ? `<p class="hi">${esc(q.hi)}</p>` : ""}</div>
+      <div class="when"><b>Asked in ${q.years.length} of ${g.to - g.from + 1} years</b>${yearsRow(q, g)}</div>${FOOT()}` })),
+      { theme: "ink", body: `<h1 class="end" data-fit="600">All ${g.total} questions<br>that come back,<br>${br("[with the papers.]")}</h1>
+      <div class="sbar go"><span class="q">${ICON.search}<span>${esc(`${g.body} ${g.subject}`)}</span></span><b>Guides ${ICON.arrow}</b></div>
+      <div class="savep">${ICON.save}<span>Save this post for your exam</span></div>${FOOT("#F6F4EF")}` }];
+    const tag = g.body.replace(/[^A-Za-z0-9]/g, "");
+    return { slides, caption: `${n} questions ${g.body} keeps asking in ${g.subject}, from ${g.papers || "its"} papers (${g.from}–${g.to}):\n\n${qs.map((q, i) => `${i + 1}. ${q.en} (asked in ${q.years.length} years)`).join("\n")}\n\nAll ${g.total} repeated questions, each with the papers it came from:\n🔗 rewindpyq.com/guides/${slug}\n\nSave this for your exam 📌\n\n#${tag} #RepeatedQuestions #PYQ #ExamPrep #Rewind` };
+  },
   // a real paper, picked for the day
   async paper(day) {
     const [p] = await papers(await fromDay(day, "paper"), 1);
     return { theme: "sun", body: `<div class="top">${LOGO()}<span class="meta">Today's paper</span></div>
       <div class="ptext"><h1 data-fit="330">${esc(p.name)}</h1><div class="psub">${esc(p.sub)}${p.year ? ` · ${p.year}` : ""}</div></div>
-      <div class="pile"><div class="ghost g1"></div><div class="ghost g2"></div>${cover(p, "big")}</div>`,
+      <div class="pile"><div class="ghost g1"></div><div class="ghost g2"></div>${cover(p, "big")}${stamp("Free · Full paper", "onp")}</div>`,
       caption: `Today's paper: ${p.name}${p.year ? `, ${p.year}` : ""}.\n${p.sub}.\n\nThe full question paper, free to read on Rewind. Set a timer and try it like the real exam.\n\n🔗 rewindpyq.com/paper/${p.id}\n\n#PYQ #${tag(p.sub)} #QuestionPaper #ExamPrep #Rewind` };
   },
   // three papers just added
@@ -125,23 +155,23 @@ const KINDS = {
       <div class="shelf">${ps.map((p, i) => cover(p, `s${i}`)).join("")}</div>`,
       caption: `Fresh on Rewind:\n${ps.map((p) => `• ${p.name}${p.year ? ` ${p.year}` : ""} (${p.sub})`).join("\n")}\n\nNew question papers every day. All free to read.\n\n🔗 rewindpyq.com\n\n#PYQ #NewOnRewind #QuestionPapers #Rewind` };
   },
-  // Revi, the study helper, at work on a real paper
+  // Revi at work on a real paper: the student's question is the headline
   async ask(day, b) {
     const [p] = await papers(await fromDay(day, "ask"), 1);
-    return { theme: "warm", body: `<div class="top">${LOGO()}<span class="meta">Revi, Rewind's study helper</span></div>
-      ${head(b.a, b.b)}
-      <div class="win"><div class="file"><span class="fi">${ICON.doc}</span><span class="fn"><b>${esc(p.name)} ${esc(p.year)}</b><small>${esc(p.sub)} · PDF</small></span><span class="fx">${ICON.x}</span></div>
-        <div class="me">${esc(b.q)}</div><div class="rv"><span class="av">${MARK(48)}</span><p>${esc(b.r)}</p></div>
-        <div class="sbar in"><span class="q"><span class="hint">Ask about this paper</span></span><i class="send">${ICON.up}</i></div></div>`, caption: b.caption };
+    return { theme: "warm", body: `<div class="rvl">${MARK(56)}<b>Ask Revi</b><span>Rewind's study helper</span></div>
+      <div class="qb" data-fit="430">${esc(b.q)}</div>
+      <div class="ra"><p>${br(b.r)}</p></div>
+      <div class="file"><span class="fi">${ICON.doc}</span><span class="fn"><b>${esc(p.name)} ${esc(p.year)}</b><small>${esc(p.sub)} · PDF</small></span><span class="fx">${ICON.x}</span></div>
+      ${FOOT()}`, caption: b.caption };
   },
-  // one bold line, and one piece of the app
+  // one big line of type, a word of it highlighted
   async type(day, b, k) {
-    const theme = ["sun", "warm", "ink"][k % 3];
+    const theme = ["warm", "ink", "sun"][k % 3];
     const ui = !b.ui ? "" : b.ui.kind === "search" ? search(b.ui.text)
       : b.ui.kind === "timer" ? `<div class="pill">${ICON.clock}<b>${esc(b.ui.text)}</b><span>${esc(b.ui.sub)}</span></div>`
       : b.ui.kind === "years" ? `<div class="years">${b.ui.text.split(" ").map((y, i) => `<span${i ? "" : ' class="on"'}>${y}</span>`).join("")}</div>`
       : `<div class="pill"><i class="ok">${b.ui.kind === "saved" ? ICON.save : ICON.check}</i><b>${esc(b.ui.text)}</b></div>`;
-    return { theme, body: `${head(b.a, b.b, "huge")}<div class="tui">${ui}</div><div class="bot">${LOGO(58, theme === "ink" ? "#F6F4EF" : undefined)}<span class="meta">rewindpyq.com</span></div>`, caption: b.caption };
+    return { theme, body: `<h1 class="huge" data-fit="760">${br(b.t)}</h1><div class="tui">${ui}</div>${FOOT(theme === "ink" ? "#F6F4EF" : undefined)}`, caption: b.caption };
   },
   // a feature of the app, drawn as its card
   async feature(day, b, k, live) {
@@ -152,11 +182,10 @@ const KINDS = {
       const ps = await papers(await fromDay(day, "saved"), 3);
       card = `<div class="card saved">${ps.map((p) => `<div class="sv"><img src="${p.pic}"><span><b>${esc(p.name)}</b><small>${esc(p.sub)} · ${esc(p.year)}</small></span><em>${ICON.check} Offline</em></div>`).join("")}</div>`;
     }
-    if (b.ui === "count") return { theme: "ink", body: `<div class="top">${LOGO(58, "#F6F4EF")}<span class="meta">rewindpyq.com</span></div>
-      <div class="count"><b>${live.papers.toLocaleString("en-IN")}</b>${head(b.a, b.b)}<div class="kinds">School boards · Universities · Entrance exams · Govt jobs</div></div>`, caption: b.caption };
-    return { theme, body: `<div class="top">${LOGO()}<span class="meta">rewindpyq.com</span></div>${head(b.a, b.b)}<div class="fcard">${card}</div>`, caption: b.caption };
+    if (b.ui === "count") return { theme: "ink", body: `<div class="count"><b>${live.papers.toLocaleString("en-IN")}</b>${head(b.a, b.b)}<div class="kinds">School boards · Universities · Entrance exams · Govt jobs</div></div>${FOOT("#F6F4EF")}`, caption: b.caption };
+    return { theme, body: `${head(b.a, b.b, "ftop")}<div class="fcard">${card}</div>${FOOT()}`, caption: b.caption };
   },
-  // an AI photo under our type
+  // an AI photo under our type (once a week)
   async photo(day, b, k, live, id) {
     const img = await bestPhoto(b, id); const room = ROOM_OF[b.layout] || "top";
     const h = `<h1>${br(b.light)}<b>${br(b.bold)}</b></h1>`;
@@ -180,24 +209,54 @@ const CSS = `
 @font-face{font-family:I;font-weight:500;src:url(${FONT("inter", "inter-latin-500-normal")})}
 @font-face{font-family:I;font-weight:600;src:url(${FONT("inter", "inter-latin-600-normal")})}
 @font-face{font-family:I;font-weight:700;src:url(${FONT("inter", "inter-latin-700-normal")})}
+@font-face{font-family:S;font-weight:400;src:url(${FONT("source-serif-4", "source-serif-4-latin-400-normal")})}
+@font-face{font-family:S;font-weight:600;src:url(${FONT("source-serif-4", "source-serif-4-latin-600-normal")})}
+@font-face{font-family:M;font-weight:400;src:url(${FONT("mukta", "mukta-devanagari-400-normal")})}
 @font-face{font-family:B;font-weight:600;src:url(${FONT("bricolage-grotesque", "bricolage-grotesque-latin-600-normal")})}
 *{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;font-family:I,sans-serif;-webkit-font-smoothing:antialiased}
 svg{display:block;flex:none}
 .p{position:relative;width:1080px;height:1350px;overflow:hidden;padding:84px;display:flex;flex-direction:column;--ink:#16181D;--m:rgba(22,24,29,.46);color:var(--ink)}
 .sun{background:radial-gradient(rgba(22,24,29,.085) 1.1px,transparent 1.6px) 0 0/11px 11px,#FFD43B}
-.warm{background:#F6F4EF}.ink{background:#16181D;--ink:#F6F4EF;--m:rgba(246,244,239,.5)}
+.warm{background:#F6F4EF}.paper{background:#FBFAF6}.ink{background:#16181D;--ink:#F6F4EF;--m:rgba(246,244,239,.5)}
 .top,.bot{display:flex;justify-content:space-between;align-items:center}.bot{margin-top:auto}
 .logo{display:flex;align-items:center;gap:14px;font:600 44px B;letter-spacing:-.035em}.logo i{font-style:normal;color:#F2685B}
 .meta{font-size:28px;font-weight:500;color:var(--m)}
-h1{margin-top:96px;font-size:92px;font-weight:600;line-height:1.04;letter-spacing:-.042em;text-wrap:balance}h1 .m{color:var(--m)}
-h1.huge{margin-top:auto;font-size:136px;line-height:1;letter-spacing:-.05em}
+h1{margin-top:96px;font-size:92px;font-weight:600;line-height:1.04;letter-spacing:-.042em;text-wrap:balance}
+h1.huge{margin-top:auto;font-size:128px;line-height:1.02;letter-spacing:-.05em;text-wrap:pretty}
+/* the highlighter: a hand-drawn yellow swipe behind the words (ink on the yellow posts) */
+.hl{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M1.5 3.4C24 1.7 62 2.5 99 1.6l-1.3 15.9C68 19.3 33 18.5.6 18.7z' fill='%23FFD43B'/></svg>") 0 60%/100% 86% no-repeat;padding:0 .12em;margin:0 -.08em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#16181D}
+.sun .hl{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M1.5 3.4C24 1.7 62 2.5 99 1.6l-1.3 15.9C68 19.3 33 18.5.6 18.7z' fill='%2316181D'/></svg>");color:#FFD43B}
+.sun .sheet .hl{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'><path d='M1.5 3.4C24 1.7 62 2.5 99 1.6l-1.3 15.9C68 19.3 33 18.5.6 18.7z' fill='%23FFD43B'/></svg>");color:#16181D}
+.ft{margin-top:auto;padding-top:40px;display:flex;justify-content:space-between;align-items:center}.ft .logo{font-size:36px;gap:12px}.ft>span{font-size:28px;font-weight:500;color:var(--m)}
+/* an exam-hall rubber stamp */
+.stamp{display:inline-block;align-self:flex-start;font:700 25px I;letter-spacing:.12em;text-transform:uppercase;color:#D9483A;border:3px solid currentColor;outline:1.5px solid currentColor;outline-offset:4px;border-radius:8px;padding:9px 16px 8px;transform:rotate(-5deg);white-space:nowrap}
+/* asked again: the carousel */
+.kick{margin-top:76px;font-size:34px;font-weight:600;line-height:1.28;opacity:.7}
+h1.cvh{margin-top:22px;font-size:126px;line-height:.98;letter-spacing:-.052em}
+.from{margin-top:30px;font-size:32px;font-weight:500;color:var(--m)}
+.sheet{background:#fff;color:#16181D;border:2px solid #16181D;border-radius:20px;padding:36px 44px;box-shadow:0 6px 0 #16181D}
+.sheet.tilt{position:absolute;left:92px;right:64px;bottom:-70px;padding-bottom:120px;transform:rotate(-3deg)}
+.sheet .stamp{position:absolute;right:30px;top:-30px;background:#fff}
+.sh-h{display:flex;justify-content:space-between;gap:30px;font:400 24px S;color:#6D7079;border-bottom:1.5px solid #16181D;padding-bottom:16px;margin-bottom:26px;white-space:nowrap;overflow:hidden}
+.qt{font:600 44px/1.34 S;letter-spacing:-.005em}.qt b{font-weight:600}
+.qn{display:flex;align-items:baseline;gap:12px}.qn b{font-size:92px;font-weight:700;letter-spacing:-.05em;line-height:.85}.qn span{font-size:30px;font-weight:500;color:var(--m)}
+.meta.r{text-align:right;line-height:1.35;font-size:26px}
+.qbox{margin-top:auto;display:flex;flex-direction:column}.qbox .stamp{margin-bottom:44px}
+.qt.big{font-size:74px;line-height:1.3}.swipe{display:flex;align-items:center;gap:12px}.swipe svg{width:34px}
+.hi{margin-top:34px;font:400 40px/1.55 M,I;color:#4A4D56}
+.when{margin-top:auto;padding-top:56px}.when>b{display:block;font-size:30px;font-weight:600;margin-bottom:18px}.when+.ft{margin-top:44px}
+.yrs{display:flex;gap:10px}.yrs span{flex:1;height:104px;border-radius:14px;border:2px dashed #CFCAC0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16px;gap:6px;color:#B3AEA4}
+.yrs b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}.yrs svg{width:30px}
+.yrs .on{background:#16181D;border:2px solid #16181D;color:#FFD43B}
+h1.end{margin-top:auto;font-size:100px}
+.sbar.go{margin-top:64px}.savep{margin-top:34px;display:flex;align-items:center;gap:14px;font-size:30px;color:var(--m)}.savep svg{width:32px}
 /* the house card: ink line, a small ink shadow, like the site's search bar */
-.sbar,.card,.win,.pill{background:#fff;color:#16181D;border:2px solid #16181D;border-radius:22px;box-shadow:0 4px 0 #16181D}
+.sbar,.card,.pill{background:#fff;color:#16181D;border:2px solid #16181D;border-radius:22px;box-shadow:0 4px 0 #16181D}
 .sbar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 14px 14px 30px;font-size:34px;font-weight:500}
 .sbar .q{display:flex;align-items:center;gap:18px;min-width:0;white-space:nowrap}.sbar .q svg{width:36px;color:#6D7079}
 .caret{display:inline-block;width:3px;height:40px;background:#16181D;margin-left:4px;vertical-align:-8px}
 .sbar b{display:flex;align-items:center;gap:12px;background:#16181D;color:#fff;font-size:28px;font-weight:600;padding:18px 26px;border-radius:14px;white-space:nowrap}.sbar b svg{width:28px}
-.tui{margin-top:64px;margin-bottom:auto;display:flex}
+.tui{margin-top:56px;display:flex}
 .pill{display:flex;align-items:center;gap:18px;padding:22px 32px;font-size:32px}.pill svg{width:38px}.pill b{font-weight:600}.pill span{color:#6D7079;font-size:28px}
 .pill .ok{width:52px;height:52px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center}.pill .ok svg{width:28px}
 .years{display:flex;gap:14px}.years span{font-size:34px;font-weight:600;padding:16px 26px;border-radius:16px;border:2px solid var(--ink);color:var(--ink);font-variant-numeric:tabular-nums}
@@ -211,31 +270,32 @@ h1.huge{margin-top:auto;font-size:136px;line-height:1;letter-spacing:-.05em}
 .cv-t{margin-top:.5em;padding:.6em 0 1em;border-top:1px solid #D3CFC5;text-align:center;display:flex;flex-direction:column;gap:.25em}
 .cv-t b{font-size:1em;font-weight:600;letter-spacing:-.02em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cv-t small{font-size:.6em;color:#4A4D56;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pile{position:absolute;left:50%;bottom:-2px;width:760px;transform:translateX(-50%)}
-.cover.big{position:relative;font-size:38px;height:720px}
+.cover.big{position:relative;font-size:38px;height:720px}.pile .onp{position:absolute;right:-26px;top:-34px;z-index:3;background:#fff}
 .ghost{position:absolute;inset:0 0 -40px;height:740px;background:#fff;border:2px solid #16181D;border-radius:22px 22px 0 0}
 .g1{transform:rotate(-5deg) translate(-26px,30px);background:#FFF7D6}.g2{transform:rotate(4deg) translate(28px,24px)}
 /* papers just added */
 .shelf{position:absolute;left:60px;right:60px;bottom:-60px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:end}
 .shelf .cover{font-size:25px;padding-bottom:60px;border-color:#F6F4EF}.shelf .s1{margin-bottom:70px}
-/* Revi */
-.win{margin-top:auto;padding:34px;display:flex;flex-direction:column;gap:30px;border-radius:30px;box-shadow:0 6px 0 #16181D}
-.file{display:flex;align-items:center;gap:20px;padding:16px 20px;border:1.5px solid #D3CFC5;border-radius:18px;align-self:flex-start;max-width:100%}
+/* Revi: the student's question is the headline */
+.rvl{display:flex;align-items:center;gap:16px;font-size:30px}.rvl b{font-weight:600}.rvl span{color:var(--m)}
+.qb{margin-top:auto;align-self:flex-end;max-width:94%;background:#16181D;color:#fff;font-size:76px;font-weight:600;letter-spacing:-.035em;line-height:1.08;padding:38px 50px 44px;border-radius:56px 56px 14px 56px;text-wrap:balance}
+.ra{margin-top:46px;max-width:92%}.ra p{font-size:42px;line-height:1.42;max-height:240px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent);mask-image:linear-gradient(180deg,#000 50%,transparent)}
+.file{margin-top:auto;background:#fff;display:flex;align-items:center;gap:20px;padding:16px 20px;border:1.5px solid #D3CFC5;border-radius:18px;align-self:flex-start;max-width:100%}
 .fi{width:60px;height:60px;border-radius:14px;background:#FFD43B;border:2px solid #16181D;display:grid;place-items:center;flex:none}.fi svg{width:30px}
 .fn{display:flex;flex-direction:column;min-width:0}.fn b{font-size:30px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:600px}.fn small{font-size:24px;color:#6D7079}
 .fx{color:#8E96AA}.fx svg{width:28px}
 .me{align-self:flex-end;max-width:84%;background:#16181D;color:#fff;font-size:36px;line-height:1.3;padding:20px 28px;border-radius:26px 26px 8px 26px}
 .rv{display:flex;gap:18px;align-items:flex-start}.rv p{font-size:36px;line-height:1.36;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent);mask-image:linear-gradient(180deg,#000 45%,transparent);max-height:200px}
-.sbar.in{box-shadow:none;border-width:1.5px;padding:12px 12px 12px 28px}.hint{color:#8E96AA}
-.send{width:68px;height:68px;border-radius:50%;background:#16181D;color:#fff;display:grid;place-items:center}.send svg{width:32px}
+.file+.ft{margin-top:40px}
 /* features */
-.fcard{margin-top:auto;display:flex;flex-direction:column}.fcard .card{font-size:1.2em}.card{padding:34px 38px}
+.fcard{margin-top:auto;display:flex;flex-direction:column}.fcard+.ft{margin-top:56px}.fcard .card{font-size:1.2em}.card{padding:34px 38px}
 .ct{display:block;font-size:30px;font-weight:600;margin-bottom:8px}
 .st{display:flex;align-items:center;gap:20px;font-size:32px;margin-top:20px}.st i{width:52px;height:52px;border-radius:50%;background:#16181D;color:#FFD43B;display:grid;place-items:center}.st i svg{width:26px}
 .st.dim{opacity:.5}.st.dim i{background:none;color:#16181D;border:2px solid #16181D}
 .steps .ct{font-size:36px}.steps .st{font-size:40px;margin-top:30px}.steps .st i{width:64px;height:64px}.steps .st i svg{width:32px}
 .done{display:flex;align-items:center;gap:30px;padding:40px 48px 40px 40px}.okc{width:84px;height:84px;border-radius:50%;background:#1E8A4C;color:#fff;display:grid;place-items:center;flex:none}.okc svg{width:44px}
 .done b{display:block;font-size:46px;font-weight:600;letter-spacing:-.02em}.done small{display:block;font-size:32px;color:#4A4D56;margin-top:6px}.done .cr{color:#1E8A4C;font-weight:500}
-.upic{align-self:center;width:620px;margin-bottom:-14px;padding:22px 22px 36px;background:#fff;border:2px solid #16181D;border-radius:22px 22px 0 0;transform:rotate(-3deg)}.upic img{width:100%;display:block;border:1px solid #E5E2DA;border-radius:6px}
+.upic{align-self:center;width:520px;margin-bottom:-14px;padding:22px 22px 36px;background:#fff;border:2px solid #16181D;border-radius:22px 22px 0 0;transform:rotate(-3deg)}.upic img{width:100%;display:block;border:1px solid #E5E2DA;border-radius:6px}
 .saved{width:100%;padding:12px 30px}.sv{display:flex;align-items:center;gap:26px;padding:28px 0;border-bottom:1px solid #E5E2DA}.sv:last-child{border:0}
 .sv img{width:150px;height:105px;object-fit:cover;object-position:top;border:1px solid #D3CFC5;border-radius:8px}.sv span{flex:1;min-width:0}
 .sv b{display:block;font-size:34px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sv small{font-size:26px;color:#6D7079}
@@ -281,10 +341,13 @@ async function make(day, live, out, pg) {
     try { v = await KINDS[tryKind](day, b, k, live, id); kind = tryKind; break; } catch (e) { console.log(`${id}: ${e.message}${tryKind === "type" ? "" : ", making the type post instead"}`); }
   }
   if (!v) return null;
-  writeFileSync(`${HERE}.post.html`, page(v)); // next to node_modules, so the font paths resolve
-  await pg.goto(`file://${HERE}.post.html`, { waitUntil: "load" }); await pg.evaluate(() => document.fonts.ready); await pg.evaluate(fit);
-  const file = `${out}/${id}.jpg`; await pg.screenshot({ path: file, type: "jpeg", quality: 92 });
-  console.log(`${id}: made`); return { file, id, caption: v.caption };
+  const files = [];
+  for (const [i, sl] of (v.slides || [v]).entries()) { // a carousel's slides are id.jpg, id-2.jpg … (as the data service keeps them)
+    writeFileSync(`${HERE}.post.html`, page(sl)); // next to node_modules, so the font paths resolve
+    await pg.goto(`file://${HERE}.post.html`, { waitUntil: "load" }); await pg.evaluate(() => document.fonts.ready); await pg.evaluate(fit);
+    const file = `${out}/${id}${i ? `-${i + 1}` : ""}.jpg`; await pg.screenshot({ path: file, type: "jpeg", quality: 92 }); files.push(file);
+  }
+  console.log(`${id}: made${files.length > 1 ? ` (${files.length} slides)` : ""}`); return { files, id, caption: v.caption };
 }
 // {papers} in any text becomes the live count, e.g. "15,000+"
 const fill = (v, live) => typeof v === "string" ? v.replaceAll("{papers}", `${(Math.floor(live.papers / 1000) * 1000).toLocaleString("en-IN")}+`)
@@ -313,7 +376,8 @@ async function main() {
     const m = await make(day, live, out, pg); if (!m) continue;
     if (preview) { writeFileSync(`${out}/${m.id}.txt`, m.caption); continue; }
     const id = process.env.NOW === "1" ? `${m.id}-now${Date.now() % 1e5}` : m.id;
-    const up = await call("/social/upload", { id, image: readFileSync(m.file).toString("base64"), caption: m.caption, publish_at: when });
+    const pics = m.files.map((f) => readFileSync(f).toString("base64"));
+    const up = await call("/social/upload", { id, image: pics[0], images: pics.length > 1 ? pics : undefined, caption: m.caption, publish_at: when });
     // the heads-up on Ritesh's phone: the picture, the time, and a Skip button
     if (NTFY) await fetch(NTFY, { method: "POST", headers: { Title: process.env.NOW === "1" ? "Instagram post going out in ~5 minutes" : "Today's Instagram post (7:30 pm)", Tags: "camera", Attach: up.image, Actions: `view, Skip this post, ${up.skip}` }, body: m.caption.split("\n")[0] });
     console.log(`${id}: handed over, goes out at ${when}`);

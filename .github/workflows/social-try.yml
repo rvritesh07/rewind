@@ -16,7 +16,7 @@ jobs:
         with: { node-version: 22 }
       - run: mkdir -p /tmp/out
       # its own small folder: the site's dependencies aren't needed for this
-      - run: mkdir -p /tmp/sw && cp scripts/social/post.mjs scripts/social/plan.mjs scripts/social/series.json /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 @fontsource/inter@5.2.8 2>&1 | tail -3
+      - run: mkdir -p /tmp/sw && cp scripts/social/post.mjs scripts/social/plan.mjs scripts/social/series.json /tmp/sw/ && cd /tmp/sw && npm init -y >/dev/null && npm i playwright@1.57.0 @fontsource/bricolage-grotesque@5.3.0 @fontsource/inter@5.2.8 @fontsource/source-serif-4@5.3.2 @fontsource/mukta@5.3.1 2>&1 | tail -3
       - run: cd /tmp/sw && PREVIEW=7 PER=3 PW_CHANNEL=chrome node post.mjs /tmp/out 2>&1 | tee -a /tmp/out/log.txt
       - name: Report to the social-out branch
         if: always()

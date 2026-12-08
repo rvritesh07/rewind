@@ -1,5 +1,6 @@
 // Rewind's Instagram posts (made by scripts/social/post.mjs, daily from .github/workflows/social.yml):
-//   POST /social/upload  {id, image (base64 JPEG), caption, publish_at}  (x-sync-key) → kept in R2 (social/<id>.jpg) and
+//   POST /social/upload  {id, image (base64 JPEG), images? (a carousel: 2–10, the first = image), caption, publish_at}
+//                        (x-sync-key) → kept in R2 (social/<id>.jpg, then social/<id>-2.jpg …) and
 //                        in D1 (social_posts) as "pending"; answers the public picture address and a Skip link
 //   GET  /social/<id>.jpg  the picture, public (Instagram fetches it from here to publish)
 //   GET  /social/skip?id=&s=  Ritesh's "don't post this one" link (signed; from the phone notification)
@@ -13,6 +14,7 @@ const GRAPH = "https://graph.facebook.com/v23.0";
 const BASE = "https://rewind-data.rkritesh2580.workers.dev";
 const TABLE = "CREATE TABLE IF NOT EXISTS social_posts (id TEXT PRIMARY KEY, caption TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', publish_at TEXT NOT NULL, media_id TEXT, error TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))";
 const ID = /^[a-z0-9-]{3,60}$/;
+const slide = (id: string, i: number) => `social/${id}${i > 1 ? `-${i}` : ""}.jpg`; // a carousel's i-th picture (1-based)
 
 async function sig(key: string, id: string) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -48,11 +50,14 @@ export async function socialRoute(req: Request, env: SocialEnv, url: URL): Promi
   if (url.pathname === "/social/upload" && req.method === "POST") {
     if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
     if (!env.PAPERS) return json({ error: "no storage" }, 503);
-    const b = (await req.json().catch(() => null)) as { id?: string; image?: string; caption?: string; publish_at?: string } | null;
+    const b = (await req.json().catch(() => null)) as { id?: string; image?: string; images?: string[]; caption?: string; publish_at?: string } | null;
     if (!b || !ID.test(String(b.id)) || !b.image || !b.caption || !b.publish_at || isNaN(Date.parse(b.publish_at))) return json({ error: "bad request" }, 400);
-    const bytes = Uint8Array.from(atob(b.image), (c) => c.charCodeAt(0));
-    if (bytes.length > 8_000_000) return json({ error: "picture too big" }, 400); // Instagram's limit
-    await env.PAPERS.put(`social/${b.id}.jpg`, bytes, { httpMetadata: { contentType: "image/jpeg" } });
+    const all = Array.isArray(b.images) && b.images.length > 1 ? b.images : [b.image];
+    if (all.length > 10 || all.some((x) => typeof x !== "string")) return json({ error: "a carousel takes 2 to 10 pictures" }, 400); // Instagram's limit
+    const pics = all.map((x) => Uint8Array.from(atob(x), (c) => c.charCodeAt(0)));
+    if (pics.some((x) => x.length > 8_000_000)) return json({ error: "picture too big" }, 400); // Instagram's limit
+    // the slide count rides on the first picture, so the table needs no new column
+    for (let i = pics.length; i >= 1; i--) await env.PAPERS.put(slide(b.id!, i), pics[i - 1], { httpMetadata: { contentType: "image/jpeg" }, customMetadata: i === 1 ? { slides: String(pics.length) } : undefined });
     await env.DB.prepare(TABLE).run();
     await env.DB.prepare("INSERT INTO social_posts (id, caption, publish_at) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET caption = excluded.caption, publish_at = excluded.publish_at, status = 'pending', error = NULL")
       .bind(b.id, String(b.caption).slice(0, 2200), new Date(b.publish_at).toISOString()).run();
@@ -76,14 +81,23 @@ export async function publishDue(env: SocialEnv) {
     if (!r.ok || j.error) throw new Error(j.error?.message || `HTTP ${r.status}`);
     return j;
   };
-  try {
-    const c = await call(`${IG}/media`, { image_url: `${BASE}/social/${p.id}.jpg`, caption: p.caption });
+  const ready = async (id: string) => {
     for (let i = 0; i < 6; i++) { // Instagram fetches the picture first; usually ready in seconds
-      const s = await call(String(c.id), { fields: "status_code" }, "GET");
-      if (s.status_code === "FINISHED") break;
+      const s = await call(id, { fields: "status_code" }, "GET");
+      if (s.status_code === "FINISHED") return;
       if (s.status_code === "ERROR" || s.status_code === "EXPIRED") throw new Error(`container ${s.status_code}`);
       await new Promise((res) => setTimeout(res, 3000));
     }
+  };
+  try {
+    const n = Number((await env.PAPERS?.head(slide(p.id, 1)))?.customMetadata?.slides) || 1;
+    let c;
+    if (n > 1) { // a carousel: one container per picture, then the carousel around them
+      const kids: string[] = [];
+      for (let i = 1; i <= n; i++) { const k = await call(`${IG}/media`, { image_url: `${BASE}/${slide(p.id, i)}`, is_carousel_item: "true" }); await ready(String(k.id)); kids.push(String(k.id)); }
+      c = await call(`${IG}/media`, { media_type: "CAROUSEL", children: kids.join(","), caption: p.caption });
+    } else c = await call(`${IG}/media`, { image_url: `${BASE}/social/${p.id}.jpg`, caption: p.caption });
+    await ready(String(c.id));
     const m = await call(`${IG}/media_publish`, { creation_id: String(c.id) });
     await env.DB.prepare("UPDATE social_posts SET status = 'posted', media_id = ? WHERE id = ?").bind(String(m.id), p.id).run();
   } catch (e) {

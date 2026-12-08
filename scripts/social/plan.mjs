@@ -11,3 +11,21 @@ export function plan(iso, week) {
 export const istDay = (t) => new Date(new Date(t).getTime() + 5.5 * 3600e3).toISOString().slice(0, 10);
 // a fixed, well-spread number for a day, so each day picks a different paper (but the same one if run twice)
 export const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+
+// A published "asked again and again" guide (app/guides/[slug]/page.tsx) → {subject, body, range, papers, total, qs}.
+// shortcut: reads our own page's markup, so a change to that page's classes breaks this; then the job falls back to
+// the type post (it never posts a broken one). Upgrade to a JSON route if the guides page changes often.
+const ent = (s) => s.replace(/<!-- -->/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+export function guide(html) {
+  const h1 = ent((html.match(/<h1[^>]*>([^<]*)<\/h1>/) || [])[1] || "");
+  const t = h1.match(/^(.*?) \(([^)]+)\):.*?((?:19|20)\d\d)[–-]((?:19|20)\d\d)$/);
+  const ol = (html.split('<ol class="gd-rep">')[1] || "").split("</ol>")[0];
+  const qs = [...ol.matchAll(/<li><p>([\s\S]*?)<\/p><div class="gd-meta">([\s\S]*?)<\/div><\/li>/g)].map((m) => {
+    const text = ent(m[1]).replace(/\s+([?.,:;!])/g, "$1").trim(), at = text.search(/[ऀ-ॿ]/);
+    const en = (at < 0 ? text : text.slice(0, at)).replace(/[\s/]+$/, ""), hi = at < 0 ? "" : text.slice(at).trim();
+    return { en, hi, years: [...new Set([...m[2].matchAll(/>((?:19|20)\d\d) ·/g)].map((y) => Number(y[1])))].sort() };
+  }).filter((q) => q.en.length > 8 && q.years.length > 1);
+  if (!t || qs.length < 3) throw new Error("couldn't read the guide");
+  const stat = (label) => Number((html.match(new RegExp(`<b>([\\d,]+)</b><span>${label}</span>`)) || [])[1]?.replace(/,/g, "")) || 0;
+  return { subject: t[1], body: t[2], from: Number(t[3]), to: Number(t[4]), papers: stat("papers read"), total: stat("repeated questions") || qs.length, qs };
+}
