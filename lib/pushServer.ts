@@ -154,7 +154,7 @@ export async function sendAnnouncement(id: string) {
     const subs: Sub[] = [];
     for (let i = 0; i < allowed.length; i += 90) subs.push(...await d1All<Sub>(`SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id IN (${marks(allowed.slice(i, i + 90))})`, allowed.slice(i, i + 90)));
     // the picture: Android and Chrome on Windows show it under the text; iPhones and Macs leave it out
-    const image = a.image && NOTIFY_IMAGE.test(a.image) ? `${SITE}/api/push/image?p=${encodeURIComponent(a.image)}` : undefined;
+    const image = a.image && NOTIFY_IMAGE.test(a.image) ? `/api/push/image?p=${encodeURIComponent(a.image)}` : undefined;
     const data = JSON.stringify({ title: a.title, body: a.body, url: a.url, image, tag: `announce-${a.id}`, aid: test ? null : a.id });
     const { ok, okUsers } = await blast(subs, data);
     if (!test && okUsers.size) {
