@@ -16,6 +16,16 @@ export type Decision =
   | { action: "reject" | "skip" | "keep"; why: string };
 
 export const MIN_CONFIDENCE = 0.75;
+
+/** Common degree courses the AI may pick for a university that doesn't list them yet (a new university starts with none,
+ *  so its papers used to wait for a person). Offered as "new:<name>"; scripts/ai-review.ts adds the course when it files. */
+export const STANDARD_COURSES = ["B.A.", "B.Sc", "B.Com", "BBA", "BCA", "B.Tech", "B.E.", "B.Ed", "B.Pharm", "LLB", "MBBS",
+  "M.A.", "M.Sc", "M.Com", "MBA", "MCA", "M.Tech", "M.Ed", "M.Pharm", "LLM"];
+const courseKey = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
+export function withStandard(programs: Opt[]): Opt[] {
+  const have = new Set(programs.map((p) => courseKey(p.name)));
+  return [...programs, ...STANDARD_COURSES.filter((n) => !have.has(courseKey(n))).map((n) => ({ id: `new:${n}`, name: `${n} (not listed yet)` }))];
+}
 /** "3680-BSc-Anatomy …", "6611-BBA–Business Accounting": the paper code and course a university puts in front of its file names. */
 const stripCode = (s: string) => s.replace(/^\s*\d{3,6}\s*[-–]\s*(?:[A-Za-z.]{2,6}\s*[-–]\s*)?/, "").trim() || s;
 
@@ -44,7 +54,7 @@ export function decide(k: Known, ai: AiRead, ctx: { subjectsOf: (programId: stri
   // course: one of the board's own courses
   if (k.program_id && ai.programId && k.program_id !== ai.programId) return { action: "keep", why: "course: the link and the paper point to different courses" };
   const program_id = ai.programId || k.program_id || null;
-  if (!program_id) return { action: "keep", why: "course not in this board's list" };
+  if (!program_id) return { action: "keep", why: "no course fits, not even a standard one" };
 
   // subject: the guess and the paper must name the same one
   const subjects = ctx.subjectsOf(program_id);

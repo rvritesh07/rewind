@@ -48,3 +48,11 @@ test("a paper named only by its code: the printed code settles the subject", () 
   assert.equal(decide({ program_id: "p1", subject_name: "BPAE-144" }, ai({ subject: "SOCIAL POLICIES", code: "BPAE-145" }), ctx).action, "keep");
   assert.equal(decide({ program_id: "p1", subject_name: "BPAE-144" }, ai({ subject: "SOCIAL POLICIES" }), ctx).action, "keep");
 });
+test("offers standard courses a university doesn't list yet, without doubling one it has", async () => {
+  const { withStandard } = await import("../lib/review/decide");
+  const list = withStandard([{ id: "p9", name: "B.Sc." }]);
+  assert.ok(list.some((p) => p.id === "new:B.Com"));
+  assert.ok(!list.some((p) => p.id === "new:B.Sc"));
+  const d = decide({ subject_name: "Accounting" }, ai({ programId: "new:B.Com", subject: "Accounting" }), ctx);
+  assert.equal(d.action === "publish" && d.program_id, "new:B.Com");
+});

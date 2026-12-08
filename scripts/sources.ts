@@ -6,6 +6,7 @@
 // of real board papers are retyped (mode "rebuild": questions only, their file is never stored). robots.txt is respected
 // (the crawler checks it on every page), and only real exam papers (syllabus, answer keys, notices are excluded).
 import { coreClient } from "../lib/coreDb";
+import { EXCLUDE } from "../lib/crawler/findSource";
 
 type Prog = { name: string; level?: string; match: string };
 export type Def = {
@@ -25,7 +26,6 @@ export type Def = {
   create?: { category_id: string; short_name: string; name_hi?: string; state?: string; website?: string }; // add the body when missing
 };
 
-const EXCLUDE = "(answer[ _-]?key|_AK\\.pdf|ans\\.pdf|final[ _-]?keys?|syllabus|scheme|brochure|poster|notice|circular|date[ _-]?sheet|time[ _-]?table|result|admit|prospectus|mock)";
 
 // VIT (Vellore Institute of Technology): VIT doesn't publish its papers; students keep them in public GitHub repositories.
 // CAT 1 / CAT 2 (mid-semester) and FAT (final) papers, filed under the course folder's name. The year comes from the file

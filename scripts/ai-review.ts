@@ -14,7 +14,7 @@ import type { Db } from "@/lib/coreDb";
 import { coreClient } from "../lib/coreDb";
 import { d1All, d1JobStop, d1One } from "../lib/d1";
 import { pdfLines } from "../lib/rebuild/extract";
-import { decide, type Decision, type Opt } from "../lib/review/decide";
+import { decide, withStandard, type Decision, type Opt } from "../lib/review/decide";
 import { placeWithAI } from "../lib/review/place";
 import { CLASH } from "../lib/review/crossCheck";
 import { firstPageThumb } from "../lib/crawler/pdfsplit";
@@ -45,7 +45,8 @@ const now = () => new Date().toISOString();
   if (stop) { console.log(`Not today: ${stop}`); process.exit(0); }
   // not yet looked at by the AI ("AI checked" = it looked and left it for a person)
   // a student's details that the paper contradicts are for a person to settle (app/api/upload)
-  const fresh = `status = 'review' AND (reason IS NULL OR (reason NOT LIKE 'AI checked%' AND reason NOT LIKE '${CLASH}%'))`;
+  // "course not in this board's list" (the old wording): looked at again once, now that standard courses can be added
+  const fresh = `status = 'review' AND (reason IS NULL OR reason LIKE 'AI checked: course not in this board%' OR (reason NOT LIKE 'AI checked%' AND reason NOT LIKE '${CLASH}%'))`;
   const students = await d1All<Item>(`SELECT ${COLS} FROM crawl_items WHERE ${fresh} AND uploaded_by IS NOT NULL ORDER BY created_at LIMIT ?`, [Math.min(MAX, 50)]);
   const found = await d1All<Item>(`SELECT ${COLS} FROM crawl_items WHERE ${fresh} AND uploaded_by IS NULL AND source_id IS NOT NULL ORDER BY ${process.env.SAMPLE ? "random()" : "created_at"} LIMIT ?`, [Math.max(0, MAX - students.length)]);
   const sources = new Map((await d1All<Source>("SELECT id, name, body_id, default_language, auto_create_subjects FROM crawl_sources")).map((s) => [s.id, s]));
@@ -71,7 +72,7 @@ const now = () => new Date().toISOString();
     if (content && (content.quality?.garbled || (content.quality?.score ?? 100) < 70 || /busy/i.test(it.reason || ""))) { out({ action: "left", why: "the typed copy needs a person (quality or reader busy)" }); continue; }
     if (!content && !it.file_path) { out({ action: "left", why: "no file" }); continue; }
 
-    const programs = await programsOf(bodyId);
+    const programs = withStandard(await programsOf(bodyId));
     const clues = [`Board / university: ${await bodyName(bodyId)}`, it.heading && `Heading on the website: ${it.heading}`, `Link text: ${title}`,
       g.year && `Guessed year: ${g.year}`, (g.program_name || g.program_id) && `Guessed course: ${g.program_name || programs.find((p) => p.id === g.program_id)?.name || ""}`,
       (g.subject_name || g.subject_id) && `Guessed subject: ${g.subject_name || ""}`].filter(Boolean).join("\n");
@@ -94,11 +95,11 @@ const now = () => new Date().toISOString();
     // the paper it looked like, for the "same paper?" question
     const likeId = /\/paper\/([0-9a-f-]{36})/.exec(it.reason || "")?.[1];
     const like = likeId ? await d1One<{ id: string; subject: string; year: number }>("SELECT p.id, s.name AS subject, p.year FROM papers p JOIN subjects s ON s.id = p.subject_id WHERE p.id = ?", [likeId]) : null;
-    for (const p of [g.program_id, ai.programId]) if (p) await subjectsOf(p);
+    for (const p of [g.program_id, ai.programId]) if (p && !p.startsWith("new:")) await subjectsOf(p);
     const d = decide(g, ai, { subjectsOf: (p) => (memo.get(`s:${p}`) as Opt[]) || [], canCreateSubject: content ? true : !!src?.auto_create_subjects, like, nowYear: new Date().getFullYear() });
     const aiSaw = { ai: { year: ai.year, course: programs.find((p) => p.id === ai.programId)?.name || null, subject: ai.subject, confidence: ai.confidence } };
     if (DRY) { out(d, d.action === "publish" ? { ...aiSaw, course: programs.find((p) => p.id === d.program_id)?.name } : aiSaw); continue; }
-    try { await apply(it, g, src, content, d); out(d, aiSaw); }
+    try { await apply(it, g, src, content, d, bodyId); out(d, aiSaw); }
     catch (e) { out({ action: "left", why: `could not save: ${(e as Error).message}` }); }
     await new Promise((r) => setTimeout(r, 1500)); // stay under the AI's per-minute limit
   }
@@ -106,13 +107,22 @@ const now = () => new Date().toISOString();
   process.exit(0); // open database connections would otherwise keep the job waiting
 })().catch((e) => { console.error(e); process.exit(1); });
 
-async function apply(it: Item, g: Guess, src: Source | undefined, content: PaperContent | null, d: Decision) {
+async function apply(it: Item, g: Guess, src: Source | undefined, content: PaperContent | null, d: Decision, bodyId: string) {
   const tag = (s: string) => s.slice(0, 300);
   if (d.action === "keep") { await sb.from("crawl_items").update({ reason: tag(`AI checked: ${d.why} · ${it.reason || ""}`), updated_at: now() }).eq("id", it.id); return; }
   if (d.action === "reject" || d.action === "skip") { // the file is kept, so "Undo" in the Inbox can bring it back
     await sb.from("crawl_items").update({ status: d.action === "reject" ? "rejected" : "skipped", reason: tag(`AI: ${d.why}`), updated_at: now() }).eq("id", it.id); return;
   }
   if (d.action !== "publish") return;
+  if (d.program_id.startsWith("new:")) { // a standard course the university didn't have yet: add it (or find the one another run just added)
+    const name = d.program_id.slice(4);
+    const have = await d1One<{ id: string }>("SELECT id FROM programs WHERE body_id = ? AND name = ?", [bodyId, name]);
+    const level = /^M(?!BBS)|^LLM/.test(name) ? "pg" : "ug";
+    let id = have?.id;
+    if (!id) { const r = await sb.from("programs").insert({ body_id: bodyId, name, level, sort: 50, active: true }).select("id").single(); if (r.error) throw new Error(r.error.message); id = (r.data as { id: string }).id; }
+    d = { ...d, program_id: id };
+    memo.delete(`p:${bodyId}`);
+  }
   let subject_id = d.subject_id;
   if (!subject_id) {
     const { data, error } = await sb.from("subjects").upsert({ program_id: d.program_id, name: d.subject_name }, { onConflict: "program_id,name" }).select("id").single();

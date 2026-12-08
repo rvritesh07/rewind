@@ -20,7 +20,7 @@ Answer from what is PRINTED on the paper, mainly its first page:
 - isQuestionPaper: true only for an exam question paper. False for a syllabus, notice, timetable, result, admit card, answer key, model answers, solutions, notes, a book page, or a blank or unreadable file.
 - hasAnswers: true if answers or solutions are included (answer key, worked answers, correct options marked). A choice such as "Answer not known" or "None of the above" is part of the question, not an answer.
 - year: the year of the exam as printed ("March 2019" → 2019; "Dec 2018 / Jan 2019" → 2019). Omit it if no year is printed.
-- course: the id from the list above that this paper belongs to, or "" if none fits.
+- course: the id from the list above that this paper belongs to, or "" if none fits. Pick a "(not listed yet)" course only when the paper prints that degree and no other course fits.
 - subject: the subject or paper title as printed, without the paper code.
 - code: the paper or course code as printed next to the title ("BPAE-144", "MMPC-019", "CC-5"), or "" if none.
 - confidence: 0 to 1, how sure you are that year, course and subject are all right.
