@@ -7,7 +7,7 @@ import { readRecent, readSearches, readSearchTimes, writeRecent, writeSearches }
 import type { RStore } from "@/lib/recentMerge";
 
 let started = false, timer: ReturnType<typeof setTimeout> | undefined;
-async function send(extra: { clear?: boolean } = {}): Promise<boolean> {
+async function send(extra: { clear?: boolean; drop?: string[] } = {}): Promise<boolean> {
   try {
     const tok = (await client.auth.getSession())?.data.session?.access_token; if (!tok) return false;
     const at = readSearchTimes();
@@ -24,6 +24,8 @@ async function send(extra: { clear?: boolean } = {}): Promise<boolean> {
 export function syncRecent(wait = 800) { clearTimeout(timer); timer = setTimeout(() => { send().catch(() => {}); }, wait); }
 /** "Clear history": on the account too, so the other devices drop it on their next visit. */
 export function clearRecentEverywhere() { clearTimeout(timer); send({ clear: true }).catch(() => {}); }
+/** One paper removed: off the account too, or the merge would hand it straight back. */
+export function dropRecentEverywhere(id: string) { clearTimeout(timer); send({ drop: [id] }).catch(() => {}); }
 
 export function startRecentSync() {
   if (started || typeof window === "undefined") return; started = true;

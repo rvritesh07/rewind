@@ -5,9 +5,9 @@
 // the account (lib/recentSync.ts), so what was opened on the laptop shows on the phone.
 import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
-import { clearRecent, clearSearches, readRecent, writeRecent, type Recent } from "@/lib/recent";
+import { clearRecent, clearSearches, readRecent, removeRecent, writeRecent, type Recent } from "@/lib/recent";
 import { PaperThumb } from "./ClientBits";
-import { clearRecentEverywhere } from "@/lib/recentSync";
+import { clearRecentEverywhere, dropRecentEverywhere } from "@/lib/recentSync";
 import type { Lang } from "@/lib/i18n";
 
 export function RecentStrip({ lang }: { lang: Lang }) {
@@ -20,7 +20,8 @@ export function RecentStrip({ lang }: { lang: Lang }) {
     fetch(`/api/papers/brief?ids=${all.map((r) => r.id).join(",")}`).then((r) => (r.ok ? r.json() : null)).then((d: { papers: { id: string; title: string; sub: string }[] } | null) => {
       if (!d || !live || stale.current) return;
       const fresh = new Map(d.papers.map((p) => [p.id, p]));
-      const kept = all.filter((r) => fresh.has(r.id)).map((r) => ({ ...r, ...fresh.get(r.id)! }));
+      const here = new Set(readRecent().map((r) => r.id)); // one removed while the check was on its way stays removed
+      const kept = all.filter((r) => fresh.has(r.id) && here.has(r.id)).map((r) => ({ ...r, ...fresh.get(r.id)! }));
       writeRecent(kept); setList(kept.slice(0, 4));
     }).catch(() => {});
     return () => { live = false; };
@@ -33,6 +34,8 @@ export function RecentStrip({ lang }: { lang: Lang }) {
   if (!list.length) return null;
   const hi = lang === "hi";
   const clear = () => { stale.current = true; clearRecent(); clearSearches(); setList([]); clearRecentEverywhere(); };
+  // one paper off the list: the next one kept on the device slides up into its place
+  const drop = (id: string) => { removeRecent(id); setList(readRecent().slice(0, 4)); dropRecentEverywhere(id); };
   return (
     <section className="rw-sec" aria-labelledby="recent-h"><div className="wrap">
       <div className="rw-sec-head">
@@ -41,10 +44,15 @@ export function RecentStrip({ lang }: { lang: Lang }) {
       </div>
       <ul className="rw-pgrid">
         {list.map((r, i) => (
-          <li key={r.id}><Link className="rw-pcard" href={`/paper/${r.id}`} prefetch={false}>
-            <span className="rw-pc-pic"><PaperThumb id={r.id} wide first={i < 2} fallback={<span className="rw-cv-head"><strong>{r.title.toUpperCase()}</strong></span>} /></span>
-            <span className="rw-pc-t"><b>{r.title}</b><small>{r.sub}</small></span>
-          </Link></li>))}
+          <li key={r.id}>
+            <Link className="rw-pcard" href={`/paper/${r.id}`} prefetch={false}>
+              <span className="rw-pc-pic"><PaperThumb id={r.id} wide first={i < 2} fallback={<span className="rw-cv-head"><strong>{r.title.toUpperCase()}</strong></span>} /></span>
+              <span className="rw-pc-t"><b>{r.title}</b><small>{r.sub}</small></span>
+            </Link>
+            <button type="button" className="rw-pc-x" onClick={() => drop(r.id)} aria-label={hi ? `${r.title} को हाल में देखे गए से हटाएँ` : `Remove ${r.title} from recently viewed`}>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </li>))}
       </ul>
     </div></section>);
 }

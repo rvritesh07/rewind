@@ -11,6 +11,8 @@ export function pushRecent(r: Omit<Recent, "at">) {
   changed();
 }
 export function writeRecent(list: Recent[]) { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 12))); } catch {} }
+/** One paper off the list. The account keeps its own copy, so lib/recentSync.ts has to drop it there too. */
+export function removeRecent(id: string) { writeRecent(readRecent().filter((r) => r.id !== id)); }
 export function clearRecent() { try { localStorage.removeItem(KEY); } catch {} }
 
 // Recent searches (what was typed in the search box), newest first. When each was made is kept beside them (ATKEY),
