@@ -12,9 +12,17 @@ const MAX_BYTES = 400_000; // 20 seconds at the 32 kbps the browser records at i
 const SITE_DAY = 300;
 type Ai = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 const aiOf = () => (globalThis as unknown as Record<symbol, { env?: { AI?: Ai } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.AI;
-type Hear = (ai: Ai, audio: Uint8Array, type: string) => Promise<string | undefined>;
+// What the student is almost certainly talking about. Whisper guesses a word it half-heard from the words around it,
+// so telling it the subject beforehand is what stops "sum" becoming "some" and "Q4" becoming "cue four".
+const CONTEXT = {
+  en: "A student in India asks about an exam question paper: subjects like Physics, Chemistry, Biology, Maths, Accountancy, Economics, Business Studies, History, Political Science, Computer Science and Nursing; boards and exams like CBSE, ICSE, JAC, GATE, UPSC, SSC, NEET, JEE and IGNOU; and questions by number, like Q4, Q12 or question 7.",
+  hi: "भारत का एक छात्र परीक्षा के प्रश्न पत्र के बारे में पूछ रहा है: भौतिकी, रसायन, जीवविज्ञान, गणित, अर्थशास्त्र, इतिहास, राजनीति विज्ञान जैसे विषय; CBSE, ICSE, JAC, GATE, UPSC, SSC, NEET, JEE, IGNOU जैसे बोर्ड और परीक्षाएँ; और प्रश्न संख्या जैसे Q4, Q12।",
+};
+type Hear = (ai: Ai, audio: Uint8Array, type: string, lang: "en" | "hi") => Promise<string | undefined>;
 const HEARS: [string, Hear][] = [
-  ["@cf/openai/whisper-large-v3-turbo", async (ai, a) => ((await ai.run("@cf/openai/whisper-large-v3-turbo", { audio: Buffer.from(a).toString("base64"), vad_filter: true })) as { text?: string })?.text],
+  ["@cf/openai/whisper-large-v3-turbo", async (ai, a, _t, lang) => ((await ai.run("@cf/openai/whisper-large-v3-turbo",
+    // language: a 5-second clip is too short to guess it from, and a wrong guess garbles the whole line
+    { audio: Buffer.from(a).toString("base64"), vad_filter: true, language: lang, initial_prompt: CONTEXT[lang], condition_on_previous_text: false })) as { text?: string })?.text],
   ["@cf/openai/whisper", async (ai, a) => ((await ai.run("@cf/openai/whisper", { audio: [...a] })) as { text?: string })?.text],
   ["@cf/deepgram/nova-3", async (ai, a, type) => ((await ai.run("@cf/deepgram/nova-3", { audio: { body: new Response(a).body, contentType: type }, detect_language: true, smart_format: true })) as
     { results?: { channels?: { alternatives?: { transcript?: string }[] }[] } })?.results?.channels?.[0]?.alternatives?.[0]?.transcript],
@@ -35,9 +43,10 @@ export async function POST(req: Request) {
   // a minute, but only runs when both Whispers fail, and still under the counts above. (Deepgram Flux is left out:
   // it only takes a live WebSocket stream, not a recorded clip.)
   const type = req.headers.get("content-type") || "audio/webm";
+  const lang = new URL(req.url).searchParams.get("lang") === "hi" ? "hi" : "en";
   for (const [model, run] of HEARS) {
     try {
-      const text = String((await run(ai, audio, type)) || "").replace(/\s+/g, " ").trim().slice(0, 500);
+      const text = String((await run(ai, audio, type, lang)) || "").replace(/\s+/g, " ").trim().slice(0, 500);
       return text ? NextResponse.json({ text }, { headers: { "cache-control": "no-store" } }) : no("empty", 422); // silence: no point asking the next
     } catch (e) { console.error("hear", model, (e as Error).message); }
   }
