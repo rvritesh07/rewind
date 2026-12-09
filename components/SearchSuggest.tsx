@@ -43,16 +43,22 @@ export function useSuggestions(q: string, lang: Lang): Sug[] {
  *  Arrow keys move, Enter opens the highlighted one. */
 export function SuggestList({ q, lang, open, onPick, active, setActive, list }: { q: string; lang: Lang; open: boolean; onPick: (s: Sug) => void; active: number; setActive: (i: number) => void; list: Sug[] }) {
   const anchor = useRef<HTMLSpanElement>(null);
-  const [box, setBox] = useState<{ left: number; top: number; width: number; max: number } | null>(null);
+  const [box, setBox] = useState<{ left: number; width: number; max: number; top?: number; bottom?: number } | null>(null);
   const show = open && !!q.trim() && list.length > 0;
   useLayoutEffect(() => {
     if (!show) { setBox(null); return; }
     let raf = 0;
     const place = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const f = anchor.current?.parentElement; if (!f) return; const r = f.getBoundingClientRect();
-      const vv = window.visualViewport; // on a phone the keyboard covers the bottom: end the list above it
-      const bottom = vv ? vv.offsetTop + vv.height : innerHeight;
-      setBox({ left: r.left, top: r.bottom + 8, width: r.width, max: Math.max(160, bottom - r.bottom - 20) });
+      // The phone keyboard covers the bottom of the screen, often leaving no room under the box at all. Measure the
+      // room the student can actually see (visualViewport) and, when there isn't enough below, open upwards instead —
+      // so the suggestions stay in full view and the keyboard can stay up.
+      const vv = window.visualViewport;
+      const floor = vv ? vv.offsetTop + vv.height : innerHeight;
+      const ceiling = document.querySelector(".header")?.getBoundingClientRect().bottom ?? (vv?.offsetTop ?? 0); // don't run under the header
+      const below = floor - r.bottom - 16, above = r.top - ceiling - 16;
+      if (below < 220 && above > below) setBox({ left: r.left, width: r.width, bottom: innerHeight - r.top + 8, max: Math.max(160, above) });
+      else setBox({ left: r.left, width: r.width, top: r.bottom + 8, max: Math.max(160, below) });
     }); };
     place(); addEventListener("scroll", place, { passive: true, capture: true }); addEventListener("resize", place);
     visualViewport?.addEventListener("resize", place); visualViewport?.addEventListener("scroll", place);
@@ -65,7 +71,7 @@ export function SuggestList({ q, lang, open, onPick, active, setActive, list }: 
     <>
       <span ref={anchor} hidden />
       {show && box && createPortal(
-        <ul className="sugg" role="listbox" aria-label={hi ? "सुझाव" : "Suggestions"} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.max }}>
+        <ul className={`sugg${box.bottom === undefined ? "" : " up"}`} role="listbox" aria-label={hi ? "सुझाव" : "Suggestions"} style={{ left: box.left, top: box.top, bottom: box.bottom, width: box.width, maxHeight: box.max }}>
           {list.map((s, i) => (
             <li key={s.key} id={`sugg-${i}`} role="option" aria-selected={i === active} className={i === active ? "on" : ""} onMouseDown={(e) => { e.preventDefault(); onPick(s); }} onMouseEnter={() => setActive(i)}>
               <b>{s.label}</b>
