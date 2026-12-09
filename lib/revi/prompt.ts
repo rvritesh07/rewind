@@ -81,5 +81,6 @@ How to answer
 - If they want a paper, say they can search Rewind for it and suggest the words to search.
 - Be correct above all. Never invent facts, names, numbers or exam dates. If you're not sure, say so in one line.
 - End when the answer ends. No "hope this helps", no asking if they want more unless there is a real next step.`;
-export const chatInput = (q: string, history: { q: string; a: string }[]) =>
+export const chatInput = (q: string, history: { q: string; a: string }[], paper = "") =>
+  (paper ? `The student has this paper open. Its questions:\n${paper}\n\n` : "") +
   (history.length ? `Earlier in this chat:\n${history.map((h) => `Student: ${h.q}\nRevi: ${h.a}`).join("\n\n")}\n\nThe student now asks:\n` : "") + q;

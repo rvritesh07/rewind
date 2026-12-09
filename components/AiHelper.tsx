@@ -15,7 +15,6 @@ import { buzz, sfx } from "@/lib/sound";
 import { tidySpeech } from "@/lib/speech";
 import RewardGate from "./RewardGate";
 import { useRouter } from "next/navigation";
-import { findQ } from "./revi/findQ";
 import { adDemo, demoGateOnce } from "@/lib/adDemo";
 import { REWARDS, type Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
@@ -35,7 +34,7 @@ const T = {
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
-    jumpPh: "Ask about a question, e.g. Q12 or a few words", findPh: "Ask any study question", nope: "I couldn't find that question in this paper. Try its number, like Q4.",
+    paperPh: "Ask about this paper, or anything else", findPh: "Ask any study question",
     send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Writing down what you said…", listening: "Listening…",
     micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section", pop: "Popular with students",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
@@ -53,7 +52,7 @@ const T = {
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
-    jumpPh: "किसी प्रश्न के बारे में पूछें, जैसे Q12 या कुछ शब्द", findPh: "पढ़ाई का कोई भी सवाल पूछें", nope: "यह प्रश्न इस पेपर में नहीं मिला। उसका नंबर लिखें, जैसे Q4।",
+    paperPh: "इस पेपर के बारे में पूछें, या कुछ और", findPh: "पढ़ाई का कोई भी सवाल पूछें",
     send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "आपकी बात लिख रहे हैं…", listening: "सुन रहे हैं…",
     micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
@@ -212,7 +211,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
   // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
   // yet; before any paper it's Revi's study chat (below). The mic sends a spoken question as soon as app/api/ai/hear writes it.
-  const router = useRouter(); const [msg, setMsg] = useState(""); const [miss, setMiss] = useState(false);
+  const router = useRouter(); const [msg, setMsg] = useState("");
   // quick suggestions before any paper: the papers students use Revi on most, the same for everyone (app/api/revi/popular)
   const [sugg, setSugg] = useState<{ id: string; title: string; title_hi: string }[] | null>(null);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
@@ -390,11 +389,19 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   type C = { q: string; a: string; live?: boolean; err?: string }; // err: shown under the answer (cut short, failed)
   const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
   const last = (v: Partial<C>) => setChat((c) => c.map((x, i) => (i === c.length - 1 ? { ...x, ...v } : x)));
+  // With a paper open the chat is about that paper, so its questions go along as context: "explain question 12" then
+  // means the paper's question 12. Trimmed, because this rides on every message.
+  const paperCtx = () => {
+    if (!qs?.length) return undefined;
+    let left = 4000;
+    const lines = qs.map((x) => `${x.n}. ${x.text.replace(/\s+/g, " ").slice(0, 140)}`).filter((l) => (left -= l.length + 1) > 0);
+    return `${curTitle()}\n${lines.join("\n")}`;
+  };
   const ask = async (q: string) => {
     const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));
     setChat((c) => [...c, { q, a: "", live: true }]);
     try {
-      const r = await api("/api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, history }) });
+      const r = await api("/api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, history, paper: paperCtx() }) });
       if (r.status === 401) { setMe(false); last({ live: false }); return; }
       if (!r.ok) { last({ live: false, err: r.status === 429 ? t.chatLimit : t.retry }); return; }
       const rd = r.body!.getReader(); const dec = new TextDecoder(); let md = "", at = 0;
@@ -408,10 +415,10 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     } catch { last({ live: false, err: t.retry }); }
   };
   useEffect(() => { const m = mainRef.current; if (chat.length && m) m.scrollTo({ top: m.scrollHeight, behavior: "smooth" }); }, [chat.length]);
-  // typed or spoken: on a paper it jumps to that question; otherwise it's a chat question
+  // typed or spoken: always a chat message. (It used to search the open paper for a matching question and refuse
+  // anything it couldn't match, which stopped students simply asking about the paper.)
   const submit = (text: string) => {
     const s = text.trim(); if (!s || chatLive) return;
-    if (qs?.length) { const q = findQ(qs, s); if (!q) { setMsg(s); setMiss(true); return; } setMiss(false); setMsg(""); go(q); return; }
     buzz(8); setMsg(""); void ask(s);
   };
   const msgRef = useRef(msg); msgRef.current = msg;
@@ -435,7 +442,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const canMic = typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
   const mic = async () => {
     if (rec === "on") { micCue(false); recRef.current?.stop(); return; } if (rec) return;
-    setNote(""); setMiss(false); micCue(true); // before the mic opens, so the chime isn't in the clip
+    setNote(""); micCue(true); // before the mic opens, so the chime isn't in the clip
     // the words as they're said (Chrome, Edge, Safari), started before the recorder: a phone gives the mic to whoever asks first.
     // A phone also ends it after each phrase, so it starts again (keeping what was said) until the clip stops.
     type Heard = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
@@ -443,26 +450,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
     const SR = W.SpeechRecognition || W.webkitSpeechRecognition; let sr: Rec | null = null, live = "", done = "", on = true;
     const before = msgRef.current.trim(), join = (x: string) => (before && x ? `${before} ${x}` : before || x);
-    // Phones and tablets give the mic to one listener only: recording the clip as well left the speech recognition deaf
-    // there, so no words ever showed. On a touch screen the recognition listens alone, writes as the student speaks, and
-    // stops when they go quiet (its own end of speech); the clip-to-server path is for desktops and browsers without it.
-    if (SR && matchMedia("(pointer: coarse)").matches) try {
-      const one = new SR(); one.lang = lang === "hi" ? "hi-IN" : "en-IN"; one.interimResults = true; one.continuous = false;
-      let said = "", err = "", ended = false;
-      const cap = setTimeout(() => one.stop(), 20_000);
-      one.onresult = (e) => { said = Array.from(e.results, (r) => r[0].transcript).join("").trim(); setMsg(join(said)); };
-      one.onerror = (e) => { err = e.error || "x"; };
-      one.onend = () => {
-        if (ended) return; ended = true; clearTimeout(cap); recRef.current = null;
-        if (dropRef.current) { dropRef.current = false; setMsg(before); setRec(""); return; } // Revi was closed mid-sentence
-        const l = tidySpeech(said); setMsg(join(l));
-        if (!l) setNote(/not-allowed|service-not-allowed|audio-capture/.test(err) ? t.micNo : err && err !== "no-speech" && err !== "aborted" ? t.micFail : t.micEmpty);
-        setRec("");
-      };
-      recRef.current = { stop: () => one.stop() };
-      one.start(); setRec("on"); return;
-    } catch { recRef.current = null; /* fall through to the recorded clip */ }
-    if (SR) try {
+    // Phones and tablets give the mic to one listener only, so the two can't run together. The phone's own recognition
+    // used to listen there, writing the words as they were said — but it mishears far more than Whisper does
+    // (app/api/ai/hear, which is told the subject and the language), so the clip is what a touch screen sends too.
+    // The live words are the price; the student sees "Listening…" and then "Writing…" instead.
+    if (SR && !matchMedia("(pointer: coarse)").matches) try {
       sr = new SR(); sr.lang = lang === "hi" ? "hi-IN" : "en-IN"; sr.interimResults = true; sr.continuous = true;
       sr.onresult = (e) => { live = `${done} ${Array.from(e.results, (r) => r[0].transcript).join("")}`.trim(); setMsg(join(live)); };
       sr.onend = () => { done = live; if (on) try { sr!.start(); } catch { /* already going */ } };
@@ -470,7 +462,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     } catch { sr = null; }
     let stream: MediaStream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { on = false; sr?.abort(); setNote(t.micNo); return; }
-    const mr = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); const parts: Blob[] = []; recRef.current = mr;
+    // 32 kbps lost the ends of words; 20 s at 48 kbps is ~120 KB, well under the route's limit
+    const mr = new MediaRecorder(stream, { audioBitsPerSecond: 48000 }); const parts: Blob[] = []; recRef.current = mr;
     const stop = () => { if (mr.state === "recording") mr.stop(); };
     const cap = setTimeout(stop, 20_000);
     // quiet for 1.5 s after speaking (or nothing said in 7 s) stops it; "loud" is measured against the room's own hum
@@ -496,7 +489,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       setRec("busy");
       try {
         const tok = (await client.auth.getSession())?.data.session?.access_token;
-        const r = await fetch("/api/ai/hear", { method: "POST", headers: { "content-type": blob.type, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: blob });
+        const r = await fetch(`/api/ai/hear?lang=${lang}`, { method: "POST", headers: { "content-type": blob.type, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: blob });
         const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
         // into the box, tidied, to check and send; no focus, so the phone keyboard doesn't jump up
         if (j.text) setMsg(join(tidySpeech(j.text)));
@@ -598,7 +591,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
                 {/* popular papers under the hello, in a fixed-height box of their own that scrolls inside, faded at the top and bottom:
                     the hello never moves, not while the list loads nor while the student types; it goes when a question is sent */}
-                {!up && <nav className="rv-pop" aria-label={t.pop}><b>{t.pop}</b><div className="rv-sugg rv-pop-list">{(sugg || []).map((x) => <button key={x.id} type="button" onClick={() => { close(); router.push(`/paper/${x.id}?revi=1`); }}>{lang === "hi" ? x.title_hi : x.title}</button>)}</div></nav>}
+                {/* a popular paper opens here in the chat, the same way a Recent one does — the student stays in Revi */}
+                {!up && <nav className="rv-pop" aria-label={t.pop}><b>{t.pop}</b><div className="rv-sugg rv-pop-list">{(sugg || []).map((x) => <button key={x.id} type="button" onClick={() => openItem({ id: x.id, kind: "paper", title: (lang === "hi" ? x.title_hi : x.title) || x.title, total: 0, answered: 0, updated_at: "" })}>{lang === "hi" ? x.title_hi : x.title}</button>)}</div></nav>}
               </div>}
               {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
                 <p className="rv-you">{c.q}</p>
@@ -650,8 +644,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>
             {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
-              {miss && <p className="rv-miss" role="status">{t.nope}</p>}
-              {note && !miss && <p className="rv-miss" role="status">{note}</p>}
+              {note && <p className="rv-miss" role="status">{note}</p>}
               <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>
                 {!paperId && !up && qs === null && <span className="rv-add">
                   <button type="button" className="rv-plus" aria-label={t.add} title={t.add} aria-haspopup="menu" aria-expanded={add} onClick={() => setAdd((x) => !x)}>{Plus}</button>
@@ -663,11 +656,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 </span>}
                 <span className="rv-field">
-                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setMiss(false); setNote(""); }}
+                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setNote(""); }}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-                    aria-label={qs?.length ? t.jumpPh : t.findPh} enterKeyHint="send" />
+                    aria-label={qs?.length ? t.paperPh : t.findPh} enterKeyHint="send" />
                   {/* the hint, drawn over the empty box so a long one ends in "…" (a textarea's own placeholder can't) */}
-                  {!msg && <span className="rv-ph" aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.jumpPh : t.findPh}</span>}
+                  {!msg && <span className="rv-ph" aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
                 </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
                 <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy"}>{Send}</button>

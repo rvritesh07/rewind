@@ -12,12 +12,14 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 
 export async function POST(req: Request) {
   const uid = await userOf(req); if (!uid) return fail("signin", 401);
-  const b = (await req.json().catch(() => ({}))) as { q?: unknown; history?: unknown };
+  const b = (await req.json().catch(() => ({}))) as { q?: unknown; history?: unknown; paper?: unknown };
   const q = typeof b.q === "string" ? b.q.trim() : "";
   if (!q || q.length > 1000) return fail("empty", 400);
   const history = (Array.isArray(b.history) ? b.history : []).slice(-4)
     .filter((h): h is { q: string; a: string } => typeof h?.q === "string" && typeof h?.a === "string")
     .map((h) => ({ q: h.q.slice(0, 500), a: h.a.slice(0, 1500) }));
+  // the paper open in Revi, so "explain question 12" means that paper's question 12
+  const paper = typeof b.paper === "string" ? b.paper.slice(0, 4500) : "";
   if (!streamEnabled()) return fail("off", 503);
   if (!(await allowNew(req, "answer", uid))) return fail("limit", 429);
   const enc = new TextEncoder(); let gone = false;
@@ -26,7 +28,7 @@ export async function POST(req: Request) {
     start(c) {
       const put = (t: string) => { if (gone) return; try { c.enqueue(enc.encode(t)); } catch { gone = true; } };
       after((async () => {
-        const r = await streamAnswer(STUDY_CHAT, chatInput(q, history), put, 60_000, 0.5);
+        const r = await streamAnswer(STUDY_CHAT, chatInput(q, history, paper), put, 60_000, 0.5);
         if ("error" in r) { console.error("ai chat", r.error); put(ERR); }
         try { c.close(); } catch { /* already closed */ }
       })());
