@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     start(c) {
       const put = (t: string) => { if (gone) return; try { c.enqueue(enc.encode(t)); } catch { gone = true; } };
       after((async () => {
-        const r = await streamAnswer(STUDY_CHAT, chatInput(q, history), put, 60_000);
+        const r = await streamAnswer(STUDY_CHAT, chatInput(q, history), put, 60_000, 0.5);
         if ("error" in r) { console.error("ai chat", r.error); put(ERR); }
         try { c.close(); } catch { /* already closed */ }
       })());

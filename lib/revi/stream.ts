@@ -5,7 +5,9 @@ import "server-only";
 const KEY = () => process.env.GEMINI_API_KEY || process.env.rewind_API_Key || process.env.REWIND_API_KEY;
 export const streamEnabled = () => Boolean(KEY());
 
-export async function streamAnswer(system: string, user: string, onText: (t: string) => void, budgetMs = 90_000): Promise<{ model: string; tried?: string } | { error: string; partial: boolean }> {
+/** temp: 0.3 for an answer key, where the same question should always get the same answer; chat asks for a little more
+ *  so it reads like a person talking rather than a form letter. */
+export async function streamAnswer(system: string, user: string, onText: (t: string) => void, budgetMs = 90_000, temp = 0.3): Promise<{ model: string; tried?: string } | { error: string; partial: boolean }> {
   const key = KEY(); if (!key) return { error: "no AI key set", partial: false };
   const deadline = Date.now() + budgetMs; const errs: string[] = []; let sent = false;
   for (const model of [...new Set([process.env.GEMINI_ANSWER_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"].filter(Boolean) as string[])]) {
@@ -16,7 +18,7 @@ export async function streamAnswer(system: string, user: string, onText: (t: str
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", signal: ctl.signal, cache: "no-store",
         headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 4096, thinkingConfig: /2\.5/.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: "low" } } }) });
+          generationConfig: { temperature: temp, maxOutputTokens: 4096, thinkingConfig: /2\.5/.test(model) ? { thinkingBudget: 512 } : { thinkingLevel: "low" } } }) });
       if (!r.ok || !r.body) { const j = await r.json().catch(() => ({})); errs.push(`${model}: ${j?.error?.message || `HTTP ${r.status}`}`); continue; }
       const rd = r.body.getReader(); const dec = new TextDecoder(); let buf = "", finish = "";
       for (;;) {

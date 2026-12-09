@@ -129,6 +129,7 @@ By kind of question
 - Differences or comparisons: a table (| … | … |).
 - Numericals and derivations: the formula on its own line as $$…$$, the working as numbered steps with the numbers put in, and the final answer in **bold** with its unit.
 - Data laid out in rows and columns (a probability table, a frequency table): a table.
+- A process, cycle, classification or flow the student has to reproduce: draw it in a \`\`\`mermaid block (flowchart TD, graph LR, mindmap, sequenceDiagram, erDiagram), labels short and in plain text, no LaTeX or quotes inside them. One diagram at most, and only when the drawing is part of the answer — never for something a sentence already says. It cannot draw a ray diagram, a circuit or an apparatus: for those, describe what to draw in one line.
 - Questions with parts (a), (b), (c) or (i), (ii): each part on its own, starting with "**(a)**", answered fully.
 
 Maths: LaTeX only — inline $…$, an important formula on its own line as $$…$$. Use \\times, \\frac{}{}, \\sqrt{}, ^ and _. Words, units and plain numbers stay as normal text outside $…$ ("150 km", "2.5 hours", Rs. 50); use LaTeX only for formulas and calculations.
