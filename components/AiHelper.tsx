@@ -35,7 +35,7 @@ const T = {
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     paperPh: "Ask about this paper, or anything else", findPh: "Ask any study question",
-    send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Writing down what you said…", listening: "Listening…",
+    send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Just a moment…", listening: "Listening…",
     micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section", pop: "Popular with students",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
@@ -53,7 +53,7 @@ const T = {
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
     paperPh: "इस पेपर के बारे में पूछें, या कुछ और", findPh: "पढ़ाई का कोई भी सवाल पूछें",
-    send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "आपकी बात लिख रहे हैं…", listening: "सुन रहे हैं…",
+    send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "एक पल…", listening: "सुन रहे हैं…",
     micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
@@ -660,7 +660,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
                     aria-label={qs?.length ? t.paperPh : t.findPh} enterKeyHint="send" />
                   {/* the hint, drawn over the empty box so a long one ends in "…" (a textarea's own placeholder can't) */}
-                  {!msg && <span className="rv-ph" aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
+                  {!msg && <span className={`rv-ph${rec === "busy" ? " soft" : ""}`} aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
                 </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
                 <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy"}>{Send}</button>

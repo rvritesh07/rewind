@@ -32,7 +32,11 @@ export function sfx(name: Sfx, vol = 0.35) {
   if (!b) bufs.set(name, (b = fetch(`/sfx/${name}.m4a`).then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).catch(() => null)));
   void b.then((buf) => {
     if (!buf) return;
-    const s = c.createBufferSource(), g = c.createGain(); g.gain.value = vol; s.buffer = buf;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf;
+    // The tones fade away on their own but begin at full volume, and that jump is the hard edge you hear — most of
+    // all on the mic, which is tapped twice in a row. 40 ms of fade-in rounds the start without feeling slow.
+    const t0 = c.currentTime, atk = Math.min(0.04, buf.duration / 4);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + atk);
     s.connect(g).connect(c.destination); s.start();
   });
 }
