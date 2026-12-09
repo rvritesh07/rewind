@@ -76,7 +76,7 @@ const now = () => new Date().toISOString();
     const clues = [`Board / university: ${await bodyName(bodyId)}`, it.heading && `Heading on the website: ${it.heading}`, `Link text: ${title}`,
       g.year && `Guessed year: ${g.year}`, (g.program_name || g.program_id) && `Guessed course: ${g.program_name || programs.find((p) => p.id === g.program_id)?.name || ""}`,
       (g.subject_name || g.subject_id) && `Guessed subject: ${g.subject_name || ""}`].filter(Boolean).join("\n");
-    let text: string | undefined; let pdf: Uint8Array | undefined;
+    let text: string | undefined; let page: (() => Promise<Uint8Array>) | undefined;
     if (content) { // a student's upload: the AI already typed it out; its header and first questions are enough
       text = [content.title, content.meta && JSON.stringify(content.meta), ...(content.instructions || []).slice(0, 3),
         ...content.sections.flatMap((s) => [s.title, ...s.questions.slice(0, 4).map((q) => `${q.n}. ${q.text}`)])].filter(Boolean).join("\n").slice(0, 6000);
@@ -84,10 +84,11 @@ const now = () => new Date().toISOString();
       try {
         const bytes = await readFile(sb, it.file_path!);
         try { const { lines } = await pdfLines(bytes); const first = lines.filter((l) => l.page <= 2).map((l) => l.text).join("\n"); if (first.replace(/\s/g, "").length >= 300) text = first; } catch { /* scanned: send the PDF */ }
-        if (!text) { if (bytes.length > 15 * 1024 * 1024) { out({ action: "left", why: "scanned PDF too large for the AI" }); continue; } pdf = bytes; }
+        // scanned: one picture of the first page, which is all the AI is asked to read (lib/review/place)
+        if (!text) { if (bytes.length > 60 * 1024 * 1024) { out({ action: "left", why: "scanned PDF too large to open" }); continue; } page = () => firstPageThumb(bytes, 1400); }
       } catch (e) { out({ action: "left", why: `could not open the file: ${(e as Error).message}` }); continue; }
     }
-    const ai = await placeWithAI({ clues, programs, text, pdf, page: pdf ? () => firstPageThumb(pdf!, 1400) : undefined });
+    const ai = await placeWithAI({ clues, programs, text, page });
     if ("error" in ai) {
       if (ai.quota && (process.env.AI_FREE_ONLY || /workers-ai: (HTTP 429|.*(limit|quota|neuron))/i.test(ai.error))) { console.log(`AI limits reached for today (${ai.error}); the rest next run`); break; }
       out({ action: "left", why: `AI error: ${ai.error.slice(0, 150)}` }); continue;

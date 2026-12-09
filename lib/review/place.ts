@@ -3,6 +3,8 @@ import "server-only";
 // and subject does it print? The course is picked from the board's own list, so it can't invent one. Text of the first
 // pages when the PDF has it (cheap); otherwise the PDF itself (Gemini) or its first page as a picture (Cloudflare).
 // lib/review/decide turns the answer into an action.
+// A scanned paper goes up as one picture of its first page, never the whole PDF: the paper only has to be read from
+// its first page, and a whole PDF spends the AI's free daily quota many times over for the same answer.
 import type { AiRead, Opt } from "./decide";
 
 const KEY = () => process.env.GEMINI_API_KEY || process.env.rewind_API_Key || process.env.REWIND_API_KEY;
@@ -34,9 +36,12 @@ const toRead = (o: Raw, programs: Opt[]): AiRead => {
     subject: (o.subject || "").trim() || null, code: (o.code || "").trim() || null, confidence: Math.max(0, Math.min(1, Number(o.confidence) || 0)), note: String(o.note || "").slice(0, 200) };
 };
 
+const once = <T>(f: () => Promise<T>) => { let p: Promise<T> | undefined; return () => (p ||= f()); }; // the picture is drawn at most once, however many models ask for it
+
 /** Gemini first; when its free daily quota is used up (or it fails), the same question to Cloudflare's own model
  *  (Workers AI through the data service, POST /ai/read) with the text, or a picture of the first page. */
-export async function placeWithAI(input: { clues: string; programs: Opt[]; text?: string; pdf?: Uint8Array; page?: () => Promise<Uint8Array> }, budgetMs = 60_000): Promise<AiRead | { error: string; quota?: boolean }> {
+export async function placeWithAI(input: { clues: string; programs: Opt[]; text?: string; page?: () => Promise<Uint8Array> }, budgetMs = 60_000): Promise<AiRead | { error: string; quota?: boolean }> {
+  if (input.page) input = { ...input, page: once(input.page) };
   const g = geminiOut > Date.now() ? { error: "Gemini's free quota is used up for now", quota: true } : await placeWithGemini(input, budgetMs);
   if (!("error" in g)) return g;
   if (g.quota) geminiOut = Date.now() + 3600_000; // don't ask it again for an hour
@@ -58,11 +63,11 @@ Reply with ONLY one JSON object with exactly these keys: {"isQuestionPaper": tru
   const a = j.text.indexOf("{"), b = j.text.lastIndexOf("}");
   try { return toRead(JSON.parse(j.text.slice(a, b + 1)) as Raw, input.programs); } catch { return { error: "workers-ai: answer was not JSON" }; }
 }
-async function placeWithGemini(input: { clues: string; programs: Opt[]; text?: string; pdf?: Uint8Array }, budgetMs: number): Promise<AiRead | { error: string; quota?: boolean }> {
+async function placeWithGemini(input: { clues: string; programs: Opt[]; text?: string; page?: () => Promise<Uint8Array> }, budgetMs: number): Promise<AiRead | { error: string; quota?: boolean }> {
   const key = KEY(); if (!key) return { error: "no AI key set", quota: true };
   const parts: object[] = [];
   if (input.text) parts.push({ text: `The paper's text (first pages):\n${input.text.slice(0, 12_000)}` });
-  else if (input.pdf) parts.push({ inline_data: { mime_type: "application/pdf", data: Buffer.from(input.pdf).toString("base64") } });
+  else if (input.page) parts.push({ inline_data: { mime_type: "image/jpeg", data: Buffer.from(await input.page()).toString("base64") } });
   else return { error: "nothing to read" };
   parts.push({ text: prompt(input.clues, input.programs) });
   const deadline = Date.now() + budgetMs; const errs: string[] = []; let quota = false;
