@@ -61,7 +61,7 @@ function Diagram({ code }: { code: string }) {
     return () => { live = false; };
   }, [code, id]);
   if (failed) return <pre className="md-code"><code>{code}</code></pre>; // a diagram it couldn't draw is still readable as text
-  if (!svg) return <div className="md-dia md-dia-wait" aria-hidden="true" />;
+  if (!svg) return <div className="md-dia md-dia-wait" aria-hidden="true"><i /><i /><i /></div>;
   return <div className="md-dia" role="img" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -75,7 +75,7 @@ function Blocks({ blocks, step }: { blocks: Block[]; step?: { n: number } }) {
       case "math": return st(<Math_ key={k} s={b.s} display />, k);
       case "hr": return st(<hr key={k} />, k);
       case "code": return st(b.lang === "mermaid"
-        ? (b.done ? <Diagram key={k} code={b.code} /> : <div key={k} className="md-dia md-dia-wait" aria-hidden="true" />)
+        ? (b.done ? <Diagram key={k} code={b.code} /> : <div key={k} className="md-dia md-dia-wait" aria-hidden="true"><i /><i /><i /></div>)
         : <pre key={k} className="md-code"><code>{b.code}</code></pre>, k);
       case "quote": return st(<blockquote key={k}><Lines lines={b.lines} /></blockquote>, k);
       case "table": return st(<div key={k} className="md-tbl"><table><thead><tr>{b.head.map((c, j) => <th key={j}><Inline text={c} /></th>)}</tr></thead>

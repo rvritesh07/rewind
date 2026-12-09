@@ -168,7 +168,17 @@ a.rv-btn { text-decoration: none }
 /* a diagram Revi drew, and the waiting space it leaves while the drawing library loads */
 .md-dia { margin: .5em 0 1em; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: center }
 .md-dia svg { max-width: 100%; height: auto }
-.md-dia-wait { min-height: 90px; background: var(--surface-2); border-color: transparent }
+/* while the diagram is being drawn: boxes and a joining line shimmering, so it reads as a diagram on its way */
+.md-dia-wait { min-height: 132px; display: grid; grid-template-rows: repeat(3, 1fr); justify-items: center; align-items: center; gap: 10px; padding: 16px 12px; background: var(--surface) }
+.md-dia-wait i { display: block; width: min(190px, 64%); height: 26px; border-radius: 8px; position: relative;
+  background: linear-gradient(90deg, var(--surface-2) 0 35%, color-mix(in srgb, var(--surface-2) 55%, #fff) 50%, var(--surface-2) 65% 100%) 0 0 / 280% 100%;
+  animation: diaWait 1.25s ease-in-out infinite }
+.md-dia-wait i:nth-child(2) { width: min(150px, 52%); animation-delay: .12s }
+.md-dia-wait i:nth-child(3) { width: min(170px, 58%); animation-delay: .24s }
+/* the arrow between two boxes */
+.md-dia-wait i + i::before { content: ""; position: absolute; left: 50%; top: -18px; width: 2px; height: 10px; background: var(--line) }
+@keyframes diaWait { from { background-position: 100% 0 } to { background-position: 0 0 } }
+@media (prefers-reduced-motion: reduce) { .md-dia-wait i { animation: none } }
 .md-code { margin: .3em 0 1em; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: .88rem; line-height: 1.5 }
 .md-code code { background: none; padding: 0 }
 .md-tbl { margin: .3em 0 1em; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px }
