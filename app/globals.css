@@ -1203,13 +1203,28 @@ html, body { overflow-x: clip }
 
 /* search suggestions */
 .big-search, .sky-ask { position: relative; z-index: 30 }
-.sugg { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 60; list-style: none; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -18px rgba(14,34,64,.35); text-align: left; max-height: 60vh; overflow: auto }
-.sugg li { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: var(--ink) }
-.sugg li b { font-weight: 600; font-size: .98rem } .sugg li small { font-size: .8rem; color: var(--ink-2) }
-.sugg li.on { background: var(--surface-2) }
+/* the same card as the search box above it: white, one ink edge, a hard shadow. Drawn over the page (fixed, a portal)
+   so the search card itself stays tucked behind the grass. */
+.sugg { position: fixed; z-index: 120; list-style: none; margin: 0; padding: 6px; overflow: auto; overscroll-behavior: contain;
+  background: #fff; color: #16181D; border: 1.5px solid #16181D; border-radius: 16px; text-align: left; scrollbar-width: thin;
+  box-shadow: 0 2px 0 #16181D, 0 18px 40px -18px rgba(22,24,29,.3); animation: suggIn .16s cubic-bezier(.2,.8,.2,1) both }
+@keyframes suggIn { from { opacity: 0; transform: translateY(-4px) } }
+.sugg li { display: flex; flex-direction: column; gap: 1px; padding: 9px 12px; border-radius: 10px; cursor: pointer }
+.sugg li b { font-weight: 600; font-size: .97rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+/* the count sits at the end of the second line, so the paper's name gets the whole width */
+.sugg .sg-m { display: flex; gap: 4px; font-size: .8rem; line-height: 1.35; color: #6D7079 }
+.sugg .sg-m > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sugg .sg-n { flex: none; font-style: normal; font-weight: 500; color: #16181D }
+.sugg li.on { background: color-mix(in srgb, var(--sun) 26%, #fff) }
 @media (hover: hover) {
-.sugg li:hover { background: var(--surface-2) }
+.sugg li:not(.sg-foot):hover { background: color-mix(in srgb, var(--sun) 26%, #fff) }
+.sugg .sg-foot:hover { background: none }
 }
+.sugg .sg-foot { cursor: default; align-items: flex-end; padding: 4px 10px 2px; font-size: .7rem; color: #8A8D95 }
+@media (hover: none) { .sugg .sg-foot { display: none } }
+@media (prefers-reduced-motion: reduce) { .sugg { animation: none } }
+:root[data-theme="dark"] .sugg { background: #141B2C; color: #E9EEF8; border-color: #3A4258; box-shadow: 0 2px 0 #000, 0 18px 40px -18px rgba(0,0,0,.7) }
+:root[data-theme="dark"] .sugg .sg-m { color: #9FB0CC } :root[data-theme="dark"] .sugg .sg-n { color: #E9EEF8 }
 
 /* papers list: count, popular shortcuts */
 .rcount { margin-left: auto; font-size: .88rem; font-weight: 600; color: var(--ink-2); white-space: nowrap }
@@ -1388,41 +1403,6 @@ html.admin-on body { padding-bottom: 0 !important }
 .admin .up-keep { align-self: stretch; width: auto }
 .inbox-bar, .inbox-item { min-width: 0 } .seg { min-width: 0 }
 
-/* search suggestions: a quiet "hologram" — frosted glass with a faint cool edge glow, a slow light sweep along the
-   top edge and barely-there scan lines. Floats over the page (fixed) so the search card stays behind the grass. */
-.sugg.holo { position: fixed; z-index: 120; list-style: none; margin: 0; padding: 6px; overflow: auto; overscroll-behavior: contain;
-  border-radius: 18px; color: #0e1a2c;
-  background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(236,246,255,.58)),
-    repeating-linear-gradient(0deg, rgba(120,170,255,.045) 0 1px, transparent 1px 4px);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
-  border: 1px solid rgba(255,255,255,.75);
-  box-shadow: 0 0 0 1px rgba(110,180,255,.28), 0 0 24px -6px rgba(110,190,255,.45), 0 24px 60px -24px rgba(14,40,100,.5), inset 0 1px 0 rgba(255,255,255,.9);
-  animation: holoIn .18s cubic-bezier(.2,.8,.2,1) both }
-.sugg.holo::before { content: ""; position: sticky; display: block; top: -6px; height: 1px; margin: -6px -6px 5px; background: linear-gradient(90deg, transparent, rgba(120,200,255,.9) 45%, rgba(190,160,255,.8) 55%, transparent); background-size: 200% 100%; animation: holoSweep 3.2s linear infinite; opacity: .8 }
-@keyframes holoIn { from { opacity: 0; transform: translateY(-4px) scale(.985); filter: blur(3px) } }
-@keyframes holoSweep { from { background-position: 100% 0 } to { background-position: -100% 0 } }
-.sugg.holo li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; cursor: pointer; transition: background .15s, box-shadow .15s }
-.sugg.holo .sg-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
-.sugg.holo .sg-t b { font-weight: 600; font-size: .98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.sugg.holo .sg-t small { font-size: .8rem; color: #4d5d78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.sugg.holo .sg-n { flex: none; font-style: normal; font-size: .74rem; font-weight: 600; color: #3a5a8c; padding: 2px 8px; border-radius: 99px; background: rgba(120,170,255,.14); border: 1px solid rgba(120,170,255,.25) }
-.sugg.holo li.on { background: linear-gradient(90deg, rgba(120,185,255,.20), rgba(170,150,255,.10)); box-shadow: inset 2px 0 0 rgba(90,160,255,.85) }
-@media (hover: hover) {
-.sugg.holo li:not(.sg-foot):hover { background: linear-gradient(90deg, rgba(120,185,255,.20), rgba(170,150,255,.10)); box-shadow: inset 2px 0 0 rgba(90,160,255,.85) }
-}
-.sugg.holo .sg-foot { cursor: default; justify-content: flex-end; padding: 4px 10px 2px; font-size: .7rem; color: #6a7a94; letter-spacing: .02em }
-@media (hover: hover) {
-.sugg.holo .sg-foot:hover { background: none }
-}
-@media (hover: none) { .sugg.holo .sg-foot { display: none } }
-:root[data-theme="dark"] .sugg.holo { color: #e9eef8;
-  background: linear-gradient(180deg, rgba(20,30,56,.74), rgba(14,22,44,.66)), repeating-linear-gradient(0deg, rgba(120,190,255,.05) 0 1px, transparent 1px 4px);
-  border-color: rgba(140,190,255,.22); box-shadow: 0 0 0 1px rgba(110,180,255,.18), 0 0 28px -6px rgba(90,170,255,.35), 0 24px 60px -24px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08) }
-:root[data-theme="dark"] .sugg.holo .sg-t small { color: #9fb0cc } :root[data-theme="dark"] .sugg.holo .sg-n { color: #a9c8ff } :root[data-theme="dark"] .sugg.holo .sg-foot { color: #8090ad }
-@media (prefers-reduced-motion: reduce) { .sugg.holo, .sugg.holo::before { animation: none } }
-.sugg.holo li { flex-direction: row; text-align: left }
-.sugg.holo { text-align: left; scrollbar-width: thin; background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(238,247,255,.72)), repeating-linear-gradient(0deg, rgba(120,170,255,.045) 0 1px, transparent 1px 4px) }
-:root[data-theme="dark"] .sugg.holo { background: linear-gradient(180deg, rgba(20,30,56,.84), rgba(14,22,44,.78)), repeating-linear-gradient(0deg, rgba(120,190,255,.05) 0 1px, transparent 1px 4px) }
 
 /* ===== share sheet (when the device has no share sheet of its own) ===== */
 .shs-wrap { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; background: rgba(8,14,32,.45); animation: shsfade .18s ease-out }

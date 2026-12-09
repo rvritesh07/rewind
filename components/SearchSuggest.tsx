@@ -50,10 +50,14 @@ export function SuggestList({ q, lang, open, onPick, active, setActive, list }: 
     let raf = 0;
     const place = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const f = anchor.current?.parentElement; if (!f) return; const r = f.getBoundingClientRect();
-      setBox({ left: r.left, top: r.bottom + 8, width: r.width, max: Math.max(160, innerHeight - r.bottom - 20) });
+      const vv = window.visualViewport; // on a phone the keyboard covers the bottom: end the list above it
+      const bottom = vv ? vv.offsetTop + vv.height : innerHeight;
+      setBox({ left: r.left, top: r.bottom + 8, width: r.width, max: Math.max(160, bottom - r.bottom - 20) });
     }); };
     place(); addEventListener("scroll", place, { passive: true, capture: true }); addEventListener("resize", place);
-    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", place, { capture: true }); removeEventListener("resize", place); };
+    visualViewport?.addEventListener("resize", place); visualViewport?.addEventListener("scroll", place);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", place, { capture: true }); removeEventListener("resize", place);
+      visualViewport?.removeEventListener("resize", place); visualViewport?.removeEventListener("scroll", place); };
   }, [show, list.length]);
   useEffect(() => { if (active >= 0) document.getElementById(`sugg-${active}`)?.scrollIntoView({ block: "nearest" }); }, [active]);
   const hi = lang === "hi";
@@ -61,11 +65,11 @@ export function SuggestList({ q, lang, open, onPick, active, setActive, list }: 
     <>
       <span ref={anchor} hidden />
       {show && box && createPortal(
-        <ul className="sugg holo" role="listbox" aria-label={hi ? "सुझाव" : "Suggestions"} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.max }}>
+        <ul className="sugg" role="listbox" aria-label={hi ? "सुझाव" : "Suggestions"} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.max }}>
           {list.map((s, i) => (
             <li key={s.key} id={`sugg-${i}`} role="option" aria-selected={i === active} className={i === active ? "on" : ""} onMouseDown={(e) => { e.preventDefault(); onPick(s); }} onMouseEnter={() => setActive(i)}>
-              <span className="sg-t"><b>{s.label}</b><small>{s.sub}</small></span>
-              <em className="sg-n">{hi ? `${s.n} पेपर` : `${s.n} paper${s.n === 1 ? "" : "s"}`}</em>
+              <b>{s.label}</b>
+              <span className="sg-m"><span>{s.sub}</span><em className="sg-n">· {hi ? `${s.n} पेपर` : `${s.n} paper${s.n === 1 ? "" : "s"}`}</em></span>
             </li>))}
           <li className="sg-foot" aria-hidden="true">{hi ? "↑↓ चुनें · Enter खोलें" : "↑↓ to move · Enter to open"}</li>
         </ul>, document.body)}
