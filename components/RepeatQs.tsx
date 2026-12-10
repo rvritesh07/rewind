@@ -17,13 +17,15 @@ export default function RepeatQs({ subject, paper, years, hi }: { subject: strin
   const r = pickRepeats(shard, paper);
   const head = <h2 className="rw-h-sm">{hi ? "बार-बार आने वाले सवाल" : "Questions that keep coming back"}</h2>;
   if (r.kind === "few") {
+    // three different dead ends, and saying which one it is keeps the page honest: the years were compared and nothing
+    // came back; the papers are here but haven't been read question by question; or there is only one year to compare.
     const n = years.length, list = years.join(", ");
-    return (
-      <section className="rpq rpq-few">{head}
-        <p>{n >= 3
-          ? (hi ? "इस विषय के पेपर अभी सवाल-दर-सवाल पढ़े नहीं गए हैं। पढ़े जाते ही बार-बार पूछे गए सवाल यहाँ दिखेंगे।" : "This subject's papers haven't been read question by question yet. The questions asked again and again will show here once they are.")
-          : (hi ? `अभी इस पेपर के ${n} साल हैं (${list})। तीन या ज़्यादा साल होने पर बार-बार पूछे गए सवाल यहाँ दिखेंगे।` : `We have ${n} ${n === 1 ? "year" : "years"} of this paper so far (${list}). With three or more, the questions asked again and again show here.`)}</p>
-      </section>);
+    const why = r.years.length >= 2
+      ? (hi ? `${r.years[0]}–${r.years[r.years.length - 1]} के पेपर मिलाकर देखे गए — अभी तक कोई सवाल एक से ज़्यादा साल में नहीं मिला।` : `We compared the ${r.years[0]}–${r.years[r.years.length - 1]} papers and no question has come back in more than one year yet.`)
+      : n >= 2
+        ? (hi ? `इस विषय के पेपर (${list}) अभी सवाल-दर-सवाल पढ़े नहीं गए हैं। पढ़े जाते ही बार-बार पूछे गए सवाल यहाँ दिखेंगे।` : `This subject's papers (${list}) haven't been read question by question yet. The questions asked again and again will show here once they are.`)
+        : (hi ? `अभी इस पेपर का ${n} साल है${list ? ` (${list})` : ""}। दो या ज़्यादा साल होने पर बार-बार पूछे गए सवाल यहाँ दिखेंगे।` : `We have ${n} ${n === 1 ? "year" : "years"} of this paper so far${list ? ` (${list})` : ""}. With two or more, the questions asked again and again show here.`);
+    return <section className="rpq rpq-few">{head}<p>{why}</p></section>;
   }
   const href = (i: number) => { const q = shard!.q[i]; return `/paper/${shard!.papers[q[0]][0]}${q[1] ? `#q${q[1]}` : ""}`; };
   return (

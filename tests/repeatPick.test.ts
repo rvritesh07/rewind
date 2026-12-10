@@ -17,9 +17,16 @@ test("three or more years: repeats listed, this paper's first, in its own wordin
   assert.deepEqual(r.items[0].years, [2022, 2023, 2024]);
 });
 
-test("two years back to back are shown as a pair; two far apart, or one, say there's too little", () => {
+test("any two years are shown as a pair, next to each other or not; one year, or no file, says there's too little", () => {
   assert.equal(pickRepeats(shard([2025, 2026], [[0, 2]]), "p0").kind, "pair");
-  assert.equal(pickRepeats(shard([2019, 2026], [[0, 2]]), "p0").kind, "few");
+  assert.equal(pickRepeats(shard([2024, 2026], [[0, 2]]), "p0").kind, "pair"); // a gap year doesn't undo a repeat
+  assert.equal(pickRepeats(shard([2015, 2026], [[0, 2]]), "p0").kind, "pair");
   assert.equal(pickRepeats(shard([2026], []), "p0").kind, "few");
   assert.equal(pickRepeats(null, "p0").kind, "few");
+});
+
+test("two years but nothing actually repeated still says there's too little, and keeps the years it looked at", () => {
+  const r = pickRepeats(shard([2024, 2026], []), "p0");
+  assert.equal(r.kind, "few");
+  assert.deepEqual(r.years, [2024, 2026]);
 });
