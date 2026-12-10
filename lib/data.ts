@@ -71,12 +71,16 @@ const cachedStamp = unstable_cache(async () => {
   const st = await fromD1<{ n: number; newest: string | null; cat?: number }>("stamp"); if (st) return `${st.n}-${st.newest ?? ""}-${st.cat ?? ""}`;
   throw new Error("D1 stamp unavailable"); // not cached: asked again next time
 }, ["catalog-stamp"], { revalidate: 10_800, tags: ["catalog"] });
-// The quick check: one number the database moves whenever the catalog changes (d1/schema.sql catalog_version). One read,
-// every 5 minutes, so new papers reach lists and search within ~5 minutes. Until that table exists, the old 3-hour check.
+// The quick check: one number the database moves whenever the catalog changes (d1/schema.sql catalog_version). One read.
+// Until that table exists, the old 3-hour check.
+// Every new number is a new key for the whole paper list and the facets built from it (cachedIndex, facetsPacked), so
+// each change makes the next visitor wait while all ~19k papers are read from D1 again. The crawler and the AI reviewer
+// publish papers all day, so at 5 minutes that rebuild ran about twelve times an hour and the site crawled. Half an
+// hour caps it at two: new papers reach lists and search up to ~30 minutes later, which no student will notice.
 const quickStamp = unstable_cache(async () => {
   const r = await d1One<{ v: number }>("SELECT v FROM catalog_version WHERE id = 1").catch(() => null);
   return r ? `v${r.v}` : null;
-}, ["catalog-version"], { revalidate: 300, tags: ["catalog"] });
+}, ["catalog-version"], { revalidate: 1800, tags: ["catalog"] });
 const catalogStamp = async () => (await quickStamp().catch(() => null)) ?? cachedStamp();
 let lastFacets: PackedFacets | null = null; // the last catalog this server built, for when D1 can't answer
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
