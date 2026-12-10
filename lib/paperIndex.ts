@@ -15,11 +15,15 @@ type Fetch = <T>(fn: string, args?: Record<string, unknown>, ms?: number) => Pro
 async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<string, string>; names?: Names }> {
   const p: Packed = { v: 1, subs: [], vars: [], langs: [], ids: [], rows: [] }; const ix = new Map<string[], Map<string, number>>();
   const at = (list: string[], k: string) => { const m = ix.get(list) || ix.set(list, new Map()).get(list)!; let i = m.get(k); if (i === undefined) { i = list.length; list.push(k); m.set(k, i); } return i; };
-  for (let from = 0; from < 500_000; from += 5000) {
-    const page = await fromD1<{ id: string; subject_id: string; year: number; variant: string; language: string; memory_based: number; f: number; c: number }[]>("paper_index", { from }, 15000);
+  // asked for by the last id of the page before, not by a count to skip: OFFSET made the database read every earlier
+  // row again on every page, which was the most expensive read it does all day
+  // "from" goes along with it so that a data service not yet deployed with "after" still pages correctly
+  for (let after = "", from = 0, guard = 0; guard < 100; guard++, from += 5000) {
+    const page = await fromD1<{ id: string; subject_id: string; year: number; variant: string; language: string; memory_based: number; f: number; c: number }[]>("paper_index", { after, from }, 15000);
     if (!page) throw new Error("paper index unavailable");
     for (const r of page) { p.ids.push(r.id); p.rows.push(at(p.subs, r.subject_id), r.year, at(p.vars, r.variant), at(p.langs, r.language), r.memory_based ? 1 : 0, (r.f ? 1 : 0) | (r.c ? 2 : 0)); }
     if (page.length < 5000) break;
+    after = page[page.length - 1].id;
   }
   // the names of every switched-on category, board, class and subject: ~2k small rows, read with the list (one round trip)
   const got = await d1Batch([
