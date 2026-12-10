@@ -51,7 +51,7 @@ function HomeHero({ lang, chips }: { lang: Lang; chips: React.ReactNode }) {
           {chips}
           <Suspense fallback={<span className="rw-sources" aria-hidden="true" />}><Sources hi={hi} /></Suspense>
         </div>
-        <Suspense fallback={<div className="rw-covers" aria-hidden="true" />}><Covers lang={lang} /></Suspense>
+        <Suspense fallback={<CoversHold />}><Covers lang={lang} /></Suspense>
       </div>
     </section>
   );
@@ -106,6 +106,13 @@ async function Covers({ lang }: { lang: Lang }) {
       })}
     </nav>);
 }
+// the card shapes while the newest papers are being fetched: the first load after a deploy has to fill the cache
+// again, and an empty panel for those seconds reads as a page that failed rather than one still coming
+const CoversHold = () => (
+  <div className="rw-covers" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map((i) => <span key={i} className="rw-cover rw-cover-hold"><span className="rw-cv-top" /><span className="rw-cv-pic" /><span className="rw-cv-t" /></span>)}
+  </div>
+);
 const ChipsHold = () => <nav className="sky-quick" aria-hidden="true"><span className="sky-hold-chip" /><span className="sky-hold-chip" /><span className="sky-hold-chip" /></nav>;
 
 // quick links under the search box: the classes students open most (downloads), or, until there are any, the classes

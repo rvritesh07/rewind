@@ -61,6 +61,15 @@ jobs:
           if [ -n "$K" ]; then printf '%s' "$K" | npx wrangler secret put DATA_SYNC_KEY 2>&1 | tail -2 | tee -a /tmp/site.log; else echo "no DATA_SYNC_KEY in GitHub" | tee -a /tmp/site.log; fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
           for n in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET NTFY_TOPIC; do v=$(printf '%s' "${!n}" | tr -d '[:space:]'); if [ -n "$v" ]; then echo "::add-mask::$v"; printf '%s' "$v" | npx wrangler secret put "$n" 2>&1 | tail -1; echo "$n length: ${#v}" | tee -a /tmp/site.log; if [ "$n" = RAZORPAY_KEY_ID ]; then echo "razorpay mode: ${v:4:4}" | tee -a /tmp/site.log; fi; fi; done
+      # A deploy empties the site's own cache, so the first visitor after one pays for the home page's newest-papers
+      # query (and the finder's): that was ~8 s of empty hero. The deploy waits for it instead, twice, because the
+      # first request through a cold Worker is the one that fills the cache.
+      - name: Warm the home and finder pages, so no student pays for the first load
+        continue-on-error: true
+        run: |
+          for i in 1 2; do
+            for p in / /papers; do echo "warm $i $p $(curl -s -o /dev/null -w '%{http_code} %{time_total}s' --max-time 60 "https://rewindpyq.com$p")" | tee -a /tmp/site.log; done
+          done
       - name: Report (pages answering, and the build log) to the site-cf-out branch
         if: always()
         run: |
