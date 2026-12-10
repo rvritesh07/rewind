@@ -39,6 +39,9 @@ CREATE INDEX IF NOT EXISTS papers_uploader ON papers(uploaded_by, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_uploader ON crawl_items(uploaded_by, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
+-- the crawler takes a source's next links in id order ("after the last one I took", lib/crawler/run.ts): with id in the
+-- index the database seeks straight to that point instead of reading the source's whole queue to sort it
+CREATE INDEX IF NOT EXISTS crawl_items_pick ON crawl_items(source_id, status, id);
 CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
 CREATE INDEX IF NOT EXISTS requests_status ON paper_requests(status, created_at);
 CREATE INDEX IF NOT EXISTS requests_user ON paper_requests(user_id, created_at);

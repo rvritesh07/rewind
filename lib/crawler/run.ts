@@ -166,22 +166,29 @@ export async function runCrawl(sb: Db, opts: RunOptions = {}): Promise<RunSummar
   // each source's items come straight off its (source_id, status) index — a handful of rows read, never the whole queue
   const SEL = "id,source_id,url,entry,link_text,row_text,heading,reason,suggested";
   let active = opts.sourceId ? [opts.sourceId].filter((x) => byId.has(x)) : [...byId.keys()];
-  const tried = new Set<string>(); const triedBy = new Map<string, number>();
+  const tried = new Set<string>();
+  // How far down each source's queue this run has already got. Without it every turn asked for the head of the queue
+  // again and threw away what it had already handled, so one long run read the same rows over and over — the database's
+  // heaviest read after the paper list (346M rows a day). Asking for "after the last one I took" reads each row once.
+  const after = new Map<string, string>();
   while (Date.now() < deadline - minReserve && n < maxItems && active.length) {
     if (await overBudget()) break;
     const per = await Promise.all(active.map(async (sid) => {
-      const lim = Math.min(2 + (triedBy.get(sid) || 0), 40);
+      // in id order from where this source left off, so a row is never handed out twice in one run
+      const last = after.get(sid);
+      let q = sb.from("crawl_items").select(SEL).eq("status", "new").eq("source_id", sid).order("id").limit(4);
+      if (last) q = q.gt("id", last);
       // AI used up: keep going with papers that have a text layer; the ones that need AI wait for the reset
-      let q = sb.from("crawl_items").select(SEL).eq("status", "new").eq("source_id", sid).limit(lim);
       if (aiOut) q = q.or('reason.is.null,reason.not.like."Waiting: AI*"');
       const { data } = await q; const got = (data || []) as Item[];
       const fresh = got.filter((x) => !tried.has(x.id)).slice(0, 2);
+      if (fresh.length) after.set(sid, fresh[fresh.length - 1].id); // the ones past these stay for the next turn
       return { sid, fresh, done: !fresh.length }; // nothing new left here this run (or only items that already had their turn)
     }));
     active = per.filter((x) => !x.done).map((x) => x.sid);
     const batch: Item[] = []; for (let i = 0; i < 2; i++) for (const x of per) if (x.fresh[i]) batch.push(x.fresh[i]);
     if (!batch.length) break;
-    batch.forEach((x) => { tried.add(x.id); triedBy.set(x.source_id, (triedBy.get(x.source_id) || 0) + 1); });
+    batch.forEach((x) => tried.add(x.id));
     const queue = [...(batch as Item[])];
     const worker = async () => {
       for (;;) {
