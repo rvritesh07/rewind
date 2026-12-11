@@ -220,26 +220,27 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
 
   if (user && mode !== "reset" && mode !== "change") return (
     <main className="wrap rw-page ac-pg">
-      {/* the student on a strip of sky, like the other pages' heads; the numbers sit on its lower edge */}
+      {/* same shape as the menu's profile row: one bordered card, picture, name, email, with the numbers on hairlines below */}
       <section className="ac-hero">
-        <span className={`ac-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
-        <div className="ac-id">
-          {editing ? (
-            <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
-              <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
-          ) : (
-            <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
-          )}
-          <p className="ac-mail">{user.email}</p>
-          {(plus || since) && <p className="ac-tags">{plus && <span className="plus-chip">Plus</span>}{since && <span className="ac-tag">{t.member(since)}</span>}</p>}
+        <div className="ac-top">
+          <span className={`ac-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
+          <div className="ac-id">
+            {editing ? (
+              <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
+                <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
+            ) : (
+              <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button>{plus && <span className="plus-chip">Plus</span>}</h1>
+            )}
+            <p className="ac-mail">{user.email}</p>
+          </div>
+        </div>
+        <div className="rw-stats ac-stats">
+          <Link className="rw-card" href="/saved"><b>{saved.ready ? saved.ids.length : "–"}</b><span>{t.savedN}</span></Link>
+          <Link className="rw-card" href="/leaderboard"><b>{ups === null ? "–" : ups.length}</b><span>{t.sharedN}</span></Link>
+          <Link className="rw-card" href="/request"><b>{reqs.length}</b><span>{t.askedN}</span></Link>
         </div>
       </section>
-
-      <div className="rw-stats ac-stats">
-        <Link className="rw-card" href="/saved"><b>{saved.ready ? saved.ids.length : "–"}</b><span>{t.savedN}</span></Link>
-        <Link className="rw-card" href="/leaderboard"><b>{ups === null ? "–" : ups.length}</b><span>{t.sharedN}</span></Link>
-        <Link className="rw-card" href="/request"><b>{reqs.length}</b><span>{t.askedN}</span></Link>
-      </div>
+      {since && <p className="ac-since">{t.member(since)}</p>}
       {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
 
       <div className="ac-cols"><div className="ac-main">

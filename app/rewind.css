@@ -845,23 +845,28 @@ html[data-theme="dark"] .ac-pg .ac-st.on { color: #FFD43B; background: color-mix
 @media (max-width: 959px) { .ac-cols { gap: 16px } .ac-main, .ac-aside { display: contents } .ac-pg .ac-danger { order: 9 } }
 /* the head: the same quiet white card as everything else on this page. (It was a photograph of the sky, then a block
    of brand yellow — both shouted on a page that is otherwise cream, white cards and hairlines.) */
-.ac-pg .ac-hero { display: flex; align-items: center; gap: clamp(16px, 3vw, 24px); padding: clamp(20px, 3vw, 28px); border-radius: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line) }
-.ac-pg .ac-hero .ac-av { flex: none; width: clamp(66px, 8vw, 84px); height: clamp(66px, 8vw, 84px); background: var(--surface-2); color: var(--ink); font: 600 clamp(26px, 3vw, 34px) var(--f-body); box-shadow: none }
-.ac-pg .ac-hero .ac-av.plus { padding: 3px; border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box }
+.ac-pg .ac-hero { border-radius: 14px; overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--line) }
+.ac-pg .ac-top { display: flex; align-items: center; gap: 14px; padding: 16px }
+.ac-pg .ac-hero .ac-av { flex: none; width: 56px; height: 56px; background: var(--brand); color: #fff; font: 600 22px var(--f-body); box-shadow: none }
+.ac-pg .ac-hero .ac-av.plus { padding: 3px; border: 2px solid transparent; color: var(--ink); background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box }
 .ac-pg .ac-hero .ac-av.plus img { border-radius: 999px }
 .ac-pg .ac-hero .ac-id { flex: 1; min-width: 0 }
-.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 4px; margin: 0; font: 600 clamp(22px, 2.6vw, 28px)/1.15 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
+.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 2px; margin: 0; font: 600 20px/1.25 var(--f-body); letter-spacing: -.015em; color: var(--ink) }
 .ac-pg .ac-hero .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ac-pg .ac-hero .ac-pen { flex: none; color: var(--ink-3) }
 .ac-pg .ac-hero .ac-pen:hover { background: var(--surface-2); color: var(--ink) }
-html[data-ui="sky"] .ac-pg .ac-hero .ac-mail { margin-top: 4px; font-size: 14.5px; color: var(--ink-2) }
-.ac-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px }
-.ac-tags .plus-chip { margin-left: 0 }
-.ac-tag { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font: 500 12px/1.4 var(--f-body); color: var(--ink-2) }
+.ac-pg .ac-hero .ac-mail { margin: 3px 0 0; font-size: 14px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ac-since { margin: 10px 0 0; font-size: 13px; color: var(--ink-3) }
 
 .ac-pg .ac-hero .ac-edit { max-width: 460px }
 .ac-pg .ac-hero .ac-edit input { border-color: var(--ink-3); background: var(--surface); color: var(--ink) }
-.ac-pg .ac-stats { margin-top: 16px }
+/* the numbers ride on the card's lower edge, split by the same hairline */
+.ac-pg .ac-stats { gap: 0; border-top: 1px solid var(--line) }
+.ac-pg .ac-stats > * { padding: 14px 16px; border: 0; border-radius: 0; background: none }
+.ac-pg .ac-stats > * + * { border-left: 1px solid var(--line) }
+.ac-pg .ac-stats :is(a, button).rw-card:hover { transform: none; box-shadow: none; background: var(--surface-2) }
+.ac-pg .ac-stats b { font-size: 19px }
+.ac-pg .ac-stats span { margin-top: 2px; font-size: 12.5px }
 
 .ac-pg .ac-msg { margin: 16px 0 0 }
 .ac-pg .ac-cols { margin-top: 24px }
@@ -869,7 +874,11 @@ html[data-ui="sky"] .ac-pg .ac-hero .ac-mail { margin-top: 4px; font-size: 14.5p
 .ac-pg .ac-hero .skl { background: var(--surface-2) }
 .ac-pg .ac-sk { min-height: 62px } .ac-pg .ac-sk.tall { min-height: 220px }
 @media (max-width: 640px) {
-  .ac-pg .ac-hero { padding: 18px }
+  .ac-pg .ac-top { padding: 14px; gap: 12px }
+  .ac-pg .ac-hero .ac-av { width: 48px; height: 48px; font-size: 19px }
+  .ac-pg .ac-hero h1 { font-size: 18px }
+  .ac-pg .ac-stats > * { padding: 12px 10px }
+  .ac-pg .ac-stats b { font-size: 17px }
   .ac-pg .ac-cols { margin-top: 16px }
 }
 

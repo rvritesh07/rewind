@@ -18,11 +18,13 @@ export function parseMe(v?: string): Me | null {
 export default function AccountSkeleton({ me }: { me?: Me | null }) {
   return (
     <main className="wrap rw-page ac-pg" role="status" aria-busy="true" aria-label="Loading">
-      <section className="ac-hero ac-hero-sky">
-        <span className="ac-av">{me?.a ? <img src={me.a} alt="" referrerPolicy="no-referrer" /> : (me?.i || "").toUpperCase()}</span>
-        <div className="ac-id"><Bar w={190} h={28} r={8} /><Bar w={150} h={14} style={{ marginTop: 12 }} /></div>
+      <section className="ac-hero">
+        <div className="ac-top">
+          <span className="ac-av">{me?.a ? <img src={me.a} alt="" referrerPolicy="no-referrer" /> : (me?.i || "").toUpperCase()}</span>
+          <div className="ac-id"><Bar w={170} h={22} r={8} /><Bar w={150} h={14} style={{ marginTop: 10 }} /></div>
+        </div>
+        <div className="rw-stats ac-stats">{[0, 1, 2].map((k) => <div key={k} className="rw-card"><Bar w={36} h={22} /><Bar w="70%" h={12} style={{ marginTop: 8 }} /></div>)}</div>
       </section>
-      <div className="rw-stats ac-stats">{[0, 1, 2].map((k) => <div key={k} className="rw-card"><Bar w={36} h={26} /><Bar w="70%" h={12} style={{ marginTop: 10 }} /></div>)}</div>
       <div className="ac-cols">
         <div className="ac-main"><div className="ac-card ac-sk" /><div className="ac-card ac-sk" /></div>
         <div className="ac-aside"><div className="ac-card ac-sk tall" /><div className="ac-card ac-sk tall" /></div>
