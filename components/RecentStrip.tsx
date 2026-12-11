@@ -35,7 +35,7 @@ export function RecentStrip({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   const clear = () => { stale.current = true; clearRecent(); clearSearches(); setList([]); clearRecentEverywhere(); };
   // one paper off the list: the next one kept on the device slides up into its place
-  const drop = (id: string) => { removeRecent(id); setList(readRecent().slice(0, 4)); dropRecentEverywhere(id); };
+  const drop = (id: string) => { removeRecent(id); setList(readRecent().slice(0, 4)); dropRecentEverywhere(); };
   return (
     <section className="rw-sec" aria-labelledby="recent-h"><div className="wrap">
       <div className="rw-sec-head">
