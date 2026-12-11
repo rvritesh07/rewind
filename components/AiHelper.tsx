@@ -14,7 +14,6 @@ import "./revi/revi.css";
 import { buzz, sfx } from "@/lib/sound";
 import { tidySpeech } from "@/lib/speech";
 import RewardGate from "./RewardGate";
-import { useRouter } from "next/navigation";
 import { adDemo, demoGateOnce } from "@/lib/adDemo";
 import { REWARDS, type Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
@@ -41,7 +40,7 @@ const T = {
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
-    add: "Add a paper", findP: (s: string) => `Find papers for “${s}”`, chatLimit: "That's all the questions for today. Come back tomorrow.",
+    add: "Add a paper", chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
@@ -59,7 +58,7 @@ const T = {
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
-    add: "पेपर जोड़ें", findP: (s: string) => `“${s}” के पेपर खोजें`, chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
+    add: "पेपर जोड़ें", chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
@@ -211,7 +210,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const sheetRef = useRef<HTMLElement>(null); const mainRef = useRef<HTMLDivElement>(null);
   // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
   // yet; before any paper it's Revi's study chat (below). The mic sends a spoken question as soon as app/api/ai/hear writes it.
-  const router = useRouter(); const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState("");
   // quick suggestions before any paper: the papers students use Revi on most, the same for everyone (app/api/revi/popular)
   const [sugg, setSugg] = useState<{ id: string; title: string; title_hi: string }[] | null>(null);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
@@ -599,7 +598,6 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 <div className={`rv-ans${c.live ? " live" : ""}`} aria-live={c.live ? "polite" : undefined}>
                   {c.a ? <Md text={c.a} /> : c.live && <p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p>}
                   {c.err && <p className="rv-err">{c.err}</p>}
-                  {!c.live && <div className="rv-acts"><button type="button" onClick={() => { close(); router.push(`/papers?q=${encodeURIComponent(c.q)}`); }}>{t.findP(c.q.length > 40 ? `${c.q.slice(0, 40)}…` : c.q)}</button></div>}
                 </div>
               </li>)}</ol>}
 
