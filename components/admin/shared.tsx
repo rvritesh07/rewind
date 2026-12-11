@@ -8,6 +8,14 @@ export type Body = { id: string; category_id: string; kind: string; name: string
 export type Program = { id: string; body_id: string; name: string; name_hi: string | null; level: string | null; sort: number; active: boolean };
 export type Subject = { id: string; program_id: string; name: string; code: string | null; name_hi: string | null; sort: number; active: boolean };
 
+// A count in D1 reads every row it counts, and the crawler's list runs to hundreds of thousands. The admin's badges
+// only need to say "a few" or "lots", so they stop at 500 and show "500+".
+// shortcut: a status list pages to 500 items (50 pages), upgrade when a queue is really worked past that
+export const CAP = 500;
+export const capLabel = (n: number) => (n > CAP ? `${CAP}+` : n.toLocaleString("en-IN"));
+/** rows up to CAP + 1, so the caller can tell "exactly n" from "more than CAP" */
+export const capCount = async (q: { limit: (n: number) => PromiseLike<{ data: unknown[] | null }> }) => ((await q.limit(CAP + 1)).data || []).length;
+
 export const KINDS = ["board", "university", "exam", "recruiter", "other"];
 export const LEVELS = ["school", "diploma", "ug", "pg", "phd", "entrance", "recruitment", "other"];
 

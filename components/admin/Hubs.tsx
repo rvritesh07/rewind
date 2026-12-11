@@ -5,6 +5,7 @@
 // - Catalog: boards & courses, categories, year notes, import
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db/client";
+import { capCount, capLabel } from "./shared";
 import { client } from "@/lib/authClient";
 import { Inbox } from "./Crawler";
 import ToSplit from "./ToSplit";
@@ -19,7 +20,7 @@ import { Categories, Importer, Notes, Uploader } from "./Sections";
 
 const Seg = <K extends string>({ list, value, set, label }: { list: readonly (readonly [K, string, number?])[]; value: K; set: (k: K) => void; label: string }) => (
   <div className="seg2" role="tablist" aria-label={label}>
-    {list.map(([k, l, n]) => <button key={k} role="tab" aria-selected={value === k} onClick={() => set(k)}>{l}{n !== undefined && <em>{n}</em>}</button>)}
+    {list.map(([k, l, n]) => <button key={k} role="tab" aria-selected={value === k} onClick={() => set(k)}>{l}{n !== undefined && <em>{capLabel(n)}</em>}</button>)}
   </div>
 );
 // the view inside a hub lives in the address (?view=…), so refresh and links keep it
@@ -39,12 +40,12 @@ export function InboxHub({ role }: { role: string }) {
     const count = async () => {
       const sb = client; const tok = (await sb.auth.getSession())?.data.session?.access_token || "";
       const [a, b, c, d] = await Promise.all([
-        db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
-        db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "split"),
-        db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "error"),
+        capCount(db.from("crawl_items").select("id").eq("status", "review")),
+        capCount(db.from("crawl_items").select("id").eq("status", "split")),
+        capCount(db.from("crawl_items").select("id").eq("status", "error")),
         fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${tok}` }, cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
       ]);
-      setN({ check: a.count || 0, split: b.count || 0, failed: c.count || 0, requests: (d as { count?: number }).count || 0 });
+      setN({ check: a, split: b, failed: c, requests: (d as { count?: number }).count || 0 });
     };
     count(); addEventListener("rw:inbox", count); return () => removeEventListener("rw:inbox", count);
   }, []);

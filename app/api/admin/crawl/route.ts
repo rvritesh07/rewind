@@ -7,6 +7,15 @@ import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
 import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText, storedThumb } from "@/lib/crawler/pdfsplit";
 import { aglasemDoc, aglasemList, contentToPaper, imageSheet, imagesStage, imagesToPaper, selfstudysFetch, storedToPaper } from "@/lib/crawler/imagedoc";
+import { unstable_cache } from "next/cache";
+
+// Every source's counts in one query. It walks the whole crawl list, so it is kept for two minutes: the Sources tab is
+// opened again and again while the team works, and the numbers only have to be roughly current.
+const sourceCounts = unstable_cache(async () => {
+  const rows = await d1All<{ s: string; st: string; n: number }>("SELECT source_id s, status st, COUNT(*) n FROM crawl_items WHERE source_id IS NOT NULL GROUP BY source_id, status");
+  const c: Record<string, Record<string, number>> = {}; for (const r of rows) (c[r.s] ||= {})[r.st] = r.n;
+  return c;
+}, ["crawl-source-counts-v1"], { revalidate: 120 });
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -60,9 +69,7 @@ export async function POST(req: Request) {
   }
   // Auto-fetch table: every source's counts in one query (it used to be 4 requests per source, one after another)
   if (body.action === "counts") { try {
-    const rows = await d1All<{ s: string; st: string; n: number }>("SELECT source_id s, status st, COUNT(*) n FROM crawl_items WHERE source_id IS NOT NULL GROUP BY source_id, status");
-    const c: Record<string, Record<string, number>> = {}; for (const r of rows) (c[r.s] ||= {})[r.st] = r.n;
-    return NextResponse.json({ counts: c });
+    return NextResponse.json({ counts: await sourceCounts() });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)

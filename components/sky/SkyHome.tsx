@@ -26,18 +26,19 @@ import { listPaths } from "@/lib/listPath";
 
 // The home page: a yellow panel (the logo's colour) with the headline, search and quick links, the newest papers rising
 // from its foot, then the step-by-step finder, recently viewed, and the upload and leaderboard panes. The headline and search need no data, so they are sent at once; the
-// count, sources, covers, quick links and everything below stream in after (each with a placeholder of the same size).
+// count, sources, quick links and everything below stream in after (each with a placeholder of the same size). The
+// covers are kept for a day, so they are read before the page is sent: no empty card shapes, no second entrance.
 export default async function SkyHome() {
   const lang = await getLang(); const hi = lang === "hi";
   return (
     <main className="sky-home">
-      <HomeHero lang={lang} chips={<Suspense fallback={<ChipsAgain><ChipsHold /></ChipsAgain>}><Chips lang={lang} /></Suspense>} />
+      <HomeHero lang={lang} chips={<Suspense fallback={<ChipsAgain><ChipsHold /></ChipsAgain>}><Chips lang={lang} /></Suspense>} covers={await Covers({ lang })} />
       <Suspense fallback={<LowerHold />}><HomeLower lang={lang} hi={hi} /></Suspense>
     </main>
   );
 }
 
-function HomeHero({ lang, chips }: { lang: Lang; chips: React.ReactNode }) {
+function HomeHero({ lang, chips, covers }: { lang: Lang; chips: React.ReactNode; covers: React.ReactNode }) {
   const hi = lang === "hi";
   return (
     <section className="rw-hero">
@@ -51,7 +52,7 @@ function HomeHero({ lang, chips }: { lang: Lang; chips: React.ReactNode }) {
           {chips}
           <Suspense fallback={<span className="rw-sources" aria-hidden="true" />}><Sources hi={hi} /></Suspense>
         </div>
-        <Suspense fallback={<CoversHold />}><Covers lang={lang} /></Suspense>
+        {covers}
       </div>
     </section>
   );
@@ -85,7 +86,7 @@ const coverPapers = unstable_cache(async () => {
   const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
   const lists = await Promise.all(top.map((body) => searchPapers({ body }, 1, 6).then((r) => r.items).catch(() => [] as Paper[])));
   return lists.map((l) => l.find((p) => p.file_path)).filter((p): p is Paper => !!p);
-}, ["home-covers-v3"], { revalidate: 3600, tags: ["catalog"] });
+}, ["home-covers-v3"], { revalidate: 86400, tags: ["catalog"] });
 async function Covers({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   const papers = await coverPapers().catch(() => []);
@@ -106,13 +107,6 @@ async function Covers({ lang }: { lang: Lang }) {
       })}
     </nav>);
 }
-// the card shapes while the newest papers are being fetched: the first load after a deploy has to fill the cache
-// again, and an empty panel for those seconds reads as a page that failed rather than one still coming
-const CoversHold = () => (
-  <div className="rw-covers" aria-hidden="true">
-    {[0, 1, 2, 3, 4].map((i) => <span key={i} className="rw-cover rw-cover-hold"><span className="rw-cv-top" /><span className="rw-cv-pic" /><span className="rw-cv-t" /></span>)}
-  </div>
-);
 const ChipsHold = () => <nav className="sky-quick" aria-hidden="true"><span className="sky-hold-chip" /><span className="sky-hold-chip" /><span className="sky-hold-chip" /></nav>;
 
 // quick links under the search box: the classes students open most (downloads), or, until there are any, the classes

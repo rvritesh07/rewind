@@ -9,7 +9,7 @@ import type { PaperContent } from "@/lib/rebuild/types";
 import type { Paper } from "@/lib/types";
 import PaperDoc from "../PaperDoc";
 import { ScanDoc } from "../PaperViews";
-import { Msg, fetchAll, fmtDate, fmtDateTime, label, LangSelect, type Body, type Program, type Subject } from "./shared";
+import { capCount, capLabel, Msg, fetchAll, fmtDate, fmtDateTime, label, LangSelect, type Body, type Program, type Subject } from "./shared";
 
 // Admin preview of a stored PDF (crawler finds aren't public, so they open through a short admin-only link).
 export async function previewFile(path: string) {
@@ -306,14 +306,18 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
   const loadCounts = useCallback(async () => {
     // count only the lists this view shows (a count reads every row it counts: "Published" alone is thousands)
     const want = STATUSES.filter(([st]) => !only || only.includes(st));
-    const r = await Promise.all(want.map(([st]) => scoped(db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", st))));
-    setCounts(Object.fromEntries(want.map(([st], i) => [st, r[i].count || 0])));
+    const r = await Promise.all(want.map(([st]) => capCount(scoped(db.from("crawl_items").select("id").eq("status", st)))));
+    setCounts(Object.fromEntries(want.map(([st], i) => [st, r[i]])));
     window.dispatchEvent(new Event("rw:inbox")); // keep the Inbox number in the menu current
   }, [sb, scoped, onlyKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = useCallback(async () => {
     setLoading(true);
-    const { data, count } = await scoped(db.from("crawl_items").select("*", { count: "exact" }).eq("status", status)).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
-    const its = (data || []) as Item[]; setItems(its); setTotal(count || 0);
+    // the page itself, and a capped count beside it: an exact count would read every row in the status
+    const [{ data }, n] = await Promise.all([
+      scoped(db.from("crawl_items").select("*").eq("status", status)).order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1),
+      capCount(scoped(db.from("crawl_items").select("id").eq("status", status))),
+    ]);
+    const its = (data || []) as Item[]; setItems(its); setTotal(n);
     const src = sources.length ? sources : await fetchAll<{ id: string; name: string; body_id: string; default_language: string }>(sb, "crawl_sources", "id,name,body_id,default_language", "name");
     if (!sources.length) setSources(src);
     if (!bodies.length) setBodies(await fetchAll<Body>(sb, "bodies"));
@@ -446,7 +450,7 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
   const goPage = (p: number) => { setPage(p); listTop.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const pager = total > PAGE && (
     <div className="pager"><button className="btn btn-sm" disabled={page === 0} onClick={() => goPage(page - 1)}>← Previous</button>
-      <span className="hint">{page * PAGE + 1}–{Math.min(total, page * PAGE + PAGE)} of {total}</span>
+      <span className="hint">{page * PAGE + 1}–{Math.min(total, page * PAGE + PAGE)} of {capLabel(total)}</span>
       <button className="btn btn-sm" disabled={page >= pages - 1} onClick={() => goPage(page + 1)}>Next →</button></div>
   );
 
@@ -454,7 +458,7 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
     <div style={{ display: "grid", gap: 12, gridTemplateColumns: "minmax(0, 1fr)" }}>
       <div className="panel inbox-bar">
         {(!only || only.length > 1) && <div className="seg" role="tablist" aria-label="Show">
-          {STATUSES.filter(([k]) => !only || only.includes(k)).map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] ?? "…"}</em></button>)}
+          {STATUSES.filter(([k]) => !only || only.includes(k)).map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] === undefined ? "…" : capLabel(counts[k])}</em></button>)}
         </div>}
         <div className="inbox-tools">
           <div className="select inbox-from"><select aria-label="From" value={from} onChange={(e) => setFrom(e.target.value)}>
@@ -524,7 +528,7 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
       {pager}
       {(status === "review" || status === "error") && total > 0 && (
         <div className="danger-zone"><span className="hint">Clear the whole list{scopeName ? ` from ${scopeName}` : ""} at once — every page, not just this one.</span>
-          <button className="btn btn-sm btn-ghost btn-danger" onClick={rejectAll}>{status === "error" ? "Dismiss" : "Reject"} all {counts[status] ?? total}…</button></div>
+          <button className="btn btn-sm btn-ghost btn-danger" onClick={rejectAll}>{status === "error" ? "Dismiss" : "Reject"} all {capLabel(counts[status] ?? total)}…</button></div>
       )}
     </div>
   );

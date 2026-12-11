@@ -97,17 +97,6 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 .rw-covers { position: relative; z-index: 1; margin-top: auto; width: min(1260px, calc(100% - 80px)); height: clamp(250px, 39%, 410px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: end }
 .rw-cover { height: calc(100% + 14px); margin-bottom: -14px; display: flex; flex-direction: column; padding: 18px 18px 0; background: #fff; color: #16181D; border: 1.5px solid #16181D; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; text-decoration: none; transition: transform .18s ease }
 .rw-cover:hover { transform: translateY(-4px) }
-/* the same card, waiting for its paper: it keeps the sheet's shape so nothing moves when the real one arrives, and
-   only the real cards do the rising entrance */
-.rw-cover-hold { animation: none; pointer-events: none }
-.rw-cover-hold > span { background: linear-gradient(90deg, #EFEDE7 0 35%, #F7F6F2 50%, #EFEDE7 65% 100%) 0 0 / 280% 100%; border-radius: 6px; animation: coverHold 1.4s ease-in-out infinite }
-.rw-cover-hold .rw-cv-top { height: 11px; border-radius: 4px }
-.rw-cover-hold .rw-cv-pic { border-color: transparent; animation-delay: .1s }
-.rw-cover-hold .rw-cv-t { height: 34px; border-top: 0; padding: 0; animation-delay: .2s }
-.rw-cover-hold:nth-child(2) > span, .rw-cover-hold:nth-child(4) > span { animation-delay: .15s }
-.rw-cover-hold:nth-child(3) > span { animation-delay: .3s }
-@keyframes coverHold { from { background-position: 100% 0 } to { background-position: 0 0 } }
-@media (prefers-reduced-motion: reduce) { .rw-cover-hold > span { animation: none } }
 .rw-cover:focus-visible { outline: 2px solid #16181D; outline-offset: -5px }
 .rw-cv-top { flex: none; display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; font-size: 11.5px; color: #6D7079; font-variant-numeric: tabular-nums }
 .rw-cv-pic { position: relative; display: block; flex: none; margin-top: 12px; aspect-ratio: 480 / 336; overflow: hidden; background: #fff; border: 1px solid #E5E2DA; border-radius: 4px }
