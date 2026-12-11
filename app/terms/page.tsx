@@ -1,13 +1,13 @@
 import Link from "@/components/Link";
 import { Cards, InfoPage, Mail, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
-import { FREE, REWARDS } from "@/lib/passRule";
+import { ADS_ON, FREE, REWARDS } from "@/lib/passRule";
 
 export const metadata = { alternates: { canonical: "/terms" }, title: "Terms", description: "The few rules for using Rewind." };
 
 export default function Terms() {
   return (
-    <InfoPage title="Terms" updated="30 November 2026" lead="Using Rewind means you agree to these few rules.">
+    <InfoPage title="Terms" updated="11 December 2026" lead="Using Rewind means you agree to these few rules.">
       <Section title="Using Rewind">
         <Cards items={[
           { t: "For your own study", d: "Rewind is free for personal exam preparation." },
@@ -21,8 +21,8 @@ export default function Terms() {
         <Cards items={[
           { t: "Reading stays free", d: "Opening and reading a paper never costs anything and never shows an ad." },
           { t: "Daily free limits", d: `Each day you get ${FREE.revi} new papers with Revi and ${FREE.dl} downloads free. A paper you've already opened stays yours.` },
-          { t: "Short ads, your choice", d: "Past the daily limit, a short ad from Google unlocks one more paper. You can always wait for tomorrow instead." },
-          { t: "Rewind Plus", d: "A small optional one-time payment for no ads and no daily limits. The price is shown before you pay, and it never renews." },
+          ...(ADS_ON ? [{ t: "Short ads, your choice", d: "Past the daily limit, a short ad from Google unlocks one more paper. You can always wait for tomorrow instead." }] : []),
+          { t: "Rewind Plus", d: `A small optional one-time payment for ${ADS_ON ? "no ads and " : ""}no daily limits. The price is shown before you pay, and it never renews.` },
         ]} />
       </Section>}
       <Section title="Uploading papers">

@@ -2,9 +2,10 @@
 // The choice after today's free papers: a short ad unlocks this paper for good, or Plus (coming soon) for no ads at all.
 // Used in Revi and in the download sheet. The site's own pieces: a white card with the sky→sun hairline, the ink button.
 import { useEffect, useState } from "react";
-import { AD_UNIT_ON, watchAd } from "@/lib/rewarded";
+import { watchAd } from "@/lib/rewarded";
 import type { PassKind } from "@/lib/passRule";
 import { PLUS_ON } from "@/lib/site";
+import { ADS_ON } from "@/lib/passRule";
 import type { Lang } from "@/lib/i18n";
 import "./reward.css";
 import "./ads.css";
@@ -25,8 +26,8 @@ export default function RewardGate({ kind, paper, of, lang, icon, auth, onOpen }
   const t = T[lang === "hi" ? "hi" : "en"]; const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   // No ad unit yet (the site is not approved to show ads): offering "watch a short ad" would be a button that can
   // play nothing, so the card shows the wait and Plus instead. Set after mount, so the demo can still turn it on.
-  const [canAd, setCanAd] = useState(AD_UNIT_ON);
-  useEffect(() => { if (!AD_UNIT_ON && adDemo()) setCanAd(true); }, []);
+  const [canAd, setCanAd] = useState(ADS_ON);
+  useEffect(() => { if (!ADS_ON && adDemo()) setCanAd(true); }, []);
   const watch = async () => {
     if (busy) return; setBusy(true); setMsg("");
     try {

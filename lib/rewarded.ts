@@ -4,9 +4,6 @@
 type Out = "granted" | "closed" | "none";
 import { adDemo, demoRewarded } from "./adDemo";
 const UNIT = process.env.NEXT_PUBLIC_AD_REWARDED_UNIT || "";
-/** Whether there is an ad to show at all. Unset until Ad Manager approves the site, and the gate must not offer
- *  "watch a short ad" when nothing can play. */
-export const AD_UNIT_ON = Boolean(UNIT);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let gpt: Promise<boolean> | null = null;

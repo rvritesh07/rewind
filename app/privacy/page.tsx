@@ -1,12 +1,13 @@
 import Link from "@/components/Link";
 import { Cards, InfoPage, Mail, Rows, Section } from "@/components/Info";
 import { SITE } from "@/lib/site";
+import { ADS_ON } from "@/lib/passRule";
 
 export const metadata = { alternates: { canonical: "/privacy" }, title: "Privacy", description: "What Rewind keeps about you, and why." };
 
 export default function Privacy() {
   return (
-    <InfoPage title="Privacy" updated="30 November 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
+    <InfoPage title="Privacy" updated="11 December 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
       <Section title="What we keep">
         <Rows items={[
           ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],
@@ -30,8 +31,16 @@ export default function Privacy() {
       <Section title="Improving Rewind">
         <p>We use Microsoft Clarity to see how pages are used (where people tap and scroll) so we can fix what&apos;s confusing. Text you type is hidden from it, and it never gets your name or email. Microsoft&apos;s <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">privacy statement</a> applies.</p>
       </Section>
+      <Section title="Revi, our study helper">
+        <p>To answer a question, Revi sends that paper&apos;s text — or pictures of its pages when the paper is a scan — to Google&apos;s Gemini, and to Cloudflare&apos;s AI when Gemini is busy. A question you ask by speaking is sent to Cloudflare&apos;s speech service to be turned into text, and the recording is not kept. Your name, email and account never go with any of it.</p>
+      </Section>
+      <Section title="Paying for Rewind Plus">
+        <p>Payments are handled by <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer">Razorpay</a>. Your card, UPI or bank details go straight to them and never reach Rewind. We keep only the payment&apos;s reference number and what it bought, which we need for receipts and refunds.</p>
+      </Section>
       <Section title="Ads">
-        <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>. A small cookie counts today&apos;s free downloads.</p>
+        {ADS_ON
+          ? <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>. A small cookie counts today&apos;s free downloads.</p>
+          : <p>Rewind shows no ads at all today, and loads nothing from any ad service. If that ever changes, this page will say so first.</p>}
       </Section>
       <Section title="Your choices">
         <p>Change your name or delete your account on the <Link href="/account">account page</Link> — papers you shared stay, without your name. Or email <Mail to={SITE.email} /> and we&apos;ll do it within 7 days.</p>

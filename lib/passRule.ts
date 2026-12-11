@@ -1,6 +1,9 @@
 // Free papers a day, then a short ad (or Plus) for more. Shared by the server and the browser.
 // Off until NEXT_PUBLIC_REWARDS is "on" (a GitHub variable read at build time): with it off nothing changes for students.
 export const REWARDS = process.env.NEXT_PUBLIC_REWARDS === "on";
+/** Whether an ad can actually be shown. Unset until Ad Manager approves the site: with no unit nothing loads from
+ *  Google, so the gate must not offer an ad and the privacy page must not claim Google ad cookies. */
+export const ADS_ON = Boolean(process.env.NEXT_PUBLIC_AD_REWARDED_UNIT);
 
 export type PassKind = "revi" | "dl";
 // Revi: 5 new papers a day · downloads: 3 a day. A paper once opened (free or by an ad) stays the student's for good.
