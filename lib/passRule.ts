@@ -3,8 +3,10 @@
 export const REWARDS = process.env.NEXT_PUBLIC_REWARDS === "on";
 
 export type PassKind = "revi" | "dl";
-// Revi: 2 new papers a day · downloads: 3 a day. A paper once opened (free or by an ad) stays the student's for good.
-export const FREE: Record<PassKind, number> = { revi: 2, dl: 3 };
+// Revi: 5 new papers a day · downloads: 3 a day. A paper once opened (free or by an ad) stays the student's for good.
+// Revi was 2 while a short ad could buy more; with no ads until the site is approved, the limit is the only wall a
+// student meets, so it is set where a first visit doesn't end at one.
+export const FREE: Record<PassKind, number> = { revi: 5, dl: 3 };
 export type Via = "free" | "ad" | "plus";
 export type Pass = { ok: boolean; via?: Via; n: number; of: number };
 
