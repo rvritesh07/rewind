@@ -29,7 +29,7 @@ const T = {
   en: {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
-    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", hideRecent: "Hide recent", showRecent: "Show recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper", left: (n: number) => `${n} free left today`, unlocked: "Unlocked",
+    pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", hideRecent: "Hide recent", showRecent: "Show recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, nQs: (n: number) => `Chat · ${n} question${n === 1 ? "" : "s"}`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper", left: (n: number) => `${n} free left today`, unlocked: "Unlocked",
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
@@ -47,7 +47,7 @@ const T = {
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
-    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", hideRecent: "हाल के छिपाएँ", showRecent: "हाल के दिखाएँ", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर", left: (n: number) => `आज ${n} फ़्री बाकी`, unlocked: "अनलॉक",
+    pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", hideRecent: "हाल के छिपाएँ", showRecent: "हाल के दिखाएँ", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, nQs: (n: number) => `चैट · ${n} सवाल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर", left: (n: number) => `आज ${n} फ़्री बाकी`, unlocked: "अनलॉक",
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
@@ -194,7 +194,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       setQs(j.questions || []); setState("idle");
     } catch { if (!ctl.current.signal.aborted) setState("error"); }
   };
-  const reset = () => { setChat([]); setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
+  const reset = () => { setChat([]); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // the page behind stays still while the sheet is open; Esc closes (with the same shrink as the close button)
@@ -288,7 +288,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const done = qs ? qs.filter((q) => st[q.key]?.a).length : 0;
   // Recent (like the chat list in other AI apps): papers this student used Revi on, saved to their account.
   // Reopening one is instant: its questions and answers are already saved per paper.
-  type H = { id: string; kind: "paper" | "upload"; title: string; total: number; answered: number; updated_at: string };
+  type H = { id: string; kind: "paper" | "upload" | "chat"; title: string; total: number; answered: number; updated_at: string };
   const [hist, setHist] = useState<H[] | null>(null); const [showHist, setShowHist] = useState(false); const [upName, setUpName] = useState("");
   // computers: the Recent list folds into a slim rail (like the chat list in ChatGPT or Claude), remembered on this device
   const [side, setSide] = useState(true);
@@ -338,9 +338,21 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       .catch(() => warming.current.delete(h.id));
   };
   const openItem = (h: H) => {
-    setShowHist(false); if (h.id === cur) return;
+    setShowHist(false);
+    if (h.kind === "chat") { // a saved conversation: no paper, just put the questions and answers back
+      if (cur && qs) memo.current.set(cur, { qs, st: settle(st) });
+      halt(); started.current = ""; setErr(""); setProg(null); setLocked(null); setPass(null);
+      setPick(null); setUp(""); setUpName(""); setQs(null); setSt({}); setState("idle");
+      chatId.current = h.id; setChat([]);
+      void api(`/api/revi/chat?id=${h.id}`).then((r) => (r.ok ? r.json() : null))
+        .then((j: { turns?: { q: string; a: string }[] } | null) => setChat(j?.turns || []))
+        .catch(() => {});
+      return;
+    }
+    if (h.id === cur) return;
     if (cur && qs) memo.current.set(cur, { qs, st: settle(st) });
     halt(); started.current = ""; setErr(""); setProg(null); setLocked(null); setPass(null);
+    chatId.current = ""; setChat([]); // leaving the chat behind: the next question starts a new one
     setPick(h.id === pagePaper ? null : { kind: h.kind, id: h.id, title: h.title });
     setUp(h.kind === "upload" ? h.id : ""); setUpName(h.kind === "upload" ? h.title : "");
     const m = memo.current.get(h.id);
@@ -359,7 +371,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const ago = (iso: string) => { const d = (Date.parse(iso) - Date.now()) / 1000; const f = new Intl.RelativeTimeFormat(lang === "hi" ? "hi" : "en", { numeric: "auto" });
     for (const [u, n] of [["day", 86400], ["hour", 3600], ["minute", 60]] as const) if (Math.abs(d) >= n) return f.format(Math.round(d / n), u); return f.format(0, "minute"); };
   const recent = (hist || []).length ? <ul className="rv-hist">{(hist || []).map((h) => <li key={h.id} className={h.id === cur ? "on" : ""}>
-      <button type="button" className="rv-hist-go" onPointerEnter={() => warm(h)} onFocus={() => warm(h)} onClick={() => openItem(h)}><b>{h.title}</b><small>{t.ofN(h.answered, h.total)} · {ago(h.updated_at)}</small></button>
+      <button type="button" className="rv-hist-go" onPointerEnter={() => warm(h)} onFocus={() => warm(h)} onClick={() => openItem(h)}><b>{h.title}</b><small>{h.kind === "chat" ? t.nQs(h.total) : t.ofN(h.answered, h.total)} · {ago(h.updated_at)}</small></button>
       <button type="button" className="rv-hist-x" aria-label={`${t.del}: ${h.title}`} onClick={() => dropItem(h)}>{X}</button></li>)}</ul>
     : <p className="rv-hist-none">{t.noRecent}</p>;
   // the whole answer key, for export: this paper's name (or "Your paper"), each question with its answer as shown
@@ -387,6 +399,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // Revi's chat (no paper open): any study question, streamed from app/api/ai/chat; off-topic gets a polite "studies only"
   type C = { q: string; a: string; live?: boolean; err?: string }; // err: shown under the answer (cut short, failed)
   const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
+  // Chats are saved like papers are: the id is made when the first question is asked, so an unused Revi saves nothing.
+  const chatId = useRef("");
   const last = (v: Partial<C>) => setChat((c) => c.map((x, i) => (i === c.length - 1 ? { ...x, ...v } : x)));
   // With a paper open the chat is about that paper, so its questions go along as context: "explain question 12" then
   // means the paper's question 12. Trimmed, because this rides on every message.
@@ -411,7 +425,19 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       }
       const broke = md.includes(ERR_MARK); md = md.replace(ERR_MARK, "").trim();
       last({ live: false, a: md, err: !md ? t.retry : broke ? t.cut : "" });
+      if (md) saveChat([...chat.filter((c) => c.a && !c.err).map(({ q, a }) => ({ q, a })), { q, a: md }]);
     } catch { last({ live: false, err: t.retry }); }
+  };
+  /** The whole conversation, kept so it can be reopened from Recent on any device. Best effort: a chat that can't be
+   *  saved still shows on screen. */
+  const saveChat = (turns: { q: string; a: string }[]) => {
+    if (!turns.length) return;
+    const id = (chatId.current ||= crypto.randomUUID());
+    const first = turns[0].q.replace(/\s+/g, " ").trim();
+    const title = (first.length > 60 ? `${first.slice(0, 60)}…` : first) || "Chat with Revi";
+    void api("/api/revi/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, turns }) }).catch(() => {});
+    void api("/api/revi/history", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "chat", id, title, total: turns.length, answered: turns.length }) }).catch(() => {});
+    setHist((h) => [{ id, kind: "chat" as const, title, total: turns.length, answered: turns.length, updated_at: new Date().toISOString() }, ...(h || []).filter((x) => x.id !== id)]);
   };
   useEffect(() => { const m = mainRef.current; if (chat.length && m) m.scrollTo({ top: m.scrollHeight, behavior: "smooth" }); }, [chat.length]);
   // typed or spoken: always a chat message. (It used to search the open paper for a matching question and refuse
