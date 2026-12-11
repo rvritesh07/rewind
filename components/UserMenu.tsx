@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "@/components/Link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { AuthUser as User } from "@/lib/authClient";
 import { client } from "@/lib/authClient";
 import { startSync } from "@/lib/savedSync";
@@ -53,6 +53,10 @@ const Ic = ({ d }: { d: React.JSX.Element }) => <svg viewBox="0 0 24 24" width="
 export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a?: string; i?: string } | null; cats?: Category[] }) {
   const t = T[lang]; const path = usePathname();
   const [open, setOpen] = useState(false);
+  // links here never prefetch (components/Link); the account page is asked for as a finger or pointer reaches the
+  // picture, so its outline (app/account/loading.tsx) is ready by the tap instead of after a round trip
+  const router = useRouter();
+  const warm = { onPointerEnter: () => router.prefetch("/account"), onTouchStart: () => router.prefetch("/account"), onFocus: () => router.prefetch("/account") };
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -113,7 +117,7 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
         {av}
       </button>
       <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => (open ? glide() : setOpen(true))}><Ic d={I.menu} /></button>
-      <Link href="/account" className={`circ um-pic${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-label={plus ? `${t.account} · Plus` : t.account}>{av}</Link>
+      <Link {...warm} href="/account" className={`circ um-pic${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-label={plus ? `${t.account} · Plus` : t.account}>{av}</Link>
       {ready && plus && createPortal(<PlusCheer />, document.body)}
       {ready && createPortal(<>
       {open && <div ref={scrim} className="rw-scrim" aria-hidden="true" onClick={glide} />}
@@ -121,7 +125,7 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
         <div className="rw-dr-head"><b>{user && name ? `${lang === "hi" ? "नमस्ते" : "Hi"}, ${name.split(" ")[0]}` : t.hi}</b>
           <button type="button" className="rw-round" aria-label={t.close} onClick={glide}><Ic d={I.x} /></button></div>
         {user ? (
-          <Link href="/account" className="rw-dr-me">
+          <Link {...warm} href="/account" className="rw-dr-me">
             <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
             <span><b>{name}{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span><Ic d={I.chev} />
           </Link>

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Account from "@/components/Account";
+import { parseMe } from "@/components/AccountSkeleton";
 import { getLang } from "@/lib/lang";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Sign in or create an account", robots: { index: false } };
@@ -8,5 +9,6 @@ export const metadata = { title: "Sign in or create an account", robots: { index
 export default async function AccountPage(props: { searchParams: Promise<{ mode?: string }> }) {
   const searchParams = await props.searchParams;
   const mode = searchParams.mode === "signin" ? "signin" : "signup";
-  return <Account lang={await getLang()} google={Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID)} mode={mode} signedIn={!!(await cookies()).get("rw_me")?.value} />;
+  const raw = (await cookies()).get("rw_me")?.value, me = raw ? parseMe(raw) ?? { a: "", i: "" } : null;
+  return <Account lang={await getLang()} google={Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID)} mode={mode} signedIn={!!me} me={me} />;
 }

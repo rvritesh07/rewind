@@ -20,6 +20,7 @@ import { SITE_SHARE } from "@/lib/share";
 import type { Lang } from "@/lib/i18n";
 import { startSync } from "@/lib/savedSync";
 import { useSaved } from "./ClientBits";
+import AccountSkeleton, { type Me } from "./AccountSkeleton";
 
 type Mode = "signup" | "signin" | "forgot" | "reset" | "check" | "change";
 const T = {
@@ -77,7 +78,7 @@ const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><pa
 
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 
-export default function Account({ lang, google, mode: start, signedIn = false }: { lang: Lang; google: boolean; mode: "signup" | "signin"; signedIn?: boolean }) {
+export default function Account({ lang, google, mode: start, signedIn = false, me = null }: { lang: Lang; google: boolean; mode: "signup" | "signin"; signedIn?: boolean; me?: Me | null }) {
   const t = T[lang]; const sb = client; const router = useRouter();
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [mode, setMode] = useState<Mode>(start);
@@ -109,10 +110,18 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
   type Rq = { id: string; created_at: string; body: string; course: string | null; subject: string; year: string | null; status: string; paper_id: string | null; reason: string | null };
   const [reqs, setReqs] = useState<Rq[]>([]);
   const reqCall = async (init: RequestInit = {}) => { const tok = (await sb.auth.getSession())?.data.session?.access_token || ""; return fetch("/api/requests", { ...init, cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` } }); };
-  useEffect(() => { if (!user) return; reqCall().then((r) => r.json()).then((d) => setReqs((d.list || []) as Rq[])).catch(() => {}); }, [sb, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  // last visit's list shows at once (kept in this browser, like the shared papers), so the number and the section
+  // don't pop in late and push the page down
+  const reqKey = user ? `rw_reqs:${user.id}` : "";
+  const keepReqs = (v: Rq[]) => { setReqs(v); try { localStorage.setItem(reqKey, JSON.stringify(v)); } catch { /* full or private */ } };
+  useEffect(() => {
+    if (!user) return;
+    try { const c = JSON.parse(localStorage.getItem(reqKey) || "null") as Rq[] | null; if (c) setReqs(c); } catch { /* private mode */ }
+    reqCall().then((r) => r.json()).then((d) => keepReqs((d.list || []) as Rq[])).catch(() => {});
+  }, [sb, user]); // eslint-disable-line react-hooks/exhaustive-deps
   // remove one request (or all) from this list; the team still sees them. Put back if the server says no.
-  const clearReqs = (ids: string[]) => { const before = reqs; setReqs((r) => r.filter((x) => !ids.includes(x.id)));
-    reqCall({ method: "DELETE", body: JSON.stringify({ ids }) }).then((r) => { if (!r.ok) throw new Error(); }).catch(() => setReqs(before)); };
+  const clearReqs = (ids: string[]) => { const before = reqs; keepReqs(reqs.filter((x) => !ids.includes(x.id)));
+    reqCall({ method: "DELETE", body: JSON.stringify({ ids }) }).then((r) => { if (!r.ok) throw new Error(); }).catch(() => keepReqs(before)); };
   const plus = usePlus();
 
   useEffect(() => {
@@ -205,35 +214,35 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
     </label>
   );
 
-  // still checking: a signed-out visitor (the server's hint) sees the sign-in form straight away instead of a blank card
-  if (user === undefined && (signedIn || !sb)) return <main className="wrap acct2"><div className="ac-card ac-wait" aria-busy="true" /></main>;
+  // still checking: a signed-in visitor (the server's hint) sees the page's own outline, a signed-out one the sign-in
+  // form straight away
+  if (user === undefined && (signedIn || !sb)) return <AccountSkeleton me={me} />;
 
   if (user && mode !== "reset" && mode !== "change") return (
     <main className="wrap rw-page ac-pg">
-      <header className="rw-ph"><div><h1>{t.acct}</h1>{since && <p>{t.member(since)}</p>}</div></header>
-      <div className="ac-cols"><div className="ac-main">
-      <div className="ac-card ac-me2">
-        <div className="ac-me-row">
-          <span className="ac-av">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
-          <div className="ac-id">
-            {editing ? (
-              <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
-                <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
-            ) : (
-              <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
-            )}
-            <p className="ac-mail">{user.email}</p>
-          </div>
+      {/* the student on a strip of sky, like the other pages' heads; the numbers sit on its lower edge */}
+      <section className="ac-hero ac-hero-sky">
+        <span className={`ac-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
+        <div className="ac-id">
+          {editing ? (
+            <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
+              <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
+          ) : (
+            <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
+          )}
+          <p className="ac-mail">{user.email}</p>
+          {(plus || since) && <p className="ac-tags">{plus && <span className="ac-tag plus">Plus</span>}{since && <span className="ac-tag">{t.member(since)}</span>}</p>}
         </div>
-        {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
-      </div>
+      </section>
 
       <div className="rw-stats ac-stats">
         <Link className="rw-card" href="/saved"><b>{saved.ready ? saved.ids.length : "–"}</b><span>{t.savedN}</span></Link>
         <Link className="rw-card" href="/leaderboard"><b>{ups === null ? "–" : ups.length}</b><span>{t.sharedN}</span></Link>
         <Link className="rw-card" href="/request"><b>{reqs.length}</b><span>{t.askedN}</span></Link>
       </div>
+      {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
 
+      <div className="ac-cols"><div className="ac-main">
       {/* folded by default so the page stays short; tap to open */}
       <details className="ac-card ac-sec ac-fold">
         <summary><h2>{t.ups}</h2>{ups === null ? <span className="ac-count sk" aria-hidden="true" /> : ups.length > 0 && <span className="ac-count">{ups.length}</span>}<i aria-hidden="true" /></summary>
@@ -241,8 +250,6 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
           <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`} prefetch={false}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
         )}
       </details>
-
-      {PLUS_ON && plus === null && <PlusOffer lang={lang} />}
 
       {/* hidden when there's nothing asked for; an added paper opens from here, a declined one says why */}
       {reqs.length > 0 && <details className="ac-card ac-sec ac-fold">
@@ -259,7 +266,8 @@ export default function Account({ lang, google, mode: start, signedIn = false }:
         {reqs.length > 1 && <button type="button" className="rq-clear" onClick={() => clearReqs(reqs.map((r) => r.id))}>{lang === "hi" ? "सब हटाएँ" : "Clear all"}</button>}
       </details>}
 
-      
+      {PLUS_ON && plus === null && <PlusOffer lang={lang} />}
+
       <details className="ac-card ac-sec ac-fold ac-danger">
         <summary>{t.danger}<i aria-hidden="true" /></summary>
         <p>{t.dangerS}</p>
