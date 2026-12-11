@@ -40,7 +40,7 @@ const T = {
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
-    add: "Add a paper", chatLimit: "That's all the questions for today. Come back tomorrow.",
+    add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "Which questions repeat most in "], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
@@ -58,7 +58,7 @@ const T = {
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
-    add: "पेपर जोड़ें", chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
+    add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "इनमें कौन से सवाल बार-बार आते हैं: "], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
@@ -617,6 +617,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 {/* popular papers under the hello, in a fixed-height box of their own that scrolls inside, faded at the top and bottom:
                     the hello never moves, not while the list loads nor while the student types; it goes when a question is sent */}
                 {/* a popular paper opens here in the chat, the same way a Recent one does — the student stays in Revi */}
+                {/* a few ways in, each leaving a sentence for the student to finish; the popular papers below are the live part */}
+                <div className="rv-starts">{t.starts.map(([label, seed]) => (
+                  <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
                 {!up && <nav className="rv-pop" aria-label={t.pop}><b>{t.pop}</b><div className="rv-sugg rv-pop-list">{(sugg || []).map((x) => <button key={x.id} type="button" onClick={() => openItem({ id: x.id, kind: "paper", title: (lang === "hi" ? x.title_hi : x.title) || x.title, total: 0, answered: 0, updated_at: "" })}>{lang === "hi" ? x.title_hi : x.title}</button>)}</div></nav>}
               </div>}
               {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>

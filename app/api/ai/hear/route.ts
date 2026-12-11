@@ -12,17 +12,18 @@ const MAX_BYTES = 400_000; // 20 seconds at the 32 kbps the browser records at i
 const SITE_DAY = 300;
 type Ai = { run(model: string, input: Record<string, unknown>): Promise<unknown> };
 const aiOf = () => (globalThis as unknown as Record<symbol, { env?: { AI?: Ai } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env?.AI;
-// What the student is almost certainly talking about. Whisper guesses a word it half-heard from the words around it,
-// so telling it the subject beforehand is what stops "sum" becoming "some" and "Q4" becoming "cue four".
+// What the student is almost certainly talking about, written the way they speak. Whisper carries on in the style of
+// this prompt, so a Hinglish sample keeps Hinglish as Hinglish in English letters ("Q4 solve karke batao") instead of
+// quietly translating it into English, which is what a plain English prompt made it do. task: never translate.
 const CONTEXT = {
-  en: "A student in India asks about an exam question paper: subjects like Physics, Chemistry, Biology, Maths, Accountancy, Economics, Business Studies, History, Political Science, Computer Science and Nursing; boards and exams like CBSE, ICSE, JAC, GATE, UPSC, SSC, NEET, JEE and IGNOU; and questions by number, like Q4, Q12 or question 7.",
+  en: "Yaar, is question ka answer samajh nahi aa raha. Can you explain half-life with an example? Physics ke Q4 ko solve karke batao. Thoda simple words mein samjhao please. BCA semester 4 ke previous year papers chahiye. CBSE, ICSE, JAC, GATE, UPSC, SSC, NEET, JEE, IGNOU, VIT.",
   hi: "भारत का एक छात्र परीक्षा के प्रश्न पत्र के बारे में पूछ रहा है: भौतिकी, रसायन, जीवविज्ञान, गणित, अर्थशास्त्र, इतिहास, राजनीति विज्ञान जैसे विषय; CBSE, ICSE, JAC, GATE, UPSC, SSC, NEET, JEE, IGNOU जैसे बोर्ड और परीक्षाएँ; और प्रश्न संख्या जैसे Q4, Q12।",
 };
 type Hear = (ai: Ai, audio: Uint8Array, type: string, lang: "en" | "hi") => Promise<string | undefined>;
 const HEARS: [string, Hear][] = [
   ["@cf/openai/whisper-large-v3-turbo", async (ai, a, _t, lang) => ((await ai.run("@cf/openai/whisper-large-v3-turbo",
     // language: a 5-second clip is too short to guess it from, and a wrong guess garbles the whole line
-    { audio: Buffer.from(a).toString("base64"), vad_filter: true, language: lang, initial_prompt: CONTEXT[lang], condition_on_previous_text: false })) as { text?: string })?.text],
+    { audio: Buffer.from(a).toString("base64"), vad_filter: true, task: "transcribe", language: lang, initial_prompt: CONTEXT[lang], condition_on_previous_text: false })) as { text?: string })?.text],
   ["@cf/openai/whisper", async (ai, a) => ((await ai.run("@cf/openai/whisper", { audio: [...a] })) as { text?: string })?.text],
   ["@cf/deepgram/nova-3", async (ai, a, type) => ((await ai.run("@cf/deepgram/nova-3", { audio: { body: new Response(a).body, contentType: type }, detect_language: true, smart_format: true })) as
     { results?: { channels?: { alternatives?: { transcript?: string }[] }[] } })?.results?.channels?.[0]?.alternatives?.[0]?.transcript],
