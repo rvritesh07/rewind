@@ -22,7 +22,7 @@ import AppShell from "@/components/AppShell";
 import Clarity from "@/components/Clarity";
 import { HumanGate } from "@/components/Turnstile";
 import { SITE } from "@/lib/site";
-import { getCategories, getFacets } from "@/lib/data";
+import { getCategories } from "@/lib/data";
 import { getLang } from "@/lib/lang";
 import { cookies } from "next/headers";
 import { fontVars } from "@/lib/fonts";
@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getLang();
   const lc = (await cookies()).get("look")?.value;
   const theme = lc === "night" ? "dark" : lc === "day" || lc === "sunset" ? "light" : undefined; // Menu → Look; otherwise set before paint by LOOK_SCRIPT
-  const [cats, facets] = await Promise.all([getCategories(), getFacets()]);
+  const cats = await getCategories(); // the footer no longer needs the facets, so no page pays for them any more
   return (
     <html lang={lang === "hi" ? "hi" : "en-IN"} data-theme={theme} data-ui="sky" className={fontVars} suppressHydrationWarning>
       <head>
@@ -65,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <a className="skip" href="#content">{lang === "hi" ? "मुख्य सामग्री पर जाएँ" : "Skip to content"}</a>
             <Header cats={cats} lang={lang} />
             <div id="content" tabIndex={-1}>{children}</div>
-            <Footer cats={cats} facets={facets} lang={lang} />
+            <Footer lang={lang} />
             <BottomNav lang={lang} />
             <AiFab lang={lang} />
             <UploadNotices />
