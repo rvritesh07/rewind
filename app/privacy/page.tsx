@@ -17,7 +17,7 @@ export default function Privacy() {
           ["Paper requests", "What you asked for, so we can find it."],
           ["Notifications", "Only if you allow them — to tell you when your paper is live."],
         ]} />
-        <p style={{ marginTop: 12 }}>You don&apos;t need an account to read or download. Without one, nothing above is kept except requests you send. Revi&apos;s AI only sees a paper&apos;s questions or the pages you show it — never your name or email.</p>
+        <p style={{ marginTop: 12 }}>You don&apos;t need an account to read a paper; downloading one needs a free account. Without an account, nothing above is kept except requests you send. Revi&apos;s AI only sees a paper&apos;s questions or the pages you show it — never your name or email.</p>
       </Section>
       <Section title="Kept only on your phone or computer">
         <p>Language, look and theme, papers you opened recently, and offline copies of your saved papers. Clearing your browser removes them.</p>

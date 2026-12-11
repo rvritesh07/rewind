@@ -1,12 +1,13 @@
 import Link from "@/components/Link";
-import { FREE } from "@/lib/passRule";
+import { ADS_ON, FREE } from "@/lib/passRule";
 import PlusPlans from "./PlusPlans";
 import "./plus.css";
 
-export const metadata = { alternates: { canonical: "/plus" }, title: "Rewind Plus", description: "No ads and no daily limits on Revi and downloads. From ₹29 a month." };
+export const metadata = { alternates: { canonical: "/plus" }, title: "Rewind Plus", description: "No daily limits on Revi and downloads. From ₹29 a month." };
 
+// "No ads" only once there are ads to be free of (lib/passRule ADS_ON)
 const PERKS = [
-  { t: "No ads", short: "No ads", d: "Never see an ad on Rewind." },
+  ...(ADS_ON ? [{ t: "No ads", short: "No ads", d: "Never see an ad on Rewind." }] : []),
   { t: "Revi on every paper", short: "Unlimited Revi", d: `No daily limit. Free accounts get ${FREE.revi} new papers a day.` },
   { t: "Unlimited downloads", short: "Unlimited downloads", d: `No daily limit. Free use gets ${FREE.dl} a day.` },
 ];
