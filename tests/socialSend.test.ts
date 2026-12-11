@@ -21,6 +21,10 @@ test("NOW publishes in two minutes whatever the name says", () => {
   a.equal(whenFor("post-2026-03-09", JAN5, true), new Date(JAN5 + 120_000).toISOString());
 });
 
+test("a name with -now- goes out straight away", () => {
+  a.equal(whenFor("post-now-2026-03-09", JAN5), new Date(JAN5 + 120_000).toISOString());
+});
+
 test("a name without a date is refused", () => {
   a.throws(() => whenFor("post-today", JAN5), /date/);
 });

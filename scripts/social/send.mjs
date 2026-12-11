@@ -18,7 +18,8 @@ const TYPE = { jpg: "jpeg", jpeg: "jpeg", png: "png" };
 /** When a queued name goes out, as the rest of the pipeline counts time: a story at 9 am IST, a post at 7:30 pm IST,
  *  on the day in its name. NOW skips the wait. A day already past publishes straight away rather than never. */
 export function whenFor(id, now = Date.now(), atOnce = false) {
-  if (atOnce) return new Date(now + 2 * 60_000).toISOString();
+  // "post-now-2026-12-12": go out straight away, but keep the date so the name is still its own
+  if (atOnce || /-now-/.test(id)) return new Date(now + 2 * 60_000).toISOString();
   const day = /-(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1];
   if (!day) throw new Error(`${id}: the name needs to end in a date, like post-2026-12-12`);
   const d = new Date(`${day}T00:00:00Z`);
