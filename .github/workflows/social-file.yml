@@ -1,0 +1,23 @@
+name: Instagram post from a file
+# Posts pictures we made by hand. Drop post-YYYY-MM-DD.jpg (or .png) and post-YYYY-MM-DD.txt into
+# scripts/social/queue/ and push to main: this hands them to the data service, which publishes them at
+# 7:30 pm IST (a story at 9 am) and sends the usual phone notification with a Skip button.
+on:
+  push: { branches: [main], paths: ["scripts/social/queue/**"] }
+  workflow_dispatch:
+    inputs:
+      now: { description: "Post right away (not at its usual time)", type: boolean, default: false }
+permissions: { contents: read }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      NOW: ${{ inputs.now && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node scripts/social/send.mjs
