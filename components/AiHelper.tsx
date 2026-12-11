@@ -35,7 +35,7 @@ const T = {
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
     paperPh: "Ask about this paper, or anything else", findPh: "Ask any study question",
     send: "Send", mic: "Speak your question", micStop: "Stop and write it down", hearing: "Just a moment…", listening: "Listening…",
-    micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section", pop: "Popular with students",
+    micNo: "Allow the microphone to speak your question.", micEmpty: "I didn't catch that. Try again, a little closer.", micLimit: "That's all the voice input for today. You can still type.", micFail: "Voice input didn't work just now. Try again, or type it.", secs: "Go to a section",
     readingPaper: "Reading this paper", readingYours: "Reading your paper",
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
@@ -53,7 +53,7 @@ const T = {
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
     paperPh: "इस पेपर के बारे में पूछें, या कुछ और", findPh: "पढ़ाई का कोई भी सवाल पूछें",
     send: "भेजें", mic: "बोलकर पूछें", micStop: "रोकें और लिखें", hearing: "एक पल…", listening: "सुन रहे हैं…",
-    micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ", pop: "छात्रों में लोकप्रिय",
+    micNo: "बोलकर पूछने के लिए माइक की अनुमति दें।", micEmpty: "सुनाई नहीं दिया। थोड़ा पास से फिर कोशिश करें।", micLimit: "आज के लिए बोलकर पूछना पूरा हुआ। आप लिखकर पूछ सकते हैं।", micFail: "अभी बोलकर पूछना नहीं चला। फिर कोशिश करें या लिखें।", secs: "किसी सेक्शन पर जाएँ",
     readingPaper: "यह पेपर पढ़ रहे हैं", readingYours: "आपका पेपर पढ़ रहे हैं",
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
@@ -211,8 +211,6 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // the message box under the answers: on a paper it finds a question ("Q12", a few words) and answers it if it isn't
   // yet; before any paper it's Revi's study chat (below). The mic sends a spoken question as soon as app/api/ai/hear writes it.
   const [msg, setMsg] = useState("");
-  // quick suggestions before any paper: the papers students use Revi on most, the same for everyone (app/api/revi/popular)
-  const [sugg, setSugg] = useState<{ id: string; title: string; title_hi: string }[] | null>(null);
   const { handle, close: sheetClose } = useSheetDrag(sheetRef, mainRef, () => setOpen(false), open);
   // Computers and tablets: Revi settles in over the page, a quick fade with a slight zoom that leans from its button,
   // and its parts follow a beat later (side list, then the answers). Closing is the same, shorter and the other way.
@@ -384,10 +382,6 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     qs: (qs || []).map((q) => { const a = st[q.key]?.a || {}; return { n: q.n, text: q.text, marks: q.marks, options: q.options, section: q.section,
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   closeRef.current = close;
-  useEffect(() => {
-    if (paperId || sugg) return; // as soon as Revi is on the page, so the list is there when it opens
-    fetch("/api/revi/popular").then((r) => r.json()).then((j) => setSugg(j.items || [])).catch(() => setSugg([]));
-  }, [paperId, sugg]);
   const secs = [...new Set((qs || []).map((q) => q.section).filter((x): x is string => !!x))].slice(0, 8);
   const go = (q: Q, answer = true) => {
     const el = mainRef.current?.querySelector(`[data-key="${CSS.escape(q.key)}"]`) as HTMLElement | null; if (!el) return;
@@ -617,10 +611,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 {/* popular papers under the hello, in a fixed-height box of their own that scrolls inside, faded at the top and bottom:
                     the hello never moves, not while the list loads nor while the student types; it goes when a question is sent */}
                 {/* a popular paper opens here in the chat, the same way a Recent one does — the student stays in Revi */}
-                {/* a few ways in, each leaving a sentence for the student to finish; the popular papers below are the live part */}
+                {/* a few ways in, each leaving a sentence for the student to finish */}
                 <div className="rv-starts">{t.starts.map(([label, seed]) => (
                   <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
-                {!up && <nav className="rv-pop" aria-label={t.pop}><b>{t.pop}</b><div className="rv-sugg rv-pop-list">{(sugg || []).map((x) => <button key={x.id} type="button" onClick={() => openItem({ id: x.id, kind: "paper", title: (lang === "hi" ? x.title_hi : x.title) || x.title, total: 0, answered: 0, updated_at: "" })}>{lang === "hi" ? x.title_hi : x.title}</button>)}</div></nav>}
               </div>}
               {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
                 <p className="rv-you">{c.q}</p>

@@ -196,7 +196,7 @@ a.rv-btn { text-decoration: none }
 @media (prefers-reduced-motion: reduce) { .md-in { animation: none } }
 
 /* ---- start screen (before any paper): a short hello over the chat box ---- */
-.rv-start { gap: 0; padding: 34px 0 16px; width: min(300px, 100%); margin: 0 auto; grid-template-columns: minmax(0, 1fr) } /* a narrow column with room on both sides */
+.rv-start { gap: 0; padding: 34px 0 16px; width: min(340px, 100%); margin: 0 auto; grid-template-columns: minmax(0, 1fr); overflow: hidden } /* a narrow column with room on both sides; it holds still — there is nothing here to scroll */
 .rv-ease { display: grid } .rv-ease > svg { grid-area: 1 / 1 }
 .rv-ease > svg:last-child { animation: rvsettle 2.6s cubic-bezier(.5, 0, .7, 1) .3s forwards }
 @keyframes rvsettle { to { opacity: 0 } }
@@ -368,9 +368,3 @@ html .rv-wrap .rv-box textarea:focus, html .rv-wrap .rv-box textarea:focus-visib
 .rv-sugg b { flex-basis: 100%; font: 600 .8rem var(--f-body); color: var(--ink-2) }
 /* popular papers: a fixed-height box (so the hello above never moves) that scrolls inside, the chips fading in at the
    bottom edge and out at the top; a long one-line paper title must not widen the panel past the screen */
-.rv-pop { display: grid; gap: 8px; max-width: min(560px, 100%); margin-top: 14px }
-.rv-pop b { font: 600 .78rem var(--f-body); color: var(--ink-2) }
-.rv-pop-list { justify-content: center; align-content: flex-start; height: 148px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 14px 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(transparent, #000 22px, #000 calc(100% - 30px), transparent) }
-.rv-pop-list::-webkit-scrollbar { display: none }
-html .rv-wrap .rv-pop-list button { height: 27px; padding: 0 10px; font-size: .76rem; color: var(--ink-2) }
