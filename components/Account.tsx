@@ -231,7 +231,7 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
             <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button></h1>
           )}
           <p className="ac-mail">{user.email}</p>
-          {(plus || since) && <p className="ac-tags">{plus && <span className="ac-tag plus">Plus</span>}{since && <span className="ac-tag">{t.member(since)}</span>}</p>}
+          {(plus || since) && <p className="ac-tags">{plus && <span className="plus-chip">Plus</span>}{since && <span className="ac-tag">{t.member(since)}</span>}</p>}
         </div>
       </section>
 

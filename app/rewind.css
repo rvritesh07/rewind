@@ -843,33 +843,33 @@ html[data-theme="dark"] .ac-pg .ac-st.on { color: #FFD43B; background: color-mix
 @media (max-width: 640px) { .ac-stats { grid-template-columns: repeat(3, 1fr) } .ac-stats b { font-size: 22px } .ac-stats span { font-size: 12.5px } }
 /* one column: settings and links come before "Delete account", which stays last */
 @media (max-width: 959px) { .ac-cols { gap: 16px } .ac-main, .ac-aside { display: contents } .ac-pg .ac-danger { order: 9 } }
-/* the head: the student on the brand's yellow, with the three numbers sitting on its lower edge. (It was a stock
-   photograph of the sky, which belonged to no other part of Rewind.) */
-.ac-pg .ac-hero { display: flex; align-items: center; gap: clamp(16px, 3vw, 26px); min-height: 208px; padding: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 40px) 76px; border-radius: 26px; color: #16181D;
-  background: #FFD43B radial-gradient(circle at 1px 1px, rgba(22,24,29,.07) 1px, transparent 0) 0 0 / 14px 14px }
-.ac-pg .ac-hero .ac-av { flex: none; width: clamp(76px, 9vw, 100px); height: clamp(76px, 9vw, 100px); background: #fff; color: #16181D; font: 600 clamp(30px, 3.6vw, 40px) var(--f-body); box-shadow: 0 0 0 1.5px #16181D }
-.ac-pg .ac-hero .ac-av.plus { box-shadow: 0 0 0 1.5px #16181D, 0 0 0 5px #fff, 0 0 0 6.5px #16181D }
+/* the head: the same quiet white card as everything else on this page. (It was a photograph of the sky, then a block
+   of brand yellow — both shouted on a page that is otherwise cream, white cards and hairlines.) */
+.ac-pg .ac-hero { display: flex; align-items: center; gap: clamp(16px, 3vw, 24px); padding: clamp(20px, 3vw, 28px); border-radius: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line) }
+.ac-pg .ac-hero .ac-av { flex: none; width: clamp(66px, 8vw, 84px); height: clamp(66px, 8vw, 84px); background: var(--surface-2); color: var(--ink); font: 600 clamp(26px, 3vw, 34px) var(--f-body); box-shadow: none }
+.ac-pg .ac-hero .ac-av.plus { padding: 3px; border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box }
+.ac-pg .ac-hero .ac-av.plus img { border-radius: 999px }
 .ac-pg .ac-hero .ac-id { flex: 1; min-width: 0 }
-.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 4px; margin: 0; font: 600 clamp(26px, 3.8vw, 40px)/1.1 var(--f-body); letter-spacing: -.025em; color: #16181D }
+.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 4px; margin: 0; font: 600 clamp(22px, 2.6vw, 28px)/1.15 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
 .ac-pg .ac-hero .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ac-pg .ac-hero .ac-pen { flex: none; color: rgba(22,24,29,.55) }
-.ac-pg .ac-hero .ac-pen:hover { background: rgba(22,24,29,.1); color: #16181D }
-html[data-ui="sky"] .ac-pg .ac-hero .ac-mail { margin-top: 6px; font-size: 15px; color: rgba(22,24,29,.72) }
-.ac-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px }
-.ac-tag { padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(22,24,29,.22); background: rgba(255,255,255,.55); font: 500 12.5px/1.4 var(--f-body); color: #16181D }
-.ac-tag.plus { border-color: #16181D; background: #16181D; color: #FFD43B; font-weight: 600 }
+.ac-pg .ac-hero .ac-pen { flex: none; color: var(--ink-3) }
+.ac-pg .ac-hero .ac-pen:hover { background: var(--surface-2); color: var(--ink) }
+html[data-ui="sky"] .ac-pg .ac-hero .ac-mail { margin-top: 4px; font-size: 14.5px; color: var(--ink-2) }
+.ac-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px }
+.ac-tags .plus-chip { margin-left: 0 }
+.ac-tag { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font: 500 12px/1.4 var(--f-body); color: var(--ink-2) }
+
 .ac-pg .ac-hero .ac-edit { max-width: 460px }
-.ac-pg .ac-hero .ac-edit input { border-color: #16181D; background: #fff; color: #16181D }
-.ac-pg .ac-stats { position: relative; z-index: 1; margin: -52px clamp(12px, 3vw, 28px) 0 }
-html[data-ui="sky"] .ac-pg .ac-stats .rw-card { box-shadow: 0 2px 0 #16181D; border: 1.5px solid #16181D }
+.ac-pg .ac-hero .ac-edit input { border-color: var(--ink-3); background: var(--surface); color: var(--ink) }
+.ac-pg .ac-stats { margin-top: 16px }
+
 .ac-pg .ac-msg { margin: 16px 0 0 }
 .ac-pg .ac-cols { margin-top: 24px }
 /* while it loads (components/AccountSkeleton.tsx): the same shapes, so nothing moves when the page arrives */
-.ac-pg .ac-hero .skl { background: rgba(22,24,29,.1) }
+.ac-pg .ac-hero .skl { background: var(--surface-2) }
 .ac-pg .ac-sk { min-height: 62px } .ac-pg .ac-sk.tall { min-height: 220px }
 @media (max-width: 640px) {
-  .ac-pg .ac-hero { min-height: 176px; padding-bottom: 64px; border-radius: 22px }
-  .ac-pg .ac-stats { margin: -44px 10px 0 }
+  .ac-pg .ac-hero { padding: 18px }
   .ac-pg .ac-cols { margin-top: 16px }
 }
 
