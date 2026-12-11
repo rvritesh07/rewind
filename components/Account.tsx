@@ -221,7 +221,7 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
   if (user && mode !== "reset" && mode !== "change") return (
     <main className="wrap rw-page ac-pg">
       {/* the student on a strip of sky, like the other pages' heads; the numbers sit on its lower edge */}
-      <section className="ac-hero ac-hero-sky">
+      <section className="ac-hero">
         <span className={`ac-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
         <div className="ac-id">
           {editing ? (

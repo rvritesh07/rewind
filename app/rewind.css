@@ -843,27 +843,29 @@ html[data-theme="dark"] .ac-pg .ac-st.on { color: #FFD43B; background: color-mix
 @media (max-width: 640px) { .ac-stats { grid-template-columns: repeat(3, 1fr) } .ac-stats b { font-size: 22px } .ac-stats span { font-size: 12.5px } }
 /* one column: settings and links come before "Delete account", which stays last */
 @media (max-width: 959px) { .ac-cols { gap: 16px } .ac-main, .ac-aside { display: contents } .ac-pg .ac-danger { order: 9 } }
-/* the head: the student on a strip of sky (sky-skin.css draws .ac-hero-sky), with the three numbers on its lower edge */
-.ac-pg .ac-hero { display: flex; align-items: center; gap: clamp(16px, 3vw, 26px); min-height: 208px; padding: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 40px) 76px; border-radius: 26px }
-.ac-pg .ac-hero .ac-av { flex: none; width: clamp(76px, 9vw, 100px); height: clamp(76px, 9vw, 100px); background: #FFD43B; color: #16181D; font: 600 clamp(30px, 3.6vw, 40px) var(--f-body); box-shadow: 0 0 0 4px rgba(255,255,255,.6), 0 16px 32px -14px rgba(4,20,60,.55) }
-.ac-pg .ac-hero .ac-av.plus { box-shadow: 0 0 0 3px #FFD43B, 0 0 0 7px rgba(255,255,255,.6), 0 16px 32px -14px rgba(4,20,60,.55) }
+/* the head: the student on the brand's yellow, with the three numbers sitting on its lower edge. (It was a stock
+   photograph of the sky, which belonged to no other part of Rewind.) */
+.ac-pg .ac-hero { display: flex; align-items: center; gap: clamp(16px, 3vw, 26px); min-height: 208px; padding: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 40px) 76px; border-radius: 26px; color: #16181D;
+  background: #FFD43B radial-gradient(circle at 1px 1px, rgba(22,24,29,.07) 1px, transparent 0) 0 0 / 14px 14px }
+.ac-pg .ac-hero .ac-av { flex: none; width: clamp(76px, 9vw, 100px); height: clamp(76px, 9vw, 100px); background: #fff; color: #16181D; font: 600 clamp(30px, 3.6vw, 40px) var(--f-body); box-shadow: 0 0 0 1.5px #16181D }
+.ac-pg .ac-hero .ac-av.plus { box-shadow: 0 0 0 1.5px #16181D, 0 0 0 5px #fff, 0 0 0 6.5px #16181D }
 .ac-pg .ac-hero .ac-id { flex: 1; min-width: 0 }
-.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 4px; margin: 0; font: 600 clamp(26px, 3.8vw, 40px)/1.1 var(--f-body); letter-spacing: -.025em; color: #fff; text-shadow: 0 2px 18px rgba(4,20,60,.35) }
+.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 4px; margin: 0; font: 600 clamp(26px, 3.8vw, 40px)/1.1 var(--f-body); letter-spacing: -.025em; color: #16181D }
 .ac-pg .ac-hero .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ac-pg .ac-hero .ac-pen { flex: none; color: rgba(255,255,255,.75) }
-.ac-pg .ac-hero .ac-pen:hover { background: rgba(255,255,255,.18); color: #fff }
-html[data-ui="sky"] .ac-pg .ac-hero .ac-mail { margin-top: 6px; font-size: 15px; color: rgba(255,255,255,.88) }
+.ac-pg .ac-hero .ac-pen { flex: none; color: rgba(22,24,29,.55) }
+.ac-pg .ac-hero .ac-pen:hover { background: rgba(22,24,29,.1); color: #16181D }
+html[data-ui="sky"] .ac-pg .ac-hero .ac-mail { margin-top: 6px; font-size: 15px; color: rgba(22,24,29,.72) }
 .ac-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px }
-.ac-tag { padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 12.5px/1.4 var(--f-body); color: #fff }
-.ac-tag.plus { border-color: #FFD43B; background: #FFD43B; color: #16181D; font-weight: 600 }
+.ac-tag { padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(22,24,29,.22); background: rgba(255,255,255,.55); font: 500 12.5px/1.4 var(--f-body); color: #16181D }
+.ac-tag.plus { border-color: #16181D; background: #16181D; color: #FFD43B; font-weight: 600 }
 .ac-pg .ac-hero .ac-edit { max-width: 460px }
-.ac-pg .ac-hero .ac-edit input { border-color: transparent; background: #fff; color: #16181D }
+.ac-pg .ac-hero .ac-edit input { border-color: #16181D; background: #fff; color: #16181D }
 .ac-pg .ac-stats { position: relative; z-index: 1; margin: -52px clamp(12px, 3vw, 28px) 0 }
-html[data-ui="sky"] .ac-pg .ac-stats .rw-card { box-shadow: 0 20px 40px -26px rgba(16,50,110,.6) }
+html[data-ui="sky"] .ac-pg .ac-stats .rw-card { box-shadow: 0 2px 0 #16181D; border: 1.5px solid #16181D }
 .ac-pg .ac-msg { margin: 16px 0 0 }
 .ac-pg .ac-cols { margin-top: 24px }
 /* while it loads (components/AccountSkeleton.tsx): the same shapes, so nothing moves when the page arrives */
-.ac-pg .ac-hero .skl { background: rgba(255,255,255,.28) }
+.ac-pg .ac-hero .skl { background: rgba(22,24,29,.1) }
 .ac-pg .ac-sk { min-height: 62px } .ac-pg .ac-sk.tall { min-height: 220px }
 @media (max-width: 640px) {
   .ac-pg .ac-hero { min-height: 176px; padding-bottom: 64px; border-radius: 22px }
