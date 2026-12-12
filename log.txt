@@ -1,0 +1,455 @@
+150 universities to look at (after 537c6cf0-ba66-4723-9584-ff92112d8d2d)
+-  Indian Institute of Technology, Gandhinagar: home page: HTTP 403 (server: cloudflare, cf-ray: a68c8dff3c0a9d6b-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Akal University, Bhatinda: home page: fetch failed — www.auts.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Osmania University, Hyderabad: home page: fetch failed — www.osmania.ac.in: the site's security certificate is sent without its middle (intermediate) certificate 
+-  Indian Institute of Management, Jammu And Kashmir: no paper PDFs on 4 page(s)
+-  Madhyanchal Professional University: no paper PDFs on 4 page(s)
+-  UNIVERSAL Ai UNIVERSITY: no paper PDFs on 3 page(s)
+-  All India Institute of Medical Sciences, Mangalagiri: no paper PDFs on 1 page(s)
+-  B.S. Abdur Rahman Crescent Institute of Science & Technology: home page: fetch failed — www.crescent.education: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_T
+-  Pandit S.N. Shukla University, Shahdol: no question-paper link on the home page
+-  Madhabdev University: home page: fetch failed — madhabdevuniversity.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  SKS International University: home page: fetch failed — www.sksinternationaluniversity.ac.in: the connection timed out (site blocks this region or is down?) [ETI
+-  Maharashtra University of Health Sciences, Nashik: no question-paper link on the home page
+-  Punjabi University, Patiala: no question-paper link on the home page
+-  Uttar Pradesh University of Medical Sciences,: no paper PDFs on 4 page(s)
+-  Thapar Institute of Engineering and Technology, Patiala: no paper PDFs on 4 page(s)
+-  Nrupathunga University: home page: fetch failed — nublr.karnataka.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_T
+-  The Sanskrit College and University: home page: fetch failed — www.sanskritcollegeanduniversity.org.in: the connection timed out (site blocks this region or is down?) [
+-  Arni University, Katgarh (Indora), Kangra: no question-paper link on the home page
+-  St. Joseph's University: no paper PDFs on 4 page(s)
+-  Guru Angad Dev Veterinary & Animal Sciences University, Ludhiana: no paper PDFs on 4 page(s)
+-  Netaji Subhas University of Technology: no paper PDFs on 4 page(s)
+-  Mahapurusha Srimanta Sankaradeva Viswavidyalaya: no paper PDFs on 4 page(s)
+-  National Institute of Technology, Calicut: no paper PDFs on 4 page(s)
+-  Karunya Institute of Technology and Sciences, Coimbatore: no paper PDFs on 6 page(s)
+-  M V N University, Palwal: no question-paper link on the home page
+-  Dakshina Bharat Hindi Prachar Sabha: no question-paper link on the home page
+-  Gurukul Kangri Vishwavidyalaya, Haridwar: home page: fetch failed — www.gkv.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Vels Institute of Science, Technology and Advanced Studies, Chennai: no paper PDFs on 4 page(s)
+-  Aligarh Muslim University, Aligarh: no paper PDFs on 4 page(s)
+-  Motherhood University: no paper PDFs on 4 page(s)
+-  Adani University: no paper PDFs on 4 page(s)
+-  Mother Teresa Women's University, Kodaikanal: home page: fetch failed — www.motherteresawomenuniv.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_
+-  All India Institute of Medical Science, Jammu: home page: HTTP 403 (server: cloudflare, cf-ray: a68c8ff8bfbd5ef0-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Rajiv Gandhi National Aviation University: home page: fetch failed — www.rgnau.ac.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Banda University of Agriculture and Technology, Banda: home page: HTTP 500 (server: Apache) — "WordPress &rsaquo; Error There has been a critical error on this website. Learn more about 
+-  Jawaharlal Nehru University: no paper PDFs on 4 page(s)
+-  Himachal Pradesh Technical University, Hamirpur: no paper PDFs on 4 page(s)
+-  University of Engineering and Management, Kolkata: no question-paper link on the home page
+-  Utkal University of Culture, Bhubaneswar: home page: fetch failed — www.uuc.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  All India Institute of Medical Sciences, Guwahati: home page: fetch failed — aiimsguwahati.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIME
+-  Hidayatullah National Law University, Raipur: home page: fetch failed — www.hnlu.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Shri Vishwakarma Skill University: no question-paper link on the home page
+-  Periyar Maniammai Institute of Science & Technology, Thanjavur: no paper PDFs on 4 page(s)
+-  Sardar Bhagwan Singh University: no paper PDFs on 4 page(s)
+-  Dhanamanjuri University: no paper PDFs on 4 page(s)
+-  National Institute of Pharmaceutical Education and Research (NIPER) Hyderabad: no paper PDFs on 4 page(s)
+-  Indian Institute of Space Science and Technology, Thiruvananthapuram: no paper PDFs on 4 page(s)
+-  Central Institute of Fisheries Education, Fishries University, Mumbai: no paper PDFs on 4 page(s)
+-  Karnataka Sanskrit University: home page: Invalid URL
+-  All India Institute of Medical Sciences, Jodhpur: home page: fetch failed — www.aiimsjodhpur.edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dr YSR Architecture and Fine Arts University: no question-paper link on the home page
+-  Centurion University of Technology and Management (Vizianagaram): home page: HTTP 403 (server: cloudflare, cf-ray: a68c90e33d3d3d1b-PDX) — "Bot Verification Verifying that you are not a robot..."
+-  Chaitanya (deemed To Be University): no paper PDFs on 4 page(s)
+-  Indian Institute of Management Ahmedabad: no paper PDFs on 4 page(s)
+-  Symbiosis Skills and Professional University: no paper PDFs on 3 page(s)
+-  Sant Longowal Institute of Engg. & Tech., Longowal: no paper PDFs on 4 page(s)
+-  Karnataka State Women University, Bijapur: home page: fetch failed — www.kswub.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Santosh University, Ghaziabad: no question-paper link on the home page
+-  Post Graduate Institute of Medical Sciences: no question-paper link on the home page
+-  Netaji Subhash Chandra Bose Institute of Higher Learning: no paper PDFs on 3 page(s)
+-  Indian Institute of Technology, Madras: no paper PDFs on 4 page(s)
+-  Jharkhand State Open University: no paper PDFs on 4 page(s)
+-  The West Bengal University of Health Sciences, Kolkata: no paper PDFs on 4 page(s)
+-  Marwar Medical University: home page: fetch failed — medicaleducation.rajasthan.gov.in: the connection timed out (site blocks this region or is down?) [UND_ER
+-  Lalit Narayan Mithila University, Darbhanga: home page: HTTP 403 (server: cloudflare, cf-ray: a68c919babb29976-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Mangalayatan University: home page: fetch failed — mangalayatan.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Srinivas University: no paper PDFs on 1 page(s)
+-  Swami Vivekanand University (Sagar): no paper PDFs on 2 page(s)
+-  Jagan Nath University, Jhajjar: no paper PDFs on 4 page(s)
+-  Hemchandracharya North Gujart University, Patan: no paper PDFs on 4 page(s)
+-  Adesh University: no paper PDFs on 4 page(s)
+-  Indira Gandhi University, Meerpur: no paper PDFs on 2 page(s)
+-  MNR University: no question-paper link on the home page
+-  Jawaharlal Nehru Centre for Advanced Scientific Research, Banaglore: no paper PDFs on 2 page(s)
+-  UPL University of Sustainable Technology: no paper PDFs on 3 page(s)
+-  Joy University: no paper PDFs on 4 page(s)
+-  National Institute of Technology, Patna: no paper PDFs on 4 page(s)
+-  National Institute of Food Technology Entrepreneurship and Management: no paper PDFs on 3 page(s)
+-  Indian Institute of Information Technology, Allahabad: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Patna: home page: fetch failed — www.iitp.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  National Institute of Design, Assam: home page: fetch failed — www.nidj.ac.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  Noorul Islam Centre for Higher Education, Kanyakumari: no question-paper link on the home page
+-  Shridhar University, Pilani: home page: fetch failed — www.shridharuniversity.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Maharaja Ganga Singh University, Bikaner: no question-paper link on the home page
++  Raj Rishi Bhartrihari Matsya University: 283 PDF(s) at https://www.rrbmuniv.ac.in/OldQuEstionPaper.php?link=Old%20Question%20Papers
+-  Madras University, Chennai: no paper PDFs on 1 page(s)
+-  Central University of Karnataka, Gulbarga: no paper PDFs on 4 page(s)
+-  Navrachana University: no paper PDFs on 4 page(s)
+-  Usha Martin University: home page: fetch failed — www.umu.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Sibsagar University: no question-paper link on the home page
+-  Academy of Scientific and Innovative Research: no question-paper link on the home page
+-  Maharaja Sayajirao University of Baroda, Vadodara: no paper PDFs on 4 page(s)
++  Sree Sankaracharya University of Sanskrit, Kalady: 2291 PDF(s) at https://ssus.ac.in/previous-year-questions
+-  Kannur University, Kannur: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Tirupati: home page: fetch failed — iittp.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  University of Rajasthan: no paper PDFs on 4 page(s)
+-  Bihar Engineering University: home page: fetch failed — www.beu-biha.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Bharati Vidyapeeth, Pune: home page: HTTP 403 (server: cloudflare, cf-ray: a68c94c5c9552095-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Professor Rajendra Singh (Rajju Bhaiya) University, Prayagraj, Uttar Pradesh: home page: HTTP 307 (server: Sucuri/Cloudproxy) — "You are being redirected... Javascript is required. Please enable javascript bef
+-  Rashtriya Raksha University, Gujarat: home page: fetch failed — www.rru.ac.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Bagalkot University: no question-paper link on the home page
+-  Eternal University, Baru Sahib Sirmour: home page: fetch failed — www.eternaluniversity.edu.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Bhagat Phool Singh Mahila University, Khanpur Kalan, Sonipat: home page: fetch failed — www.bpsmv.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Annamacharya University: no paper PDFs on 4 page(s)
+-  Sri Siddhartha Academy of Higher Education: no question-paper link on the home page
+-  Sharda University, Gautam Budh Nagar: home page: HTTP 403 (server: awselb/2.0) — "403 Forbidden 403 Forbidden"
+-  National Brain Research Centre, Gurgaon: no paper PDFs on 2 page(s)
+-  All India Institute of Medical Sciences, Rishikesh: no paper PDFs on 4 page(s)
+-  Amrapali University: no paper PDFs on 4 page(s)
+-  Swami Keshwanand Rajasthan Agricultural University, Bikaner: no paper PDFs on 4 page(s)
+-  Dr Y S R Horticulture University: home page: fetch failed — drysrhu.ap.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOU
+-  Sai Nath University: no paper PDFs on 4 page(s)
+-  Anurag University: no question-paper link on the home page
+-  Rani Channamma University, Belagavi: home page: fetch failed — www.rcub.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Sri Konda Laxman Telangana State Horticultural University (SKLTSHU): home page: fetch failed — www.skltshu.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Sarvepalli Radhakrishnan University: no question-paper link on the home page
+-  Amrita Vishwa Vidyapeetham, Coimbatore: no question-paper link on the home page
+-  Kerala Kalamandalam, Thrissur: no question-paper link on the home page
+-  Institute of Chartered Financial Analysts of India University, Meghalaya: no paper PDFs on 4 page(s)
+-  Arunachal University of Studies: home page: fetch failed — www.arunachaluniversity.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CO
+-  Ajeenkya D Y Patil University: home page: HTTP 403 (server: cloudflare, cf-ray: a68c96202f7311c8-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Uttaranchal University, Dehradun: home page: HTTP 403 (server: cloudflare, cf-ray: a68c96202ac8b332-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Maganbhai Adenwala Mahagujarat University: no question-paper link on the home page
+-  Dr. B. R. Ambedkar University Delhi: no question-paper link on the home page
+-  Takshashila University: home page: HTTP 403 (server: cloudflare, cf-ray: a68c9620cf7e1ef3-PDX) — "Bot Verification Verifying that you are not a robot..."
+-  Bhupendra Narayan Mandal University, Madhepura: no question-paper link on the home page
+-  North Eastern Regional Institute of Science & Technology, Papum Pare, Itanagar: no paper PDFs on 4 page(s)
+-  Pes University, Banglore: no paper PDFs on 3 page(s)
+-  Delhi Skill and Entrepreneurship University: home page: fetch failed — www.dseu.ac.in: 00FD514837790000:error:0A000458:SSL routines:ssl3_read_bytes:tlsv1 unrecognized name:../d
+-  Chettinad Academy of Research & Education, Kancheepuram: no question-paper link on the home page
+-  National Institute of Technology, Warangal: no question-paper link on the home page
+-  National Institute of Electronics and Information Technology NIELIT: no question-paper link on the home page
+-  Gokul Global University: no paper PDFs on 4 page(s)
+-  J S University: no paper PDFs on 4 page(s)
++  Punyashlok Ahilyadevi Holkar Solapur University, Solapur: 415 PDF(s) at https://www.sus.ac.in/examination/Question-Papers (+5 pages)
+-  Kalasalingam Academy of Research and Education: no paper PDFs on 4 page(s)
+-  Indian Institute of Management, Nagpur: home page: HTTP 403 (server: Apache/2.4.18 (Ubuntu)) — "403 Forbidden Forbidden You don't have permission to access this resource. 
+-  Dr. Balasaheb Sawant Konkan Krishi Vidyaapeeth, (former Konkan Krishi Vidyapeeth) Ratnagiri: no question-paper link on the home page
+-  Guru Kashi University: no question-paper link on the home page
+-  GM University: no paper PDFs on 4 page(s)
+-  Dhirubhai Ambani University: no paper PDFs on 4 page(s)
+-  SHRI VILE PARLE KELAVANI MANDALS NARSEE MONJEE INSTITUTE OF MANAGEMENT STUDIES (DEEMED UNIVERSITY), MUMBAI (SVKMs NMIMS): no paper PDFs on 4 page(s)
+-  Birla Institute of Technology & Sciences, Pilani: no paper PDFs on 4 page(s)
+-  Symbiosis University of Applied Sciences, Indore: home page: fetch failed — www.suas.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  IFTM University, Moradabad: no question-paper link on the home page
+-  Khangchendzonga State University: no question-paper link on the home page
+-  The Institute of Chartered Financial Analysts of India University, Dimapur: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Dharwad: no paper PDFs on 4 page(s)
+-  G H Raisoni University, Amravati: home page: fetch failed — ghru.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Kodagu University: home page: fetch failed — kuk.karnataka.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIM
+3 of 150 have a paper page
+0 of rows 901–1200 skipped: their university is not in the catalogue
+300 colleges to look at (after 900)
+-  A.H.S.A.  College (Lalit Narayan Mithila University, Darbhanga): home page: fetch failed — ahsacollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  A I KHOKHAR MEMORIAL COLLEGE, CHHAPRI KHURD (Maharshi Dayanand Saraswati University, Ajmer): home page: fetch failed — www.aikhokharchhaprikhurd.com: the site name was not found (DNS) [ENOTFOUND]
+-  AI-Azhar College of Arts and Science, Perumpillichira P.O., Thodupuzha - 685 605 (Mahatma Gandhi University, Kottayam): home page: fetch failed — www.acas.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  A.I.J.H.M.College, Rohtak. (Maharshi Dayanand University, Rohtak): no question-paper link on the home page
+-  AHS NURSING COLLEGE (Bihar University of Health Sciences): no paper PDFs on 1 page(s)
+-  AHMEDNAGAR JILHA MARATHA VIDYA PRASARAK SAMAJ, YASHWANTRAO CHAVAN ARTS, COMMERCE AND SCIENCE COLLEGE VAMBORI (Savitribai Phule Pune University): no paper PDFs on 2 page(s)
+-  Ahmednagar Jilha Maratha Vidya Prasarak Samaj's Shri Mulikadevi Mahavidyalya, Nighoj, Taluka - Parner, District - Ahmednagar 414306 (Savitribai Phule Pune University): no paper PDFs on 4 page(s)
+-  Ahmednagar Jilha Maratha Vidya Prasarak Samajs Rajarshi Shahu Mahavidyalaya,Deolali,Pravara,Tal.Rahuri,Dist.Ahmednagar (Savitribai Phule Pune University): no paper PDFs on 4 page(s)
+-  AIM BED COLLEGE (Andhra University, Visakhapatnam): home page: fetch failed — www.aimbedcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AIMS COLLEGE OF HOTEL MANAGEMENT  AND CATERING TECHNOLOGY (Osmania University, Hyderabad): no question-paper link on the home page
+-  AIM College of Law (UNIVERSITY OF CALICUT, MALAPPURAM): home page: fetch failed — www.aimcollegeoflaw.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AIMS College of Management & Technology, Bakrol (Sardar Patel University, Vallabh Vidyanagar): home page: fetch failed — www.aimsknowledge.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AIMS COLLEGE OF MEDICAL  LAB TECHNOLOGY, RENIGUNTA, TIRUPATI (Dr. N.T.R. University of Health Sciences, Vijaywada): no question-paper link on the home page
+-  AIMS COLLEGE OF PHARMACY (University of Mumbai): no paper PDFs on 3 page(s)
+-  AIMAN COLLEGE OF ARTS AND SCIENCE FOR WOMEN (Bharathidasan University, Tiruchirappalli): no paper PDFs on 4 page(s)
+-  AIM (UNIVERSITY OF LUCKNOW): home page: fetch failed — aimindia.edu.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  AIMS DEGREE COLLEGE (Osmania University, Hyderabad): home page: fetch failed — www.aimsdegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AIMS FIRST GRADE COLLEGE KADABA, PUTTUR (Mangalore University, Mangalore): home page: fetch failed — www.aimskadaba.org: the site name was not found (DNS) [ENOTFOUND]
+-  AIRLINE AND HOTEL MANAGEMENT ACADEMY (VISHWAKARMA SKILLS UNIVERSITY, JAIPUR): home page: fetch failed — www.ahaudaipur.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AISECT College of Prof. Studies, Gumasta Nagar, Indore (Devi Ahilya Vishwavidyalaya, Indore): home page: fetch failed — www.compfeedersgroup.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AIMS IBS BUSINESS SCHOOL (Bangalore University, Bangalore): no question-paper link on the home page
+-  Aishabai College of Education (SMT. NATHIBAI DAMODAR THACKERSEY WOMEN'S UNIVERSITY, MUMBAI): no question-paper link on the home page
+-  AIMS COLLEGE OF PHYSIOTHERAPY (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 4 page(s)
+-  Ainel College of Education(B.Ed) (Baba Saheb Ambedkar Education University): home page: fetch failed — www.ainelbed.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  AISHA MAHILA MAHAVIDYALAYA, BERI KHURD, MAULASAR (Maharshi Dayanand Saraswati University, Ajmer): home page: fetch failed — www.aishamahilacollege: the site name was not found (DNS) [ENOTFOUND]
+-  AISHWARYA COLLEGE OF IT AND MANAGEMENT, JODHPUR (BIKANER TECHNICAL UNIVERSITY): home page: fetch failed — www.acim.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  AISHWARYA COLLEGE OF ENGINEERING AND TECHNOLOGY, ERODE (Anna University, Chennai): no question-paper link on the home page
+-  AISHWARYA COLLEGE OF NURSING (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.aishwaryainstitutions.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Aishwarya College of Education LAW (Jai Narain Vyas University, Jodhpur): no question-paper link on the home page
+-  Aishwarya College, Sojat Road (Jai Narain Vyas University, Jodhpur): no question-paper link on the home page
+-  Aishwarya College of Education (Autonomous) , Jodhpur (Jai Narain Vyas University, Jodhpur): no paper PDFs on 4 page(s)
+-  AISHWARIYA COLLEGE OF EDUCATION SANSTHAN, 1-4, D-BLOCK ADARSH NAGAR (Mohan Lal Sukhadia University, Uaipur): home page: HTTP 522 (server: cloudflare, cf-ray: a68c9923cd2e8e60-PDX) — "aishwaryacollege.ac.in | 522: Connection timed out Connec
+-  Aizza College of Engineering & Technology (Jawaharlal Nehru Technological University, Hyderabad): home page: fetch failed — www.aizza.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  AJAB NARAIN HARISH CHANDRA SMARAK MAHAVIDYALAYA, SHEKHAPUR, GAURIGANJ, PRATAPGARH (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.ajab.avew.org: the site name was not found (DNS) [ENOTFOUND]
+-  AJANTA ARTS AND SCIENCE COLLEGE GHOSALA (Dr. Babasaheb Ambedkar Marathwada University, Chhatrapati Sambhajinagar): home page: fetch failed — www.ajantaclg.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  AJANTA MAHAVIDYALAY GHOSALA (Kavi Kulguru Kalidas Sanskrit Vishwavidyalaya, Ramtek): home page: fetch failed — www.sahaydriclgs.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  AISHWARYA INSTITUTE OF NURSING SCIENCES (Rajiv Gandhi University of Health Sciences, Bangalore): no paper PDFs on 1 page(s)
+-  AIZAWL COLLEGE OF NURSING (Mizoram University, Aizwal): no paper PDFs on 1 page(s)
+-  Ajanta Shikshan Sanstha's Baburao Kale College of Arts, Ajanta, Sillod. (Dr. Babasaheb Ambedkar Marathwada University, Chhatrapati Sambhajinagar): no paper PDFs on 1 page(s)
+-  Ajara Mahavidyalaya,     AJARA (Shivaji University, Kolhapur): no paper PDFs on 4 page(s)
+-  AJAX MEDICAL TRAINING (MADHYA PRADESH AYURVIGYAN VISHWAVIDHLAYA, JABALPUR): home page: fetch failed — www.ajaxgroupofinstitutions.com: the site name was not found (DNS) [ENOTFOUND]
+-  AJAY PAL SINGH MAHAVIDHYALAYA,SANDI (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.apsdc.in: the site name was not found (DNS) [ENOTFOUND]
+-  AJAY SANGAAL INSTITUTE OF NURSING AND PARAMEDICAL SCIENCES (ATAL BIHARI VAJPAYEE MEDICAL UNIVERSITY): home page: fetch failed — www.asimsr.com: the site name was not found (DNS) [ENOTFOUND]
+-  AJAY KUMAR GARG ENGINEERING COLLEGE, GHAZIABAD (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: HTTP 403 (server: cloudflare, cf-ray: a68c99d4afd16289-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Ajay Binay Institute of Technology Piloo Modi College of Architecture (ABIT-PMCA), Cuttack (Biju Patnaik University of Technology, Rourkela): no question-paper link on the home page
+-  AJAY SANGAAL INSTITUTE OF MEDICAL SCIENCES AND RESEARCH AND AYUSHMAAN HOSPITAL (ATAL BIHARI VAJPAYEE MEDICAL UNIVERSITY): no paper PDFs on 1 page(s)
+-  Ajay Binay Institute of Technology, (ABIT), Cuttack (Biju Patnaik University of Technology, Rourkela): no paper PDFs on 1 page(s)
+-  AJAY KUMAR GARG INSTITUTE OF MANAGEMENT, GHAZIABAD. (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): no paper PDFs on 4 page(s)
+-  Ajay Shanti Degree College (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.ajayshantidegreecollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  A J College of Nursing (Rajiv Gandhi University of Health Sciences, Bangalore): home page: HTTP 403 (server: cloudflare, cf-ray: a68c99fcfd34150f-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  A J Institute of Engineering and Technology Mangaluru (Visvesvaraya Technological University, Belagavi): home page: HTTP 403 (server: cloudflare, cf-ray: a68c99fd0a22b298-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  AJIJUL NISHA GIRLS DEGREE COLLEGE, DARIYAPUR, POWER HOUSE, RANIGANJ (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): no question-paper link on the home page
+-  Ajijur Rahaman College of Education (Baba Saheb Ambedkar Education University): no question-paper link on the home page
+-  A.J. College of Science and Technology, Thonnakkal, Thiruvananthapuram (University of Kerala, Thiruvananthapuram): no paper PDFs on 1 page(s)
+-  A.J. COLLEGE OF EDUCATION (Krishna University, Machhlipattanam): no paper PDFs on 2 page(s)
+-  AJ Institute of Dental Sciences (Rajiv Gandhi University of Health Sciences, Bangalore): no question-paper link on the home page
+-  Ajitgarh College, Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): home page: fetch failed — www.ajeetgarhpgcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  A J Institute of Medical Sciences (Rajiv Gandhi University of Health Sciences, Bangalore): home page: HTTP 403 (server: cloudflare, cf-ray: a68c9a1fdc035135-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  A. J. K. College, Chakulia (Kolhan University,  West Singhbhum): home page: fetch failed — ajkcollege.org.com: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Ajit Nursing Institute,  Sunam, Distt. Sangrur (Baba Farid University of Health Sciences, Faridkot): no question-paper link on the home page
+-  A.J. KALASALA (Krishna University, Machhlipattanam): no question-paper link on the home page
+-  AJK COLLEGE OF NURSING (Tamil Nadu Dr. M.G.R. Medical University , Chennai): no question-paper link on the home page
+-  A.J. Institute of Management, Kottara Chowki, Bypass, Ashoknagar, Mangalore (Mangalore University, Mangalore): no paper PDFs on 4 page(s)
+-  AJ INSTITUTE OF SPEECH AND HEARING (Mangalore University, Mangalore): no paper PDFs on 1 page(s)
+-  AJMER GIRLS COLLEGE (Maharshi Dayanand Saraswati University, Ajmer): home page: fetch failed — www.ajmergirlscollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AJK POLYTECHNIC OF SEED TECHNOLOGY (Acharya NG Ranga Agricultural University, Guntur): no question-paper link on the home page
+-  Akal College of Pharmacy and Technical Education, Mastuana (I K Gujral Punjab Technical University, Jalandhar): home page: fetch failed — www.acptemastuana.com: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Akal College of Education, Mastuana Sahib, Sangrur (Punjabi University, Patiala): no paper PDFs on 1 page(s)
+-  Akal College of Physical Education, Mastuana, Sangrur (Punjabi University, Patiala): no paper PDFs on 2 page(s)
+-  Akal College of Education for Women, Village Fatehgarh Chhanna, Distt. Sangrur (Punjabi University, Patiala): no paper PDFs on 3 page(s)
+-  AJMAL LAW COLLEGE HOJAI (Gauhati University, Guwahati): no paper PDFs on 4 page(s)
+-  AKAL COLLEGE FOR WOMEN, KHAMANO (Punjabi University, Patiala): home page: fetch failed — www.akalacademybarusahib.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CON
+-  Akar Adhyapan Mandir (Gujarat University, Ahmedabad): home page: fetch failed — www.akarbedcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKAR DIPLOMA IN HEALTH AND SANITARY INSPECTOR COLLEGE MAJARA (Hemchandracharya North Gujart University, Patan): home page: fetch failed — www.aakarsi.com: the site name was not found (DNS) [ENOTFOUND]
+-  Akal Degree College for Women, Sangrur (Punjabi University, Patiala): no question-paper link on the home page
+-  AKAL GROUP OF TECHNICAL AND MANAGEMENT INSTITUTION, MASTUANA (Punjabi University, Patiala): no question-paper link on the home page
+-  Akal Degree College, Mastuana, Sangrur (Punjabi University, Patiala): no question-paper link on the home page
+-  AKAR COLLGEG OF PHYSIOTHERAPY (Gujarat University, Ahmedabad): home page: fetch failed — www.akarcollegeofphysiotherapy.com: the connection timed out (site blocks this region or is down?) [ETIME
+-  Akarshan College of Education, Old Tara Garh Road, Dinanagar Gurdaspur. (Guru Nanak Dev University, Amritsar): no paper PDFs on 2 page(s)
+-  Akal Sahae College of Education Kotkapura, Faridkot (Punjabi University, Patiala): no paper PDFs on 2 page(s)
+-  Akasha Deepa TT college (Jagadguru Ramanandacharya Rajasthan Sanskrit University, Jaipur): home page: fetch failed — attgc.in: the site name was not found (DNS) [ENOTFOUND]
+-  Akash Global College of Management and Science, 43-(P-1), Doddajala, Bengaluru International Airport Road, Bengaluru North, Bengaluru - 562157 (BENGALURU CITY UNIVERSITY): no question-paper link on the home page
+-  AKASHDEEP COLLEGE OF PHARMACY, JAIPUR (Rajasthan University of Health Sciences, Jaipur): no question-paper link on the home page
+-  Akashdeep P.G. Girls College, Jaipur (University of Rajasthan): no question-paper link on the home page
+-  AKASH GLOBAL INSTITUTE OF NURSING SCIENCES (Rajiv Gandhi University of Health Sciences, Bangalore): no question-paper link on the home page
+-  AKASH INSTITUTE OF ALLIED HEALTH SCIENCES (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.aimsrc.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Akash Institute of Commerce & Management (Tumkur University, Tumkur): no question-paper link on the home page
+-  AKASH INSTITUTE OF ENGINEERING AND TECHNOLOGY (Visvesvaraya Technological University, Belagavi): no question-paper link on the home page
+-  AKASH INSTITUTE OF PHARMACY (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.akashinstituteofpharmacy: the site name was not found (DNS) [ENOTFOUND]
+-  AKBARI BEGUM COLLEGE OF EDUCATION (UNIVERSITY OF LUCKNOW): no question-paper link on the home page
+-  AKBARI BEGUM LAW COLLEGE, LUCKNOW (UNIVERSITY OF LUCKNOW): no question-paper link on the home page
+-  AKASH TEACHERS TRAINING COLLEGE UKROOND, MANDAWAR TEH- MAHWA (DAUSA) (University of Rajasthan): no question-paper link on the home page
+-  Akash Mahavidyalaya, Mandawar, Dausa (University of Rajasthan): no question-paper link on the home page
+-  AKBAR OWAISI DEGREE COLLEGE, BANDLAGUDA (Osmania University, Hyderabad): home page: fetch failed — salaremillateducationaltrust.org: the connection timed out (site blocks this region or is down?) [ETIMEDO
+-  A.K.C. COLLEGE OF ARTS & SCIENCE (Madurai Kamaraj University, Madurai): no paper PDFs on 3 page(s)
+-  AKBARPUR DEGREE COLLEGE, AKBARPUR (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 1 page(s)
+-  A K DEGREE COLLEGE, CHHIBRAMAU (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — akdegreecollegekj45.in: the site name was not found (DNS) [ENOTFOUND]
+-  A K G COLLEGE BIKAMAU, BAKSHI KA TALAB (UNIVERSITY OF LUCKNOW): home page: HTTP 403 (server: cloudflare, cf-ray: a68c9b2fe8d896ba-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  A.K.D. Dharma Raja Womens College (Madurai Kamaraj University, Madurai): home page: HTTP 403 (server: cloudflare, cf-ray: a68c9b2fe93ff8cb-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  AKEMI COLLEGE OF CYBER AND DIGITAL SCIENCE (Savitribai Phule Pune University): home page: fetch failed — www.akemi.edu.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  A.K.Chanda Law College (Assam University, Silchar): home page: HTTP 429 (server: scaffolding on HTTPServer2) — "https://akclclib.blogspot.com/ In order to continue, please enable java
+-  A.K COLLEGE ,SHIKOHABAD,(FIROZABAD) (Dr. B. R. Ambedkar University, Agra): no paper PDFs on 4 page(s)
+-  A.K.DOSHI MAHILA ARTS, COMM. &. HOMESCI.  COLLEGE-JAMNAGAR (Saurashtra University, Rajkot): home page: fetch failed — www.akdmc.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  A.K.College,Bheden (Sambalpur University, Sambalpur): home page: fetch failed — akcollegebheden.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEO
+-  Akhand Anand Arts and Commerce College, Surat (Veer Narmad South Gujarat University, Surat): home page: fetch failed — www.akhandanancollege.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Akhandata Mahila Mahavidyalaya, Jaipur (University of Rajasthan): no question-paper link on the home page
+-  A K G Institute of Nursing (ATAL BIHARI VAJPAYEE MEDICAL UNIVERSITY): home page: HTTP 403 (server: cloudflare, cf-ray: a68c9ba3bacbca84-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Akhil Anjana Kelavni Mandal (Chaudhari) College of Computer Application (Gujarat University, Ahmedabad): no paper PDFs on 1 page(s)
+-  A.K.G. Memorial Co-operative College of Nursing, Mavilayi Kannur (KERALA UNIVERSITY OF HEALTH SCIENCES): no paper PDFs on 2 page(s)
+-  AKG CO-OPERATIVE INSTITUTE OF HEALTH SCIENCES (KERALA UNIVERSITY OF HEALTH SCIENCES): no paper PDFs on 3 page(s)
+-  A.K.GOPALAN DEGREE COLLEGE (T.M. Bhagalpur University, Bhagalpur): no paper PDFs on 3 page(s)
+-  AK GURUKUL COLLEGE DHELWADIH KORBA CG (ATAL BIHARI VAJPAYEE VISHWAVIDYALAYA): no paper PDFs on 3 page(s)
+-  AKHIL ANJANA KELVANI MANDAL SANCHALIT KISANBHARATI MSC COLLEGE  MEVAD TA DISTRICT MEHSANA (Hemchandracharya North Gujart University, Patan): home page: fetch failed — kbmevad.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Akhil Bharatiya Veer Bahadur Singh Jansewa Sansthan Mahavidyalaya, Pipiganj, Gorakhpur (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.abvbsgkp.in: the site name was not found (DNS) [ENOTFOUND]
+-  AKHIL BHARTI COLLEGE OF MANAGEMENT (Barkatullah University, Bhopal): home page: fetch failed — www.abcmgmtbpl.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKHIL BHARTI VIDHYAPEETH, SIKAR (Rajasthan University of Health Sciences, Jaipur): home page: fetch failed — wwwakhilbharatico.in: the site name was not found (DNS) [ENOTFOUND]
+-  AKHIL BHARTI COLLEGE OF PHARMACY (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no paper PDFs on 1 page(s)
+-  Akhil Bhartiya Shiksha Avm Prashikshan Mahavidyalaya, Bhopal (Barkatullah University, Bhopal): no paper PDFs on 1 page(s)
+-  AKHIL BHARTIYA GAUR BRAHMAN SANSKRIT COLLEGE ROHTAK (Maharshi Dayanand University, Rohtak): no question-paper link on the home page
+-  Akhilbhagya, Mahavidyalaya, Ranapar, Gorakhpur (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): no paper PDFs on 4 page(s)
+-  Akhilesh Sureshbhai Patel Arts College, Boriavi (Sardar Patel University, Vallabh Vidyanagar): home page: fetch failed — www.boriavikelavnimadal: the site name was not found (DNS) [ENOTFOUND]
+-  AKILIKA HERBAL INSTITUTE (Madurai Kamaraj University, Madurai): home page: fetch failed — www.hrsadftrust.org: the site name was not found (DNS) [ENOTFOUND]
+-  AKHTARI QURESHI GIRLS DEGREE COLLEGE (Guru Jambheshwar University): home page: fetch failed — www.aqgirlsdegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  A. K. Institute of Nursing Manendragarh (Pt. Deendayal Upadhyay Memorial Health Sciences and Ayush University of Chhattisgarh): home page: fetch failed — www.akinstituteofnursingmanendragarh: the site name was not found (DNS) [ENOTFOUND]
+-  Akkamahadevi Arts & Commerce College for Women, Basavakalyan-585 327 (Karnataka State Women University, Bijapur): home page: fetch failed — www.akkamahadevicollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  akkamahadevi ayurvedic madical college (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.bidarvidyakendra.com: the site name was not found (DNS) [ENOTFOUND]
+-  Akkamahadevi College of Nursing (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.bvkbidar.in: the site name was not found (DNS) [ENOTFOUND]
+-  A K INTERNATIONAL COLLEGE OF HOTEL MANAGEMENT, LAXMANGARH (SIKAR) (VISHWAKARMA SKILLS UNIVERSITY, JAIPUR): no question-paper link on the home page
+-  AKKAMAHADEVI WOMENS BA DEGREE COLLEGE ALAND (Karnataka State Women University, Bijapur): home page: fetch failed — kamashetty.org: the site name was not found (DNS) [ENOTFOUND]
+-  AKLAVYA PRERNA MAHAVIDYLAYA, MANDSAUR (Vikram University, Ujjain): home page: fetch failed — www.sepcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKKINENI NAGESWARA RAO COLLEGE OF ENGINEERING AND TECHNOLOGY (Jawaharlal Nehru Technological University, Kakinada): home page: fetch failed — www.cet.anrcollege.edu: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  AKKIHAL FOUNDATIONS SMT SHRI G S AKKIHAL COMMERCE COLLEGE, DHARWAD (Karnataka University, Dharwad): home page: fetch failed — www.akkihalcollege.com: the site closed the connection (firewall?) [ECONNRESET]
+-  Akkamahadevi Mahila Mahavidyalay BIDAR (Karnataka State Women University, Bijapur): home page: fetch failed — www.ammmvbidar.org: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  AKLANK COLLEGE, BASANT VIHAR, KOTA (Kota University, Kota): home page: fetch failed — aklankcollege.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Aklank T.T. College, Basant Vihar, Kota (Kota University, Kota): home page: fetch failed — www.aklankcollegeofeducation.com: the connection timed out (site blocks this region or is down?) [ETIMEDO
+-  Aklia College of Education, Village Akliakalan, P.O. Goniana Mandi, Distt Bathinda (Punjabi University, Patiala): no question-paper link on the home page
+-  AKME THE SCHOLARS ARENA GIRLS DEREEE COLLEGE, UDAIPUR (Mohan Lal Sukhadia University, Uaipur): home page: fetch failed — www.akmetsagirlsdegreecollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  AKM Oriental College (Osmania University, Hyderabad): home page: fetch failed — www.akmorientalcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  A K National Girls Degree College, Mathkauriya, Sauna, Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.aknationalgirlsdegreecollege.gzp.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Akola Law College, Akola (Sant Gadge Baba Amravati University, Amravati): home page: fetch failed — www.akolalawcollege.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AKOLE TALUKA EDUCATION SOCIETYs ARTS AND COMMERCE COLLEGE, SAMSHERPUR, AKOLE (Savitribai Phule Pune University): home page: HTTP 503 (server: Microsoft-HTTPAPI/2.0) — "Service Unavailable Service Unavailable HTTP Error 503. The service is unava
+-  Akole Taluka Education Society's Agasti Arts, Commerce and Dadasaheb Rupwate Science College, Akole, District - Ahmednagar 422601 (Savitribai Phule Pune University): no question-paper link on the home page
+-  A.K.P. Degree College, Khurja (Bulandshahr) (Chaudhary Charan Singh University, Meerut): no paper PDFs on 2 page(s)
+-  Akole Taluka Education Societys Sant Kondajibaba Arts & Commerce College,Kotul, Tal. Akole, Dist.Ahmednagar 422610 (Savitribai Phule Pune University): no paper PDFs on 4 page(s)
+-  AKSHADA COLLEGE OF NURSING (HEMWATI NANDAN BAHUGUNA MEDICAL EDUCATION UNIVERSITY): home page: fetch failed — www.akshadacollegeofnursing.com: the site name was not found (DNS) [ENOTFOUND]
+-  Akshara College of Education, Pamur, Prakasam District (ANDHRA KESARI UNIVERSITY): home page: fetch failed — www.aksharabed.org: the site name was not found (DNS) [ENOTFOUND]
+-  Akshara Degree College, Pamuru (ANDHRA KESARI UNIVERSITY): home page: fetch failed — aksharainstitute.org: the site name was not found (DNS) [ENOTFOUND]
+-  AKRG College of Pharmacy, Nallagerla PIN-534112(CC-8N) (Jawaharlal Nehru Technological University, Kakinada): no question-paper link on the home page
+-  AKSHARA DEGREE COLLEGE (Adikavi Nannaya University, Rajahmundry, East Godawari): home page: fetch failed — www.aksharadegreecollege.com: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Akshara College of Education, Gundlapalli Village, Maddipadu Mandal, Prakasam District (ANDHRA KESARI UNIVERSITY): home page: fetch failed — www.aksharaedu.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AKSHARA DEGREE COLLEGE (Osmania University, Hyderabad): no paper PDFs on 2 page(s)
+-  A.K.R.G. DEGREE COLLEGE (Adikavi Nannaya University, Rajahmundry, East Godawari): home page: fetch failed — www.akrgdegree.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  AKSHARA FOUNDATION NIDAVANI MAHAVIDYALAYA, Station Road, Dharwad 580001 (Karnataka University, Dharwad): home page: fetch failed — nidavanicollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Akshara Techno Degree College, Kasibugga (Dr.B.R.Ambedkar University, Etcherla): home page: fetch failed — www.aksharatechno.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKSHAR DIPLOMA IN HELTH AND SANITARY INSPECTOR (Hemchandracharya North Gujart University, Patan): home page: fetch failed — www.aksharsicollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKSHAR-PREET INSTITUTE OF PHARMACY, JAMNAGAR  203 (Gujarat Technological University, Ahmedabad): home page: fetch failed — www.aksharpreetinstituteofpharmacy.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKSHAR MAHILA B ED COLLEGE (SHRI GOVIND GURU UNIVERSITY): home page: fetch failed — www.aksharbedcollege.com: the site refused the connection [ECONNREFUSED]
+-  Akshara Institute of Management and Technology, Kotramangalam, Tirupati (Sri Venkateswara University, Tirupathy): no question-paper link on the home page
+-  AKSHARA FIRST GRADE COLLEGE (Bangalore University, Bangalore): home page: fetch failed — www.aksharacollege.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Akshara Institute of Management Studies (Osmania University, Hyderabad): no paper PDFs on 1 page(s)
+-  AKSHATAM PHYSIOTHERAPY COLLEGE (Hemchandracharya North Gujart University, Patan): home page: fetch failed — akshtamphysiotherapy.com: the site name was not found (DNS) [ENOTFOUND]
+-  Akshaya College of Education (Tamil Nadu Teachers Education University, Chennai): home page: fetch failed — www.akshayacollegeofeducation.com: the site name was not found (DNS) [ENOTFOUND]
+-  Akshaya  College of Nursing (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.akcn.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Akshaya College of Education (Tumkur University, Tumkur): home page: fetch failed — www.acte.tumkur.com: 00FDD7A92B7D0000:error:0A000458:SSL routines:ssl3_read_bytes:tlsv1 unrecognized name
+-  Akshaya College, Puttur (Mangalore University, Mangalore): home page: fetch failed — www.akshayacollegeputtur.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AKSHAYA COLLEGE OF ARTS AND SCIENCE ,KINATHUKADAVU,COIMBATORE (Bharathiar University, Coimbatore): no question-paper link on the home page
+-  AKSHATAM COLLEGE OF NURSING (Hemchandracharya North Gujart University, Patan): no paper PDFs on 3 page(s)
+-  Akshaya College of Engineering and Technology (Anna University, Chennai): no paper PDFs on 4 page(s)
+-  Akshay Mahila Mahavidyalay, Piyusha Nagar, Pahitiya Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.amm.ghazipur.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  AKSHAY COLLEGE OF NURSING, KADAPA (Dr. N.T.R. University of Health Sciences, Vijaywada): home page: fetch failed — www.akshaycollegeofnursing.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKSHAYA INSTITUTE OF PHARMACY (Rajiv Gandhi University of Health Sciences, Bangalore): no question-paper link on the home page
+-  Akshay College of Education (Devi Ahilya Vishwavidyalaya, Indore): home page: fetch failed — www.akshayacademy.com: the site uses a self-signed certificate [DEPTH_ZERO_SELF_SIGNED_CERT]
+-  AKSHAY INSTITUTE OF MANAGEMENT (Jawaharlal Nehru Technological University, Anantapur): home page: fetch failed — www.aimkadapa.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  AKSHAYA INSTITUTE OF MANAGEMENT STUDIES, COIMBATORE (Anna University, Chennai): no question-paper link on the home page
+-  Akshaya Institute of Technology, TUMKUR DIST (Visvesvaraya Technological University, Belagavi): no paper PDFs on 1 page(s)
+-  AKSHAYA DEGREE COLLEGE (Satavahana University, Karimnagar): no question-paper link on the home page
+-  AKSHY COLLEGE OF MEDICAL LAB TECHNOLOGY (Dr. N.T.R. University of Health Sciences, Vijaywada): home page: fetch failed — www.akshaycollegenursing.com: the site name was not found (DNS) [ENOTFOUND]
+-  A K SINGH LAW COLLEGE (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.aksinghlawcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AKSHITA COLLEGE OF HIGHER EDUCATION ETMADNAGAR ALIPUR SARDHANA MEERUT (Chaudhary Charan Singh University, Meerut): no question-paper link on the home page
+-  Aksheyaa College Of Arts and Science (Madras University, Chennai): no question-paper link on the home page
+-  A. K. Singh College, Japla (Nilamber-Pitamber University, Palamu): home page: fetch failed — akscollege.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  A.K.T. Memorial College of Engineering & Technology (Anna University, Chennai): home page: fetch failed — www.aktmcet.edu.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  A.K.T. Memorial College of Education (Tamil Nadu Teachers Education University, Chennai): no paper PDFs on 1 page(s)
+-  AKUI KAMALABALA WOMENS COLLEGE (BANKURA UNIVERSITY, BANKURA): no paper PDFs on 4 page(s)
+-  AKULA SREERAMULU COLLEGE OF EDUCATION TANUKU. (Adikavi Nannaya University, Rajahmundry, East Godawari): home page: fetch failed — www.asrbedtnkgroup.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  AKULA SREE RAMULU COLLEGE of EDUCATION Kovvur (Adikavi Nannaya University, Rajahmundry, East Godawari): home page: fetch failed — www.bedkvr.asrgroup.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  ALAGAPPA UNIVERSITY EVENING COLLEGE, PARAMAKKUDI (Alagappa University, Alagappa Nagar, Karaikudi): home page: fetch failed — www.alueveningcolleges.in: the site name was not found (DNS) [ENOTFOUND]
+-  ALADI ARUNA COLLEGE OF NURSING (Inst. Code - 337), TIRUNELVELI (Tamil Nadu Dr. M.G.R. Medical University , Chennai): home page: fetch failed — www.aacon.in: the site closed the connection (firewall?) [ECONNRESET]
+-  ALADI ARUNA COLLEGE OF LIBERAL ARTS AND SCIENCE (Manonmaniam Sundaranar University, Tirunelveli): home page: fetch failed — www.aladiarunaliberalartscollege.com: the connection timed out (site blocks this region or is down?) [ETI
+-  Al-Aameen Fathima College of Nursing (Rajiv Gandhi University of Health Sciences, Bangalore): no question-paper link on the home page
+-  Alagappa Government Arts College, Karaikudi (Alagappa University, Alagappa Nagar, Karaikudi): no question-paper link on the home page
+-  ALAGAPPA COLLEGE OF NURSING (Tamil Nadu Dr. M.G.R. Medical University , Chennai): no question-paper link on the home page
+-  AL-AHAD COLLEGE OF EDUCATION, ANANTNAG (University of Kashmir, Srinagar): home page: fetch failed — www.alahadcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Al- Ameen College, Edathala North P.O. Alwaye - 683 564 (Mahatma Gandhi University, Kottayam): home page: HTTP 403 (server: cloudflare, cf-ray: a68c9d325fcaef20-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Al-Ameen College of Education (Tamil Nadu Teachers Education University, Chennai): no question-paper link on the home page
+-  Al-Ameen Arts, science & Commerece College, Hosur Road, Bangalore-27 (BENGALURU CITY UNIVERSITY): no question-paper link on the home page
+-  AL  AMEEN ARTS AND SCIENCE COLLEGE FOR WOMEN,KUMBAKONAM (Bharathidasan University, Tiruchirappalli): home page: fetch failed — aascw.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Al-Ameen College of Education, Hosur Road, Near Lalbagh Main Gate, Bangalore-27 (BENGALURU CITY UNIVERSITY): no question-paper link on the home page
+-  ALAGAPPA UNIVERSITY EVENING COLLEGE, THONDI (Alagappa University, Alagappa Nagar, Karaikudi): no question-paper link on the home page
+-  AlakaMohavidyalaya,Anantabata,Jagatsinghpur (Utkal University, Bhubaneswar): home page: HTTP 522 (server: cloudflare, cf-ray: a68c9d5ced6d20eb-PDX) — "alakamahabidyalaya.org | 522: Connection timed out Connec
+-  Al Ameen Educational & Medical Foundation's College of Engineering & Management Studies, Pune (Savitribai Phule Pune University): home page: fetch failed — aaemfscoems.org: the site name was not found (DNS) [ENOTFOUND]
+-  Al-Ameen Educational & Medical Foundations Dattatray Govindrao Walse-Patil M.Ed. College , Pune (Savitribai Phule Pune University): home page: fetch failed — www.aaemfeducation.in: the site name was not found (DNS) [ENOTFOUND]
+-  AL AMEEN COLLEGE OF NURSING (Inst. Code - 292), TIRUVANNAMALAI (Tamil Nadu Dr. M.G.R. Medical University , Chennai): no question-paper link on the home page
+-  Al-Ameen College of Pharmacy (Rajiv Gandhi University of Health Sciences, Bangalore): no question-paper link on the home page
+-  Al-Ameen Dr. Momthag Ahamed Khar college, Kolar-563101 (BENGALURU NORTH UNIVERSITY): no question-paper link on the home page
+-  AL AMEEN EDUCATIONAL AND MEDICAL FOUNDATIONS NEW LIFE AYURVEDIC COLLEGE (Maharashtra University of Health Sciences, Nashik): no question-paper link on the home page
+-  Al-Ameen College of Law, Bangalore (Karnataka State Law University, Hubli): no paper PDFs on 4 page(s)
+-  AL AMEEN COLLEGE  OF EDUCATION ,PAPURI (Baba Saheb Ambedkar Education University): home page: fetch failed — alameenbedcollege.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TI
+-  Al-Ameen Institute of Information Science, Hosur Road, Near Lalbagh Mn. Gate, Bangalore-27 (BENGALURU CITY UNIVERSITY): home page: fetch failed — www.aiis99edu.org: the site name was not found (DNS) [ENOTFOUND]
+-  AL-AMEEN MEMORIAL MINORITY COLLEGE (B.ED) (Baba Saheb Ambedkar Education University): home page: fetch failed — www.ammcbed.in: the site name was not found (DNS) [ENOTFOUND]
+-  Al-Amen Arts & Science College, Somasipadi-606611 (Thiruvalluvar Univeristy, Vellore): no question-paper link on the home page
+-  Al Ameer Institute of Management & Tech (Adikavi Nannaya University, Rajahmundry, East Godawari): no question-paper link on the home page
+-  AL AMEEN ENGINEERING COLLEGE, KULAPPULLI (A P J ABDUL KALAM TECHNOLOGICAL UNIVERSITY): no question-paper link on the home page
+-  AL-AMEEN INSTITUTE OF MANAGEMENT STUDIES (BENGALURU CITY UNIVERSITY): no question-paper link on the home page
++  Al- Ameen Memorial Minority College (UNIVERSITY OF CALCUTTA): 238 PDF(s) at https://www.alameenmemorial.org/Previous_Years_Question_Papers.aspx
+-  AL AMEEN UNANI MEDICAL COLLEGE AND HOSPITAL (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 1 page(s)
+-  Alamganj Rangamati College (Gauhati University, Guwahati): home page: fetch failed — www.arcollege.net.in: the site name was not found (DNS) [ENOTFOUND]
+-  Al-Amir College of Education Sivagangai (Tamil Nadu Teachers Education University, Chennai): home page: fetch failed — www.alamir.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  Alankar Mahila P G Mahavidyalaya, Jaipur (University of Rajasthan): home page: fetch failed — www.alankarcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Alankar Mahila B.Ed. College, Jaipur (University of Rajasthan): home page: fetch failed — alankarmahilabedcollege.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Alard Charitable Trusts Alard College of Engineering & Management,Pune (Savitribai Phule Pune University): home page: fetch failed — www.alardcollegeofengineering.com: the connection timed out (site blocks this region or is down?) [ETIMED
+-  Alard Charitable Trusts Alard College of Pharmacy, Pune (Savitribai Phule Pune University): home page: fetch failed — alardcollegeofpharmacy.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALARD COLLEGE OF BUSINESS STUDIES (Savitribai Phule Pune University): home page: fetch failed — www.alardinstitutes.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALANKAR GIRLS LAW COLLEGE (University of Rajasthan): no paper PDFs on 4 page(s)
+-  AL-AZHAR COLLEGE OF ALLIED HEALTH SCIENCE (KERALA UNIVERSITY OF HEALTH SCIENCES): home page: fetch failed — www.aacahs.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AL AZHAR COLLEGE OF NURSING THODUPUZHA (KERALA UNIVERSITY OF HEALTH SCIENCES): home page: fetch failed — www.aacn.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Al-Azhar College of Pharmacy (KERALA UNIVERSITY OF HEALTH SCIENCES): home page: fetch failed — www.aacp.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Al-Azhar Dental College, Perumpillichira P.O, Thodupuzha- 685 605 (KERALA UNIVERSITY OF HEALTH SCIENCES): home page: fetch failed — www.aadc.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALAZHAR LAW COLLEGE (Mahatma Gandhi University, Kottayam): home page: fetch failed — www.aalc.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AL-AZHAR MEDICAL COLLEGE (KERALA UNIVERSITY OF HEALTH SCIENCES): no question-paper link on the home page
+-  ALAY FATIMA HAI COLLEGE OF NURSING (Bihar University of Health Sciences): no paper PDFs on 4 page(s)
+-  Al-Azhar College of Engineering & Technology, Perumpillichira, Thodupuzha (A P J ABDUL KALAM TECHNOLOGICAL UNIVERSITY): home page: fetch failed — engineering.alazharthodupuzha.org: the connection timed out (site blocks this region or is down?) [UND_ER
+-  Al Aziz welfare charitable trust's AIM College of Education for Women ,Bidar (Karnataka State Women University, Bijapur): home page: fetch failed — www.aimbedbdr.com: the site name was not found (DNS) [ENOTFOUND]
+-  Albert Einstein Womens T.T. College,Basant Vihar, Kota (Kota University, Kota): no question-paper link on the home page
+-  Al- Barkaat College of Graduate Studies (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): home page: HTTP 403 (server: cloudflare, cf-ray: a68c9f69bbecccd1-PDX) — "Just a moment... Enable JavaScript and cookies to continu
+-  ALBERTIAN INSTITUTE OF SCIENCE &amp; TECHNOLOGY (AISAT)- TECHNICAL CAMPUS (A P J ABDUL KALAM TECHNOLOGICAL UNIVERSITY): no question-paper link on the home page
+-  Al-Badar Rural Dental College & Hospital, Kalaburagi (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.albadardentalcollege.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  AL BARKAT INSTITUTE OF MANAGEMENT STUDIES, ALIGARH (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): no paper PDFs on 4 page(s)
+-  AL- BARKAAT INSTITUTE OF EDUCATION , ANOOP SHAHAR ROAD, ALIGARH (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): no paper PDFs on 4 page(s)
+-  Al-Azhar Training College, Perumpillichira P.O., Thodupuzha - 685 605 (Mahatma Gandhi University, Kottayam): home page: fetch failed — www.alazharthodupuzha.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNEC
+-  Alchemist School of Education,Khatima (Kumaun University, Nainital): home page: fetch failed — alchemistcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  A.L.Choudhury College (Assam University, Silchar): home page: fetch failed — www.alccollegealgapur.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Alexa College of Education,Venkatachalam (Vikram Simhapuri University, Nellore): home page: fetch failed — www.alexabedcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  ALEXANDER B.ED. COLLEGE (Satavahana University, Karimnagar): no question-paper link on the home page
+-  ALDEL COLLEGE OF PHARMACY AND RESEARCH (University of Mumbai): no question-paper link on the home page
+-  Aldel Education Trust St. John College of Humanities and Sciences St. John Technical Campus, Veroor, Manor Road, Palghar (E), Dist. -Palghar -401404 (University of Mumbai): no question-paper link on the home page
+-  A.L.College of Education, Guntur (Acharya Nagarjuna University, Guntur): no question-paper link on the home page
+-  Alder College (Nagaland University): home page: fetch failed — www.aldercollege.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIM
+-  Alfa Social And Educational Foundations Dhanwantary Arts And Science College, Address: Dhawalpuri Taluka: Parner District: Ahmednagar Pincode: 414103 (Savitribai Phule Pune University): home page: fetch failed — www.dhanwantarycollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AL  FATIMA EDUCATIONAL SOCIETY (PATLIPUTRA UNIVERSITY, PATNA): home page: fetch failed — www.alfatimabedcollegepatna.org: the site name was not found (DNS) [ENOTFOUND]
+-  ALHAI MAHAVIDYALAYA, UMEDJOT, KHERHANSA, GONDA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: HTTP 404 (server: cloudflare, cf-ray: a68ca050ef338864-PDX) — "Link not found"
+-  AL HABEEB T.T. COLLEGE, BOKARO (BINOD BIHARI MAHTO KOYALANCHAL UNIVERSITY): home page: fetch failed — www.ahttcbokaro.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Al-hafeez College, Ara (Veer Kunwar Singh University, Arrah): home page: fetch failed — www.alhafeezcollege.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  ALEX INSTITUTE OF NURSING (The West Bengal University of Health Sciences, Kolkata): no question-paper link on the home page
+-  Al Farukh Unani Medical College, Indore (MADHYA PRADESH AYURVIGYAN VISHWAVIDHLAYA, JABALPUR): no question-paper link on the home page
+-  Alexia College of Professional Studies, Indore (Devi Ahilya Vishwavidyalaya, Indore): home page: fetch failed — alexiacollege.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOU
+-  AL HANEEF EDUCATIONAL CENTRE (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — www.alhaneefdg.com: the site name was not found (DNS) [ENOTFOUND]
+-  AL-HUDA COLLEGE OF EDUCATION, BARAMULLAH (University of Kashmir, Srinagar): home page: fetch failed — www.alhudacollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  AL HILAL MISSION TEACHERS TRAINING INSTITUTE (Baba Saheb Ambedkar Education University): home page: fetch failed — www.ahmtti.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Alhaz Sunai Bibi Choudhury College (Gauhati University, Guwahati): no question-paper link on the home page
+-  AL HERA COLLEGE OF EDUCATION (Baba Saheb Ambedkar Education University): no paper PDFs on 3 page(s)
+-  ALHAJ NAIMUDDIN SHAHIDI COLLEGE (PURNEA UNIVERSITY, PURNIA): no paper PDFs on 2 page(s)
+-  AL HASAN T T COLLEGE SAMASTIPUR (Lalit Narayan Mithila University, Darbhanga): no paper PDFs on 4 page(s)
+-  Al Hidayah College of Education (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): no paper PDFs on 2 page(s)
+-  Al Ibrahim Mahavidhyalaya (Bundelkhand University,  Jhansi): home page: fetch failed — www.aidc.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  ALIGARH AYURVEDIC MEDICAL COLLEGE AND ACN HOSPITAL,ALIGARH (MAHAYOGI GURU GORAKHNATH AYUSH UNIVERSITY): no question-paper link on the home page
+-  Ali College of Education (Acharya Nagarjuna University, Guntur): home page: fetch failed — www.alicollege.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALIGARH COLLEGE OF ENGINEERING AND TECHNOLOGY, ALIGARH (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): home page: fetch failed — www.acetup.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALIGARH COLLEGE OF PHARMACY, ALIGARH (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: fetch failed — www.aligarhpharmacy.com: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALICE DEGREE COLLEGE OF ARTS AND COMMERCE (University of Mumbai): no question-paper link on the home page
+-  ALIGARH COLLEGE OF EDUCATION ANOOP SHAHAR ROAD, CHEEROT ALIGARH (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): no paper PDFs on 2 page(s)
+-  ALICE LAW COLLEGE (University of Mumbai): no paper PDFs on 3 page(s)
+-  ALIMINETI MADHAVA REDDY MEMORIAL COLLEGE OF EDUCATION, CHOUTUPPAL (Mahatma Gandhi University, Nalgonda): no question-paper link on the home page
+-  Alinagar Teachers Training College (Baba Saheb Ambedkar Education University): home page: fetch failed — www.alinagarttc.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  AL IQRA T.T. COLLEGE, GOVINDPUR (BINOD BIHARI MAHTO KOYALANCHAL UNIVERSITY): home page: fetch failed — www.aittc.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALIGARH TEACHERS TRAINING COLLEGE, ALIGARH (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): no paper PDFs on 1 page(s)
+-  AL IHSAN FIRST GRADE COLLEGE MULOOR POST UCHILA UDUPI DIST (Mangalore University, Mangalore): no paper PDFs on 3 page(s)
+-  ALIPURDUAR MAHILA MAHAVIDYALAYA (North Bengal University, Darjeeling): no paper PDFs on 4 page(s)
+-  ALIPURDUAR ASHUTOSH B.ED COLLEGE (Baba Saheb Ambedkar Education University): home page: fetch failed — www.alipurduarashutoshbedcollege.net: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  Alipurduar Government Engineering and Management College (Maulana Abul Kalam Azad University of Technology, West Bengal): home page: fetch failed — agemc.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  AL IRSHAD ARTS AND SCIENCE COLLEGE FOR WOMEN (UNIVERSITY OF CALICUT, MALAPPURAM): home page: fetch failed — www.irshadcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  ALI SHER MEMORIAL MAHAVIDHYALAYA, DALELNAGAR (SMODHA) (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.ali.samodha.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  Ali Yavar Jung National Institute for the Hearing Handicapped (Osmania University, Hyderabad): home page: fetch failed — www.nihhsrc.nic.in: the site name was not found (DNS) [ENOTFOUND]
+-  Ali Yabar Jung National Institute of Hearing Handicapped (The West Bengal University of Health Sciences, Kolkata): home page: fetch failed — www.ayjnihh.nic.in: the site name was not found (DNS) [ENOTFOUND]
+-  Ali Yavar Jung National Institute Of Speech and Hearing Disabilities (Divyangjan). (Maharashtra University of Health Sciences, Nashik): home page: fetch failed — www.ayjnishd.nic.in: the site name was not found (DNS) [ENOTFOUND]
+-  ALI YAVAR JUNG NATIONAL INSTITUTE OF SPEECH AND HEARING DISABITIES DIVYANGJAN REGIONAL CENTRE JANLA (Utkal University, Bhubaneswar): home page: fetch failed — ayjnihh.nic.in: the site name was not found (DNS) [ENOTFOUND]
+-  AL JAMIA ARTS & SCIENCE COLLEGE, PATTIKKAD (UNIVERSITY OF CALICUT, MALAPPURAM): no question-paper link on the home page
+-  AL KABIR DEGREE COLLEGE, KAUSHAMBI (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): no question-paper link on the home page
+-  Alkareem Degree College For Women, Raichur (Karnataka State Women University, Bijapur): home page: fetch failed — www.alkareemcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  ALKHA MAHILA MAHAVIDYALAY (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.alkhamahilamahavidyalay.com: the site name was not found (DNS) [ENOTFOUND]
+-  AL KABIR INSTITUTE OF MANAGEMENT AND TECHNOLOGY (Jharkhand University of Technology, Ranchi): home page: fetch failed — www.akp.ac.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Allama iqbal College,Biharshariff (PATLIPUTRA UNIVERSITY, PATNA): home page: fetch failed — allamaiqbalcollege.edu.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  Al Kareem College of Nursing (Rajiv Gandhi University of Health Sciences, Bangalore): home page: fetch failed — www.alkareemcollegeofnursing.com: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Allama Iqbal Teachers Training College (Magadh University, Bodh Gaya): no question-paper link on the home page
+-  Allama Iqbal Institute of Management, Iqbal Nagar, Daivappura P.O., Peringammala, Nedumangad (University of Kerala, Thiruvananthapuram): no paper PDFs on 1 page(s)
+-  ALKA MEMORIAL GIRLS COLLEGE (University of Rajasthan): home page: timed out after 25 s (www.alkacollege.com)
+-  ALLAM IQBAL EDUCATION SOCIETYs SHAHEEN DEGREE COLLEGE FOR WOMEN, BIDAR (Karnataka State Women University, Bijapur): home page: fetch failed — www.shaheendegreecollege: the site name was not found (DNS) [ENOTFOUND]
+-  ALLAMAPRABHU COLLEGE OF NURSING LINGASUGUR (Rajiv Gandhi University of Health Sciences, Bangalore): no question-paper link on the home page
+-  ALLAMA TR COLLEGE OF PHARMACY (SRIMANTA SANKARADEVA UNIVERSITY OF HEALTH SCIENCES, GUWAHATI): home page: fetch failed — www.atrcp.org: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  ALLAMA IQBAL UNANI MEDICAL COLLEGE AND ACN HOSPITAL (MAHAYOGI GURU GORAKHNATH AYUSH UNIVERSITY): no question-paper link on the home page
+1 of 300 have a paper page
