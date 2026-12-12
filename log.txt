@@ -1,0 +1,15 @@
+control b0c23453-56f6-4f77-a898-c5d3772baed3: text [] · ai false ()
+control a6e99359-d1b3-4011-aa11-11e09bfbcbee: text [] · ai false (none)
+control be07b591-f45a-42cc-a6fa-cf055144de39: text [] · ai false (none)
+control ce96b660-101f-4370-a358-ea14976f4e05: text [] · ai false ()
+control: 0 of 4 coaching-site papers caught (they may be the boards' own files, unmarked)
+control (stamped page): ai true (website address 'www.studyhub-papers.com' and Telegram mention at the bottom)
+1217 retyped papers have an original to check
+8e08fa4a-e24a-4287-bfe8-90fe40e05df7 text: original
+648711e5-b459-428e-a954-858ff8cce16d ai: original · saw: none
+f1cea9ca-68ff-4480-9824-4f3d33ea015c R2 read link failed (400) Bad path
+bc17953f-74bb-40ab-afed-78aa1b31d59e text: original
+Warning: TT: undefined function: 32
+5a9b1b54-877f-40e4-b74d-d99d57cc8c2e text: original
+f308a3b7-a093-4656-bf34-1b243a3c1b42 text: original
+done: 5 show the original, 0 keep the retype (another site's mark), 1 couldn't be checked
