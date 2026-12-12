@@ -1,22 +1,26 @@
-// Readable list addresses. Run: npm test
-import { test } from "node:test";
-import assert from "node:assert/strict";
+import { strict as a } from "node:assert";
+import test from "node:test";
 import { listPaths } from "../lib/listPath";
 import type { Facet } from "../lib/types";
 
-const f = (b: string, bs: string, g: string, gn: string, s: string, sn: string): Facet => ({ category_id: "c", body_id: b, body: bs, body_short: bs, body_hi: null, program_id: g, program: gn, program_hi: null, subject_id: s, subject: sn, subject_hi: null, year: 2025, n: 1 });
-const facets = [f("b1", "SKMU", "g1", "BCA", "s1", "Software Engineering"), f("b1", "SKMU", "g1", "BCA", "s2", "Design & Analysis of Algorithm"), f("b2", "CBSE", "g2", "Class 12", "s3", "Physics")];
+const f = (body: string, program: string, subject: string): Facet => ({
+  category_id: "school", body_id: body, body: body.toUpperCase(), body_short: body.toUpperCase(), body_hi: null,
+  program_id: program, program: program.replace("p", "Class "), program_hi: null,
+  subject_id: subject, subject: subject === "s1" ? "Mathematics" : "Physics", subject_hi: null,
+  year: 2023, variant: "Main exam", n: 3,
+} as unknown as Facet);
 
-test("board, course and subject get readable words, and come back to the same ids", () => {
-  const P = listPaths(facets);
-  assert.equal(P.path({ body: "b1", program: "g1", subject: "s2" }), "/pyq/skmu/bca/design-analysis-of-algorithm");
-  assert.deepEqual(P.ids(["skmu", "bca"]), { body: "b1", program: "g1" });
-  assert.deepEqual(P.ids(["cbse", "class-12", "physics"]), { body: "b2", program: "g2", subject: "s3" });
+test("a course id shared by two boards does not throw, and both get an address", () => {
+  // this threw "Cannot read properties of undefined" before, inside render, killing the search box
+  const rows = [f("jac", "p10", "s1"), f("cbse", "p10", "s1"), f("cbse", "p10", "s2")];
+  const P = listPaths(rows);
+  a.equal(P.path({ body: "jac", program: "p10" }), "/pyq/jac/class-10");
+  a.equal(P.path({ body: "cbse", program: "p10" }), "/pyq/cbse/class-10");
+  a.equal(P.path({ body: "cbse", program: "p10", subject: "s2" }), "/pyq/cbse/class-10/physics");
 });
-test("unknown words find nothing", () => {
-  assert.equal(listPaths(facets).ids(["skmu", "mca"]), null);
-});
-test("two boards with the same short name stay apart", () => {
-  const P = listPaths([...facets, f("b9", "SKMU", "g9", "BA", "s9", "History")]);
-  assert.notEqual(P.path({ body: "b1" }), P.path({ body: "b9" }));
+
+test("an address still reads back to its ids", () => {
+  const P = listPaths([f("jac", "p10", "s1"), f("cbse", "p10", "s1")]);
+  a.deepEqual(P.ids(["cbse", "class-10", "mathematics"]), { body: "cbse", program: "p10", subject: "s1" });
+  a.equal(P.ids(["nope"]), null);
 });

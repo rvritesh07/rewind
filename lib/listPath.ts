@@ -25,18 +25,22 @@ export function listPaths(facets: Facet[]): ListPaths {
     let bk = names.get(`b:${f.body_id}`);
     if (!bk) { bk = key(f.body_short || f.body, f.body_id, bodyTaken); names.set(`b:${f.body_id}`, bk); root.set(bk, { id: f.body_id, kids: new Map() }); }
     const b = root.get(bk)!;
-    let gk = names.get(`g:${f.program_id}`);
-    if (!gk) { const t = progTaken.get(f.body_id) ?? new Map(); progTaken.set(f.body_id, t); gk = key(f.program, f.program_id, t); names.set(`g:${f.program_id}`, gk); b.kids.set(gk, { id: f.program_id, kids: new Map() }); }
+    // keyed by the board they hang under, not by their own id alone: a course id that turns up under two boards used
+    // to find the first board's word, look for it under the second board, find nothing, and throw — which happened
+    // during render and took the whole search box down with it
+    let gk = names.get(`g:${f.body_id}:${f.program_id}`);
+    if (!gk || !b.kids.has(gk)) { const t = progTaken.get(f.body_id) ?? new Map(); progTaken.set(f.body_id, t); gk = key(f.program, f.program_id, t); names.set(`g:${f.body_id}:${f.program_id}`, gk); b.kids.set(gk, { id: f.program_id, kids: new Map() }); }
     const g = b.kids.get(gk)!;
-    let sk = names.get(`s:${f.program_id}:${f.subject_id}`);
-    if (!sk) { const t = subjTaken.get(f.program_id) ?? new Map(); subjTaken.set(f.program_id, t); sk = key(f.subject, f.subject_id, t); names.set(`s:${f.program_id}:${f.subject_id}`, sk); g.kids.set(sk, { id: f.subject_id, kids: new Map() }); }
+    const sKey = `s:${f.body_id}:${f.program_id}:${f.subject_id}`;
+    let sk = names.get(sKey);
+    if (!sk || !g.kids.has(sk)) { const t = subjTaken.get(`${f.body_id}:${f.program_id}`) ?? new Map(); subjTaken.set(`${f.body_id}:${f.program_id}`, t); sk = key(f.subject, f.subject_id, t); names.set(sKey, sk); g.kids.set(sk, { id: f.subject_id, kids: new Map() }); }
   }
   const out: ListPaths = {
     path: ({ body, program, subject }) => {
       if (!body) return null;
       const segs = [names.get(`b:${body}`)];
-      if (program) segs.push(names.get(`g:${program}`));
-      if (program && subject) segs.push(names.get(`s:${program}:${subject}`));
+      if (program) segs.push(names.get(`g:${body}:${program}`));
+      if (program && subject) segs.push(names.get(`s:${body}:${program}:${subject}`));
       if (segs.some((s) => !s) || (subject && !program)) return null;
       return `/pyq/${segs.join("/")}`;
     },

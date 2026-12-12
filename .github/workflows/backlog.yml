@@ -1,33 +1,20 @@
-name: Backlog report
-# Report only: how big the paper backlog is, how fast it moves, and what Workers AI costs per paper (scripts/backlog.ts
-# + Cloudflare's GraphQL count of neurons). Writes to the backlog-out branch.
+name: Crawl backlog check
+# Mondays, 9 am IST: how much is still waiting in the crawl queue, pushed to Ritesh's phone with a recommendation
+# on whether the crawl can go back to once a day. Runs here, not in a chat, because this is where the keys are.
 on:
+  schedule: [{ cron: "25 3 * * 1" }]
   workflow_dispatch: {}
-  push: { branches: [preview], paths: [scripts/backlog.ts, scripts/cfread-test.ts, lib/rebuild/textLayer.ts, .github/workflows/backlog.yml] }
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
-  report:
+  backlog:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      ACC: bba53556a95653618ac05564040fcb97
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/backlog.ts 2>&1 | tee /tmp/log.txt
-      - run: sudo apt-get install -y -qq poppler-utils >/dev/null
-      - run: node --conditions=react-server --import tsx scripts/cfread-test.ts 60 2>&1 | tee -a /tmp/log.txt
-      - name: Workers AI use, last 7 days (neurons per day and model)
-        run: |
-          S=$(date -u -d '7 days ago' +%Y-%m-%dT00:00:00Z); E=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          Q="{ viewer { accounts(filter: {accountTag: \\\"$ACC\\\"}) { aiInferenceAdaptiveGroups(limit: 200, filter: {datetime_geq: \\\"$S\\\", datetime_leq: \\\"$E\\\"}, orderBy: [date_ASC]) { count sum { totalNeurons totalInputTokens totalOutputTokens } dimensions { date modelId } } } } }"
-          curl -s https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "content-type: application/json" -d "{\"query\": \"$Q\"}" | head -c 6000 | tee -a /tmp/log.txt; echo >> /tmp/log.txt
-      - name: Report to the backlog-out branch
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan backlog-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin backlog-out
+      - run: node --conditions=react-server --import tsx scripts/backlog.ts
