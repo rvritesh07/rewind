@@ -1,0 +1,177 @@
+url: https://rewindpyq.com
+/ 200 0.828103s
+/papers 200 0.099328s
+/about 200 1.199405s
+/api/status 200 0.250238s
+/opengraph-image 200 1.159937s
+status: {"ok":true,"mail":"cloudflare"}
+heavy: HTTP/2 401  x-served-by: heavy 
+heavy again: Unauthorized [401]
+
+--- log
+└ ƒ /verify                              2.22 kB         107 kB
++ First Load JS shared by all             105 kB
+  ├ chunks/1255-e08acf0b592372e1.js      46.3 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+  └ other shared chunks (total)          4.47 kB
+
+
+ƒ Middleware                             35.7 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+heavy app: 177M
+╭ Deploy a container application deploy changes to your application
+│
+│ Container application changes
+│
+├ EDIT rewind-heavy
+│
+│         "configuration": {
+│           "command": [],
+│           "entrypoint": [],
+│ -         "image": "registry.cloudflare.com/bba53556a95653618ac05564040fcb97/rewind-heavy@sha256:80126c36a9732b5dab6e3327e1ad792b2aeb6b7b9d24da6d4f7b21ceba921564",
+│ +         "image": "registry.cloudflare.com/bba53556a95653618ac05564040fcb97/rewind-heavy@sha256:d50cf5e3437fd0603403cb98a020d5c729721b316be1adeba2450654aeff2052",
+│           "instance_type": "standard-2",
+│           "network": {
+│             "assign_ipv4": "none",
+│
+│
+│  SUCCESS  Modified application rewind-heavy (Application ID: a03686e8-4c73-4d24-9d77-efdf0cda48a4)
+│
+╰ Applied changes 
+
+No targets deployed for rewind-heavy (0.33 sec)
+Current Version ID: a766f01c-191c-4857-96fa-4dfe7924b66f
+Untagged: rewind-heavy:wrangler-155c5263-f127-4ed9-ae56-14dcf1910d65
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+      1 │ ....unsigned){if(h<0)h+=e;else if(-0===h)return 0}return h}}a.expor...
+        ╵                                   ~~
+
+  Floating-point equality is defined such that 0 and -0 are equal, so "x === -0" returns true for both 0 and -0. You need to use "Object.is(x, -0)" instead to test for -0.
+
+▲ [WARNING] This case clause will never be evaluated because it duplicates an earlier case clause [duplicate-case]
+
+    .open-next/server-functions/default/.next/server/chunks/5215.js:1:147870:
+      1 │ ...2:return em(a,2662,2671,!0,d);case 22:return ek(a,1,10999,ei,3,d...
+        ╵                                  ~~~~
+
+  The earlier case clause is here:
+
+    .open-next/server-functions/default/.next/server/chunks/5215.js:1:147834:
+      1 │ ...1:return em(a,2790,2799,!0,d);case 22:return em(a,2662,2671,!0,d...
+        ╵                                  ~~~~
+
+▲ [WARNING] This case clause will never be evaluated because it duplicates an earlier case clause [duplicate-case]
+
+    .open-next/server-functions/default/.next/server/chunks/6878.js:1:372977:
+      1 │ ...2:return em(a,2662,2671,!0,d);case 22:return ek(a,1,10999,ei,3,d...
+        ╵                                  ~~~~
+
+  The earlier case clause is here:
+
+    .open-next/server-functions/default/.next/server/chunks/6878.js:1:372941:
+      1 │ ...1:return em(a,2790,2799,!0,d);case 22:return em(a,2662,2671,!0,d...
+        ╵                                  ~~~~
+
+▲ [WARNING] Comparison with -0 using the "==" operator will also match 0 [equals-negative-zero]
+
+    .open-next/server-functions/default/.next/server/chunks/149.js:1:178198:
+      1 │ ...,a}function Ns(a){return yJ(a)?-0==a?0:a:function(a){if(0>ac8(a,...
+        ╵                                   ~~
+
+  Floating-point equality is defined such that 0 and -0 are equal, so "x === -0" returns true for both 0 and -0. You need to use "Object.is(x, -0)" instead to test for -0.
+
+[35mWorker saved in `.open-next/worker.js` 🚀
+[0m
+OpenNext build complete.
+  If you think this is a bug, please open an issue at: [4mhttps://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+
+
+🪵  Logs were written to "/home/runner/.config/.wrangler/logs/wrangler-2026-12-12_17-26-05_164.log"
+bucket already there
+
+┌──────────────────────────────┐
+└──────────────────────────────┘
+
+⎔ Establishing remote connection...
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mAI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.[0m
+
+
+
+Populating remote R2 incremental cache...
+[0G 20%|█████████                                    | 1/5 [00:00:<00:00:, 0.00it/s][0G 40%|██████████████████                           | 2/5 [00:00:<00:00:, 400.00it/s][0G 60%|███████████████████████████                  | 3/5 [00:00:<00:00:, 500.00it/s][0G 80%|████████████████████████████████████         | 4/5 [00:00:<00:00:, 571.43it/s][0G100%|█████████████████████████████████████████████| 5/5 [00:00:<00:00:, 714.29it/s]
+Successfully populated cache with 5 entries
+Tag cache does not need populating
+
+ ⛅️ wrangler 4.171.1 (update available 4.173.1)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 617 files from the assets directory /home/runner/work/rewind/rewind/.open-next/assets
+🌀 Starting asset upload...
+🌀 Found 1 new or modified static asset to upload. Proceeding with upload...
++ /BUILD_ID
+Uploaded 1 of 1 asset
+✨ Success! Uploaded 1 file (490 already uploaded) (0.57 sec)
+
+Total Upload: 35881.34 KiB / gzip: 7856.84 KiB
+Worker Startup Time: 17 ms
+Your Worker has access to the following bindings:
+Binding                                                                        Resource                     
+env.EMAIL (unrestricted)                                                       Send Email                   
+env.NEXT_INC_CACHE_R2_BUCKET (rewind-site-cache)                               R2 Bucket                    
+env.WORKER_SELF_REFERENCE (rewind-site)                                        Worker                       
+env.DATA (rewind-data)                                                         Worker                       
+env.HEAVY_APP (rewind-heavy#Front)                                             Worker                       
+env.IMAGES                                                                     Images                       
+env.AI                                                                         AI                           
+env.ASSETS                                                                     Assets                       
+env.CF_VERSION                                                                 Worker Version Metadata      
+env.DATA_API_URL ("https://rewind-data.rkritesh2580.work...")                  Environment Variable         
+env.R2_ACCOUNT_ID ("bba53556a95653618ac05564040fcb97")                         Environment Variable         
+env.R2_BUCKET ("rewind-papers")                                                Environment Variable         
+env.HEAVY_VIA ("container")                                                    Environment Variable         
+
+Uploaded rewind-site (13.76 sec)
+Deployed rewind-site triggers (0.38 sec)
+  https://rewind-site.rkritesh2580.workers.dev
+Current Version ID: bd8e8876-e80c-4fea-bcc9-641917cdbcc3
+
+    .open-next/server-functions/default/handler.mjs:339:55518:
+
+
+
+
+    .open-next/server-functions/default/handler.mjs:2336:259819:
+
+
+    .open-next/server-functions/default/handler.mjs:2336:259779:
+
+
+
+    .open-next/server-functions/default/handler.mjs:2458:37429:
+
+
+
+
+    .open-next/server-functions/default/handler.mjs:3135:163509:
+
+
+    .open-next/server-functions/default/handler.mjs:3135:163469:
+
+
+deploy exit: 0
+DATA_SYNC_KEY length: 64
+🌀 Creating the secret for the Worker "rewind-site"
+✨ Success! Uploaded secret DATA_SYNC_KEY
+RAZORPAY_KEY_ID length: 23
+razorpay mode: live
+RAZORPAY_KEY_SECRET length: 24
+RAZORPAY_WEBHOOK_SECRET length: 24
+NTFY_TOPIC length: 14
+warm 1 / 200 10.219204s
+warm 1 /papers 200 1.791423s
+warm 2 / 200 1.214597s
+warm 2 /papers 200 0.804906s
