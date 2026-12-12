@@ -197,6 +197,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const reset = () => { setChat([]); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
   const target = paperId ? { paper: paperId } : { upload: up };
 
+  // Closing ends the conversation, the way ChatGPT and Claude do: it is already saved under Recent, so reopening
+  // starts a fresh one instead of dropping the student back into an old chat. A paper's own helper keeps its state
+  // (it belongs to the page), and a reply still being written is left alone.
+  useEffect(() => {
+    if (open || paperId || state === "loading" || !chatId.current) return;
+    reset();
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // the page behind stays still while the sheet is open; Esc closes (with the same shrink as the close button)
   const closeRef = useRef(() => setOpen(false));
   useEffect(() => {
