@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { allowNew, photoImage, startPdf, svc, uploadId, userOf, type Read } from "@/lib/aiServer";
+import { allowNew, readUpload, svc, uploadId, userOf, type Read } from "@/lib/aiServer";
 
 // A student's own question paper (photos or a PDF) for "Ask AI": read into questions, which the AI panel then answers.
 // Nothing is published or kept as a file — only the questions read from it (so the same paper isn't read twice).
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     let r = await svc<Read>("questions", { paper_id: id });
     if (r.need_text) {
       if (!(await allowNew(req, "read", uid))) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
-      r = isPdf(files[0]) ? await startPdf(id, bytes[0]) : await svc<Read>("questions", { paper_id: id, images: await Promise.all(bytes.map(photoImage)) });
+      r = await readUpload(id, bytes, isPdf(files[0]));
     }
     const body = r.questions ? { id, questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) } : { id, pending: true, done: r.done || 0, total: r.total || 0 };
     return NextResponse.json(body, { headers: { "cache-control": "no-store" } });

@@ -97,13 +97,30 @@ export async function startPdf(id: string, bytes: Uint8Array) {
 // itself, and locally, there's no binding and it's read right here.
 type Front = { serve(req: Request, vars: Record<string, string>): Promise<Response> };
 const cfEnv = () => (globalThis as unknown as Record<symbol, { env?: Record<string, unknown> & { HEAVY_APP?: Front } } | undefined>)[Symbol.for("__cloudflare-context__")]?.env;
+/** Hand a reading job to the container, with the site's own settings (as workers/site/worker.ts does). */
+async function heavy(env: NonNullable<ReturnType<typeof cfEnv>>, body: unknown): Promise<Read> {
+  const vars = Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => typeof e[1] === "string"));
+  const r = await env.HEAVY_APP!.serve(new Request("https://heavy/api/ai/read", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(120_000) }), vars);
+  if (!r.ok) throw new Error(`paper reader ${r.status}`);
+  return (await r.json()) as Read;
+}
+
 /** Start reading a published paper's stored PDF: in the container (app/api/ai/read) on Cloudflare, else here. */
 export async function readStored(id: string, path: string): Promise<Read> {
   const env = cfEnv();
   if (!env?.HEAVY_APP) return startPdf(id, await storedPdf(path));
-  const vars = Object.fromEntries(Object.entries(env).filter((e): e is [string, string] => typeof e[1] === "string"));
-  const r = await env.HEAVY_APP.serve(new Request("https://heavy/api/ai/read", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": await syncKey() },
-    body: JSON.stringify({ id, path }), signal: AbortSignal.timeout(120_000) }), vars);
-  if (!r.ok) throw new Error(`paper reader ${r.status}`);
-  return (await r.json()) as Read;
+  return heavy(env, { id, path });
+}
+
+/** base64 in chunks: one spread of a few MB would overflow the stack */
+export const b64 = (b: Uint8Array) => { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+
+/** Read what a student just uploaded — their own PDF, or photos of a paper. MuPDF and sharp can't run on Workers,
+ *  so the files go to the container the same way a published paper's PDF does; nothing is stored. */
+export async function readUpload(id: string, files: Uint8Array[], pdf: boolean): Promise<Read> {
+  const env = cfEnv();
+  if (!env?.HEAVY_APP) return pdf ? startPdf(id, files[0]) : svc<Read>("questions", { paper_id: id, images: await Promise.all(files.map(photoImage)) });
+  // shortcut: the files travel as base64 (~1.4x), fine under the route's 4.2 MB cap; upgrade to a stream if that cap rises
+  return heavy(env, pdf ? { id, pdf: b64(files[0]) } : { id, photos: files.map(b64) });
 }
