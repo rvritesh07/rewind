@@ -126,7 +126,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
   // A paper attached inside the chat (the + button): it shows as a chip in the thread, is read while the student
   // waits, and then rides along as context — the conversation never leaves the chat. "reading" holds the composer.
-  const [att, setAtt] = useState<{ name: string; st: "reading" | "ready" | "err"; n?: number; err?: string } | null>(null);
+  const [att, setAtt] = useState<{ name: string; st: "reading" | "ready" | "err"; n?: number; err?: string; docked?: boolean } | null>(null);
   const attRef = useRef<typeof att>(null); attRef.current = att;
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
@@ -428,7 +428,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const s = st[q.key]; if (!s?.a && !s?.busy && !s?.live) void solve(q);
   };
   // Revi's chat (no paper open): any study question, streamed from app/api/ai/chat; off-topic gets a polite "studies only"
-  type C = { q: string; a: string; live?: boolean; err?: string }; // err: shown under the answer (cut short, failed)
+  type C = { q: string; a: string; live?: boolean; err?: string; file?: string }; // err: shown under the answer (cut short, failed); file: the paper attached when this was asked
   const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
   // Chats are saved like papers are: the id is made when the first question is asked, so an unused Revi saves nothing.
   const chatId = useRef("");
@@ -441,9 +441,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const lines = qs.map((x) => `${x.n}. ${x.text.replace(/\s+/g, " ").slice(0, 140)}`).filter((l) => (left -= l.length + 1) > 0);
     return `${curTitle()}\n${lines.join("\n")}`;
   };
-  const ask = async (q: string) => {
+  const ask = async (q: string, file?: string) => {
     const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));
-    setChat((c) => [...c, { q, a: "", live: true }]);
+    setChat((c) => [...c, { q, a: "", live: true, file }]);
     try {
       const r = await api("/api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, history, paper: paperCtx() }) });
       if (r.status === 401) { setMe(false); last({ live: false }); return; }
@@ -475,7 +475,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // anything it couldn't match, which stopped students simply asking about the paper.)
   const submit = (text: string) => {
     const s = text.trim(); if (!s || chatLive) return;
-    buzz(8); setMsg(""); void ask(s);
+    // the attached paper travels up into the thread with the question it was asked about (as ChatGPT does), so the
+    // box is clear again; Revi still has it as context, it is just no longer sitting over the box
+    const file = att && att.st === "ready" && !att.docked ? att.name : undefined;
+    if (file) setAtt((a) => (a ? { ...a, docked: true } : a));
+    buzz(8); setMsg(""); void ask(s, file);
   };
   const msgRef = useRef(msg); msgRef.current = msg;
   const send = (e: React.FormEvent) => { e.preventDefault(); if (recRef.current) { micCue(false); recRef.current.stop(); return; } if (!rec) submit(msg); };
@@ -641,7 +645,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {state === "stopped" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.stopped}<button type="button" className="rv-btn ghost" onClick={goOn}>{paperId || up ? t.goOn : t.retry}</button></div>}
 
               {/* before any paper: a hello, then the chat; papers are added with the + in the box */}
-              {!paperId && me && state === "idle" && qs === null && !chat.length && <div className="rv-hello rv-start">
+              {!paperId && me && state === "idle" && qs === null && !chat.length && <div className={`rv-hello rv-start${att ? " away" : ""}`} aria-hidden={att ? true : undefined}>
                 {/* the glow eases in: a still copy on top fades away over a couple of seconds, so it never starts with a jump */}
                 <span className="rv-ease"><ReviMark size={68} mode="think" tile={false} /><ReviMark size={68} tile={false} /></span>
                 <h3>{t.hello}</h3><p>{t.helloS}</p>
@@ -653,6 +657,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
               </div>}
               {!paperId && me && state === "idle" && (qs === null || !!att) && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
+                {c.file && <span className="rv-filed">{Doc}<b>{c.file}</b></span>}
                 <p className="rv-you">{c.q}</p>
                 <div className={`rv-ans${c.live ? " live" : ""}`} aria-live={c.live ? "polite" : undefined}>
                   {c.a ? <Md text={c.a} /> : c.live && <p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p>}
@@ -703,7 +708,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
               {note && <p className="rv-miss" role="status">{note}</p>}
               <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>
-                {att && <span className={`rv-att ${att.st}`}>
+                {att && !att.docked && <span className={`rv-att ${att.st}`}>
                   {Doc}<span><b>{att.name}</b><small>{att.st === "reading" ? t.attReading : att.st === "err" ? (att.err || t.retry) : t.attReady(att.n || 0)}</small></span>
                   <button type="button" aria-label={t.attDrop} title={t.attDrop} onClick={() => { halt(); setAtt(null); setQs(null); setUp(""); setSt({}); setProg(null); setState("idle"); }}>{X}</button>
                 </span>}

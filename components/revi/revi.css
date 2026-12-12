@@ -309,6 +309,17 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 .rv-miss { margin: 0; font-size: .84rem; color: var(--ink-2) }
 .rv-box { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; min-height: 54px; padding: 7px 7px 7px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .15s, box-shadow .2s }
 .rv-box:focus-within { border-color: var(--ink-3); box-shadow: 0 10px 28px -14px rgba(22, 24, 29, .32) }
+/* the paper, now docked above the question it was asked about */
+.rv-filed { justify-self: end; max-width: 85%; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
+.rv-filed svg { width: 15px; height: 15px; flex: none; color: var(--ink-3) }
+.rv-filed b { min-width: 0; font: 500 .8rem var(--f-body); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* the hello and its starter chips step aside when a paper is attached, rather than blinking out under the thumb */
+.rv-start { max-height: 1400px; transition: opacity .2s ease, transform .2s ease, max-height .3s ease }
+.rv-start.away { opacity: 0; transform: translateY(-8px) scale(.985); pointer-events: none; max-height: 0; overflow: hidden;
+  transition: opacity .2s ease, transform .2s ease, max-height .26s ease .14s } /* fades first, then folds away */
+@media (prefers-reduced-motion: reduce) { .rv-start { transition: none } }
+
 /* an attached paper, as a chip on its own line above the box (the way ChatGPT shows a file): it reads, then says
    how many questions it found, and the box waits for it */
 .rv-att { order: -1; flex-basis: 100%; display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 9px 10px 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2) }
