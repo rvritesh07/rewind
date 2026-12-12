@@ -40,7 +40,7 @@ export default function SavedList({ lang, signedIn: hint = false }: { lang: Lang
         <div><h1>{t.savedTitle}</h1><p>{rows?.length ? `${t.count(rows.length)} ${lang === "hi" ? "सेव" : "saved"}` : lang === "hi" ? "जो पेपर आप सेव करते हैं, वे यहाँ रहते हैं।" : "Papers you save stay here."}</p></div>
         {!signedIn && <Link href="/account?mode=signin&next=/saved" className="rw-btn line">{t.syncLink}</Link>}
       </header>
-      {rows === null ? <div className="pgrid" aria-busy="true">{(ids.length ? ids.slice(0, 4) : ["a", "b", "c", "d"]).map((id) => <div key={id} className="sv-sk" />)}</div>
+      {rows === null ? <div className="pgrid" aria-busy="true">{(ids.length ? ids.slice(0, 4) : ["a", "b", "c", "d"]).map((id) => <div key={id} className="sv-sk"><span className="sv-sk-pic" /><span className="sv-sk-b"><i /><i /></span></div>)}</div>
         : failed ? <div className="rw-card rw-blank" role="alert"><Anim name="offline" /><b>{lang === "hi" ? "आपके सेव पेपर लोड नहीं हुए" : "Your saved papers didn't load"}</b>
             <span>{lang === "hi" ? "वे सुरक्षित हैं। इंटरनेट देखकर फिर कोशिश करें।" : "They're still saved. Check your connection and try again."}</span>
             <button type="button" className="rw-btn ink" onClick={() => { setRows(null); setTick((n) => n + 1); }}>{lang === "hi" ? "फिर कोशिश करें" : "Try again"}</button></div>

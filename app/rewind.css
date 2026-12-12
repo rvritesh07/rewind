@@ -701,7 +701,7 @@ html[data-ui="sky"] .rw-aside .lb-me { margin: 0; padding: 20px; border: 1px sol
   .rw-stats .rw-card, .rw-badges li { padding: 16px }
 }
 html[data-ui="sky"] .rw-aside .lb-me .btn { height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: none }
-.rw-page .sv-sk { aspect-ratio: 10 / 11; border-radius: 16px; background: var(--surface-2) }
+
 /* the upload page */
 html[data-ui="sky"] .rw-page.upx { display: block }
 /* the upload page: the form card beside "what happens next" and the rules; the Paper Hero pill by the heading */

@@ -603,7 +603,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>
 
             {showHist && <div className="rv-main rv-hist-view"><div className="rv-side-h"><b>{t.recent}</b>{!pagePaper && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>{hist === null ? null : recent}</div>}
-            {!showHist && me && state === "idle" && qs && qs.length > 0 && <div className="rv-bar">
+            {!showHist && me && state === "idle" && qs && qs.length > 0 && !att && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
               {pass?.via && <span className={`rg-pill${pass.via === "free" ? "" : " ok"}`}>{pass.via === "free" ? t.left(Math.max(0, pass.of - pass.n)) : t.unlocked}</span>}
               {running ? <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.pause}</button>
@@ -696,7 +696,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   </div>
                 </li>); })}</ol>}
 
-              {!paperId && state === "idle" && qs && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
+              {!paperId && state === "idle" && qs && !att && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
               </>}
             </div>
             {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
