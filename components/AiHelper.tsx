@@ -42,6 +42,7 @@ const T = {
     hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
     add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "Which questions repeat most in "], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
+    pages: "pages", attReading: "Reading your paper…", attReady: (n: number) => (n ? `Read · ${n} question${n === 1 ? "" : "s"}` : "Read"), attWait: "Reading your paper — one moment", attDrop: "Remove this paper",
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
@@ -60,6 +61,7 @@ const T = {
     hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
     add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "इनमें कौन से सवाल बार-बार आते हैं: "], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
+    pages: "पेज", attReading: "आपका पेपर पढ़ रहे हैं…", attReady: (n: number) => (n ? `पढ़ लिया · ${n} सवाल` : "पढ़ लिया"), attWait: "पेपर पढ़ा जा रहा है — एक पल", attDrop: "यह पेपर हटाएँ",
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
@@ -122,6 +124,10 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   useEffect(() => { const o = () => setOpen(true); addEventListener("revi:open", o); return () => removeEventListener("revi:open", o); }, []);
   const [locked, setLocked] = useState<Pass | null>(null); const [pass, setPass] = useState<Pass | null>(null); // today's free papers (REWARDS on)
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
+  // A paper attached inside the chat (the + button): it shows as a chip in the thread, is read while the student
+  // waits, and then rides along as context — the conversation never leaves the chat. "reading" holds the composer.
+  const [att, setAtt] = useState<{ name: string; st: "reading" | "ready" | "err"; n?: number; err?: string } | null>(null);
+  const attRef = useRef<typeof att>(null); attRef.current = att;
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
   // the button steps aside while you scroll down through content, and comes back when you scroll up or stop
@@ -166,8 +172,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     for (let i = 0; i < 80; i++) {
       if (ctl.current.signal.aborted) return;
       const r = await api(url); const j = await r.json();
-      if (r.status === 401) { setMe(false); setState("idle"); return; }
-      if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
+      if (r.status === 401) { setMe(false); setAtt(null); setState("idle"); return; }
+      // reading a big paper finishes here, so a failure has to reach the chip the student is looking at
+      if (!r.ok) { setAtt((a) => (a ? { ...a, st: "err", err: j.error || t.retry } : a)); if (!attRef.current) { setErr(j.error || ""); setState("error"); } return; }
       if (j.scan) { setState("scan"); return; }
       if (j.locked) { setLocked(j.locked); setState("idle"); return; } // today's free papers are used: the choice shows
       if (j.pass) setPass(j.pass);
@@ -186,8 +193,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const upload = async (list: FileList | null) => {
     const fs = Array.from(list || []).slice(0, 10); if (!fs.length) return;
     const pdf = fs.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
-    if (pdf && pdf.size > 4_200_000) { setErr(t.tooBig); setState("error"); return; }
-    setState("loading"); setErr(""); setProg(null);
+    if (pdf && pdf.size > 4_200_000) { setAtt({ name: pdf.name, st: "err", err: t.tooBig }); return; }
+    const name = pdf ? pdf.name : fs.length === 1 ? fs[0].name : `${fs.length} ${t.pages}`;
+    setAtt({ name, st: "reading" }); setErr(""); setProg(null);
     try {
       const fd = new FormData();
       if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
@@ -196,10 +204,12 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
       setUp(j.id); setSt({}); setUpName(pdf ? pdf.name.replace(/\.pdf$/i, "") : `${t.yours} · ${new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}`);
       if (j.pending) { setProg({ done: j.done || 0, total: j.total || 0 }); await poll(`/api/ai?upload=${j.id}`); return; }
-      setQs(j.questions || []); setState("idle");
-    } catch { if (!ctl.current.signal.aborted) setState("error"); }
+      setQs(j.questions || []); setAtt({ name, st: "ready", n: (j.questions || []).length }); setState("idle");
+    } catch { if (!ctl.current.signal.aborted) setAtt({ name, st: "err", err: t.retry }); }
   };
-  const reset = () => { setChat([]); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); started.current = ""; };
+  const reset = () => { setChat([]); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); setAtt(null); started.current = ""; };
+  // a big PDF finishes through poll(), not the first response: the chip turns from "Reading" to its question count here
+  useEffect(() => { if (att?.st === "reading" && qs) setAtt((a) => (a ? { ...a, st: "ready", n: qs.length } : a)); }, [qs]); // eslint-disable-line react-hooks/exhaustive-deps
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // Closing ends the conversation, the way ChatGPT and Claude do: it is already saved under Recent, so reopening
@@ -642,7 +652,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 <div className="rv-starts">{t.starts.map(([label, seed]) => (
                   <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
               </div>}
-              {!paperId && me && state === "idle" && qs === null && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
+              {!paperId && me && state === "idle" && (qs === null || !!att) && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
                 <p className="rv-you">{c.q}</p>
                 <div className={`rv-ans${c.live ? " live" : ""}`} aria-live={c.live ? "polite" : undefined}>
                   {c.a ? <Md text={c.a} /> : c.live && <p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p>}
@@ -655,9 +665,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 onOpen={() => { setLocked(null); setQs(null); started.current = ""; void load(); }} /></div>}
               {state === "scan" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.scan}</div>}
               {state === "error" && <div className="rv-note"><ReviMark size={72} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
-              {state === "idle" && qs && !qs.length && <div className="rv-note"><ReviMark size={72} tile={false} />{t.none}</div>}
+              {state === "idle" && qs && !qs.length && !att && <div className="rv-note"><ReviMark size={72} tile={false} />{t.none}</div>}
 
-              {state === "idle" && qs && qs.length > 0 && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
+              {state === "idle" && qs && qs.length > 0 && !att && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
                 <li key={q.key} className="rv-q" data-key={q.key}>
                   {head && q.section && <h3 className="rv-sec">{q.section}</h3>}
                   <div className="rv-qrow">
@@ -693,7 +703,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
               {note && <p className="rv-miss" role="status">{note}</p>}
               <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>
-                {!paperId && !up && qs === null && <span className="rv-add">
+                {att && <span className={`rv-att ${att.st}`}>
+                  {Doc}<span><b>{att.name}</b><small>{att.st === "reading" ? t.attReading : att.st === "err" ? (att.err || t.retry) : t.attReady(att.n || 0)}</small></span>
+                  <button type="button" aria-label={t.attDrop} title={t.attDrop} onClick={() => { halt(); setAtt(null); setQs(null); setUp(""); setSt({}); setProg(null); setState("idle"); }}>{X}</button>
+                </span>}
+                {!paperId && !up && qs === null && !att && <span className="rv-add">
                   <button type="button" className="rv-plus" aria-label={t.add} title={t.add} aria-haspopup="menu" aria-expanded={add} onClick={() => setAdd((x) => !x)}>{Plus}</button>
                   {add && <span className="rv-add-menu" role="menu" aria-label={t.add} onKeyDown={(e) => { if (e.key === "Escape") setAdd(false); }}>
                     <button type="button" role="menuitem" onClick={() => { setAdd(false); fileIn.current?.click(); }}>{Doc}<span><b>{t.pick}</b><small>{t.tips.join(" · ")}</small></span></button>
@@ -703,14 +717,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 </span>}
                 <span className="rv-field">
-                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setNote(""); }}
+                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec || att?.st === "reading"} disabled={att?.st === "reading"} onChange={(e) => { setMsg(e.target.value); setNote(""); }}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
                     aria-label={qs?.length ? t.paperPh : t.findPh} enterKeyHint="send" />
                   {/* the hint, drawn over the empty box so a long one ends in "…" (a textarea's own placeholder can't) */}
-                  {!msg && <span className={`rv-ph${rec === "busy" ? " soft" : ""}`} aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
+                  {!msg && <span className={`rv-ph${rec === "busy" || att?.st === "reading" ? " soft" : ""}`} aria-hidden="true">{att?.st === "reading" ? t.attWait : rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
                 </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
-                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy"}>{Send}</button>
+                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy" || att?.st === "reading"}>{Send}</button>
               </form>
             </div> : null}
             <footer className="rv-foot">{t.foot}</footer>
