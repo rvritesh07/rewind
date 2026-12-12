@@ -75,16 +75,25 @@ const cachedStamp = unstable_cache(async () => {
 // Until that table exists, the old 3-hour check.
 // Every new number is a new key for the whole paper list and the facets built from it (cachedIndex, facetsPacked), so
 // each change makes the next visitor wait while all ~19k papers are read from D1 again. The crawler and the AI reviewer
-// publish papers all day, so at 5 minutes that rebuild ran about twelve times an hour and the site crawled. Half an
-// hour caps it at two: new papers reach lists and search up to ~30 minutes later, which no student will notice.
+// publish papers all day, so at 5 minutes that rebuild ran about twelve times an hour and the site crawled, and at
+// half an hour it still rebuilt about fifty times a day. Six hours caps it at four: new papers reach lists and search
+// within a few hours, which no student notices, and the rebuild stops landing on a visitor's page load.
 const quickStamp = unstable_cache(async () => {
   const r = await d1One<{ v: number }>("SELECT v FROM catalog_version WHERE id = 1").catch(() => null);
   return r ? `v${r.v}` : null;
-}, ["catalog-version"], { revalidate: 1800, tags: ["catalog"] });
+}, ["catalog-version"], { revalidate: 21_600, tags: ["catalog"] });
 const catalogStamp = async () => (await quickStamp().catch(() => null)) ?? cachedStamp();
 let lastFacets: PackedFacets | null = null; // the last catalog this server built, for when D1 can't answer
+// The catalog is ~2 MB, and the cache that holds it lives in R2: fetching it again for every page view is most of
+// what makes a page wait, even when nothing has changed. This server keeps the one it last built for a minute, so a
+// burst of visitors shares a single read. A newly published paper is at most a minute later than it would have been.
+let memo: { at: number; p: PackedFacets } | null = null;
+const MEMO_MS = 60_000;
 export async function getFacetsPacked(): Promise<PackedFacets | null> {
-  const p = await facetsPacked(); if (p) lastFacets = p; return p ?? lastFacets;
+  if (memo && Date.now() - memo.at < MEMO_MS) return memo.p;
+  const p = await facetsPacked();
+  if (p) { lastFacets = p; memo = { at: Date.now(), p }; }
+  return p ?? lastFacets;
 }
 async function facetsPacked(): Promise<PackedFacets | null> {
   try {

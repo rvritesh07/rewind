@@ -108,6 +108,11 @@ function Musing({ hi }: { hi: boolean }) {
   return <span className="rv-muse" aria-live="polite"><span key={word}>{word}…</span></span>;
 }
 
+type H = { id: string; kind: "paper" | "upload" | "chat"; title: string; total: number; answered: number; updated_at: string };
+// Recent, fetched once per visit: the panel opens with it already there, and changing page doesn't ask again.
+let histCache: H[] | null = null;
+let histOnce: Promise<H[]> | null = null;
+
 export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: string; lang: Lang; label?: string }) {
   // a paper opened from Recent stays inside Revi (like a chat list): it is answered here, the page behind doesn't change
   const [pick, setPick] = useState<{ kind: "paper" | "upload"; id: string; title: string } | null>(null);
@@ -294,8 +299,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const done = qs ? qs.filter((q) => st[q.key]?.a).length : 0;
   // Recent (like the chat list in other AI apps): papers this student used Revi on, saved to their account.
   // Reopening one is instant: its questions and answers are already saved per paper.
-  type H = { id: string; kind: "paper" | "upload" | "chat"; title: string; total: number; answered: number; updated_at: string };
-  const [hist, setHist] = useState<H[] | null>(null); const [showHist, setShowHist] = useState(false); const [upName, setUpName] = useState("");
+  const [hist, setHistRaw] = useState<H[] | null>(histCache); const [showHist, setShowHist] = useState(false); const [upName, setUpName] = useState("");
+  // every change to Recent is kept for the rest of the visit too, so a new chat is still listed after a page change
+  const setHist = useCallback((v: H[] | ((p: H[] | null) => H[])) => setHistRaw((p) => (histCache = typeof v === "function" ? v(p) : v)), []);
   // computers: the Recent list folds into a slim rail (like the chat list in ChatGPT or Claude), remembered on this device
   const [side, setSide] = useState(true);
   useEffect(() => { try { setSide(localStorage.getItem("rv-side") !== "0"); } catch { /* storage off: open */ } }, []);
@@ -322,7 +328,20 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     if (!open || !me) return; const k = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key === ".") { e.preventDefault(); flipSide(); } };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k);
   }, [open, me, flipSide]);
-  useEffect(() => { if (!open || !me) return; api("/api/revi/history").then((r) => r.json()).then((j) => setHist(j.items || [])).catch(() => setHist([])); }, [open, me, api]);
+  // Recent used to be fetched when the panel opened, so it arrived a moment after the panel did. It is fetched once
+  // the page is idle instead, and kept for the rest of the visit, so it is already there when the panel opens.
+  useEffect(() => {
+    if (!me) return;
+    if (histCache) { setHist(histCache); if (!open) return; }
+    let live = true;
+    const go = () => { (histOnce ||= api("/api/revi/history").then((r) => r.json()).then((j: { items?: H[] }) => (histCache = j.items || [])).catch(() => (histCache = [])))
+      .then((x) => { if (live) setHist(x); }); };
+    // when it is already open the student is waiting, so don't sit in the idle queue
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+    if (open || !w.requestIdleCallback) { go(); return () => { live = false; }; }
+    const h = w.requestIdleCallback(go, { timeout: 4000 });
+    return () => { live = false; w.cancelIdleCallback?.(h); };
+  }, [open, me, api]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = paperId || up;
   const curTitle = () => pick ? pick.title : paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : upName || t.yours;
   useEffect(() => { // saved when the list is ready and again whenever answering pauses (finished, stopped)
