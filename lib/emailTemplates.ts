@@ -43,7 +43,7 @@ ${e.perks.items.map(([k, t]) => `<tr><td width="30" valign="top" style="padding:
   // the digits are one plain run of text, so Gmail recognises the code (its "Copy code" card) and phones can copy it
   const code = e.code ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0;background:${C.tint};border-radius:16px"><tr><td align="center" style="padding:20px 16px">
 <p style="margin:0;font:600 12px ${SANS};letter-spacing:.6px;text-transform:uppercase;color:${C.sunInk}">${esc(e.code.label)}</p>
-<p style="margin:8px 0 0;padding-left:8px;font:700 36px/1.15 ${SANS};letter-spacing:8px;color:${C.ink};font-variant-numeric:tabular-nums;white-space:nowrap">${esc(e.code.value)}</p>
+<p style="margin:8px 0 0;font:700 38px/1.15 ${SANS};letter-spacing:2px;color:${C.ink};font-variant-numeric:tabular-nums;white-space:nowrap">${esc(e.code.value)}</p>
 <p style="margin:6px 0 0;font:13px ${SANS};color:${C.sunInk}">${esc(e.code.expires)}</p>
 </td></tr></table>` : "";
   const note = e.note ? `<p style="margin:24px 0 0;font:13px/1.6 ${SANS};color:${C.ink3}">${esc(e.note)}</p>` : "";
@@ -73,7 +73,7 @@ ${esc(SITE.name)} · Every previous year paper, in one place.${e.kind === "essen
 
 /** The same email as plain text (some inboxes and every spam filter like having both). */
 export function renderText(e: Email, unsub = `${SITE.url}/account`): string {
-  return [e.status, "", e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.code ? ["", `${e.code.label}: ${e.code.value}`, e.code.expires] : []), ...(e.rows || []).map(([k, v]) => `${k}: ${v}`), ...(e.perks ? ["", `${e.perks.title}:`, ...e.perks.items.map(([k, t]) => `• ${k}. ${t}`)] : []),
+  return [e.status, "", e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.code ? ["", `${e.code.label} is ${e.code.value}`, e.code.expires] : []), ...(e.rows || []).map(([k, v]) => `${k}: ${v}`), ...(e.perks ? ["", `${e.perks.title}:`, ...e.perks.items.map(([k, t]) => `• ${k}. ${t}`)] : []),
     ...(e.cta ? ["", `${e.cta.label}: ${e.cta.url}`] : []), ...(e.note ? ["", e.note] : []), ...(e.sign ? ["", e.sign] : []), "", "—", `${SITE.name} · ${SITE.url}`, e.why, `Unsubscribe: ${unsub}`].join("\n");
 }
 

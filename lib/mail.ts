@@ -51,7 +51,11 @@ export async function sendEmail(to: string, e: Email) {
   if (e.kind === "update" && (await optedOut(to))) return; // they asked not to get these
   const u = await unsubLinks(to), name = SITE.name || "Rewind";
   const html = renderEmail(e, SITE.url, u.page), text = renderText(e, u.page);
-  const headers = { "List-Unsubscribe": `<${u.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+  const headers: Record<string, string> = { "List-Unsubscribe": `<${u.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+  // The code, stated plainly to the mail client as well as to the student. Gmail works the code out of the body on
+  // its own today (that is where its "Copy code" card comes from), but this header is the way it is being
+  // standardised — draft-goto-otp-token, written at Google — so a client that starts reading it finds it here.
+  if (e.code) headers["OTP-Token"] = `"${e.code.value}"; origin="${SITE.url.replace(/\/$/, "")}"`;
   const cf = cfMail();
   if (cf) {
     try { await cf.send({ to, from: { email: process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return; }
