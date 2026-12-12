@@ -54,15 +54,19 @@ async function bgAllowed(env: AiEnv, kind: string): Promise<boolean> {
     return (r?.n ?? 0) <= BG_DAILY;
   } catch { return true; } // the counter itself failing must not stop anything
 }
+// A model that hasn't answered in this long is given up on and the next one is tried. Without a deadline one slow
+// Groq request held the whole answer open until the platform killed it, and the student just watched it spin.
+const WAIT = (bg?: string) => (bg ? 90_000 : 28_000);
 export async function ask(env: AiEnv, msgs: Msg[], maxTokens: number, bg?: string): Promise<{ data: Row; model: string }> {
-  const errs: string[] = []; const effort = bg ? "low" : "medium";
+  // "low" for a student waiting: these are exam answers, and the extra reasoning mostly bought seconds, not marks
+  const errs: string[] = []; const effort = "low";
   for (const m of bg ? MODELS.filter((x) => !(x.via === "cf" && x.name === "gpt-oss-120b")) : MODELS) {
     try {
       let text = "";
       if (m.via === "groq") {
         if (!env.GROQ_API_KEY) continue;
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST", headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" },
+          method: "POST", headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" }, signal: AbortSignal.timeout(WAIT(bg)),
           body: JSON.stringify({ model: m.id, messages: msgs, temperature: 0.2, max_completion_tokens: maxTokens, reasoning_effort: effort, response_format: { type: "json_object" } }),
         });
         if (!r.ok) { errs.push(`${m.via}/${m.name} ${r.status}`); continue; }
@@ -89,15 +93,15 @@ async function askText(env: AiEnv, msgs: Msg[], maxTokens: number): Promise<{ te
       if (m.via === "groq") {
         if (!env.GROQ_API_KEY) continue;
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST", headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" },
-          body: JSON.stringify({ model: m.id, messages: msgs, temperature: 0.2, max_completion_tokens: maxTokens, reasoning_effort: "medium" }),
+          method: "POST", headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" }, signal: AbortSignal.timeout(WAIT()),
+          body: JSON.stringify({ model: m.id, messages: msgs, temperature: 0.2, max_completion_tokens: maxTokens, reasoning_effort: "low" }),
         });
         if (!r.ok) { errs.push(`${m.via}/${m.name} ${r.status}`); continue; }
         const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
         text = j.choices?.[0]?.message?.content || "";
       } else {
         if (!env.AI) continue;
-        text = cfText(await env.AI.run(m.id, { instructions: msgs[0].content, input: msgs[1].content, reasoning: { effort: "medium" } }));
+        text = cfText(await env.AI.run(m.id, { instructions: msgs[0].content, input: msgs[1].content, reasoning: { effort: "low" } }));
       }
       if (text.trim()) return { text, model: `${m.name}@${m.via}` };
       errs.push(`${m.via}/${m.name} empty`);

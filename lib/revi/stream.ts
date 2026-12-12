@@ -10,9 +10,11 @@ export const streamEnabled = () => Boolean(KEY());
 export async function streamAnswer(system: string, user: string, onText: (t: string) => void, budgetMs = 90_000, temp = 0.3): Promise<{ model: string; tried?: string } | { error: string; partial: boolean }> {
   const key = KEY(); if (!key) return { error: "no AI key set", partial: false };
   const deadline = Date.now() + budgetMs; const errs: string[] = []; let sent = false;
-  for (const model of [...new Set([process.env.GEMINI_ANSWER_MODEL, "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-flash-latest"].filter(Boolean) as string[])]) {
+  // gemini-3.5-flash was in this list and no longer exists, so every time the first model was slow Revi spent a whole
+  // request being told so before trying anything that could answer. The alias is second because it always resolves.
+  for (const model of [...new Set([process.env.GEMINI_ANSWER_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest"].filter(Boolean) as string[])]) {
     const left = deadline - Date.now(); if (left < 8000) break;
-    const ctl = new AbortController(); let t = setTimeout(() => ctl.abort(), Math.min(left, 8000)); // until the first words
+    const ctl = new AbortController(); let t = setTimeout(() => ctl.abort(), Math.min(left, 14_000)); // until the first words: with a shorter list there is room to wait a little longer before giving up
     const writing = () => { clearTimeout(t); t = setTimeout(() => ctl.abort(), deadline - Date.now()); };
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", signal: ctl.signal, cache: "no-store",
