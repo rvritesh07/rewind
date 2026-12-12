@@ -8,14 +8,17 @@ name: Read papers
 on:
   workflow_dispatch:
     inputs:
-      papers: { description: "How many papers to try", default: "120" }
+      papers: { description: "How many papers to try", default: "350" }
       extra: { description: "Also try MinerU and Surya on up to 3 papers Marker read badly (slow)", type: boolean, default: false }
-  schedule: [{ cron: "5 9 * * *" }]
+  # Four runs a day, each reading up to ~350. At 120 once a day the 19,000 papers without text would have taken
+  # five months; this clears them in a few weeks. It costs no more D1 per paper — one query picks the batch, the
+  # rest is the readers' own CPU — and the repository is public, so GitHub's minutes are free.
+  schedule: [{ cron: "5 1,7,13,19 * * *" }]
 concurrency: { group: read-papers, cancel-in-progress: false }
 jobs:
   read:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 330
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       TS: node --conditions=react-server --import tsx scripts/read-papers.ts
@@ -29,7 +32,7 @@ jobs:
         with: { path: "~/.cache/datalab\n~/.cache/huggingface\n~/.cache/mineru", key: reader-models-v1 }
       - run: npm ci
       - name: Pick papers
-        run: $TS list work ${{ inputs.papers || '120' }}
+        run: $TS list work ${{ inputs.papers || '350' }}
       - name: Marker (fast)
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
