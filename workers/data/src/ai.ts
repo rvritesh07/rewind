@@ -85,9 +85,11 @@ export async function ask(env: AiEnv, msgs: Msg[], maxTokens: number, bg?: strin
   throw new Error(`no model answered: ${errs.join("; ")}`);
 }
 /** Ask the models in order for plain text (a Markdown answer). */
-async function askText(env: AiEnv, msgs: Msg[], maxTokens: number): Promise<{ text: string; model: string }> {
+async function askText(env: AiEnv, msgs: Msg[], maxTokens: number, freeOnly = false): Promise<{ text: string; model: string }> {
   const errs: string[] = [];
-  for (const m of MODELS) {
+  // freeOnly: Groq's free tier only. Workers AI bills past its small daily allowance, and a job that is meant to
+  // cost nothing should stop rather than quietly start spending.
+  for (const m of (freeOnly ? MODELS.filter((x) => x.via === "groq") : MODELS)) {
     try {
       let text = "";
       if (m.via === "groq") {
@@ -317,7 +319,16 @@ async function readPage(env: AiEnv, img: string, first = false): Promise<{ rows:
 
 // ---- A whole paper for the website's reader (lib/rebuild/ai.ts, POST /ai/read) once Gemini's free quota is used up: the site sends
 // its own instructions with the page pictures and/or the PDF's text, and gets the vision model's answer back as text.
-export async function readPaper(env: AiEnv, a: { prompt?: string; images?: Array<{ mime?: string; data: string }>; text?: string; max_tokens?: number }) {
+export async function readPaper(env: AiEnv, a: { prompt?: string; images?: Array<{ mime?: string; data: string }>; text?: string; max_tokens?: number; free?: boolean }) {
+  // A free run (the AI reviewer, AI_FREE_ONLY) goes to Groq's free tier instead. Those models read text, not
+  // pictures: a paper whose text came out is read there for nothing, and a scan-only paper waits for another day
+  // rather than spending on Workers AI without being asked.
+  if (a.free) {
+    if (!a.text) throw new Error("free run: no text to read (a picture needs the paid model)");
+    return askText(env, [{ role: "system", content: String(a.prompt || "").slice(0, 20_000) },
+      { role: "user", content: `The paper's text, line by line (page breaks marked):\n${String(a.text).slice(0, 60_000)}` }],
+      Math.min(Number(a.max_tokens) || 8000, 16_000), true);
+  }
   if (!env.AI) throw new Error("no AI binding");
   const content: object[] = [{ type: "text", text: String(a.prompt || "").slice(0, 20_000) }];
   (a.images || []).slice(0, 12).forEach((im, i) => {

@@ -38,14 +38,14 @@ const toRead = (o: Raw, programs: Opt[]): AiRead => {
 
 const once = <T>(f: () => Promise<T>) => { let p: Promise<T> | undefined; return () => (p ||= f()); }; // the picture is drawn at most once, however many models ask for it
 
-/** Gemini first; when its free daily quota is used up (or it fails), the same question to Cloudflare's own model
- *  (Workers AI through the data service, POST /ai/read) with the text, or a picture of the first page. */
+/** Gemini first; when its free daily quota is used up (or it fails), the same question goes to the data service
+ *  (POST /ai/read) with the text, or a picture of the first page. AI_FREE_ONLY keeps that second ask on free
+ *  allowances too: the service tries Groq's free tier and stops there, rather than Cloudflare's paid models. */
 export async function placeWithAI(input: { clues: string; programs: Opt[]; text?: string; page?: () => Promise<Uint8Array> }, budgetMs = 60_000): Promise<AiRead | { error: string; quota?: boolean }> {
   if (input.page) input = { ...input, page: once(input.page) };
   const g = geminiOut > Date.now() ? { error: "Gemini's free quota is used up for now", quota: true } : await placeWithGemini(input, budgetMs);
   if (!("error" in g)) return g;
   if (g.quota) geminiOut = Date.now() + 3600_000; // don't ask it again for an hour
-  if (process.env.AI_FREE_ONLY) return g; // the AI reviewer: Gemini's free quota only, never Cloudflare's paid model
   const c = await placeOnCloudflare(input).catch((e) => ({ error: `workers-ai: ${(e as Error).message}` }));
   return "error" in c ? { error: `${g.error} | ${c.error}`, quota: g.quota } : c;
 }
@@ -57,7 +57,7 @@ async function placeOnCloudflare(input: { clues: string; programs: Opt[]; text?:
   const ask = `${prompt(input.clues, input.programs)}
 Reply with ONLY one JSON object with exactly these keys: {"isQuestionPaper": true, "hasAnswers": false, "year": 2023, "course": "", "subject": "", "code": "", "confidence": 0.9, "note": ""}`;
   const r = await fetch(`${api}/ai/read`, { method: "POST", signal: AbortSignal.timeout(90_000), headers: { "content-type": "application/json", "x-sync-key": key },
-    body: JSON.stringify({ prompt: ask, images, text: input.text?.slice(0, 12_000), max_tokens: 600 }) });
+    body: JSON.stringify({ prompt: ask, images, text: input.text?.slice(0, 12_000), max_tokens: 600, free: !!process.env.AI_FREE_ONLY }) });
   const j = (await r.json().catch(() => ({}))) as { text?: string; error?: string };
   if (!r.ok || !j.text) return { error: `workers-ai: ${j.error || `HTTP ${r.status}`}` };
   const a = j.text.indexOf("{"), b = j.text.lastIndexOf("}");
