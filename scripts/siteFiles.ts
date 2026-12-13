@@ -36,8 +36,8 @@ export async function presign(path: string): Promise<{ path: string; url: string
   if (!r.ok) throw new Error(j.error || `presign failed (${r.status})`);
   return j.fallback ? null : j;
 }
-export async function putSigned(url: string, bytes: Uint8Array) {
-  const r = await fetch(url, { method: "PUT", body: bytes, headers: { "content-type": "application/pdf" } });
+export async function putSigned(url: string, bytes: Uint8Array, type = "application/pdf") {
+  const r = await fetch(url, { method: "PUT", body: bytes, headers: { "content-type": type } });
   if (!r.ok) throw new Error(`R2 upload failed (${r.status}) ${(await r.text()).slice(0, 200)}`);
 }
 /** Overwrite a stored file in place. */
