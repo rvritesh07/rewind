@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ldJson } from "@/lib/ld";
 import { Fragment } from "react";
 import Link from "@/components/Link";
 import { permanentRedirect, redirect } from "next/navigation";
@@ -164,7 +165,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
 
   return (
     <main className="wrap rw-list">
-      {ld.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
+      {ld.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />}
       <div className="rw-head">
         <div><h1>{view === "all" ? (hi ? "सभी प्रश्न पत्र" : "All question papers") : view === "category" ? (hi ? `${l.category} के पेपर` : `${l.category} papers`) : f.q ? (hi ? `“${f.q}” के पेपर` : `Papers for “${f.q}”`) : `${title} ${hi ? "के पेपर" : "papers"}`}</h1>{lede && <p>{lede}</p>}</div>
         <div className="rw-mini"><BigSearch lang={l.lang} initial={f.q || ""} /></div>

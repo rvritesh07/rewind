@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ldJson } from "@/lib/ld";
 import type { Metadata, Viewport } from "next";
 import AiFab from "@/components/AiFab";
 import UploadNotices from "@/components/UploadNotices";
@@ -54,9 +55,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
         {/* for Google: the site's name and logo (its results and knowledge panel use these) */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
-          { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: "Rewind PYQ", url: SITE.url },
-          { "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png`, email: SITE.email },
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([
+          { "@type": "WebSite", name: SITE.name, alternateName: "Rewind PYQ", url: SITE.url },
+          { "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png`, email: SITE.email },
         ]) }} />
       </head>
       <body>

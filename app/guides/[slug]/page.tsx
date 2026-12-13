@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ldJson } from "@/lib/ld";
 import { notFound } from "next/navigation";
 import Link from "@/components/Link";
 import { InfoPage, Section } from "@/components/Info";
@@ -27,7 +28,7 @@ export default async function GuidePage(props: P) {
   ];
   return (
     <InfoPage title={g.title} lead={d.intro} updated={(g.published_at || g.created_at).slice(0, 10)} help={false}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       {preview && <p className="gd-preview">Preview — not published yet. Use the Publish or Skip button in your notification.</p>}
       {d.stats?.length ? <ul className="info-stats">{d.stats.map((s) => <li key={s.label}><b>{s.n}</b><span>{s.label}</span></li>)}</ul> : null}
       {d.repeats?.length ? (

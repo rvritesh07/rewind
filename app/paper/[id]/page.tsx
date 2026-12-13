@@ -1,4 +1,5 @@
 import { paperShare } from "@/lib/share";
+import { ldJson } from "@/lib/ld";
 import ShareButton from "@/components/ShareButton";
 import AiHelper from "@/components/AiHelper";
 import AskRevi from "@/components/AskRevi";
@@ -102,7 +103,7 @@ export default async function PaperPage(
     <main className="wrap rw-paper">
       <DownloadGate paper={p.id} file={!!url} lang={lang} />
       <PaperFeedback paper={p.id} lang={lang} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([ld, crumbs]) }} />
       <div className="rw-phead"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[shortOf(p) || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
         {uploader && <p className="rw-upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div>
         <ShareButton data={share} hi={hi} className="rw-round" label={hi ? "शेयर करें" : "Share this paper"}>{SHR}</ShareButton></div>
