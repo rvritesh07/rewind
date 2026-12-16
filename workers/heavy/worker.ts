@@ -1,8 +1,8 @@
 // rewind-heavy: the Node container for Rewind's heavy routes (paper uploads, Revi on a student's own paper, the
 // admin crawler tools), which need MuPDF and sharp and so can't run on Workers. The site (workers/site/worker.ts)
 // hands each such request here with its own settings, so the container uses the site's secrets and none are kept
-// twice. Woken on demand, asleep after 4 idle minutes. Deployed by site-cf.yml (rewind-heavy) and site-preview.yml
-// (rewind-heavy-dev, for the preview address).
+// twice. Woken on demand, asleep after 1 idle minute: memory is billed by the second for as long as it is awake,
+// busy or not. Deployed by site-cf.yml (rewind-heavy) and site-preview.yml (rewind-heavy-dev, for the preview).
 import { Container, getContainer, getRandom } from "@cloudflare/containers";
 import { WorkerEntrypoint } from "cloudflare:workers";
 
@@ -11,7 +11,7 @@ const COPIES = 4; // = max_instances in wrangler.jsonc
 
 export class Heavy extends Container<Env> {
   defaultPort = 3000;
-  sleepAfter = "4m";
+  sleepAfter = "1m";
   async serve(req: Request, vars: Record<string, string>) {
     this.envVars = vars; // used when the container starts
     return this.containerFetch(req);

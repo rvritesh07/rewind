@@ -7,13 +7,16 @@ const open = () => {
   return (Array.isArray(r) ? r : [r]).find((x) => x.userAgent === "*")!;
 };
 
-test("search engines may read a paper's PDF and its picture", () => {
-  const allow = [open().allow].flat();
-  a.ok(allow.includes("/api/file"), "the PDF itself");
-  a.ok(allow.includes("/api/thumb"), "the first-page picture, or paper pages have no indexable image");
+test("search engines may read a published paper's PDF", () => {
+  a.ok([open().allow].flat().includes("/api/file"));
 });
 
-test("the rest of the API, the admin and a student's own pages stay out", () => {
+test("paper pictures stay shut: an undrawn one wakes the paid container to draw it", () => {
+  a.ok(![open().allow].flat().includes("/api/thumb"));
+  a.ok([open().disallow].flat().includes("/api/"));
+});
+
+test("the admin and a student's own pages stay out", () => {
   const no = [open().disallow].flat();
-  for (const p of ["/admin", "/api/", "/verify", "/account"]) a.ok(no.includes(p), p);
+  for (const p of ["/admin", "/verify", "/account"]) a.ok(no.includes(p), p);
 });
