@@ -1,11 +1,13 @@
 /* Admin → Students & Plus: a calm spreadsheet in the site's colours */
 .st-root { display: grid; gap: 14px; min-width: 0 }
+.st-root > * { min-width: 0 } /* see admin.css: grid items keep min-width: auto and overflow the phone otherwise */
 .st-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
 .st-cards div { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface) }
 .st-cards b { font: 650 1.45rem var(--f-body, inherit); font-variant-numeric: tabular-nums; color: var(--ink) } .st-cards span { font-size: .8rem; color: var(--ink-3) }
 .st-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
 .st-bar input { flex: 1 1 240px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit }
-.st-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line) }
+.st-seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line) }
+.st-seg::-webkit-scrollbar { display: none }
 .st-seg button { border: 0; background: transparent; padding: 6px 11px; border-radius: 9px; font: 600 .82rem var(--f-body, inherit); color: var(--ink-2); cursor: pointer; white-space: nowrap }
 .st-seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(14,26,58,.14) }
 .st-table { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }

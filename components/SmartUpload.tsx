@@ -1,6 +1,7 @@
 "use client";
 import { fetchAll } from "./admin/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { say as toast } from "./StatusBox"; // a local `say` below reports page-prep progress
 import { ensureHuman } from "./Turnstile";
 import Link from "@/components/Link";
 import type { AuthSession as Session } from "@/lib/authClient";
@@ -85,7 +86,12 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const years = useMemo(() => Array.from({ length: new Date().getFullYear() - 1989 }, (_, i) => new Date().getFullYear() - i), []);
   const inCat = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return bodyList.filter((b) => b.category_id === cat && (!t || b.name.toLowerCase().includes(t) || (b.short_name || "").toLowerCase().includes(t)));
+    const hit = (b: B) => b.name.toLowerCase().includes(t) || (b.short_name || "").toLowerCase().includes(t);
+    if (!t) return bodyList.filter((b) => b.category_id === cat);
+    // searching looks everywhere, the chosen type first: the type above is a guess, and a student whose university
+    // is filed under another one was searching an empty list with no way to know why
+    const all = bodyList.filter(hit);
+    return [...all.filter((b) => b.category_id === cat), ...all.filter((b) => b.category_id !== cat)];
   }, [bodyList, cat, q]);
   // the student's "University, board or exam" list: one box that opens with its own search on top (a native select can't)
   const [pickOpen, setPickOpen] = useState(false); const pickRef = useRef<HTMLDivElement>(null);
@@ -95,7 +101,11 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
     document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
   }, [pickOpen]);
   const bodyText = (b: B) => (b.short_name ? `${b.name} (${b.short_name})` : b.name);
-  const pickBody = (id: string) => { setFromId(id); setPickOpen(false); setQ(""); };
+  const pickBody = (id: string) => {
+    const b = bodyList.find((x) => x.id === id);
+    if (b && b.category_id !== cat) setCat(b.category_id); // chosen from another type: bring Type along
+    setFromId(id); setPickOpen(false); setQ("");
+  };
   // admin: dropped papers wait here until Start, so "From" can be set first (it used to start at once, before it was picked)
   const [go, setGo] = useState(false);
   const start = () => {
@@ -197,6 +207,10 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
           ev: (e) => {
             if (e.t === "received") {
               show({ received: true }); if (!admin) sfx("ok"); if (!admin && shouldAsk()) setAsk((a) => (a === "no" ? "show" : a));
+              if (!admin) { // a toast, not a panel that sits under the form; and the form is ready for the next paper
+                toast("Thanks! Paper received — we'll tell you when it's live", "धन्यवाद! पेपर मिल गया — लाइव होते ही बताएंगे", { ok: true, ms: 5000 });
+                setSubj(""); setYr("");
+              }
               // the result comes back as a pop-up anywhere on Rewind (components/UploadNotices), even after leaving this page
               if (!admin) { try { localStorage.setItem("rw-up-pending", String(Date.now())); } catch { /* private mode */ } window.dispatchEvent(new Event("rw-upload-sent")); }
             }
@@ -273,7 +287,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
             {pickOpen && <div className="up-cb-pop">
               <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or short name" aria-label="Search the list" />
               <div className="up-cb-list" role="listbox" aria-labelledby="up-cb-l">
-                {inCat.map((b) => <button key={b.id} type="button" role="option" aria-selected={fromId === b.id} className={fromId === b.id ? "on" : ""} onClick={() => pickBody(b.id)}>{bodyText(b)}</button>)}
+                {inCat.map((b) => <button key={b.id} type="button" role="option" aria-selected={fromId === b.id} className={fromId === b.id ? "on" : ""} onClick={() => pickBody(b.id)}>{bodyText(b)}{b.category_id !== cat && <em className="up-cb-cat">{cats.find((c) => c.id === b.category_id)?.name}</em>}</button>)}
                 {!inCat.length && <p className="up-cb-none">Nothing matches &ldquo;{q.trim()}&rdquo;</p>}
                 <button type="button" role="option" aria-selected={fromId === OTHER} className="up-cb-other" onClick={() => pickBody(OTHER)}>Not in the list — type its name</button>
               </div>
@@ -337,11 +351,6 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
         </div>
       )}
 
-      {!admin && got > 0 && !sending && (
-        <div className="up-thanks" role="status">
-          <span aria-hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg></span>
-          <div><b>{got === 1 ? "Thanks! Paper received" : `Thanks! ${got} papers received`}</b><small>We&apos;ll let you know when {got === 1 ? "it's" : "they're"} live.</small></div></div>
-      )}
       {!admin && got > 0 && !sending && ask !== "no" && (
         <div className="up-ask">
           {ask === "show" ? (<>

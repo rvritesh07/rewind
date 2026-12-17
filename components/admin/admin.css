@@ -32,6 +32,9 @@ html[data-ui] .adm .adm-foot .btn { height: 34px; padding: 0 10px; color: var(--
 
 /* ---- the section ---- */
 html[data-ui] .adm .admin-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; min-width: 0; padding-top: 28px }
+/* a grid item still has min-width: auto, so one wide row (stat cards, a tab strip, a table) stretched the panel
+   past the screen and the right-hand side was simply cut off on a phone. Nothing here needs to beat its track. */
+html[data-ui] .adm .admin-main > *, html[data-ui] .adm .admin-main > * > * { min-width: 0 }
 html[data-ui] .adm .admin-head { padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line) }
 html[data-ui] .adm .admin-head h1 { margin: 0; font: 650 clamp(1.5rem, 2.4vw, 1.9rem)/1.15 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
 html[data-ui] .adm .admin-head p { margin: 6px 0 0; max-width: 70ch; color: var(--ink-2); font-size: .95rem }
