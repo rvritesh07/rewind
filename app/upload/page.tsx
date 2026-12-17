@@ -1,4 +1,5 @@
 import SmartUpload from "@/components/SmartUpload";
+import Wanted from "@/components/Wanted";
 import { cookies } from "next/headers";
 import Link from "@/components/Link";
 import { getLang } from "@/lib/lang";
@@ -34,6 +35,7 @@ export default async function UploadPage() {
       <div className="upz">
         <section className="rw-card upz-main"><SmartUpload signedIn={!!(await cookies()).get("rw_me")?.value} /></section>
         <aside className="upz-side">
+          <Wanted lang={lang} />
           <div className="rw-card upz-next"><h2>{hi ? "अपलोड के बाद" : "What happens next"}</h2>
             <ol>{steps.map(([b, sub], i) => <li key={i}><span className="n">{i + 1}</span><b>{b}</b><small>{sub}</small></li>)}</ol></div>
           <div className="rw-card upz-rules"><h2>{hi ? "ध्यान रखें" : "Good to know"}</h2>

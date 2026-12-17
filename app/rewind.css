@@ -724,6 +724,13 @@ html[data-ui="sky"] .upz-main .up-signin { margin: 0; border: 0; box-shadow: non
 .upz-next .n { grid-row: span 2; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #16181D; font: 600 13px var(--f-body); box-shadow: 0 0 0 4px var(--surface) }
 .upz-next b { font-size: 14.5px; font-weight: 600; color: var(--ink) }
 .upz-next small { font-size: 13px; line-height: 1.4; color: var(--ink-3) }
+.upz-want ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px }
+.upz-want li { display: grid; grid-template-columns: 30px 1fr; gap: 2px 11px; align-items: center }
+.upz-want .n { grid-row: span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--sun); color: #16181D; font: 600 13px var(--f-body); font-variant-numeric: tabular-nums }
+.upz-want b { font-size: 14.5px; font-weight: 600; color: var(--ink); line-height: 1.25 }
+.upz-want small { grid-column: 2; font-size: 12.5px; line-height: 1.35; color: var(--ink-3) }
+.upz-want li:has(small) .n { grid-row: span 2 }
+.upz-want-foot { margin: 16px 0 0; padding-top: 13px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2) }
 .upz-rules ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
 .upz-rules li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2) }
 .upz-rules li > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--sun-tint); color: #16181D }
