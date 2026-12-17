@@ -346,10 +346,14 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
     const next = left[Math.min(idx, left.length - 1)];
     requestAnimationFrame(() => document.getElementById(`inbox-${next.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
-  const approve = async (it: Item): Promise<true | string> => { // true, or what went wrong
+  // raw: file the original PDF as it came and leave the AI's typing out of it — for a paper the reader made a mess
+  // of, where the scan itself is better than the text. The paper is still filed under a board, course, subject and
+  // year; it just has no typed questions, so it won't be searchable by question and Revi can't read it.
+  const approve = async (it: Item, raw = false): Promise<true | string> => { // true, or what went wrong
     const d = draft[it.id];
     if (!d?.body_id || !d.program_id || !d.year || !(d.subject && (d.subject !== "__new" || d.newName.trim())) || (d.program_id === "__new" && !d.newProgram.trim())) return "Pick board, class/course, subject and year first.";
     if (!it.file_path && !it.content) return "This item has no downloaded file. Use Retry.";
+    if (raw && !it.file_path) return "There is no original file here — only typed text. Use Publish.";
     let body_id = d.body_id;
     if (body_id === "__new") {
       const nb = it.suggested.new_body; if (!nb) return "Pick a board / university.";
@@ -369,7 +373,7 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
     }
     const upload = !it.source_id;
     const language = it.suggested.language || src(it.source_id)?.default_language || "English";
-    const fields = { ...(it.content ? { content: it.content, origin: upload ? "upload" : "third_party", verified: true } : {}), ...(it.file_path ? { file_path: it.file_path, file_size: it.file_size } : {}),
+    const fields = { ...(it.content && !raw ? { content: it.content, origin: upload ? "upload" : "third_party", verified: true } : {}), ...(it.file_path ? { file_path: it.file_path, file_size: it.file_size } : {}),
       ...(upload ? { uploaded_by: it.uploaded_by || null } : { source_url: it.url, source_id: it.source_id }) };
     const key = { subject_id, year: Number(d.year), variant: d.variant || "Main exam", language };
     let { data: p, error } = await db.from("papers").insert({ ...key, ...fields }).select("id").single();
@@ -384,10 +388,10 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
   // Publish: the card folds at once into a one-line "Publishing…" row, then "Published ✓", then goes; if saving
   // fails it opens again with the reason on it
   const [pend, setPend] = useState<Record<string, "busy" | "ok" | { err: string }>>({});
-  const publish = async (it: Item) => {
+  const publish = async (it: Item, raw = false) => {
     if (pend[it.id] === "busy") return false;
     setPend((m) => ({ ...m, [it.id]: "busy" }));
-    const r = await approve(it).catch((e) => (e as Error).message);
+    const r = await approve(it, raw).catch((e) => (e as Error).message);
     if (r === true) {
       setPend((m) => ({ ...m, [it.id]: "ok" })); setTotal((t) => Math.max(0, t - 1)); window.dispatchEvent(new Event("rw:inbox"));
       setTimeout(() => { setItems((xs) => xs.filter((x) => x.id !== it.id)); setPend((m) => { const n = { ...m }; delete n[it.id]; return n; }); }, 1600);
@@ -516,7 +520,9 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
               {d.subject === "__new" && <div className="field"><label>New subject name</label><input className="input" value={d.newName} onChange={(e) => set(it.id, { newName: e.target.value })} /></div>}
               <div className={`field${sug("year")}`}><label>Year</label><input className="input" type="number" inputMode="numeric" value={d.year} onChange={(e) => set(it.id, { year: e.target.value })} /></div>
               <div className={`field${sug("variant")}`}><label>Session</label><input className="input" value={d.variant} onChange={(e) => set(it.id, { variant: e.target.value })} placeholder="Main exam, Semester 3, Supplementary…" /></div>
-              <div className="full ii-act"><button className="btn btn-primary" disabled={!complete(d)} onClick={() => publish(it)}>Publish</button><button className="btn" onClick={skip}>Skip</button><button className="btn btn-ghost btn-danger" onClick={() => reject(it)}>Reject</button>
+              <div className="full ii-act"><button className="btn btn-primary" disabled={!complete(d)} onClick={() => publish(it)}>Publish</button>
+                {it.file_path && it.content && <button className="btn" disabled={!complete(d)} onClick={() => publish(it, true)} title="File the original PDF and throw away what the AI typed">Publish original only</button>}
+                <button className="btn" onClick={skip}>Skip</button><button className="btn btn-ghost btn-danger" onClick={() => reject(it)}>Reject</button>
                 <span className="hint ii-keys"><kbd>Enter</kbd> publish · <kbd>S</kbd> skip · <kbd>X</kbd> reject</span>
                 {!complete(d) && <span className="hint">Still needed: {[!d.program_id && "class / course", !(d.subject && (d.subject !== "__new" || d.newName)) && "subject", !d.year && "year"].filter(Boolean).join(", ")}</span>}</div>
             </div>
