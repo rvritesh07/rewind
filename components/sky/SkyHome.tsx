@@ -4,7 +4,7 @@ import { RecentStrip } from "@/components/RecentStrip";
 import Link from "@/components/Link";
 import LbPodium from "@/components/LbPodium";
 import { getFacetsPacked, popularSubjects, searchPapers } from "@/lib/data";
-import type { Paper } from "@/lib/types";
+import type { Filters, Paper } from "@/lib/types";
 import { classLabel, loc, seal } from "@/lib/util";
 import QuickChips, { ChipsAgain } from "./QuickChips";
 import { unpackFacets } from "@/lib/facetPack";
@@ -78,15 +78,30 @@ async function Sources({ hi }: { hi: boolean }) {
     </Link>);
 }
 
-// a recent paper from each of the five bodies with the most papers (the newest alone are often one university's batch),
-// from the cached paper index; kept for an hour so Home, drawn on every visit, never reads D1 for it
+// A paper from each of the five subjects students actually open most (popularSubjects: downloads per subject), one
+// per university so the row isn't five papers from one place. Before anything has been downloaded, and to fill any
+// gap, it falls back to the universities with the most papers.
+// D1: popularSubjects is the same kept answer the chips below already ask for, and searchPapers is served from the
+// cached paper index, so Home still reads D1 for none of this however many students visit.
 const coverPapers = unstable_cache(async () => {
-  const n = new Map<string, number>();
-  for (const f of unpackFacets(await getFacetsPacked())) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
-  const top = [...n].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id]) => id);
-  const lists = await Promise.all(top.map((body) => searchPapers({ body }, 1, 6).then((r) => r.items).catch(() => [] as Paper[])));
+  const [packed, pop] = await Promise.all([getFacetsPacked(), popularSubjects()]);
+  const facets = unpackFacets(packed);
+  const bodyOf = new Map(facets.map((f) => [f.subject_id, f.body_id]));
+  const seen = new Set<string>(); const want: Filters[] = [];
+  for (const { s } of pop) { // most-opened first
+    const body = bodyOf.get(s); if (!body || seen.has(body)) continue;
+    seen.add(body); want.push({ subject: s }); if (want.length === 5) break;
+  }
+  if (want.length < 5) { // a new site, or too few subjects downloaded yet: the biggest universities fill the row
+    const n = new Map<string, number>();
+    for (const f of facets) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
+    for (const [body] of [...n].sort((a, b) => b[1] - a[1])) {
+      if (seen.has(body)) continue; seen.add(body); want.push({ body }); if (want.length === 5) break;
+    }
+  }
+  const lists = await Promise.all(want.map((f) => searchPapers(f, 1, 6).then((r) => r.items).catch(() => [] as Paper[])));
   return lists.map((l) => l.find((p) => p.file_path)).filter((p): p is Paper => !!p);
-}, ["home-covers-v3"], { revalidate: 86400, tags: ["catalog"] });
+}, ["home-covers-v4"], { revalidate: 21600, tags: ["catalog"] });
 async function Covers({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
   const papers = await coverPapers().catch(() => []);
