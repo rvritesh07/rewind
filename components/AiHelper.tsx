@@ -361,7 +361,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     return () => { live = false; w.cancelIdleCallback?.(h); };
   }, [open, me, api]); // eslint-disable-line react-hooks/exhaustive-deps
   const cur = paperId || up;
-  const curTitle = () => pick ? pick.title : paperId ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : upName || t.yours;
+  // the live name of an uploaded paper, so a question asked while it was still being read does not go out with the
+  // name as it was when the question was typed. A ref, not a call at render time: curTitle reads document.title,
+  // which does not exist on the server.
+  const upNameRef = useRef(""); upNameRef.current = upName;
+  const curTitle = () => pick ? pick.title : paperId && typeof document !== "undefined" ? document.title.replace(/\s*\|\s*Rewind$/, "").replace(/\s+Question Paper PDF$/i, "").trim() : upNameRef.current || t.yours;
   useEffect(() => { // saved when the list is ready and again whenever answering pauses (finished, stopped)
     if (!me || !cur || !qs?.length || running) return;
     const item = { kind: paperId ? "paper" as const : "upload" as const, id: cur, title: curTitle(), total: qs.length, answered: done };
@@ -444,7 +448,6 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   // With a paper open the chat is about that paper, so its questions go along as context: "explain question 12" then
   // means the paper's question 12. Trimmed, because this rides on every message.
   const qsRef = useRef<typeof qs>(null); qsRef.current = qs;
-  const nameRef = useRef(""); nameRef.current = curTitle();
   const paperCtx = () => {
     const list = qsRef.current;
     // read, but nothing came out of it (a scan the reader could not parse): Revi is still told there is a paper, so
@@ -455,7 +458,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     void qs;
     let left = 4000;
     const lines = list.map((x) => `${x.n}. ${x.text.replace(/\s+/g, " ").slice(0, 140)}`).filter((l) => (left -= l.length + 1) > 0);
-    return `${nameRef.current}\n${lines.join("\n")}`;
+    return `${curTitle()}\n${lines.join("\n")}`; // only ever called from the browser, so document.title is there
   };
   const ask = async (q: string, file?: string) => {
     const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));
