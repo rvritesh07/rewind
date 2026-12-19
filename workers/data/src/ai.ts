@@ -186,8 +186,11 @@ export async function questions(env: AiEnv, a: { paper_id: string; text?: string
       ...parts.map((d, i) => env.DB.prepare("INSERT OR IGNORE INTO ai_parts (paper_id, idx, data) VALUES (?, ?, ?)").bind(a.paper_id, i, d)),
     ]);
   }
-  // read the next pieces: page pictures four at a time (in parallel), text pieces one at a time
-  const todo = (await env.DB.prepare("SELECT idx, data, tries FROM ai_parts WHERE paper_id = ? AND result IS NULL ORDER BY idx LIMIT ?").bind(a.paper_id, job.kind === "img" ? 4 : 1).all<{ idx: number; data: string; tries: number }>()).results || [];
+  // read the next pieces, in parallel: page pictures four at a time, text pieces three at a time. One text piece per
+  // request meant a ten-piece paper took ten round trips and Revi sat there spinning; the pieces are independent and
+  // already cached in ai_parts, so three at once is the same work, finished sooner. Kept low on purpose: these are
+  // free-tier models and asking for too many at once trips their per-minute limits, which is slower than going one by one.
+  const todo = (await env.DB.prepare("SELECT idx, data, tries FROM ai_parts WHERE paper_id = ? AND result IS NULL ORDER BY idx LIMIT ?").bind(a.paper_id, job.kind === "img" ? 4 : 3).all<{ idx: number; data: string; tries: number }>()).results || [];
   const done = await Promise.all(todo.map(async (p) => {
     try {
       const r = job!.kind === "img" ? await readPage(env, p.data, p.idx === 0)

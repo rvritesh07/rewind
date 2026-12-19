@@ -85,7 +85,12 @@ function statusOf(s: Source, c?: Record<string, number>): { k: "ok" | "warn" | "
   const t = s.last_status || "";
   const why = /403|Access Denied/i.test(t) ? "site blocks us (403)" : /timed out|TIMEOUT/i.test(t) ? "site doesn't answer" : /\b0 paper link/.test(t) ? "no paper links found" : "";
   if (!s.enabled) return { k: "off", t: why ? `Off · ${why}` : "Off" };
-  if (/^Error/.test(t)) return { k: "bad", t: why ? why[0].toUpperCase() + why.slice(1) : "Last run failed" };
+  if (/^Error/.test(t)) {
+    // A source that has banked thousands of papers and failed this morning looked exactly like one that has never
+    // worked at all, which is why the whole crawler seemed to be collapsing when 75 of 106 sources were fine.
+    const had = c?.published || 0; const w = why ? why[0].toUpperCase() + why.slice(1) : "Last run failed";
+    return had ? { k: "warn", t: `${w} · ${had.toLocaleString("en-IN")} papers already here` } : { k: "bad", t: `${w} · never worked` };
+  }
   if (c?.review) return { k: "warn", t: `${c.review.toLocaleString("en-IN")} in Inbox` };
   if (c?.error) return { k: "warn", t: `${c.error} failed` };
   if (!s.last_run_at) return { k: "warn", t: "Not run yet" };

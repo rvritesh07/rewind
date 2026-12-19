@@ -500,6 +500,7 @@ html[data-ui="sky"] .pc-act .sv-btn[aria-pressed="true"] { background: var(--sun
 .rw-empty { padding: 56px 24px; text-align: center; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--surface); margin-bottom: 32px }
 html[data-ui="sky"] .rw-empty h2 { margin: 0; font: 600 22px var(--f-body); letter-spacing: -.02em; color: var(--ink) }
 .rw-empty p { margin: 8px auto 20px; max-width: 30em; color: var(--ink-2) }
+.rw-asked { margin: -8px auto 20px; font-weight: 600; color: var(--ink) } /* under "nothing found": you are not the first to ask */
 .rw-others { margin-top: 56px }
 .rw-list-req { margin-top: 40px }
 .rw-list .note { margin-bottom: 16px }

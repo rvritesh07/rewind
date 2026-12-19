@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import Link from "@/components/Link";
 import { permanentRedirect, redirect } from "next/navigation";
 import RequestPaper from "@/components/RequestPaper";
+import { wantedFor } from "@/lib/wanted";
 import QuestionSearch from "@/components/QuestionSearch";
 import BodyMark from "@/components/BodyMark";
 import SkyFinder from "@/components/sky/SkyFinder";
@@ -206,6 +207,10 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
         </>
       ) : <>
         <div className="rw-empty"><Anim name="search" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
+          {/* others are waiting for this one too: asking again adds to their count instead of starting a new request */}
+          {f.q ? await (async () => { const n = await wantedFor(f.q!); return n > 0
+            ? <p className="rw-asked">{hi ? `${n} और स्टूडेंट्स ने भी यही माँगा है।` : `${n} other student${n === 1 ? " has" : "s have"} asked for this too.`}</p>
+            : null; })() : null}
           {f.q && <Link className="rw-btn line" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div>
         {near.length > 0 && <section className="rw-group"><h2 className="rw-h-sm">{hi ? "सबसे क़रीबी" : "Closest matches"}</h2><div className="rw-chips">
           {near.map((g) => <Link key={g.id} className="rw-chip" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}>{[g.body_short, loc(l.lang, g.subject, g.subject_hi)].filter(Boolean).join(" · ")}</Link>)}

@@ -27,3 +27,23 @@ export function yearSpan(years: string | null): string {
   if (!n.length) return "";
   return n.length === 1 ? String(n[0]) : `${n[0]}–${n[n.length - 1]}`;
 }
+
+/** How many students have already asked for something like this search.
+ *
+ *  Without it every student who searches and finds nothing believes they are the first to ask, so each one files a
+ *  fresh request and every row in the Wanted list reads "1 asked". Telling them others want it too makes them join
+ *  the existing request instead, which is what gives those counts any meaning.
+ *
+ *  D1: the same kept list the upload card uses, asked for with a bigger limit — one query every half hour, however
+ *  many students search.
+ */
+export async function wantedFor(q: string): Promise<number> {
+  const t = q.trim().toLowerCase();
+  if (t.length < 3) return 0; // "ba" would match half the list
+  let n = 0;
+  for (const w of await getWanted(80)) {
+    const s = (w.subject || "").trim().toLowerCase();
+    if (s.length > 2 && (s === t || s.includes(t) || t.includes(s))) n += w.n;
+  }
+  return n;
+}

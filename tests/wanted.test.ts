@@ -15,3 +15,10 @@ test("junk years are dropped, not shown", () => {
   a.equal(yearSpan(""), "");
   a.equal(yearSpan("all"), "");
 });
+
+test("the search term has to be worth matching on", async () => {
+  const { wantedFor } = await import("../lib/wanted");
+  a.equal(await wantedFor(""), 0);
+  a.equal(await wantedFor("ba"), 0, "two letters would match half the list");
+  a.equal(await wantedFor("  x "), 0);
+});
