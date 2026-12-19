@@ -1,6 +1,9 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
   // The heavy container (see worker.ts). Deployed with: npx wrangler deploy -c workers/heavy/wrangler.jsonc
+  // Size comes from what Cloudflare measured it using over a day: memory P99 574 MiB, disk P50 430 MB. The named
+  // standard-1 gave it 4 GiB and 8 GB, and memory is billed by the GiB-second whether or not it is touched, so most
+  // of the bill was empty space. vCPU is unchanged, so uploads and OCR are exactly as fast as before.
   "name": "rewind-heavy",
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
@@ -8,7 +11,7 @@
   "workers_dev": false,
   "preview_urls": false,
   // the same Next app on plain Node, built by the deploy workflow into heavy/app
-  "containers": [{ "name": "rewind-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 4 }],
+  "containers": [{ "name": "rewind-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": { "vcpu": 0.5, "memory_mib": 1536, "disk_mb": 4096 }, "max_instances": 4 }],
   "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }],
   "observability": { "enabled": true },
@@ -17,7 +20,7 @@
   "env": {
     "dev": {
       "name": "rewind-heavy-dev",
-      "containers": [{ "name": "rewind-heavy-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": "standard-1", "max_instances": 4 }],
+      "containers": [{ "name": "rewind-heavy-heavy", "class_name": "Heavy", "image": "../../heavy/Dockerfile", "instance_type": { "vcpu": 0.5, "memory_mib": 1536, "disk_mb": 4096 }, "max_instances": 4 }],
       "durable_objects": { "bindings": [{ "name": "HEAVY", "class_name": "Heavy" }] },
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Heavy"] }]
     }

@@ -3,10 +3,10 @@ import "server-only";
 // The copy (one row per paper, ~60 bytes) is read again only when the catalog changes (same "stamp" as the finder's
 // catalog), so a busy day of searching and browsing costs a few thousand reads instead of hundreds of thousands.
 // Names come from the catalog the site already caches. If the copy can't be had, callers read D1 directly.
-import { unstable_cache } from "next/cache";
 import type MiniSearch from "minisearch";
 import type { Facet, Filters, Paper } from "./types";
 import { d1Batch } from "./d1";
+import { r2Get, r2Put } from "./r2";
 import { capPerList, closest, findGroups, groups, makeIndex, type Group } from "./paperSearch";
 
 import { facetsFrom, STEP, type Names, type Packed } from "./catalogFromIndex";
@@ -47,9 +47,31 @@ async function read(fromD1: Fetch): Promise<{ index: Packed; extra: Record<strin
 }
 
 
-/** The cached copy for this catalog stamp (Next's data cache; ~0.5 MB). Throws if D1 can't give it. */
-export const cachedIndex = (fromD1: Fetch, stamp: string) =>
-  unstable_cache(() => read(fromD1), ["paper-index-v2", stamp], { revalidate: 86400 * 7, tags: ["catalog"] })();
+type Index = Awaited<ReturnType<typeof read>>;
+const FILE = "r2/cache/paper-index.json";
+let hot: { stamp: string; v: Index } | null = null; // this isolate's copy, so a warm one costs nothing at all
+
+/** The cached copy for this catalog stamp. Throws if D1 can't give it.
+ *
+ *  Kept in R2, not in Next's data cache. The copy was ~0.5 MB when this was written; at 21,000 papers it is 5.5 MB,
+ *  and Next refuses to store anything over 2 MB. It did not fail loudly — it just stopped caching, so every page view
+ *  rebuilt the whole list from D1 again. R2 has no such ceiling, so this cannot come back as the catalog grows.
+ *  One file holding its own stamp: a new catalog overwrites it, so old copies never pile up. */
+export async function cachedIndex(fromD1: Fetch, stamp: string): Promise<Index> {
+  if (hot?.stamp === stamp) return hot.v;
+  try {
+    const r = await r2Get(FILE);
+    if (r.ok) {
+      const j = (await r.json()) as { stamp?: string; v?: Index };
+      if (j?.stamp === stamp && j.v) { hot = { stamp, v: j.v }; return j.v; }
+    }
+  } catch { /* no copy, or it couldn't be read: build it again below */ }
+  const v = await read(fromD1);
+  hot = { stamp, v };
+  // stored for the next isolate; a failure here only costs the next one a rebuild, so it must never fail the page
+  await r2Put(FILE, new TextEncoder().encode(JSON.stringify({ stamp, v })), "application/json").catch((e) => console.error("paper index store:", (e as Error).message));
+  return v;
+}
 
 // built once per server instance and stamp: the lookups, and the word index only when words are searched (building it
 // took most of a first visit's time on a fresh server, and lists picked in the finder never use it)
