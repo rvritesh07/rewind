@@ -1,0 +1,455 @@
+150 universities to look at
+-  Mohammad Ali Jauhar University, Rampur: home page: fetch failed — www.jauharuniversity.edu.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Lords University: no paper PDFs on 1 page(s)
+-  Gondwana University, Gadchiroli: no paper PDFs on 1 page(s)
+-  National Forensic Sciences University (North West): no paper PDFs on 3 page(s)
+-  Indian Institute of Management Bangalore: no paper PDFs on 4 page(s)
+-  Shri Khushal Das University, Pilibanaga: no question-paper link on the home page
+-  Indian Institute of Technology, Indore: no paper PDFs on 3 page(s)
+-  Makhanlal Chaturvedi National University of Journalism and Communication, Bhopal: only 6 PDF(s) on the best page (https://www.mcu.ac.in/downloads/)
+-  Sardar Vallabhbhai Global University: no question-paper link on the home page
+-  Dr RVR NRI Institute of Technology: no question-paper link on the home page
+-  Himalayan Garhwal University: no paper PDFs on 1 page(s)
+-  Mansarovar Global University: no paper PDFs on 1 page(s)
+-  National Sports University: no paper PDFs on 1 page(s)
+-  The ICFAI University, Dehradun: no paper PDFs on 4 page(s)
+-  Sharda University Agra: no paper PDFs on 4 page(s)
+-  National Sanskrit University, Tirupati: no paper PDFs on 4 page(s)
+-  Jai Minesh Adivasi University: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b07f69092a0c-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  NIST University: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b07f89fb5389-LAX) — "Just a moment... Enable JavaScript and cookies to continu
+-  Apeejay Stya University, Sohna: home page: HTTP 520 (server: cloudflare, cf-ray: a6c2b07f4a8d9e50-SJC) — "apeejay.edu | 520: Web server is returning an unknown err
+-  Sports University of Haryana: no question-paper link on the home page
+-  Mata Tripura Sundari Open University: no paper PDFs on 3 page(s)
+-  Pravara Institute of Medical Sciences, Ahmednagar: no paper PDFs on 4 page(s)
+-  Institute of Chartered Financial Analysts of India University, Solan: no paper PDFs on 4 page(s)
+-  Guru Jambheshwar University of Science and Technology, Hissar: no paper PDFs on 4 page(s)
+-  The Assam Kaziranga University: home page: blocked by robots.txt
+-  Kalinga Institute of Industrial Technology, Bhubaneswar: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b0cfc8dbf2cb-SJC) — "Attention Required! | Cloudflare Please enable cookies. S
+-  United University: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b0cfcdd5d3d7-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Gujarat Ayurveda University, Jamnagar: home page: blocked by robots.txt
+-  Rayat Bahra Professional University: no paper PDFs on 1 page(s)
+-  IIMT University: no paper PDFs on 3 page(s)
+-  Krantisurya Tantya Bhil University: home page: fetch failed — ktbuniv.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Chamarajanagara University: home page: fetch failed — cuc.karnataka.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIM
+-  Kerala University of Digital Sciences Innovation and Technology: home page: fetch failed — www.duk.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Geeta University: no paper PDFs on 1 page(s)
+-  Vasantrao Naik Marathwada Krishi Vidyapeeth, Parbhani: no paper PDFs on 3 page(s)
+-  University of Engineering and Management: no paper PDFs on 4 page(s)
+-  Raja Mansingh Tomar Music & Arts University, Gwalior: no paper PDFs on 4 page(s)
+-  Cept University: no paper PDFs on 2 page(s)
+-  Siddhartha Academy of Higher Education: no paper PDFs on 4 page(s)
+-  Birangana Sati Sadhani Rajyik Vishwavidyalaya: no paper PDFs on 3 page(s)
+-  Rajendra University: no question-paper link on the home page
+-  Maharshi Dayanand University, Rohtak: home page: fetch failed — www.mdurohtak.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  SRM University, Sonepat: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b2007ef2cf1b-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Sadhu Ram Chand Murmu University of Jhargram: no paper PDFs on 4 page(s)
+-  Indian Institute of Engineering Science and Technology, Shibpur: no paper PDFs on 2 page(s)
+-  Birsa Agricultural University, Ranchi: no paper PDFs on 4 page(s)
+-  Banaras Hindu University, Banaras: home page: timed out after 25 s (www.bhu.ac.in)
+-  Kerala University of Fisheries & Ocean Studies, Kochi: no paper PDFs on 3 page(s)
+-  Atmiya University: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b31caeaf5b6a-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Vinoba Bhave University, Hazaribagh: no question-paper link on the home page
+-  Kameshwar Singh Darbhanga Sanskrit Vishwavidyalaya, Darbhanga: no question-paper link on the home page
+-  Alard University, Pune: no paper PDFs on 4 page(s)
+-  Central Sanskrit University: no paper PDFs on 4 page(s)
+-  Indian Agricultural Research Institute (KRISHI PUSHA) New Delhi.: no paper PDFs on 2 page(s)
+-  D.Y. Patil Educational Society, Kolhapur: no paper PDFs on 4 page(s)
+-  Sapthagiri NPS University: no paper PDFs on 4 page(s)
+-  Central University of Kashmir, Srinagar: no question-paper link on the home page
+-  Fakir Mohan University, Balasore: only 4 PDF(s) on the best page (https://fmuniversity.nic.in/question_bank.html)
+-  North East Frontier Technical University: no paper PDFs on 4 page(s)
+-  Flame University: no paper PDFs on 4 page(s)
+-  Al-Falah University: no paper PDFs on 4 page(s)
+-  National Academy of Legal Studies & Research (NALSR) University Hyderabad: no paper PDFs on 4 page(s)
+-  Om Sterling Global University: no paper PDFs on 4 page(s)
+-  The University of North West Himalayas: no paper PDFs on 4 page(s)
+-  Institute of Chemical Technology, Mumbai: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b3d3dd504d2f-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Uttarakhand University of Horticulture and Forestry, Bharsar: no question-paper link on the home page
+-  Manipur University of Culture: no paper PDFs on 1 page(s)
+-  The Tamilnadu Dr. J Jayalalithaa Music and Fine Arts University: no paper PDFs on 1 page(s)
+-  Visvesvaraya National Institute of Technology, Nagpur: no question-paper link on the home page
+-  Biju Patnaik University of Technology, Rourkela: no paper PDFs on 4 page(s)
+-  Pimpri Chinchwad University: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology Bhilai: no paper PDFs on 4 page(s)
+-  Laxminarayan Innovation Technological (LIT) University: no question-paper link on the home page
+-  A P J Abdul Kalam Technological University: no question-paper link on the home page
+-  Kota University, Kota: no paper PDFs on 1 page(s)
+-  Sammakka Sarakka Central Tribal University: no paper PDFs on 1 page(s)
+-  Sardar Patel University: no paper PDFs on 2 page(s)
+-  BML Munjal University: no paper PDFs on 3 page(s)
+-  Op Jindal University: no paper PDFs on 4 page(s)
+-  University of Petroleum and Energy Studies, Dehradun: no paper PDFs on 4 page(s)
+-  Centurion University of Technology and Management (Gajapati): home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b4722f9f2284-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Dr. D.Y.Patil Vidyapeeth, Pune: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b4769afbe9e7-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Haridev Joshi University of Journalism & Mass Communication: no question-paper link on the home page
+-  Bharatiya Engineering Science and Technology Innovation University: no paper PDFs on 2 page(s)
+-  Sikkim Skill University: no paper PDFs on 4 page(s)
+-  Jharkhand Rai University: no paper PDFs on 4 page(s)
+-  Goa University, Goa: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Goa: no paper PDFs on 4 page(s)
+-  Nalanda Open University, Patna: no question-paper link on the home page
+-  Warana University: no paper PDFs on 1 page(s)
+-  Bihar Agricultural University, Sabour: no paper PDFs on 4 page(s)
+-  Dhanalakshmi Srinivasan University: no paper PDFs on 1 page(s)
+-  Cooch Behar Panchanan Barma University: no paper PDFs on 4 page(s)
+-  Bharathidasan University, Tiruchirappalli: no paper PDFs on 4 page(s)
+-  Central Agricultural University, Imphal: no paper PDFs on 1 page(s)
+-  Presidency University, Bengaluru: no paper PDFs on 4 page(s)
+-  Kurukshetra University, Kurukshetra: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b6442e180065-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  William Carey University, Shillong: no question-paper link on the home page
+-  Haveri University: home page: fetch failed — haveriuniversity.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Darshan University: no paper PDFs on 3 page(s)
+-  Uka Tarsadia University: no paper PDFs on 3 page(s)
+-  Indian Institute of Management Kashipur: no paper PDFs on 4 page(s)
+-  Majuli University of Culture: only 9 PDF(s) on the best page (https://muoc.ac.in/library/downloads/prev-year-papers)
+-  Hyderabad (SIND) National Collegiate University: no paper PDFs on 3 page(s)
+-  Uttar Banga Krishi Vishwavidyalaya, Cooch Behar: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b69a6ba1e8c2-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Rama Devi Women's University, Bhubaneswar: home page: HTTP 526 (server: cloudflare, cf-ray: a6c2b69a6db3ebe7-SJC) — "rdwu.ac.in | 526: Invalid SSL certificate Invalid SSL cer
+-  Dravidian University, Kuppam, Chittoor District: no paper PDFs on 2 page(s)
+-  Dr K N Modi University: no paper PDFs on 2 page(s)
+-  Mind Power University: no paper PDFs on 3 page(s)
+-  Sanskaram University: no paper PDFs on 4 page(s)
+-  Sher-e-Kashmir University of Agricultural Science & Technology of Kashmir, Srinagar: no paper PDFs on 4 page(s)
+-  JSPM University: no paper PDFs on 4 page(s)
+-  DAV University: home page: fetch failed — www.davuniversity.org: the site name was not found (DNS) [ENOTFOUND]
+-  All India Institute of Medical Science Kalyani: no question-paper link on the home page
+-  Himachal Pradesh National Law University Shimla: no paper PDFs on 4 page(s)
+-  Central University of Jharkhand, Ranchi: no paper PDFs on 4 page(s)
+-  Pt. Deendayal Upadhyay Memorial Health Sciences and Ayush University of Chhattisgarh: no paper PDFs on 4 page(s)
+-  Dayalbagh Educational Institute, Agra: no paper PDFs on 2 page(s)
+-  Cluster University Srinagar: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Bombay: no paper PDFs on 4 page(s)
+-  Shiv Nadar (Institution of Eminence Deemed to be University): home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b7288febd116-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Sarala Birla University: no question-paper link on the home page
+-  St Marys Rehabilitation University: no question-paper link on the home page
+-  Geetanjali University: home page: fetch failed — www.geetanjaliuniversity.com: Response does not match the HTTP/1.1 protocol (Invalid header value char) [
+-  Mahatma Phule Krishi Vidyapeeth, Rahuri: home page: fetch failed — www.mpkv.ac.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Charotar University of Science & Technology, Anand: no paper PDFs on 4 page(s)
+-  Mahakaushal University: no paper PDFs on 4 page(s)
+-  Shanmugha Arts, Science, Technology & Reserch Academy (SASTRA), Thanjavur: no paper PDFs on 4 page(s)
+-  Ganpat University, Ganpat Vidyanagar, Kherva: home page: HTTP 403 (server: CloudFront, via: 1.1 ff45192c8a60197bff7a054625e1e150.clo) — "ERROR: The request could not be satisfie
+-  Shiv Nadar University: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b7689e0598fc-SJC) — "Attention Required! | Cloudflare Please enable cookies. S
+-  Indira University: home page: HTTP 403 (server: awselb/2.0) — "403 Forbidden 403 Forbidden"
+-  Silicon University: no question-paper link on the home page
+-  Jawaharlal Nehru Technological University, Kakinada: no paper PDFs on 2 page(s)
+-  Sanjay Gandhi Post Graduate Institute of Medical Sciences, Lucknow: no paper PDFs on 4 page(s)
+-  Ch. Devi Lal University, Sirsa: no paper PDFs on 4 page(s)
+-  Bhabha University, Bhopal: home page: fetch failed — www.bhabhauniversity.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONN
+-  Delhi Technological University: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b7e0ebc6ddff-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  G.H. Raisoni University: no question-paper link on the home page
+-  Driems University: no paper PDFs on 4 page(s)
+-  Bhattadev University, Bajali: no paper PDFs on 4 page(s)
+-  Central University of Jammu: no paper PDFs on 4 page(s)
+-  SVKM NMIMS Global University: no paper PDFs on 4 page(s)
+-  Pondicherry Univeristy, Puducherry: only 2 PDF(s) on the best page (https://lib.pondiuni.edu.in/eoldqp.php)
+-  Gati Shakti Vishwavidyalaya: no paper PDFs on 4 page(s)
+-  Agriculture University, Kota: home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b8cacca64f1b-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Indian Institute of Information Technology, Kota: no question-paper link on the home page
+-  Maharashtra National Law University, Nagpur: no paper PDFs on 2 page(s)
+-  Kalinga University, Raipur: no paper PDFs on 3 page(s)
+-  Monad University: home page: fetch failed — monad.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Itm (SLS) Baroda University, Vadodara: no paper PDFs on 4 page(s)
+0 of 150 have a paper page
+0 of rows 2909–3208 skipped: their university is not in the catalogue
+300 colleges to look at (after 2908)
+-  B242 Doddappa Appa B C A Degree College Basavakalyan (Bidar University): home page: fetch failed — www.doddappabca.in: the site name was not found (DNS) [ENOTFOUND]
+-  B245 K R E Society College of Education Bidar (Bidar University): home page: fetch failed — www.krebedbidar.in: the site name was not found (DNS) [ENOTFOUND]
+-  B250 H K D E College of Education Humnabad (Bidar University): home page: fetch failed — hkdetbed.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  B238 GURU NANAK FIRST GRADE COLLEGE BIDAR (Bidar University): home page: HTTP 403 (server: cloudflare, cf-ray: a6c2b957bb26ccb8-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  B249 Anjanadevi College of Education Humnabad (Bidar University): home page: HTTP 530 (server: cloudflare, cf-ray: a6c2b957bae7f8cf-LAX) — "Origin DNS error | www.anjanadevibedcollege.org | Cloudfl
+-  B235 Bodhi Vriksha Degree College Humnabad (Bidar University): home page: fetch failed — www.bvdch.com: the site name was not found (DNS) [ENOTFOUND]
+-  B251 CMM College of Education, Mudubi Basavakalyan (Bidar University): home page: fetch failed — www.cmmbedcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  B244 Gurunanak College of Education Bidar (Bidar University): no paper PDFs on 1 page(s)
+-  B255 Govind Rao Mulay College of Education Aurad (Bidar University): home page: fetch failed — www.govindraomuleybedcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  B258 JAI JYOTHI EDUCATION SOCIETYâS COLLEGE OF PHYSICAL EDUCATION (Bidar University): home page: fetch failed — www.jaijyoticollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  B262 Govt First Grade Degree College,Humnabad (Bidar University): home page: fetch failed — gfgchumnabad.com: the site name was not found (DNS) [ENOTFOUND]
+-  B256 Noor College of Education Bidar (Bidar University): no question-paper link on the home page
+-  B252 Doddappa Appa College of Education Basavakalyan (Bidar University): no paper PDFs on 2 page(s)
+-  B266 Govt First Grade Degree College,Hulsoor (Bidar University): home page: fetch failed — gfgc.kar.nic.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  B264 Govt First Grade Degree College,Aurad (Bidar University): home page: fetch failed — gfgc.karnataka.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TI
+-  B267 Govt First Grade Degree College,Balki (Bidar University): home page: fetch failed — gfgc.karnataka.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TI
+-  B279 SRI SIDDAGANGA BCA DEGREE COLLEGE, HUMNABAD, BIDAR (Bidar University): home page: fetch failed — www.ssgdchbd.com: the site name was not found (DNS) [ENOTFOUND]
+-  B283 Sri Satyam B.C.A College Bidar (Bidar University): home page: fetch failed — shrisatyamcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  B285 Sri Om Siddi  Vinayaka B.C.A Degree College Bidar (Bidar University): home page: fetch failed — www.sosvedu.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  B297 Shree Guru Prsanna Degree College Bhalki (Bidar University): home page: fetch failed — www.sgpdcb.edu: the site name was not found (DNS) [ENOTFOUND]
+-  B298 Basavateerth Degree College Hallikhed (Bidar University): home page: fetch failed — www.btvp.b298.com: the site name was not found (DNS) [ENOTFOUND]
+-  B293 DR PRASHANT MASHETTY BUSINESS MANAGEMENT COLLEGE BIDAR (Bidar University): no paper PDFs on 2 page(s)
+-  B275 Rajeev Gandhi College of Education Bidar (Bidar University): no paper PDFs on 2 page(s)
+-  B269 Govt First Grade Degree College,Manhalli (Bidar University): home page: fetch failed — gfgc.kar.nic.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  B302 Siddarth College Of Education Bhalki (Bidar University): home page: fetch failed — www.siddarthabedcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  B300 Allamprabhu B.Ed College talawad(k) (Bidar University): home page: HTTP 530 (server: cloudflare, cf-ray: a6c2ba260eeeeb31-SJC) — "Origin DNS error | www.allamaprabhubed.org | Cloudflare P
+-  B305 Manjeera College of Education Bidar (Bidar University): home page: fetch failed — manjeeraeducare.net.in: the site name was not found (DNS) [ENOTFOUND]
+-  B299 Indian Education Society's M.Ed  College Bidar (Bidar University): home page: fetch failed — www.indianmedbidar.com: the site name was not found (DNS) [ENOTFOUND]
+-  B310 SARASWATHI BCA DEGREE COLLEGE, BASAVAKALYAN (Bidar University): home page: fetch failed — srisaraswaticollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  B311 IMPERIAL FIRST GRADE COLLEGE, BIDAR (Bidar University): home page: fetch failed — www.imerialcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  B312 V K INTERNATIONAL ARTS COLLEGE, VIDYA NAGAR (Bidar University): home page: fetch failed — vkicollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  B304 Global College of Education Bidar (Bidar University): no paper PDFs on 1 page(s)
+-  B319 ST PAULS SCIENCE AND COMMERCE DEGREE COLLEGE BIDAR (Bidar University): home page: fetch failed — www.stpaulsdegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  B528 Royal Degree College (Bidar University): home page: fetch failed — www.royaleducationbdr.com: the site name was not found (DNS) [ENOTFOUND]
+-  B539 SRI BASAVESHWAR FG COLL OF ARTS COMM, BASAVAKALYAN (Bidar University): no question-paper link on the home page
+-  B530 SATYANIKETAN DEGREE COLLEGE BHALKI (Bidar University): home page: fetch failed — satyniketanclgblk.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  B534 SANDEEP TAXILA Degree College of Commerce (Gulbarga University, Gulbarga): home page: fetch failed — www.sandeeptaxila05.com: the site name was not found (DNS) [ENOTFOUND]
+-  B317 KANNADAMBE B.A. AND  B.COM. DEGREE COLLEGE (Bidar University): home page: fetch failed — www.kannadambeclg.nic.in: the site name was not found (DNS) [ENOTFOUND]
+-  B543 SJSBVT B.Ed College Basvateertha Math Humanabad (Bidar University): home page: fetch failed — sjsbvthbd.org: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  B532 PRAGATI ARTS COMMERCE SCIENCE DEGREE COLLEGE BASAVAKALYAN (Bidar University): no question-paper link on the home page
+-  B544 CHANAKYA DEGREE COLLEGE BIDAR (Bidar University): home page: fetch failed — www.chanakyacollegebidar.in: the site name was not found (DNS) [ENOTFOUND]
+-  B545 Shree Sai Chaitanya Degree College (Bidar University): home page: fetch failed — www.sschaitanyadegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  B547 AL-AMEEN SYED MAHABOOB ALI DEGREE COLLEGE OF ARTS, HUMNABAD (Bidar University): home page: fetch failed — alameeneducation.com: the site name was not found (DNS) [ENOTFOUND]
+-  B551 VIVEKANAND DEGREE COLLEGE BASAVAKALYAN (Bidar University): home page: fetch failed — www.vdcbk.com: the site name was not found (DNS) [ENOTFOUND]
+-  B552 ALAMPRABHU SCIENCE DEGREE COLLEGE, TRIPURANT, BASAVAKALYAN (Bidar University): home page: fetch failed — www.allamprabhudegree.com: the site name was not found (DNS) [ENOTFOUND]
+-  B553 GHOUSIYA DEGREE COLLEGE BASAVAKALYAN (Bidar University): home page: fetch failed — www.ghousiya.com: the site name was not found (DNS) [ENOTFOUND]
+-  B554 Everest Degree College (Bidar University): home page: fetch failed — www.everestbdr.com: the site name was not found (DNS) [ENOTFOUND]
+-  B546 M.M.J. DEGREE COLLEGE GHAT BORAL, HUMNABADA, BIDAR (Bidar University): home page: fetch failed — www.mmjdegreecollegegb.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  B567 SHANTI VARDHAK EDUCATION SOCIETYS B.ED COLLEGE BHALKI DIST BIDAR (Bidar University): home page: fetch failed — www.svebedbhalki.org: the site name was not found (DNS) [ENOTFOUND]
+-  B568 Basavakalyan B.Ed College,Basavakalyan (Bidar University): no question-paper link on the home page
+-  B564 CHANNABASAVESHWAR GURUKUL SCIENCE DEGREE COLLEGE TALWAD (K) (Bidar University): home page: fetch failed — gurukul.hiremathasamsthana.org: the site name was not found (DNS) [ENOTFOUND]
+-  B571 PANCHAYAT RAJ DEGREE COLLEGE BASAVAKALYAN (Bidar University): home page: fetch failed — www.prdcbk.com: the site name was not found (DNS) [ENOTFOUND]
+-  B572 BASAVASAGAR DEGREE COLLEGE, HUMANABAD, BIDAR (Bidar University): home page: fetch failed — www.http: the site name was not found (DNS) [ENOTFOUND]
+-  B574 M.S INSTITUTE OF TECHNOLOGY AND MANAGEMENT, BIDAR (Bidar University): home page: fetch failed — msitm.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  B577 SUCCESS DEGREE COLLEGE BASAVAKALYAN (Bidar University): no paper PDFs on 4 page(s)
+-  B570 SHARANA NADU ARTS AND COMMERCE DEGREE COLLEGE BASAVAKALYAN (Bidar University): home page: fetch failed — www.sndc.com: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  B580 MANJEERA PG COLLEGE BIDAR (Bidar University): home page: fetch failed — www.manjeerapg.in: the site name was not found (DNS) [ENOTFOUND]
+-  B579 SUN SHINE DEGREE COLLEGE BIDAR (Bidar University): home page: fetch failed — sshinebdr.org: the site name was not found (DNS) [ENOTFOUND]
+-  B581 Siddharudha Arts and Commerce Degree College Hallikhed B (Bidar University): home page: fetch failed — www.siddharoodha.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA BAIJNATH DR. RAMDEV BHAGWATI SINGH, SIKSHAN PRASHIKSHAN MAHAVIDYALAY, SARY DHANETHI (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.dhrkahdsa.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABA AWATAR SINGH JI NIRANKARI MAHAVIDYALAYA, SISWAN SOHNARIYA, DEORIA (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.babaawatarsingh.co.edu: the site name was not found (DNS) [ENOTFOUND]
+-  B588 SAMRAT ASHOK ARTS COMMERCE AND SCIENCE DEGREE COLLEGE BIDAR (Bidar University): no question-paper link on the home page
+-  B583 NPS DEGREE COLLEGE, BIDAR (Bidar University): no paper PDFs on 2 page(s)
+-  Baba Ajay Singh Khalsa College, Gurdas Nangal (Guru Nanak Dev University, Amritsar): no paper PDFs on 1 page(s)
+-  Baba Baijnath Ji Mahavidyalaya,Godhpur,Kishundaspur, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.bbjcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Banda Singh Bahadur College of Education, Vill.  Mullianwal, Bidhipur Fatak, Dhariwal, Gurdaspur. (Guru Nanak Dev University, Amritsar): home page: fetch failed — www.bbsbbce.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA BANSHIDHAR MAHAVIDHYALYA, NISURKHA, BULANDSHAHR (Chaudhary Charan Singh University, Meerut): home page: fetch failed — www.bbbmnisurkha.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABA BARIYAR SHAH MAHAVIDYALAYA, BHARKHARE, SULTANPUR (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bbscollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Baijnath Mahavidyalaya,Amnave,Martinganj Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.azmhbbpg.in.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Baba Banda Singh Bahadur Engineering College (I K Gujral Punjab Technical University, Jalandhar): no paper PDFs on 4 page(s)
+-  Baba Banda Bahadur  College of Nursing,  Faridkot (Baba Farid University of Health Sciences, Faridkot): no question-paper link on the home page
+-  Baba Banda Bahadur College of Education, Vire wala Road, Near Canel Bridge (Punjabi University, Patiala): home page: timed out after 25 s (www.bbcoe.com)
+-  BABA BARUADAS SHIKSHAN SANSTHAN MAHILA MAHAVIDYALAYA, MAGANPUR, SHAHUPUR, JALALPUR, AMBEDKAR NAGAR (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bbdmpg.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Bhagwan Das T T College, Alwar (RAJ RISHI BHARTRIHARI MATSYA UNIVERSITY): home page: fetch failed — www.bababhagwandasttcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABA BHOLE MAA PARVATI MAA SHOBHAWATI ADARSH MAHAVIDHYALYA, TENDUA KAJI (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bbmpmsmv.info: the site name was not found (DNS) [ENOTFOUND]
+-  BABA BARUA DAS P.G. COLLEGE, PARUIYA ASHRAM, AMBEDKAR NAGAR (Dr. Ram Manohar Lohia  Awadh University, Faizabad): no question-paper link on the home page
+-  Baba Bhrigu Mahavidyalaya, Paliya Mau (Maharaja Suhel Dev State University): home page: fetch failed — www.bbcollege.org.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  BABA BHIMESWAR SANSKRIT COLLEGE, CHAPAMANIK (Shri Jagannath Sanskrit Vishwavidyalaya, Puri): no paper PDFs on 2 page(s)
+-  BABA BHAGWAT RAI DEGREE MAHAVIDYALAY, TELHUA, NAUTAN, WEST CHAMPARAN (Babasaheb Bhimrao Ambedkar Bihar University, Muzaffarpur): no paper PDFs on 3 page(s)
+-  Baba Bhairabananda Autonomous Mahavidyalaya, Chandikhola,Jajpur (Utkal University, Bhubaneswar): no paper PDFs on 4 page(s)
+-  BABA  BRAMHDEV MAHAVIDHYALAY DHAMANIKHERA PATAN UNNAO (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — www.bbdm.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA CHANDRA SINGH MAHAVIDYALAYA (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.bcsmvstp.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA DEGREE COLLEGE (MAA SHAKUMBHARI UNIVERSITY): home page: fetch failed — www.babapharmacy.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA DEVHANS MAHILA COLLEGE, NAWADA, PARHAM (Dr. B. R. Ambedkar University, Agra): home page: fetch failed — www.bdhcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA DHAN SINGH RISALDAR MAHAVIDYALAYA, ANAND NAGAR, ANDA (Bundelkhand University,  Jhansi): home page: fetch failed — www.bdsrcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Bhutnath College, Bagaha (Babasaheb Bhimrao Ambedkar Bihar University, Muzaffarpur): home page: fetch failed — www.bbncollege.org: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  BABA BIHARILAL EDUCATIONAL INSTITUTE, AMADARVESHPUR (Dr. Ram Manohar Lohia  Awadh University, Faizabad): no paper PDFs on 1 page(s)
+-  Baba Budha College Bir Sahib. (Guru Nanak Dev University, Amritsar): no paper PDFs on 3 page(s)
+-  Baba Domandeo Mahavidyalaya, Kapisa, Danganj, Varanasi (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — www.bddm.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA FARID COLLEGE OF MANAGEMENT AND TECHNOLOGY (Mahatama Jyotiba Phule Rohilkhand University, Bareilly): home page: fetch failed — www.bfcmt.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA DHYANI DAS MAHAVIDYALAYA, KALOLIJAR (Bundelkhand University,  Jhansi): no question-paper link on the home page
+-  Baba Dharmdev Balika Mahavidyalaya Maahpur Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.bdhmv.gzp.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA FARID COLLEGE OF LAW, MUKTSAR ROAD, DEON, BATHINDA (Punjabi University, Patiala): no question-paper link on the home page
++  Baba Farid College of Education, V&P.O. Deon, Muktsar Road, Bathinda (Punjabi University, Patiala): 60 PDF(s) at https://www.bfcedu.com/Question-Papers.php
+-  Baba Farid College, Deon (Punjabi University, Patiala): no paper PDFs on 4 page(s)
+-  Baba Farid College of Engineering& Technology, Bathinda (MAHARAJA RANJIT SINGH PUNJAB TECHNICAL UNIVERSITY, BATHINDA): no paper PDFs on 2 page(s)
+-  Baba Farid College of Pharmacy (I K Gujral Punjab Technical University, Jalandhar): home page: fetch failed — www.babafaridcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Gajadhar Daas Balika Mahavidyalaya, Aatmpur Chhpara(Sadat),Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.babagajadhardaspgcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABA GAJJAN DAS BALIKA MAHAVIDYALAYA, JAWAL, GHAZIPUR (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.bgdgirlscollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Farid Institute of Technology, Dehradun (Hemwati Nandan Bahuguna Garhwal Univeristy, Srinagar, Garhwal): home page: fetch failed — www.bfitdoon.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA FARID COLLEGE OF PHARMACY (MAHARAJA RANJIT SINGH PUNJAB TECHNICAL UNIVERSITY, BATHINDA): no question-paper link on the home page
+-  Baba Farid College of  Nursing, Faridkot Road,  Kotkapura (Baba Farid University of Health Sciences, Faridkot): home page: fetch failed — www.bfcn.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Baba Farid College of Management & Technology, Mukatsar Road, Deon, Bathinda (Punjabi University, Patiala): no paper PDFs on 4 page(s)
+-  Baba Farid Law College, Faridkot (Punjabi University, Patiala): no paper PDFs on 1 page(s)
+-  Baba Ganesh Dutt Mahavidyalaya, Rattipur, Jaunpur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.bgddegreecollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA GAYADEEN VAIDYA BABURAM MAHAVIDYALAYA, MAINPUR, NAWABGANJ, GONDA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bgvbcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA GOVARDHAN NATH MAHAVIDYALAYA CHARKHARI MAHOBA UTTAR PRADESH (Bundelkhand University,  Jhansi): home page: HTTP 403 (server: CloudFront, via: 1.1 4a3e2659c603376048c0d381d7aee6f2.clo) — "bergdorfgoodman.com Please enable JS and
+-  Baba Ganga nath Co-ed College, Jhunjhunun (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): home page: HTTP 403 (server: Apache)
+-  Baba Ganganath T T College,Jhunjhunun (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): no question-paper link on the home page
+-  BABA GANGA DAS VIDHYAPEETH MAHAVIDYALAY CHIMANPURA SHAHPURA JAIPUR (University of Rajasthan): no question-paper link on the home page
+-  Baba Gangadas Govt. Girls College, Jaipur (University of Rajasthan): home page: fetch failed — hte.rajasthan.gov.in: the connection timed out (site blocks this region or is down?) [ETIMEDOUT]
+-  BABA GANINATH COLLEGE, DEHRI-ON-SONE (Veer Kunwar Singh University, Arrah): no paper PDFs on 2 page(s)
+-  Baba Hajari Singh Memorial Balika Degree college, jakhaniya, Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.bhsmbm.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA HARDEV MAHADEV SMARAK MAHAVIDYALAYA, LODHAURA, RUDAULI (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.hardevcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA HARDEV SINGH  MAHAVIDYALAYA (Guru Jambheshwar University): home page: fetch failed — www.bhscollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Indradev Girls Educational Institute, Maheshpur Kala, Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.indradev.gzpyolasite.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA Institute of Technology & Science, P.M. Palem, Bakkannapalem Village,  Madhurawada, PIN-530048 (CC-NR) (JAWAHARLAL NEHRU TECHNOLOGICAL UNIVERSITY GURAJADA VIZIANAGARAM): no question-paper link on the home page
+-  Baba Hira Das Ji Ayurvedic Medical College and Hospital (GURU RAVIDAS AYURVED UNIVERSITY): no question-paper link on the home page
+-  BABA HEERA SINGH DEEPA SINGH JEE COLLEGE OF HIGHER EDUCATION (Maulana Mazharul Haque Arabic & Persian University, Patna): home page: fetch failed — hdsinghttcollege.org: the site closed the connection (firewall?) [ECONNRESET]
+-  BABA HIRA DASS JI COLLEGE OF VETERINARY PHARMACY (Guru Angad Dev Veterinary & Animal Sciences University, Ludhiana): home page: fetch failed — www.bhdjcvp.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  BABA JAGDEV DAS MAA AMRAWATI SHIVPOOJAN MAHAVIDYALAYA, PAKRITAAL, Mau (Maharaja Suhel Dev State University): home page: fetch failed — www.djdmas.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA JAGDEV YADAV DEGREE COLLEGE, HANDIA (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.babajagdevyadavdegreecollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  baba jai gurudev smriti maha vidhyalya, tighra ambedkarnagar (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bjgsm.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA JAI RAM DASS COLLEGE OF EDUCATION (CHAUDHARY RANBIR SINGH UNIVERSITY, JIND): home page: fetch failed — bjrdpali.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA JAIRAM DWIVEDI MAHAVIDYALAYA, NARHARPUR, SULTANPUR (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.babajairamdwivedipgc.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA JAI RAM DASS COLLEGE OF EDUCATION KHATOD (INDIRA GANDHI UNIVERSITY, MEERPUR): home page: fetch failed — www.bjrdcoe.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Jageswar Nath Mahavidyalay, Hetimpur, Chakiya, Chandauli (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): no question-paper link on the home page
+-  Baba Ishar Singh College of Pharmacy, Kot-ise-khan (I K Gujral Punjab Technical University, Jalandhar): no paper PDFs on 2 page(s)
+-  Baba Kamdev Singh Mahavidyalaya, Madhi, Jaunpur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.babakamdev.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA KASHI VISVANATH MAHAVIDYALAYA, BHURKURA BABURI CHAKIYA (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — www.bkvm.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA KADHERA SINGH DEGREE COLLEGE, AKKHA, SONKH (Dr. B. R. Ambedkar University, Agra): home page: HTTP 404 (via: 1.1 Caddy) — "404 Not Found 404 Not Found nginx"
+-  BABA KANHAIYA MAHAVIDYALAYA, GHARI KOLAHAR, MATHURA (Dr. B. R. Ambedkar University, Agra): home page: fetch failed — bkm.mathura.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Kanshi Ram Government Degree College Dadasiba, Kangra (Himachal Pradesh University , Shimla): no paper PDFs on 2 page(s)
+-  Baba Jaswant Singh Dental College Hospital & Research Institute, Sector 40, Urban Estate, Ludhiana (Baba Farid University of Health Sciences, Faridkot): no paper PDFs on 1 page(s)
+-  BABA KASHINATH SNATKOTTAR MAHAVIDYALAYA, SAWRUPUR CHILKAHAR, BALLIA (JANNAYAK CHANDRASHEKHAR UNIVERSITY BALLIA): no paper PDFs on 3 page(s)
+-  Babaji Date Arts and Commerce College, Yavatmal. (Sant Gadge Baba Amravati University, Amravati): no paper PDFs on 2 page(s)
+-  baba kharak singh baba darshan singh institute of education chatiwind gate amritsar (I K Gujral Punjab Technical University, Jalandhar): home page: fetch failed — www.bksbds.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA KHETA NATH COLLEGE OF EDUCATION (INDIRA GANDHI UNIVERSITY, MEERPUR): home page: fetch failed — www.bkncollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA KHETANATH GOVT AYURVEDIC COLLEGE AND  HOSPITAL , PATIKARA , NARNAUL (SHRI KRISHNA AYUSH UNIVERSITY): home page: fetch failed — www.bkngachnnl.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Khetanath Mahila Shikshak Prashikshan Mahjavi., Alwar (RAJ RISHI BHARTRIHARI MATSYA UNIVERSITY): home page: HTTP 403 (server: hcdn) — "403 Forbidden 403 Forbidden Access to this resource on the server is denied!"
+-  Baba Khetanath Women PG College, Alwar (RAJ RISHI BHARTRIHARI MATSYA UNIVERSITY): home page: HTTP 403 (server: hcdn) — "403 Forbidden 403 Forbidden Access to this resource on the server is denied!"
+-  BABA KINARAM AUTONOMOUS STATE MEDICAL COLLAGE, CHANDAULI (ATAL BIHARI VAJPAYEE MEDICAL UNIVERSITY): no paper PDFs on 1 page(s)
+-  Baba Kheenva Das PG Mahavidylaya, Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): no paper PDFs on 2 page(s)
+-  Baba Ke College of Education, Daudhar (Panjab University,Chandigarh): no paper PDFs on 4 page(s)
+-  BABA LAL PRATAP SINGH VIDHI MAHAVIDYALAYA, MUNGARI, KARCHHANA, ALLAHABAD (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.blpsvidhi.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Kundan Rural College Of Education, Kulliawal (Panjab University,Chandigarh): home page: HTTP 403 (server: cloudflare, cf-ray: a6c2bde788e597d9-SJC) — "Just a moment... Enable JavaScript and cookies to continu
+-  Baba Kundan Singh Memorial  Law College, Dharmkot (Panjab University,Chandigarh): home page: fetch failed — bkcmlc.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA MAAN SINGH COLLEGE OF NURSING (University of Jammu, Jammu Tawi): home page: fetch failed — wwwbmscollegeofnursing.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Kuber Nath Mukhlal Memorial Vidyapeeth Mahila Sansthan (Veer Bahadur Singh Purvanchal University, Jaunpur): no question-paper link on the home page
+-  Baba Mangal Singh Institute of Computer Science, Barnala Road, VPO Bughipura, Distt Moga (MAHARAJA RANJIT SINGH PUNJAB TECHNICAL UNIVERSITY, BATHINDA): no question-paper link on the home page
+-  Baba Loknath Indian Institute of Pharmacy Science and Research Centre, Chanatoriya, Bamhori Dudhar, Naya Kheda ,Post Siddhguaon, Sagar, M.P. (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no paper PDFs on 1 page(s)
+-  Baba Kuma Singh Ji Degree College (I K Gujral Punjab Technical University, Jalandhar): no paper PDFs on 1 page(s)
+-  Baba Mehar Singh  Memorial College of  Nursing, VPO Purana  Shalla, Distt. Gurdaspur (Baba Farid University of Health Sciences, Faridkot): home page: blocked by robots.txt
+-  BABA MANGAL SINGH NURSING INSTITUTE, BARNALA ROAD, BUGHIPURA (Baba Farid University of Health Sciences, Faridkot): home page: fetch failed — www.bmsnursing.com: the site closed the connection (firewall?) [ECONNRESET]
+-  Baba Mehar Singh Memorial College of Education,Kalanaur Gurdaspur (Guru Nanak Dev University, Amritsar): home page: fetch failed — www.bmsmkalanaur.org.com: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Baba Mangal Singh Institute Of Education, Bughipura (Panjab University,Chandigarh): home page: HTTP 403 (server: LiteSpeed) — "403 Forbidden 403 Forbidden Access to this resource on the server is denied! Proudly pow
+-  BABA MOHAN DASS COLLEGE OF EDUCATION (INDIRA GANDHI UNIVERSITY, MEERPUR): no question-paper link on the home page
+-  Baba Mast Nath Institute of Education Training & Research (Maharaja Ganga Singh University, Bikaner): no paper PDFs on 1 page(s)
+-  Baba Mehar Singh Memorial College of Education, Purana Shala, Gurdaspur. (Guru Nanak Dev University, Amritsar): home page: fetch failed — www.bmsmcollegeofeducation.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALI
+-  Baba Mathura Das Sitaram Mahavidyalaya, Chilkahar, Ballia (JANNAYAK CHANDRASHEKHAR UNIVERSITY BALLIA): home page: fetch failed — www.bmdsrm.com: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  BABA MOLAN SINGH SMARAK MAHAVIDYALAYA, SANT KABIR NAGAR (SIDDHARTH UNIVERSITY, KAPILVASTU): home page: fetch failed — www.bmssmv.org: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Narayandas Ayurved  Nursing Training Centre, Jhunjhunu (RAJASTHAN AYURVEDIC NURSING COUNCIL): home page: fetch failed — www.bndayushnursing.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABA MOHANRAM KISSAN GOVERNMENT COLLEGE BHIWADI (RAJ RISHI BHARTRIHARI MATSYA UNIVERSITY): home page: HTTP 530 (server: cloudflare, cf-ray: a6c2be58cc8a6803-SJC) — "Origin DNS error | www.bmkcollege.com | Cloudflare Please
+-  Baba Moni ji Maharaj,  College of Nursing, Lehra  Mohabbat, Distt.  Bathinda (Baba Farid University of Health Sciences, Faridkot): home page: fetch failed — www.bmjnsg.com: 003D4B6E1B7F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error:.
+-  Baba Moni Ji Maharaj  Degree College, Lehra Mohabbat (Punjabi University, Patiala): home page: fetch failed — www.bmjgroup.net: 003D4B6E1B7F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error
+-  Baba Naik Mahavidyalaya, Kokrud (Shivaji University, Kolhapur): no paper PDFs on 1 page(s)
+-  BABA MUNGIPA VIDYAPEETH EDUCATION COLLEGE (CHAUDHARY BANSI LAL UNIVERSITY): no paper PDFs on 3 page(s)
+-  Baba Narayandas Mahila Shikshak Prashikshan Sansthan, Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): no paper PDFs on 1 page(s)
+-  BABA NATTHU SINGH VIDHI MAHAVIDHYALAYA BAHURAJMAU RAITHANA UNNAO (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — www.babunatthu.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA PARAMHANS TRIBHUWAN SMARAK  MAHAVIDYALAYA, HANUMAN NAGAR, KARAMPUR, MAU (Maharaja Suhel Dev State University): home page: fetch failed — www.bptsm.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA PARMANAD KANYA MAHAVIDYALAYA, JAKHEPAL SUNAM (Punjabi University, Patiala): home page: fetch failed — www.bpkmj.com: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Baba Narayandas T T College, Jaipur (University of Rajasthan): no question-paper link on the home page
+-  Baba Narayan Das P.G. College, Jaipur (University of Rajasthan): home page: fetch failed — bndpgcollegeviratnagar.in: the site's security certificate is sent without its middle (intermediate) cert
+-  BABAN DADA PATIL COLLEGE OF PHYSIOTHERAPY (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 1 page(s)
+-  Baba Narsingh Das PG College, Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): no paper PDFs on 3 page(s)
+-  Baba Narsingh Das Mahila Shikshak Prashikshan Mahavi., Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): no paper PDFs on 1 page(s)
+-  BABA PT RAMCHANDRA SHARMA MAHAVIDYALAYA BILSI BUDAUN (Mahatama Jyotiba Phule Rohilkhand University, Bareilly): home page: fetch failed — bprsgirlsdegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Parvat Nath Snatkottar Mahavidyalay Parvata Vishwanathpur, Sant Kabir Nagar (SIDDHARTH UNIVERSITY, KAPILVASTU): home page: fetch failed — www.bpndc.org: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Ramcheej Mahila Mahavidyalaya (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.babaramcheejmmv.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA RAMDAL SURAJDEV PHARMACY COLLEGE BALLIA (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: fetch failed — www.brspharmacy.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA RAMDAL SURAJDEV NURSING AND PARAMEDICAL COLLEGE,BALLIA,UTTAR PRADESH (ATAL BIHARI VAJPAYEE MEDICAL UNIVERSITY): no question-paper link on the home page
+-  Baba Prasidhha Narayan Mahavidyalaya ,Bagathari ,Murara, Kerakat, Jaunpur (Veer Bahadur Singh Purvanchal University, Jaunpur): no question-paper link on the home page
+-  Baba Ramcharitra Mahavidyalaya Mirdadpur Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): no paper PDFs on 1 page(s)
+-  BABA RAMDAL RAJENDRA SINGH LAW COLLEGE PAKWAINAR RASRA BALLIA (JANNAYAK CHANDRASHEKHAR UNIVERSITY BALLIA): no paper PDFs on 3 page(s)
+-  BABA RAMDAWAR MAHILA MAHAVIDYALAYA NAISARA GHAZIPUR (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.brdcollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Ramdal Surajdev Smarak Mahavidyalaya, Madhopur, Pakwainar,Ballia (JANNAYAK CHANDRASHEKHAR UNIVERSITY BALLIA): home page: fetch failed — www.brssm.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABA RAM NATH SAMRAK MAHAVIDYALAYA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.brnscollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Ramtahal Das Vishal Mahavidyalaya,Bharthipur, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.brtdvdegreecollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba RamDas Mahavidyalaya Saidpurkani, Bholapur (Mahatama Jyotiba Phule Rohilkhand University, Bareilly): home page: fetch failed — www.brddc.org: the site closed the connection (firewall?) [ECONNRESET]
+-  BABA RAMDEV SMARAK MAHAVIDALYA , BARTAR NONAHRA, GHAZIPUR (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.brdsdbc.gzp.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Ramnath Utkarsh Mahavidyalaya Baalpur,Kharela, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.brnutkarshmahavidyalaya.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVAL
+-  BABA RAMPYARE SINGH SHIKSHAN PRASHIKSHAN SANSTHAN, MOHABBATPUR SHAHAGARH AZAMGARH (Maharaja Suhel Dev State University): no paper PDFs on 2 page(s)
+-  BABA RISHIDEV SINGH MAHAVIDHYALAYA (JANNAYAK CHANDRASHEKHAR UNIVERSITY BALLIA): home page: fetch failed — brsmballia.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Sahab Dr. Bhimrao Ambedkar Mahavidyalaya, Sidadikpur Jaunpur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — drbrcollegejaunpur.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABASAHEB BHIMRAO AMBEDKAR LAW COLLEGE (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.bsbralc.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA SAHEB BHIM RAO AMBEDKAR GOVT CO EDUCATION COLLEGE BOOTAN MANDI JALANDHAR (Guru Nanak Dev University, Amritsar): home page: fetch failed — www.gcbootanmandijalandhar.com: the site refused the connection [ECONNREFUSED]
+-  BABASAHEB BHIMRAO AMBEDKAR MAHAVIDYALAY  VALMIKINAGAR WEST CHAMPARAN (Babasaheb Bhimrao Ambedkar Bihar University, Muzaffarpur): home page: fetch failed — brambedkarcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babasaheb Naik college of Engineering, Pusad (Sant Gadge Baba Amravati University, Amravati): no question-paper link on the home page
+-  Babasaheb Deshmukh Parwekar Mahavidyalaya, Parwa, Tq.Ghatanji. (Sant Gadge Baba Amravati University, Amravati): home page: fetch failed — www.bdpmp.org.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Babasaheb Chitale College, BHILAWADI (Shivaji University, Kolhapur): no paper PDFs on 4 page(s)
+-  Baba Sakharaj Smarak Mahavidyalaya Jakariya, Ballia (JANNAYAK CHANDRASHEKHAR UNIVERSITY BALLIA): home page: fetch failed — www.bssmv.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Sahoru Das Smarak(B.S.D.S)Mahavidyalaya,Nandawn, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — infobsds.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA SHIV SARAN SINGH BAKE SINGH EDUCATIONAL INSTITUTE PERI POKHAR MANKAPUR GONDA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — bsspgcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Shayam Rishi Sanskrit Mahila Mahavidyalaya, Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): home page: fetch failed — www.bsrscollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Sheehan Singh Gill Govt. College, Sidhsar (Panjab University,Chandigarh): home page: fetch failed — www.sidhsarcollege.com: the site closed the connection (firewall?) [ECONNRESET]
+-  Baba Saheeb Ambedkar Centunary Degree College, Harihara (Davangere University, Davangere): no question-paper link on the home page
+-  BABASAHEB PHADTARE ENGINEERING & TECHNOLOGY (Dr. Babasaheb Ambedkar Technological University, Lonere): no paper PDFs on 2 page(s)
+-  Baba Shri Chand Ji Govt. College, Sardargarh (Punjabi University, Patiala): home page: timed out after 25 s (bscgcsardargarh.ac.in)
+-  Baba Shri Narayandash Shikshak Prashikshan Mahila Mahavi., Alwar (RAJ RISHI BHARTRIHARI MATSYA UNIVERSITY): home page: fetch failed — www.bsndspm.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA SIDH KANYA MAHAVIDYALAYA SONA ARJUNPUR SAHARANPUR (MAA SHAKUMBHARI UNIVERSITY): home page: fetch failed — www.babasidhkanyamahavidyalaya.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA SUDAMA PANDEY KALAWATI DEVI MAHILA SNATKOTTAR MAHAVIDYALAY PIPARA BUJURG (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — bspkdkic.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA SIDDHNATH COLLEGE OF EDUCATION (CHAUDHARY BANSI LAL UNIVERSITY): no question-paper link on the home page
+-  Baba Sri Chand College of Management , Nurpura (I K Gujral Punjab Technical University, Jalandhar): no question-paper link on the home page
+-  BABA SOORAJMAL ACADEMY (Dr. B. R. Ambedkar University, Agra): no question-paper link on the home page
+-  BABA SUKHDEV SMARAK MAHAVIDYALAYA, NARIYAW GALARAHA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bsddc.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Baba Shyam T T College, Sikar (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): no paper PDFs on 2 page(s)
+-  BABA SURYABALI SANT SHARAN DAS BALIKA MAHAVIDYALAY MEERAPUR DERABIBI  AYODHYA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.ssdbcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Thanidas Balika Mahavidyalaya, Gofa, Amila, Mau (Maharaja Suhel Dev State University): home page: fetch failed — www.btdbmgofa.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Umad Singh College, Jhunjhunun (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): home page: fetch failed — www.buspgcollegebuhana.com: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Vanwari Lal Balgopal Mahavidyalay.Malora Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.babavanwari.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA VEER BAHADUR RAMNATH MAHAVIDYALAYA PILAKHI VARUNA MAU (Maharaja Suhel Dev State University): home page: fetch failed — www.bvrmcollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA TIKAM SINGH KANYA MAHAVIDYALAYA HIMAT KHERGARH ,FIROZABAD (Dr. B. R. Ambedkar University, Agra): no paper PDFs on 1 page(s)
+-  BABA TIKAM SINGH DEGREE COLLEGE (Dr. B. R. Ambedkar University, Agra): no paper PDFs on 1 page(s)
+-  BABA VISHAMBHAR DAS GOVERNMENT GIRLS COLLEGE, HOD, KHANDELA, (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): home page: fetch failed — dce.rajasthan.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIM
+-  BABA VISHAMBHAR DASS MAHAVIDAHAYLA, KHANDELA (PANDIT DEENDAYAL UPADHYAYA SHEKHAWATI UNIVERSITY): home page: fetch failed — www.bvdcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Vishvanath Mahavidyalaya, Teliyani Bahadiya, Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.babavishwanath.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA VISHWANATH KRISHAK MAHAVIDYALAYA, BHINTKASO,MEHNAGAR, AZAMGARH (Maharaja Suhel Dev State University): home page: fetch failed — www.bvkmvb.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baba Vishwanat Mahavidyalaya, Lakhanpur, Varanasi (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — www.bvnmv.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABA VISHWANATH SHIKSHAN PRASHIKSHAN MAHAVIDYALAYA, LOFTABAD, BACHAULI, BIKAPUR, FAIZABAD (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bvspgin: the site name was not found (DNS) [ENOTFOUND]
+-  BABA VISHWANATH COLLEGE OF LAW LUTFABAD BACHHAULI BIKAPUR AYODHYA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bvspg.co.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  BABA VISHWANATH  AYURVEDIC MEDICAL COLLEGE AND HOSPITAL MARTIGANS, AZAMGARH (MAHAYOGI GURU GORAKHNATH AYUSH UNIVERSITY): no question-paper link on the home page
+-  BABA VISHWANATH KEDARNATH VIMALA COLLEGE (Lalit Narayan Mithila University, Darbhanga): no paper PDFs on 1 page(s)
+-  Baba Vishwnath Mahavidyalaya,Nibi,Mohamdlla Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.bvncollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Bab-E-Rahmat Education Trusts St. Marys B.Ed.College  Kausa Mumbra Dist  Thane (University of Mumbai): home page: fetch failed — www.stmarysbedcollegemumbra.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babe Ke Institute of  Nursing, VPO Daudhar,  Distt.Moga (Baba Farid University of Health Sciences, Faridkot): home page: fetch failed — www.babekegroupofinstitutes.com: the site refused the connection [ECONNREFUSED]
+-  BABINA INSTITUTE OF NURSING (Manipur University, Imphal): home page: fetch failed — www.babinainstitute.com: the site name was not found (DNS) [ENOTFOUND]
+-  Babua Jee Snatak Degree College, Pindi, Deoria (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): no question-paper link on the home page
+-  Babe ke College of Education, Mudki (Panjab University,Chandigarh): no paper PDFs on 1 page(s)
+-  Babe Ke Ayurvedic Medical College & Hospital, VPO Daudhar, Via Ajitwal (GURU RAVIDAS AYURVED UNIVERSITY): no paper PDFs on 2 page(s)
+-  Baba Zoravar Singh Fateh Singh Khalsa Girls College, Morinda, Ropar (Punjabi University, Patiala): no paper PDFs on 2 page(s)
+-  BABU AMAR BAHADUR SINGH VIDHI MAGHAVIDYALAYA (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.babslawcollegekunda.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Baijnath Singh Mahavidyalaya, Devadhi, Andils, Deoria (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — bbskm.edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU BAIJNATH PRASAD SHIKSHAN PRASHIKSHAN SANSTHAN, CHITAUNA, JALALPUR, KERAKAT, JAUNPUR (Veer Bahadur Singh Purvanchal University, Jaunpur): no question-paper link on the home page
+-  BABU BANARASIDAS INSTITUTE OF ENGINEERING TECHNOLOGY AND RESEARCH CENTRE, BULANDSHAHAR (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: fetch failed — www.bbeit.com: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Anant Ram Janta College of Education (Kurukshetra University, Kurukshetra): no question-paper link on the home page
+-  BABU BANARASI DAS INSTITUTE OF TECHNOLOGY AND MANAGEMENT, LUCKNOW (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): no question-paper link on the home page
+-  Babu Anant Ram Janta College, Kaul (Kurukshetra University, Kurukshetra): no paper PDFs on 2 page(s)
+-  Babu Banarasi Das  Engineering,College, Lucknow (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): no paper PDFs on 4 page(s)
+-  Babu Basant Lal Rajnarayan Mahavidyalaya, Mirzapur (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — www.bblrn.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU BASUDEV SINGH SMARAK MAHAVIDYALAYA, JAITAPUR, BAHRAICH (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bvssm.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU BHEESHAM SINGH INSTITUTE OF HIGHER EDUCATION, GOJHARI, GURUBAXGANJ, RAEBARELI (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.babubsihe.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU BASANT LAL MAHAVIDYALAYA ALLAHABAD (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.bblmahavidyalaya.nic.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU BRIJBIHARI SINGH MAHAVIDALAYA (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): no question-paper link on the home page
+-  BABU BANARSI DAS COLLEGE OF TEACHERS, JAHANGIRABAD, BULANDSHAHR (Chaudhary Charan Singh University, Meerut): no paper PDFs on 1 page(s)
+-  BABU BANARASI DAS INSTITUTE OF TECHNOLOGY, GHAZIABAD (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): no paper PDFs on 3 page(s)
++  BABU BANARASI DAS NORTHERN INDIA INSTITUTE OF TECHNOLOGY, LUCKNOW (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): 17 PDF(s) at https://bbdniit.ac.in/question-bank/
+-  BABU FATEH BAHADUR SINGH DEGREE COLLEGE, NAHWAI, (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): no question-paper link on the home page
+-  BABU CHANDRIKA PRASAD MAHILA MAHAVIDYALAYA, MUSTAFAPUR, (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.bcpmdcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABU DURGA PRASAD MISHRA MAHAVIDYALAYA BAHIRADEEHA CHHAPIYA GONDA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.babudurgaprasadmahavidyalaya.org: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Durga Rai Mahila Mahavidyalaya (Maharaja Suhel Dev State University): home page: fetch failed — www.babudurgaraicollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Gulab Singh Mahavidyalaya, Powa, Banakata (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — bgsdc.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU HARIRAM SINGH MAHAVIDYALAYA, MANDARI, (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.bhsdegreecollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABU HARI RAM SINGH VIDHI MAHAVIDYALAYA, MANDARI, PRAYAGRAJ (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.bhsdegreecollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU HARBANSH BAHADUR SINGH TEACHERS TRAINING COLLEGE JAGDISHPUR KATARI VARANASI (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — www.bhbttc.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  BABU ISHWARI PRASAD RAWAL MEMORIAL COLLEGE, SHAHJADPUR (BIJNOR) (Guru Jambheshwar University): home page: fetch failed — bipredu.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Jagan Prasad Baijanath Sanskrit Mahavidyalaya, Hariharpur, Panchkoshi Marg (Sampurnanand Sanskrit Vishwavidyalaya,  Varanasi): home page: fetch failed — www.bjpbsmv.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU JAISHANKER GAYA PRASAD LAW COLLEGE, SUMERPUR,UNNAO (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — www.babujgmahavidyalaya.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU KAMTA PRASAD JAIN MAHAVIDYALAYA DELHI ROAD, BARAUT (BAGHPAT) Ph. 0124-267602 (Chaudhary Charan Singh University, Meerut): no question-paper link on the home page
+-  Babu Jangi Singh Degree College, Gorakhpur (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.babujangisinghdc.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU KAILASH PRASAD  MAHAVIDYALAYA , SAWREJI KHARAG , BELWA BAZAR, DEORIA (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — bkpmdeoria.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Kamata Singh Mahavidyalaya,Lafiya.Lalganj, Azamgarh (Maharaja Suhel Dev State University): no paper PDFs on 2 page(s)
+-  Babu Jagjivan Ram Memorial College, Chopa (Baba Saheb Ambedkar Education University): no question-paper link on the home page
+-  BABU MAHIPATI SINGH MAHAVIDYALAYA TILOI AMETHI (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.bmsmahavidyalaya.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Laljee Singh Mahavidyalaya, Bhagaura, Sahajanwan, Gorakhpur (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.blspgc.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Mangala Rai Smarak Mahila Sansthan Amaura Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.mbrss.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Nakki Singh Smarak Mahavidyalaya,Mohabatpur,Shahgarh, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.bnsscollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babulal Tarabai Institute of Pharmaceutical Science (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no question-paper link on the home page
+-  BABU LAKSHMAN PRASAD EDUCATIONAL INSTITUTE (Dr. Ram Manohar Lohia  Awadh University, Faizabad): no paper PDFs on 1 page(s)
+-  Babulal Tarabai Institute of Research & Technology, NH 26, Narsinghpur Road, Village Sironja,District Sagar (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no paper PDFs on 1 page(s)
+-  Babu Mukut Bihari Lal Jain Mahavidyalaya (Guru Jambheshwar University): no paper PDFs on 1 page(s)
+-  BABU PARMANAND RAI SMARAK MAHAVIDYALAYA SETHWAL RANI KI SARAI AZAMGARH (Maharaja Suhel Dev State University): home page: fetch failed — www.bprsmarak.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU PT. RAMESHWAR PRASAD DWIVEDI MAHAVIDYALAYA, JARIA, RAEBARELI (UNIVERSITY OF LUCKNOW): home page: fetch failed — babuprpdm.org: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Purushottam Das Radha Raman Das Mahavidyalaya, Mahadev Jharkhandi, Gorakhpur (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.bpdrrdm.in: the site name was not found (DNS) [ENOTFOUND]
+-  Babu Raghunath Ji Mahila Mahavidhyalaya Gambhirpur, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.baburaghunath.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU PT. SHIV BHUSHAN SHARMA MAHAVIDYALAYA RASHIGAO RAEBARELI (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.babusbsm.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU PANDHARI RAO KRIDATT GOVERNMENT COLLEGE SILOUTI (Pt. Ravishankar Shukla University, Raipur): home page: HTTP 404 (server: ESF) — "Error 404 (Not Found)!!1 404. That’s an error. The requested URL was not found on this server.
+-  BABU RAJBALI MAHILA MAHAVIDYALAYA (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.baburajbalig.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RADHYSHYAM GUPTA COLLEGE,FATEHPUR (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): no question-paper link on the home page
+-  BABU RAMANAND SINGH MAHILA MAHAVIDYALAYA, KOTA, UCHAHUWAN, AZAMGARH (Maharaja Suhel Dev State University): home page: fetch failed — www.brmazm.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RAM CHAND CHEMELI KIRAN AGRASEN MAHAVI.KAGAROL AGRA (Dr. B. R. Ambedkar University, Agra): home page: fetch failed — www.brckakanyamahavidhyalaya.in: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RAM CHANDRA SINGH COLLEGE OF PHARMACY (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: fetch failed — www.brcscop.com: the site refused the connection [ECONNREFUSED]
+-  BABU RAM CHANDRA SINGH INSTITUTE OF NURSING AND PARAMEDICAL (ATAL BIHARI VAJPAYEE MEDICAL UNIVERSITY): home page: fetch failed — www.brcsinp.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RAMESHWAR DAYAL DEGREE COLLEGE (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.brddegreecollegesaraiyan.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RAMESHWAR DAYAL MAHAVIDYALAYA FATTEPUR MITAULI LAKHIMPUR KHERI (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.brddegreecollegefattepur.com: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RAMESHWAR SINGH MAHAVIDYALAYA, KHARELA (Bundelkhand University,  Jhansi): home page: fetch failed — www.brsmkharela.org: the site name was not found (DNS) [ENOTFOUND]
+-  BABU RAM CHANDRA SINGH COLLEGE OF LAW, LOHATI SARAIYA, RUDAULI, AYODHYA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): no question-paper link on the home page
+-  Babu Ramkuver Ji Maa Prabhawti College of Education, Gram-Hasapur, Post-Mujafferpur, Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — www.brjpmv.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  babu ram naresh singh memorial degree college (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.brnsdc.in: the site name was not found (DNS) [ENOTFOUND]
+-  Baburam Kailashi Devi Mahila Mahavidyalaya, Dhanauli Rampur Doharighat ,Mau (Maharaja Suhel Dev State University): no paper PDFs on 4 page(s)
+-  BABURAM MOHANLAL MAHAVIDYALAYA, BIDHUNA, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 4 page(s)
+2 of 300 have a paper page
