@@ -53,6 +53,11 @@ type Source = {
 };
 type TestRow = { url: string; link_text: string; heading: string; program: string | null; subject: string | null; new_subject: boolean; year: number | null; variant: string; confident: boolean; reason: string };
 type TestOut = { note: string; pages: string[]; links: TestRow[]; download?: string };
+// what these rules would do to the papers already waiting in the Inbox (lib/crawler/run previewRules)
+type TryOut = { checked: number; wouldFile: number; wouldInventSubject: number; stillStuck: number;
+  wouldFileExamples: Array<{ link: string; course: string | null; subject: string | null; year: number | null }>;
+  wouldInventExamples: Array<{ link: string; subject: string }>;
+  stillStuckExamples: Array<{ link: string; why: string }> };
 type M = { ok: boolean; t: string } | null;
 const BLANK: Source = { name: "", url: "", body_id: "", default_program_id: null, link_pattern: "\\.(pdf|zip)(\\?.*)?$", exclude_pattern: "(answer[ _-]?key|_keys?([/._-]|$)|/keys?/|marking[ _-]?scheme|syllabus|notice|brochure|poster|advertisement|newspaper|report|sample|mock|model[ _-]?paper|expected)", mode: "file",
   follow_pattern: null, max_pages: 1, program_rules: [], variant_rules: [], default_variant: "Main exam", default_language: "English", auto_publish: true, auto_create_subjects: true, min_year: new Date().getFullYear() - 10, enabled: true };
@@ -93,6 +98,7 @@ export function Sources() {
   const [edit, setEdit] = useState<Source | null>(null); const [msg, setMsg] = useState<M>(null); const [busy, setBusy] = useState(false);
   const [counts, setCounts] = useState<Record<string, Record<string, number>>>({});
   const [tested, setTested] = useState<TestOut | null>(null);
+  const [tried, setTried] = useState<TryOut | null>(null);
   const [show, setShow] = useState<"all" | "ok" | "look" | "off">("all");
   const load = useCallback(async () => {
     const [s, b] = await Promise.all([fetchAll<Source>(sb, "crawl_sources", "*", "name"), fetchAll<Body>(sb, "bodies")]); setRows(s); setBodies(b);
@@ -147,6 +153,20 @@ export function Sources() {
     if (!edit) return; setBusy(true); setMsg(null); setTested(null);
     try { const t = await testNow(edit); setTested(t); setMsg({ ok: true, t: `${t.note}${t.download ? ` · first file: ${t.download}` : ""}` }); }
     catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
+    setBusy(false);
+  };
+  // Try the rules being edited against the papers this source already has waiting, without saving either the rules
+  // or the papers. "Test" reads the university's website; this reads the Inbox.
+  const runTry = async () => {
+    if (!edit?.id) return; setBusy(true); setMsg(null); setTried(null);
+    try {
+      const tok = (await sb.auth.getSession()).data.session?.access_token || "";
+      const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${tok}` },
+        body: JSON.stringify({ action: "preview-rules", sourceId: edit.id, program_rules: edit.program_rules, subject_rules: edit.subject_rules || [] }) });
+      const j = (await r.json().catch(() => ({}))) as TryOut & { error?: string };
+      if (!r.ok || j.error) throw new Error(j.error || `Error ${r.status}`);
+      setTried(j); setMsg({ ok: j.wouldFile > 0, t: `${j.wouldFile.toLocaleString("en-IN")} of ${j.checked.toLocaleString("en-IN")} would be filed. Nothing was changed.` });
+    } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
     setBusy(false);
   };
   const rulesEditor = (key: "program_rules" | "variant_rules" | "subject_rules") => (
@@ -236,10 +256,30 @@ export function Sources() {
           <label className="check"><input type="checkbox" checked={edit.auto_publish} onChange={(e) => set({ auto_publish: e.target.checked })} /> Publish confident matches automatically</label>
           <label className="check"><input type="checkbox" checked={edit.auto_create_subjects} onChange={(e) => set({ auto_create_subjects: e.target.checked })} /> Create new subjects when the name is clear</label>
           <label className="check"><input type="checkbox" checked={edit.enabled} onChange={(e) => set({ enabled: e.target.checked })} /> Enabled</label>
-          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" disabled={busy || !edit.url || !edit.body_id} onClick={runTest}>Test (saves nothing)</button><button className="btn" onClick={() => { setEdit(null); setTested(null); }}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
+          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" disabled={busy || !edit.url || !edit.body_id} onClick={runTest}>Test (saves nothing)</button>{edit.id && <button className="btn" disabled={busy} onClick={runTry} title="Run these rules over the papers already waiting in the Inbox. Nothing is saved.">Try on the Inbox</button>}<button className="btn" onClick={() => { setEdit(null); setTested(null); setTried(null); }}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
           {tested && <div className="full table-wrap"><table className="table"><thead><tr><th>Paper</th><th>Class / course</th><th>Subject</th><th>Year</th><th>Session</th><th></th></tr></thead><tbody>
             {tested.links.slice(0, 400).map((l) => <tr key={l.url}><td><a href={l.url} target="_blank" rel="noopener">{l.link_text || l.url.split("/").pop()}</a><br /><span className="hint">{l.heading}</span></td><td>{l.program || "—"}</td><td>{l.subject || "—"}{l.subject && l.new_subject ? <span className="hint"> (new)</span> : null}</td><td>{l.year ?? "—"}</td><td>{l.variant}</td><td>{l.confident ? "✓ auto" : <span className="hint">Inbox: {l.reason}</span>}</td></tr>)}
           </tbody></table>{tested.links.length > 400 && <p className="hint">Showing 400 of {tested.links.length}.</p>}</div>}
+          {tried && <div className="full" style={{ display: "grid", gap: 12 }}>
+            <div className="src-stats">
+              <div><b>{tried.wouldFile.toLocaleString("en-IN")}</b>Would be filed</div>
+              <div><b>{tried.wouldInventSubject.toLocaleString("en-IN")}</b>Would invent a subject</div>
+              <div><b>{tried.stillStuck.toLocaleString("en-IN")}</b>Would stay in the Inbox</div>
+              <div><b>{tried.checked.toLocaleString("en-IN")}</b>Looked at</div>
+            </div>
+            {tried.wouldInventSubject > 0 && <p className="hint" role="alert">A paper no rule matched keeps its whole link text as the subject, paper code and all. Filing these would add subjects like the ones below to the catalogue for good — write a rule that matches them first.</p>}
+            <div className="table-wrap"><table className="table">
+              <thead><tr><th>Paper</th><th>What would happen</th></tr></thead>
+              <tbody>
+                {tried.wouldFileExamples.map((x, i) => <tr key={`f${i}`}><td>{x.link}</td>
+                  <td>✓ {[x.course || "no course", x.subject || "no subject", x.year ?? "no year"].join(" · ")}</td></tr>)}
+                {tried.wouldInventExamples.map((x, i) => <tr key={`n${i}`}><td>{x.link}</td>
+                  <td>⚠ new subject &ldquo;{x.subject}&rdquo;</td></tr>)}
+                {tried.stillStuckExamples.map((x, i) => <tr key={`s${i}`}><td>{x.link}</td>
+                  <td><span className="hint">stays: {x.why}</span></td></tr>)}
+              </tbody></table></div>
+            <p className="hint">Nothing was saved. Save the source to keep these rules; the papers are then filed as the Inbox is re-checked.</p>
+          </div>}
         </div>
       )}
     </div>
