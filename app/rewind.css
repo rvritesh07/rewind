@@ -684,7 +684,7 @@ html[data-ui="sky"] .rw-page { padding-top: 40px; padding-bottom: 64px }
 .rw-lb-list .nm b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink) }
 .rw-lb-list .nm small { display: block; font-size: 13px; color: var(--ink-3) }
 .rw-lb-list .pts { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
-.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 48px 20px; text-align: center }
+.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 34px 20px; text-align: center }
 .rw-blank b { font-size: 17px; color: var(--ink) }
 .rw-blank span { font-size: 15px; color: var(--ink-2) }
 .rw-blank .rw-btn { margin-top: 10px }
@@ -698,7 +698,7 @@ html[data-ui="sky"] .rw-aside .lb-me { margin: 0; padding: 20px; border: 1px sol
 @media (max-width: 720px) {
   html[data-ui="sky"] .rw-page { padding-top: 16px; padding-bottom: 48px }
   .rw-ph { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 24px }
-  .rw-ph h1 { font-size: 32px }
+  .rw-ph h1 { font-size: 27px } /* the same size .rw-head h1 already uses on a phone */
   .rw-ph p { font-size: 16px }
   .rw-stats, .rw-badges { grid-template-columns: 1fr 1fr; gap: 10px }
   .rw-stats b { font-size: 26px }

@@ -41,10 +41,10 @@ export default function SavedList({ lang, signedIn: hint = false }: { lang: Lang
         {!signedIn && <Link href="/account?mode=signin&next=/saved" className="rw-btn line">{t.syncLink}</Link>}
       </header>
       {rows === null ? <div className="pgrid" aria-busy="true">{(ids.length ? ids.slice(0, 4) : ["a", "b", "c", "d"]).map((id) => <div key={id} className="sv-sk"><span className="sv-sk-pic" /><span className="sv-sk-b"><i /><i /></span></div>)}</div>
-        : failed ? <div className="rw-card rw-blank" role="alert"><Anim name="offline" /><b>{lang === "hi" ? "आपके सेव पेपर लोड नहीं हुए" : "Your saved papers didn't load"}</b>
+        : failed ? <div className="rw-card rw-blank" role="alert"><Anim name="offline" size={104} /><b>{lang === "hi" ? "आपके सेव पेपर लोड नहीं हुए" : "Your saved papers didn't load"}</b>
             <span>{lang === "hi" ? "वे सुरक्षित हैं। इंटरनेट देखकर फिर कोशिश करें।" : "They're still saved. Check your connection and try again."}</span>
             <button type="button" className="rw-btn ink" onClick={() => { setRows(null); setTick((n) => n + 1); }}>{lang === "hi" ? "फिर कोशिश करें" : "Try again"}</button></div>
-        : rows.length === 0 ? <div className="rw-card rw-blank"><Anim name="save" /><b>{t.savedEmpty}</b><span>{t.savedEmptySub}</span>
+        : rows.length === 0 ? <div className="rw-card rw-blank"><Anim name="save" size={104} /><b>{t.savedEmpty}</b><span>{t.savedEmptySub}</span>
             <Link href="/papers" className="rw-btn ink">{lang === "hi" ? "पेपर ढूँढें" : "Find papers"}</Link></div>
         : <div className="pgrid">{rows.map((p, i) => <PaperCard key={p.id} p={p} i={i} lang={lang} />)}</div>}
     </main>
