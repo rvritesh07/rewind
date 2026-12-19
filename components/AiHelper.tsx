@@ -43,7 +43,7 @@ const T = {
     hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
     add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "Which questions repeat most in "], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
-    pages: "pages", attReading: "Reading your paper…", attReady: (n: number) => (n ? `Read · ${n} question${n === 1 ? "" : "s"}` : "Read"), attWait: "Reading your paper — one moment", attDrop: "Remove this paper",
+    pages: "pages", attReading: "Reading your paper…", attReady: (n: number) => (n ? `Read · ${n} question${n === 1 ? "" : "s"}` : "Couldn\u2019t read the questions — ask anyway, or try clearer photos"), attWait: "Reading your paper — one moment", attDrop: "Remove this paper",
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
@@ -62,7 +62,7 @@ const T = {
     hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
     add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "इनमें कौन से सवाल बार-बार आते हैं: "], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
-    pages: "पेज", attReading: "आपका पेपर पढ़ रहे हैं…", attReady: (n: number) => (n ? `पढ़ लिया · ${n} सवाल` : "पढ़ लिया"), attWait: "पेपर पढ़ा जा रहा है — एक पल", attDrop: "यह पेपर हटाएँ",
+    pages: "पेज", attReading: "आपका पेपर पढ़ रहे हैं…", attReady: (n: number) => (n ? `पढ़ लिया · ${n} सवाल` : "सवाल पढ़ नहीं पाए — फिर भी पूछें, या साफ़ फ़ोटो डालें"), attWait: "पेपर पढ़ा जा रहा है — एक पल", attDrop: "यह पेपर हटाएँ",
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
@@ -443,11 +443,19 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const last = (v: Partial<C>) => setChat((c) => c.map((x, i) => (i === c.length - 1 ? { ...x, ...v } : x)));
   // With a paper open the chat is about that paper, so its questions go along as context: "explain question 12" then
   // means the paper's question 12. Trimmed, because this rides on every message.
+  const qsRef = useRef<typeof qs>(null); qsRef.current = qs;
+  const nameRef = useRef(""); nameRef.current = curTitle();
   const paperCtx = () => {
-    if (!qs?.length) return undefined;
+    const list = qsRef.current;
+    // read, but nothing came out of it (a scan the reader could not parse): Revi is still told there is a paper, so
+    // it says it could not read this one instead of asking the student to type their questions out
+    if (!list?.length) return attRef.current && attRef.current.st !== "err"
+      ? `The student has attached "${attRef.current.name}". Its questions could not be read, so you cannot see them. Say so plainly and suggest clearer photos or a text PDF. Do not ask them to type the questions out.`
+      : undefined;
+    void qs;
     let left = 4000;
-    const lines = qs.map((x) => `${x.n}. ${x.text.replace(/\s+/g, " ").slice(0, 140)}`).filter((l) => (left -= l.length + 1) > 0);
-    return `${curTitle()}\n${lines.join("\n")}`;
+    const lines = list.map((x) => `${x.n}. ${x.text.replace(/\s+/g, " ").slice(0, 140)}`).filter((l) => (left -= l.length + 1) > 0);
+    return `${nameRef.current}\n${lines.join("\n")}`;
   };
   const ask = async (q: string, file?: string) => {
     const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));

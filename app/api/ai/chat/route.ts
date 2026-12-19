@@ -15,9 +15,12 @@ export async function POST(req: Request) {
   const b = (await req.json().catch(() => ({}))) as { q?: unknown; history?: unknown; paper?: unknown };
   const q = typeof b.q === "string" ? b.q.trim() : "";
   if (!q || q.length > 1000) return fail("empty", 400);
-  const history = (Array.isArray(b.history) ? b.history : []).slice(-4)
+  // Four turns at 1,500 characters each put up to 8,000 characters of old conversation in front of every new
+  // question — on top of the paper and the system prompt, about 4,300 tokens before the student's actual words,
+  // which is most of the wait before the first word comes back. Three shorter turns keep the thread without it.
+  const history = (Array.isArray(b.history) ? b.history : []).slice(-3)
     .filter((h): h is { q: string; a: string } => typeof h?.q === "string" && typeof h?.a === "string")
-    .map((h) => ({ q: h.q.slice(0, 500), a: h.a.slice(0, 1500) }));
+    .map((h) => ({ q: h.q.slice(0, 300), a: h.a.slice(0, 900) }));
   // the paper open in Revi, so "explain question 12" means that paper's question 12
   const paper = typeof b.paper === "string" ? b.paper.slice(0, 4500) : "";
   if (!streamEnabled()) return fail("off", 503);
