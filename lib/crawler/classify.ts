@@ -2,7 +2,12 @@ import type { Link, ProgramRow, Rule, Source, SubjectRow, Suggestion } from "./t
 import { parseSubjectName, subjectKey, withSet } from "../subjectName";
 
 const GENERIC = /^(download|click here|click|here|view|pdf|zip|link|open|file|question paper|qp|answer key|marking scheme|\d+(\.\d+)?\s*(kb|mb))$/i;
-export const norm = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[_\-–—.,:;()/\\[\]]+/g, " ").replace(/\s+/g, " ").trim();
+// "B.Sc" and "BSc" have to read the same. Dots used to become spaces like any other punctuation, so a course written
+// with them in the catalogue ("B.Sc") normalised to "b sc" while the same course in a university's link text ("BSc")
+// became "bsc", and the two never matched — which is most of why papers pile up as "class/course not recognised".
+// Only abbreviations are collapsed (one or two letters, then a dot): "example.com" and ordinary prose are untouched.
+const DOTTED = /\b(?:[a-z]{1,2}\.){1,3}[a-z]{0,4}\b/g;
+export const norm = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(DOTTED, (m) => m.replace(/\./g, "")).replace(/[_\-–—.,:;()/\\[\]]+/g, " ").replace(/\s+/g, " ").trim();
 const titleCase = (s: string) => (s === s.toUpperCase() ? s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(And|Of|In|The|For|With)\b/g, (m) => m.toLowerCase()) : s);
 const bigrams = (s: string) => { const t = ` ${s} `; const out: string[] = []; for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2)); return out; };
 export function similarity(a: string, b: string) {
