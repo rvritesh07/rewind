@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { d1All } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
 import { coreClient } from "@/lib/coreDb";
-import { fixMissingFigures, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
+import type { Rule } from "@/lib/crawler/types";
+import { fixMissingFigures, previewRules, recheckReview, runCrawl, testSource } from "@/lib/crawler/run";
 import type { Source } from "@/lib/crawler/types";
 import { relayFile, relayPages, relayPending, relayPreview } from "@/lib/crawler/relay";
 import { pdfFigure, pdfInfo, pdfPage, pdfSheet, pdfSplit, pdfText, storedThumb } from "@/lib/crawler/pdfsplit";
@@ -71,6 +72,13 @@ export async function POST(req: Request) {
   if (body.action === "counts") { try {
     return NextResponse.json({ counts: await sourceCounts() });
   } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 500 }); } }
+  // what a rule would do to the Inbox before it is saved: nothing is written and no page is fetched
+  if (body.action === "preview-rules") { try {
+    return NextResponse.json(await previewRules(db, { sourceId: String(body.sourceId || ""),
+      program_rules: Array.isArray(body.program_rules) ? (body.program_rules as Rule[]) : undefined,
+      subject_rules: Array.isArray(body.subject_rules) ? (body.subject_rules as Rule[]) : undefined,
+      limit: Number(body.limit) || undefined }));
+  } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: 400 }); } }
   if (body.action === "recheck") { try {
     const figures = await fixMissingFigures(db, { limit: 4, deadline: Date.now() + 40_000 }); // a few diagram fixes per tap (each reads pages with the AI)
     return NextResponse.json({ ...(await recheckReview(db, { limit: 200 })), figures });

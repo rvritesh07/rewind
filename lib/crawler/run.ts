@@ -290,6 +290,51 @@ export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: n
   return out;
 }
 
+/** What a rule would do to the Inbox, before it is saved.
+ *
+ *  One admin cannot read 50,000 papers, and does not know every university's courses. But a university usually writes
+ *  the course and subject into its own link text ("3696-BSc-Anatomy and Applied Botany"), so one rule can file
+ *  thousands at once. The danger is a rule that looks right and files them wrongly, so this runs the real classifier
+ *  over the real stored rows with the candidate rules applied, changes nothing, and reports what would happen plus
+ *  examples both ways. Nothing is written and no page is fetched.
+ */
+export async function previewRules(sb: Db, o: { sourceId: string; program_rules?: Rule[]; subject_rules?: Rule[]; limit?: number; sample?: number }) {
+  const { data: srcs } = await sb.from("crawl_sources").select("*").eq("id", o.sourceId).limit(1);
+  const base = ((srcs || []) as Source[])[0]; if (!base) throw new Error("No source with that id.");
+  for (const r of [...(o.program_rules || []), ...(o.subject_rules || [])]) // a bad pattern must say so, not throw later
+    try { new RegExp(r.match, "i"); } catch { throw new Error(`That pattern isn't valid: ${r.match}`); }
+  const s: Source = { ...base, ...(o.program_rules ? { program_rules: o.program_rules } : {}), ...(o.subject_rules ? { subject_rules: o.subject_rules } : {}) };
+  const sample = Math.min(o.sample ?? 8, 25);
+  const { data: items } = await sb.from("crawl_items").select("id,url,entry,link_text,row_text,heading")
+    .eq("status", "review").eq("source_id", o.sourceId).limit(Math.min(o.limit ?? 2000, 5000));
+  const { programs, subjects } = await loadCatalog(sb, [s.body_id]);
+  const named = new Map(subjects.map((x) => [x.id, x.name]));
+  const out = { checked: 0, wouldFile: 0, wouldInventSubject: 0, stillStuck: 0,
+    wouldFileExamples: [] as Array<{ link: string; course: string | null; subject: string | null; year: number | null }>,
+    wouldInventExamples: [] as Array<{ link: string; subject: string }>,
+    stillStuckExamples: [] as Array<{ link: string; why: string }> };
+  for (const it of (items || []) as Array<{ url: string; entry: string | null; link_text: string | null; row_text: string | null; heading: string | null }>) {
+    out.checked++;
+    const g = classify({ url: it.url, link_text: it.link_text || "", row_text: it.row_text || "", heading: it.heading || "" }, it.entry || "", s, programs, subjects);
+    const hasSubject = !!g.subject_id || !!(g.subject_name && s.auto_create_subjects);
+    const link = (it.link_text || it.url).slice(0, 90);
+    // no rule matched, so classify fell back to the raw link text: a digit in the name means a paper code came with
+    // it, and filing that would create a subject called something like "5804-Internal"
+    const invented = !g.subject_id && !!g.subject_name && /\d/.test(g.subject_name);
+    if (g.confident && hasSubject && g.year && invented) {
+      out.wouldInventSubject++;
+      if (out.wouldInventExamples.length < sample) out.wouldInventExamples.push({ link, subject: g.subject_name! });
+    } else if (g.confident && hasSubject && g.year) {
+      out.wouldFile++;
+      if (out.wouldFileExamples.length < sample) out.wouldFileExamples.push({ link, course: programs.find((x) => x.id === g.program_id)?.name || null, subject: g.subject_id ? named.get(g.subject_id) || null : g.subject_name, year: g.year });
+    } else {
+      out.stillStuck++;
+      if (out.stillStuckExamples.length < sample) out.stillStuckExamples.push({ link, why: (g.confident ? (hasSubject ? "year not found" : "no subject") : g.reason).slice(0, 80) });
+    }
+  }
+  return out;
+}
+
 // Backfill: papers read before the crawler could cut diagrams. Downloads the PDF again (only the diagrams are kept),
 // cuts the figures and re-scores. Inbox papers that come out complete are then filed by recheckReview; a live paper that
 // still can't show its diagram is taken offline and sent to the Inbox, so students never meet a "see the original" dead end.
