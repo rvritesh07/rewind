@@ -4,6 +4,7 @@
 // by free open models and saved, so most open instantly. Styled like the rest of Rewind: sky tint, soft cards.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { firstPagePreview } from "@/lib/readPaper";
 import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
 import { exportKey, optText, ownLabels, qText } from "./revi/exportKey";
@@ -126,8 +127,12 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const [qs, setQs] = useState<Q[] | null>(null); const [state, setState] = useState<"idle" | "loading" | "scan" | "error" | "stopped">("idle"); const [err, setErr] = useState("");
   // A paper attached inside the chat (the + button): it shows as a chip in the thread, is read while the student
   // waits, and then rides along as context — the conversation never leaves the chat. "reading" holds the composer.
-  const [att, setAtt] = useState<{ name: string; st: "reading" | "ready" | "err"; n?: number; err?: string; docked?: boolean } | null>(null);
+  const [att, setAtt] = useState<{ name: string; st: "reading" | "ready" | "err"; n?: number; err?: string; docked?: boolean; thumb?: string | null; pdf?: boolean } | null>(null);
   const attRef = useRef<typeof att>(null); attRef.current = att;
+  // The box is never locked while a paper is being read. A question asked in the meantime is shown at once and waits
+  // here for the reading to finish, which is what makes attaching feel instant instead of broken.
+  const gate = useRef<{ p: Promise<void>; go: () => void } | null>(null);
+  const openGate = () => { gate.current?.go(); gate.current = null; };
   const [st, setSt] = useState<Record<string, St>>({}); const [up, setUp] = useState(""); const fileIn = useRef<HTMLInputElement>(null); const camIn = useRef<HTMLInputElement>(null);
   const [running, setRunning] = useState(false); const stop = useRef(false); const [nudge, setNudge] = useState(false);
   // the button steps aside while you scroll down through content, and comes back when you scroll up or stop
@@ -195,7 +200,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const pdf = fs.find((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
     if (pdf && pdf.size > 4_200_000) { setAtt({ name: pdf.name, st: "err", err: t.tooBig }); return; }
     const name = pdf ? pdf.name : fs.length === 1 ? fs[0].name : `${fs.length} ${t.pages}`;
-    setAtt({ name, st: "reading" }); setErr(""); setProg(null);
+    setAtt({ name, st: "reading", pdf: !!pdf }); setErr(""); setProg(null);
+    let go!: () => void; gate.current = { p: new Promise<void>((r) => { go = r; }), go };
+    void firstPagePreview(pdf || fs[0]).then((thumb) => setAtt((a) => (a && a.st !== "err" ? { ...a, thumb } : a)));
     try {
       const fd = new FormData();
       if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
@@ -205,11 +212,12 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       setUp(j.id); setSt({}); setUpName(pdf ? pdf.name.replace(/\.pdf$/i, "") : `${t.yours} · ${new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}`);
       if (j.pending) { setProg({ done: j.done || 0, total: j.total || 0 }); await poll(`/api/ai?upload=${j.id}`); return; }
       setQs(j.questions || []); setAtt({ name, st: "ready", n: (j.questions || []).length }); setState("idle");
-    } catch { if (!ctl.current.signal.aborted) setAtt({ name, st: "err", err: t.retry }); }
+    } catch { if (!ctl.current.signal.aborted) setAtt((a) => ({ name, st: "err", err: t.retry, thumb: a?.thumb, pdf: a?.pdf })); }
+    finally { openGate(); } // whatever happened, a waiting question must stop waiting
   };
   const reset = () => { setChat([]); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); setAtt(null); started.current = ""; };
   // a big PDF finishes through poll(), not the first response: the chip turns from "Reading" to its question count here
-  useEffect(() => { if (att?.st === "reading" && qs) setAtt((a) => (a ? { ...a, st: "ready", n: qs.length } : a)); }, [qs]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (att?.st === "reading" && qs) { setAtt((a) => (a ? { ...a, st: "ready", n: qs.length } : a)); openGate(); } }, [qs]); // eslint-disable-line react-hooks/exhaustive-deps
   const target = paperId ? { paper: paperId } : { upload: up };
 
   // Closing ends the conversation, the way ChatGPT and Claude do: it is already saved under Recent, so reopening
@@ -428,7 +436,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const s = st[q.key]; if (!s?.a && !s?.busy && !s?.live) void solve(q);
   };
   // Revi's chat (no paper open): any study question, streamed from app/api/ai/chat; off-topic gets a polite "studies only"
-  type C = { q: string; a: string; live?: boolean; err?: string; file?: string }; // err: shown under the answer (cut short, failed); file: the paper attached when this was asked
+  type C = { q: string; a: string; live?: boolean; err?: string; file?: string; thumb?: string }; // err: shown under the answer (cut short, failed); file: the paper attached when this was asked
   const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
   // Chats are saved like papers are: the id is made when the first question is asked, so an unused Revi saves nothing.
   const chatId = useRef("");
@@ -443,7 +451,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   };
   const ask = async (q: string, file?: string) => {
     const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));
-    setChat((c) => [...c, { q, a: "", live: true, file }]);
+    setChat((c) => [...c, { q, a: "", live: true, file, thumb: attRef.current?.thumb || undefined }]);
+    if (gate.current) await gate.current.p; // asked while the paper was still being read: it is on screen, just waiting
+    if (attRef.current?.st === "err") { last({ live: false, err: attRef.current.err || t.retry }); return; }
     try {
       const r = await api("/api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, history, paper: paperCtx() }) });
       if (r.status === 401) { setMe(false); last({ live: false }); return; }
@@ -477,7 +487,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const s = text.trim(); if (!s || chatLive) return;
     // the attached paper travels up into the thread with the question it was asked about (as ChatGPT does), so the
     // box is clear again; Revi still has it as context, it is just no longer sitting over the box
-    const file = att && att.st === "ready" && !att.docked ? att.name : undefined;
+    const file = att && att.st !== "err" && !att.docked ? att.name : undefined;
     if (file) setAtt((a) => (a ? { ...a, docked: true } : a));
     buzz(8); setMsg(""); void ask(s, file);
   };
@@ -657,7 +667,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
               </div>}
               {!paperId && me && state === "idle" && (qs === null || !!att) && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
-                {c.file && <span className="rv-filed">{Doc}<b>{c.file}</b></span>}
+                {c.file && <span className="rv-filed">{c.thumb ? <img src={c.thumb} alt="" /> : Doc}<b>{c.file}</b></span>}
                 <p className="rv-you">{c.q}</p>
                 <div className={`rv-ans${c.live ? " live" : ""}`} aria-live={c.live ? "polite" : undefined}>
                   {c.a ? <Md text={c.a} /> : c.live && <p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p>}
@@ -709,7 +719,15 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
               {note && <p className="rv-miss" role="status">{note}</p>}
               <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>
                 {att && !att.docked && <span className={`rv-att ${att.st}`}>
-                  {Doc}<span><b>{att.name}</b><small>{att.st === "reading" ? t.attReading : att.st === "err" ? (att.err || t.retry) : t.attReady(att.n || 0)}</small></span>
+                  <span className="rv-att-pic">
+                    {att.thumb ? <img src={att.thumb} alt="" /> : <span className="rv-att-doc">{Doc}</span>}
+                    <em className="rv-att-tag">{att.pdf ? "PDF" : "IMG"}</em>
+                    {att.st === "reading" && <span className="rv-att-wait" role="status" aria-label={t.attReading}><i /></span>}
+                  </span>
+                  {att.st !== "reading" && <button type="button" className="rv-att-x" aria-label={t.del}
+                    onClick={() => { setAtt(null); setQs(null); setUp(""); setSt({}); }}>
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg></button>}
+                  <span className="rv-att-t"><b>{att.name}</b><small>{att.st === "reading" ? t.attReading : att.st === "err" ? (att.err || t.retry) : t.attReady(att.n || 0)}</small></span>
                   <button type="button" aria-label={t.attDrop} title={t.attDrop} onClick={() => { halt(); setAtt(null); setQs(null); setUp(""); setSt({}); setProg(null); setState("idle"); }}>{X}</button>
                 </span>}
                 {!paperId && !up && qs === null && !att && <span className="rv-add">
@@ -722,14 +740,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   <input ref={camIn} type="file" accept="image/*" capture="environment" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
                 </span>}
                 <span className="rv-field">
-                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec || att?.st === "reading"} disabled={att?.st === "reading"} onChange={(e) => { setMsg(e.target.value); setNote(""); }}
+                  <textarea ref={msgIn} rows={1} value={msg} readOnly={!!rec} onChange={(e) => { setMsg(e.target.value); setNote(""); }}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
                     aria-label={qs?.length ? t.paperPh : t.findPh} enterKeyHint="send" />
                   {/* the hint, drawn over the empty box so a long one ends in "…" (a textarea's own placeholder can't) */}
-                  {!msg && <span className={`rv-ph${rec === "busy" || att?.st === "reading" ? " soft" : ""}`} aria-hidden="true">{att?.st === "reading" ? t.attWait : rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
+                  {!msg && <span className={`rv-ph${rec === "busy" ? " soft" : ""}`} aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
                 </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
-                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy" || att?.st === "reading"}>{Send}</button>
+                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy"}>{Send}</button>
               </form>
             </div> : null}
             <footer className="rv-foot">{t.foot}</footer>

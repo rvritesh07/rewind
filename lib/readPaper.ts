@@ -77,6 +77,22 @@ export async function pdfText(file: File, onProgress: Progress): Promise<{ lines
   const good = r.lines.length >= 12 * Math.min(r.pages, 2) && !/[¼½¾ÿ÷×Ö§¥Þß]{3}/.test(r.lines.slice(0, 40).map((l) => l.text).join(" "));
   return { ...r, scanned: !good, bytes };
 }
+/** A small picture of page one, for the preview card over Revi's box. Drawn in the browser so it appears the moment
+ *  the file is picked, before anything has been uploaded or read. An image file is its own preview. */
+export async function firstPagePreview(file: File, px = 240): Promise<string | null> {
+  try {
+    if (!(file.type === "application/pdf" || /\.pdf$/i.test(file.name))) return URL.createObjectURL(file);
+    const { getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+    const page = await pdf.getPage(1); const v0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: px / v0.width });
+    const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    await (page.render({ canvasContext: ctx, viewport: vp } as never) as unknown as { promise: Promise<void> }).promise;
+    return c.toDataURL("image/jpeg", 0.72);
+  } catch { return null; } // no preview is fine: the card falls back to a document mark
+}
+
 export async function pdfPages(bytes: Uint8Array, onProgress: Progress): Promise<HTMLCanvasElement[]> {
   const { getDocumentProxy } = await import("unpdf");
   const pdf = await getDocumentProxy(bytes.slice());
