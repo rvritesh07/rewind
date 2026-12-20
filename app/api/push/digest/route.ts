@@ -1,13 +1,27 @@
 import { NextResponse } from "next/server";
-import { runDigest } from "@/lib/digest";
+import { runDigest, weeklyEmail } from "@/lib/digest";
+import { dailyPush } from "@/lib/pushServer";
 import { isSyncKey } from "@/lib/d1";
+import { who } from "@/lib/whoServer";
 
-// Called once a day by the Cloudflare data service (its cron): the day's notification, and on Sundays the week's email.
-// Both only reach students who have something new for a course they follow, so a quiet day sends nothing at all.
+// Called once a day by the Cloudflare data service (its cron): the day's notification, and on Sundays the week's
+// email. Both only reach students who have something new for a course they follow, so a quiet day sends nothing.
+// An admin can also run it by hand — { test: true } sends only to themselves, which is how you check the wording
+// before a real run reaches everyone.
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 export async function POST(req: Request) {
-  if (!await isSyncKey(req.headers.get("x-sync-key"))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  try { return NextResponse.json(await runDigest()); }
-  catch (e) { console.error("digest", (e as Error).message); return NextResponse.json({ error: "failed" }, { status: 500 }); }
+  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean };
+  const cron = await isSyncKey(req.headers.get("x-sync-key"));
+  const w = cron ? null : await who(req, true);
+  if (!cron && w?.role !== "owner" && w?.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  try {
+    if (cron) return NextResponse.json(await runDigest());
+    // by hand: the admin says which half to run, and "test" keeps it to their own account
+    const only = body.test ? w!.uid : undefined;
+    const out: Record<string, unknown> = {};
+    if (body.push !== false) out.push = await dailyPush(only);
+    if (body.email) out.email = await weeklyEmail(7, only);
+    return NextResponse.json(out);
+  } catch (e) { console.error("digest", (e as Error).message); return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }

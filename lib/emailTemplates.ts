@@ -3,6 +3,7 @@
 // show what matters, one thing to do. Tables and inline styles, so Gmail, Outlook and phone apps all show it the same.
 // No server-only import, so it can be previewed and tested on its own.
 import { SITE } from "./site";
+import { mailLine } from "./voice";
 
 const C = { page: "#F7F6F2", card: "#FFFFFF", line: "#E5E2DA", ink: "#16181D", ink2: "#4A4D56", ink3: "#6D7079", sun: "#FFD43B", tint: "#FFF5D1", sunInk: "#3A3115" };
 const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -21,6 +22,7 @@ export type Email = {
   title: [plain: string, quiet?: string]; // the second part is set in grey, like the site's headings
   lines: string[];
   code?: { value: string; label: string; expires: string }; // a one-time code, big and alone, like Google's own
+  hero?: { big: string; caption: string }; // one number, set huge, above the headline (the weekly email)
   perks?: { title: string; items: Row[] }; // what you get (welcome, Plus)
   rowsHead?: Row; // a heading for the facts: ["Receipt", date]
   rows?: Row[]; // the facts
@@ -49,6 +51,11 @@ ${e.perks.items.map(([k, t]) => `<tr><td width="30" valign="top" style="padding:
   const note = e.note ? `<p style="margin:24px 0 0;font:13px/1.6 ${SANS};color:${C.ink3}">${esc(e.note)}</p>` : "";
   const sign = e.sign ? `<p style="margin:24px 0 0;font:15px ${SANS};color:${C.ink2}">${esc(e.sign)}</p>` : "";
   const pill = e.code ? "" : `<p style="margin:0 0 16px"><span style="display:inline-block;padding:5px 11px;border-radius:99px;background:${C.tint};font:600 12.5px ${SANS};color:${C.sunInk}">${e.done ? "&#10003;&nbsp; " : ""}${esc(e.status)}</span></p>`;
+  // one big number, the way a scoreboard says it: the whole email reads from the preview pane
+  const hero = e.hero ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:${C.tint};border-radius:16px"><tr><td align="center" style="padding:22px 16px 18px">
+<p style="margin:0;font:700 56px/1 ${SANS};letter-spacing:-2.5px;color:${C.ink};font-variant-numeric:tabular-nums">${esc(e.hero.big)}</p>
+<p style="margin:8px 0 0;font:600 12.5px ${SANS};letter-spacing:.6px;text-transform:uppercase;color:${C.sunInk}">${esc(e.hero.caption)}</p>
+</td></tr></table>` : "";
   const [t1, t2] = e.title;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${esc(e.subject)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -59,7 +66,7 @@ ${e.perks.items.map(([k, t]) => `<tr><td width="30" valign="top" style="padding:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 4px 16px"><a href="${SITE.url}" style="text-decoration:none"><img src="${base}/icons/icon-192.png" width="28" height="28" alt="" style="vertical-align:middle;border-radius:8px;border:0"> <span style="vertical-align:middle;font:700 17px ${SANS};color:${C.ink};letter-spacing:-.4px">rewind<span style="color:#F2685B">.</span></span></a></td></tr>
 <tr><td class="px" style="padding:36px 36px;background:${C.card};border:1px solid ${C.line};border-radius:20px;text-align:left">
-${pill}<h1 class="h1" style="margin:0;font:600 27px/1.2 ${SANS};color:${C.ink};letter-spacing:-.7px">${esc(t1)}${t2 ? ` <span style="color:${C.ink3}">${esc(t2)}</span>` : ""}</h1>
+${pill}${hero}<h1 class="h1" style="margin:0;font:600 27px/1.2 ${SANS};color:${C.ink};letter-spacing:-.7px">${esc(t1)}${t2 ? ` <span style="color:${C.ink3}">${esc(t2)}</span>` : ""}</h1>
 ${e.lines.map((l) => `<p style="margin:14px 0 0;font:15.5px/1.6 ${SANS};color:${C.ink2}">${esc(l)}</p>`).join("\n")}
 ${code}${rows}${perks}${cta}${note}${sign}
 </td></tr>
@@ -188,20 +195,23 @@ export const welcome = (o: { name?: string | null }): Email => ({
   sign: "— Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
-/** The week's new papers for the courses this student follows (lib/digest.ts, Sundays). Only sent when there are some. */
-export const weeklyPapers = (o: { name?: string | null; total: number; rows: Row[]; top?: string | null }): Email => ({
-  kind: "update",
-  subject: o.total === 1 ? "1 new paper for you this week" : `${o.total} new papers for you this week`,
-  preheader: o.top ? `Including ${o.top}.` : "Fresh on Rewind, for the courses you follow.",
-  status: "This week on Rewind", done: true,
-  title: [o.total === 1 ? "One new paper," : `${o.total} new papers,`, "for your courses."],
-  lines: [hey(o.name, "These went up this week for the courses you've saved or uploaded from. Free to read, as always.")],
-  rowsHead: ["Course", "New papers"], rows: o.rows,
-  cta: { label: "Open them", url: url("/papers") },
-  note: "Studying something not on this list? Save any paper from that course and it'll show up here next week.",
-  sign: "— Ritesh, who built Rewind",
-  why: "You're getting this because you have a Rewind account. One email a week, and you can stop it any time.",
-});
+/** The week's new papers for the courses this student follows (lib/digest.ts, Sundays). Only sent when there are some.
+ *  The wording rotates (lib/voice) so a weekly email never reads like the same form letter arriving again. */
+export const weeklyPapers = (o: { name?: string | null; total: number; rows: Row[]; top?: string | null; at?: Date }): Email => {
+  const v = mailLine(o.total, o.top ?? null, o.at);
+  return {
+    kind: "update",
+    subject: v.subject, preheader: v.preheader, status: v.status, done: true,
+    hero: { big: String(o.total), caption: o.total === 1 ? "new paper this week" : "new papers this week" },
+    title: v.title,
+    lines: [hey(o.name, "These went up this week for the courses you've saved or uploaded from. Free to read, as always.")],
+    rowsHead: ["Course", "New papers"], rows: o.rows,
+    cta: { label: "Open them", url: url("/papers") },
+    note: "Studying something not on this list? Save any paper from that course and it'll show up here next week.",
+    sign: "— Ritesh, who built Rewind",
+    why: "You're getting this because you have a Rewind account. One email a week, and you can stop it any time.",
+  };
+};
 
 // ---- one-time codes (sign up, sign in, password reset): the code in the subject too, so a phone's notification shows it
 const CODE = {

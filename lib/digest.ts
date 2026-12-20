@@ -45,20 +45,21 @@ export function weekLines(list: WeekRow[]) {
 }
 
 /** The weekly email. Students with nothing new hear nothing; unsubscribes are handled by sendEmail. */
-export async function weeklyEmail(days = 7) {
-  const byUser = groupWeek(await weekPicks(days));
+export async function weeklyEmail(days = 7, only?: string) {
+  const everyone = groupWeek(await weekPicks(days));
+  const byUser = only ? new Map(everyone.has(only) ? [[only, everyone.get(only)!]] : []) : everyone;
   // one send per student per week, even if the cron fires twice or a run is retried after failing part-way
   const id = `weekly-${new Date().toISOString().slice(0, 10)}`;
-  const all = [...byUser.keys()]; const already = new Set<string>();
-  for (let i = 0; i < all.length; i += 90) {
-    const part = all.slice(i, i + 90);
+  const ids = [...byUser.keys()]; const already = new Set<string>();
+  if (!only) for (let i = 0; i < ids.length; i += 90) { // a test run is meant to be repeatable
+    const part = ids.slice(i, i + 90);
     (await d1All<{ user_id: string }>(`SELECT user_id FROM announcement_log WHERE announcement_id = ? AND user_id IN (${marks(part)})`, [id, ...part])).forEach((r) => already.add(r.user_id));
   }
   let sent = 0;
   for (const [uid, list] of byUser) {
     if (already.has(uid)) continue;
     await mailUser(uid, (name) => weeklyPapers({ name, ...weekLines(list) }));
-    await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, uid]);
+    if (!only) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, uid]);
     sent++;
   }
   return { sent, students: byUser.size, skipped: already.size };

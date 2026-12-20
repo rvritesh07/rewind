@@ -4,6 +4,7 @@ import { paperLive, requestFound, requestNotFound, uploadDeclined } from "@/lib/
 import { logStaff } from "@/lib/roles";
 import { SITE } from "@/lib/site";
 import { d1All, d1Batch, d1One, d1Run, marks, uuid } from "@/lib/d1";
+import { pushLine } from "@/lib/voice";
 
 // web-push builds the encrypted message; fetch delivers it (web-push's own sender needs Node's https, which Cloudflare
 // Workers don't have). A failed delivery throws with statusCode, as web-push's would.
@@ -176,10 +177,22 @@ export async function sendAnnouncement(id: string) {
 // announcements, so "one a day" counts both — nobody gets two notifications in 20 hours.
 export type DailyPick = { user_id: string; program: string; body: string; n: number };
 
-/** New published papers in the last `hours`, per course, for the courses each subscribed student follows. */
-export async function dailyPicks(hours = 26): Promise<DailyPick[]> {
+/** New published papers in the last `hours`, per course, for the courses each subscribed student follows.
+ *  `only`: one account, for an admin's test run — it also ignores the one-a-day limit, so a test is never swallowed. */
+export async function dailyPicks(hours = 26, only?: string): Promise<DailyPick[]> {
   const since = new Date(Date.now() - hours * 3600_000).toISOString();
-  const seen = new Date(Date.now() - DAY).toISOString();
+  const seen = only ? new Date(0).toISOString() : new Date(Date.now() - DAY).toISOString();
+  if (only) return d1All<DailyPick>(
+    `WITH mine AS (
+       SELECT DISTINCT g.id program_id
+       FROM (SELECT paper_id pid FROM saved_papers WHERE user_id = ?1 UNION SELECT id FROM papers WHERE uploaded_by = ?1) x
+       JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
+     )
+     SELECT ?1 user_id, g.name program, COALESCE(b.short_name, b.name) body, COUNT(*) n
+     FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
+     WHERE p.published AND p.created_at >= ?2 AND g.id IN (SELECT program_id FROM mine) GROUP BY g.id ORDER BY n DESC`,
+    [only, since],
+  );
   return d1All<DailyPick>(
     `WITH mine AS (
        SELECT DISTINCT x.uid user_id, g.id program_id
@@ -199,8 +212,8 @@ export async function dailyPicks(hours = 26): Promise<DailyPick[]> {
 }
 
 /** Sends today's notification. Returns how many students heard something; 0 is a normal, quiet day. */
-export async function dailyPush() {
-  const picks = await dailyPicks();
+export async function dailyPush(only?: string) {
+  const picks = await dailyPicks(26, only);
   if (!picks.length) return { reached: 0, delivered: 0, quiet: true };
   const best = new Map<string, DailyPick>(); // the busiest course wins: one message per student
   for (const p of picks) if (!best.has(p.user_id)) best.set(p.user_id, p);
@@ -212,9 +225,9 @@ export async function dailyPush() {
   // each student's message is their own, so they go out a student at a time rather than as one blast
   for (const u of users) {
     const p = best.get(u)!; const mine = subs.filter((s) => s.user_id === u); if (!mine.length) continue;
-    const body = p.n === 1 ? `1 new paper for ${p.program} · ${p.body}` : `${p.n} new papers for ${p.program} · ${p.body}`;
-    const r = await blast(mine, JSON.stringify({ title: "New on Rewind", body, url: "/papers", tag: id }));
-    delivered += r.ok; if (r.okUsers.size) { reached++; await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, u]); }
+    const { title, body } = pushLine(p); // lib/voice: today's wording, so it never reads like the same robot twice
+    const r = await blast(mine, JSON.stringify({ title, body, url: "/papers", tag: id }));
+    delivered += r.ok; if (r.okUsers.size) { reached++; if (!only) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, u]); }
   }
   return { reached, delivered, quiet: false };
 }

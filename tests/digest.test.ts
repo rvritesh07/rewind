@@ -24,16 +24,26 @@ test("the total counts every course, even the ones the email doesn't list", () =
   assert.equal(rows[0][1], "9"); // busiest first
 });
 
-test("one new paper reads as one, not '1 new papers'", () => {
-  const e = weeklyPapers({ name: "Ritesh", total: 1, rows: [["BCA · SKMU", "1"]], top: "BCA · SKMU" });
-  assert.equal(e.subject, "1 new paper for you this week");
-  assert.match(e.title[0], /^One new paper,$/);
+test("one new paper never reads as '1 new papers', whichever day's wording is up", () => {
+  for (let d = 0; d < 14; d++) {
+    const at = new Date(Date.UTC(2026, 0, 1 + d));
+    const e = weeklyPapers({ name: "Ritesh", total: 1, rows: [["BCA · SKMU", "1"]], top: "BCA · SKMU", at });
+    assert.ok(!/1 (new )?papers\b/.test(`${e.subject} ${e.title.join(" ")} ${e.preheader}`), `plural on day ${d}: ${e.subject}`);
+    assert.equal(e.hero?.caption, "new paper this week");
+  }
 });
 
 test("the email is an update, so unsubscribing stops it", () => {
   const e = weeklyPapers({ total: 4, rows: [["BCA · SKMU", "4"]], top: null });
   assert.equal(e.kind, "update"); // "essential" would keep mailing people who opted out
-  assert.match(e.subject, /^4 new papers/);
+  assert.equal(e.hero?.big, "4");
+});
+
+test("the wording changes day to day and comes back round", () => {
+  const sub = (d: number) => weeklyPapers({ total: 9, rows: [], top: "BCA · SKMU", at: new Date(Date.UTC(2026, 0, 1 + d)) }).subject;
+  const week = [0, 1, 2, 3, 4, 5].map(sub);
+  assert.equal(new Set(week).size, 6);  // six days running, six different subject lines
+  assert.equal(sub(6), week[0]);        // then the cycle repeats
 });
 
 test("it renders to HTML and plain text without losing the courses", () => {
@@ -41,4 +51,17 @@ test("it renders to HTML and plain text without losing the courses", () => {
   const html = renderEmail(e), text = renderText(e);
   for (const s of ["BCA · SKMU", "BA · RU"]) { assert.ok(html.includes(s), `html missing ${s}`); assert.ok(text.includes(s), `text missing ${s}`); }
   assert.ok(!html.includes("undefined"));
+});
+
+test("every notification line says what it is, not just a joke", () => {
+  const { PUSH } = require("../lib/voice");
+  for (const [i, f] of PUSH.entries()) {
+    const m = f({ n: 4, program: "BCA", body: "SKMU" });
+    assert.ok(m.title.length <= 34, `title ${i} too long for a phone: ${m.title}`);
+    assert.ok(m.body.length <= 96, `body ${i} too long: ${m.body}`);
+    assert.ok(m.body.includes("BCA · SKMU"), `line ${i} never says the course`);
+    assert.ok(/\b4 papers\b/.test(m.body), `line ${i} never says how many`);
+  }
+  const one = PUSH.map((f: (p: { n: number; program: string; body: string }) => { body: string }) => f({ n: 1, program: "BCA", body: "SKMU" }).body);
+  for (const b of one) assert.ok(!/\b1 papers\b/.test(b), `plural slipped through: ${b}`);
 });
