@@ -59,14 +59,17 @@ export async function weeklyEmail(days = 7, only?: string) {
     const part = ids.slice(i, i + 90);
     (await d1All<{ user_id: string }>(`SELECT user_id FROM announcement_log WHERE announcement_id = ? AND user_id IN (${marks(part)})`, [id, ...part])).forEach((r) => already.add(r.user_id));
   }
-  let sent = 0;
+  let sent = 0; const outcomes: Record<string, number> = {};
   for (const [uid, list] of byUser) {
     if (already.has(uid)) continue;
-    await mailUser(uid, (name) => weeklyPapers({ name, ...weekLines(list) }));
+    // mailUser never throws, so count what it actually did — "sent" used to be counted even when nothing went out
+    const r = await mailUser(uid, (name) => weeklyPapers({ name, ...weekLines(list) }));
+    outcomes[r] = (outcomes[r] || 0) + 1;
+    if (r !== "sent") continue;
     if (!only) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, uid]);
     sent++;
   }
-  return { sent, students: byUser.size, skipped: already.size };
+  return { sent, students: byUser.size, skipped: already.size, outcomes };
 }
 
 /** One cron call a day: the notification always, the email on `emailDay` (0 = Sunday, IST). */

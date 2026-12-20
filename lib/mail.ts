@@ -46,9 +46,10 @@ export async function optedOut(email: string) {
   catch { return false; } // no table yet: nobody has unsubscribed
 }
 
-export async function sendEmail(to: string, e: Email) {
+// Returns what happened, so a caller that cares (the weekly digest's test run) can say why nothing arrived.
+export async function sendEmail(to: string, e: Email): Promise<"sent" | "opted-out" | "suppressed"> {
   if (!mailOn()) throw new Error("Email isn't set up.");
-  if (e.kind === "update" && (await optedOut(to))) return; // they asked not to get these
+  if (e.kind === "update" && (await optedOut(to))) return "opted-out"; // they asked not to get these
   const u = await unsubLinks(to), name = SITE.name || "Rewind";
   const html = renderEmail(e, SITE.url, u.page), text = renderText(e, u.page);
   const headers: Record<string, string> = { "List-Unsubscribe": `<${u.oneClick}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
@@ -58,10 +59,10 @@ export async function sendEmail(to: string, e: Email) {
   if (e.code) headers["OTP-Token"] = `"${e.code.value}"; origin="${SITE.url.replace(/\/$/, "")}"`;
   const cf = cfMail();
   if (cf) {
-    try { await cf.send({ to, from: { email: process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return; }
+    try { await cf.send({ to, from: { email: process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return "sent"; }
     catch (err) {
       const code = (err as { code?: string }).code;
-      if (code === "E_RECIPIENT_SUPPRESSED") return; // this address bounced or marked us as spam: don't push it through another door
+      if (code === "E_RECIPIENT_SUPPRESSED") return "suppressed"; // this address bounced or marked us as spam: don't push it through another door
       console.error("cf mail", code || (err as Error).message); cfLast = `${code || ""} ${(err as Error).message || ""}`.trim().slice(0, 160);
       if (!process.env.BREVO_API_KEY) throw new Error("We couldn't send the email. Please try again in a minute.");
     }
@@ -73,16 +74,18 @@ export async function sendEmail(to: string, e: Email) {
     signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) { console.error("brevo", r.status, (await r.text()).slice(0, 200)); throw new Error("We couldn't send the email. Please try again in a minute."); }
+  return "sent";
 }
 
 /** An email to a student by account id. Never throws: an email that can't go out must not break what triggered it. */
-export async function mailUser(uid: string | null | undefined, make: (name: string | null) => Email) {
-  if (!uid || !mailOn()) return;
+export async function mailUser(uid: string | null | undefined, make: (name: string | null) => Email): Promise<string> {
+  if (!uid) return "no-account";
+  if (!mailOn()) return "mail-not-set-up";
   try {
     const { findById } = await import("@/lib/auth");
-    const u = await findById(uid); if (!u?.email) return;
-    await sendEmail(u.email, make(u.full_name));
-  } catch (e) { console.error("mail", (e as Error).message); }
+    const u = await findById(uid); if (!u?.email) return "no-address";
+    return await sendEmail(u.email, make(u.full_name));
+  } catch (e) { console.error("mail", (e as Error).message); return `failed: ${(e as Error).message}`; }
 }
 
 /** A 6-digit code for signing up, signing in or resetting a password (lib/auth emailCode). */
