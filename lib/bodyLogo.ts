@@ -4,6 +4,8 @@
 // accurate logo stay on a monogram: UPSC and most state commissions use the State Emblem of India, which the law keeps
 // for government use (TNPSC's seal carries it too), and the IIT-run exams' logos (GATE, JAM, JEE Advanced, UCEED, CEED)
 // change with the IIT running them or carry the year.
+import { AUTO_LOGOS } from "./bodyLogoAuto";
+
 export const LOGO_NAMES: [string, string[]][] = [
   ["cbse", ["CBSE", "Central Board of Secondary Education"]],
   ["cisce", ["CISCE", "Council for the Indian School Certificate Examinations"]],
@@ -30,7 +32,11 @@ export const LOGO_NAMES: [string, string[]][] = [
 ];
 const BY = new Map(LOGO_NAMES.flatMap(([k, ns]) => ns.map((n) => [n, k] as const)));
 /** The logo's key (its file is /logos/<key>.webp), by short name or full name; undefined when there is none. */
-export const logoKey = (short?: string | null, full?: string | null) => BY.get(short || "") || BY.get(full || "");
+// The curated list above is checked first — those were chosen by hand and are the institution's real mark. After it,
+// the logos scripts/logos.ts collected from each institution's own website, so a new board or university arrives with
+// its own icon instead of a monogram and nobody has to add one by hand.
+export const logoKey = (short?: string | null, full?: string | null) =>
+  BY.get(short || "") || BY.get(full || "") || AUTO_LOGOS[short || ""] || AUTO_LOGOS[full || ""];
 
 const STOP = new Set(["of", "and", "the", "for", "in", "smt.", "&"]);
 /** Two to five letters for a body without a logo: "UPSC", "JEE" (JEE Main), "KPSC" (Kerala PSC), "AU" (Alagappa University). */
