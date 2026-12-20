@@ -170,6 +170,55 @@ export async function sendAnnouncement(id: string) {
   }
 }
 
+// ---- the daily notification (lib/digest.ts runs it once a day)
+// One a day, and only when there is something to say: a student hears about new papers for a course they have
+// actually saved or uploaded from, never a filler message. It shares announcement_log with the admin's own
+// announcements, so "one a day" counts both — nobody gets two notifications in 20 hours.
+export type DailyPick = { user_id: string; program: string; body: string; n: number };
+
+/** New published papers in the last `hours`, per course, for the courses each subscribed student follows. */
+export async function dailyPicks(hours = 26): Promise<DailyPick[]> {
+  const since = new Date(Date.now() - hours * 3600_000).toISOString();
+  const seen = new Date(Date.now() - DAY).toISOString();
+  return d1All<DailyPick>(
+    `WITH mine AS (
+       SELECT DISTINCT x.uid user_id, g.id program_id
+       FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE uploaded_by IS NOT NULL) x
+       JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
+       WHERE x.uid IN (SELECT DISTINCT user_id FROM push_subs)
+         AND x.uid NOT IN (SELECT user_id FROM announcement_log WHERE datetime(sent_at) >= datetime(?))
+     ), fresh AS (
+       SELECT g.id program_id, g.name program, COALESCE(b.short_name, b.name) body, COUNT(*) n
+       FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
+       WHERE p.published AND p.created_at >= ? GROUP BY g.id
+     )
+     SELECT m.user_id, f.program, f.body, f.n FROM mine m JOIN fresh f ON f.program_id = m.program_id
+     ORDER BY m.user_id, f.n DESC`,
+    [seen, since],
+  );
+}
+
+/** Sends today's notification. Returns how many students heard something; 0 is a normal, quiet day. */
+export async function dailyPush() {
+  const picks = await dailyPicks();
+  if (!picks.length) return { reached: 0, delivered: 0, quiet: true };
+  const best = new Map<string, DailyPick>(); // the busiest course wins: one message per student
+  for (const p of picks) if (!best.has(p.user_id)) best.set(p.user_id, p);
+  const users = [...best.keys()];
+  const subs: Sub[] = [];
+  for (let i = 0; i < users.length; i += 90) subs.push(...await d1All<Sub>(`SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id IN (${marks(users.slice(i, i + 90))})`, users.slice(i, i + 90)));
+  const id = `daily-${new Date().toISOString().slice(0, 10)}`;
+  let reached = 0, delivered = 0;
+  // each student's message is their own, so they go out a student at a time rather than as one blast
+  for (const u of users) {
+    const p = best.get(u)!; const mine = subs.filter((s) => s.user_id === u); if (!mine.length) continue;
+    const body = p.n === 1 ? `1 new paper for ${p.program} · ${p.body}` : `${p.n} new papers for ${p.program} · ${p.body}`;
+    const r = await blast(mine, JSON.stringify({ title: "New on Rewind", body, url: "/papers", tag: id }));
+    delivered += r.ok; if (r.okUsers.size) { reached++; await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, u]); }
+  }
+  return { reached, delivered, quiet: false };
+}
+
 export async function sendDue() {
   const due = await d1All<{ id: string }>("SELECT id FROM announcements WHERE status = 'scheduled' AND datetime(send_at) <= datetime('now') ORDER BY send_at LIMIT 5");
   const out = []; for (const r of due) out.push(await sendAnnouncement(r.id).catch((e) => ({ error: (e as Error).message })));

@@ -81,7 +81,7 @@ export const day = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { da
 const short = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
 const first = (name?: string | null) => (name || "").trim().split(/\s+/)[0] || "";
 // "Ritesh, your pass is active." Only ordinary first words are lower-cased (never Rewind, Revi or a name).
-const hey = (name?: string | null, rest = "") => (first(name) ? `${first(name)}, ${/^(Your|Thank|The|We|Every)\b/.test(rest) ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest}` : rest);
+const hey = (name?: string | null, rest = "") => (first(name) ? `${first(name)}, ${/^(Your|Thank|The|We|Every|These|This|Here)\b/.test(rest) ? rest.charAt(0).toLowerCase() + rest.slice(1) : rest}` : rest);
 const url = (p: string) => `${SITE.url}${p}`;
 const PLUS_PERKS: Row[] = [["No ads", "Not one, anywhere on Rewind."], ["Revi on every paper", "Ask it to explain any question, as often as you like."], ["Unlimited downloads", "Keep every PDF for the night before the exam."]];
 
@@ -188,6 +188,21 @@ export const welcome = (o: { name?: string | null }): Email => ({
   sign: "— Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
+/** The week's new papers for the courses this student follows (lib/digest.ts, Sundays). Only sent when there are some. */
+export const weeklyPapers = (o: { name?: string | null; total: number; rows: Row[]; top?: string | null }): Email => ({
+  kind: "update",
+  subject: o.total === 1 ? "1 new paper for you this week" : `${o.total} new papers for you this week`,
+  preheader: o.top ? `Including ${o.top}.` : "Fresh on Rewind, for the courses you follow.",
+  status: "This week on Rewind", done: true,
+  title: [o.total === 1 ? "One new paper," : `${o.total} new papers,`, "for your courses."],
+  lines: [hey(o.name, "These went up this week for the courses you've saved or uploaded from. Free to read, as always.")],
+  rowsHead: ["Course", "New papers"], rows: o.rows,
+  cta: { label: "Open them", url: url("/papers") },
+  note: "Studying something not on this list? Save any paper from that course and it'll show up here next week.",
+  sign: "— Ritesh, who built Rewind",
+  why: "You're getting this because you have a Rewind account. One email a week, and you can stop it any time.",
+});
+
 // ---- one-time codes (sign up, sign in, password reset): the code in the subject too, so a phone's notification shows it
 const CODE = {
   en: {

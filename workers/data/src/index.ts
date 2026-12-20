@@ -149,6 +149,11 @@ export default {
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
     // the site check, every 10 minutes (src/sitecheck.ts)
     if (env.SYNC_KEY && new Date().getUTCMinutes() % 10 < 5) ctx.waitUntil(siteCheck(raw, env.SYNC_KEY).catch((e) => console.error("site check", (e as Error).message)));
+    // Rewind's own notification, once a day at 12:00 UTC (5.30pm IST, when students are off school); Sundays the
+    // week's email goes with it. Both send nothing to a student with no new papers for a course they follow.
+    if (env.SYNC_KEY && env.SITE_URL && new Date().getUTCHours() === 12 && new Date().getUTCMinutes() < 5)
+      ctx.waitUntil(fetch(`${env.SITE_URL.replace(/\/$/, "")}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY } })
+        .catch((e) => console.error("digest", (e as Error).message)));
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     // Instagram posts whose time has come (src/social.ts)
     ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));
