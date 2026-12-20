@@ -29,6 +29,9 @@ export const LOGO_NAMES: [string, string[]][] = [
   ["alagappa", ["Alagappa University, Alagappa Nagar, Karaikudi"]],
   ["nest", ["NEST", "National Entrance Screening Test"]],
   ["nta", ["JEE Main", "Joint Entrance Examination (Main)"]], // NTA's mark: it holds JEE Main
+  // several spellings: the catalogue's name for this one was not to hand, and a miss only falls back to the monogram
+  ["mgu", ["MGU", "MG University", "MG University Kerala", "Mahatma Gandhi University",
+    "Mahatma Gandhi University, Kottayam", "Mahatma Gandhi University, Kerala"]],
 ];
 const BY = new Map(LOGO_NAMES.flatMap(([k, ns]) => ns.map((n) => [n, k] as const)));
 /** The logo's key (its file is /logos/<key>.webp), by short name or full name; undefined when there is none. */
