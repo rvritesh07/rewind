@@ -8,7 +8,7 @@ import Link from "@/components/Link";
 import { toast, toastOff } from "@/components/StatusBox";
 import { sfx } from "@/lib/sound";
 import { hiddenHow, howToAllow, later, pushOn, pushSupported, shouldAsk, shouldOffer, subscribe, turnOn, type TurnOn } from "@/lib/push";
-import { canInstall, install, installLater, shouldOfferInstall } from "@/lib/install";
+import { canInstall, countVisit, install, installLater, shouldOfferInstall } from "@/lib/install";
 import { client } from "@/lib/authClient";
 import "./pushprompt.css";
 
@@ -46,6 +46,7 @@ export default function PushPrompt({ lang }: { lang: string }) {
   // arrived spends the one ask the browser gives us on the worst moment for it. Notifications are offered where the
   // student has something to hear about — a request, a save, an upload — and on an iPhone they only work once the app
   // is installed, so this card is the way in.
+  useEffect(() => { countVisit(); }, []);
   useEffect(() => {
     if (QUIET.test(path) || !shouldOfferInstall()) return;
     const id = setTimeout(() => { if (!document.hidden && shouldOfferInstall()) setView("install"); }, 6000);
@@ -113,11 +114,14 @@ export default function PushPrompt({ lang }: { lang: string }) {
     failed: { title: t.failed, text: t.failedS, acts: <><button type="button" className="pp-no" onClick={close}>{t.no}</button>{turnOnBtn(t.again)}</> },
   };
   const c = card[view as keyof typeof card]; if (!c || view === "wait" || view === "on") return null;
-  return (
-    <div className={`pp pp-v-${view}`} role="dialog" aria-live="polite" aria-label={c.title}>
+  const mid = view === "install"; // the Home Screen offer sits in the middle and holds the screen until they answer
+  const dialog = (
+    <div className={`pp pp-v-${view}${mid ? " pp-mid" : ""}`} role={mid ? "alertdialog" : "dialog"} aria-modal={mid || undefined} aria-live="polite" aria-label={c.title}>
       <span className="pp-ic">{bell}</span>
       <div className="pp-txt"><b className="pp-t">{c.title}</b>{c.text && <span>{c.text}</span>}</div>
       {c.acts && <div className="pp-acts">{c.acts}</div>}
     </div>
   );
+  // the dimmer swallows taps rather than closing: only the card's own buttons answer it
+  return mid ? <><div className="pp-scrim" onClick={(e) => e.stopPropagation()} /> {dialog}</> : dialog;
 }

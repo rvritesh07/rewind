@@ -15,3 +15,17 @@
 .pp-no { background: transparent; color: var(--ink-2) } .pp-on { background: var(--ink); color: var(--surface) }
 .pp-link { display: inline-flex; align-items: center; text-decoration: none; min-height: 36px; padding: 7px 14px; border-radius: 999px; font: 600 13.5px var(--f-body) }
 @media (prefers-reduced-motion: reduce) { .pp { animation: none } }
+
+/* The Home Screen offer is the one card that stops everything: it sits in the middle behind a dimmer, and only its
+   own two buttons close it. Everything else still drops in from the top. */
+.pp-scrim { position: fixed; inset: 0; z-index: 204; background: rgba(14, 26, 58, .5); backdrop-filter: blur(2px); animation: pp-fade .3s ease }
+@keyframes pp-fade { from { opacity: 0 } }
+.pp.pp-mid { top: 50%; left: 50%; width: min(88vw, 360px); grid-template-columns: 1fr; justify-items: center; text-align: center;
+  padding: 24px 20px 16px; gap: 10px; transform: translate(-50%, -50%); animation: pp-pop .34s cubic-bezier(.2, 1.15, .3, 1) }
+@keyframes pp-pop { from { opacity: 0; transform: translate(-50%, -46%) scale(.94) } }
+.pp.pp-mid .pp-ic { width: 46px; height: 46px } .pp.pp-mid .pp-ic svg { width: 24px; height: 24px }
+.pp.pp-mid .pp-txt { padding-top: 0; justify-items: center } .pp.pp-mid .pp-txt > span { font-size: 13.5px }
+.pp.pp-mid .pp-t { font-size: 16.5px }
+.pp.pp-mid .pp-acts { justify-content: center; width: 100%; margin-top: 4px }
+.pp.pp-mid .pp-acts button { flex: 1 1 auto; min-height: 42px; font-size: 14px }
+@media (prefers-reduced-motion: reduce) { .pp.pp-mid, .pp-scrim { animation: none } }

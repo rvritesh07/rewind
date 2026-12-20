@@ -8,8 +8,9 @@ type Win = { __rwInstall?: unknown };
 const store = new Map<string, string>();
 const g = globalThis as unknown as Record<string, unknown>;
 
-function setup({ standalone = false, ios = false, box = false }) {
+function setup({ standalone = false, ios = false, box = false, visits = 3 }) {
   store.clear();
+  store.set("rw-visits", String(visits));
   const win: Win = box ? { __rwInstall: { prompt: () => {} } } : {};
   g.window = win;
   g.matchMedia = () => ({ matches: standalone });
@@ -48,6 +49,14 @@ test("a browser with no install box and no steps to give is left alone", async (
   setup({}); // Android-looking, but the box never arrived (e.g. Firefox, or already dismissed by the browser)
   const { shouldOfferInstall } = await load();
   assert.equal(shouldOfferInstall(), false);
+});
+
+test("a first-time reader's first page is never blocked", async () => {
+  setup({ ios: true, visits: 1 });
+  const { shouldOfferInstall, countVisit } = await load();
+  assert.equal(shouldOfferInstall(), false);
+  countVisit();                              // they came back
+  assert.equal(shouldOfferInstall(), true);
 });
 
 test("'Not now' keeps the card away for ten days, then lets it back", async () => {
