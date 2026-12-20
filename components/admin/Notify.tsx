@@ -118,7 +118,7 @@ export default function Notify() {
         <button className="btn btn-sm" disabled={busy === "digest"} onClick={async () => {
           setBusy("digest"); setDig(null);
           try {
-            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ test: true, email: true }) });
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ test: true, email: true }) });
             const j = await r.json() as { you?: { phones?: number; unsubscribed?: boolean; mailWorking?: boolean }; push?: { reached?: number; noSub?: number }; email?: { sent?: number; outcomes?: Record<string, number> }; error?: string };
             if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
             const p = j.you?.phones ? (j.push?.reached ? "Notification sent." : "Notification couldn't be delivered to this account's phones.") : "No notification: this account has no device signed up (use “Turn on for this device” above).";
