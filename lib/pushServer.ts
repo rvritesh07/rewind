@@ -185,7 +185,7 @@ export async function dailyPicks(hours = 26, only?: string): Promise<DailyPick[]
   if (only) return d1All<DailyPick>(
     `WITH mine AS (
        SELECT DISTINCT g.id program_id
-       FROM (SELECT paper_id pid FROM saved_papers WHERE user_id = ?1 UNION SELECT id FROM papers WHERE uploaded_by = ?1) x
+       FROM (SELECT paper_id pid FROM saved_papers WHERE user_id = ?1 UNION SELECT id FROM papers WHERE origin = 'upload' AND published AND uploaded_by = ?1) x
        JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
      )
      SELECT ?1 user_id, g.name program, COALESCE(b.short_name, b.name) body, COUNT(*) n
@@ -196,7 +196,7 @@ export async function dailyPicks(hours = 26, only?: string): Promise<DailyPick[]
   return d1All<DailyPick>(
     `WITH mine AS (
        SELECT DISTINCT x.uid user_id, g.id program_id
-       FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE uploaded_by IS NOT NULL) x
+       FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE origin = 'upload' AND published AND uploaded_by IS NOT NULL) x
        JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
        WHERE x.uid IN (SELECT DISTINCT user_id FROM push_subs)
          AND x.uid NOT IN (SELECT user_id FROM announcement_log WHERE datetime(sent_at) >= datetime(?))
@@ -213,7 +213,9 @@ export async function dailyPicks(hours = 26, only?: string): Promise<DailyPick[]
 
 /** Sends today's notification. Returns how many students heard something; 0 is a normal, quiet day. */
 export async function dailyPush(only?: string) {
-  const picks = await dailyPicks(26, only);
+  let picks = await dailyPicks(26, only);
+  // an admin's test has to show the real thing even on a quiet day, or it looks broken when it is merely silent
+  if (!picks.length && only) picks = [{ user_id: only, program: "BCA", body: "SKMU", n: 9 }];
   if (!picks.length) return { reached: 0, delivered: 0, quiet: true };
   const best = new Map<string, DailyPick>(); // the busiest course wins: one message per student
   for (const p of picks) if (!best.has(p.user_id)) best.set(p.user_id, p);
@@ -221,15 +223,16 @@ export async function dailyPush(only?: string) {
   const subs: Sub[] = [];
   for (let i = 0; i < users.length; i += 90) subs.push(...await d1All<Sub>(`SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id IN (${marks(users.slice(i, i + 90))})`, users.slice(i, i + 90)));
   const id = `daily-${new Date().toISOString().slice(0, 10)}`;
-  let reached = 0, delivered = 0;
+  let reached = 0, delivered = 0, noSub = 0;
   // each student's message is their own, so they go out a student at a time rather than as one blast
   for (const u of users) {
-    const p = best.get(u)!; const mine = subs.filter((s) => s.user_id === u); if (!mine.length) continue;
+    const p = best.get(u)!; const mine = subs.filter((s) => s.user_id === u);
+    if (!mine.length) { noSub++; continue; } // notifications never switched on for this account, or the phone forgot
     const { title, body } = pushLine(p); // lib/voice: today's wording, so it never reads like the same robot twice
     const r = await blast(mine, JSON.stringify({ title, body, url: "/papers", tag: id }));
     delivered += r.ok; if (r.okUsers.size) { reached++; if (!only) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, u]); }
   }
-  return { reached, delivered, quiet: false };
+  return { reached, delivered, noSub, students: users.length, quiet: false };
 }
 
 export async function sendDue() {

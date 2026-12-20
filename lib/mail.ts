@@ -41,7 +41,7 @@ export async function setOptOut(email: string, out: boolean) {
   await d1Run(OPT);
   await d1Run(out ? "INSERT INTO mail_optout (email) VALUES (?) ON CONFLICT DO NOTHING" : "DELETE FROM mail_optout WHERE email = ?", [email.trim().toLowerCase()]);
 }
-async function optedOut(email: string) {
+export async function optedOut(email: string) {
   try { return (await d1All("SELECT 1 FROM mail_optout WHERE email = ?", [email.trim().toLowerCase()])).length > 0; }
   catch { return false; } // no table yet: nobody has unsubscribed
 }

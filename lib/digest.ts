@@ -17,7 +17,7 @@ export async function weekPicks(days = 7): Promise<WeekRow[]> {
   return d1All<WeekRow>(
     `WITH mine AS (
        SELECT DISTINCT x.uid user_id, g.id program_id
-       FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE uploaded_by IS NOT NULL) x
+       FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE origin = 'upload' AND published AND uploaded_by IS NOT NULL) x
        JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
        WHERE x.uid IS NOT NULL
      ), fresh AS (
@@ -47,7 +47,11 @@ export function weekLines(list: WeekRow[]) {
 /** The weekly email. Students with nothing new hear nothing; unsubscribes are handled by sendEmail. */
 export async function weeklyEmail(days = 7, only?: string) {
   const everyone = groupWeek(await weekPicks(days));
-  const byUser = only ? new Map(everyone.has(only) ? [[only, everyone.get(only)!]] : []) : everyone;
+  let byUser = only ? new Map(everyone.has(only) ? [[only, everyone.get(only)!]] : []) : everyone;
+  // same as the notification: an admin's test must show the real email even in a week with nothing new
+  if (only && !byUser.size) byUser = new Map([[only, [
+    { user_id: only, program: "BCA", body: "SKMU", n: 9 }, { user_id: only, program: "B.Sc Botany", body: "MGU", n: 6 }, { user_id: only, program: "BA Economics", body: "RU", n: 4 },
+  ]]]);
   // one send per student per week, even if the cron fires twice or a run is retried after failing part-way
   const id = `weekly-${new Date().toISOString().slice(0, 10)}`;
   const ids = [...byUser.keys()]; const already = new Set<string>();

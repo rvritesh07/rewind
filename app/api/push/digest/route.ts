@@ -20,6 +20,17 @@ export async function POST(req: Request) {
     // by hand: the admin says which half to run, and "test" keeps it to their own account
     const only = body.test ? w!.uid : undefined;
     const out: Record<string, unknown> = {};
+    // a test that reaches nobody must say why, or it looks the same as a test that worked
+    if (only) {
+      const { d1One } = await import("@/lib/d1"); const { findById } = await import("@/lib/auth"); const { optedOut, mailOn } = await import("@/lib/mail");
+      const u = await findById(only);
+      out.you = {
+        phones: (await d1One<{ n: number }>("SELECT COUNT(*) n FROM push_subs WHERE user_id = ?", [only]))?.n ?? 0,
+        email: u?.email ? `${u.email.slice(0, 2)}…@${u.email.split("@")[1]}` : null,
+        unsubscribed: u?.email ? await optedOut(u.email) : null,
+        mailWorking: mailOn(),
+      };
+    }
     if (body.push !== false) out.push = await dailyPush(only);
     if (body.email) out.email = await weeklyEmail(7, only);
     return NextResponse.json(out);
