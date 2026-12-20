@@ -3,7 +3,7 @@
 // show what matters, one thing to do. Tables and inline styles, so Gmail, Outlook and phone apps all show it the same.
 // No server-only import, so it can be previewed and tested on its own.
 import { SITE } from "./site";
-import { mailLine } from "./voice";
+import { chatLine } from "./voice";
 
 const C = { page: "#F7F6F2", card: "#FFFFFF", line: "#E5E2DA", ink: "#16181D", ink2: "#4A4D56", ink3: "#6D7079", sun: "#FFD43B", tint: "#FFF5D1", sunInk: "#3A3115" };
 const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -22,7 +22,10 @@ export type Email = {
   title: [plain: string, quiet?: string]; // the second part is set in grey, like the site's headings
   lines: string[];
   code?: { value: string; label: string; expires: string }; // a one-time code, big and alone, like Google's own
-  hero?: { big: string; caption: string }; // one number, set huge, above the headline (the weekly email)
+  hero?: { big: string; caption: string }; // one number, set huge, above the headline
+  // The weekly email speaks instead of reporting: bubbles, like a message from Rewind, the last one yellow and
+  // carrying the link. A chat email drops the card, the pill and the headline — it is a different shape, not a variant.
+  chat?: { bubbles: string[]; last: string; cta: { label: string; url: string }; tail?: string };
   perks?: { title: string; items: Row[] }; // what you get (welcome, Plus)
   rowsHead?: Row; // a heading for the facts: ["Receipt", date]
   rows?: Row[]; // the facts
@@ -33,7 +36,33 @@ export type Email = {
 };
 
 /** The whole email as HTML. `base` serves the logo; `unsub` is this reader's own unsubscribe link. */
+/** The chat-shaped email: no card, no headline, just Rewind talking. */
+function renderChat(e: Email, base: string, unsub: string): string {
+  const c = e.chat!;
+  const bub = (t: string, first: boolean, yellow = false) =>
+    `<tr><td style="padding:0 0 9px"><table role="presentation" cellpadding="0" cellspacing="0" style="max-width:420px"><tr><td style="background:${yellow ? C.sun : "#F1F1EE"};border-radius:${first ? "20px 20px 20px 5px" : yellow ? "5px 20px 20px 20px" : "5px 20px 20px 5px"};padding:14px 18px;font:16px/1.55 ${SANS};color:${C.ink}">${t}</td></tr></table></td></tr>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>${esc(e.subject)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>@media (max-width:480px){.px{padding:24px 18px!important}}</style></head>
+<body style="margin:0;padding:0;background:${C.card}">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(e.preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.card}"><tr><td class="px" align="center" style="padding:30px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="padding:0 0 22px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
+  <td width="40"><a href="${SITE.url}"><img src="${base}/icons/icon-192.png" width="36" height="36" alt="" style="display:block;border-radius:11px;border:0"></a></td>
+  <td style="padding-left:11px"><div style="font:600 15px ${SANS};color:${C.ink}">${esc(SITE.name || "Rewind")}</div><div style="font:13px ${SANS};color:#9AA2B1">now</div></td>
+</tr></table></td></tr>
+${c.bubbles.map((b, i) => bub(esc(b), i === 0)).join("\n")}
+${bub(`${esc(c.last)} <a href="${esc(c.cta.url)}" style="color:${C.ink};font-weight:700;text-decoration:underline">${esc(c.cta.label)}</a>`, false, true)}
+<tr><td style="padding:16px 4px 0;border-top:1px solid #F1F1EE;font:13px/1.7 ${SANS};color:#9AA2B1">
+${c.tail ? `${esc(c.tail)}<br>` : ""}${esc(e.why)}<br>
+<a href="${SITE.url}/contact" style="color:#9AA2B1">Help</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" style="color:#9AA2B1">Unsubscribe</a>
+</td></tr></table>
+</td></tr></table></body></html>`;
+}
+
 export function renderEmail(e: Email, base = SITE.url, unsub = `${SITE.url}/account`): string {
+  if (e.chat) return renderChat(e, base, unsub);
   const sm = (t: string) => `<p style="margin:0 0 8px;font:600 12px ${SANS};letter-spacing:.6px;text-transform:uppercase;color:${C.ink3}">${t}</p>`;
   const td = (i: number) => `padding:12px 0;${i ? `border-top:1px solid ${C.line};` : ""}font:14px ${SANS}`;
   const rows = e.rows?.length ? `<div style="margin:28px 0 0">${e.rowsHead ? sm(`${esc(e.rowsHead[0])} &middot; ${esc(e.rowsHead[1])}`) : ""}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid ${C.line};border-bottom:1px solid ${C.line}">
@@ -80,6 +109,8 @@ ${esc(SITE.name)} · Every previous year paper, in one place.${e.kind === "essen
 
 /** The same email as plain text (some inboxes and every spam filter like having both). */
 export function renderText(e: Email, unsub = `${SITE.url}/account`): string {
+  if (e.chat) return [...e.chat.bubbles, e.chat.last, "", `${e.chat.cta.label}: ${e.chat.cta.url}`, ...(e.chat.tail ? ["", e.chat.tail] : []),
+    "", "—", `${SITE.name} · ${SITE.url}`, e.why, `Unsubscribe: ${unsub}`].join("\n");
   return [e.status, "", e.title.filter(Boolean).join(" "), "", ...e.lines, ...(e.code ? ["", `${e.code.label} is ${e.code.value}`, e.code.expires] : []), ...(e.rows || []).map(([k, v]) => `${k}: ${v}`), ...(e.perks ? ["", `${e.perks.title}:`, ...e.perks.items.map(([k, t]) => `• ${k}. ${t}`)] : []),
     ...(e.cta ? ["", `${e.cta.label}: ${e.cta.url}`] : []), ...(e.note ? ["", e.note] : []), ...(e.sign ? ["", e.sign] : []), "", "—", `${SITE.name} · ${SITE.url}`, e.why, `Unsubscribe: ${unsub}`].join("\n");
 }
@@ -198,18 +229,16 @@ export const welcome = (o: { name?: string | null }): Email => ({
 /** The week's new papers for the courses this student follows (lib/digest.ts, Sundays). Only sent when there are some.
  *  The wording rotates (lib/voice) so a weekly email never reads like the same form letter arriving again. */
 export const weeklyPapers = (o: { name?: string | null; total: number; rows: Row[]; top?: string | null; at?: Date }): Email => {
-  const v = mailLine(o.total, o.top ?? null, o.at);
+  const c = chatLine(o.total, o.top ?? null, o.at);
+  const name = first(o.name);
   return {
     kind: "update",
-    subject: v.subject, preheader: v.preheader, status: v.status, done: true,
-    hero: { big: String(o.total), caption: o.total === 1 ? "new paper this week" : "new papers this week" },
-    title: v.title,
-    lines: [hey(o.name, "These went up this week for the courses you've saved or uploaded from. Free to read, as always.")],
-    rowsHead: ["Course", "New papers"], rows: o.rows,
-    cta: { label: "Open them", url: url("/papers") },
-    note: "Studying something not on this list? Save any paper from that course and it'll show up here next week.",
-    sign: "— Ritesh, who built Rewind",
-    why: "You're getting this because you have a Rewind account. One email a week, and you can stop it any time.",
+    subject: c.subject, preheader: c.preheader, status: "", title: ["", ""], lines: [],
+    chat: {
+      bubbles: [name ? `${name}, ${c.bubbles[0]}` : c.bubbles[0], ...c.bubbles.slice(1)],
+      last: c.last, cta: { label: c.cta, url: url("/papers") }, tail: c.tail,
+    },
+    why: "one message a week, because you have a Rewind account.",
   };
 };
 

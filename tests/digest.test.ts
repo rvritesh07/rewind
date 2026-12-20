@@ -24,33 +24,44 @@ test("the total counts every course, even the ones the email doesn't list", () =
   assert.equal(rows[0][1], "9"); // busiest first
 });
 
-test("one new paper never reads as '1 new papers', whichever day's wording is up", () => {
-  for (let d = 0; d < 14; d++) {
+test("one new paper never reads as '1 papers', whichever week's script is up", () => {
+  for (let d = 0; d < 12; d++) {
     const at = new Date(Date.UTC(2026, 0, 1 + d));
-    const e = weeklyPapers({ name: "Ritesh", total: 1, rows: [["BCA · SKMU", "1"]], top: "BCA · SKMU", at });
-    assert.ok(!/1 (new )?papers\b/.test(`${e.subject} ${e.title.join(" ")} ${e.preheader}`), `plural on day ${d}: ${e.subject}`);
-    assert.equal(e.hero?.caption, "new paper this week");
+    const e = weeklyPapers({ name: "Ritesh", total: 1, rows: [], top: "BCA · SKMU", at });
+    const all = [e.subject, e.preheader, ...(e.chat?.bubbles || []), e.chat?.last || ""].join(" ");
+    assert.ok(!/\b1 papers\b/.test(all), `plural on day ${d}: ${all}`);
   }
 });
 
 test("the email is an update, so unsubscribing stops it", () => {
-  const e = weeklyPapers({ total: 4, rows: [["BCA · SKMU", "4"]], top: null });
+  const e = weeklyPapers({ total: 4, rows: [], top: null });
   assert.equal(e.kind, "update"); // "essential" would keep mailing people who opted out
-  assert.equal(e.hero?.big, "4");
+  assert.ok(e.chat, "the weekly email is the chat shape");
 });
 
-test("the wording changes day to day and comes back round", () => {
-  const sub = (d: number) => weeklyPapers({ total: 9, rows: [], top: "BCA · SKMU", at: new Date(Date.UTC(2026, 0, 1 + d)) }).subject;
-  const week = [0, 1, 2, 3, 4, 5].map(sub);
-  assert.equal(new Set(week).size, 6);  // six days running, six different subject lines
-  assert.equal(sub(6), week[0]);        // then the cycle repeats
+test("a week with no busiest course still reads as a sentence", () => {
+  for (let d = 0; d < 12; d++) {
+    const e = weeklyPapers({ total: 5, rows: [], top: null, at: new Date(Date.UTC(2026, 0, 1 + d)) });
+    for (const b of [...e.chat!.bubbles, e.chat!.last]) {
+      assert.ok(!/\bnull\b|undefined|  |\s,|,\s*\./.test(b), `day ${d} left a hole: ${b}`);
+    }
+  }
 });
 
-test("it renders to HTML and plain text without losing the courses", () => {
-  const e = weeklyPapers({ name: "Ritesh", total: 5, rows: [["BCA · SKMU", "3"], ["BA · RU", "2"]], top: "BCA · SKMU" });
+test("the whole conversation changes week to week, then comes back round", () => {
+  const script = (d: number) => { const e = weeklyPapers({ total: 9, rows: [], top: "BCA · SKMU", at: new Date(Date.UTC(2026, 0, 1 + d)) }); return e.subject + "|" + e.chat!.bubbles.join("|"); };
+  const six = [0, 1, 2, 3, 4, 5].map(script);
+  assert.equal(new Set(six).size, 6);  // six weeks, six different conversations
+  assert.equal(script(6), six[0]);     // then it repeats
+});
+
+test("the name opens the chat and the course is named in it", () => {
+  const e = weeklyPapers({ name: "Ritesh Kumar", total: 9, rows: [], top: "BCA · SKMU", at: new Date(Date.UTC(2026, 0, 1)) });
+  assert.match(e.chat!.bubbles[0], /^Ritesh,/);
+  assert.ok(e.chat!.bubbles.join(" ").includes("BCA · SKMU"));
   const html = renderEmail(e), text = renderText(e);
-  for (const s of ["BCA · SKMU", "BA · RU"]) { assert.ok(html.includes(s), `html missing ${s}`); assert.ok(text.includes(s), `text missing ${s}`); }
-  assert.ok(!html.includes("undefined"));
+  assert.ok(html.includes("BCA · SKMU") && text.includes("BCA · SKMU"));
+  assert.ok(html.includes("Unsubscribe") && !html.includes("undefined"));
 });
 
 test("every notification line says what it is, not just a joke", () => {

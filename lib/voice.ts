@@ -38,6 +38,56 @@ export const MAIL: ((n: number, top: string | null) => { subject: string; prehea
   (n, top) => ({ subject: "Thoda aur syllabus, thoda aur confidence", preheader: `${papers(n)}${top ? ` for ${top}` : ""} on Rewind.`, status: "Your week on Rewind", title: ["Thoda aur syllabus,", "thoda aur confidence."] }),
 ];
 
+/** The weekly email as a conversation. Six scripts, so the same shape never reads the same twice: the subject and
+ *  every bubble change together. Lowercase on purpose — it is a message, not a newsletter. */
+export type Chat = { subject: string; preheader: string; bubbles: string[]; last: string; cta: string; tail: string };
+export const CHATS: ((n: number, top: string | null) => Chat)[] = [
+  (n, top) => ({
+    subject: "your seniors went a bit mad this week",
+    preheader: `${papers(n)} uploaded for your courses.`,
+    bubbles: ["quick one 👋", `your seniors went a bit mad this week — ${papers(n)} uploaded for the courses you follow.`,
+      top ? `${top} got the most. figured you'd want to know before the exam panic 💀` : "figured you'd want to know before the exam panic 💀"],
+    last: "free, like always. no login wall, no ads in your face.", cta: "go have a look →",
+    tail: "sitting on old papers? upload them once — juniors get them forever.",
+  }),
+  (n, top) => ({
+    subject: "you did nothing and still won",
+    preheader: `${papers(n)} showed up for your courses this week.`,
+    bubbles: ["so", `${papers(n)} turned up this week for your courses${top ? `, mostly ${top}` : ""}.`, "you did absolutely nothing and still won. nice."],
+    last: "they're sitting there, free, whenever you want them.", cta: "claim them →",
+    tail: "got papers of your own? one upload and the next batch of juniors is sorted.",
+  }),
+  (n, top) => ({
+    subject: "this is your sign to open rewind",
+    preheader: `${papers(n)} new${top ? ` for ${top}` : ""}.`,
+    bubbles: ["not to be dramatic", `but ${papers(n)} landed this week for the courses you follow${top ? ` — ${top} especially` : ""}.`, "this is your sign 🫵"],
+    last: "no payment, no sign-up wall, nothing. just papers.", cta: "open rewind →",
+    tail: "and if you've got old ones lying around, upload them. takes a minute.",
+  }),
+  (n, top) => ({
+    subject: "chai break? read this instead",
+    preheader: `${papers(n)} new this week${top ? `, mostly ${top}` : ""}.`,
+    bubbles: ["chai break se pehle ek baat ☕", `${papers(n)} went up this week for your courses${top ? `. ${top} got the biggest pile` : ""}.`, "they'll wait. but exams won't."],
+    last: "free to open, as always.", cta: "take a look →",
+    tail: "upload your old papers sometime — someone's junior is counting on it.",
+  }),
+  (n, top) => ({
+    subject: `${papers(n)}, zero rupees`,
+    preheader: "your week on rewind.",
+    bubbles: ["small update", `${papers(n)} added this week across the courses you follow${top ? `, ${top} leading` : ""}.`, "cost to you: zero rupees, as usual 💸"],
+    last: "no ads in the reader either. that's the whole deal.", cta: "go read →",
+    tail: "want to pay it forward? upload a paper you've already finished with.",
+  }),
+  (n, top) => ({
+    subject: "someone uploaded. you benefit.",
+    preheader: `${papers(n)} new for your courses.`,
+    bubbles: ["someone you've never met", `uploaded papers this week, and ${papers(n)} landed in courses you follow${top ? `, ${top} mostly` : ""}.`, "that's the whole app, really 🤝"],
+    last: "free for you, free for whoever comes next.", cta: "see them →",
+    tail: "your turn eventually — one upload keeps the chain going.",
+  }),
+];
+export const chatLine = (n: number, top: string | null, at?: Date) => CHATS[dayIndex(CHATS.length, at)](n, top);
+
 /** Which line today gets. Same for everyone, different every day, and it never repeats inside one cycle. */
 export const dayIndex = (len: number, at: Date = new Date()) =>
   Math.floor((at.getTime() + 5.5 * 3600_000) / 86400_000) % len; // IST days, so the line changes at midnight in India
