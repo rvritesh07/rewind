@@ -42,6 +42,7 @@ export default function Notify() {
   const [hist, setHist] = useState<Ann[] | null>(null);
   const [pic, setPic] = useState<{ path: string; src: string; kb: number } | null>(null); const [picBusy, setPicBusy] = useState(false);
   const [mine, setMine] = useState<"unknown" | "on" | "off" | "blocked" | "unsupported">("unknown"); // this device
+  const [dig, setDig] = useState<{ ok: boolean; text: string } | null>(null); // the daily/weekly test's plain-words result
 
   const body = useMemo(() => bodies.find((b) => bodyLabel(b) === bq || b.name === bq) || null, [bodies, bq]);
   useEffect(() => { // is this device getting notifications? (needed for tests)
@@ -111,6 +112,25 @@ export default function Notify() {
           {mine === "off" && <button className="btn btn-sm" onClick={async () => setMine((await askAndSubscribe(token).catch(() => false)) ? "on" : Notification.permission === "denied" ? "blocked" : "off")}>Turn on for this device</button>}
         </p>
       )}
+      {/* Rewind's own daily notification and weekly email: one button to send both to yourself and see what came back */}
+      <p className={`nf-note${dig ? (dig.ok ? " ok" : " bad") : ""}`} style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <span>{dig ? dig.text : "Rewind's own messages: the daily notification and the weekly email."}</span>
+        <button className="btn btn-sm" disabled={busy === "digest"} onClick={async () => {
+          setBusy("digest"); setDig(null);
+          try {
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ test: true, email: true }) });
+            const j = await r.json() as { you?: { phones?: number; unsubscribed?: boolean; mailWorking?: boolean }; push?: { reached?: number; noSub?: number }; email?: { sent?: number; outcomes?: Record<string, number> }; error?: string };
+            if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
+            const p = j.you?.phones ? (j.push?.reached ? "Notification sent." : "Notification couldn't be delivered to this account's phones.") : "No notification: this account has no device signed up (use “Turn on for this device” above).";
+            const out = j.email?.outcomes || {}; const why = Object.keys(out)[0];
+            const m = j.email?.sent ? "Email sent — check Promotions and Spam too." : why === "suppressed" ? "Email blocked: this address is on the mail service's suppression list (an earlier bounce or spam report)."
+              : why === "opted-out" ? "Email blocked: this address is unsubscribed." : why === "mail-not-set-up" ? "Email not sent: sending isn't configured on this deployment."
+              : why ? `Email not sent: ${why}.` : "Email not sent.";
+            setDig({ ok: Boolean(j.push?.reached || j.email?.sent), text: `${p} ${m}` });
+          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
+          finally { setBusy(""); }
+        }}>{busy === "digest" ? "Sending…" : "Send today's to me"}</button>
+      </p>
       <div className="nf-grid">
         <div className="nf-form">
           <div className="field"><label>Who gets it</label>
