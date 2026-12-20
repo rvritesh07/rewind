@@ -218,8 +218,11 @@ export async function runCrawl(sb: Db, opts: RunOptions = {}): Promise<RunSummar
     try { const f = await fixMissingFigures(sb, { limit: 8, deadline, log }); if (f.fixed || f.pulled) sum.notes.push(`Diagrams: ${f.fixed} paper(s) fixed, ${f.pulled} taken offline until checked`); }
     catch (e) { sum.notes.push(`Diagram backfill: ${(e as Error).message}`); }
   }
+  // 60 a run left 22,000 papers needing a year to clear. Re-checking is cheap — no page is fetched, the rows are
+  // already here — and nothing is published unless the classifier is confident AND the source allows it, so a wrong
+  // rule still stops at the Inbox rather than going live.
   if (Date.now() < deadline - 3000) {
-    try { const r = await recheckReview(sb, { sourceId: opts.sourceId, limit: 60, log }); if (r.published) { sum.published += r.published; sum.notes.push(`${r.published} paper(s) from the Inbox filed by the latest rules`); } }
+    try { const r = await recheckReview(sb, { sourceId: opts.sourceId, limit: 500, log }); if (r.published) { sum.published += r.published; sum.notes.push(`${r.published} paper(s) from the Inbox filed by the latest rules`); } }
     catch (e) { sum.notes.push(`Inbox re-check: ${(e as Error).message}`); }
   }
   if (aiOut) sum.notes.push("AI usage limit reached — papers with a text layer were still read; scanned ones stay queued and continue when the limit resets");
