@@ -69,6 +69,8 @@ export function currentUser() { return userId; }
 export async function toggleSaved(id: string) {
   const cur = readSaved(); const on = cur.includes(id); edits++;
   writeSaved(on ? cur.filter((x) => x !== id) : [id, ...cur]);
+  // just kept a paper: a moment they want to hear about this subject again (PushPrompt decides whether to ask)
+  if (!on) import("./push").then((m) => m.offerNotify("saved")).catch(() => {});
   const sb = client; if (!userId) return;
   const res = await api({ id, on: !on });
   if (!res || res.error) { const p = readPend(); p[id] = !on; writePend(p); } // kept on the phone; sent to the account on the next pull

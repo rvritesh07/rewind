@@ -100,4 +100,4 @@ export function hiddenHow(hi: boolean): string {
 /** Ask the app-wide card (components/PushPrompt) to run the switch-on flow, e.g. from Menu. */
 export const openNotify = () => window.dispatchEvent(new Event("rw-notify"));
 /** Offer notifications for a reason the student just gave us (a paper they asked for), unless they're on or blocked. */
-export const offerNotify = (why: "request") => window.dispatchEvent(new CustomEvent("rw-offer", { detail: why }));
+export const offerNotify = (why: "request" | "saved") => window.dispatchEvent(new CustomEvent("rw-offer", { detail: why }));
