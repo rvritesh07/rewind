@@ -50,6 +50,7 @@ type Source = {
   follow_pattern: string | null; max_pages: number; program_rules: Rule[]; variant_rules: Rule[]; default_variant: string; default_language: string;
   auto_publish: boolean; auto_create_subjects: boolean; min_year: number | null; enabled: boolean; mode: "file" | "rebuild"; last_run_at?: string | null; last_status?: string | null; ignore_robots?: boolean; permission_note?: string | null;
   row_selector?: string | null; label_selector?: string | null; heading_selector?: string | null; include_pattern?: string | null; subject_rules?: Rule[]; adapter?: string | null;
+  rewrite_from?: string | null; rewrite_to?: string | null;
 };
 type TestRow = { url: string; link_text: string; heading: string; program: string | null; subject: string | null; new_subject: boolean; year: number | null; variant: string; confident: boolean; reason: string };
 type TestOut = { note: string; pages: string[]; links: TestRow[]; download?: string };
@@ -116,7 +117,7 @@ export function Sources() {
 
   const save = async () => {
     if (!edit) return; setMsg(null);
-    try { new RegExp(edit.link_pattern); if (edit.exclude_pattern) new RegExp(edit.exclude_pattern); if (edit.follow_pattern) new RegExp(edit.follow_pattern); edit.program_rules.forEach((r) => new RegExp(r.match)); edit.variant_rules.forEach((r) => new RegExp(r.match)); (edit.subject_rules || []).forEach((r) => new RegExp(r.match)); if (edit.include_pattern) new RegExp(edit.include_pattern); }
+    try { new RegExp(edit.link_pattern); if (edit.exclude_pattern) new RegExp(edit.exclude_pattern); if (edit.follow_pattern) new RegExp(edit.follow_pattern); edit.program_rules.forEach((r) => new RegExp(r.match)); edit.variant_rules.forEach((r) => new RegExp(r.match)); (edit.subject_rules || []).forEach((r) => new RegExp(r.match)); if (edit.include_pattern) new RegExp(edit.include_pattern); if (edit.rewrite_from) new RegExp(edit.rewrite_from); }
     catch (e) { setMsg({ ok: false, t: `Pattern error: ${(e as Error).message}` }); return; }
     const { id, last_run_at, last_status, ...row } = edit; void last_run_at; void last_status;
     const { error } = id ? await db.from("crawl_sources").update(row).eq("id", id) : await db.from("crawl_sources").insert(row);
@@ -258,6 +259,9 @@ export function Sources() {
           <div className="field"><label>Exam name inside the row (CSS, optional)</label><input className="input" value={edit.heading_selector || ""} onChange={(e) => set({ heading_selector: e.target.value || null })} placeholder="e.g. .release-meta" /></div>
           <div className="field"><label>Site reader</label><div className="select"><select value={edit.adapter || ""} onChange={(e) => set({ adapter: e.target.value || null })}><option value="">Plain links on the page</option><option value="jpsc">JPSC exam form</option><option value="bpsc">BPSC question booklets</option></select></div></div>
           <div className="field full"><label>Follow sub-pages matching (optional)</label><input className="input" value={edit.follow_pattern || ""} onChange={(e) => set({ follow_pattern: e.target.value || null })} placeholder="e.g. [?&]page=\d+" /></div>
+          {/* a site that links a page per paper whose PDF sits at a predictable address: the link is rewritten, so the paper page is never fetched */}
+          <div className="field"><label>Rewrite the paper address (optional)</label><input className="input" value={edit.rewrite_from || ""} onChange={(e) => set({ rewrite_from: e.target.value || null })} placeholder="e.g. (/papers/[^?]+)\.html$" /></div>
+          <div className="field"><label>…to</label><input className="input" value={edit.rewrite_to || ""} onChange={(e) => set({ rewrite_to: e.target.value || null })} placeholder="e.g. $1.pdf" /></div>
           <label className="check"><input type="checkbox" checked={edit.auto_publish} onChange={(e) => set({ auto_publish: e.target.checked })} /> Publish confident matches automatically</label>
           <label className="check"><input type="checkbox" checked={edit.auto_create_subjects} onChange={(e) => set({ auto_create_subjects: e.target.checked })} /> Create new subjects when the name is clear</label>
           <label className="check"><input type="checkbox" checked={edit.enabled} onChange={(e) => set({ enabled: e.target.checked })} /> Enabled</label>
