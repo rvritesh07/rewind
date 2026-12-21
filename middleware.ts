@@ -44,4 +44,6 @@ export async function middleware(req: NextRequest) {
 }
 
 // Not run for static files (pictures, fonts, scripts) or the outage check: each run spends the server's CPU allowance.
-export const config = { matcher: ["/((?!_next/static|_next/image|icons/|sky/|favicon|sw.js|manifest.webmanifest|offline.html|api/status|.*\\.(?:png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|css|js|map|webmanifest)$).*)"] };
+// .well-known is left alone: Google's Digital Asset Links checker (what stops the Android app showing a browser bar)
+// fetches assetlinks.json with no browser user agent, which the tool check below would turn away.
+export const config = { matcher: ["/((?!_next/static|_next/image|icons/|sky/|\\.well-known/|favicon|sw.js|manifest.webmanifest|offline.html|api/status|.*\\.(?:png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|css|js|map|webmanifest)$).*)"] };
