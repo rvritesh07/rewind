@@ -11,6 +11,15 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: var(--surface) }
 a { color: inherit }
+/* Installed (the Android app, or Add to Home Screen): the small things that otherwise read as "this is a website".
+   Scoped to standalone on purpose — in a browser tab, rubber-band scrolling and text selection are what people expect. */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none }           /* no rubber-band bounce or blue glow at the ends */
+  body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none } /* no grey flash, no long-press menu on our own chrome */
+  /* only the furniture resists selection; paper text, questions and anything a student copies stay selectable */
+  button, nav, label, summary, [role="button"], [role="tab"], .tab, .tabbar, .chip, .pill { user-select: none; -webkit-user-select: none }
+  button:active, [role="button"]:active, a.btn:active, .tab:active { opacity: .7; transition: opacity .05s } /* a press you can feel */
+}
 h1, h2, h3 { font-family: var(--f-head); font-weight: 700; line-height: 1.1; margin: 0; letter-spacing: -.01em; text-wrap: balance }
 p { margin: 0 }
 button, input, select { font: inherit; color: inherit }
