@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.rewindpyq.app",
+      "sha256_cert_fingerprints": [
+        "6E:5D:DC:A0:65:8D:C1:26:F3:7C:78:84:D3:C4:A3:34:30:1E:73:98:D2:DC:E8:1D:46:47:5C:1F:9B:DD:AF:DE"
+      ]
+    }
+  }
+]
