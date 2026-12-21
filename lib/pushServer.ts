@@ -190,7 +190,7 @@ export async function dailyPicks(hours = 26, only?: string): Promise<DailyPick[]
      )
      SELECT ?1 user_id, g.name program, COALESCE(b.short_name, b.name) body, COUNT(*) n
      FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
-     WHERE p.published AND p.created_at >= ?2 AND g.id IN (SELECT program_id FROM mine) GROUP BY g.id ORDER BY n DESC`,
+     WHERE p.published AND datetime(p.created_at) >= datetime(?2) AND g.id IN (SELECT program_id FROM mine) GROUP BY g.id ORDER BY n DESC`,
     [only, since],
   );
   return d1All<DailyPick>(
@@ -203,7 +203,7 @@ export async function dailyPicks(hours = 26, only?: string): Promise<DailyPick[]
      ), fresh AS (
        SELECT g.id program_id, g.name program, COALESCE(b.short_name, b.name) body, COUNT(*) n
        FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
-       WHERE p.published AND p.created_at >= ? GROUP BY g.id
+       WHERE p.published AND datetime(p.created_at) >= datetime(?) GROUP BY g.id
      )
      SELECT m.user_id, f.program, f.body, f.n FROM mine m JOIN fresh f ON f.program_id = m.program_id
      ORDER BY m.user_id, f.n DESC`,

@@ -130,6 +130,19 @@ export default function Notify() {
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "digest" ? "Sending…" : "Send today's to me"}</button>
+        <button className="btn btn-sm" disabled={busy === "dry"} title="Counts who today's notification would reach. Sends nothing." onClick={async () => {
+          setBusy("dry"); setDig(null);
+          try {
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ dryRun: true }) });
+            const j = await r.json() as { wouldGetNotified?: number; wouldGetEmail?: number; coursesWithNewPapersToday?: number; examples?: string[]; error?: string };
+            if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
+            const n = j.wouldGetNotified ?? 0;
+            setDig({ ok: n > 0, text: n === 0
+              ? `Nobody today: ${j.coursesWithNewPapersToday ?? 0} courses got new papers, none of them followed by a student with notifications on. ${j.wouldGetEmail ?? 0} would get the weekly email.`
+              : `Today's notification would reach ${n} student${n === 1 ? "" : "s"} (${j.examples?.join(", ")}). Weekly email: ${j.wouldGetEmail ?? 0}.` });
+          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
+          finally { setBusy(""); }
+        }}>{busy === "dry" ? "Checking…" : "Who would get today's?"}</button>
       </p>
       <div className="nf-grid">
         <div className="nf-form">

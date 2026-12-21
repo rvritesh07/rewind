@@ -11,7 +11,7 @@ import { who } from "@/lib/whoServer";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean };
+  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean; dryRun?: boolean };
   const cron = await isSyncKey(req.headers.get("x-sync-key"));
   const w = cron ? null : await who(req, true);
   if (!cron && w?.role !== "owner" && w?.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -30,6 +30,16 @@ export async function POST(req: Request) {
         unsubscribed: u?.email ? await optedOut(u.email) : null,
         mailWorking: mailOn(),
       };
+    }
+    // "who would get one today?" — counts only, sends nothing: the way to tell a broken run from a genuinely quiet day
+    if (body.dryRun) {
+      const { dailyPicks } = await import("@/lib/pushServer"); const { weekPicks } = await import("@/lib/digest");
+      const picks = await dailyPicks(); const week = await weekPicks();
+      out.wouldGetNotified = new Set(picks.map((x) => x.user_id)).size;
+      out.wouldGetEmail = new Set(week.map((x) => x.user_id)).size;
+      out.coursesWithNewPapersToday = new Set(picks.map((x) => `${x.program} · ${x.body}`)).size;
+      out.examples = picks.slice(0, 5).map((x) => `${x.program} · ${x.body}: ${x.n}`);
+      return NextResponse.json(out);
     }
     if (body.push !== false) out.push = await dailyPush(only);
     if (body.email) out.email = await weeklyEmail(7, only);
