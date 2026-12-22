@@ -20,7 +20,7 @@
 .rv-gatebox { padding: 28px 0 8px; max-width: 380px; margin: 0 auto }
 
 /* the download sheet: rises from the bottom on phones, a card in the middle on computers */
-.rg-wrap { position: fixed; inset: 0; z-index: 120; background: rgba(10,16,40,.36); display: flex; align-items: flex-end; justify-content: center; animation: rg-fade .2s ease-out }
+.rg-wrap { position: fixed; inset: 0; z-index: 120; background: rgba(22,24,29,.42); display: flex; align-items: flex-end; justify-content: center; animation: rg-fade .2s ease-out }
 @keyframes rg-fade { from { opacity: 0 } }
 .rg-sheet { position: relative; width: 100%; max-width: 440px; background: var(--surface); border-radius: 24px 24px 0 0; padding: 26px 18px calc(18px + env(safe-area-inset-bottom, 0px));
   box-shadow: 0 -10px 40px -20px rgba(8,14,32,.45); animation: rg-up .38s cubic-bezier(.32,.72,0,1) }

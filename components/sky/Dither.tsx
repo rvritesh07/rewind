@@ -26,7 +26,11 @@ export default function Dither({ base = 0.06, bloom = 0.62, bx = 0.5, by = 1.02,
       }
     };
     const ro = new ResizeObserver(draw); ro.observe(box);
-    return () => ro.disconnect();
+    // a phone short of memory can drop the canvas (often after the app was in the background): Chrome then paints it white
+    // with a sad face over the whole panel. Hide it until it can be drawn again; the panel's own colour stays.
+    const lost = () => { cv.style.visibility = "hidden"; }, back = () => { draw(); cv.style.visibility = ""; };
+    cv.addEventListener("contextlost", lost); cv.addEventListener("contextrestored", back);
+    return () => { ro.disconnect(); cv.removeEventListener("contextlost", lost); cv.removeEventListener("contextrestored", back); };
   }, [base, bloom, bx, by, sx, sy]);
   return <canvas ref={ref} className="rw-dither" aria-hidden="true" />;
 }

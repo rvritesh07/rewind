@@ -262,10 +262,10 @@ html[data-ui="sky"] .nav-badge { background: var(--sun); color: #0E2240 }
 @keyframes sboxSpin { to { transform: rotate(360deg) } }
 @media (max-width: 760px) { .sbox.ok { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) } }
 html[data-theme="dark"] .sbox.busy { background: rgba(10, 14, 22, .55) }
-html[data-theme="dark"] .sbox.busy .sbox-card { background: #1b2230; color: #f2f2f2; border-color: rgba(255, 255, 255, .08) }
+html[data-theme="dark"] .sbox.busy .sbox-card { background: var(--raised); color: var(--ink); border-color: var(--line-2) }
 html[data-theme="dark"] .sbox.busy i { border-color: rgba(255, 255, 255, .2); border-top-color: #fff }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .sbox.busy { background: rgba(10, 14, 22, .55) }
-  html:not([data-theme="light"]) .sbox.busy .sbox-card { background: #1b2230; color: #f2f2f2; border-color: rgba(255, 255, 255, .08) }
+  html:not([data-theme="light"]) .sbox.busy .sbox-card { background: var(--raised); color: var(--ink); border-color: var(--line-2) }
   html:not([data-theme="light"]) .sbox.busy i { border-color: rgba(255, 255, 255, .2); border-top-color: #fff } }
 @media (prefers-reduced-motion: reduce) { .sbox.busy .sbox-card { transform: none } .sbox.busy i { animation-duration: 2s } }
 

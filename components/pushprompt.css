@@ -18,7 +18,7 @@
 
 /* The Home Screen offer is the one card that stops everything: it sits in the middle behind a dimmer, and only its
    own two buttons close it. Everything else still drops in from the top. */
-.pp-scrim { position: fixed; inset: 0; z-index: 204; background: rgba(14, 26, 58, .5); backdrop-filter: blur(2px); animation: pp-fade .3s ease }
+.pp-scrim { position: fixed; inset: 0; z-index: 204; background: rgba(22, 24, 29, .5); backdrop-filter: blur(2px); animation: pp-fade .3s ease }
 @keyframes pp-fade { from { opacity: 0 } }
 .pp.pp-mid { top: 50%; left: 50%; width: min(88vw, 360px); grid-template-columns: 1fr; justify-items: center; text-align: center;
   padding: 24px 20px 16px; gap: 10px; transform: translate(-50%, -50%); animation: pp-pop .34s cubic-bezier(.2, 1.15, .3, 1) }

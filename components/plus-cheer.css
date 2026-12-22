@@ -1,5 +1,5 @@
 /* "You're on Plus" celebration: SVG confetti bursting from the badge, then a light rain; the badge pops and its tick draws */
-.pc { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 20px; background: rgb(8 14 34 / .55); backdrop-filter: blur(3px); animation: pc-fade .25s ease both }
+.pc { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 20px; background: rgb(22 24 29 / .55); backdrop-filter: blur(3px); animation: pc-fade .25s ease both }
 .pc-fx { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden }
 .pc-bit { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; opacity: 0; animation: pc-fly var(--t) cubic-bezier(.15, .7, .35, 1) var(--d) both }
 @keyframes pc-fly {

@@ -5,7 +5,7 @@
 /* ---- the mark ---- */
 .rv-mark { display: block; flex: none; overflow: visible }
 .rv-mark .rv-tile { fill: #F7F8FB; stroke: rgba(30,79,216,.16); stroke-width: 1 }
-:root[data-theme="dark"] .rv-mark .rv-tile { fill: #1A2440; stroke: rgba(255,255,255,.12) }
+:root[data-theme="dark"] .rv-mark .rv-tile { fill: #24262B; stroke: rgba(255,255,255,.12) }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rv-mark .rv-tile { fill: #1A2440; stroke: rgba(255,255,255,.12) } }
 /* working: each comet glows in turn, going round backwards — nothing spins */
 .rv-think .rv-swirl ellipse { animation: rvglow 1.5s ease-in-out infinite }

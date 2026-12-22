@@ -847,7 +847,7 @@ html[data-theme="dark"] .ac-pg .ac-st.on { color: #FFD43B; background: color-mix
    of brand yellow — both shouted on a page that is otherwise cream, white cards and hairlines.) */
 .ac-pg .ac-hero { border-radius: 14px; overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--line) }
 .ac-pg .ac-top { display: flex; align-items: center; gap: 14px; padding: 16px }
-.ac-pg .ac-hero .ac-av { flex: none; width: 56px; height: 56px; background: var(--brand); color: #fff; font: 600 22px var(--f-body); box-shadow: none }
+.ac-pg .ac-hero .ac-av { flex: none; width: 56px; height: 56px; background: var(--brand); color: var(--brand-ink); font: 600 22px var(--f-body); box-shadow: none }
 .ac-pg .ac-hero .ac-av.plus { padding: 3px; border: 2px solid transparent; color: var(--ink); background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box }
 .ac-pg .ac-hero .ac-av.plus img { border-radius: 999px }
 .ac-pg .ac-hero .ac-id { flex: 1; min-width: 0 }
@@ -994,7 +994,7 @@ html[data-theme="dark"] .lbx-stats .lbx-reset span { color: var(--ink-2) }
 .lbx-step { width: 100%; margin-top: 14px; display: grid; place-items: start center; padding-top: 12px; border-radius: 12px 12px 0 0; background: var(--surface-2); font: 700 22px var(--f-body); color: var(--ink-3) }
 .lbx-pod .p1 .lbx-step { height: 112px; background: #FFD43B; color: #16181D }
 .lbx-pod .p2 .lbx-step { height: 80px } .lbx-pod .p3 .lbx-step { height: 58px }
-.lbx-pod .open .lbx-step { background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, transparent 8px 16px); color: var(--line-2) }
+.lbx-pod .open .lbx-step { background: repeating-linear-gradient(135deg, var(--surface-2) 0 8px, transparent 8px 16px); color: var(--ink-3) }
 .lbx-track { list-style: none; margin: 20px 0 0; padding: 28px 16px 24px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 16px; background: var(--surface) }
 .lbx-track li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center }
 .lbx-track li + li::before { content: ""; position: absolute; top: 23px; left: calc(-50% + 34px); right: calc(50% + 34px); border-top: 2px dashed var(--line-2) }
@@ -1025,3 +1025,26 @@ html[data-ui="sky"] .rw-aside .lb-me-bar span { background: #FFD43B }
 .ts-blocked { display: grid; gap: 10px; justify-items: center; text-align: center }
 .vf-card .ts-box.ts-blocked { flex-direction: column; align-items: center }
 .ts-blocked p, .hg .ts-blocked p { margin: 0; font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--ink-2) }
+
+/* ===== dark look: what the redesign's charcoal had not reached (audit, 22 Dec 2026). Every page and pop-up was opened in
+   the dark look and measured; anything here was a light-only colour left on a dark card. New pieces should use the tokens
+   (--danger, --ok, --sun-tint…) and then need no line here. ===== */
+html[data-ui="sky"][data-theme="dark"] { --danger: #FF8A80; --danger-soft: #3A1B1B }
+html[data-theme="dark"] ::placeholder { color: var(--ink-3); opacity: 1 }
+html[data-theme="dark"] :is(.btn-danger:not(.btn-primary), .up-link.danger, .s-error .up-msg, .up-place-err, .up-f > span i, .ac-danger summary, .rv-att.err small, .st-ban) { color: var(--danger) }
+html[data-ui][data-theme="dark"] .adm .btn-danger:not(.btn-primary) { color: var(--danger) }
+html[data-theme="dark"] :is(.up-file, .up-tags i.er, .up-badge.er, .ac-msg.err, .ii-err, .nf-note.bad) { background: var(--danger-soft); color: var(--danger) }
+html[data-theme="dark"] :is(.ii-done.ok, .nf-note.ok) { background: var(--ok-soft); color: var(--ok) }
+html[data-theme="dark"] .vf-ok { color: var(--ok) !important } html[data-theme="dark"] .vf-bad { color: var(--danger) !important }
+html[data-theme="dark"] .nf-warn, html[data-theme="dark"] .si-meter.lv2 small { color: var(--mem) }
+html[data-theme="dark"] .si-ferr::before { color: #16181D }
+html[data-theme="dark"] .lb-me-rank small { color: var(--ink-2) }
+html[data-theme="dark"] .up-muted { color: var(--ink-2) }
+html[data-theme="dark"] :is(.plan-tag:not(.on, .ghost), .info .gd-preview) { background: var(--sun-tint); color: var(--sun-ink) }
+html[data-theme="dark"] .pact .btn.icon[aria-pressed="true"] { color: var(--sun) } /* the saved mark in the phone's paper bar was black on black */
+html[data-theme="dark"] .rw-pc-x, html[data-theme="dark"] .rw-pc-x:hover { background: var(--surface-2); color: var(--ink) }
+html[data-theme="dark"] .pv-n { background: rgba(22, 24, 29, .8) }
+html[data-theme="dark"] .nf-phone { background: var(--surface-2) }
+html[data-theme="dark"] .si-side .logo-mark, html[data-theme="dark"] .si-side { --ink: #16181D } /* the yellow side keeps its ink */
+/* scanned pages are white paper: a little dimmer, so they don't glare out of a dark page (the full-screen reader stays as it is) */
+@media screen { html[data-theme="dark"] :is(.pc-thumb, .rw-pc-pic, .pr-th, .pv-page, .pdoc) { filter: brightness(.88) } html[data-theme="dark"] .pr-wide img { filter: none } }

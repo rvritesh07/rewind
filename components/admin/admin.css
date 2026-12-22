@@ -26,7 +26,7 @@ html[data-ui] .adm .admin-nav button > span:first-of-type { flex: 1; min-width: 
 @media (hover: hover) { html[data-ui] .adm .admin-nav button:hover { background: var(--surface-2); color: var(--ink) } }
 html[data-ui] .adm .admin-nav button[aria-current="page"] { background: var(--sun); border: 0; color: #16181D; font-weight: 600 }
 html[data-ui] .adm .admin-nav button[aria-current="page"] svg { color: #16181D }
-.an-n { font: 600 12.5px var(--f-body); font-variant-numeric: tabular-nums; color: var(--ink) }
+.an-n { font: 600 12.5px var(--f-body); font-variant-numeric: tabular-nums; color: var(--ink) } [aria-current="page"] > .an-n { color: inherit }
 .adm-foot { display: grid; justify-items: start; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line) }
 html[data-ui] .adm .adm-foot .btn { height: 34px; padding: 0 10px; color: var(--ink-2); font-weight: 500 }
 

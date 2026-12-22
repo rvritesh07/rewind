@@ -32,8 +32,6 @@
 .sky-ask {margin-top:16px;border:1px solid var(--sk-line);border-radius:16px;background:var(--sk-card);padding:8px 8px 8px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .sky-ask input {min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--sk-ink);padding:8px 0}
 .sky-ask button {width:42px;height:42px;border-radius:12px;border:0;background:#0e1a2c;color:#fff;display:grid;place-items:center;cursor:pointer}
-:root[data-theme="dark"] .sky-home .sky-ask button {background:#e9eef8;color:#0e1a2c}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sky-home .sky-ask button {background:#e9eef8;color:#0e1a2c}}
 .sky-quick {display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .sky-quick a {display:inline-flex;align-items:center;gap:5px;max-width:240px;white-space:nowrap;font:500 13px Inter,sans-serif;color:var(--sk-ink);text-decoration:none;padding:7px 12px;border-radius:999px;background:var(--sk-chip);border:1px solid var(--sk-line)}
 .sky-quick a span {min-width:0;overflow:hidden;text-overflow:ellipsis}

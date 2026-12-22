@@ -19,7 +19,7 @@ export function applyLook() {
   d.dataset.theme = look === "night" ? "dark" : "light";
   if (pick) delete d.dataset.auto; else d.dataset.auto = "1";
   const changed = d.dataset.sky !== look; d.dataset.sky = look;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", look === "night" ? "#0D1224" : "#EAF4FE"));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", look === "night" ? "#111214" : "#EAF4FE"));
   if (changed) window.dispatchEvent(new Event("rw-sky"));
 }
 

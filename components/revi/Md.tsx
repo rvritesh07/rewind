@@ -53,7 +53,7 @@ function Diagram({ code }: { code: string }) {
     let live = true;
     (async () => {
       const mermaid = (await import("mermaid")).default;
-      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral", fontFamily: "inherit" });
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: document.documentElement.dataset.theme === "dark" ? "dark" : "neutral", fontFamily: "inherit" });
       const r = await mermaid.render(`rv${id}`, code);
       drawn.set(code, r.svg);
       if (live) setSvg(r.svg);
