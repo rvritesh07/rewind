@@ -152,6 +152,25 @@ export default function Notify() {
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "all" ? "Sending…" : "Send one to everyone now"}</button>
+        <button className="btn btn-sm" disabled={busy === "mail"} onClick={async () => {
+          const ask = async (b: object) => { const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); return j; };
+          setBusy("mail"); setDig(null); let sent = 0;
+          try {
+            const n = (await ask({ dryRun: true })).wouldGetEmail as number;
+            if (!n) { setDig({ ok: true, text: "Everyone has already been emailed today." }); return; }
+            if (!window.confirm(`Email ${n} account${n === 1 ? "" : "s"} now? This can't be undone.`)) return;
+            const why: Record<string, number> = {}; let more = true;
+            while (more) {
+              const e = (await ask({ mailAll: true })).email as { sent?: number; outcomes?: Record<string, number>; more?: boolean; error?: string };
+              sent += e.sent || 0; for (const [k, v] of Object.entries(e.outcomes || {})) if (k !== "sent") why[k] = (why[k] || 0) + v;
+              if (e.error && !Object.keys(why).length) why[e.error] = 1;
+              more = !!e.more && !e.error; setDig({ ok: true, text: `Sending… ${sent} of ${n} so far. Keep this page open.` });
+            }
+            const bad = Object.entries(why).map(([k, v]) => `${v} × ${k}`).join(", ");
+            setDig({ ok: sent > 0, text: `Emailed ${sent} of ${n} accounts.${bad ? ` Not sent: ${bad}. Tap again to retry the failed ones.` : ""}` });
+          } catch (e) { setDig({ ok: false, text: `Stopped after ${sent}: ${(e as Error).message}. Tap again to carry on; nobody gets it twice.` }); }
+          finally { setBusy(""); }
+        }}>{busy === "mail" ? "Emailing…" : "Email everyone now"}</button>
       </p>
       <div className="nf-grid">
         <div className="nf-form">

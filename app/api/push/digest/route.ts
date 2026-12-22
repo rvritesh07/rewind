@@ -11,7 +11,7 @@ import { who } from "@/lib/whoServer";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean; dryRun?: boolean; all?: boolean };
+  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean; dryRun?: boolean; all?: boolean; mailAll?: boolean };
   const cron = await isSyncKey(req.headers.get("x-sync-key"));
   const w = cron ? null : await who(req, true);
   if (!cron && w?.role !== "owner" && w?.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -41,6 +41,8 @@ export async function POST(req: Request) {
     }
     // one more notification to everyone with them on, now ("all" is only ever sent after the admin confirms)
     if (body.all) return NextResponse.json({ push: await dailyPush(undefined, true) });
+    // this week's email to every account, now: up to 200 a call ("more" says to call again), never twice to one person in a day
+    if (body.mailAll) return NextResponse.json({ email: await weeklyEmail() });
     if (!only) return NextResponse.json({ error: "Say test, dryRun or all" }, { status: 400 });
     if (body.push !== false) out.push = await dailyPush(only);
     if (body.email) out.email = await weeklyEmail(only);

@@ -45,3 +45,8 @@ test("a blocked or failed run is tried again, tells Ritesh once, and stops at si
     assert.deepEqual([n, told, f.last().ok], [6, 1, false]);
   }
 });
+test("a long email list goes out over as many runs as it needs, without an alert", async () => {
+  const f = fake(); let n = 0, told = 0;
+  for (let m = 0; m < 60; m += 5) await daily(f.db, () => { n++; return reply({ push: { students: 0, reached: 0 }, email: { more: n < 9 } })(); }, at(12, m), async () => { told++; });
+  assert.deepEqual([n, told, f.last().ok], [9, 0, true]);
+});

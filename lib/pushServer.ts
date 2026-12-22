@@ -149,7 +149,7 @@ export async function sendAnnouncement(id: string) {
     let allowed = users;
     if (!test && users.length) {
       const since = new Date(Date.now() - DAY).toISOString(); const recent = new Set<string>();
-      for (let i = 0; i < users.length; i += 90) (await d1All<{ user_id: string }>(`SELECT user_id FROM announcement_log WHERE user_id IN (${marks(users.slice(i, i + 90))}) AND datetime(sent_at) >= datetime(?)`, [...users.slice(i, i + 90), since])).forEach((r) => recent.add(r.user_id));
+      for (let i = 0; i < users.length; i += 90) (await d1All<{ user_id: string }>(`SELECT user_id FROM announcement_log WHERE user_id IN (${marks(users.slice(i, i + 90))}) AND datetime(sent_at) >= datetime(?) AND announcement_id NOT LIKE 'weekly-%'`, [...users.slice(i, i + 90), since])).forEach((r) => recent.add(r.user_id));
       allowed = users.filter((u) => !recent.has(u));
     }
     const subs: Sub[] = [];
@@ -173,11 +173,11 @@ export async function sendAnnouncement(id: string) {
 
 // ---- the daily notification (lib/digest.ts runs it once a day): one line from lib/voice to every student with
 // notifications on. It shares announcement_log with the admin's own announcements, so "one a day" counts both — nobody
-// gets two in 20 hours, and a second run the same day only reaches the ones the first missed.
+// gets two in 20 hours (an email, 'weekly-…' in the same log, is not a notification) — and a second run the same day only reaches the ones the first missed.
 /** Every phone today's notification goes to. `only`: one account, for an admin's test (it ignores the one-a-day rule). */
 export const dailySubs = (only?: string) => only
   ? d1All<Sub>("SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id = ?", [only])
-  : d1All<Sub>("SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id NOT IN (SELECT user_id FROM announcement_log WHERE sent_at >= ?)", [new Date(Date.now() - DAY).toISOString()]);
+  : d1All<Sub>("SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id NOT IN (SELECT user_id FROM announcement_log WHERE sent_at >= ? AND announcement_id NOT LIKE 'weekly-%')", [new Date(Date.now() - DAY).toISOString()]);
 
 /** `extra`: an admin's one more to everyone, right now. It has another day's line, and isn't counted, so tomorrow's still goes. */
 export async function dailyPush(only?: string, extra = false) {

@@ -14,8 +14,8 @@ export async function daily(db: Db, call: () => Promise<Response>, at = new Date
   const last = row ? (JSON.parse(row.v) as LastRun) : null;
   const tries = last?.day === day ? last.tries : 0;
   if ((last?.day === day && last.ok) || tries >= 6) return;
-  const save = (ok: boolean, result: string) => db.prepare("INSERT INTO d1_meta (k, v) VALUES ('digest', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v")
-    .bind(JSON.stringify({ day, at: at.toISOString(), tries: tries + 1, ok, result: result.slice(0, 600) } satisfies LastRun)).run();
+  const save = (ok: boolean, result: string, n = tries + 1) => db.prepare("INSERT INTO d1_meta (k, v) VALUES ('digest', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v")
+    .bind(JSON.stringify({ day, at: at.toISOString(), tries: n, ok, result: result.slice(0, 600) } satisfies LastRun)).run();
   await save(false, "started, no answer yet"); // counted before it runs, so a crash can't make it try all evening
   let ok = false, more = false, result = "";
   try {
@@ -24,6 +24,6 @@ export async function daily(db: Db, call: () => Promise<Response>, at = new Date
     more = !!j.email?.more; // a long list goes out over several runs
     ok = r.ok && !more && typeof j.push?.students === "number" && !j.push.error && !j.email?.error && !(j.push.students && !j.push.reached);
   } catch (e) { result = `${result} ${(e as Error).message}`.trim(); }
-  await save(ok, result);
+  await save(ok, result, more ? tries : undefined); // a part of a long list that went out isn't a failed try
   if (!ok && !more && tries + 1 === 3) await tell({ headers: { Title: "Daily notification is failing", Tags: "warning" }, body: result.slice(0, 300) });
 }
