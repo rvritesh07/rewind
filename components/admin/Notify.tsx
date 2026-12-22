@@ -141,6 +141,17 @@ export default function Notify() {
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "dry" ? "Checking…" : "Who would get today's?"}</button>
+        <button className="btn btn-sm" disabled={busy === "all"} onClick={async () => {
+          if (!window.confirm("Send one fun notification to everyone with notifications on, right now? This can't be undone.")) return;
+          setBusy("all"); setDig(null);
+          try {
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ all: true }) });
+            const j = await r.json() as { push?: { students: number; reached: number; failed: Record<string, number> }; error?: string };
+            const p = j.push; const bad = Object.entries(p?.failed || {}).map(([k, n]) => `${n} × ${k}`).join(", ");
+            setDig(p ? { ok: p.reached > 0, text: `Reached ${p.reached} of ${p.students} student${p.students === 1 ? "" : "s"}.${bad ? ` Phones that refused it: ${bad}.` : ""}` } : { ok: false, text: j.error || `Failed (${r.status})` });
+          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
+          finally { setBusy(""); }
+        }}>{busy === "all" ? "Sending…" : "Send one to everyone now"}</button>
       </p>
       <div className="nf-grid">
         <div className="nf-form">

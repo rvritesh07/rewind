@@ -5,8 +5,6 @@
 //  - Hinglish and dry wit travel; borrowed slang dates in a year. "Aaj nahi toh kab?" still reads in 2030.
 //  - Students meet these during exam season. Cheeky is fine, smug is not: never imply they are behind or lazy.
 
-const papers = (n: number) => (n === 1 ? "1 paper" : `${n} papers`);
-
 /** The daily notification, one a day for everyone with notifications on. Not a paper announcement: it is about their
  *  day, and it must be true whatever happened on the site. Three weeks before one comes round again. */
 export const DAILY: { title: string; body: string }[] = [
@@ -33,69 +31,32 @@ export const DAILY: { title: string; body: string }[] = [
   { title: "Kuch meetha ho jaaye? 🍫", body: "Pehle ek paper, phir meetha. Deal?" },
 ];
 
-/** The weekly email: subject, the grey preview line, the pill, and the two-tone headline. */
-export const MAIL: ((n: number, top: string | null) => { subject: string; preheader: string; status: string; title: [string, string] })[] = [
-  (n, top) => ({ subject: `${papers(n)}. One week. Zero rupees.`, preheader: top ? `Mostly ${top}.` : "Your week on Rewind.", status: "Your week on Rewind", title: ["Your week,", "in papers."] }),
-  (n, top) => ({ subject: "Your course had a busy week 👀", preheader: `${papers(n)}${top ? `, mostly ${top}` : " this week"}.`, status: "This week on Rewind", title: ["Fresh papers,", "for your courses."] }),
-  (n, top) => ({ subject: `We found ${papers(n)} so you didn't have to`, preheader: top ? `Starting with ${top}.` : "All free to read.", status: "Found this week", title: ["Found and filed,", "ready to read."] }),
-  (n, top) => ({ subject: `${papers(n)} landed this week 📄`, preheader: top ? `${top} had the busiest week.` : "Have a look.", status: "Fresh this week", title: ["Just landed,", "waiting for you."] }),
-  (n, top) => ({ subject: "Seniors uploaded. You win.", preheader: `${papers(n)}${top ? ` for ${top}` : ""}, free as always.`, status: "Thanks to your seniors", title: ["Seniors uploaded,", "you win."] }),
-  (n, top) => ({ subject: "Thoda aur syllabus, thoda aur confidence", preheader: `${papers(n)}${top ? ` for ${top}` : ""} on Rewind.`, status: "Your week on Rewind", title: ["Thoda aur syllabus,", "thoda aur confidence."] }),
+/** The weekly email, one a week to every account: a poster that is the joke (public/email/w/<id>.jpg), one line and
+ *  one button. Each has its own look, so two weeks never feel like the same template; `null` is the week it is a plain
+ *  message instead. `alt` carries the joke for inboxes that hide pictures. Nothing here may depend on a student's courses
+ *  or on what was uploaded: it has to be true for everyone. */
+export type Poster = { id: string; bg: string; ink: string; btn: string; btnInk: string; alt: string };
+export type Weekly = { subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
+export const WEEKLY: Weekly[] = [
+  { subject: "It came in 2019. It's coming back 🎬", preheader: "Question 7. In exam halls soon.", lines: ["don't meet it for the first time in the exam hall."], cta: "Watch the trailer", path: "/papers",
+    poster: { id: "film", bg: "#1B0605", ink: "#FBEBD0", btn: "#E2452F", btnInk: "#FFFFFF", alt: "QUESTION 7. It came in 2019. It came in 2022. This year, it remembers you. In exam halls soon." } },
+  { subject: "Yet to bat 🏏", preheader: "Syllabus: 312/4. You: padding up.", lines: ["one paper this evening and you're off the mark."], cta: "Go in to bat", path: "/papers",
+    poster: { id: "score", bg: "#0F3D2A", ink: "#F4F1E4", btn: "#FFD43B", btnInk: "#16181D", alt: "Aaj ka match. Syllabus: 312/4. You: yet to bat. Need 1 paper from 1 evening." } },
+  { subject: "ek baat bolni thi", preheader: "Not a sale. Not an OTP.", lines: ["ek baat bolni thi 👋", "tumhare seniors ne poore exam season ke papers yahan chhod diye hain. free mein.", "bas itna hi. ab reel dekh lo, ya ek paper."], cta: "ek paper dekh lete hain →", path: "/papers", poster: null },
+  { subject: "LOST: your motivation 🔦", preheader: "Last seen: first week of the semester.", lines: ["we couldn't find it. We did find a lot of question papers, though."], cta: "Join the search", path: "/papers",
+    poster: { id: "lost", bg: "#A97A49", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "LOST: My motivation. Last seen: first week of the semester. Answers to “bas 5 minute aur”. If found, return before the exam." } },
+  { subject: "Bill aa gaya: ₹0 🧾", preheader: "GST on tension: also ₹0.", lines: ["every paper on Rewind is on the house. No tip needed."], cta: "Order another paper", path: "/papers",
+    poster: { id: "bill", bg: "#FFD43B", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "A Rewind bill: previous year paper ₹0, extra paper ₹0, GST on tension ₹0. Total ₹0. Paisa rakh lo, chai pee lena." } },
+  { subject: "42°, feels like the night before 🌡️", preheader: "Exam season forecast: chance of repeated questions, high.", lines: ["carry an umbrella. By umbrella we mean one old paper."], cta: "Stay prepared", path: "/papers",
+    poster: { id: "hot", bg: "#FFC24A", ink: "#5B1A05", btn: "#8E2408", btnInk: "#FFFFFF", alt: "Exam season: 42°. Feels like the night before. Chance of repeated questions: high. Carry one previous year paper." } },
+  { subject: "\"Kal se pakka\" 🤞", preheader: "We checked your calendar. It's all kal.", lines: ["we checked the calendar. Kal is fully booked. Aaj is free."], cta: "Aaj wala paper kholo", path: "/papers",
+    poster: { id: "kal", bg: "#FFF9EC", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "“Kal se pakka.” A calendar where every day says kal, except one: aaj." } },
 ];
-
-/** The weekly email as a conversation. Six scripts, so the same shape never reads the same twice: the subject and
- *  every bubble change together. Lowercase on purpose — it is a message, not a newsletter. */
-export type Chat = { subject: string; preheader: string; bubbles: string[]; last: string; cta: string; tail: string };
-export const CHATS: ((n: number, top: string | null) => Chat)[] = [
-  (n, top) => ({
-    subject: "your seniors went a bit mad this week",
-    preheader: `${papers(n)} uploaded for your courses.`,
-    bubbles: ["quick one 👋", `your seniors went a bit mad this week — ${papers(n)} uploaded for the courses you follow.`,
-      top ? `${top} got the most. figured you'd want to know before the exam panic 💀` : "figured you'd want to know before the exam panic 💀"],
-    last: "free, like always. no login wall, no ads in your face.", cta: "go have a look →",
-    tail: "sitting on old papers? upload them once — juniors get them forever.",
-  }),
-  (n, top) => ({
-    subject: "you did nothing and still won",
-    preheader: `${papers(n)} showed up for your courses this week.`,
-    bubbles: ["so", `${papers(n)} turned up this week for your courses${top ? `, mostly ${top}` : ""}.`, "you did absolutely nothing and still won. nice."],
-    last: "they're sitting there, free, whenever you want them.", cta: "claim them →",
-    tail: "got papers of your own? one upload and the next batch of juniors is sorted.",
-  }),
-  (n, top) => ({
-    subject: "this is your sign to open rewind",
-    preheader: `${papers(n)} new${top ? ` for ${top}` : ""}.`,
-    bubbles: ["not to be dramatic", `but ${papers(n)} landed this week for the courses you follow${top ? ` — ${top} especially` : ""}.`, "this is your sign 🫵"],
-    last: "no payment, no sign-up wall, nothing. just papers.", cta: "open rewind →",
-    tail: "and if you've got old ones lying around, upload them. takes a minute.",
-  }),
-  (n, top) => ({
-    subject: "chai break? read this instead",
-    preheader: `${papers(n)} new this week${top ? `, mostly ${top}` : ""}.`,
-    bubbles: ["chai break se pehle ek baat ☕", `${papers(n)} went up this week for your courses${top ? `. ${top} got the biggest pile` : ""}.`, "they'll wait. but exams won't."],
-    last: "free to open, as always.", cta: "take a look →",
-    tail: "upload your old papers sometime — someone's junior is counting on it.",
-  }),
-  (n, top) => ({
-    subject: `${papers(n)}, zero rupees`,
-    preheader: "your week on rewind.",
-    bubbles: ["small update", `${papers(n)} added this week across the courses you follow${top ? `, ${top} leading` : ""}.`, "cost to you: zero rupees, as usual 💸"],
-    last: "no ads in the reader either. that's the whole deal.", cta: "go read →",
-    tail: "want to pay it forward? upload a paper you've already finished with.",
-  }),
-  (n, top) => ({
-    subject: "someone uploaded. you benefit.",
-    preheader: `${papers(n)} new for your courses.`,
-    bubbles: ["someone you've never met", `uploaded papers this week, and ${papers(n)} landed in courses you follow${top ? `, ${top} mostly` : ""}.`, "that's the whole app, really 🤝"],
-    last: "free for you, free for whoever comes next.", cta: "see them →",
-    tail: "your turn eventually — one upload keeps the chain going.",
-  }),
-];
-export const chatLine = (n: number, top: string | null, at?: Date) => CHATS[dayIndex(CHATS.length, at)](n, top);
 
 /** Which line today gets. Same for everyone, different every day, and it never repeats inside one cycle. */
 export const dayIndex = (len: number, at: Date = new Date()) =>
   Math.floor((at.getTime() + 5.5 * 3600_000) / 86400_000) % len; // IST days, so the line changes at midnight in India
 
 export const dailyLine = (at?: Date) => DAILY[dayIndex(DAILY.length, at)];
-export const mailLine = (n: number, top: string | null, at?: Date) => MAIL[dayIndex(MAIL.length, at)](n, top);
+/** Which email this week gets (weeks turn on Sunday in India, the day it goes out). */
+export const weeklyLine = (at: Date = new Date()) => WEEKLY[Math.floor((dayIndex(1e9, at) + 4) / 7) % WEEKLY.length];

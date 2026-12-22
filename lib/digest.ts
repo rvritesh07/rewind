@@ -1,79 +1,42 @@
 import "server-only";
-import { d1All, d1Run, marks } from "@/lib/d1";
-import { mailUser } from "@/lib/mail";
-import { weeklyPapers } from "@/lib/emailTemplates";
+import { d1All, d1Run } from "@/lib/d1";
+import { OPT, mailOn, sendEmail } from "@/lib/mail";
+import { BANS } from "@/lib/bans";
+import { weekly } from "@/lib/emailTemplates";
 import { dailyPush } from "@/lib/pushServer";
 
-// What Rewind sends on its own: one notification a day to everyone who has them on, and one email a week, built from
-// the courses a student actually follows (saved a paper from or uploaded to). The notification's "one a day" is enforced in lib/pushServer (announcement_log,
-// shared with the admin's own announcements); the email goes out on one day a week and skips anyone with nothing new.
+// What Rewind sends on its own: one notification a day to everyone who has them on (lib/pushServer), and one email a
+// week to everyone with an account, whether or not they have notifications on. Wording and posters: lib/voice.
 
-type WeekRow = { user_id: string; program: string; body: string; n: number };
-
-/** Each student's new published papers over the last `days`, per course they follow. */
-export async function weekPicks(days = 7): Promise<WeekRow[]> {
-  const since = new Date(Date.now() - days * 86400_000).toISOString();
-  return d1All<WeekRow>(
-    `WITH mine AS (
-       SELECT DISTINCT x.uid user_id, g.id program_id
-       FROM (SELECT user_id uid, paper_id pid FROM saved_papers UNION SELECT uploaded_by, id FROM papers WHERE origin = 'upload' AND published AND uploaded_by IS NOT NULL) x
-       JOIN papers p ON p.id = x.pid JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id
-       WHERE x.uid IS NOT NULL
-     ), fresh AS (
-       SELECT g.id program_id, g.name program, COALESCE(b.short_name, b.name) body, COUNT(*) n
-       FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
-       WHERE p.published AND datetime(p.created_at) >= datetime(?) GROUP BY g.id
-     )
-     SELECT m.user_id, f.program, f.body, f.n FROM mine m JOIN fresh f ON f.program_id = m.program_id
-     ORDER BY m.user_id, f.n DESC`,
-    [since],
-  );
+const PER_RUN = 200; // a Worker may only make so many calls in one go; the timer comes back for the rest (workers/data/src/daily.ts)
+type To = { id: string; email: string; full_name: string | null };
+const weekId = () => `weekly-${new Date().toISOString().slice(0, 10)}`;
+/** Who this week's email still has to reach: confirmed addresses, not unsubscribed, not suspended, not sent already. */
+export async function weekTo(limit = 1e9): Promise<To[]> {
+  await d1Run(OPT); await d1Run(BANS);
+  return d1All<To>(`SELECT id, email, full_name FROM users WHERE email_confirmed_at IS NOT NULL
+    AND lower(email) NOT IN (SELECT email FROM mail_optout) AND id NOT IN (SELECT user_id FROM user_bans WHERE datetime(until) > datetime('now'))
+    AND id NOT IN (SELECT user_id FROM announcement_log WHERE announcement_id = ?) ORDER BY id LIMIT ?`, [weekId(), limit]);
 }
 
-/** One student, one email: their courses busiest first, at most six listed, and the real total across all of them. */
-export function groupWeek(rows: WeekRow[]) {
-  const byUser = new Map<string, WeekRow[]>();
-  for (const r of rows) { const l = byUser.get(r.user_id) || []; l.push(r); byUser.set(r.user_id, l); }
-  for (const l of byUser.values()) l.sort((a, b) => b.n - a.n);
-  return byUser;
-}
-/** What one student's email says: the total counts every course, the list shows the six busiest. */
-export function weekLines(list: WeekRow[]) {
-  const top = list.slice(0, 6);
-  return { total: list.reduce((a, r) => a + r.n, 0), rows: top.map((r) => [`${r.program} · ${r.body}`, String(r.n)] as [string, string]), top: top[0] ? `${top[0].program} · ${top[0].body}` : null };
-}
-
-/** The weekly email. Students with nothing new hear nothing; unsubscribes are handled by sendEmail. */
-export async function weeklyEmail(days = 7, only?: string) {
-  const everyone = groupWeek(await weekPicks(days));
-  let byUser = only ? new Map(everyone.has(only) ? [[only, everyone.get(only)!]] : []) : everyone;
-  // same as the notification: an admin's test must show the real email even in a week with nothing new
-  if (only && !byUser.size) byUser = new Map([[only, [
-    { user_id: only, program: "BCA", body: "SKMU", n: 9 }, { user_id: only, program: "B.Sc Botany", body: "MGU", n: 6 }, { user_id: only, program: "BA Economics", body: "RU", n: 4 },
-  ]]]);
-  // one send per student per week, even if the cron fires twice or a run is retried after failing part-way
-  const id = `weekly-${new Date().toISOString().slice(0, 10)}`;
-  const ids = [...byUser.keys()]; const already = new Set<string>();
-  if (!only) for (let i = 0; i < ids.length; i += 90) { // a test run is meant to be repeatable
-    const part = ids.slice(i, i + 90);
-    (await d1All<{ user_id: string }>(`SELECT user_id FROM announcement_log WHERE announcement_id = ? AND user_id IN (${marks(part)})`, [id, ...part])).forEach((r) => already.add(r.user_id));
-  }
-  let sent = 0; const outcomes: Record<string, number> = {};
-  for (const [uid, list] of byUser) {
-    if (already.has(uid)) continue;
-    // mailUser never throws, so count what it actually did — "sent" used to be counted even when nothing went out
-    const r = await mailUser(uid, (name) => weeklyPapers({ name, ...weekLines(list) }));
-    outcomes[r] = (outcomes[r] || 0) + 1;
-    if (r !== "sent") continue;
-    if (!only) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, uid]);
-    sent++;
-  }
-  return { sent, students: byUser.size, skipped: already.size, outcomes };
+/** The weekly email. `only`: one account, for an admin's test (it can be repeated and leaves no record). */
+export async function weeklyEmail(only?: string) {
+  if (!mailOn()) return { error: "Email isn't set up." };
+  const all = only ? await d1All<To>("SELECT id, email, full_name FROM users WHERE id = ?", [only]) : await weekTo(PER_RUN + 1);
+  const list = all.slice(0, PER_RUN), id = weekId(); let sent = 0; const outcomes: Record<string, number> = {};
+  for (let i = 0; i < list.length; i += 5) await Promise.all(list.slice(i, i + 5).map(async (u) => {
+    const r = await sendEmail(u.email, weekly({ name: u.full_name }), true).catch((e) => `failed: ${(e as Error).message}`);
+    outcomes[r] = (outcomes[r] || 0) + 1; if (r === "sent") sent++;
+    // a dead address is recorded too, so it isn't tried again this week; a failure isn't, so the next run retries it
+    if (!only && !r.startsWith("failed")) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [id, u.id]);
+  }));
+  const failed = Object.keys(outcomes).find((k) => k.startsWith("failed"));
+  return { sent, outcomes, more: all.length > PER_RUN || undefined, error: list.length && !sent && failed ? failed : undefined };
 }
 
-/** One cron call a day: the notification always, the email on `emailDay` (0 = Sunday, IST). */
+/** One timer call a day: the notification always, the email on `emailDay` (0 = Sunday, IST). */
 export async function runDigest(emailDay = 0) {
-  const ist = new Date(Date.now() + 5.5 * 3600_000); // the cron runs in UTC; students read it in IST
+  const ist = new Date(Date.now() + 5.5 * 3600_000); // the timer runs in UTC; students read it in IST
   const push = await dailyPush().catch((e) => ({ error: (e as Error).message }));
   const email = ist.getUTCDay() === emailDay ? await weeklyEmail().catch((e) => ({ error: (e as Error).message })) : { skipped: "not the email day" };
   return { push, email };

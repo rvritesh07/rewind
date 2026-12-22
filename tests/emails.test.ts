@@ -5,6 +5,7 @@ import { SAMPLES, codeEmail, renderEmail, renderText, uploadDeclined } from "../
 
 test("every email renders with its logo, title and a plain-text copy", () => {
   for (const [k, e] of Object.entries(SAMPLES)) {
+    if (k.startsWith("weekly-")) continue; // posters, a different shape: tests/digest.test.ts
     const h = renderEmail(e, "https://x.test");
     assert.ok(h.includes("https://x.test/icons/icon-192.png") && (e.code ? h.includes(e.code.value) : h.includes(e.status)), k);
     assert.ok(h.includes("rewind<span") && h.includes("Unsubscribe"), k);

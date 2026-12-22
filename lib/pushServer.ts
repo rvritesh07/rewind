@@ -179,11 +179,12 @@ export const dailySubs = (only?: string) => only
   ? d1All<Sub>("SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id = ?", [only])
   : d1All<Sub>("SELECT endpoint, p256dh, auth, user_id FROM push_subs WHERE user_id NOT IN (SELECT user_id FROM announcement_log WHERE sent_at >= ?)", [new Date(Date.now() - DAY).toISOString()]);
 
-export async function dailyPush(only?: string) {
-  const subs = await dailySubs(only); const students = new Set(subs.map((s) => s.user_id)).size;
-  const id = `daily-${now().slice(0, 10)}`;
-  const { ok, okUsers, failed } = await blast(subs, JSON.stringify({ ...dailyLine(), url: "/papers", tag: id }));
-  const us = only ? [] : [...okUsers];
+/** `extra`: an admin's one more to everyone, right now. It has another day's line, and isn't counted, so tomorrow's still goes. */
+export async function dailyPush(only?: string, extra = false) {
+  const subs = extra ? await d1All<Sub>("SELECT endpoint, p256dh, auth, user_id FROM push_subs") : await dailySubs(only); const students = new Set(subs.map((s) => s.user_id)).size;
+  const id = `${extra ? "extra" : "daily"}-${now().slice(0, extra ? 16 : 10)}`;
+  const { ok, okUsers, failed } = await blast(subs, JSON.stringify({ ...dailyLine(extra ? new Date(Date.now() + 10 * 86400_000) : undefined), url: "/papers", tag: id }));
+  const us = only || extra ? [] : [...okUsers];
   for (let i = 0; i < us.length; i += 40) await d1Run(`INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES ${us.slice(i, i + 40).map(() => "(?, ?)").join(",")}`, us.slice(i, i + 40).flatMap((u) => [id, u]));
   return { students, reached: okUsers.size, delivered: ok, failed };
 }

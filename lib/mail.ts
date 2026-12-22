@@ -24,7 +24,7 @@ export const mailOn = () => Boolean(process.env.MAIL_FROM && (cfMail() || proces
 /** Sends one of Rewind's emails (lib/emailTemplates) through Brevo, as HTML with a plain-text copy. */
 // ---- unsubscribe: a signed link per address. Updates (reminders, paper news, welcome) stop; receipts and sign-in
 // emails ("essential") still go, as they must. Gmail and Apple Mail also get a one-click unsubscribe header.
-const OPT = "CREATE TABLE IF NOT EXISTS mail_optout (email TEXT PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP)";
+export const OPT = "CREATE TABLE IF NOT EXISTS mail_optout (email TEXT PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP)";
 const b64u = (s: string) => Buffer.from(s).toString("base64url");
 export async function unsubLinks(email: string) {
   const e = email.trim().toLowerCase(), q = `e=${b64u(e)}&t=${await macOf(`unsub:${e}`)}`;
@@ -47,7 +47,8 @@ export async function optedOut(email: string) {
 }
 
 // Returns what happened, so a caller that cares (the weekly digest's test run) can say why nothing arrived.
-export async function sendEmail(to: string, e: Email): Promise<"sent" | "opted-out" | "suppressed"> {
+// bulk (the weekly email): never falls back to Brevo, whose small daily allowance is kept for sign-in codes.
+export async function sendEmail(to: string, e: Email, bulk = false): Promise<"sent" | "opted-out" | "suppressed"> {
   if (!mailOn()) throw new Error("Email isn't set up.");
   if (e.kind === "update" && (await optedOut(to))) return "opted-out"; // they asked not to get these
   const u = await unsubLinks(to), name = SITE.name || "Rewind";
@@ -64,6 +65,7 @@ export async function sendEmail(to: string, e: Email): Promise<"sent" | "opted-o
       const code = (err as { code?: string }).code;
       if (code === "E_RECIPIENT_SUPPRESSED") return "suppressed"; // this address bounced or marked us as spam: don't push it through another door
       console.error("cf mail", code || (err as Error).message); cfLast = `${code || ""} ${(err as Error).message || ""}`.trim().slice(0, 160);
+      if (bulk) throw new Error(cfLast);
       if (!process.env.BREVO_API_KEY) throw new Error("We couldn't send the email. Please try again in a minute.");
     }
   }

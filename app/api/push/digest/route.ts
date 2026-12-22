@@ -5,13 +5,13 @@ import { isSyncKey } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
 
 // Called once a day by the Cloudflare data service (its cron): the day's notification, and on Sundays the week's
-// email. The notification goes to everyone with notifications on; the email to students with new papers for their courses.
+// email. The notification goes to everyone with notifications on; the email to every account.
 // An admin can also run it by hand — { test: true } sends only to themselves, which is how you check the wording
 // before a real run reaches everyone.
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean; dryRun?: boolean };
+  const body = (await req.json().catch(() => ({}))) as { test?: boolean; email?: boolean; push?: boolean; dryRun?: boolean; all?: boolean };
   const cron = await isSyncKey(req.headers.get("x-sync-key"));
   const w = cron ? null : await who(req, true);
   if (!cron && w?.role !== "owner" && w?.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
@@ -33,14 +33,17 @@ export async function POST(req: Request) {
     }
     // "who would get one today?" — counts only, sends nothing — and how the last automatic run went
     if (body.dryRun) {
-      const { dailySubs } = await import("@/lib/pushServer"); const { weekPicks } = await import("@/lib/digest"); const { d1One } = await import("@/lib/d1");
+      const { dailySubs } = await import("@/lib/pushServer"); const { weekTo } = await import("@/lib/digest"); const { d1One } = await import("@/lib/d1");
       out.wouldGetNotified = new Set((await dailySubs()).map((x) => x.user_id)).size;
-      out.wouldGetEmail = new Set((await weekPicks()).map((x) => x.user_id)).size;
+      out.wouldGetEmail = (await weekTo()).length;
       const last = await d1One<{ v: string }>("SELECT v FROM d1_meta WHERE k = 'digest'"); out.last = last ? JSON.parse(last.v) : null;
       return NextResponse.json(out);
     }
+    // one more notification to everyone with them on, now ("all" is only ever sent after the admin confirms)
+    if (body.all) return NextResponse.json({ push: await dailyPush(undefined, true) });
+    if (!only) return NextResponse.json({ error: "Say test, dryRun or all" }, { status: 400 });
     if (body.push !== false) out.push = await dailyPush(only);
-    if (body.email) out.email = await weeklyEmail(7, only);
+    if (body.email) out.email = await weeklyEmail(only);
     return NextResponse.json(out);
   } catch (e) { console.error("digest", (e as Error).message); return NextResponse.json({ error: (e as Error).message }, { status: 500 }); }
 }
