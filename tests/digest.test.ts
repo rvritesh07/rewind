@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { DAILY } from "../lib/voice";
+import { daily } from "../workers/data/src/daily";
 import { groupWeek, weekLines } from "../lib/digest";
 import { weeklyPapers } from "../lib/emailTemplates";
 import { renderEmail, renderText } from "../lib/emailTemplates";
@@ -64,15 +66,27 @@ test("the name opens the chat and the course is named in it", () => {
   assert.ok(html.includes("Unsubscribe") && !html.includes("undefined"));
 });
 
-test("every notification line says what it is, not just a joke", () => {
-  const { PUSH } = require("../lib/voice");
-  for (const [i, f] of PUSH.entries()) {
-    const m = f({ n: 4, program: "BCA", body: "SKMU" });
-    assert.ok(m.title.length <= 34, `title ${i} too long for a phone: ${m.title}`);
-    assert.ok(m.body.length <= 96, `body ${i} too long: ${m.body}`);
-    assert.ok(m.body.includes("BCA · SKMU"), `line ${i} never says the course`);
-    assert.ok(/\b4 papers\b/.test(m.body), `line ${i} never says how many`);
+test("the daily notification fits a phone and changes every day for three weeks", () => {
+  assert.ok(DAILY.length >= 21);
+  assert.equal(new Set(DAILY.map((m) => m.title + m.body)).size, DAILY.length);
+  for (const m of DAILY) { assert.ok(m.title.length <= 34, m.title); assert.ok(m.body.length <= 96, m.body); }
+});
+
+// the timer's side (workers/data/src/daily.ts), with a stand-in for the one database row it keeps
+const fake = () => { let v: string | null = null; return { db: { prepare: (sql: string) => ({ first: async () => (v ? { v } : null), bind: (x: string) => ({ run: async () => { if (sql.startsWith("INSERT")) v = x; } }) }) } as never, last: () => JSON.parse(v!) }; };
+const reply = (b: unknown, status = 200) => async () => new Response(typeof b === "string" ? b : JSON.stringify(b), { status });
+const at = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 22, h, m));
+
+test("the daily run goes once, and not before 5.30pm in India", async () => {
+  const f = fake(); let n = 0; const call = async () => { n++; return reply({ push: { students: 9, reached: 9 }, email: {} })(); };
+  await daily(f.db, call, at(11, 55)); assert.equal(n, 0);
+  await daily(f.db, call, at(12)); await daily(f.db, call, at(12, 5)); assert.equal(n, 1);
+  assert.equal(f.last().ok, true);
+});
+test("a blocked or failed run is tried again, tells Ritesh once, and stops at six", async () => {
+  for (const call of [reply("<html>Just a moment</html>", 403), reply({ push: { error: "x" } }), reply({ push: { students: 9, reached: 0 } })]) {
+    const f = fake(); let told = 0, n = 0;
+    for (let m = 0; m < 55; m += 5) await daily(f.db, () => { n++; return call(); }, at(12, m), async () => { told++; });
+    assert.deepEqual([n, told, f.last().ok], [6, 1, false]);
   }
-  const one = PUSH.map((f: (p: { n: number; program: string; body: string }) => { body: string }) => f({ n: 1, program: "BCA", body: "SKMU" }).body);
-  for (const b of one) assert.ok(!/\b1 papers\b/.test(b), `plural slipped through: ${b}`);
 });

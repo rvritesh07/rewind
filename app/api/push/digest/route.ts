@@ -5,7 +5,7 @@ import { isSyncKey } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
 
 // Called once a day by the Cloudflare data service (its cron): the day's notification, and on Sundays the week's
-// email. Both only reach students who have something new for a course they follow, so a quiet day sends nothing.
+// email. The notification goes to everyone with notifications on; the email to students with new papers for their courses.
 // An admin can also run it by hand — { test: true } sends only to themselves, which is how you check the wording
 // before a real run reaches everyone.
 export const dynamic = "force-dynamic";
@@ -31,14 +31,12 @@ export async function POST(req: Request) {
         mailWorking: mailOn(),
       };
     }
-    // "who would get one today?" — counts only, sends nothing: the way to tell a broken run from a genuinely quiet day
+    // "who would get one today?" — counts only, sends nothing — and how the last automatic run went
     if (body.dryRun) {
-      const { dailyPicks } = await import("@/lib/pushServer"); const { weekPicks } = await import("@/lib/digest");
-      const picks = await dailyPicks(); const week = await weekPicks();
-      out.wouldGetNotified = new Set(picks.map((x) => x.user_id)).size;
-      out.wouldGetEmail = new Set(week.map((x) => x.user_id)).size;
-      out.coursesWithNewPapersToday = new Set(picks.map((x) => `${x.program} · ${x.body}`)).size;
-      out.examples = picks.slice(0, 5).map((x) => `${x.program} · ${x.body}: ${x.n}`);
+      const { dailySubs } = await import("@/lib/pushServer"); const { weekPicks } = await import("@/lib/digest"); const { d1One } = await import("@/lib/d1");
+      out.wouldGetNotified = new Set((await dailySubs()).map((x) => x.user_id)).size;
+      out.wouldGetEmail = new Set((await weekPicks()).map((x) => x.user_id)).size;
+      const last = await d1One<{ v: string }>("SELECT v FROM d1_meta WHERE k = 'digest'"); out.last = last ? JSON.parse(last.v) : null;
       return NextResponse.json(out);
     }
     if (body.push !== false) out.push = await dailyPush(only);

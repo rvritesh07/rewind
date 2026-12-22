@@ -18,6 +18,10 @@ bucket_name = "rewind-papers"
 [[r2_buckets]]
 binding = "PAPERS_BACKUP"
 bucket_name = "rewind-papers-backup"
+# the website, for the scheduled sends. Not by its public address: Bot Fight Mode there turns machines away
+[[services]]
+binding = "SITE"
+service = "rewind-site"
 [observability]
 enabled = true
 [vars]

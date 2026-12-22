@@ -134,12 +134,10 @@ export default function Notify() {
           setBusy("dry"); setDig(null);
           try {
             const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ dryRun: true }) });
-            const j = await r.json() as { wouldGetNotified?: number; wouldGetEmail?: number; coursesWithNewPapersToday?: number; examples?: string[]; error?: string };
+            const j = await r.json() as { wouldGetNotified?: number; wouldGetEmail?: number; last?: { at: string; ok: boolean; result: string } | null; error?: string };
             if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
-            const n = j.wouldGetNotified ?? 0;
-            setDig({ ok: n > 0, text: n === 0
-              ? `Nobody today: ${j.coursesWithNewPapersToday ?? 0} courses got new papers, none of them followed by a student with notifications on. ${j.wouldGetEmail ?? 0} would get the weekly email.`
-              : `Today's notification would reach ${n} student${n === 1 ? "" : "s"} (${j.examples?.join(", ")}). Weekly email: ${j.wouldGetEmail ?? 0}.` });
+            const last = !j.last ? "It has never run on its own yet." : `Last automatic run ${new Date(j.last.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}: ${j.last.ok ? "worked" : "failed"} (${j.last.result}).`;
+            setDig({ ok: !!j.last?.ok, text: `Still to get one today: ${j.wouldGetNotified ?? 0} (students with notifications on who had none in the last 20 hours). Weekly email: ${j.wouldGetEmail ?? 0}. ${last}` });
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "dry" ? "Checking…" : "Who would get today's?"}</button>

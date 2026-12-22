@@ -66,9 +66,9 @@ export async function sweep(db: D1Database) {
     db.prepare("DELETE FROM auth_links WHERE expires_at < ?").bind(iso),
   ]);
 }
-export async function announceDue(db: D1Database, site: string, key: string) {
+export async function announceDue(db: D1Database, site: (path: string, init: RequestInit) => Promise<Response>, key: string) {
   await ensureStore(db);
   const due = await db.prepare("SELECT 1 FROM announcements WHERE status = 'scheduled' AND datetime(send_at) <= datetime('now') LIMIT 1").first();
   if (!due) return;
-  await fetch(`${site.replace(/\/$/, "")}/api/push/announce`, { method: "POST", headers: { "content-type": "application/json", "x-sync-key": key }, body: '{"due":true}' });
+  await site("/api/push/announce", { method: "POST", headers: { "content-type": "application/json", "x-sync-key": key }, body: '{"due":true}' });
 }

@@ -4,9 +4,8 @@ import { mailUser } from "@/lib/mail";
 import { weeklyPapers } from "@/lib/emailTemplates";
 import { dailyPush } from "@/lib/pushServer";
 
-// What Rewind sends on its own: a notification on the days there is something to say, and one email a week.
-// Both are built from the courses a student actually follows — the ones they have saved a paper from or uploaded to —
-// so neither can turn into filler. The notification's "one a day" is enforced in lib/pushServer (announcement_log,
+// What Rewind sends on its own: one notification a day to everyone who has them on, and one email a week, built from
+// the courses a student actually follows (saved a paper from or uploaded to). The notification's "one a day" is enforced in lib/pushServer (announcement_log,
 // shared with the admin's own announcements); the email goes out on one day a week and skips anyone with nothing new.
 
 type WeekRow = { user_id: string; program: string; body: string; n: number };

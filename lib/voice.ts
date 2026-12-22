@@ -1,31 +1,36 @@
-// How Rewind talks when it reaches out on its own. The facts are the same every time — n new papers for a course —
-// so the line has to carry the interest. One line per day, the same for everyone (a joke everybody got is shareable),
-// rotating by the date so nobody sees the same one twice in a fortnight.
+// How Rewind talks when it reaches out on its own. One line per day, the same for everyone (a joke everybody got is
+// shareable), rotating by the date.
 //
 // Two rules that keep this from ageing badly or landing wrong:
 //  - Hinglish and dry wit travel; borrowed slang dates in a year. "Aaj nahi toh kab?" still reads in 2030.
 //  - Students meet these during exam season. Cheeky is fine, smug is not: never imply they are behind or lazy.
 
-export type Pick = { n: number; program: string; body: string };
 const papers = (n: number) => (n === 1 ? "1 paper" : `${n} papers`);
-const where = (p: Pick) => `${p.program} · ${p.body}`;
 
-/** The notification: a title that earns the tap, and a body that still says what it is. */
-export const PUSH: ((p: Pick) => { title: string; body: string })[] = [
-  (p) => ({ title: "Papers just dropped 👀", body: `${papers(p.n)} for ${where(p)}. Your seniors suffered so you don't have to.` }),
-  (p) => ({ title: "Aaj nahi toh kab? 📄", body: `${papers(p.n)} added for ${where(p)}. Free, like always.` }),
-  (p) => ({ title: "Plot twist", body: `${papers(p.n)} for ${where(p)} just went up. Your syllabus didn't see it coming.` }),
-  (p) => ({ title: "Breaking 🚨", body: `${papers(p.n)} for ${where(p)}. No ads, no paywall, no drama.` }),
-  (p) => ({ title: "Your future self says thanks", body: `${papers(p.n)} for ${where(p)}. Open now, panic less later.` }),
-  (p) => ({ title: "Someone uploaded. You benefit.", body: `${papers(p.n)} for ${where(p)} are up on Rewind.` }),
-  (p) => ({ title: "New papers, who dis 📬", body: `${papers(p.n)} for ${where(p)}. Go on, have a look.` }),
-  (p) => ({ title: "Chai first, then this ☕", body: `${papers(p.n)} added for ${where(p)}. They'll wait, but not forever.` }),
-  (p) => ({ title: "Thoda sa syllabus aur 📚", body: `${papers(p.n)} for ${where(p)} just landed on Rewind.` }),
-  (p) => ({ title: "We found, you read 🔎", body: `${papers(p.n)} for ${where(p)}, free to open.` }),
-  (p) => ({ title: "Guess what just dropped", body: `${papers(p.n)} for ${where(p)}. Not a series finale, but close.` }),
-  (p) => ({ title: "Caught these for you 🎣", body: `${papers(p.n)} for ${where(p)}, fresh on Rewind.` }),
-  (p) => ({ title: "Seniors: 1. Syllabus: 0.", body: `${papers(p.n)} for ${where(p)} are up, thanks to someone's upload.` }),
-  (p) => ({ title: "Zero rupees, as usual 💸", body: `${papers(p.n)} for ${where(p)}. Still free, still no login walls.` }),
+/** The daily notification, one a day for everyone with notifications on. Not a paper announcement: it is about their
+ *  day, and it must be true whatever happened on the site. Three weeks before one comes round again. */
+export const DAILY: { title: string; body: string }[] = [
+  { title: "Padhai se breakup mat karo 💔", body: "Bas thoda space do. Phir ek paper khol lo." },
+  { title: "Aaj nahi toh kab? 🌚", body: "Kal? Kal toh tumne kal bhi bola tha." },
+  { title: "Mummy pooch rahi thi 👀", body: "\"Phone mein kya kar rahe ho?\" Rewind khol lo, sach bol dena." },
+  { title: "Chai garam hai ☕", body: "Paper bhi ready hai. Bas tum missing ho." },
+  { title: "Syllabus left the chat", body: "Previous year papers are still here. Loyal things." },
+  { title: "Reel #47 can wait 📱", body: "One question. Then back to scrolling, we won't tell anyone." },
+  { title: "Plot twist 🎬", body: "The question you skip today is the one that shows up. Classic." },
+  { title: "Paisa zero, value full 💸", body: "Every paper on Rewind is free. Itna toh dost bhi nahi karte." },
+  { title: "Your seniors survived this", body: "Unke papers yahin hain. Raaz bhi yahin hai." },
+  { title: "Main character energy ✨", body: "Is opening one previous year paper before dinner." },
+  { title: "Hum yaad aaye? 🥲", body: "Koi baat nahi. Hum toh roz yaad karte hain." },
+  { title: "Exam hall wali feeling 😶", body: "Usse pehle paper dekh lo, phir \"yeh toh dekha hai\" wali feeling aayegi." },
+  { title: "Low effort idea 🛋️", body: "Lie down. Open a paper. Just read the questions. Done for today." },
+  { title: "Group study ka sach 🤝", body: "4 log, 3 ghante, 0 questions. Ek paper akele dekh lo." },
+  { title: "Breaking news 🚨", body: "Local student opens one paper, feels strangely powerful." },
+  { title: "Battery 12%, motivation 4% 🔋", body: "Ek paper ke liye itna kaafi hai." },
+  { title: "Don't open this 🙈", body: "Okay, you're curious now. Good. Use that on one paper." },
+  { title: "Back bench announcement 📢", body: "Toppers bhi previous year papers hi dekhte hain. Bas batate nahi." },
+  { title: "Shaam ho gayi 🌇", body: "Ek paper, das minute, phir poori shaam tumhari." },
+  { title: "Teacher's favourite question", body: "Repeats more than Sharma ji's stories. Go find it." },
+  { title: "Kuch meetha ho jaaye? 🍫", body: "Pehle ek paper, phir meetha. Deal?" },
 ];
 
 /** The weekly email: subject, the grey preview line, the pill, and the two-tone headline. */
@@ -92,5 +97,5 @@ export const chatLine = (n: number, top: string | null, at?: Date) => CHATS[dayI
 export const dayIndex = (len: number, at: Date = new Date()) =>
   Math.floor((at.getTime() + 5.5 * 3600_000) / 86400_000) % len; // IST days, so the line changes at midnight in India
 
-export const pushLine = (p: Pick, at?: Date) => PUSH[dayIndex(PUSH.length, at)](p);
+export const dailyLine = (at?: Date) => DAILY[dayIndex(DAILY.length, at)];
 export const mailLine = (n: number, top: string | null, at?: Date) => MAIL[dayIndex(MAIL.length, at)](n, top);

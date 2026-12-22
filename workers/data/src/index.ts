@@ -1,6 +1,7 @@
 // Rewind data service (Cloudflare Worker + D1). Each endpoint returns exactly what the matching Supabase database
 // function returns, so the website can switch between the two without noticing:  POST /rpc/<name>  {args}  → JSON.
 // Read-only: only SELECTs run here. Public data only (published papers on switched-on boards/courses/subjects).
+import { daily } from "./daily";
 import { mirror, type MirrorEnv } from "./mirror";
 import { announceDue, runStmts, sweep, withTables } from "./store";
 import { day, flush, sqlTag, tracked } from "./usage";
@@ -12,7 +13,7 @@ import { publishDue, socialRoute } from "./social";
 import { answerNew, igRoute, igSubscribe } from "./igbot";
 import { setNtfy } from "./ntfy";
 import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
-interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL?: string; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string; NTFY_TOPIC?: string }
+interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL: string; SITE: { fetch: typeof fetch }; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string; NTFY_TOPIC?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const BOOLS = ["memory_based", "has_solutions", "published", "has_content", "verified", "active"];
@@ -145,15 +146,12 @@ export default {
   // reading typed PDFs into text
   async scheduled(_c: unknown, env: Env, ctx: Ctx) {
     setNtfy(env.NTFY_TOPIC); const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
-    if (env.SYNC_KEY && env.SITE_URL) ctx.waitUntil(announceDue(env.DB, env.SITE_URL, env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
+    if (env.SYNC_KEY) ctx.waitUntil(announceDue(env.DB, (p, init) => env.SITE.fetch(`${env.SITE_URL}${p}`, init), env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
     // the site check, every 10 minutes (src/sitecheck.ts)
     if (env.SYNC_KEY && new Date().getUTCMinutes() % 10 < 5) ctx.waitUntil(siteCheck(raw, env.SYNC_KEY).catch((e) => console.error("site check", (e as Error).message)));
-    // Rewind's own notification, once a day at 12:00 UTC (5.30pm IST, when students are off school); Sundays the
-    // week's email goes with it. Both send nothing to a student with no new papers for a course they follow.
-    if (env.SYNC_KEY && env.SITE_URL && new Date().getUTCHours() === 12 && new Date().getUTCMinutes() < 5)
-      ctx.waitUntil(fetch(`${env.SITE_URL.replace(/\/$/, "")}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY } })
-        .catch((e) => console.error("digest", (e as Error).message)));
+    // Rewind's own daily notification, and Sunday's email (src/daily.ts)
+    if (env.SYNC_KEY) ctx.waitUntil(daily(env.DB, () => env.SITE.fetch(`${env.SITE_URL}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY! } })).catch((e) => console.error("daily", (e as Error).message)));
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     // Instagram posts whose time has come (src/social.ts)
     ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));
