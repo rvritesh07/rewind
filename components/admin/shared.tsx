@@ -1,4 +1,5 @@
 "use client";
+import { ensureHuman } from "@/components/Turnstile";
 import { db } from "@/lib/db/client";
 import type { AuthClient } from "@/lib/authClient";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -105,4 +106,13 @@ export function useFlash(): [string, (t: string) => void] {
   const [t, setT] = useState(""); const timer = useRef<number>(0);
   const flash = useCallback((x: string) => { setT(x); clearTimeout(timer.current); timer.current = window.setTimeout(() => setT(""), 2200); }, []);
   return [t, flash];
+}
+
+/** Stores an admin's picture (a notification's or an email's) and gives back its path, which /api/push/image serves. */
+export async function putPicture(blob: Blob, token: string): Promise<string> {
+  await ensureHuman(); // uploads pass the quick human check (middleware), as Add papers does
+  const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path: `notify/${crypto.randomUUID()}.jpg` }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || "Picture storage isn't available right now.");
+  const put = await fetch(j.url, { method: "PUT", body: blob, headers: { "content-type": "image/jpeg" } }); if (!put.ok) throw new Error(`Upload failed (${put.status})`);
+  return j.path;
 }

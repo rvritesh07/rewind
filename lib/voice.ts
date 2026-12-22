@@ -31,26 +31,36 @@ export const DAILY: { title: string; body: string }[] = [
   { title: "Kuch meetha ho jaaye? 🍫", body: "Pehle ek paper, phir meetha. Deal?" },
 ];
 
-/** The weekly email, one a week to every account: a poster that is the joke (public/email/w/<id>.jpg), one line and
- *  one button. Each has its own look, so two weeks never feel like the same template; `null` is the week it is a plain
- *  message instead. `alt` carries the joke for inboxes that hide pictures. Nothing here may depend on a student's courses
+/** The ready-made weekly emails (Admin → Emails; order and the admin's own in lib/mailFeed): a poster that is the joke,
+ *  one line and one button. Each has its own look, so two weeks never feel like the same template; no poster is a plain
+ *  message instead. `made`: written by an admin, so the student's name isn't put in front of its line. `alt` carries the joke for inboxes that hide pictures. Nothing here may depend on a student's courses
  *  or on what was uploaded: it has to be true for everyone. */
-export type Poster = { id: string; bg: string; ink: string; btn: string; btnInk: string; alt: string };
-export type Weekly = { subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
+export type Poster = { src: string; bg: string; ink: string; btn: string; btnInk: string; alt: string };
+export type Weekly = { id: string; made?: boolean; subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
 export const WEEKLY: Weekly[] = [
-  { subject: "It came in 2019. It's coming back 🎬", preheader: "Question 7. In exam halls soon.", lines: ["don't meet it for the first time in the exam hall."], cta: "Watch the trailer", path: "/papers",
-    poster: { id: "film", bg: "#1B0605", ink: "#FBEBD0", btn: "#E2452F", btnInk: "#FFFFFF", alt: "QUESTION 7. It came in 2019. It came in 2022. This year, it remembers you. In exam halls soon." } },
-  { subject: "Yet to bat 🏏", preheader: "Syllabus: 312/4. You: padding up.", lines: ["one paper this evening and you're off the mark."], cta: "Go in to bat", path: "/papers",
-    poster: { id: "score", bg: "#0F3D2A", ink: "#F4F1E4", btn: "#FFD43B", btnInk: "#16181D", alt: "Aaj ka match. Syllabus: 312/4. You: yet to bat. Need 1 paper from 1 evening." } },
-  { subject: "ek baat bolni thi", preheader: "Not a sale. Not an OTP.", lines: ["ek baat bolni thi 👋", "tumhare seniors ne poore exam season ke papers yahan chhod diye hain. free mein.", "bas itna hi. ab reel dekh lo, ya ek paper."], cta: "ek paper dekh lete hain →", path: "/papers", poster: null },
-  { subject: "LOST: your motivation 🔦", preheader: "Last seen: first week of the semester.", lines: ["we couldn't find it. We did find a lot of question papers, though."], cta: "Join the search", path: "/papers",
-    poster: { id: "lost", bg: "#A97A49", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "LOST: My motivation. Last seen: first week of the semester. Answers to “bas 5 minute aur”. If found, return before the exam." } },
-  { subject: "42°, feels like the night before 🌡️", preheader: "Exam season forecast: chance of repeated questions, high.", lines: ["carry an umbrella. By umbrella we mean one old paper."], cta: "Stay prepared", path: "/papers",
-    poster: { id: "hot", bg: "#FFC24A", ink: "#5B1A05", btn: "#8E2408", btnInk: "#FFFFFF", alt: "Exam season: 42°. Feels like the night before. Chance of repeated questions: high. Carry one previous year paper." } },
-  { subject: "Bill aa gaya: ₹0 🧾", preheader: "GST on tension: also ₹0.", lines: ["every paper on Rewind is on the house. No tip needed."], cta: "Order another paper", path: "/papers",
-    poster: { id: "bill", bg: "#FFD43B", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "A Rewind bill: previous year paper ₹0, extra paper ₹0, GST on tension ₹0. Total ₹0. Paisa rakh lo, chai pee lena." } },
-  { subject: "\"Kal se pakka\" 🤞", preheader: "We checked your calendar. It's all kal.", lines: ["we checked the calendar. Kal is fully booked. Aaj is free."], cta: "Aaj wala paper kholo", path: "/papers",
-    poster: { id: "kal", bg: "#FFF9EC", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "“Kal se pakka.” A calendar where every day says kal, except one: aaj." } },
+  { id: "kal", subject: "\"Kal se pakka\" 🤞", preheader: "We checked your calendar. It's all kal.", lines: ["we checked the calendar. Kal is fully booked. Aaj is free."], cta: "Aaj wala paper kholo", path: "/papers",
+    poster: { src: "/email/w/kal.jpg", bg: "#FFF9EC", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "“Kal se pakka.” A calendar where every day says kal, except one: aaj." } },
+  { id: "film", subject: "It came in 2019. It's coming back 🎬", preheader: "Question 7. In exam halls soon.", lines: ["don't meet it for the first time in the exam hall."], cta: "Watch the trailer", path: "/papers",
+    poster: { src: "/email/w/film.jpg", bg: "#1B0605", ink: "#FBEBD0", btn: "#E2452F", btnInk: "#FFFFFF", alt: "QUESTION 7. It came in 2019. It came in 2022. This year, it remembers you. In exam halls soon." } },
+  { id: "train", subject: "Yatrigan kripya dhyan dein 🚂", preheader: "Exam Rajdhani is running on time. Sadly.", lines: ["platform pe khade mat raho. Ek paper pakad lo."], cta: "Board the train", path: "/papers",
+    poster: { src: "/email/w/train.jpg", bg: "#0B0B0C", ink: "#FFFFFF", btn: "#FFA61A", btnInk: "#16181D", alt: "Platform no. 1. Syllabus Express: late by 3 months. Revision Passenger: cancelled. Motivation Mail: not yet started. Exam Rajdhani: right time." } },
+  { id: "score", subject: "Yet to bat 🏏", preheader: "Syllabus: 312/4. You: padding up.", lines: ["one paper this evening and you're off the mark."], cta: "Go in to bat", path: "/papers",
+    poster: { src: "/email/w/score.jpg", bg: "#0F3D2A", ink: "#F4F1E4", btn: "#FFD43B", btnInk: "#16181D", alt: "Aaj ka match. Syllabus: 312/4. You: yet to bat. Need 1 paper from 1 evening." } },
+  { id: "letter", subject: "Dear Syllabus, we need to talk 💌", preheader: "It's not you. It's me.", lines: ["some relationships deserve a second chance."], cta: "Start slow, one paper", path: "/papers",
+    poster: { src: "/email/w/letter.jpg", bg: "#F7D9D3", ink: "#3A1712", btn: "#C6362B", btnInk: "#FFFFFF", alt: "Dear Syllabus, it's not you, it's me. I kept your PDF for 4 months. Unopened. Can we start slow? One paper, this evening? Yours hopefully, a student." } },
+  { id: "bill", subject: "Bill aa gaya: ₹0 🧾", preheader: "GST on tension: also ₹0.", lines: ["every paper on Rewind is on the house. No tip needed."], cta: "Order another paper", path: "/papers",
+    poster: { src: "/email/w/bill.jpg", bg: "#FFD43B", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "A Rewind bill: previous year paper ₹0, extra paper ₹0, GST on tension ₹0. Total ₹0. Paisa rakh lo, chai pee lena." } },
+  { id: "noodle", subject: "2 minute mein kya kya ho sakta hai 🍜", preheader: "Noodles: yes. Syllabus: no.", lines: ["jab tak paani ubal raha hai, ek paper dekh lo."], cta: "Paani chadha diya", path: "/papers",
+    poster: { src: "/email/w/noodle.jpg", bg: "#E8391F", ink: "#FFF4DC", btn: "#FFD43B", btnInk: "#16181D", alt: "Noodles: 2 minute. Syllabus: not 2 minute." } },
+  { id: "lost", subject: "LOST: your motivation 🔦", preheader: "Last seen: first week of the semester.", lines: ["we couldn't find it. We did find a lot of question papers, though."], cta: "Join the search", path: "/papers",
+    poster: { src: "/email/w/lost.jpg", bg: "#A97A49", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "LOST: My motivation. Last seen: first week of the semester. Answers to “bas 5 minute aur”. If found, return before the exam." } },
+  { id: "rashi", subject: "Aaj ka rashifal: students ke liye 🔮", preheader: "Lucky number: 2019 ka paper.", lines: ["your stars say open one paper. We just work here."], cta: "Kismat kholo", path: "/papers",
+    poster: { src: "/email/w/rashi.jpg", bg: "#7A2418", ink: "#FBE3B8", btn: "#E8B65A", btnInk: "#3A0F08", alt: "Aaj ka rashifal. Lucky number: 2019 ka paper. Lucky colour: blue pen. Shubh samay: abhi. Avoid: bas ek reel." } },
+  { id: "chat", subject: "ek baat bolni thi", preheader: "Not a sale. Not an OTP.", lines: ["ek baat bolni thi 👋", "tumhare seniors ne poore exam season ke papers yahan chhod diye hain. free mein.", "bas itna hi. ab reel dekh lo, ya ek paper."], cta: "ek paper dekh lete hain →", path: "/papers", poster: null },
+  { id: "rx", subject: "Dr. Rewind has seen your reports 🩺", preheader: "1 old paper, twice a week, after dinner.", lines: ["the reports are fine. You just need a paper."], cta: "Take one now", path: "/papers",
+    poster: { src: "/email/w/rx.jpg", bg: "#DDF3EC", ink: "#0D3B32", btn: "#0D3B32", btnInk: "#FFFFFF", alt: "Dr. Rewind prescribes: one old question paper, twice a week, after dinner. Reels: strictly avoid. Side effects: confidence." } },
+  { id: "hot", subject: "42°, feels like the night before 🌡️", preheader: "Exam season forecast: chance of repeated questions, high.", lines: ["carry an umbrella. By umbrella we mean one old paper."], cta: "Stay prepared", path: "/papers",
+    poster: { src: "/email/w/hot.jpg", bg: "#FFC24A", ink: "#5B1A05", btn: "#8E2408", btnInk: "#FFFFFF", alt: "Exam season: 42°. Feels like the night before. Chance of repeated questions: high. Carry one previous year paper." } },
 ];
 
 /** Which line today gets. Same for everyone, different every day, and it never repeats inside one cycle. */
@@ -58,5 +68,3 @@ export const dayIndex = (len: number, at: Date = new Date()) =>
   Math.floor((at.getTime() + 5.5 * 3600_000) / 86400_000) % len; // IST days, so the line changes at midnight in India
 
 export const dailyLine = (at?: Date) => DAILY[dayIndex(DAILY.length, at)];
-/** Which email this week gets (weeks turn on Sunday in India, the day it goes out). */
-export const weeklyLine = (at: Date = new Date()) => WEEKLY[Math.floor((dayIndex(1e9, at) + 4) / 7) % WEEKLY.length];

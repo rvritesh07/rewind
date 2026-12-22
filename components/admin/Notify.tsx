@@ -4,9 +4,8 @@
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { client } from "@/lib/authClient";
-import { fmtDate } from "./shared";
+import { fmtDate, putPicture } from "./shared";
 import { askAndSubscribe, pushSupported, subscribe } from "@/lib/push";
-import { ensureHuman } from "@/components/Turnstile";
 
 type Body = { id: string; name: string; short_name: string | null };
 type Prog = { id: string; name: string };
@@ -79,11 +78,8 @@ export default function Notify() {
     if (f.size > MAX_IN) { setNote({ ok: false, text: `That picture is ${(f.size / 1048576).toFixed(1)} MB. Pick one up to 2 MB.` }); return; }
     setPicBusy(true); setNote(null);
     try {
-      const blob = await shrink(f); await ensureHuman(); // uploads pass the quick human check (middleware), as Add papers does
-      const r = await fetch("/api/storage/presign", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ path: `notify/${crypto.randomUUID()}.jpg` }) });
-      const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || "Picture storage isn't available right now.");
-      const put = await fetch(j.url, { method: "PUT", body: blob, headers: { "content-type": "image/jpeg" } }); if (!put.ok) throw new Error(`Upload failed (${put.status})`);
-      setPic({ path: j.path, src: URL.createObjectURL(blob), kb: Math.max(1, Math.round(blob.size / 1024)) });
+      const blob = await shrink(f);
+      setPic({ path: await putPicture(blob, token), src: URL.createObjectURL(blob), kb: Math.max(1, Math.round(blob.size / 1024)) });
     } catch (e) { setNote({ ok: false, text: (e as Error).message }); }
     finally { setPicBusy(false); }
   };
@@ -112,21 +108,16 @@ export default function Notify() {
           {mine === "off" && <button className="btn btn-sm" onClick={async () => setMine((await askAndSubscribe(token).catch(() => false)) ? "on" : Notification.permission === "denied" ? "blocked" : "off")}>Turn on for this device</button>}
         </p>
       )}
-      {/* Rewind's own daily notification and weekly email: one button to send both to yourself and see what came back */}
+      {/* Rewind's own daily notification: send it to yourself, see who it reaches, or send one more */}
       <p className={`nf-note${dig ? (dig.ok ? " ok" : " bad") : ""}`} style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-        <span>{dig ? dig.text : "Rewind's own messages: the daily notification and the weekly email."}</span>
+        <span>{dig ? dig.text : "Rewind's own daily notification, at 5:30 pm. Emails have their own tab."}</span>
         <button className="btn btn-sm" disabled={busy === "digest"} onClick={async () => {
           setBusy("digest"); setDig(null);
           try {
-            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ test: true, email: true }) });
-            const j = await r.json() as { you?: { phones?: number; unsubscribed?: boolean; mailWorking?: boolean }; push?: { reached?: number; noSub?: number }; email?: { sent?: number; outcomes?: Record<string, number> }; error?: string };
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ test: true }) });
+            const j = await r.json() as { phones?: number; push?: { reached?: number }; error?: string };
             if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
-            const p = j.you?.phones ? (j.push?.reached ? "Notification sent." : "Notification couldn't be delivered to this account's phones.") : "No notification: this account has no device signed up (use “Turn on for this device” above).";
-            const out = j.email?.outcomes || {}; const why = Object.keys(out)[0];
-            const m = j.email?.sent ? "Email sent — check Promotions and Spam too." : why === "suppressed" ? "Email blocked: this address is on the mail service's suppression list (an earlier bounce or spam report)."
-              : why === "opted-out" ? "Email blocked: this address is unsubscribed." : why === "mail-not-set-up" ? "Email not sent: sending isn't configured on this deployment."
-              : why ? `Email not sent: ${why}.` : "Email not sent.";
-            setDig({ ok: Boolean(j.push?.reached || j.email?.sent), text: `${p} ${m}` });
+            setDig({ ok: !!j.push?.reached, text: j.push?.reached ? "Sent to your phone." : j.phones ? "It couldn't be delivered to this account's phones." : "This account has no device signed up. Open this page on your phone and use “Turn on for this device”." });
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "digest" ? "Sending…" : "Send today's to me"}</button>
@@ -134,10 +125,10 @@ export default function Notify() {
           setBusy("dry"); setDig(null);
           try {
             const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ dryRun: true }) });
-            const j = await r.json() as { wouldGetNotified?: number; wouldGetEmail?: number; last?: { at: string; ok: boolean; result: string } | null; error?: string };
+            const j = await r.json() as { wouldGetNotified?: number; last?: { at: string; ok: boolean; result: string } | null; error?: string };
             if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
             const last = !j.last ? "It has never run on its own yet." : `Last automatic run ${new Date(j.last.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}: ${j.last.ok ? "worked" : "failed"} (${j.last.result}).`;
-            setDig({ ok: !!j.last?.ok, text: `Still to get one today: ${j.wouldGetNotified ?? 0} (students with notifications on who had none in the last 20 hours). Weekly email: ${j.wouldGetEmail ?? 0}. ${last}` });
+            setDig({ ok: !!j.last?.ok, text: `Still to get one today: ${j.wouldGetNotified ?? 0} (students with notifications on who had none in the last 20 hours). ${last}` });
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "dry" ? "Checking…" : "Who would get today's?"}</button>
@@ -152,25 +143,6 @@ export default function Notify() {
           } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
           finally { setBusy(""); }
         }}>{busy === "all" ? "Sending…" : "Send one to everyone now"}</button>
-        <button className="btn btn-sm" disabled={busy === "mail"} onClick={async () => {
-          const ask = async (b: object) => { const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); return j; };
-          setBusy("mail"); setDig(null); let sent = 0;
-          try {
-            const n = (await ask({ dryRun: true })).wouldGetEmail as number;
-            if (!n) { setDig({ ok: true, text: "Everyone has already been emailed today." }); return; }
-            if (!window.confirm(`Email ${n} account${n === 1 ? "" : "s"} now? This can't be undone.`)) return;
-            const why: Record<string, number> = {}; let more = true;
-            while (more) {
-              const e = (await ask({ mailAll: true })).email as { sent?: number; outcomes?: Record<string, number>; more?: boolean; error?: string };
-              sent += e.sent || 0; for (const [k, v] of Object.entries(e.outcomes || {})) if (k !== "sent") why[k] = (why[k] || 0) + v;
-              if (e.error && !Object.keys(why).length) why[e.error] = 1;
-              more = !!e.more && !e.error; setDig({ ok: true, text: `Sending… ${sent} of ${n} so far. Keep this page open.` });
-            }
-            const bad = Object.entries(why).map(([k, v]) => `${v} × ${k}`).join(", ");
-            setDig({ ok: sent > 0, text: `Emailed ${sent} of ${n} accounts.${bad ? ` Not sent: ${bad}. Tap again to retry the failed ones.` : ""}` });
-          } catch (e) { setDig({ ok: false, text: `Stopped after ${sent}: ${(e as Error).message}. Tap again to carry on; nobody gets it twice.` }); }
-          finally { setBusy(""); }
-        }}>{busy === "mail" ? "Emailing…" : "Email everyone now"}</button>
       </p>
       <div className="nf-grid">
         <div className="nf-form">

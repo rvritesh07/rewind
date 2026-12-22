@@ -3,7 +3,7 @@
 // show what matters, one thing to do. Tables and inline styles, so Gmail, Outlook and phone apps all show it the same.
 // No server-only import, so it can be previewed and tested on its own.
 import { SITE } from "./site";
-import { weeklyLine, type Poster } from "./voice";
+import { WEEKLY, type Poster, type Weekly } from "./voice";
 
 const C = { page: "#F7F6F2", card: "#FFFFFF", line: "#E5E2DA", ink: "#16181D", ink2: "#4A4D56", ink3: "#6D7079", sun: "#FFD43B", tint: "#FFF5D1", sunInk: "#3A3115" };
 const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -71,7 +71,7 @@ function renderPoster(e: Email, base: string, unsub: string): string {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(e.preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${p.bg}" style="background:${p.bg}"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td><a href="${to}" style="text-decoration:none"><img src="${base}/email/w/${p.id}.jpg" width="600" alt="${esc(p.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:700 24px/1.4 ${SANS};color:${p.ink}"></a></td></tr>
+<tr><td><a href="${to}" style="text-decoration:none"><img src="${esc(base + p.src)}" width="600" alt="${esc(p.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:700 24px/1.4 ${SANS};color:${p.ink}"></a></td></tr>
 <tr><td align="center" style="padding:26px 28px 0;font:600 20px/1.45 ${SANS};color:${p.ink}">${e.lines.map(esc).join("<br>")}</td></tr>
 <tr><td align="center" style="padding:22px 28px 38px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${p.btn}" style="background:${p.btn};border-radius:14px"><a href="${to}" style="display:inline-block;padding:17px 34px;font:700 17px ${SANS};color:${p.btnInk};text-decoration:none">${esc(e.cta!.label)}</a></td></tr></table></td></tr>
 <tr><td align="center" style="padding:0 28px 30px;font:12.5px/1.8 ${SANS};color:${p.ink}">${esc(e.why)}<br><a href="${SITE.url}" ${a}>${esc(SITE.name || "Rewind")}</a> &nbsp;·&nbsp; <a href="${SITE.url}/contact" ${a}>Help</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" ${a}>Unsubscribe</a></td></tr>
@@ -245,9 +245,9 @@ export const welcome = (o: { name?: string | null }): Email => ({
   sign: "— Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
-/** The weekly email to every account (lib/digest.ts, Sundays): this week's poster, or its plain message (lib/voice). */
-export const weekly = (o: { name?: string | null; at?: Date }): Email => {
-  const w = weeklyLine(o.at), n = first(o.name), [a, ...more] = w.lines;
+/** A weekly email to one student (which one: lib/mailFeed). */
+export const weekly = (w: Weekly, o: { name?: string | null } = {}): Email => {
+  const n = w.made ? "" : first(o.name), [a, ...more] = w.lines;
   const lines = [n ? `${n}, ${a}` : a.charAt(0).toUpperCase() + a.slice(1), ...more], cta = { label: w.cta, url: url(w.path) };
   const e = { kind: "update" as const, subject: w.subject, preheader: w.preheader, status: "", title: ["", ""] as [string, string], why: "One email a week, because you have a Rewind account." };
   return w.poster ? { ...e, lines, cta, poster: w.poster } : { ...e, lines: [], chat: { bubbles: lines.slice(0, -1), last: lines[lines.length - 1], cta } };
@@ -304,5 +304,5 @@ export const SAMPLES: Record<string, Email> = {
   "code-reset": codeEmail({ kind: "recovery", code: "482913" }),
   "code-reset-hi": codeEmail({ kind: "recovery", code: "482913", hi: true }),
   support: supportReply(),
-  ...Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`weekly-${i + 1}`, weekly({ name: "Ritesh Kumar", at: new Date(Date.UTC(2026, 11, 27 + i * 7, 12)) })])),
+  ...Object.fromEntries(WEEKLY.map((w) => [`weekly-${w.id}`, weekly(w, { name: "Ritesh Kumar" })])),
 };

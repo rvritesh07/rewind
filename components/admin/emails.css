@@ -1,0 +1,40 @@
+/* Admin → Emails: a wall of posters, three across, the next one to go out four times the size */
+.em { display: grid; gap: 14px; max-width: 860px }
+.em-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 4px; border-radius: 18px; overflow: hidden }
+.em-tile { position: relative; aspect-ratio: 6 / 7; padding: 0; border: 0; overflow: hidden; background: var(--surface-2); color: var(--ink); cursor: pointer; font: inherit; border-radius: 0 }
+.em > .em-grid > .em-tile:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto }
+.em-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s cubic-bezier(.2, .8, .2, 1) }
+.em-tile:hover img { transform: scale(1.035) }
+.em-tile:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px; z-index: 1 }
+.em-when { position: absolute; left: 6px; bottom: 6px; padding: 4px 8px; border-radius: 99px; background: rgba(17, 18, 20, .82); color: #fff; font: 600 11.5px/1.2 var(--f-body) }
+.em > .em-grid > .em-tile:first-child > .em-when { left: 10px; bottom: 10px; padding: 7px 12px; font-size: 13px; background: #FFD43B; color: #16181D }
+.em-new { display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-2) }
+.em-new b { font: 600 13.5px var(--f-body) }
+.em-new:hover { background: var(--sun-tint) }
+.em-chat { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 10px; background: var(--surface) }
+.em-chat i { max-width: 92%; padding: 6px 9px; border-radius: 4px 12px 12px 4px; background: var(--surface-2); font: 500 clamp(9px, 1.5vw, 13px)/1.3 var(--f-body); text-align: left; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+.em-chat i:last-child { background: #FFD43B; color: #16181D }
+.em-note { display: flex; align-items: center; justify-content: space-between; gap: 12px } .em-note button { border: 0; background: none; color: inherit; font: 700 .9rem var(--f-body); text-decoration: underline; cursor: pointer; padding: 4px }
+.em-gone summary { cursor: pointer; font: 600 14px var(--f-body); color: var(--ink-2); padding: 8px 0 } .em-gone .em-tile img { opacity: .55 }
+
+/* one email, or a new one: the real thing on screen and what to do with it underneath */
+.em-box { width: min(560px, 100vw); height: min(920px, 100dvh); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: var(--bg); color: var(--ink) }
+.em-box[open] { display: flex; flex-direction: column; animation: em-in .22s cubic-bezier(.2, .8, .2, 1) }
+@keyframes em-in { from { opacity: 0; transform: translateY(14px) } }
+.em-box::backdrop { background: rgba(17, 18, 20, .6) }
+.em-top { flex: none; display: flex; align-items: center; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line) }
+.em-top > div { flex: 1; min-width: 0; padding-left: 4px } .em-top b, .em-top span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .em-top b { font: 600 15px/1.35 var(--f-body) } .em-top span { font: 12.5px/1.4 var(--f-body); color: var(--ink-3) }
+.em-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 400 26px/1 var(--f-body); cursor: pointer } .em-x:hover { background: var(--surface-2) } .em-x:disabled { opacity: .3; cursor: default }
+.em-frame { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: var(--surface-2) }
+.em-acts { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line) }
+.em-acts .btn { justify-content: center; min-width: 0; padding: 0 8px; font-size: 14px; white-space: nowrap } .em-acts .btn-primary, .em-acts .em-note { grid-column: 1 / -1 } .em-acts .btn-primary { font-size: 15.5px }
+.em-make { flex: 1; min-height: 0; display: flex; flex-direction: column } .em-make .em-frame { flex: 1 1 48% }
+.em-form { flex: 1 1 52%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 12px; padding: 14px 14px 24px; border-top: 1px solid var(--line) }
+.em-form .field { display: grid; gap: 5px } .em-form .field > label { font: 500 13px var(--f-body); color: var(--ink-2) } .em-form .input { width: 100%; font-size: 16px }
+.em-styles { display: flex; min-height: 52px; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 3px 14px } .em-styles::-webkit-scrollbar { display: none }
+.em-styles :is(button, label) { flex: none; height: 44px; display: grid; place-items: center; padding: 0 15px; border: 1px solid var(--line-2); border-radius: 12px; font: 600 13.5px var(--f-body); cursor: pointer }
+.em-styles :is([aria-pressed="true"], .on) { outline: 2.5px solid var(--ink); outline-offset: 1.5px } .em-styles label { background: var(--surface); color: var(--ink) } .em-styles input { position: absolute; opacity: 0; width: 1px; height: 1px } .em-styles label:focus-within { outline: 2.5px solid var(--sun) }
+.em-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+@media (max-width: 640px) { .em-box { width: 100vw; height: 100dvh; border-radius: 0 } .em-grid { gap: 3px; border-radius: 14px } }
+@media (min-width: 900px) { .em-box:has(.em-make) { width: min(1000px, 94vw) } .em-make { display: grid; grid-template: auto 1fr / 1fr 1fr } .em-make .em-top { grid-column: 1 / -1 } .em-make .em-frame { height: 100% } .em-form { border-top: 0; border-left: 1px solid var(--line) } }
+@media (prefers-reduced-motion: reduce) { .em-box[open] { animation: none } .em-tile img { transition: none } }

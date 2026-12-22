@@ -2,23 +2,41 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { daily } from "../workers/data/src/daily";
 import { DAILY, WEEKLY } from "../lib/voice";
+import { cleanMail, EMPTY, markSent, pick, queue, sundays } from "../lib/mailFeed";
 import { existsSync } from "node:fs";
 import { renderEmail, renderText, weekly } from "../lib/emailTemplates";
 
-const sunday = (i: number) => new Date(Date.UTC(2026, 11, 27 + i * 7, 12));
-
-test("a different email every week, and each comes round again after all of them", () => {
-  const s = Array.from({ length: WEEKLY.length }, (_, i) => weekly({ at: sunday(i) }).subject);
-  assert.equal(new Set(s).size, WEEKLY.length);
-  assert.equal(weekly({ at: sunday(WEEKLY.length) }).subject, s[0]);
-});
-test("every weekly email has its picture, a link, an unsubscribe and a text copy, and stops for people who unsubscribed", () => {
-  for (let i = 0; i < WEEKLY.length; i++) for (const name of ["Ritesh Kumar", null]) {
-    const e = weekly({ name, at: sunday(i) }), html = renderEmail(e, "https://x.test", "https://x.test/u"), text = renderText(e, "https://x.test/u");
+test("every ready-made email has its picture, a link, an unsubscribe and a text copy, and stops for people who unsubscribed", () => {
+  assert.equal(new Set(WEEKLY.map((w) => w.id)).size, WEEKLY.length);
+  for (const w of WEEKLY) for (const name of ["Ritesh Kumar", null]) {
+    const e = weekly(w, { name }), html = renderEmail(e, "https://x.test", "https://x.test/u"), text = renderText(e, "https://x.test/u");
     assert.equal(e.kind, "update"); // "essential" would keep mailing people who opted out
-    if (e.poster) assert.ok(existsSync(new URL(`../public/email/w/${e.poster.id}.jpg`, import.meta.url)), e.poster.id);
+    if (w.poster) assert.ok(existsSync(new URL(`../public${w.poster.src}`, import.meta.url)), w.id);
     for (const t of [html, text]) { assert.ok(t.includes("https://x.test/u") && t.includes("/papers")); assert.ok(!/undefined|\bnull\b/.test(t)); assert.equal(t.includes("Ritesh,"), !!name); }
   }
+});
+test("the feed: each email once before any repeats, a new one first, a pinned one before that, a deleted one never", () => {
+  let s = EMPTY; const seen: string[] = [];
+  for (let i = 0; i < WEEKLY.length; i++) { const w = pick(s, `2027-01-${10 + i}`)!; seen.push(w.id); s = markSent(s, w.id, `2027-01-${10 + i}`); }
+  assert.deepEqual(seen, WEEKLY.map((w) => w.id)); assert.equal(pick(s, "2027-02-01")!.id, WEEKLY[0].id);
+  const mine = { ...WEEKLY[0], id: "m-1", made: true };
+  assert.equal(pick({ ...s, made: [mine] }, "2027-02-01")!.id, "m-1");
+  assert.equal(pick({ ...s, made: [mine], next: "hot" }, "2027-02-01")!.id, "hot");
+  assert.equal(markSent({ ...s, next: "hot" }, "hot", "2027-02-01").next, undefined);
+  assert.ok(!queue({ ...s, gone: ["bill"] }).some((w) => w.id === "bill")); assert.equal(pick({ ...s, gone: ["bill"] }, "2027-02-01", "bill"), undefined);
+  assert.equal(pick({ ...EMPTY, gone: WEEKLY.map((w) => w.id) }, "2027-02-01"), undefined);
+  assert.equal(pick(markSent(EMPTY, "lost", "2027-02-07"), "2027-02-07")!.id, "lost"); // a second run that day carries on with the same one
+});
+test("the feed's dates are Sundays in India, and Sunday evening moves to the next", () => {
+  assert.deepEqual(sundays(2, new Date("2026-12-22T13:00:00Z")), ["2026-12-27", "2027-01-03"]);
+  assert.equal(sundays(1, new Date("2026-12-27T11:59:00Z"))[0], "2026-12-27");
+  assert.equal(sundays(1, new Date("2026-12-27T12:00:00Z"))[0], "2027-01-03");
+});
+test("an admin's own email is checked: only our pictures, plain colours and links to Rewind", () => {
+  const ok = { subject: "Hi", line: "One line", cta: "Go", path: "/upload", pic: "r2/notify/0a1b2c3d-0000-4000-8000-000000000000.jpg", bg: "#FFFFFF", ink: "#111111", btn: "#111111", btnInk: "#FFFFFF" };
+  const m = cleanMail(ok, "m-1"); assert.ok(typeof m !== "string" && m.path === "/upload" && m.poster!.src.startsWith("/api/push/image?p="));
+  assert.ok(renderEmail(weekly({ ...(m as typeof WEEKLY[0]), subject: "<script>", lines: ["<img>"] }, { name: "X" })).indexOf("<script>") < 0);
+  for (const b of [{ pic: "https://evil.test/x.jpg" }, { bg: 'red;"' }, { path: "https://evil.test/" }, { path: "https://rewindpyq.com.evil.test/" }, { subject: " " }]) assert.equal(typeof cleanMail({ ...ok, ...b }, "m-1"), "string", JSON.stringify(b));
 });
 
 test("the daily notification fits a phone and changes every day for three weeks", () => {
