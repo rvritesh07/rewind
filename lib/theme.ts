@@ -19,7 +19,6 @@ export function applyLook() {
   d.dataset.theme = look === "night" ? "dark" : "light";
   if (pick) delete d.dataset.auto; else d.dataset.auto = "1";
   const changed = d.dataset.sky !== look; d.dataset.sky = look;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", look === "night" ? "#111214" : "#EAF4FE"));
   if (changed) window.dispatchEvent(new Event("rw-sky"));
 }
 
@@ -28,7 +27,8 @@ export function setLook(p: LookPick) {
   applyLook();
 }
 
-/** Inline, before first paint. Also turns the old separate settings (theme= / sky= cookies) into the one look. */
+/** Inline, before first paint. `bar` keeps the phone's status bar in the look's colour: Next puts the light one back on
+ *  every page change, so it is watched rather than set once. Also turns the old separate settings (theme= / sky= cookies) into the one look. */
 export const LOOK_SCRIPT = `(function(){try{var d=document.documentElement,c=document.cookie,h=new Date().getHours(),Y="; path=/; max-age=31536000; samesite=lax";
 var k=c.match(/(?:^|; )look=(day|sunset|night)/),L=k&&k[1];
 if(!L){var os=c.match(/(?:^|; )sky=(day|sunset|night)/),ot=c.match(/(?:^|; )theme=(dark|light)/);
@@ -37,5 +37,8 @@ if(!L){var os=c.match(/(?:^|; )sky=(day|sunset|night)/),ot=c.match(/(?:^|; )them
 if(/(?:^|; )(sky|theme)=/.test(c)){document.cookie="sky=; path=/; max-age=0";document.cookie="theme=; path=/; max-age=0"}
 var auto=!L;if(auto)L=(h>=${DUSK_FROM}||h<${DAY_FROM})?"sunset":"day";
 d.dataset.theme=L==="night"?"dark":"light";if(auto)d.dataset.auto="1";d.dataset.sky=L;
+var bar=function(){var w=d.dataset.theme==="dark"?"#111214":"#EAF4FE";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.content!==w)m.content=w})};
+new MutationObserver(bar).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:["content"]});
+new MutationObserver(bar).observe(d,{attributes:true,attributeFilter:["data-theme"]});bar();
 d.dataset.tod=h<5?"late":h<12?"morning":h<${DUSK_FROM}?"afternoon":h<${NIGHT_FROM}?"evening":"night";
 if(location.pathname.indexOf("/admin")===0)d.classList.add("admin-on")}catch(e){}})();`;

@@ -172,7 +172,7 @@ a.rv-btn { text-decoration: none }
 /* while the diagram is being drawn: boxes and a joining line shimmering, so it reads as a diagram on its way */
 .md-dia-wait { min-height: 132px; display: grid; grid-template-rows: repeat(3, 1fr); justify-items: center; align-items: center; gap: 10px; padding: 16px 12px; background: var(--surface) }
 .md-dia-wait i { display: block; width: min(190px, 64%); height: 26px; border-radius: 8px; position: relative;
-  background: linear-gradient(90deg, var(--surface-2) 0 35%, color-mix(in srgb, var(--surface-2) 55%, #fff) 50%, var(--surface-2) 65% 100%) 0 0 / 280% 100%;
+  background: linear-gradient(90deg, var(--surface-2) 0 35%, color-mix(in srgb, var(--surface-2) 40%, var(--surface)) 50%, var(--surface-2) 65% 100%) 0 0 / 280% 100%;
   animation: diaWait 1.25s ease-in-out infinite }
 .md-dia-wait i:nth-child(2) { width: min(150px, 52%); animation-delay: .12s }
 .md-dia-wait i:nth-child(3) { width: min(170px, 58%); animation-delay: .24s }

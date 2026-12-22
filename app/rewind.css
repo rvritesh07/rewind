@@ -50,7 +50,7 @@ html[data-ui="sky"][data-theme="dark"] :is(.btn-primary, .btn.btn-primary, .pf-s
 
 /* ===== step 2: the home hero (components/sky/SkyHome.tsx HomeHero). A yellow panel in the logo's colour with a fine
    static dither, the headline, search and popular links, a "where the papers come from" strip, and the newest papers'
-   real first pages rising from its foot. The panel keeps its light colours in the dark look (it is the brand). ===== */
+   real first pages rising from its foot. In the dark look it is charcoal with yellow dots (end of this file). ===== */
 html[data-ui="sky"] .sky-home { margin-top: 0 }
 .rw-hero { padding: 20px clamp(16px, 2.6vw, 40px) clamp(24px, 3vw, 40px) }
 .rw-panel { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - 68px - 44px); min-height: 660px; max-height: 1000px; border-radius: 24px; background: #FFD43B; color: #16181D; display: flex; flex-direction: column; align-items: center }
@@ -231,8 +231,7 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 }
 
 /* ===== step 3: no sky left. Every strip that showed the sky photo (the home page's two cards, the info pages' banner,
-   Saved and "not found", Plus) is the logo yellow behind the same white drawings. They stay yellow in the dark look,
-   like the hero. ===== */
+   Saved and "not found", Plus) is the logo yellow behind the same white drawings. They stay yellow in the dark look. ===== */
 html[data-ui="sky"] .sky-card-art { background: #FFD43B }
 /* the cards' frames: a hairline instead of the soft blue shadow */
 html[data-ui="sky"] .sky-card { background: var(--surface); border: 1px solid var(--line); box-shadow: none }
@@ -1048,3 +1047,31 @@ html[data-theme="dark"] .nf-phone { background: var(--surface-2) }
 html[data-theme="dark"] .si-side .logo-mark, html[data-theme="dark"] .si-side { --ink: #16181D } /* the yellow side keeps its ink */
 /* scanned pages are white paper: a little dimmer, so they don't glare out of a dark page (the full-screen reader stays as it is) */
 @media screen { html[data-theme="dark"] :is(.pc-thumb, .rw-pc-pic, .pr-th, .pv-page, .pdoc) { filter: brightness(.88) } html[data-theme="dark"] .pr-wide img { filter: none } }
+
+/* a paper's page while it loads: the sheet is not white until there is something on it */
+html[data-theme="dark"] .pv-sheet { background: var(--surface) }
+html[data-theme="dark"] .pv-page:not(.on) { background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) 0 0 / 300% 100% }
+
+/* the home hero in the dark look: a charcoal panel, the logo yellow kept for the dots and the search button */
+html[data-theme="dark"] {
+  .rw-panel { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line) }
+  .rw-panel .rw-dither { color: rgba(255, 212, 59, .34) }
+  &[data-ui="sky"] .rw-hero h1, .rw-lead strong { color: var(--ink) }
+  .rw-lead, &[data-ui="sky"] .rw-copy .sky-quick::before { color: var(--ink-2) }
+  &[data-ui="sky"] .rw-search .sky-ask { background: var(--surface-2); border-color: var(--line-2); box-shadow: none }
+  &[data-ui="sky"] .rw-search .sky-ask:focus-within { border-color: var(--sun) }
+  .rw-search .sky-mag, &[data-ui="sky"] .rw-search .sky-ask input::placeholder { color: #A3A6AE }
+  &[data-ui="sky"] .rw-search .sky-ask input { color: var(--ink) }
+  &[data-ui="sky"] .rw-search .sky-ask button { background: var(--sun); color: #16181D }
+  &[data-ui="sky"] .rw-search .sky-ask button:hover { background: var(--brand-2) }
+  &[data-ui="sky"] .rw-copy .sky-quick a { color: var(--ink); text-decoration-color: var(--ink-3) }
+  &[data-ui="sky"] .rw-copy .sky-hold-chip { background: var(--surface-2) }
+  .rw-sources { color: var(--ink) }
+  a.rw-sources:hover { background: var(--surface-2) }
+  .rw-seal { border-color: var(--surface); box-shadow: none }
+  .rw-cover { background: var(--surface-2); color: var(--ink); border-color: var(--line-2) }
+  .rw-cover:focus-visible { outline-color: var(--sun) }
+  .rw-cv-top, .rw-cv-t small { color: var(--ink-2) }
+  .rw-cv-pic { border-color: var(--line-2); filter: brightness(.88) }
+  .rw-cv-t { border-top-color: var(--line-2) }
+}
