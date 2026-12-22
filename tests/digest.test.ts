@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { daily } from "../workers/data/src/daily";
 import { DAILY, WEEKLY } from "../lib/voice";
-import { cleanMail, EMPTY, markSent, pick, queue, sundays } from "../lib/mailFeed";
+import { IDEAS } from "../components/admin/mailIdeas";
+import { STYLES } from "../components/admin/posterDraw";
+import { allMails, cleanMail, EMPTY, keep, markSent, pick, queue, sundays } from "../lib/mailFeed";
 import { existsSync } from "node:fs";
 import { renderEmail, renderText, weekly } from "../lib/emailTemplates";
 
@@ -37,6 +39,21 @@ test("an admin's own email is checked: only our pictures, plain colours and link
   const m = cleanMail(ok, "m-1"); assert.ok(typeof m !== "string" && m.path === "/upload" && m.poster!.src.startsWith("/api/push/image?p="));
   assert.ok(renderEmail(weekly({ ...(m as typeof WEEKLY[0]), subject: "<script>", lines: ["<img>"] }, { name: "X" })).indexOf("<script>") < 0);
   for (const b of [{ pic: "https://evil.test/x.jpg" }, { bg: 'red;"' }, { path: "https://evil.test/" }, { path: "https://rewindpyq.com.evil.test/" }, { subject: " " }]) assert.equal(typeof cleanMail({ ...ok, ...b }, "m-1"), "string", JSON.stringify(b));
+});
+
+test("editing keeps an email's place, its poster when that didn't change, and takes over a ready-made one", () => {
+  const old = WEEKLY[1], b = { subject: "New subject", line: "One\nTwo", cta: "Go", path: "/" };
+  const m = cleanMail(b, old.id, old) as typeof old; assert.deepEqual([m.id, m.poster, m.lines], [old.id, old.poster, ["One", "Two"]]);
+  let s = keep(EMPTY, m); assert.equal(allMails(s).length, WEEKLY.length); assert.equal(allMails(s)[1].subject, "New subject"); assert.equal(pick(s, "2027-01-03")!.id, WEEKLY[0].id);
+  s = keep(s, { ...m, subject: "Again" }); assert.equal(s.made.length, 1); assert.equal(allMails(s)[1].subject, "Again");
+  assert.equal(typeof cleanMail(b, "m-1"), "string"); // a new one can't come without a picture
+});
+test("every ready-written idea can be saved as it is, in a style that exists, and none repeats", () => {
+  assert.equal(new Set(IDEAS.map((x) => x.subject)).size, IDEAS.length);
+  for (const x of IDEAS) {
+    assert.ok(STYLES.some((k) => k.id === x.style), x.style); assert.ok(x.big.length <= 90 && x.small.length <= 240 && x.subject.length <= 80 && x.cta.length <= 30 && x.line.length <= 160, x.subject);
+    if (x.style === "pie") assert.equal(x.small.split("\n").reduce((a, l) => a + Number(l.match(/\d+$/)![0]), 0), 100, x.big);
+  }
 });
 
 test("the daily notification fits a phone and changes every day for three weeks", () => {

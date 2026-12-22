@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminRole, who } from "@/lib/whoServer";
 import { logStaff } from "@/lib/roles";
 import { mailState, saveMails, weekTo, weeklyEmail } from "@/lib/digest";
-import { allMails, cleanMail, MAX_MADE, queue, sundays } from "@/lib/mailFeed";
+import { allMails, cleanMail, keep, MAX_MADE, queue, sundays } from "@/lib/mailFeed";
 import { uuid } from "@/lib/d1";
 
 // Admin → Emails: the feed of weekly emails (lib/mailFeed) in the order they go out, and what can be done with one.
@@ -24,9 +24,10 @@ export async function POST(req: Request) {
     if (b.action === "new") {
       if (s.made.length >= MAX_MADE) return bad(`That's ${MAX_MADE} of your own emails, the most this keeps.`);
       const m = cleanMail(b.mail || {}, `m-${uuid()}`); if (typeof m === "string") return bad(m);
-      await saveMails({ ...s, made: [m, ...s.made] }); await logStaff(w!.uid, "made email", m.subject, m.id); return feed();
+      await saveMails(keep(s, m)); await logStaff(w!.uid, "made email", m.subject, m.id); return feed();
     }
     const m = allMails(s).find((x) => x.id === b.id); if (!m) return bad("That email isn't in the list any more.", 404);
+    if (b.action === "edit") { const n = cleanMail(b.mail || {}, m.id, m); if (typeof n === "string") return bad(n); await saveMails(keep(s, n)); await logStaff(w!.uid, "edited email", n.subject, n.id); return feed(); }
     if (b.action === "delete") { await saveMails({ ...s, gone: [...new Set([...s.gone, m.id])], next: s.next === m.id ? undefined : s.next }); await logStaff(w!.uid, "deleted email", m.subject, m.id); return feed(); }
     if (b.action === "restore") { await saveMails({ ...s, gone: s.gone.filter((x) => x !== m.id) }); return feed(); }
     if (b.action === "next") { await saveMails({ ...s, next: m.id }); return feed(); }

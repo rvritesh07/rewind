@@ -1,0 +1,45 @@
+import type { Draw } from "@/lib/voice";
+
+// Finished emails that Admin → Emails → New hands out one at a time (never one that is already in the feed). `style` is a
+// poster from posterDraw. Like lib/voice: true for every student, cheeky but never smug, no numbers that go stale.
+export type Idea = Draw & { subject: string; line: string; cta: string };
+const i = (style: string, big: string, small: string, subject: string, line: string, cta: string): Idea => ({ style, big, small, subject, line, cta });
+export const IDEAS: Idea[] = [
+  i("mcq", "When will you start studying?", "Kal\nKal pakka\nMonday se\nAll of the above", "Q1. Compulsory. 1 mark.", "Wrong answers only. The right one is a paper away.", "Attempt this"),
+  i("mcq", "“Bas 5 minute” means:", "5 minutes\n50 minutes\nNext semester\nNobody knows", "Sabse mushkil sawaal 🤔", "Our question papers are easier than this one.", "Try an easier one"),
+  i("mcq", "Who writes the exam paper?", "A teacher\nYour enemy\nSomeone with a bad day\nLast year's paper", "Hint: it's option D", "Most questions have been here before. Come meet them.", "Meet the questions"),
+  i("mcq", "Group study ka matlab?", "Study\nGroup\nSamosa\nSamosa, then home", "Group study: a quick test 🥟", "Eat first. Then one paper, together.", "Pick one for the group"),
+  i("search", "how to pass exam", "how to pass exam in 1 night\nhow to pass exam without opening book\nhow to pass exam mummy ko mat batana\nhow to pass exam rewind", "We saw your search history 👀", "(We didn't. But we guessed, didn't we?)", "Go with the last one"),
+  i("search", "is it too late to", "is it too late to start syllabus\nis it too late to change my name\nis it too late to become influencer\nis it too late to open one paper", "Is it too late? (asking for a friend)", "It isn't. One paper is a perfectly good start.", "Start here"),
+  i("search", "why is my syllabus", "why is my syllabus so long\nwhy is my syllabus looking at me\nwhy is my syllabus still loading\nwhy is my syllabus in old papers", "Google bhi thak gaya 🥲", "Old papers show which parts really come up.", "See what comes up"),
+  i("search", "sir ne kya bola tha", "sir ne kya bola tha last class mein\nsir ne kya bola tha important\nsir ne kya bola tha kisi ko yaad hai\nsir ne kya bola tha old papers dekho", "Class group ka last message 📚", "He said it. We kept the papers.", "Sir ki baat maan lo"),
+  i("pie", "How I study", "Arranging the desk 45\nFinding the right playlist 30\nMaking a timetable 20\nStudying 5", "Your study report is here 📊", "Let's make the yellow slice a little bigger.", "Grow the slice"),
+  i("pie", "Where my evening went", "One reel 60\nOne more reel 25\nWas hungry 12\nBooks 3", "Aaj ka hisaab 🥧", "Still time to add ten good minutes to it.", "Add 10 minutes"),
+  i("pie", "What's in my school bag", "Old bills 35\nOne sock 15\nPen that doesn't work 40\nHope 10", "We checked your bag 🎒", "No question paper found. Easy to fix.", "Put one in"),
+  i("pie", "Exam hall thoughts", "Did I lock the door 30\nHis pen is so nice 25\nWhat is he writing 40\nThe answer 5", "Inside your head, 10:07 am 🧠", "A paper you've already seen leaves more room for the answer.", "Make some room"),
+  i("alarms", "Tomorrow, for sure", "5:00 Naya jeevan\n5:05 Okay now\n6:30 Serious this time\n9:45 Beta college nahi jaana?", "Alarm set. Again. ⏰", "Skip the 5 am plan. This evening works too.", "This evening then"),
+  i("alarms", "Sunday plan", "8:00 Study\n11:00 Study, after breakfast\n3:00 Study, after nap\n11:58 Kal se", "Sunday ka timetable leaked 🛋️", "Any one of these slots is enough for a paper.", "Take one slot"),
+  i("alarms", "Night before the exam", "9:00 Full syllabus\n11:00 Half syllabus\n1:00 Important questions\n3:00 Bhagwan", "A timeline we all know 🌙", "Start with the important questions and sleep by 11.", "Important ones first"),
+  i("todo", "To do today", "x Wake up\nx Think about studying\nx Feel bad about not studying\nOpen one paper", "3 out of 4 done. Impressive. ✅", "Only one left on the list.", "Tick the last one"),
+  i("todo", "Things I finished this year", "x Phone storage\nx Mummy's patience\nx Whole packet of biscuits\nUnit 1", "Year in review 🏆", "Unit 1 is still waiting, and it isn't angry.", "Hello, Unit 1"),
+  i("todo", "Before I start studying", "x Clean the table\nx Clean the room\nx Clean the fan\nActually study", "Kamra bahut saaf hai ✨", "The room has never looked better. Your turn now.", "Okay, starting"),
+  i("todo", "Exam kit", "x Admit card\nx Two pens\nx Third pen for that friend\nOne look at last year's paper", "Checklist: one thing missing 🖊️", "It's the lightest thing in the kit.", "Add it to the kit"),
+  i("cinema", "Syllabus: Endgame", "One student. One evening. Zero chapters done.", "Releasing this evening 🍿", "Front row seats are free. So is everything else.", "Get your seat"),
+  i("cinema", "The Backbencher", "He knew nothing. Then he opened one old paper.", "Based on a true friend 🎥", "Every back bench has a legend. Could be you.", "Play the lead"),
+  i("cinema", "Attendance: 74%", "One percent changed everything.", "The scariest film of the year 😱", "We can't fix attendance. We can help with the paper.", "Fix what we can"),
+  i("board", "Marks don't come home on their own", "Kisi ko lene jaana padta hai. Ek paper se shuru karo.", "Lene jaana padega 🏃", "It's a short walk. We've kept the door open.", "Chalo, lene chalein"),
+  i("board", "You vs syllabus. Toss won.", "You have chosen to scroll first.", "Toss update 🪙", "Second innings is still left. One paper to open it.", "Start the innings"),
+  i("board", "Today's score: 0 papers, 41 reels", "The match is not over. Ek over baaki hai.", "Live score 📺", "Six balls. Six questions. That's all it takes.", "Bowl the over"),
+  i("loud", "Padhne ka mood nahi hai? Same.", "Do it without the mood. Mood aata rahega.", "Mood: nahi hai 😶", "Read just the first question. No promises after that.", "Just one question"),
+  i("loud", "This email is shorter than your break.", "So is reading one question.", "Chhota sa email", "See? Done already. Now a question.", "One question"),
+  i("loud", "Seen. Not replied.", "That's you and your textbook, since the first week.", "Blue tick from your textbook 💙", "Reply with one paper. It'll forgive you.", "Reply now"),
+  i("loud", "Tumse na ho payega?", "Ho jayega. Bas last year ka paper dekh lo.", "Kisne bola nahi hoga? 💪", "Nobody we know. Go prove it to yourself.", "Ho jayega"),
+  i("note", "Dear Diary, today I almost studied.", "I opened the book. It opened its eyes. We both got scared.", "A page from your diary 📖", "Try again today. The book is calmer now.", "Try again"),
+  i("note", "Meri maa, I'm fine. Send marks.", "Khana theek hai. Hostel theek hai. Physics theek nahi hai.", "Ghar ki chitthi ✉️", "We can't send marks. We can send the paper they come from.", "Open the paper"),
+  i("note", "Sorry sir, I couldn't do it because", "my dog, my wifi, my cousin's wedding, and also the dog's wedding.", "Best excuse of the year 🐶", "Or skip the excuse and show him one solved question.", "No excuse needed"),
+  i("sunset", "Golden hour, golden chance.", "Balcony, chai, and just one paper.", "The light is really good right now 🌇", "Best seat in the house, and nobody is asking for anything.", "Take it outside"),
+  i("sunset", "Exam khatam. Goa pakka.", "Papers first, then the trip that never happens.", "Goa plan: step 1 🏖️", "Step 2 is telling everyone. Step 3 is still being discussed.", "Do step 1"),
+  i("sticker", "Hi, I'm a sign.", "You asked for one before starting. Here I am.", "You asked for a sign 🪧", "It doesn't get clearer than this.", "Okay, okay"),
+  i("sticker", "Topper kaun?", "The one who saw this question last year.", "Topper ka raaz leaked 🤫", "It was never magic. It was old papers.", "Know the secret"),
+  i("sticker", "Chal na, ek paper.", "The friend who drags you to the gym, but for exams.", "Chal na yaar 🙏", "Ten minutes, and then we never speak of it again.", "Chal"),
+];

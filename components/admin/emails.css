@@ -26,15 +26,15 @@
 .em-top > div { flex: 1; min-width: 0; padding-left: 4px } .em-top b, .em-top span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .em-top b { font: 600 15px/1.35 var(--f-body) } .em-top span { font: 12.5px/1.4 var(--f-body); color: var(--ink-3) }
 .em-x { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 400 26px/1 var(--f-body); cursor: pointer } .em-x:hover { background: var(--surface-2) } .em-x:disabled { opacity: .3; cursor: default }
 .em-frame { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: var(--surface-2) }
-.em-acts { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line) }
+.em-acts { flex: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line) }
 .em-acts .btn { justify-content: center; min-width: 0; padding: 0 8px; font-size: 14px; white-space: nowrap } .em-acts .btn-primary, .em-acts .em-note { grid-column: 1 / -1 } .em-acts .btn-primary { font-size: 15.5px }
 .em-make { flex: 1; min-height: 0; display: flex; flex-direction: column } .em-make .em-frame { flex: 1 1 48% }
 .em-form { flex: 1 1 52%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 12px; padding: 14px 14px 24px; border-top: 1px solid var(--line) }
-.em-form .field { display: grid; gap: 5px } .em-form .field > label { font: 500 13px var(--f-body); color: var(--ink-2) } .em-form .input { width: 100%; font-size: 16px }
+.em-form .field { display: grid; gap: 5px } .em-form .field > label { font: 500 13px var(--f-body); color: var(--ink-2) } .em-form .input { width: 100%; font-size: 16px } .em-form textarea { resize: none }
 .em-styles { display: flex; min-height: 52px; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 3px 14px } .em-styles::-webkit-scrollbar { display: none }
 .em-styles :is(button, label) { flex: none; height: 44px; display: grid; place-items: center; padding: 0 15px; border: 1px solid var(--line-2); border-radius: 12px; font: 600 13.5px var(--f-body); cursor: pointer }
-.em-styles :is([aria-pressed="true"], .on) { outline: 2.5px solid var(--ink); outline-offset: 1.5px } .em-styles label { background: var(--surface); color: var(--ink) } .em-styles input { position: absolute; opacity: 0; width: 1px; height: 1px } .em-styles label:focus-within { outline: 2.5px solid var(--sun) }
+.em-styles :is([aria-pressed="true"], .on) { outline: 2.5px solid var(--ink); outline-offset: 1.5px } .em-styles :is(label, button) { background: var(--surface); color: var(--ink) } .em-styles input { position: absolute; opacity: 0; width: 1px; height: 1px } .em-styles label:focus-within { outline: 2.5px solid var(--sun) }
 .em-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
 @media (max-width: 640px) { .em-box { width: 100vw; height: 100dvh; border-radius: 0 } .em-grid { gap: 3px; border-radius: 14px } }
-@media (min-width: 900px) { .em-box:has(.em-make) { width: min(1000px, 94vw) } .em-make { display: grid; grid-template: auto 1fr / 1fr 1fr } .em-make .em-top { grid-column: 1 / -1 } .em-make .em-frame { height: 100% } .em-form { border-top: 0; border-left: 1px solid var(--line) } }
+@media (min-width: 900px) { .em-box:has(.em-make.form) { width: min(1000px, 94vw) } .em-make.form { display: grid; grid-template: auto 1fr / 1fr 1fr } .em-make.form .em-top { grid-column: 1 / -1 } .em-make.form .em-frame { height: 100% } .em-form { border-top: 0; border-left: 1px solid var(--line) } }
 @media (prefers-reduced-motion: reduce) { .em-box[open] { animation: none } .em-tile img { transition: none } }

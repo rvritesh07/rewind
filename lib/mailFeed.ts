@@ -7,7 +7,10 @@ export type MailState = { gone: string[]; made: Weekly[]; sent: Record<string, s
 export const EMPTY: MailState = { gone: [], made: [], sent: {} };
 export const MAX_MADE = 60;
 
-export const allMails = (s: MailState): Weekly[] => [...s.made, ...WEEKLY];
+/** An edited ready-made email is kept in `made` under its own id and takes the original's place. */
+export const allMails = (s: MailState): Weekly[] => [...s.made.filter((m) => !WEEKLY.some((w) => w.id === m.id)), ...WEEKLY.map((w) => s.made.find((m) => m.id === w.id) || w)];
+/** Saves an email: over the one with its id, or as a new one at the front. */
+export const keep = (s: MailState, m: Weekly): MailState => ({ ...s, made: s.made.some((x) => x.id === m.id) ? s.made.map((x) => (x.id === m.id ? m : x)) : [m, ...s.made] });
 export function queue(s: MailState): Weekly[] {
   const rank = (w: Weekly) => (w.id === s.next ? "" : s.sent[w.id] ? `2${s.sent[w.id]}` : "1");
   return allMails(s).filter((w) => !s.gone.includes(w.id)).sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0)); // equal ranks keep the list's order
@@ -30,12 +33,16 @@ export function sundays(n: number, at = new Date()): string[] {
 
 const HEX = /^#[0-9a-f]{6}$/i, PIC = /^r2\/notify\/[0-9a-f-]{36}\.jpg$/;
 const text = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-/** A new email from the admin's form, checked; or why it can't be saved. */
-export function cleanMail(b: Record<string, unknown>, id: string): Weekly | string {
-  const subject = text(b.subject, 80), line = text(b.line, 160), cta = text(b.cta, 30);
-  if (!subject || !line || !cta) return "Add a subject, a line and a button.";
-  const pic = String(b.pic || ""); if (!PIC.test(pic)) return "The picture didn't upload. Try again.";
-  const hex = (["bg", "ink", "btn", "btnInk"] as const).map((k) => String(b[k])); if (!hex.every((h) => HEX.test(h))) return "Those colours don't look right.";
+/** An email from the admin's form, checked; or why it can't be saved. `old`: the one being edited, whose poster stays
+ *  when no new picture came. */
+export function cleanMail(b: Record<string, unknown>, id: string, old?: Weekly): Weekly | string {
+  const subject = text(b.subject, 80), lines = String(b.line ?? "").split("\n").map((l) => text(l, 160)).filter(Boolean).slice(0, 5), cta = text(b.cta, 30);
+  if (!subject || !lines.length || !cta) return "Add a subject, a line and a button.";
+  const pic = String(b.pic || ""); if (pic ? !PIC.test(pic) : !old) return "The picture didn't upload. Try again.";
+  const hex = (["bg", "ink", "btn", "btnInk"] as const).map((k) => String(b[k])); if (pic && !hex.every((h) => HEX.test(h))) return "Those colours don't look right.";
   let path = "/papers"; try { const u = new URL(String(b.path || "/papers"), "https://x.invalid"); if (u.host !== "x.invalid" && !/(^|\.)rewindpyq\.com$/i.test(u.host)) return "The button must open a page on Rewind."; path = u.pathname + u.search; } catch { return "That link doesn't look right."; }
-  return { id, made: true, subject, preheader: text(b.preheader, 120) || line, lines: [line], cta, path, poster: { src: `/api/push/image?p=${encodeURIComponent(pic)}`, bg: hex[0], ink: hex[1], btn: hex[2], btnInk: hex[3], alt: text(b.alt, 300) || subject } };
+  const base = { id, made: true, subject, preheader: lines[0], lines, cta, path };
+  if (!pic) return { ...base, draw: old!.draw, poster: old!.poster };
+  const d = b.draw as Record<string, unknown> | undefined, draw = d && /^[a-z]{2,12}$/.test(String(d.style)) ? { style: String(d.style), big: String(d.big ?? "").slice(0, 120), small: String(d.small ?? "").slice(0, 300) } : undefined;
+  return { ...base, draw, poster: { src: `/api/push/image?p=${encodeURIComponent(pic)}`, bg: hex[0], ink: hex[1], btn: hex[2], btnInk: hex[3], alt: text(b.alt, 300) || subject } };
 }

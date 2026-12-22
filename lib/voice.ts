@@ -36,7 +36,9 @@ export const DAILY: { title: string; body: string }[] = [
  *  message instead. `made`: written by an admin, so the student's name isn't put in front of its line. `alt` carries the joke for inboxes that hide pictures. Nothing here may depend on a student's courses
  *  or on what was uploaded: it has to be true for everyone. */
 export type Poster = { src: string; bg: string; ink: string; btn: string; btnInk: string; alt: string };
-export type Weekly = { id: string; made?: boolean; subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
+/** The words and style a poster was drawn from, kept so it can be edited (components/admin/posterDraw). */
+export type Draw = { style: string; big: string; small: string };
+export type Weekly = { id: string; made?: boolean; draw?: Draw; subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
 export const WEEKLY: Weekly[] = [
   { id: "kal", subject: "\"Kal se pakka\" 🤞", preheader: "We checked your calendar. It's all kal.", lines: ["we checked the calendar. Kal is fully booked. Aaj is free."], cta: "Aaj wala paper kholo", path: "/papers",
     poster: { src: "/email/w/kal.jpg", bg: "#FFF9EC", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "“Kal se pakka.” A calendar where every day says kal, except one: aaj." } },

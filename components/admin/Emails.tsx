@@ -1,11 +1,13 @@
 "use client";
 // Admin → Emails: the weekly emails as a feed of posters, in the order they go out (lib/mailFeed). The big one is this
-// Sunday's. Tap one to see the real email, then test it, send it to everyone, make it Sunday's or delete it; + makes one.
+// Sunday's. Tap one to see the real email, then test it, send it to everyone, make it next, edit or delete it;
+// + hands you a new one, already written.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { client } from "@/lib/authClient";
 import { renderEmail, weekly } from "@/lib/emailTemplates";
 import type { Weekly } from "@/lib/voice";
 import { drawPoster, ownPoster, STYLES, toJpeg, type Look } from "./posterDraw";
+import { IDEAS } from "./mailIdeas";
 import { putPicture } from "./shared";
 import "./emails.css";
 
@@ -25,6 +27,7 @@ const Preview = ({ w }: { w: Weekly }) => <iframe className="em-frame" title="Th
 export default function Emails() {
   const [token, setToken] = useState(""); const [feed, setFeed] = useState<Feed | null>(null);
   const [open, setOpen] = useState<string | null>(null); // an email's id, or "new"
+  const [edit, setEdit] = useState(false); // the open one is being changed
   const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string; undo?: string } | null>(null);
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => { client.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); }, []);
@@ -35,7 +38,7 @@ export default function Emails() {
   useEffect(() => { if (token) call().then(setFeed).catch((e) => setNote({ ok: false, text: (e as Error).message })); }, [token, call]);
   useEffect(() => { const d = box.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
 
-  const show = (id: string) => { setNote(null); setOpen(id); };
+  const show = (id: string) => { setNote(null); setEdit(false); setOpen(id); };
   const run = async (what: string, fn: () => Promise<void>) => { setBusy(what); setNote(null); try { await fn(); } catch (e) { setNote({ ok: false, text: (e as Error).message }); } finally { setBusy(""); } };
   const list = feed?.list || [], i = list.findIndex((m) => m.id === open), cur = list[i];
   const remove = (m: Item) => run("delete", async () => { setFeed(await call({ action: "delete", id: m.id })); setOpen(null); setNote({ ok: true, text: `Deleted “${m.subject}”.`, undo: m.id }); });
@@ -79,8 +82,9 @@ export default function Emails() {
         <div className="em-grid">{feed.gone.map((m) => <button key={m.id} type="button" className="em-tile" disabled={!!busy} onClick={() => void restore(m.id)} aria-label={`Bring back ${m.subject}`}><Thumb w={m} /><span className="em-when">Bring back</span></button>)}</div></details>}
 
       <dialog ref={box} className="em-box" aria-label={open === "new" ? "New email" : cur?.subject} onClose={() => setOpen(null)} onCancel={(e) => { if (busy === "send" || busy === "save") e.preventDefault(); }}>
-        {open === "new" && <Compose token={token} save={(mail) => call({ action: "new", mail }).then((f) => { setFeed(f); setOpen(null); setNote({ ok: true, text: "Saved. It's in the feed; tap it to send it or change its turn." }); })} close={() => setOpen(null)} />}
-        {cur && <>
+        {open === "new" && <Make used={[...list, ...(feed?.gone || [])].map((m) => m.subject)} token={token} close={() => setOpen(null)} save={async (mail) => { setFeed(await call({ action: "new", mail })); setOpen(null); setNote({ ok: true, text: "Kept. It's in the feed now." }); }} />}
+        {cur && edit && <Make key={cur.id} old={cur} used={[]} token={token} close={() => setEdit(false)} save={async (mail) => { setFeed(await call({ action: "edit", id: cur.id, mail })); setEdit(false); setNote({ ok: true, text: "Saved." }); }} />}
+        {cur && !edit && <>
           <header className="em-top"><button type="button" className="em-x" aria-label="Close" disabled={busy === "send"} onClick={() => setOpen(null)}>{CROSS}</button>
             <div><b>{cur.subject}</b><span>{date(cur.on, true)}, 5:30 pm{cur.last ? ` · last sent ${date(cur.last)}` : ""}</span></div>
             <button type="button" className="em-x" aria-label="Previous email" disabled={i < 1 || !!busy} onClick={() => show(list[i - 1].id)}>‹</button><button type="button" className="em-x" aria-label="Next email" disabled={i >= list.length - 1 || !!busy} onClick={() => show(list[i + 1].id)}>›</button></header>
@@ -90,6 +94,7 @@ export default function Emails() {
             <button type="button" className="btn btn-primary" disabled={!!busy || !feed!.to} onClick={() => void send(cur)}>{busy === "send" ? "Sending…" : feed!.to ? `Email all ${feed!.to} now` : "Everyone was emailed today"}</button>
             <button type="button" className="btn" disabled={!!busy} onClick={() => void test(cur)}>{busy === "test" ? "Sending…" : "Test on me"}</button>
             <button type="button" className="btn" disabled={!!busy || i === 0} onClick={() => void next(cur)}>{i === 0 ? "Next up" : "Make next"}</button>
+            <button type="button" className="btn" disabled={!!busy} onClick={() => { setNote(null); setEdit(true); }}>Edit</button>
             <button type="button" className="btn btn-danger" disabled={!!busy} onClick={() => void remove(cur)}>Delete</button>
           </footer></>}
       </dialog>
@@ -98,42 +103,62 @@ export default function Emails() {
 }
 
 const PAGES: [string, string][] = [["/papers", "All papers"], ["/", "Home"], ["/upload", "Upload"], ["/request", "Request a paper"], ["/leaderboard", "Leaderboard"], ["/plus", "Rewind Plus"]];
-function Compose({ token, save, close }: { token: string; save: (mail: object) => Promise<void>; close: () => void }) {
-  const [style, setStyle] = useState("loud"); const [big, setBig] = useState("Bas ek paper."); const [small, setSmall] = useState("Phir pakka reel.");
-  const [subject, setSubject] = useState(""); const [line, setLine] = useState(""); const [cta, setCta] = useState("Paper kholo"); const [path, setPath] = useState("/papers");
+/** A new email, already written (mailIdeas), to keep, swap or edit; or, with `old`, the form to change one that exists. */
+function Make({ old, used, token, save, close }: { old?: Weekly; used: string[]; token: string; save: (mail: object) => Promise<void>; close: () => void }) {
+  const [seen, setSeen] = useState<string[]>([]);
+  const idea = (skip: string[]) => { // one not in the feed and not shown yet; once they run out, any other one
+    const left = IDEAS.filter((x) => !used.includes(x.subject) && !skip.includes(x.subject)), from = left.length ? left : IDEAS.filter((x) => x.subject !== skip[skip.length - 1]);
+    return { ...from[Math.floor(Math.random() * from.length)], path: "/papers" };
+  };
+  const [d, setD] = useState(() => old ? { style: "", big: "", small: "", ...old.draw, subject: old.subject, line: old.lines.map((l, k) => (k || old.made ? l : l.charAt(0).toUpperCase() + l.slice(1))).join("\n"), cta: old.cta, path: old.path } : idea([]));
+  const [form, setForm] = useState(!!old); // the words and buttons on show, or just the email
+  const [same, setSame] = useState(!!old); // an edited email keeps its picture until something about it changes
   const [own, setOwn] = useState<{ canvas: HTMLCanvasElement; look: Look; src: string } | null>(null);
   const [src, setSrc] = useState(""); const [busy, setBusy] = useState(false); const [err, setErr] = useState("");
-  const look = own ? own.look : STYLES.find((s) => s.id === style)!.look;
+  const set = (x: Partial<typeof d>) => { setD((v) => ({ ...v, ...x })); if ("big" in x || "small" in x || "style" in x) { setSame(false); setOwn(null); } };
+  const { style, big, small } = d, list = isList(style);
   useEffect(() => { // the poster is redrawn a moment after the typing stops
-    if (own) { setSrc(own.src); return; }
-    let on = true; const t = setTimeout(() => drawPoster(style, big, small, 0.5).then((c) => { if (on) setSrc(c.toDataURL("image/jpeg", 0.8)); }).catch(() => {}), 150);
+    if (same || own) return;
+    let on = true; const t = setTimeout(() => drawPoster(style, big, small, 0.5).then((c) => { if (on) setSrc(c.toDataURL("image/jpeg", 0.8)); }).catch(() => {}), 120);
     return () => { on = false; clearTimeout(t); };
-  }, [style, big, small, own]);
-  const add = async (f?: File) => { if (!f) return; setErr(""); try { const o = await ownPoster(f); setOwn({ ...o, src: o.canvas.toDataURL("image/jpeg", 0.8) }); } catch (e) { setErr((e as Error).message || "Couldn't read that picture."); } };
-  const words = [big, small].map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join(" ");
-  const w: Weekly = { id: "new", made: true, subject: subject || "Subject", preheader: "", lines: [line || "Your line goes here."], cta: cta || "Button", path, poster: src ? { src, alt: "", ...look } : null };
-  const go = async (e: React.FormEvent) => {
-    e.preventDefault(); if (busy) return; setBusy(true); setErr("");
-    try { const pic = await putPicture(await toJpeg(own ? own.canvas : await drawPoster(style, big, small)), token); await save({ subject, line, cta, path, pic, alt: own ? subject : words, ...look }); }
-    catch (x) { setErr((x as Error).message); setBusy(false); }
+  }, [style, big, small, own, same]);
+  const look = own ? own.look : (STYLES.find((s) => s.id === style) || STYLES[0]).look;
+  const lines = d.line.split("\n").filter((l) => l.trim()), pic = own ? own.src : src;
+  const w: Weekly = { id: "new", made: true, subject: d.subject, preheader: "", lines: lines.length ? lines : [" "], cta: d.cta || " ", path: d.path, poster: same ? old!.poster : pic ? { src: pic, alt: "", ...look } : null };
+  const add = async (f?: File) => { if (!f) return; setErr(""); try { const o = await ownPoster(f); setOwn({ ...o, src: o.canvas.toDataURL("image/jpeg", 0.8) }); setSame(false); } catch (e) { setErr((e as Error).message || "Couldn't read that picture."); } };
+  const pickStyle = (id: string) => set({ style: id, big: big || d.subject.slice(0, 90), small: isList(id) && !small.includes("\n") ? IDEAS.find((x) => x.style === id)!.small : small });
+  const keep = async (e?: React.FormEvent) => {
+    e?.preventDefault(); if (busy) return; setBusy(true); setErr("");
+    try {
+      const words = [big, small].map((x) => x.replace(/(^|\n)x\s/gi, "$1").replace(/\s*\n\s*/g, ", ").trim()).filter(Boolean).join(" ");
+      const picture = same ? {} : { pic: await putPicture(await toJpeg(own ? own.canvas : await drawPoster(style, big, small)), token), alt: own ? d.subject : words, ...look, ...(own ? {} : { draw: { style, big, small } }) };
+      await save({ subject: d.subject, line: d.line, cta: d.cta, path: d.path, ...picture });
+    } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
+  const another = () => { const s = [...seen, d.subject]; setSeen(s); setErr(""); setSrc(""); setD(idea(s)); };
+  const bad = err && <p className="nf-note bad em-note" role="alert">{err}</p>;
   return (
-    <form className="em-make" onSubmit={go}>
-      <header className="em-top"><button type="button" className="em-x" aria-label="Close" onClick={close}>{CROSS}</button><div><b>{subject || "New email"}</b></div><button className="btn btn-primary btn-sm" disabled={busy}>{busy ? "Saving…" : "Save"}</button></header>
-      {src ? <Preview w={w} /> : <span className="em-frame skl" />}
-      <div className="em-form">
-        {err && <p className="nf-note bad" role="alert">{err}</p>}
+    <form className={`em-make${form ? " form" : ""}`} onSubmit={keep}>
+      <header className="em-top"><button type="button" className="em-x" aria-label="Close" disabled={busy} onClick={close}>{CROSS}</button><div><b>{d.subject || "No subject"}</b></div>{form && <button className="btn btn-primary btn-sm" disabled={busy}>{busy ? "Saving…" : old ? "Save" : "Keep it"}</button>}</header>
+      {same || pic ? <Preview w={w} /> : <span className="em-frame skl" />}
+      {!form ? <footer className="em-acts">{bad}
+        <button className="btn btn-primary" disabled={busy || !pic}>{busy ? "Saving…" : "Keep it"}</button>
+        <button type="button" className="btn" disabled={busy} onClick={another}>Another one</button><button type="button" className="btn" disabled={busy} onClick={() => setForm(true)}>Edit</button></footer>
+      : <div className="em-form">{bad}
         <div className="em-styles" role="group" aria-label="Poster style">
-          {STYLES.map((s) => <button key={s.id} type="button" aria-pressed={!own && style === s.id} style={{ background: s.look.bg, color: s.look.ink }} onClick={() => { setOwn(null); setStyle(s.id); }}>{s.name}</button>)}
+          {old && <button type="button" aria-pressed={same} onClick={() => { setSame(true); setOwn(null); setD((v) => ({ ...v, style: "", big: "", small: "", ...old.draw })); }}>As it is</button>}
           <label className={own ? "on" : ""}>My picture<input type="file" accept="image/*" onChange={(e) => { void add(e.target.files?.[0]); e.target.value = ""; }} /></label>
+          {STYLES.map((s) => <button key={s.id} type="button" aria-pressed={!own && !same && style === s.id} style={{ background: s.look.bg, color: s.look.ink }} onClick={() => pickStyle(s.id)}>{s.name}</button>)}
         </div>
-        {!own && <><div className="field"><label htmlFor="em-big">Big words</label><textarea id="em-big" className="input" rows={2} maxLength={90} required value={big} onChange={(e) => setBig(e.target.value)} /></div>
-          <div className="field"><label htmlFor="em-small">Small words</label><input id="em-small" className="input" maxLength={120} value={small} onChange={(e) => setSmall(e.target.value)} /></div></>}
-        <div className="field"><label htmlFor="em-sub">Subject</label><input id="em-sub" className="input" maxLength={80} required value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Reel #47 can wait 📱" /></div>
-        <div className="field"><label htmlFor="em-line">Line under the poster</label><input id="em-line" className="input" maxLength={160} required value={line} onChange={(e) => setLine(e.target.value)} placeholder="One question. Then back to scrolling." /></div>
-        <div className="em-two"><div className="field"><label htmlFor="em-cta">Button</label><input id="em-cta" className="input" maxLength={30} required value={cta} onChange={(e) => setCta(e.target.value)} /></div>
-          <div className="field"><label htmlFor="em-path">Opens</label><div className="select"><select id="em-path" className="input" value={path} onChange={(e) => setPath(e.target.value)}>{PAGES.map(([p, l]) => <option key={p} value={p}>{l}</option>)}</select></div></div></div>
-      </div>
+        {!own && style && <><div className="field"><label htmlFor="em-big">Big words</label><textarea id="em-big" className="input" rows={2} maxLength={90} required value={big} onChange={(e) => set({ big: e.target.value })} /></div>
+          <div className="field"><label htmlFor="em-small">{LIST_HINT[style] || "Small words"}</label><textarea id="em-small" className="input" rows={list ? 4 : 2} maxLength={240} value={small} onChange={(e) => set({ small: e.target.value })} /></div></>}
+        <div className="field"><label htmlFor="em-sub">Subject</label><input id="em-sub" className="input" maxLength={80} required value={d.subject} onChange={(e) => set({ subject: e.target.value })} /></div>
+        <div className="field"><label htmlFor="em-line">{w.poster ? "Line under the poster" : "Messages, one per line"}</label><textarea id="em-line" className="input" rows={w.poster ? 2 : 4} maxLength={500} required value={d.line} onChange={(e) => set({ line: e.target.value })} /></div>
+        <div className="em-two"><div className="field"><label htmlFor="em-cta">Button</label><input id="em-cta" className="input" maxLength={30} required value={d.cta} onChange={(e) => set({ cta: e.target.value })} /></div>
+          <div className="field"><label htmlFor="em-path">Opens</label><div className="select"><select id="em-path" className="input" value={d.path} onChange={(e) => set({ path: e.target.value })}>{PAGES.map(([p, l]) => <option key={p} value={p}>{l}</option>)}</select></div></div></div>
+      </div>}
     </form>
   );
 }
+const LIST_HINT: Record<string, string> = { mcq: "Options, one per line (the last is circled)", search: "Suggestions, one per line (the last stands out)", pie: "Slices, one per line, each ending in a number", alarms: "Alarms, one per line: time, then words", todo: "Tasks, one per line (start with x to tick it)" };
+const isList = (style: string) => style in LIST_HINT;
