@@ -71,14 +71,16 @@ export async function loadCatalog(sb: Db, bodyIds: string[]) {
 }
 
 // a site whose every file holds many papers (adapter_cfg split: "auto" in scripts/sources.ts)
-const splitAuto = (s: Source) => (s.adapter_state as { cfg?: { split?: string } } | null)?.cfg?.split === "auto";
+const splitCfg = (s: Source) => (s.adapter_state as { cfg?: { split?: string } } | null)?.cfg?.split;
+const splitAuto = (s: Source) => splitCfg(s) === "auto";
 
 // A combined PDF found by the crawler waits in admin → "To split" (kept in storage), and the admin sends it to the
 // combined-PDF splitter with one click. Admin uploads, checks already under way, and sources marked split: "auto" are
-// split straight away.
+// split straight away; split: "never" is a site whose long scans are each one paper (JAC's 36-page booklets).
 async function holdOrSplit(sb: Db, it: Item, s: Source, bytes: Uint8Array, body: string, log: (m: string) => void, kept?: string): Promise<boolean> {
   const started = (it.suggested as { bundle?: { flags?: unknown } } | null)?.bundle?.flags;
   if (s.link_pattern === "^$" || started || splitAuto(s)) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept);
+  if (splitCfg(s) === "never") return false;
   const c = await looksCombined(bytes); if (!c.yes) return false;
   const slug = (it.link_text || "combined").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "combined";
   const path = await savePaperFile(sb, `auto/relay/split/${it.id.slice(0, 8)}-${slug}.pdf`, bytes);

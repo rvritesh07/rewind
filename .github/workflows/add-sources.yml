@@ -1,5 +1,5 @@
 name: Add crawler sources
-# Saves the sources listed in scripts/sources.ts (official question-paper pages), then dry-runs the new ones.
+# Saves one site from scripts/sources.ts (SITE below) and fetches its papers.
 on:
   workflow_dispatch: {}
   push: { branches: [main], paths: [scripts/sources.ts, .github/workflows/add-sources.yml] }
@@ -11,13 +11,17 @@ jobs:
     timeout-minutes: 45
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
+      NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
+      SITE: jacboardsolutions.com
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - run: node --conditions=react-server --import tsx scripts/sources.ts 2>&1 | tee /tmp/log.txt
-      - run: node --conditions=react-server --import tsx scripts/try-sources.ts 2>&1 | tee -a /tmp/log.txt
+      # SITE: the one being added. Without it every source in the file is saved again, which switches back on ones an admin
+      # turned off. Then its papers are fetched straight away, not at the next big run.
+      - run: set -o pipefail; node --conditions=react-server --import tsx scripts/sources.ts "$SITE" 2>&1 | tee /tmp/log.txt
+      - run: set -o pipefail; node --conditions=react-server --import tsx scripts/crawl.ts 30 "$SITE" 2>&1 | tee -a /tmp/log.txt
       - name: Report to the sources-out branch
         if: always()
         run: |

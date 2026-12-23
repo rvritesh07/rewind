@@ -443,6 +443,24 @@ export const SOURCES: Def[] = [
     programs: [{ name: "M.A.", level: "pg", match: "/qp/20\\d\\d/M\\.?A/" }, { name: "M.Sc", level: "pg", match: "/qp/20\\d\\d/M\\.?Sc/" }, { name: "M.Com", level: "pg", match: "/qp/20\\d\\d/M\\.?Com/" }, { name: "MBA", level: "pg", match: "/qp/20\\d\\d/MBA/" }],
     auto_publish: false, enabled: true, // files are named by code: the header names the subject; Inbox first
   },
+  // JAC doesn't put its past papers online. This site has scans of the printed booklets and no terms against reuse. Every file was
+  // opened by hand (23 Dec 2026): these 40 are real JAC booklets, but students' own copies, many with their ticks on them; the
+  // owner chose to publish them as they are. Left out: the site's 2023 papers for Class 8 and 9 (JCERT solved papers, "not to
+  // be republished"), its Class 10 ones for 2025 (typed by another website) and Class 12 (already on Rewind). Filed as scans:
+  // ~36 pages each, and retyping them would run on paid AI.
+  ...([
+    ["Class 8", "jac-board-class-8-previous-year-question-papers", "(jac-class-8-(hindi|science|social-science|mathematics)-2025|JAC-Class-8-(Hindi|English|Math|Science|Social-Science|Sanskrit)-2024)"],
+    ["Class 9", "jac-class-9-previous-year-question-papers", "(ix_(hindi|eng|math|science|sst)_2025|JAC-9-[a-z-]+-Papers-20(22|24))"],
+    ["Class 11", "jac-class-11-previous-year-question-papers", "(xi_[a-z_]+_2025|JAC-11-[a-z-]+-Papers?-20(23|24))"],
+  ] as const).map(([cls, page, files]): Def => ({
+    body: "Jharkhand Academic Council", name: `JAC ${cls} past papers (jacboardsolutions.com) — scans of the printed booklets`,
+    url: `https://jacboardsolutions.com/${page}/`, link_pattern: `/wp-content/uploads/(20\\d\\d/\\d\\d/)?${files}\\.pdf$`, exclude_pattern: "(answer|solved|model|[-_]key)",
+    programs: [{ name: cls, level: "school", match: "." }], default_program: cls,
+    subject_rules: ([["hindi[-_ ]?a|ix_hindi_2025", "Hindi A"], ["hindi[-_ ]?b", "Hindi B"], ["hindi[-_ ]core", "Hindi Core"], ["hindi", "Hindi"], ["eng(lish)?[-_ ]elective", "English Elective"], ["eng(lish)?[-_ ]core", "English Core"], ["eng", "English"],
+      ["math", "Mathematics"], ["social[-_ ]science|sst", "Social Science"], ["political", "Political Science"], ["computer|cms", "Computer Science"], ["phys", "Physics"], ["chem", "Chemistry"], ["econom", "Economics"], ["history", "History"], ["sanskrit", "Sanskrit"], ["science", "Science"]] as const)
+      .map(([match, subject]) => ({ match, subject, on: "url" as const })),
+    variant_rules: [{ match: "(20\\d\\d)\\.pdf", year: "$1" }, { match: "JAC-9-.*-2022", variant: "Term I" }, { match: "eng_core_arts", variant: "Main exam (Arts)" }, { match: "eng_core_2025", variant: "Main exam (Science/Commerce)" }], adapter_cfg: { split: "never" }, default_language: "Hindi + English", min_year: 2022, auto_publish: true, enabled: true,
+  })),
 ];
 
 // ---- save them
