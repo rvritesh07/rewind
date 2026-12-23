@@ -14,6 +14,7 @@ const cfMail = () => (globalThis as unknown as Record<symbol, { env?: { EMAIL?: 
 /** For the health check: which way email would go out now, and (send: true) whether Cloudflare takes a test email. */
 export async function mailProbe(send = false) {
   const cf = cfMail(); if (!cf) return process.env.BREVO_API_KEY ? "brevo only (no Cloudflare binding)" : "none";
+  if (!send && !process.env.BREVO_API_KEY) return "cloudflare, no backup"; // sign-in codes stop when Cloudflare's daily limit is used up
   if (!send) return cfLast ? `cloudflare (last refusal: ${cfLast})` : "cloudflare";
   try { const r = await cf.send({ to: SITE.email, from: { email: process.env.MAIL_FROM!, name: "Rewind check" }, subject: "Rewind email check", text: "Cloudflare Email Sending works." }); return `cloudflare sent ${r.messageId}`; }
   catch (e) { throw new Error(`cloudflare refused: ${(e as { code?: string }).code || (e as Error).message}`); }

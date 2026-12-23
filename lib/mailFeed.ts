@@ -15,14 +15,16 @@ export function queue(s: MailState): Weekly[] {
   const rank = (w: Weekly) => (w.id === s.next ? "" : s.sent[w.id] ? `2${s.sent[w.id]}` : "1");
   return allMails(s).filter((w) => !s.gone.includes(w.id)).sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0)); // equal ranks keep the list's order
 }
-/** The email a run on `day` sends: the one asked for, else the one already going out that day (a long list takes several
- *  runs), else the front of the queue. */
+/** The email a run on `day` sends: the one asked for, else the one already going out that day, else the front. */
 export function pick(s: MailState, day: string, id?: string): Weekly | undefined {
   const q = queue(s); if (id) return q.find((w) => w.id === id);
   return (s.run?.day === day ? q.find((w) => w.id === s.run!.id) : undefined) || q[0];
 }
+/** The day a run began. A long list takes a few days (Cloudflare limits a day's emails), so the same email sent within
+ *  three days carries on with the people it missed instead of starting again. */
+export const runDay = (s: MailState, id: string, day: string) => (s.run?.id === id && Date.parse(day) - Date.parse(s.run.day) <= 3 * 86400_000 ? s.run.day : day);
 /** After an email went out: it moves to the back, and is no longer "next". */
-export const markSent = (s: MailState, id: string, day: string): MailState => ({ ...s, sent: { ...s.sent, [id]: day }, next: s.next === id ? undefined : s.next, run: { day, id } });
+export const markSent = (s: MailState, id: string, day: string): MailState => ({ ...s, sent: { ...s.sent, [id]: day }, next: s.next === id ? undefined : s.next, run: { day: runDay(s, id, day), id } });
 
 /** The next `n` Sundays in India (today too, until its 5.30pm send), as YYYY-MM-DD. */
 export function sundays(n: number, at = new Date()): string[] {

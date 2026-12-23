@@ -11,9 +11,9 @@ import { IDEAS } from "./mailIdeas";
 import { putPicture } from "./shared";
 import "./emails.css";
 
-type Item = Weekly & { on: string; last: string | null };
-type Feed = { list: Item[]; gone: Weekly[]; to: number };
-type Sent = { sent?: number; outcomes?: Record<string, number>; more?: boolean; error?: string };
+type Item = Weekly & { on: string; last: string | null; to: number };
+type Feed = { list: Item[]; gone: Weekly[] };
+type Sent = { sent?: number; left?: number; outcomes?: Record<string, number>; error?: string };
 const date = (d: string, long = false) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: long ? "long" : undefined, day: "numeric", month: "short", timeZone: "UTC" });
 const PLUS = <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>;
 const CROSS = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
@@ -49,20 +49,10 @@ export default function Emails() {
     setNote(r.sent ? { ok: true, text: "Sent to your own email. Check Promotions and Spam too." } : { ok: false, text: why === "opted-out" ? "Your own address is unsubscribed." : why === "suppressed" ? "Your address is blocked by the mail service (an earlier bounce or spam report)." : `Not sent: ${why}` });
   });
   const send = (m: Item) => run("send", async () => {
-    const n = feed!.to;
-    if (!window.confirm(`Email “${m.subject}” to ${n} account${n === 1 ? "" : "s"} now? This can't be undone.`)) return;
-    let sent = 0, more = true; const why: Record<string, number> = {};
-    try {
-      while (more) {
-        const r: Sent = await call({ action: "send", id: m.id }); sent += r.sent || 0;
-        for (const [k, v] of Object.entries(r.outcomes || {})) if (k !== "sent") why[k] = (why[k] || 0) + v;
-        if (r.error && !Object.keys(why).length) why[r.error] = 1;
-        more = !!r.more && !r.error; if (more) setNote({ ok: true, text: `Sending… ${sent} of ${n}. Keep this open.` });
-      }
-    } catch (e) { why[(e as Error).message] = 1; }
-    await call().then(setFeed).catch(() => {});
-    const bad = Object.entries(why).map(([k, v]) => `${v} × ${k}`).join(", ");
-    setNote({ ok: sent > 0 && !bad, text: `Emailed ${sent} of ${n} accounts.${bad ? ` Not sent: ${bad}. Send again to retry; nobody gets it twice.` : ""}` });
+    if (!window.confirm(`Email “${m.subject}” to ${m.to} account${m.to === 1 ? "" : "s"}? At most 150 go out in a day; any others follow on their own at 5:30 pm on the next days. This can't be undone.`)) return;
+    const r: Sent = await call({ action: "send", id: m.id }); await call().then(setFeed).catch(() => {});
+    const bad = [r.error, ...Object.entries(r.outcomes || {}).filter(([k]) => k !== "sent" && k !== r.error).map(([k, v]) => `${v} × ${k}`)].filter(Boolean).join(", ");
+    setNote({ ok: !bad, text: `Emailed ${r.sent ?? 0} of ${m.to} accounts.${r.left ? ` Today's limit is reached; the other ${r.left} go out on their own, from the next 5:30 pm.` : ""}${bad ? ` Not sent: ${bad}.` : ""}` });
   });
   const said = note && <p className={`nf-note em-note ${note.ok ? "ok" : "bad"}`} role="status"><span>{note.text}</span>{note.undo && <button type="button" onClick={() => void restore(note.undo!)}>Undo</button>}</p>;
 
@@ -91,7 +81,7 @@ export default function Emails() {
           <Preview w={cur} />
           <footer className="em-acts">
             {said}
-            <button type="button" className="btn btn-primary" disabled={!!busy || !feed!.to} onClick={() => void send(cur)}>{busy === "send" ? "Sending…" : feed!.to ? `Email all ${feed!.to} now` : "Everyone was emailed today"}</button>
+            <button type="button" className="btn btn-primary" disabled={!!busy || !cur.to} onClick={() => void send(cur)}>{busy === "send" ? "Sending…" : cur.to ? `Email ${cur.to} now` : "Everyone was emailed today"}</button>
             <button type="button" className="btn" disabled={!!busy} onClick={() => void test(cur)}>{busy === "test" ? "Sending…" : "Test on me"}</button>
             <button type="button" className="btn" disabled={!!busy || i === 0} onClick={() => void next(cur)}>{i === 0 ? "Next up" : "Make next"}</button>
             <button type="button" className="btn" disabled={!!busy} onClick={() => { setNote(null); setEdit(true); }}>Edit</button>

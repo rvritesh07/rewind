@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdminRole, who } from "@/lib/whoServer";
 import { logStaff } from "@/lib/roles";
 import { mailState, saveMails, weekTo, weeklyEmail } from "@/lib/digest";
-import { allMails, cleanMail, keep, MAX_MADE, queue, sundays } from "@/lib/mailFeed";
+import { allMails, cleanMail, keep, MAX_MADE, queue, runDay, sundays } from "@/lib/mailFeed";
 import { uuid } from "@/lib/d1";
 
 // Admin → Emails: the feed of weekly emails (lib/mailFeed) in the order they go out, and what can be done with one.
@@ -11,8 +11,9 @@ export const maxDuration = 300;
 const bad = (m: string, s = 400) => NextResponse.json({ error: m }, { status: s });
 
 async function feed() {
-  const s = await mailState(), q = queue(s), days = sundays(q.length);
-  return NextResponse.json({ list: q.map((w, i) => ({ ...w, on: days[i], last: s.sent[w.id] || null })), gone: allMails(s).filter((w) => s.gone.includes(w.id)), to: (await weekTo()).length }, { headers: { "cache-control": "no-store" } });
+  const s = await mailState(), q = queue(s), days = sundays(q.length), day = new Date().toISOString().slice(0, 10);
+  const fresh = (await weekTo()).length, run = s.run && runDay(s, s.run.id, day) === s.run.day ? (await weekTo(s.run.day)).length : fresh; // the one going out now only has the people it missed
+  return NextResponse.json({ list: q.map((w, i) => ({ ...w, on: days[i], last: s.sent[w.id] || null, to: w.id === s.run?.id ? run : fresh })), gone: allMails(s).filter((w) => s.gone.includes(w.id)) }, { headers: { "cache-control": "no-store" } });
 }
 export async function GET(req: Request) { return isAdminRole(await who(req, true)) ? feed() : bad("Admins only.", 403); }
 
@@ -32,8 +33,8 @@ export async function POST(req: Request) {
     if (b.action === "restore") { await saveMails({ ...s, gone: s.gone.filter((x) => x !== m.id) }); return feed(); }
     if (b.action === "next") { await saveMails({ ...s, next: m.id }); return feed(); }
     if (b.action === "test") return NextResponse.json(await weeklyEmail({ id: m.id, only: w!.uid }));
-    if (b.action === "send") { // only ever sent after the admin confirms; up to 200 a call, `more` says to call again
-      const r = await weeklyEmail({ id: m.id }); if (r.sent && !r.more) await logStaff(w!.uid, "emailed everyone", m.subject, m.id); return NextResponse.json(r);
+    if (b.action === "send") { // only ever sent after the admin confirms
+      const r = await weeklyEmail({ id: m.id }); if (r.sent) await logStaff(w!.uid, "emailed everyone", m.subject, m.id); return NextResponse.json(r);
     }
     return bad("Unknown action");
   } catch (e) { console.error("mails", (e as Error).message); return bad((e as Error).message, 500); }
