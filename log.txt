@@ -1,0 +1,84 @@
+added JAC Class 8 past papers (jacboardsolutions.com) — scans of the printed booklets (1 courses)
+added JAC Class 9 past papers (jacboardsolutions.com) — scans of the printed booklets (1 courses)
+added JAC Class 11 past papers (jacboardsolutions.com) — scans of the printed booklets (1 courses)
+== JAC Class 8 past papers (jacboardsolutions.com) — scans of the printed booklets
+JAC Class 8 past papers (jacboardsolutions.com) — scans of the printed booklets: 10 new links
+published Hindi 2024 (Main exam)
+published Science 2025 (Main exam)
+published Sanskrit 2024 (Main exam)
+published Social Science 2024 (Main exam)
+published Mathematics 2024 (Main exam)
+published Social Science 2025 (Main exam)
+published Hindi 2025 (Main exam)
+published Mathematics 2025 (Main exam)
+published English 2024 (Main exam)
+published Science 2024 (Main exam)
+warning: premature end of file in jpeg
+{
+  "discovered": 10,
+  "published": 10,
+  "review": 0,
+  "skipped": 0,
+  "errors": 0,
+  "remaining": 0,
+  "notes": [
+    "Fingerprinted 10 older paper(s) for the duplicate check"
+  ]
+}
+== JAC Class 9 past papers (jacboardsolutions.com) — scans of the printed booklets
+JAC Class 9 past papers (jacboardsolutions.com) — scans of the printed booklets: 15 new links
+published Hindi A 2025 (Main exam)
+published Science 2022 (Term I)
+published Social Science 2022 (Term I)
+published Social Science 2024 (Main exam)
+published Science 2024 (Main exam)
+published Hindi A 2022 (Term I)
+published Science 2025 (Main exam)
+published Social Science 2025 (Main exam)
+published English 2024 (Main exam)
+published Mathematics 2024 (Main exam)
+published English 2025 (Main exam)
+published Mathematics 2022 (Term I)
+published Mathematics 2025 (Main exam)
+published English 2022 (Term I)
+published Hindi B 2024 (Main exam)
+{
+  "discovered": 15,
+  "published": 15,
+  "review": 0,
+  "skipped": 0,
+  "errors": 0,
+  "remaining": 0,
+  "notes": [
+    "Fingerprinted 10 older paper(s) for the duplicate check"
+  ]
+}
+== JAC Class 11 past papers (jacboardsolutions.com) — scans of the printed booklets
+JAC Class 11 past papers (jacboardsolutions.com) — scans of the printed booklets: 15 new links
+published Physics 2023 (Main exam)
+published Computer Science 2023 (Main exam)
+published Chemistry 2023 (Main exam)
+published English Core 2025 (Main exam (Arts))
+published History 2024 (Main exam)
+published English Elective 2024 (Main exam)
+published Physics 2025 (Main exam)
+published Mathematics 2025 (Main exam)
+published Computer Science 2025 (Main exam)
+published Hindi Core 2024 (Main exam)
+published Mathematics 2023 (Main exam)
+published Political Science 2024 (Main exam)
+published English Core 2025 (Main exam (Science/Commerce))
+re-check filed Economics 2024
+re-check filed 30a26ef4-f194-45aa-89b8-151fd407d75f 2025
+{
+  "discovered": 15,
+  "published": 15,
+  "review": 2,
+  "skipped": 0,
+  "errors": 0,
+  "remaining": 0,
+  "notes": [
+    "Fingerprinted 10 older paper(s) for the duplicate check",
+    "2 paper(s) from the Inbox filed by the latest rules"
+  ]
+}
