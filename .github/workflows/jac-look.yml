@@ -1,0 +1,17 @@
+name: JAC look (read only)
+on: { push: { branches: [jac-look] } }
+permissions: { contents: write }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/jac-look.ts > /tmp/log.txt 2>&1 || true
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan jac-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin jac-out
