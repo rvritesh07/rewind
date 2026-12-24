@@ -149,10 +149,10 @@ function LowerHold() {
     </div></section>);
 }
 async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
-  const [cats, packed, week, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("week", 3), getLbSummary()]);
-  // a quiet week falls back to all time, like the leaderboard page does
-  const allTime = !week.length && lbs.students > 0;
-  const top = allTime ? await getLeaderboard("all", 3) : week;
+  const [cats, packed, month, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("month", 3), getLbSummary()]);
+  // a month nobody has shared in yet (its first days) falls back to all time
+  const allTime = !month.length && lbs.students > 0;
+  const top = allTime ? await getLeaderboard("all", 3) : month;
   const facets = unpackFacets(packed);
   const total = facets.reduce((a, f) => a + f.n, 0);
   // under each category tile: its three biggest boards / universities / exams by name
@@ -162,7 +162,7 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
     for (const f of facets) if (f.category_id === c.id) { by.set(f.body_id, (by.get(f.body_id) || 0) + f.n); nm.set(f.body_id, f.body_short || f.body); }
     if (by.size) ex[c.id] = [...by].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => seal(nm.get(id)!, 12)).join(", ");
   }
-  // this week's top three, then open places (the first one is yours)
+  // this month's top three, then open places (the first one is yours)
   const rows = [0, 1, 2].map((i) => top[i]);
   return (
     <>
@@ -194,10 +194,10 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
           </article>
           <article className="rw-card rw-pane">
             <h3>{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</h3>
-            <p>{hi ? "हर अप्रूव्ड अपलोड एक पॉइंट है। बोर्ड हर सोमवार नया शुरू होता है, तो इस हफ़्ते कोई भी टॉप कर सकता है।" : "Every approved upload is one point. The board resets every Monday, so anyone can top it this week."}
+            <p>{hi ? "हर अप्रूव्ड अपलोड एक पॉइंट है। बोर्ड हर महीने की 1 तारीख को नया शुरू होता है, तो इस महीने कोई भी टॉप कर सकता है।" : "Every approved upload is one point. The board starts fresh on the 1st of every month, so anyone can top it this month."}
               {lbs.students >= 10 && (hi ? ` अब तक ${lbs.students} स्टूडेंट्स ने ${lbs.papers} पेपर शेयर किए।` : ` So far ${lbs.students} students have shared ${lbs.papers} papers.`)}</p>
-            <LbPodium rows={rows} hi={hi} mini label={allTime ? (hi ? "अब तक के टॉप तीन" : "Top three so far") : hi ? "इस हफ़्ते के टॉप तीन" : "This week's top three"} />
-            <div className="rw-actions"><Link className="rw-btn line" href="/leaderboard">{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"}</Link></div>
+            <LbPodium rows={rows} hi={hi} mini label={allTime ? (hi ? "अब तक के टॉप तीन" : "Top three so far") : hi ? "इस महीने के टॉप तीन" : "This month's top three"} />
+            <div className="rw-actions"><Link className="rw-btn line" href={`/leaderboard?p=${allTime ? "all" : "month"}`}>{hi ? "लीडरबोर्ड देखें" : "See the leaderboard"}</Link></div>
           </article>
         </div>
       </div></section>
