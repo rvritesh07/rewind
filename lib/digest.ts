@@ -10,10 +10,8 @@ import { dailyPush } from "@/lib/pushServer";
 // week to everyone with an account, whether or not they have notifications on. Wording and posters: lib/voice; which email, and
 // what the admin deleted or made: lib/mailFeed, kept as one row of d1_meta.
 
-// Cloudflare lets an account send so many emails a day (it hit the limit at about 235 on 23 Dec 2026), and sign-in codes
-// come out of the same number, so a big send must leave room for them. The rest go out on the following days.
-// shortcut: a fixed number, raise it when Cloudflare raises the limit (above ~300 a Worker needs several calls per run)
-const A_DAY = 150;
+// shortcut: everyone in one go. Cloudflare allows 1,000 emails a day (since 24 Dec 2026) and sign-in codes share them, so ask
+// for more as the confirmed accounts near 900. Past the limit a send stops, and the next days carry on with the rest.
 type To = { id: string; email: string; full_name: string | null };
 const today = () => new Date().toISOString().slice(0, 10), dayAgo = () => new Date(Date.now() - 20 * 3600_000).toISOString(); // 20 hours, so the same time tomorrow is a new day
 export async function mailState(): Promise<MailState> { const r = await d1One<{ v: string }>("SELECT v FROM d1_meta WHERE k = 'mails'"); return r ? { ...EMPTY, ...(JSON.parse(r.v) as MailState) } : EMPTY; }
@@ -36,9 +34,8 @@ export async function weeklyEmail(o: { id?: string; only?: string } = {}): Promi
   if (!w) return o.id ? { error: "That email was deleted." } : { sent: 0 }; // every email deleted: nothing goes out
   const began = runDay(s, w.id, today());
   const all = only ? await d1All<To>("SELECT id, email, full_name FROM users WHERE id = ?", [only]) : await weekTo(began);
-  const room = only ? 1 : A_DAY - ((await d1One<{ n: number }>("SELECT COUNT(*) n FROM announcement_log WHERE announcement_id GLOB 'weekly-*' AND sent_at >= ?", [dayAgo()]))?.n ?? 0);
-  const list = all.slice(0, Math.max(0, room)); let sent = 0, done = 0, full = false; const outcomes: Record<string, number> = {};
-  for (let i = 0; i < list.length && !full; i += 5) await Promise.all(list.slice(i, i + 5).map(async (u) => {
+  let sent = 0, done = 0, full = false; const outcomes: Record<string, number> = {};
+  for (let i = 0; i < all.length && !full; i += 5) await Promise.all(all.slice(i, i + 5).map(async (u) => {
     const r = await sendEmail(u.email, weekly(w, { name: u.full_name }), true).catch((e) => `failed: ${(e as Error).message}`);
     if (r.includes("E_DAILY_LIMIT")) { full = true; if (!only) return; } // Cloudflare's own limit: stop, the next run carries on
     outcomes[r] = (outcomes[r] || 0) + 1; if (r === "sent") sent++;
@@ -47,7 +44,7 @@ export async function weeklyEmail(o: { id?: string; only?: string } = {}): Promi
   }));
   if (!only && sent) await saveMails(markSent(await mailState(), w.id, today())); // read again: the feed may have changed meanwhile
   const failed = Object.keys(outcomes).find((k) => k.startsWith("failed"));
-  return { sent, left: only ? 0 : all.length - done, outcomes, error: list.length && !sent && failed ? failed : undefined };
+  return { sent, left: only ? 0 : all.length - done, outcomes, error: all.length && !sent && failed ? failed : undefined };
 }
 
 /** One timer call a day: the notification always, the email on `emailDay` (0 = Sunday, IST), and on the days after it

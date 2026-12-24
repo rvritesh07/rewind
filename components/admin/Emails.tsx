@@ -49,7 +49,7 @@ export default function Emails() {
     setNote(r.sent ? { ok: true, text: "Sent to your own email. Check Promotions and Spam too." } : { ok: false, text: why === "opted-out" ? "Your own address is unsubscribed." : why === "suppressed" ? "Your address is blocked by the mail service (an earlier bounce or spam report)." : `Not sent: ${why}` });
   });
   const send = (m: Item) => run("send", async () => {
-    if (!window.confirm(`Email “${m.subject}” to ${m.to} account${m.to === 1 ? "" : "s"}? At most 150 go out in a day; any others follow on their own at 5:30 pm on the next days. This can't be undone.`)) return;
+    if (!window.confirm(`Email “${m.subject}” to ${m.to} account${m.to === 1 ? "" : "s"}? This can't be undone.`)) return;
     const r: Sent = await call({ action: "send", id: m.id }); await call().then(setFeed).catch(() => {});
     const bad = [r.error, ...Object.entries(r.outcomes || {}).filter(([k]) => k !== "sent" && k !== r.error).map(([k, v]) => `${v} × ${k}`)].filter(Boolean).join(", ");
     setNote({ ok: !bad, text: `Emailed ${r.sent ?? 0} of ${m.to} accounts.${r.left ? ` Today's limit is reached; the other ${r.left} go out on their own, from the next 5:30 pm.` : ""}${bad ? ` Not sent: ${bad}.` : ""}` });
