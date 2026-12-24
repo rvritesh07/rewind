@@ -379,10 +379,6 @@ html[data-ui="sky"] .rw-foot h4 { margin: 0 0 14px; font: 600 14px var(--f-body)
 html[data-ui="sky"] .rw-insta { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 15px; color: #fff; text-decoration: none }
 html[data-ui="sky"] .rw-insta b { font-weight: 600; color: #FFD43B }
 html[data-ui="sky"] .rw-insta:hover { text-decoration: underline; text-underline-offset: 3px }
-/* the footer is dark: the old theme's footer hover (globals.css: color var(--brand), which is ink here) turned the logo, the
-   Instagram link and the ghost "Upload a paper" button black on black. Each keeps its own colour on hover instead. */
-html[data-ui="sky"] .footer :is(.logo, .rw-insta, .rw-btn.ghost-light):hover { color: #fff }
-html[data-ui="sky"] .footer .rw-btn.sun:hover { color: #16181D }
 .rw-foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn) { color: rgba(255, 255, 255, .72); text-decoration: none }
 html[data-ui="sky"] .rw-dark a:not(.rw-btn):hover { color: #fff }
