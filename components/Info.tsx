@@ -3,10 +3,10 @@ import Link from "@/components/Link";
 import { SITE } from "@/lib/site";
 import { slug } from "@/lib/util";
 
-// The site's info pages (About, Contact, Privacy, Terms, Refunds, Shipping, Removal), in the prototype's page pattern:
+// The site's info pages (About, Help & FAQs, Contact, Privacy, Terms, Refunds, Shipping, Removal), in the prototype's page pattern:
 // a big title with a short line, "On this page" links when there are several sections, short cards instead of
 // long paragraphs, and a way to reach us at the end.
-export function InfoPage({ title, lead, updated, help = true, children }: { title: string; lead: ReactNode; updated?: string; help?: boolean; children: ReactNode }) {
+export function InfoPage({ title, lead, updated, help = true, hi = false, children }: { title: string; lead: ReactNode; updated?: string; help?: boolean; hi?: boolean; children: ReactNode }) {
   const toc = Children.toArray(children).flatMap((c) => (isValidElement<{ title?: string }>(c) && c.props.title ? [c.props.title] : []));
   return (
     <main className="wrap rw-page info">
@@ -19,8 +19,8 @@ export function InfoPage({ title, lead, updated, help = true, children }: { titl
       {children}
       {help && (
         <aside className="rw-card info-help">
-          <div><b>Still have a question?</b><span>We reply within 2 working days.</span></div>
-          <a className="rw-btn ink" href={`mailto:${SITE.email}`}>Email us</a>
+          <div><b>{hi ? "अभी भी कोई सवाल है?" : "Still have a question?"}</b><span>{hi ? "हम 2 कामकाजी दिनों में जवाब देते हैं।" : "We reply within 2 working days."}</span></div>
+          <a className="rw-btn ink" href={`mailto:${SITE.email}`}>{hi ? "ईमेल करें" : "Email us"}</a>
         </aside>
       )}
     </main>);

@@ -13,6 +13,7 @@ export default async function Contact() {
     <InfoPage help={false} title="Contact" lead="Pick what you need — most things have a quicker way than email.">
       <Section>
         <Cards items={[
+          { t: "Common questions", d: "Quick answers about papers, downloads, Revi and your account.", href: "/faq" },
           { t: "A paper is wrong or won't open", d: "Use “Something wrong with this paper?” at the bottom of that paper's page." },
           { t: "You own a paper on Rewind", d: "Ask us to take it down — we act on every request.", href: "/removal" },
           { t: "You have papers to share", d: "Photos or a PDF from any phone, credited to you.", href: "/upload" },

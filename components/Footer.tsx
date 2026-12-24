@@ -27,6 +27,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             <Link href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
             <Link href="/leaderboard">{hi ? "लीडरबोर्ड" : "Leaderboard"}</Link>
             <Link href="/guides">{hi ? "गाइड" : "Guides"}</Link>
+            <Link href="/faq">{hi ? "सवाल-जवाब" : "FAQs"}</Link>
             {donateOn() && <Link href="/support">{hi ? "सपोर्ट करें" : "Support Rewind"}</Link>}
             {siteInfo(lang).slice(1).map((l) => <InfoLink key={l.href} {...l} />)}
           </nav>

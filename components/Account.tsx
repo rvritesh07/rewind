@@ -282,6 +282,7 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
           <Link href="/saved">{lang === "hi" ? "सेव किए पेपर" : "Saved papers"}<i aria-hidden="true" /></Link>
           <Link href="/upload">{lang === "hi" ? "पेपर अपलोड करें" : "Upload a paper"}<i aria-hidden="true" /></Link>
           <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}<i aria-hidden="true" /></Link>
+          <Link href="/faq">{lang === "hi" ? "मदद और सवाल-जवाब" : "Help & FAQs"}<i aria-hidden="true" /></Link>
           <button type="button" className="ac-link-btn" onClick={() => { setMsg(null); setMode("change"); scrollTo(0, 0); }}>{lang === "hi" ? "पासवर्ड बदलें" : "Change password"}<i aria-hidden="true" /></button>
           <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
           {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
