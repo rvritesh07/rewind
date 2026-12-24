@@ -1,5 +1,5 @@
 // Free papers a day, then a short ad (or Plus) for more. Shared by the server and the browser.
-// Off until NEXT_PUBLIC_REWARDS is "on" (a GitHub variable read at build time): with it off nothing changes for students.
+// On since 24 Dec 2026: NEXT_PUBLIC_REWARDS in .github/workflows/site-cf.yml, read at build time. Anything but "on" lifts the limits.
 export const REWARDS = process.env.NEXT_PUBLIC_REWARDS === "on";
 /** Whether an ad can actually be shown. Unset until Ad Manager approves the site: with no unit nothing loads from
  *  Google, so the gate must not offer an ad and the privacy page must not claim Google ad cookies. */

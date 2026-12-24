@@ -7,7 +7,7 @@ export const metadata = { alternates: { canonical: "/terms" }, title: "Terms", d
 
 export default function Terms() {
   return (
-    <InfoPage title="Terms" updated="11 December 2026" lead="Using Rewind means you agree to these few rules.">
+    <InfoPage title="Terms" updated="24 December 2026" lead="Using Rewind means you agree to these few rules.">
       <Section title="Using Rewind">
         <Cards items={[
           { t: "For your own study", d: "Rewind is free for personal exam preparation." },
@@ -17,7 +17,7 @@ export default function Terms() {
         ]} />
       </Section>
       {/* shown once the daily limits are switched on, so this page always says what students actually get */}
-      {REWARDS && <Section title="Free use, ads and Plus">
+      {REWARDS && <Section title={ADS_ON ? "Free use, ads and Plus" : "Free use and Plus"}>
         <Cards items={[
           { t: "Reading stays free", d: "Opening and reading a paper never costs anything and never shows an ad." },
           { t: "Daily free limits", d: `Each day you get ${FREE.revi} new papers with Revi and ${FREE.dl} downloads free. A paper you've already opened stays yours.` },

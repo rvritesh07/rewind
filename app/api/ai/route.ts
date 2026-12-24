@@ -68,7 +68,7 @@ export async function GET(req: Request) {
   const uid = await userOf(req); if (!uid) return NextResponse.json({ error: "Sign in to use Revi — it's free.", signin: true }, { status: 401 });
   try {
     if (up) { const r = await svc<Read>("questions", { paper_id: up }); return r.need_text ? fail("Please upload the paper again.", 410) : NextResponse.json(await withAnswers(up, out(r)), { headers: { "cache-control": "no-store" } }); }
-    // 2 new papers a day are free, then an ad (REWARDS on). ?peek=1 (warming a Recent item) never uses up a free one.
+    // FREE.revi new papers a day are free (REWARDS on). ?peek=1 (warming a Recent item) never uses up a free one.
     const pass = REWARDS && !(await isPlus(uid)) ? await usePass(`u:${uid}`, "revi", id, sp.get("peek") !== "1") : null;
     if (pass && !pass.ok) return NextResponse.json({ locked: pass }, { headers: { "cache-control": "no-store" } });
     const r = await questionsOf(id, req, uid);

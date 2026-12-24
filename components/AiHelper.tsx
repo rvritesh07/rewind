@@ -16,7 +16,7 @@ import { buzz, sfx } from "@/lib/sound";
 import { tidySpeech } from "@/lib/speech";
 import RewardGate from "./RewardGate";
 import { adDemo, demoGateOnce } from "@/lib/adDemo";
-import { REWARDS, type Pass } from "@/lib/passRule";
+import { FREE, REWARDS, type Pass } from "@/lib/passRule";
 // the typesetter (Markdown + maths) loads only when an answer is shown
 const Md = dynamic(() => import("./revi/Md"), { ssr: false, loading: () => <p className="rv-mdwait" aria-hidden="true"><i /><i /><i /></p> });
 
@@ -44,7 +44,7 @@ const T = {
     add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "Which questions repeat most in "], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
     pages: "pages", attReading: "Reading your paper…", attReady: (n: number) => (n ? `Read · ${n} question${n === 1 ? "" : "s"}` : "Couldn\u2019t read the questions — ask anyway, or try clearer photos"), attWait: "Reading your paper — one moment", attDrop: "Remove this paper",
-    another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? "2 free papers a day. More with a short ad." : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
+    another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? `Free for ${FREE.revi} new papers a day.` : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
   },
   hi: {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
@@ -63,7 +63,7 @@ const T = {
     add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "इनमें कौन से सवाल बार-बार आते हैं: "], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     pages: "पेज", attReading: "आपका पेपर पढ़ रहे हैं…", attReady: (n: number) => (n ? `पढ़ लिया · ${n} सवाल` : "सवाल पढ़ नहीं पाए — फिर भी पूछें, या साफ़ फ़ोटो डालें"), attWait: "पेपर पढ़ा जा रहा है — एक पल", attDrop: "यह पेपर हटाएँ",
-    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? "रोज़ 2 पेपर फ़्री। ज़्यादा के लिए छोटा ऐड।" : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
+    another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? `रोज़ ${FREE.revi} नए पेपर मुफ़्त।` : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
   },
 };
 
@@ -267,7 +267,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     try {
       const r = await api("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...target, key: q.key }) });
       if (r.status === 401) { setMe(false); patch(q.key, { busy: false }); return "stop"; }
-      if (r.status === 402) { patch(q.key, { busy: false }); setLocked((x) => x || { ok: false, n: pass?.of || 2, of: pass?.of || 2 }); setQs(null); return "stop"; }
+      if (r.status === 402) { patch(q.key, { busy: false }); setLocked((x) => x || { ok: false, n: FREE.revi, of: FREE.revi }); setQs(null); return "stop"; }
       if ((r.headers.get("content-type") || "").includes("json")) {
         const j = await r.json();
         if (!r.ok || !j.answer) { patch(q.key, { busy: false, err: j.error || t.retry }); return r.status === 429 || r.status === 503 ? "stop" : "go"; }

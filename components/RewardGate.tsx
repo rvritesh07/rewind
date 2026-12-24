@@ -13,9 +13,9 @@ import { adDemo } from "@/lib/adDemo";
 
 const T = {
   en: { revi: (n: number) => `${n} free papers used today`, dl: (n: number) => `${n} free downloads used today`, ad: "Watch a short ad", wait: "Loading ad…",
-    plusRevi: "Every paper, no ads", plusDl: "Unlimited, no ads", soon: "Soon", again: "Free again tomorrow", onlyPlus: "Free again tomorrow, or skip the wait with Plus", skip: "Watch till the end to unlock.", err: "That didn't work. Please try again." },
+    plusRevi: "Every paper, no limit", plusDl: "Unlimited downloads", soon: "Soon", again: "Free again tomorrow", onlyPlus: "Free again tomorrow, or skip the wait with Plus", skip: "Watch till the end to unlock.", err: "That didn't work. Please try again." },
   hi: { revi: (n: number) => `आज के ${n} फ़्री पेपर हो गए`, dl: (n: number) => `आज के ${n} फ़्री डाउनलोड हो गए`, ad: "छोटा-सा ऐड देखें", wait: "ऐड आ रहा है…",
-    plusRevi: "हर पेपर, बिना ऐड", plusDl: "अनलिमिटेड, बिना ऐड", soon: "जल्द", again: "कल फिर फ़्री", onlyPlus: "कल फिर फ़्री, या Plus लेकर अभी आगे बढ़ें", skip: "अनलॉक के लिए ऐड पूरा देखें।", err: "नहीं हो पाया। फिर से कोशिश करें।" },
+    plusRevi: "हर पेपर, बिना लिमिट", plusDl: "अनलिमिटेड डाउनलोड", soon: "जल्द", again: "कल फिर फ़्री", onlyPlus: "कल फिर फ़्री, या Plus लेकर अभी आगे बढ़ें", skip: "अनलॉक के लिए ऐड पूरा देखें।", err: "नहीं हो पाया। फिर से कोशिश करें।" },
 };
 const Play = <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>;
 
