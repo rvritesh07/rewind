@@ -10,15 +10,18 @@ export const dynamic = "force-dynamic";
 // Next writes these URLs into the XML as they are, so "&" between filters has to be escaped here.
 // lists at their readable addresses (/pyq/skmu/bca)
 const P = (facets: Facet[]) => listPaths(facets);
+// shortcut: one file, which Google reads up to 50,000 addresses of; split it (generateSitemaps) before ~45,000 papers
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // every paper with the date it was added (so search engines see what's new); kept an hour, ~one read per paper an hour
   // (fine on the Workers Paid plan). The cached paper list (no dates) only if that read fails.
   const [dated, facets, guides] = await Promise.all([getAllIds(), getFacets(), listGuides(1000).catch(() => [])]);
   const ids: { id: string; created_at?: string }[] = dated.length ? dated : ((await getIndexIds()) || []).map((id) => ({ id }));
-  // every board, every class/course and every subject gets its own list page, so search engines can find the lists too
-  const lists = new Set<string>(); const paths = P(facets);
+  // every board, every class/course and every subject with two papers or more: a subject's list with one paper only repeats
+  // that paper's page, and 8,490 of those kept Google from the papers themselves (they still work, and stay linked)
+  const count = new Map<string, number>(); for (const f of facets) count.set(f.subject_id, (count.get(f.subject_id) || 0) + f.n);
+  const lists = new Set<string>(facets.map((f) => `/papers?category=${f.category_id}`)); const paths = P(facets);
   for (const f of facets) for (const ids of [{ body: f.body_id }, { body: f.body_id, program: f.program_id }, { body: f.body_id, program: f.program_id, subject: f.subject_id }]) {
-    const c = paths.path(ids); if (c) lists.add(c);
+    const c = "subject" in ids && count.get(f.subject_id)! < 2 ? null : paths.path(ids); if (c) lists.add(c);
   }
   return [
     { url: SITE.url, changeFrequency: "daily", priority: 1 },

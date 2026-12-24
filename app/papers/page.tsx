@@ -67,8 +67,10 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
   const searchParams = await props.searchParams;
   const f = parse(searchParams);const l = await labels(f);
   const name = f.q || [l.short || l.body, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") || l.category;
-  // a list with its own clean address points there; searches and other filter mixes stay out of the index (links still followed)
-  const canon = clean(listPaths(l.facets), withBody(l.facets, f)) || (Object.values(f).some(Boolean) ? undefined : "/papers");
+  // a list with its own clean address points there, each page of it to itself (page 2 holds other papers than page 1); the
+  // four category pages, linked from every page, count too. Searches and other filter mixes stay out of the index (links still followed)
+  const page = Math.max(1, Number(one(searchParams.page)) || 1), picks = Object.entries(f).filter(([, v]) => v).map(([k]) => k).join();
+  const canon = clean(listPaths(l.facets), withBody(l.facets, f), page) || (!picks || (picks === "category" && l.category && page === 1) ? href(f, page) : undefined);
   const full = !f.q && l.short && l.full ? [l.full, l.program, f.session, l.subject, f.year].filter(Boolean).join(" ") : name;
   const description = f.q ? undefined : describe(full || "previous year", matchOf(l.facets, f), f);
   return { title: name ? `${name} Previous Year Question Papers PDF${!f.q && l.short ? ` – ${l.full?.replace(/ \([^)]*\)$/, "")}` : ""}` : "All Previous Year Question Papers",
