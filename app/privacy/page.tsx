@@ -7,13 +7,14 @@ export const metadata = { alternates: { canonical: "/privacy" }, title: "Privacy
 
 export default function Privacy() {
   return (
-    <InfoPage title="Privacy" updated="11 December 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
+    <InfoPage title="Privacy" updated="24 December 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
       <Section title="What we keep">
         <Rows items={[
           ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],
           ["Saved papers", "So they show up on all your devices."],
           ["Papers you upload", "To publish them for other students, credited with your first name."],
           ["Revi history", "The papers you used Revi on, so you can reopen them."],
+          ["Papers you download", "To count your free downloads each day."],
           ["Paper requests", "What you asked for, so we can find it."],
           ["Notifications", "Only if you allow them — to tell you when your paper is live."],
         ]} />
@@ -39,7 +40,7 @@ export default function Privacy() {
       </Section>
       <Section title="Ads">
         {ADS_ON
-          ? <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>. A small cookie counts today&apos;s free downloads.</p>
+          ? <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>.</p>
           : <p>Rewind shows no ads at all today, and loads nothing from any ad service. If that ever changes, this page will say so first.</p>}
       </Section>
       <Section title="Your choices">

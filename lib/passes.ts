@@ -2,11 +2,14 @@ import "server-only";
 import { d1Batch, d1Run, withTable } from "./d1";
 import { decide, FREE, istDay, type Pass, type PassKind, type Via } from "./passRule";
 import { rateHit } from "./limits";
+import { macOf } from "./auth";
+import { same } from "./plusSign";
 
 // Who has which paper open (Revi or download), and how: free (counted per day) or by watching an ad. One row per
 // student and paper, so asking again is one read by the primary key; today's free count uses the (who, kind, day) index.
+export const PASSES_TABLE = "CREATE TABLE IF NOT EXISTS passes (who TEXT NOT NULL, kind TEXT NOT NULL, paper_id TEXT NOT NULL, day TEXT NOT NULL, via TEXT NOT NULL, at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (who, kind, paper_id))";
 const make = () => d1Batch([
-  { sql: "CREATE TABLE IF NOT EXISTS passes (who TEXT NOT NULL, kind TEXT NOT NULL, paper_id TEXT NOT NULL, day TEXT NOT NULL, via TEXT NOT NULL, at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (who, kind, paper_id))" },
+  { sql: PASSES_TABLE },
   { sql: "CREATE INDEX IF NOT EXISTS passes_day ON passes (who, kind, day)" },
 ]);
 
@@ -41,11 +44,11 @@ export async function grantAd(who: string, kind: PassKind, paper: string): Promi
   return true;
 }
 
-// Downloads need no account: a visitor is remembered by a random cookie (clearing it only resets the free count).
-export const VISITOR = "rw_v";
-export function visitorOf(req: Request): { who: string; cookie?: string } {
-  const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)rw_v=([a-z0-9-]{20,40})/i);
-  if (m) return { who: `v:${m[1]}` };
-  const id = crypto.randomUUID();
-  return { who: `v:${id}`, cookie: `${VISITOR}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` };
+// A download is a plain link, which carries no sign-in. So /api/pass, which knows the account, hands out a ticket for that
+// one paper, and the download route opens nothing without it. Five minutes: time enough for the "are you a person" check.
+const TICKET_MS = 5 * 60_000;
+export async function ticketFor(paper: string, now = Date.now()) { const end = now + TICKET_MS; return `${end}.${await macOf(`dl:${paper}.${end}`)}`; }
+export async function ticketOk(paper: string, t: string) {
+  const [end, mac] = t.split(".");
+  return Number(end) > Date.now() && !!mac && same(mac, await macOf(`dl:${paper}.${end}`));
 }

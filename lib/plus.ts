@@ -111,7 +111,7 @@ export async function settle(orderId: string, payId: string): Promise<{ uid: str
   return { uid, until: await grantPlus({ uid, plan: plan.id, payId, orderId, amount: pay.amount }) };
 }
 
-// ---- a small signed cookie, so downloads (plain links, no sign-in header) know about Plus without a database read
+// ---- a small signed cookie, so downloads know about Plus the moment it is paid for (plusOf remembers "none" for a minute)
 export const PLUS_COOKIE = "rw_p";
 export async function plusCookie(uid: string, until: number) {
   // at most 12 hours: after a refund the cookie runs out soon even if this browser never asks again
@@ -119,9 +119,9 @@ export async function plusCookie(uid: string, until: number) {
   const age = Math.max(0, Math.floor((end - Date.now()) / 1000));
   return `${PLUS_COOKIE}=${v}.${await macOf(`plus:${v}`)}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 }
-export async function plusFromCookie(req: Request): Promise<boolean> {
+export async function plusFromCookie(req: Request, uid: string): Promise<boolean> {
   const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)rw_p=([0-9a-f-]{36})\.(\d{10,15})\.([A-Za-z0-9_-]{20,})/i);
-  if (!m || Number(m[2]) < Date.now()) return false;
+  if (!m || m[1] !== uid || Number(m[2]) < Date.now()) return false; // another account's Plus on this browser doesn't count
   try { return same(m[3], await macOf(`plus:${m[1]}.${m[2]}`)); } catch { return false; }
 }
 

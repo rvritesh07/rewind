@@ -4,10 +4,11 @@ import { REVI_HISTORY_TABLE } from "@/lib/reviHistory";
 import { FEEDBACK_TABLE } from "@/lib/feedbackTable";
 import { RECENT_TABLE } from "@/lib/recentMerge";
 import { BANS } from "@/lib/bans";
+import { PASSES_TABLE } from "@/lib/passes";
 
 /** Deletes a student's account and everything kept for them, in one all-or-nothing batch: sign-in codes, saved papers,
- *  notifications and their phone subscriptions, Revi history, feedback, their address in the unsubscribe list and in
- *  the sign-in rate counters. Papers and requests they shared stay on Rewind without their name. Plus payments
+ *  notifications and their phone subscriptions, Revi history, which papers they opened or downloaded, feedback, their
+ *  address in the unsubscribe list and in the sign-in rate counters. Papers and requests they shared stay on Rewind without their name. Plus payments
  *  (plus, plus_pay) are kept: they are financial records (refunds, tax). Used by Account → Delete and Admin → Students. */
 export async function deleteAccount(id: string) {
   const u = await d1One<{ email: string }>("SELECT email FROM users WHERE id = ?", [id]);
@@ -17,8 +18,10 @@ export async function deleteAccount(id: string) {
     { sql: FEEDBACK_TABLE },
     { sql: RECENT_TABLE },
     { sql: BANS },
+    { sql: PASSES_TABLE },
     { sql: "CREATE TABLE IF NOT EXISTS mail_optout (email TEXT PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP)" },
     ...["upload_notices", "push_subs", "announcement_log", "saved_papers", "auth_links", "revi_history", "feedback", "user_bans", "user_recent"].map((t) => ({ sql: `DELETE FROM ${t} WHERE user_id = ?`, params: [id] })),
+    { sql: "DELETE FROM passes WHERE who = ?", params: [`u:${id}`] },
     { sql: "UPDATE paper_requests SET user_id = NULL WHERE user_id = ?", params: [id] },
     { sql: "UPDATE papers SET uploaded_by = NULL WHERE uploaded_by = ?", params: [id] },
     { sql: "UPDATE crawl_items SET uploaded_by = NULL WHERE uploaded_by = ?", params: [id] },

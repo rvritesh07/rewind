@@ -12,7 +12,7 @@ export default function DownloadPdf({ id, name, label, auto = false }: { id: str
   const run = async () => {
     if (busy) return; const src = document.querySelector<HTMLElement>(".pdoc"); if (!src) { window.print(); return; }
     setBusy(true);
-    if (!(await mayDownload(id))) { setBusy(false); return; } // none of today's free downloads left: the sheet opens
+    if ((await mayDownload(id)) === null) { setBusy(false); return; } // not signed in, or none of today's left: the sheet opens
     const box = document.createElement("div");
     box.style.cssText = `position:fixed;left:-20000px;top:0;width:${A4W}px;background:#fff;z-index:-1`;
     const clone = src.cloneNode(true) as HTMLElement; clone.style.width = `${A4W}px`; clone.style.maxWidth = "none"; clone.style.margin = "0"; clone.style.boxShadow = "none"; clone.style.border = "0";
