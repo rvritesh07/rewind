@@ -142,6 +142,7 @@ a.si-ghost { display: inline-flex; align-items: center; justify-content: center;
 .si-step h1 { font: 600 clamp(1.6rem, 3.6vw, 2rem)/1.12 var(--f-body); letter-spacing: -.03em }
 .si-btn { border-radius: 12px; color: var(--bg); font-weight: 600 }
 .si-btn-g, .si-ghost { border-radius: 12px; border-width: 1px }
+.si-btn-g { color: var(--ink); height: 44px } /* shown when Google's own button is blocked: readable, and not cut off by .si-google */
 .si-field input, .si-cells i { border-width: 1px; border-radius: 12px }
 .si-field input:focus { box-shadow: 0 10px 26px -16px rgba(22, 24, 29, .4) }
 .si-spin { border-color: color-mix(in srgb, var(--bg) 45%, transparent); border-top-color: var(--bg) }

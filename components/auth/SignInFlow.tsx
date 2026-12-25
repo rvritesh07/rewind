@@ -27,7 +27,7 @@ const T = {
     newT: "Create your account", newS: "Just your name and a password.", name: "Your name", newPass: "Create a password", create: "Create account",
     gT: "This account uses Google", gS: "You signed up with Google — continue with it to get in.", orPw: "Set a password instead",
     fgT: "Reset your password", chgT: "Change your password", fgS: "We'll email you a code to choose a new one.", send: "Send code", cancel: "Cancel",
-    chkT: "Check your email", chkS: "Enter the 6-digit code we just sent.", codeL: "6-digit code", verify: "Continue", openMail: (p: string) => `Open ${p}`, resend: "Resend code", resendIn: (s: number) => `Resend in ${s}s`, resent: "New code sent.", spam: "Not there? Check spam or promotions.",
+    chkT: "Check your email", chkS: "Enter the 6-digit code we just sent.", codeL: "6-digit code", verify: "Continue", openMail: (p: string) => `Open ${p}`, resend: "Resend code", resendIn: (s: number) => `Resend in ${s}s`, resent: "New code sent.", spam: "Not there? Check Updates, Promotions or Spam.",
     rsT: "Choose a new password", rsS: "Make it something you'll remember.", save: "Save and sign in", saved: "Password changed",
     change: "Change", back: "Back", weak: "Weak", okay: "Okay", strong: "Strong", hint8: "At least 8 characters",
     fine: "We never share your email.",
@@ -44,7 +44,7 @@ const T = {
     newT: "अपना अकाउंट बनाएँ", newS: "बस आपका नाम और एक पासवर्ड।", name: "आपका नाम", newPass: "पासवर्ड बनाएँ", create: "अकाउंट बनाएँ",
     gT: "यह अकाउंट Google से है", gS: "आपने Google से साइन अप किया था — उसी से जारी रखें।", orPw: "इसकी जगह पासवर्ड बनाएँ",
     fgT: "पासवर्ड रीसेट करें", chgT: "पासवर्ड बदलें", fgS: "नया पासवर्ड चुनने का कोड हम ईमेल करेंगे।", send: "कोड भेजें", cancel: "रद्द करें",
-    chkT: "अपना ईमेल देखें", chkS: "अभी भेजा गया 6 अंकों का कोड डालें।", codeL: "6 अंकों का कोड", verify: "आगे बढ़ें", openMail: (p: string) => `${p} खोलें`, resend: "कोड फिर भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "नया कोड भेज दिया।", spam: "नहीं मिला? स्पैम या प्रमोशन देखें।",
+    chkT: "अपना ईमेल देखें", chkS: "अभी भेजा गया 6 अंकों का कोड डालें।", codeL: "6 अंकों का कोड", verify: "आगे बढ़ें", openMail: (p: string) => `${p} खोलें`, resend: "कोड फिर भेजें", resendIn: (s: number) => `${s} सेकंड में फिर भेजें`, resent: "नया कोड भेज दिया।", spam: "नहीं मिला? अपडेट, प्रमोशन या स्पैम देखें।",
     rsT: "नया पासवर्ड चुनें", rsS: "ऐसा रखें जो आपको याद रहे।", save: "सेव करके साइन इन करें", saved: "पासवर्ड बदल गया",
     change: "बदलें", back: "वापस", weak: "कमज़ोर", okay: "ठीक", strong: "मज़बूत", hint8: "कम से कम 8 अक्षर",
     fine: "आपका ईमेल किसी से शेयर नहीं होता।",
@@ -52,6 +52,10 @@ const T = {
       badCode: "यह कोड सही नहीं है। ईमेल देखकर फिर डालें।", expired: "यह कोड पुराना हो गया। नया कोड मँगाएँ।", tries: "बहुत बार गलत कोड डाला गया। थोड़ी देर बाद नया कोड मँगाएँ।" },
   },
 };
+
+// phones often drop this page while the student is in their mail app: the code screen is remembered for as long as a code works
+const SENT = "rw-code", SENT_MS = 10 * 60_000;
+const forget = () => { try { localStorage.removeItem(SENT); } catch { /* private mode */ } };
 
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 const MAIL: Array<[RegExp, string, string]> = [[/@(gmail|googlemail)\.com$/i, "Gmail", "https://mail.google.com/mail/u/0/#search/rewind"], [/@(outlook|hotmail|live)\./i, "Outlook", "https://outlook.live.com/mail/"], [/@yahoo\./i, "Yahoo Mail", "https://mail.yahoo.com/"]];
@@ -76,6 +80,13 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   const [at, setAt] = useState<At>(""); // which field the error belongs to: it shows right under that field
 
   useEffect(() => { if (reset) setStep("reset"); }, [reset]);
+  useEffect(() => { // back from the mail app on a page that had to reload: straight to the code screen
+    if (admin || change || reset) return;
+    try {
+      const s = JSON.parse(localStorage.getItem(SENT) || "null") as { email: string; kind: "signup" | "magic" | "reset"; at: number } | null; const ago = Date.now() - (s?.at || 0);
+      if (s && ago < SENT_MS) { setEmail(s.email); setSentKind(s.kind); setWait(Math.max(0, 60 - Math.floor(ago / 1000))); setStep("code"); } else forget();
+    } catch { /* private mode */ }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // computers only: the next field is ready to type in. On phones the keyboard opens only when the student taps a field.
   const finePointer = () => typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches;
   useEffect(() => { if (!finePointer()) return; const id = setTimeout(() => field.current?.focus({ preventScroll: true }), 220); return () => clearTimeout(id); }, [step]);
@@ -83,8 +94,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
 
   const here = () => `${window.location.origin}${redirect}`;
   const capOpt = cap ? { captchaToken: cap } : {};
-  const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); };
-  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setCodeOk(false); setWait(60); go("code"); };
+  const go = (s: Step, back = false) => { setDir(back ? "back" : "fwd"); setErr(""); setAt(""); setOk(""); setStep(s); forget(); };
+  const remember = (kind: "signup" | "magic" | "reset") => { if (admin || change) return; try { localStorage.setItem(SENT, JSON.stringify({ email: email.trim(), kind, at: Date.now() })); } catch { /* private mode */ } };
+  const sent = (k: "signup" | "magic" | "reset") => { setSentKind(k); setCode(""); setCodeOk(false); setWait(60); go("code"); remember(k); };
   // no back arrow inside the card: the header's Back steps back through the flow (forgot → password → email), then leaves
   const prev: Partial<Record<Step, Step>> = change ? { code: "forgot" } : { password: "start", create: "start", google: "start", forgot: "password", code: "start" };
   useEffect(() => { const to = prev[step]; setStepBack(to ? () => { go(to, true); return true; } : null); return () => setStepBack(null); }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -151,7 +163,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     const type = sentKind === "reset" ? "recovery" : sentKind === "signup" ? "signup" : "magiclink";
     const { error } = await (sb.auth as unknown as typeof auth).verifyOtp({ email: email.trim(), token: c, type, options: { hold: HOLD } });
     if (error) { setCode(""); throw error; }
-    setCodeOk(true); sfx("ok");
+    forget(); setCodeOk(true); sfx("ok");
     if (type === "recovery") setTimeout(() => { setCodeOk(false); setPass(""); go("reset"); }, HOLD);
   }, false);
   const setNew = (e: React.FormEvent) => { e.preventDefault(); if (pass.length < 8) return fail(t.err.short); run(async () => { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; history.replaceState(null, "", redirect); toast({ text: t.saved, kind: "ok" }); onDone?.(); }, false); };
@@ -159,7 +171,7 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     const r = sentKind === "signup" ? await sb.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: here(), ...capOpt } })
       : sentKind === "reset" ? await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: here(), ...capOpt })
       : await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: here(), shouldCreateUser: !admin, ...capOpt } });
-    if (r.error) throw r.error; setCode(""); setOk(t.resent); setWait(60);
+    if (r.error) throw r.error; setCode(""); setOk(t.resent); setWait(60); remember(sentKind);
   });
 
   const s = strength(pass);
@@ -258,6 +270,11 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
     {mail && <a className="si-ghost" href={mail[2]} target="_blank" rel="noopener">{t.openMail(mail[1])}</a>}
     <button type="button" className="si-link" disabled={busy || wait > 0} onClick={resend}>{wait > 0 ? t.resendIn(wait) : t.resend}</button>
     <p className="si-fine">{t.spam}</p>
+    {/* a Gmail address can skip the code: Google confirms it in one tap */}
+    {google && sentKind === "signup" && mail?.[1] === "Gmail" && <>
+      <div className="si-or"><span>{t.or}</span></div>
+      <div className="si-google"><GoogleSignIn sb={sb} lang={lang} onStart={forget} onError={(m) => fail(friendly(m))} fallback={<button className="si-btn si-btn-g" type="button" onClick={() => sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: here() } })}>{G}{t.google}</button>} /></div>
+    </>}
   </>);
   else body = (<>
     <h1>{t.rsT}</h1><p className="si-sub">{t.rsS}</p>
