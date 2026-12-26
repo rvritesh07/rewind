@@ -1,3 +1,5 @@
+[![Rewind](.github/banner.png)](https://rewindpyq.com)
+
 # Rewind — previous year question papers
 
 Next.js on Cloudflare Workers (OpenNext): D1 for the database, R2 for the paper files, and Rewind's own sign-in (`app/api/auth`).
