@@ -6,6 +6,7 @@ export type Paper = {
   program_id: string; program: string; program_hi: string | null;
   subject_id: string; subject: string; subject_code: string | null; subject_hi: string | null;
   has_content?: boolean; more?: number; // more?: in a word search, how many more papers this list has beyond the ones shown
+  langs?: { id: string; language: string }[]; // in a list: the same paper in every language it has (this one is the card)
   origin?: "official" | "third_party" | "upload"; verified?: boolean;
 };
 export type Facet = {

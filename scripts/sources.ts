@@ -8,6 +8,7 @@
 import { coreClient } from "../lib/coreDb";
 import { EXCLUDE } from "../lib/crawler/findSource";
 import { RTU_BTECH } from "./rtuBtech";
+import { JEE_LANGS, JEE_MAIN } from "./jeeMain";
 import { courseKey, isCourse } from "../lib/courses";
 
 type Prog = { name: string; level?: string; match: string };
@@ -484,6 +485,14 @@ export const SOURCES: Def[] = [
     programs: ([["1ST YEAR", "1st Year"], ["(CS-IT|IT) PAPERS", "Computer Science & IT"], ["EC PAPERS", "Electronics & Communication"], ["EE PAPERS", "Electrical"], ["ME PAPERS", "Mechanical"], ["CIVIL PAPERS", "Civil"]] as const)
       .map(([match, name]) => ({ name: `B.Tech ${name}`, level: "ug", match: `/Papers/${match}` })),
     variant_rules: [{ match: "([1-8])(st|nd|rd|th) sem", variant: "Semester $1" }],
+    auto_publish: true, enabled: true,
+  },
+  {
+    body: "Joint Entrance Examination (Main)", name: "JEE Main question papers 2020-2025 (NTA archive, nta.ac.in)",
+    url: "https://nta.ac.in/Downloads", adapter: "list", adapter_cfg: { split: "never", links: JEE_MAIN },
+    link_pattern: "\\.pdf$", min_year: 2020, programs: [{ name: "JEE Main", level: "exam", match: "." }], default_program: "JEE Main",
+    subject_rules: ["B.E./B.Tech.", "B.Arch & B.Planning", "B.Arch.", "B.Planning"].map((x) => ({ match: `^${x.replace(/\./g, "\\.")} \\|`, subject: x })),
+    variant_rules: [{ match: "\\| (Session \\d · [^|]+) \\| (20\\d\\d) \\|", variant: "$1", year: "$2" }, ...JEE_LANGS.map((x) => ({ match: `\\| ${x.replace(/\+/g, "\\+")}\\s*$`, language: x }))],
     auto_publish: true, enabled: true,
   },
 ];

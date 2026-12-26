@@ -3,7 +3,9 @@ name: Add crawler sources
 on:
   workflow_dispatch: {}
   push: { branches: [main], paths: [scripts/sources.ts, .github/workflows/add-sources.yml] }
-concurrency: { group: crawl, cancel-in-progress: false } # never beside the 6-hourly run: both would file the same papers
+# its own line, so it needn't wait hours for the RTU import (26 Dec 2026). If the 6-hourly run ever meets the same paper, the
+# database's own rule (one subject, year, session and language) keeps the second copy out.
+concurrency: { group: add-sources, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
   add:
@@ -12,7 +14,7 @@ jobs:
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
-      SITE: digilib.skit.ac.in
+      SITE: nta.ac.in/Downloads
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

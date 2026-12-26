@@ -11,6 +11,7 @@ import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 import { allPages } from "./allPages";
 import { cachedIndex, closestLists, listPapers } from "./paperIndex";
+import { oneSitting } from "./paperSearch";
 import { facetsFrom } from "./catalogFromIndex";
 import { d1One } from "./d1";
 import { dataFetch } from "./dataFetch";
@@ -82,7 +83,15 @@ const quickStamp = unstable_cache(async () => {
   const r = await d1One<{ v: number }>("SELECT v FROM catalog_version WHERE id = 1").catch(() => null);
   return r ? `v${r.v}` : null;
 }, ["catalog-version"], { revalidate: 21_600, tags: ["catalog"] });
-const catalogStamp = async () => (await quickStamp().catch(() => null)) ?? cachedStamp();
+// Six hours is too long after an import: JEE Main's 766 papers went live and lists kept showing the 88 that were in when
+// the last check fell. So a crawl that published something says when it has finished (scripts/crawl.ts), and lists
+// follow within minutes: one more rebuild per import, not one per paper.
+let lastRelease = "0";
+const released = unstable_cache(async () => (await d1One<{ v: string }>("SELECT v FROM d1_meta WHERE k = 'release'"))?.v ?? "0", ["catalog-release"], { revalidate: 300, tags: ["catalog"] });
+const catalogStamp = async () => {
+  const v = await quickStamp().catch(() => null); if (!v) return cachedStamp();
+  lastRelease = await released().catch(() => lastRelease); return `${v}.${lastRelease}`;
+};
 let lastFacets: PackedFacets | null = null; // the last catalog this server built, for when D1 can't answer
 // The catalog is ~2 MB, and the cache that holds it lives in R2: fetching it again for every page view is most of
 // what makes a page wait, even when nothing has changed. This server keeps the one it last built for a minute, so a
@@ -106,7 +115,6 @@ async function facetsPacked(): Promise<PackedFacets | null> {
 }
 export async function getFacets(): Promise<Facet[]> { return unpackFacets(await getFacetsPacked()); }
 export const getRecent = (n = 8) => rpc<Paper>("recent_papers", { p_limit: n });
-export const getRelated = (id: string, n = 12) => rpc<Paper>("related_papers", { p_id: id, p_limit: n });
 export const getNotes = (bodyId: string) => (UUID.test(bodyId) ? rpc<Note>("body_notes", { p_body: bodyId }) : Promise.resolve([]));
 export const getPapersByIds = (ids: string[]) => rpc<Paper>("papers_by_ids", { p_ids: ids.filter((x) => UUID.test(x)) });
 
@@ -155,7 +163,8 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
   if (fast && !Object.values(f).some(Boolean) && page <= 80) {
     try {
       const rows = await recentPage(await catalogStamp(), page, perPage);
-      if (rows.length) return { items: rows.slice(0, perPage), hasMore: rows.length > perPage, total: fast.total as number | undefined };
+      if (rows.length) return { items: oneSitting(rows.slice(0, perPage).map((p) => ({ p }))).map((r) => ({ ...r.p, langs: undefined })), // (this page only knows some of its languages)
+        hasMore: rows.length > perPage, total: fast.total as number | undefined };
     } catch (e) { console.error("recently added:", (e as Error).message); } // the year-ordered list below still works
   }
   if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined }; }

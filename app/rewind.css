@@ -544,6 +544,7 @@ html[data-ui="sky"] .rw-paper { padding-bottom: 64px }
 .rw-round:hover { border-color: var(--ink) }
 .rw-ynav { display: flex; gap: 8px; flex-wrap: wrap; margin: -8px 0 24px }
 .rw-ynav b { font-weight: 600; color: var(--ink) }
+.rw-langs { margin: -12px 0 24px } /* the paper's languages, under the years */
 .rw-playout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start }
 html[data-ui="sky"] .rw-playout .viewer { border: 0; border-radius: 16px; background: var(--surface-2) }
 .rw-side { position: sticky; top: 92px }
