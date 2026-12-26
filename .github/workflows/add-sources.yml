@@ -12,12 +12,13 @@ jobs:
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       NEXT_PUBLIC_SITE_URL: https://rewindpyq.com
-      SITE: jacboardsolutions.com
+      SITE: digilib.skit.ac.in
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: sudo apt-get install -y -qq tesseract-ocr >/dev/null # reads printed headers free (lib/crawler/bundle rtuHead)
       # SITE: the one being added. Without it every source in the file is saved again, which switches back on ones an admin
       # turned off. Then its papers are fetched straight away, not at the next big run.
       - run: set -o pipefail; node --conditions=react-server --import tsx scripts/sources.ts "$SITE" 2>&1 | tee /tmp/log.txt

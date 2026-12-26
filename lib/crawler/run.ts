@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import type { Db } from "@/lib/coreDb";
 import { extractLinks } from "./extract";
 import { ADAPTERS } from "./adapters";
-import { classify, norm, tidyLabel } from "./classify";
+import { classify, norm, ruleSubject, tidyLabel } from "./classify";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
 import { canRender, getBinary, getRendered, getText } from "./fetcher";
@@ -71,15 +71,18 @@ export async function loadCatalog(sb: Db, bodyIds: string[]) {
 }
 
 // a site whose every file holds many papers (adapter_cfg split: "auto" in scripts/sources.ts)
-const splitCfg = (s: Source) => (s.adapter_state as { cfg?: { split?: string } } | null)?.cfg?.split;
+const cfgOf = (s: Source) => (s.adapter_state as { cfg?: { split?: string; header?: string } } | null)?.cfg;
+const splitCfg = (s: Source) => cfgOf(s)?.split;
 const splitAuto = (s: Source) => splitCfg(s) === "auto";
+// papers named by their own printed header, never by the file's name (adapter_cfg header: "rtu", read free: bundle.core rtuHead)
+const rtu = (s: Source) => cfgOf(s)?.header === "rtu";
 
 // A combined PDF found by the crawler waits in admin → "To split" (kept in storage), and the admin sends it to the
 // combined-PDF splitter with one click. Admin uploads, checks already under way, and sources marked split: "auto" are
 // split straight away; split: "never" is a site whose long scans are each one paper (JAC's 36-page booklets).
 async function holdOrSplit(sb: Db, it: Item, s: Source, bytes: Uint8Array, body: string, log: (m: string) => void, kept?: string): Promise<boolean> {
   const started = (it.suggested as { bundle?: { flags?: unknown } } | null)?.bundle?.flags;
-  if (s.link_pattern === "^$" || started || splitAuto(s)) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept);
+  if (s.link_pattern === "^$" || started || splitAuto(s)) return splitIfBundle(sb, it, s, bytes, body, runDeadline, log, kept, rtu(s));
   if (splitCfg(s) === "never") return false;
   const c = await looksCombined(bytes); if (!c.yes) return false;
   const slug = (it.link_text || "combined").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "combined";
@@ -252,7 +255,8 @@ export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: n
     if (!it.content) {
       // an official PDF already stored: file it once the latest rules recognise it
       const now = new Date().toISOString();
-      if (!it.file_path) { out.still++; continue; }
+      // a file's name says nothing here (header-named sites), and a likely copy needs a person's eye: both stay in the Inbox
+      if (!it.file_path || rtu(s) || /looks like a paper already/.test(it.reason || "")) { out.still++; continue; }
       if (!g.confident || !s.auto_publish) { await sb.from("crawl_items").update({ reason: g.confident ? "Waiting for approval" : g.reason, suggested: g }).eq("id", it.id); out.still++; continue; }
       let subject_id = g.subject_id;
       if (!subject_id && g.subject_name && s.auto_create_subjects) {
@@ -393,7 +397,7 @@ async function processItem(sb: Db, it: Item, s: Source, programs: ProgramRow[], 
     // the header was only guessed (the AI was busy when the file was split): ask again, or wait for the next round,
     // so a part is never published under a made-up name
     if (part.head?.guess && s.mode !== "rebuild") {
-      const h = aiOut ? undefined : await firstHead(await storedPdf(part.path), runDeadline);
+      const h = aiOut ? undefined : await firstHead(await storedPdf(part.path), runDeadline, rtu(s));
       if (!h) { aiOut = true; sum.skipped++; await done({ status: "new", reason: "Waiting: AI to read the paper's header" }); return; }
       part.head = h;
     }
@@ -401,7 +405,7 @@ async function processItem(sb: Db, it: Item, s: Source, programs: ProgramRow[], 
       const bytes = await storedPdf(part.path);
       try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, part.head || undefined); }
       finally { await deletePaperFiles(sb, [part.path]); } // third-party sources keep only the retyped version
-    } else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), false, sum, log, { path: part.path, size: part.size }, part.head || undefined);
+    } else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), false, sum, log, { path: part.path, size: part.size }, part.head || (rtu(s) ? {} : undefined));
     return;
   }
 
@@ -410,7 +414,7 @@ async function processItem(sb: Db, it: Item, s: Source, programs: ProgramRow[], 
   if (keptMember) {
     const bytes = await storedPdf(keptMember);
     if (await holdOrSplit(sb, it, s, bytes, body, log, keptMember)) return;
-    const head = await firstHead(bytes, runDeadline);
+    const head = await firstHead(bytes, runDeadline, rtu(s)) || (rtu(s) ? {} : undefined);
     if (s.mode === "rebuild") { try { await fileOne(sb, it, link, s, programs, subjects, body, bytes, true, sum, log, undefined, head); } finally { await deletePaperFiles(sb, [keptMember]); } }
     else await fileOne(sb, it, link, s, programs, subjects, body, new Uint8Array(0), true, sum, log, { path: keptMember, size: bytes.length }, head);
     return;
@@ -449,7 +453,7 @@ async function processItem(sb: Db, it: Item, s: Source, programs: ProgramRow[], 
       try {
         // a PDF in the ZIP can itself hold many papers: split it like any combined PDF
         if (looksLikePdf(bytes) && await holdOrSplit(sb, member, s, bytes, body, log)) continue;
-        await fileOne(sb, member, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log, undefined, looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined);
+        await fileOne(sb, member, link, s, programs, subjects, body, bytes, pdfs.length > 1, sum, log, undefined, looksLikePdf(bytes) ? await firstHead(bytes, runDeadline, rtu(s)) || (rtu(s) ? {} : undefined) : undefined);
       } catch (e) {
         sum.errors++; await sb.from("crawl_items").update({ status: "error", reason: (e as Error).message.slice(0, 300), updated_at: new Date().toISOString() }).eq("id", child.id);
       }
@@ -469,7 +473,7 @@ async function processItem(sb: Db, it: Item, s: Source, programs: ProgramRow[], 
   // a file named only by its code ("BAHI-302", "[2501001204010005]"): the paper's header gives the subject's name
   const named = (link.link_text || decodeURIComponent(new URL(it.url).pathname.split("/").pop() || "")).replace(/\.pdf$/i, "");
   const codeOnly = named.replace(/\b[A-Z]{1,8}\s?[-(]?\s?[A-Z]?\d[\dA-Z()\-]*\b|[\d\[\]()\-_.\s]+/g, " ").replace(/[^A-Za-z]/g, "").length < 3;
-  let head = s.link_pattern === "^$" && looksLikePdf(bytes) ? await firstHead(bytes, runDeadline) : undefined;
+  let head = (s.link_pattern === "^$" || rtu(s)) && looksLikePdf(bytes) ? await firstHead(bytes, runDeadline, rtu(s)) || (rtu(s) ? {} : undefined) : undefined;
   if (!head && codeOnly && looksLikePdf(bytes)) { const h = await firstHead(bytes, runDeadline); if (h?.subject) head = { ...h, subject_only: true }; }
   await fileOne(sb, it, link, s, programs, subjects, body, bytes, false, sum, log, undefined, head);
 }
@@ -504,7 +508,7 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
   // two exam sessions in one year (Nov–Dec and May–June 2020): the session goes in the name so both papers can be filed
   const session = sessionOf([hint?.exam, it.entry, safeDecode(it.url), it.heading, it.link_text]);
   const subjName = subjects.find((x) => x.id === g.subject_id)?.name || g.subject_name || "";
-  if (multi && !/\bset\b/i.test(g.variant)) {
+  if (multi && !rtu(s) && !/\bset\b/i.test(g.variant)) {
     // "65-1-1 Accountancy.pdf" → "Set 65-1-1": keep what tells the sets apart, drop the subject name.
     let stem = it.entry.split("/").pop()!.replace(/\.pdf$/i, "").replace(/[_]+/g, " ");
     for (const w of subjName.split(/\s+/).filter((x) => x.length > 2)) stem = stem.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), "");
@@ -524,11 +528,14 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
     sum.skipped++; await done({ status: "skipped", reason: `Same file as a paper already on the site (/paper/${print.same})`, suggested: g }); return;
   }
   // the same paper again in another of this site's combined files (a common paper printed in every course's file)
-  if (print?.like && print.like.d <= 2 && splitAuto(s)) {
+  // (a printed code already says which paper it is: a common paper is then filed under each branch that sat it)
+  if (print?.like && splitAuto(s) && (print.like.d <= 2 || hint?.exam_code)) {
     const { data: twin } = await sb.from("papers").select("source_id").eq("id", print.like.ref).maybeSingle();
     if ((twin as { source_id?: string } | null)?.source_id === s.id) {
+      if (hint?.exam_code) print.like = undefined; else {
       if (stored) await deletePaperFiles(sb, [stored.path]);
       sum.skipped++; await done({ status: "skipped", reason: `Same paper as one already filed from this site (/paper/${print.like.ref})`, suggested: g }); return;
+      }
     }
   }
   if (print?.like) { g.confident = false; g.reason = [g.reason, `looks like a paper already on the site (/paper/${print.like.ref}) — same paper?`].filter(Boolean).join(", "); }
@@ -803,7 +810,9 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
   if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam") || /^Main exam · /.test(g.variant))) g.variant = `Semester ${sem}`;
   // a session the source names ("April exam · Affiliated colleges") keeps its name and gains the semester
   else if (sem && !/semester/i.test(g.variant)) g.variant = `${g.variant} · Semester ${sem}`;
-  if (!g.year && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
+  if ((!g.year || rtu(s)) && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
+  // the code printed on the paper tells "Major I" and "Major II" papers of one subject and exam apart
+  if (h.exam_code) g.variant = `${g.variant} · ${h.exam_code}`;
   // course
   // the folder names the course; the paper's own header may say more ("BA Economics" folder, header "B.A. (H) Economics")
   const folder = folderCourse(entry), head = h.course || "";
@@ -821,7 +830,7 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
     if (p) g.program_id = p.id;
   }
   // subject: the header's title decides (file names inside these bundles are codes like "BCH-VI-GSTCL")
-  const name = h.subject ? headSubject(h.subject) : "";
+  const read = h.subject ? headSubject(h.subject) : "", name = (rtu(s) && ruleSubject(s, read, g.program_id)) || read; // rules mend misread names
   if (name.length >= 3) {
     const same = g.program_id ? subjects.find((x) => x.program_id === g.program_id && norm(x.name) === norm(name)) : undefined;
     g.subject_id = same?.id || null; g.subject_name = same ? null : name;

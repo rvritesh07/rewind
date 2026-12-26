@@ -15,3 +15,33 @@ export function startScore(text: string) {
   if (/^(q\.?\s*)?1\s*[.)]|^(group|section|part)\s*[-–:]?\s*(a|i|1)\b|खण्ड|खंड\s*[-–]?\s*(क|अ)/im.test(top)) s += 1;
   return s;
 }
+
+const ONLY_BRANCH = /^(computer|civil|electrical|electronics|mechanical|information)\b[a-z &]*\b(engineering|technology)$/i;
+/**
+ * The header RTU Kota prints on every paper, from free text recognition (tesseract), so no AI is paid for it:
+ *   "Total No. of Pages: 4 · 3E1137 · B. Tech. III-Sem. (Main/Back) Exam., Dec. 2019 · 3CS3-04 Digital Electronics · Time: 3 Hours"
+ * → the header; false: the paper goes on; null: can't tell, ask the AI.
+ */
+export function rtuHead(text: string): { new_paper: true; subject: string; paper_code: string; exam: string; exam_code: string; year: number | null } | false | null {
+  const lines = text.replace(/\b(Sem\b[^\n]*)\n+\s*(?=\W{0,3}\w{0,3}\s?Exam)/gi, "$1 ").split(/\n/).map((l) => l.replace(/\s+/g, " ").replace(/\b([1IlL2])F\s?Y?\s?(\d)(?=\s?[-–—])/, (_m, y: string, n: string) => `${y === "2" ? 2 : 1}FY${n}`).trim()).filter((l) => /[A-Za-z0-9]{2}/.test(l));
+  const end = lines.findIndex((l) => /^\W*Time\s*[:;.\-]?\s*\d|\b(Max(imum)?|Total)\.?\s*Marks\b|^\W{0,2}\w?nstructions to Cand/i.test(l));
+  const exam = lines.findIndex((l) => /[S5]em(ester)?\b.*\bExam|\b(B\W{0,3}Tech|M\W{0,3}B\W{0,3}A)\b.*(\bExam|20\d\d)/i.test(l));
+  // shortcut: an empty back of a sheet goes with its paper, and so would a sideways page; turn such pages when a source has many
+  if (end < 0 && exam < 0 && !/Rol[l!]\s*N|Total\s*(No|Print|Pages)/i.test(lines.slice(0, 6).join(" "))) return lines.length < 2 || lines.join("").length > 60 ? false : null;
+  if (exam < 0 || exam > end) return null;
+  const between = lines.slice(exam + 1, end), CODE = /(?:^|[^A-Za-z0-9])((?:[1-8]\s?[A-Z][A-Z0-9]{1,4}(?:\s?[-–—.]\s?\d{1,3}(?:\.\d)?)?(?:\s?[ABC]\b)?|M\s?[-–—~]\s?\d{3}(?:\s?A\b)?|[1-4]\d\d(?:\s?A\b)?)(?:\s?\((?:[O0Q]|Old)\))?)(?:\s*[&\/]\s*\d?[A-Z][A-Z0-9.\-]{1,7}(?:\s?\([O0]\))?)*\s*[:.,;\/|)\-–—]*\s*(?:\((?:Compulsory|Elective|Major|Minor)[^)]*\)\s*)?((?:[A-Z][A-Za-z]|E\s?-).*)$/;
+  // the title stands after its code ("3CS2-01", "7CS1A", "M-310", "M - 104 A", "104"); older papers print it alone, last before
+  // "Common for …" and the branches
+  let at = between.findIndex((l) => CODE.test(l) && !ONLY_BRANCH.test(CODE.exec(l)![2])); const code = at >= 0 ? CODE.exec(between[at])![1] : "";
+  const BRANCH = /\b(common|branch|engg|tech\b|old|scheme|back|main|till|major|minor|compulsory|elective)|\b(computer|civil|electrical|electronics|mechanical|communication|science|intelligence|automobile|aeronautical|agricultural|information|chemical|mining)\b.*\b(engineering|science|technology)\b|^[^a-z]*$|^\W*[1-8][EMN]?\s?\d{3,4}\b/i;
+  if (at < 0) for (let i = between.length - 1; i >= 0 && at < 0; i--) if (!BRANCH.test(between[i]) && /[A-Z][a-z]{3}/.test(between[i])) at = i;
+  if (at < 0) return null;
+  let title = code ? CODE.exec(between[at])![2] : between[at]; const next = between[at + 1] || "";
+  if (next && !/^\W*(common|major|minor|compulsory|elective|main|back|old|new|all branch)/i.test(next) && next.length < 60 && (/(&|\b(and|of|for|in|to|with|the)|[-–,])\s*$/i.test(title) || /^\(?[A-Z][a-z]{3,}[A-Za-z &()\-]*$/.test(next))) title += ` ${next}`;
+  title = (code ? title : title.replace(/^\W*[A-Z]?[a-z]{0,2}\W+(?=[A-Z][a-z]{3})/, "")).replace(/^\W+|^.{0,3}[|@)\]}]\s*|^(elective|major|minor)\W*(I+\b)?\W*/gi, "").replace(/\s*\(\s*(compulsory|major|minor|elective|common)[^)]*\)?/gi, "").replace(/\s*[|\[\]_~=*{}]+.*$/, "")
+    .replace(/\s*[-–—]\s*([IVX]+)$/, " $1").replace(/\s*[-–—]\s*[1l!]$/, " I").replace(/\s*[-–—]\s*(IT|I[1l!]|ll|l1|2)$/, " II").replace(/^\((.*)\)?$/, "$1").replace(/^([^(]*)\)$/, "$1").replace(/[\s.,:;\-–—\/]+$/, "").trim();
+  if (!/^[A-Z][A-Za-z]*[ \-&A-Za-z]/.test(title) || !/[A-Za-z]{3}/.test(title) || /[^A-Za-z0-9 &,.()\/'’+\-–—:]/.test(title) || ONLY_BRANCH.test(title)) return null;
+  const when = lines[exam], sat = /Exam\D{0,40}(20\d\d)(?!\s?[-–]\s?\d\d\b)/i.exec(when), y = /(20\d\d)\s?[-–]\s?(\d\d)\b/.exec(when);
+  return { new_paper: true, subject: title.slice(0, 120), paper_code: code.replace(/\s+/g, "").replace(/[–—~]/g, "-"), exam: when.slice(0, 120),
+    exam_code: /\b[1-8][EMN]\s?\d{3,4}\b/.exec(lines.slice(0, end).join(" "))?.[0].replace(/\s/, "") || "", year: sat ? Number(sat[1]) : y ? Number(`20${y[2]}`) : Number(/\b20\d\d\b/.exec(when)?.[0]) || null };
+}

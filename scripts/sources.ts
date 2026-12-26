@@ -461,6 +461,19 @@ export const SOURCES: Def[] = [
       .map(([match, subject]) => ({ match, subject, on: "url" as const })),
     variant_rules: [{ match: "(20\\d\\d)\\.pdf", year: "$1" }, { match: "JAC-9-.*-2022", variant: "Term I" }, { match: "eng_core_arts", variant: "Main exam (Arts)" }, { match: "eng_core_2025", variant: "Main exam (Science/Commerce)" }], adapter_cfg: { split: "never" }, default_language: "Hindi + English", min_year: 2022, auto_publish: true, enabled: true,
   })),
+  // RTU doesn't put its past papers online. SKIT Jaipur's digital library (an open folder list, robots.txt allows it) has clean
+  // scans of them, 2006-2026, most files a whole session's papers. Named by the printed header, read free (header: "rtu").
+  {
+    body: "Rajasthan Technical University, Kota", name: "RTU MBA question papers (SKIT Jaipur digital library)",
+    url: "https://digilib.skit.ac.in/Papers/MBA/", adapter: "tree", adapter_cfg: { split: "auto", header: "rtu", rewalkDays: 30 },
+    follow_pattern: "/Papers/MBA/.+/$", link_pattern: "/Papers/MBA/.+\\.(pdf|zip)$", min_year: 2006,
+    programs: [{ name: "MBA", level: "pg", match: "." }], default_program: "MBA", variant_rules: [{ match: "([1-4])(st|nd|rd|th) sem", variant: "Semester $1" }],
+    subject_rules: ([["^AIT for Managers", "IT for Managers"], ["^Employement Laws", "Employment Laws"], ["^Fundamentals ?(of)? ?Management$", "Fundamentals of Management"], ["^International Human$", "International Human Resource Management"],
+      ["^Multi ?[-—].*Media Management", "Multi-Media Management"], ["^New Enterprise and Innovation", "New Enterprise and Innovation Management"], ["^Operations? Research$", "Operations Research"], ["^Operations? Management II$", "Operations Management II"],
+      ["^Prajert Management", "Project Management"], ["^Quantitative Techniques?$", "Quantitative Techniques"], ["^Retail Recruitment", "Recruitment and Selection"], ["^Sales Distribution and Logistics$", "Sales Distribution and Logistics Management"], ["^Business Ethics & Corporate Governance", "Business Ethics & Corporate Governance"],
+      ["^Training & Organi[sz]ational Development", "Training & Organisational Development"]] as const).map(([match, subject]) => ({ match, subject })),
+    auto_publish: true, enabled: true,
+  },
 ];
 
 // ---- save them

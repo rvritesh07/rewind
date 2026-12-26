@@ -98,7 +98,7 @@ export function tidyLabel(raw: string) {
 // subject_rules: the first rule whose pattern matches the paper's name (tidied: "Paper-1" reads "Paper I") gives the subject
 // ("$1" = the first group).
 // A rule with program_id only applies to papers filed under that class / course / exam.
-function ruleSubject(src: Source, label: string, programId: string | null, url = ""): string | null {
+export function ruleSubject(src: Source, label: string, programId: string | null, url = ""): string | null {
   let path = ""; try { path = decodeURIComponent(new URL(url).pathname); } catch { /* no address */ }
   for (const r of src.subject_rules || []) {
     if (!r.subject || (r.program_id && r.program_id !== programId)) continue;

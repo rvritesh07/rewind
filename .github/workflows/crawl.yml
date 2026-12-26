@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - if: steps.ok.outputs.go
-        run: npm ci
+        run: npm ci && sudo apt-get install -y -qq tesseract-ocr >/dev/null # tesseract: printed headers read free
       # a small headless browser for paper lists drawn by JavaScript (lib/crawler/fetcher getRendered); it runs in its own
       # container, so it never sees this job's keys. If it can't be fetched, the crawl still runs without it.
       - if: steps.ok.outputs.go
