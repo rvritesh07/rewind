@@ -3,6 +3,7 @@
 // It publishes only when the paper says the same as the guess (or fills a gap the guess left); any disagreement stays
 // with a person.
 import { cleanSubjectName, subjectKey } from "../subjectName";
+import { courseKey } from "../courses";
 
 export type Opt = { id: string; name: string };
 /** What the AI read on the paper (lib/review/place). */
@@ -21,7 +22,6 @@ export const MIN_CONFIDENCE = 0.75;
  *  so its papers used to wait for a person). Offered as "new:<name>"; scripts/ai-review.ts adds the course when it files. */
 export const STANDARD_COURSES = ["B.A.", "B.Sc", "B.Com", "BBA", "BCA", "B.Tech", "B.E.", "B.Ed", "B.Pharm", "LLB", "MBBS",
   "M.A.", "M.Sc", "M.Com", "MBA", "MCA", "M.Tech", "M.Ed", "M.Pharm", "LLM"];
-const courseKey = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
 export function withStandard(programs: Opt[]): Opt[] {
   const have = new Set(programs.map((p) => courseKey(p.name)));
   return [...programs, ...STANDARD_COURSES.filter((n) => !have.has(courseKey(n))).map((n) => ({ id: `new:${n}`, name: `${n} (not listed yet)` }))];

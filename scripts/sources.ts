@@ -8,6 +8,7 @@
 import { coreClient } from "../lib/coreDb";
 import { EXCLUDE } from "../lib/crawler/findSource";
 import { RTU_BTECH } from "./rtuBtech";
+import { courseKey, isCourse } from "../lib/courses";
 
 type Prog = { name: string; level?: string; match: string };
 export type Def = {
@@ -503,7 +504,8 @@ async function main() {
     if (!body) { console.log(`SKIP ${d.name}: no body named "${d.body}"`); continue; }
     const progIds = new Map<string, string>();
     for (const [i, p] of (d.programs || []).entries()) {
-      let row = await one(sb.from("programs").select("id").eq("body_id", body.id).eq("name", p.name).maybeSingle()) as { id: string } | null;
+      const have = await one(sb.from("programs").select("id,name").eq("body_id", body.id)) as { id: string; name: string }[]; // "B.A." is not added beside "BA"
+      let row: { id: string } | undefined = have.find((x) => x.name === p.name) || have.find((x) => isCourse(p.name) && courseKey(x.name) === courseKey(p.name));
       if (!row) row = (await one(sb.from("programs").insert({ body_id: body.id, name: p.name, level: p.level || null, sort: i + 1, active: true }).select("id").single())) as { id: string };
       progIds.set(p.name, row.id);
     }

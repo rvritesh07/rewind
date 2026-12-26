@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { after } from "next/server";
 import type { Db } from "@/lib/coreDb";
 import { coreClient } from "@/lib/coreDb";
+import { pickCourse } from "@/lib/courses";
 import { d1All } from "@/lib/d1";
 import { overlap, pieces, textOf, verdict } from "@/lib/dupes";
 import { deletePaperFiles } from "@/lib/paperFiles";
@@ -169,8 +170,10 @@ export async function POST(req: Request) {
   const hint = hintBodyId ? bodies.find((b) => b.id === hintBodyId) : mem ? bodies.find((b) => b.id === mem.body_id) : undefined;
   const hintText = hint?.name || hintName;
   if (hintText && !id.body_id && !id.newBody) { idIn.unshift({ text: hintText, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs: [], subjects: [] }); }
+  let progs: CatProgram[] = []; // this university's courses
+  const uni = (x: Identity) => (x.body_id ? bodies.find((b) => b.id === x.body_id)?.category_id : x.newBody?.category_id) === "universities";
   if (id.body_id) {
-    const programs = (await sb.from("programs").select("id,body_id,name").eq("body_id", id.body_id)).data as CatProgram[] || [];
+    const programs = progs = (await sb.from("programs").select("id,body_id,name").eq("body_id", id.body_id).eq("active", true)).data as CatProgram[] || [];
     const subjects = programs.length ? ((await sb.from("subjects").select("id,program_id,name,code").in("program_id", programs.map((p) => p.id))).data as CatSubject[] || []) : [];
     id = identify(idIn, content, fileName, { bodies, programs, subjects });
     // no course printed either: their last course at this university
@@ -180,11 +183,19 @@ export async function POST(req: Request) {
     }
     if (hintSubject && !id.subject_id && !m.subject) { idIn.unshift({ text: `Subject: ${hintSubject}`, page: 1, size: 10 }); id = identify(idIn, content, fileName, { bodies, programs, subjects }); }
   }
+  const ownCourse = () => {
+    if (id.program_id || !id.programName || !uni(id)) return;
+    const c = pickCourse(id.programName, id.body_id ? progs : [], m.subject || ""); id.program_id = c && "id" in c ? c.id : null;
+    id.programName = !c ? null : "id" in c ? progs.find((p) => p.id === c.id)!.name : c.make;
+  };
+  ownCourse();
   if (!id.year && hintYear) id.year = hintYear;
   if (!id.subjectName && hintSubject) id.subjectName = hintSubject;
   if (content.by === "ai") { // what the paper states about itself beats guesses from the layout
     if (!id.subject_id && m.subject) id.subjectName = m.subject.replace(/\s*\(?\b\d{3,}\b\)?\s*$/, "").trim();
     if (!id.program_id && !id.programName && m.course) id.programName = m.course.replace(/\s*[(\[]?\s*sem(ester)?[\s.-]*([ivx]+|\d+)\s*[)\]]?/i, "").trim() || m.course.trim(); // "BCA (Sem-IV)" → "BCA"
+    // the university's own course whenever it has it; "Sem-V" or "Hist" is no course, and the student is asked
+    ownCourse();
     if (!m.semester && m.course) { const sm = m.course.match(/sem(?:ester)?[\s.-]*([ivx]+|\d+)/i); if (sm) m.semester = sm[1]; }
     if (m.year && m.year >= 1990 && m.year <= new Date().getFullYear()) id.year = m.year;
     if (m.semester && id.variant === "Main exam") { const sn = m.semester.match(/\d+/)?.[0] || ({ i: "1", ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8" } as Record<string, string>)[m.semester.toLowerCase().replace(/[^ivx]/g, "")]; if (sn) id.variant = `Semester ${sn}`; }

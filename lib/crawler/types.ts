@@ -13,6 +13,6 @@ export type Link = { url: string; link_text: string; row_text: string; heading: 
 export type ProgramRow = { id: string; body_id: string; name: string };
 export type SubjectRow = { id: string; program_id: string; name: string; code: string | null };
 export type Suggestion = {
-  program_id: string | null; subject_id: string | null; subject_name: string | null; year: number | null; variant: string;
+  program_id: string | null; program_name?: string | null; subject_id: string | null; subject_name: string | null; year: number | null; variant: string; // program_name: a course the university doesn't have yet, made when the paper is filed
   language?: string; confident: boolean; reason: string;
 };

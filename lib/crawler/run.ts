@@ -3,6 +3,7 @@ import type { Db } from "@/lib/coreDb";
 import { extractLinks } from "./extract";
 import { ADAPTERS } from "./adapters";
 import { classify, norm, ruleSubject, snapName, tidyLabel } from "./classify";
+import { courseKey as sameCourse, isCourse, pickCourse } from "../courses";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
 import { canRender, getBinary, getRendered, getText } from "./fetcher";
@@ -56,7 +57,7 @@ export async function loadCatalog(sb: Db, bodyIds: string[]) {
   const programs: ProgramRow[] = []; const subjects: SubjectRow[] = [];
   for (let i = 0; i < bodyIds.length; i += 100) {
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await sb.from("programs").select("id,body_id,name").in("body_id", bodyIds.slice(i, i + 100)).order("id").range(from, from + 999);
+      const { data, error } = await sb.from("programs").select("id,body_id,name").eq("active", true).in("body_id", bodyIds.slice(i, i + 100)).order("id").range(from, from + 999);
       if (error) throw new Error(error.message); programs.push(...((data || []) as ProgramRow[])); if (!data || data.length < 1000) break;
     }
   }
@@ -543,6 +544,12 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
   const fileSize = stored ? stored.size : bytes.length;
 
   if (g.confident && s.auto_publish) {
+    // a new course is made only now, for a paper that is really filed (one read and never used left 200 empty courses behind)
+    if (!g.program_id && g.program_name) {
+      const { data: made, error } = await sb.from("programs").upsert({ body_id: s.body_id, name: g.program_name }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
+      if (error) throw new Error(error.message);
+      g.program_id = made.id; g.program_name = null; if (!programs.some((x) => x.id === made.id)) programs.push(made as ProgramRow);
+    }
     let subject_id = g.subject_id;
     if (!subject_id && g.subject_name && s.auto_create_subjects) {
       const { data: made, error } = await sb.from("subjects").upsert({ program_id: g.program_id, name: g.subject_name }, { onConflict: "program_id,name" }).select("id,program_id,name,code").single();
@@ -693,7 +700,7 @@ async function nameFromPaper(sb: Db, it: Item, s: Source, g: ReturnType<typeof c
   const ctx = `${decodeURIComponent(it.url)} ${it.link_text || ""} ${it.row_text || ""}`;
   const ruled = (s.program_rules || []).find((r) => { try { return !!r.program_id && new RegExp(r.match, "i").test(ctx); } catch { return false; } });
   if (ruled) p = programs.find((x) => x.id === ruled.program_id);
-  if (!p) for (const k of keys) { p = programs.find((x) => x.body_id === s.body_id && courseKey(x.name) === k); if (p) break; }
+  if (!p) for (const k of keys) { p = programs.find((x) => x.body_id === s.body_id && sameCourse(x.name) === sameCourse(COURSES[k])); if (p) break; }
   if (!p && s.auto_create_subjects && keys.length) {
     const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: COURSES[keys[0]] }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
     if (data) { p = data as ProgramRow; programs.push(p); }
@@ -815,19 +822,15 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
   if (h.exam_code) g.variant = `${g.variant} · ${h.exam_code}`;
   // course
   // the folder names the course; the paper's own header may say more ("BA Economics" folder, header "B.A. (H) Economics")
-  const folder = folderCourse(entry), head = h.course || "";
+  const named = folderCourse(entry), folder = GROUPS.some(([, n]) => n === named) || isCourse(named) ? named : "", head = h.course || ""; // a folder called "PYQs" is no course
   const bare = (x: string) => progKey(x).replace("+hons", "");
   const want = folder && head && !progKey(folder).endsWith("+hons") && /\bhons?\b|honours|\(h\)/i.test(head) && bare(folder) === bare(head) ? `${folder} (Hons.)` : folder || head;
   // a course the source's own rules already gave (from the file's address) stays: the header may name several courses
   const ruled = !!g.program_id && (s.program_rules as Rule[]).some((r) => r.program_id === g.program_id);
   if (want && !s.default_program_id && !ruled) {
-    const k = progKey(want);
-    let p = programs.find((x) => x.body_id === s.body_id && progKey(x.name) === k);
-    if (!p && s.auto_create_subjects && k.length >= 2) {
-      const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: tidyCourse(want) }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
-      if (data) { p = data as ProgramRow; programs.push(p); }
-    }
-    if (p) g.program_id = p.id;
+    const group = GROUPS.some(([, n]) => n === want); // Delhi's shared electives are filed as their own group
+    const p = programs.find((x) => x.body_id === s.body_id && x.name === want) || (group ? { make: want } : pickCourse(want, programs.filter((x) => x.body_id === s.body_id), h.subject || ""));
+    if (p && "id" in p) g.program_id = p.id; else if (p && s.auto_create_subjects) { g.program_id = null; g.program_name = tidyCourse(p.make); }
   }
   // subject: the header's title decides (file names inside these bundles are codes like "BCH-VI-GSTCL")
   const read = h.subject ? headSubject(h.subject) : "", names = cfgOf(s)?.names;
@@ -837,7 +840,7 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
     g.subject_id = same?.id || null; g.subject_name = same ? null : name;
   } else { g.subject_id = null; g.subject_name = null; } // no readable title: a person names it in the Inbox
   const miss: string[] = [];
-  if (!g.program_id) miss.push("class/course not recognised");
+  if (!g.program_id && !g.program_name) miss.push("class/course not recognised");
   if (!g.year) miss.push("year not found");
   if (!g.subject_id && !(s.auto_create_subjects && g.subject_name)) miss.push("subject not recognised");
   if (h.short) miss.push(`a page may be missing: its header says ${h.pages}`);

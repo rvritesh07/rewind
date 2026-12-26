@@ -1,0 +1,24 @@
+name: Merge courses
+# The same course listed twice at one university is put back to one (scripts/merge-courses.ts). A push to preview only reports;
+# a change to the script on main applies it (a group of its own: in the crawler's it would push a waiting import out of the queue).
+on:
+  workflow_dispatch: {}
+  push: { branches: [main, preview], paths: [scripts/merge-courses.ts, .github/workflows/merge-courses.yml] }
+concurrency: { group: merge-courses, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}", NEXT_PUBLIC_SITE_URL: https://rewindpyq.com }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: set -o pipefail; node --conditions=react-server --import tsx scripts/merge-courses.ts ${{ github.ref_name == 'main' && '--apply' || '' }} 2>&1 | tee /tmp/log.txt
+      - name: Report to the courses-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan courses-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin courses-out
