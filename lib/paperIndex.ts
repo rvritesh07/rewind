@@ -7,7 +7,7 @@ import type MiniSearch from "minisearch";
 import type { Facet, Filters, Paper } from "./types";
 import { d1Batch } from "./d1";
 import { r2Get, r2Put } from "./r2";
-import { capPerList, closest, findGroups, groups, makeIndex, type Group } from "./paperSearch";
+import { capPerList, closest, findGroups, groups, makeIndex, oneSitting, type Group } from "./paperSearch";
 
 import { facetsFrom, STEP, type Names, type Packed } from "./catalogFromIndex";
 type Fetch = <T>(fn: string, args?: Record<string, unknown>, ms?: number) => Promise<T | undefined>;
@@ -110,7 +110,8 @@ export function listPapers(key: string, facets: () => Facet[], data: { index: Pa
   }
   out.sort((a, b) => b.s - a.s || b.p.year - a.p.year || cmp(a.p.body_short, b.p.body_short) || cmp(a.p.program, b.p.program) || cmp(a.p.subject, b.p.subject) || cmp(a.p.variant, b.p.variant));
   // a word search shows the newest 4 papers of each list, then "+n more years" (so one list can't fill the page)
-  const shown = f.q && !year ? capPerList(out, 4) : out; // 4: two full rows on phones, one row on wider screens
+  const cards = oneSitting(out);
+  const shown = f.q && !year ? capPerList(cards, 4) : cards; // 4: two full rows on phones, one row on wider screens
   const items = shown.slice((page - 1) * perPage, page * perPage).map((x) => x.p);
   return { items, hasMore: shown.length > page * perPage, total: out.length };
 }

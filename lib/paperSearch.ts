@@ -106,3 +106,16 @@ export function capPerList<T extends { p: Paper }>(rows: T[], n: number): T[] {
   for (const [k, r] of last) { const extra = (seen.get(k) || 0) - n; if (extra > 0) r.p = { ...r.p, more: extra }; }
   return keep;
 }
+
+// English first, then with English beside another language, then Hindi: what most students here open
+const langRank = (l: string) => (l === "English" ? 0 : l === "Hindi + English" ? 1 : /English/.test(l) ? 2 : l === "Hindi" ? 3 : 4);
+/** One card per exam sitting: a paper set in several languages shows once (Paper.langs has them all, to switch on its page). */
+export function oneSitting<T extends { p: Paper }>(rows: T[]): T[] {
+  const m = new Map<string, T[]>();
+  for (const r of rows) { const k = `${r.p.subject_id}|${r.p.year}|${r.p.variant}`; const g = m.get(k); if (g) g.push(r); else m.set(k, [r]); }
+  return [...m.values()].map((g) => {
+    if (g.length === 1) return g[0];
+    g.sort((a, b) => langRank(a.p.language) - langRank(b.p.language) || a.p.language.localeCompare(b.p.language));
+    return { ...g[0], p: { ...g[0].p, langs: g.map((x) => ({ id: x.p.id, language: x.p.language })) } };
+  });
+}

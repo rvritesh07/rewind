@@ -8,11 +8,12 @@ import Link from "@/components/Link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { d1One } from "@/lib/d1";
 import PaperCard from "@/components/PaperCard";
+import LangSwitch from "@/components/LangSwitch";
 import { PaperBar, SaveButton } from "@/components/ClientBits";
 import PaperViews from "@/components/PaperViews";
 import TrackView from "@/components/TrackView";
 import { IDl } from "@/components/Icons";
-import { getFacetsPacked, getPaper, getPaperContent, getRelated, getUploader, searchPapers } from "@/lib/data";
+import { getFacetsPacked, getPaper, getPaperContent, getUploader, searchPapers } from "@/lib/data";
 import { fileUrl } from "@/lib/util";
 import PdfPages, { OriginalButton } from "@/components/PdfPages";
 import RepeatQs from "@/components/RepeatQs";
@@ -59,7 +60,11 @@ export default async function PaperPage(
   const lang = await getLang();const t = DICT[lang];
   const P = listPaths(unpackFacets(await getFacetsPacked()));
   const toList = (ids: { body: string; program?: string }) => P.path(ids) || `/papers?body=${ids.body}${ids.program ? `&program=${ids.program}` : ""}`;
-  const [related, uploader, sameYear] = await Promise.all([getRelated(p.id, 40), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
+  const [ofSubject, uploader, sameYear] = await Promise.all([searchPapers({ subject: p.subject_id }, 1, 500).catch(() => ({ items: [], total: 0 })), getUploader(p.id), searchPapers({ program: p.program_id, year: p.year }, 1, 40).catch(() => ({ items: [], hasMore: false }))]);
+  // the subject's papers, one per exam sitting, from the cached list: this one's other languages, and the sittings beside it
+  const here = (r: { year: number; variant: string }) => r.year === p.year && r.variant === p.variant;
+  const langs = ofSubject.items.find(here)?.langs, related = ofSubject.items.filter((r) => !here(r)), nSubject = Math.max(ofSubject.total || 0, related.length + 1);
+  const same = (r: (typeof related)[number]) => r.langs?.find((x) => x.language === p.language)?.id ?? r.id; // another year opens in the language being read
   const [content, aiText] = await Promise.all([p.has_content ? getPaperContent(p.id) : null, p.has_content ? null : paperQuestions(p.id)]);
   // the questions as text below the paper, for search engines and screen readers, whenever the paper itself shows as a
   // PDF: the AI reader's list, or the typed-out version kept behind an original that's shown in front
@@ -69,7 +74,7 @@ export default async function PaperPage(
   // Term I, a stream…) the chip says which one
   const short = (v: string) => v.replace(/^Main exam\s*/i, "").replace(/^\((.*)\)$/, "$1").replace(/^Objective \(Booklet A\)$/i, "MCQ").replace(/^Subjective$/i, "Written").replace(/^Compartmental exam$/i, "Compartment").replace(/^Practical exam$/i, "Practical").trim();
   const perYear = related.reduce((m, r) => m.set(r.year, (m.get(r.year) || 0) + 1), new Map<number, number>());
-  const years = [...related].sort((a, b) => b.year - a.year || a.variant.localeCompare(b.variant)).map((r) => ({ id: r.id, label: perYear.get(r.year)! > 1 || r.year === p.year ? `${r.year}${short(r.variant) ? ` · ${short(r.variant)}` : ""}` : String(r.year) }));
+  const years = [...related].sort((a, b) => b.year - a.year || a.variant.localeCompare(b.variant)).slice(0, 40).map((r) => ({ id: same(r), label: perYear.get(r.year)! > 1 || r.year === p.year ? `${r.year}${short(r.variant) ? ` · ${short(r.variant)}` : ""}` : String(r.year) }));
   // one step back / forward in time: the nearest older and newer year of this subject
   const older = [...related].filter((r) => r.year < p.year).sort((a, b) => b.year - a.year)[0];
   const newer = [...related].filter((r) => r.year > p.year).sort((a, b) => a.year - b.year)[0];
@@ -109,9 +114,10 @@ export default async function PaperPage(
         <ShareButton data={share} hi={hi} className="rw-round" label={hi ? "शेयर करें" : "Share this paper"}>{SHR}</ShareButton></div>
       <TrackView id={p.id} title={`${loc(lang, p.subject, p.subject_hi)} ${p.year}`} sub={`${bodyLabel(lang, p)} · ${p.variant}`} b={p.body_id} g={p.program_id} l={classLabel(seal(p.body_short || p.body, 12), loc(lang, p.program, p.program_hi))} />
       {(older || newer) && <nav className="rw-ynav" aria-label={hi ? "दूसरे साल" : "Other years"}>
-        {older && <Link className="rw-chip" href={`/paper/${older.id}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link>}
-        {newer && <Link className="rw-chip" href={`/paper/${newer.id}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link>}
+        {older && <Link className="rw-chip" href={`/paper/${same(older)}`} rel="prev">‹ {hi ? "पिछला" : "Older"}: <b>{older.year}</b></Link>}
+        {newer && <Link className="rw-chip" href={`/paper/${same(newer)}`} rel="next">{hi ? "नया" : "Newer"}: <b>{newer.year}</b> ›</Link>}
       </nav>}
+      <LangSwitch langs={langs} id={p.id} hi={hi} />
       <div className="rw-playout">
         {content && content.show === "original" && url ? (
           // retyped, but the original has no other website's mark: the original goes in front
@@ -160,13 +166,13 @@ export default async function PaperPage(
           : `${fullAndShort(p)} ${p.program} ${p.subject} question paper from the ${p.year} exam (${p.variant}). Read it online or download the PDF free.`}</p>
         {/* facts only this paper has, so its page doesn't read like every other paper's */}
         <p>{hi
-          ? `${loc(lang, p.subject, p.subject_hi)}${p.subject_code ? ` (${p.subject_code})` : ""} का यह पेपर ${p.language} में है${p.file_size ? `, ${fmtSize(p.file_size)} की PDF` : ""}${p.memory_based ? `, जिसे छात्रों ने परीक्षा के बाद याद से लिखा` : ""}। Rewind पर ${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} के ${related.length + 1} पेपर हैं (${span})।`
-          : `This ${p.subject}${p.subject_code ? ` (${p.subject_code})` : ""} paper is in ${p.language}${p.file_size ? `, a ${fmtSize(p.file_size)} PDF` : ""}${p.memory_based ? `, written from memory by students after the exam` : ""}. Rewind has ${related.length + 1} ${fullAndShort(p)} ${p.program} ${p.subject} paper${related.length ? "s" : ""} (${span})${others.length ? `, and papers for other ${p.program} subjects from ${p.year}` : ""}.`}</p>
+          ? `${loc(lang, p.subject, p.subject_hi)}${p.subject_code ? ` (${p.subject_code})` : ""} का यह पेपर ${p.language} में है${p.file_size ? `, ${fmtSize(p.file_size)} की PDF` : ""}${p.memory_based ? `, जिसे छात्रों ने परीक्षा के बाद याद से लिखा` : ""}। Rewind पर ${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} के ${nSubject} पेपर हैं (${span})।`
+          : `This ${p.subject}${p.subject_code ? ` (${p.subject_code})` : ""} paper is in ${p.language}${p.file_size ? `, a ${fmtSize(p.file_size)} PDF` : ""}${p.memory_based ? `, written from memory by students after the exam` : ""}. Rewind has ${nSubject} ${fullAndShort(p)} ${p.program} ${p.subject} paper${nSubject > 1 ? "s" : ""} (${span})${others.length ? `, and papers for other ${p.program} subjects from ${p.year}` : ""}.`}</p>
         {qtext && <details><summary>{hi ? `इस पेपर के सवाल (${qtext.length})` : `Questions in this paper (${qtext.length})`}</summary>
           <ol>{qtext.map((q, i) => <li key={i}><b>{q.n ? `Q${q.n.replace(/^Q\.?\s*/i, "")}. ` : ""}</b>{q.text}</li>)}</ol></details>}
       </section>
       {more.length > 0 && <section className="rw-group"><div className="rw-row-head"><h2>{hi ? `${loc(lang, p.subject, p.subject_hi)} के और पेपर` : `More ${p.subject} papers`}</h2>
-        {subjPath && <Link className="rw-link" href={subjPath}>{hi ? `सभी ${related.length + 1} देखें` : `See all ${related.length + 1}`}</Link>}</div>
+        {subjPath && <Link className="rw-link" href={subjPath}>{hi ? `सभी ${nSubject} देखें` : `See all ${nSubject}`}</Link>}</div>
         <div className="pgrid">{more.map((r, i) => <PaperCard key={r.id} p={r} i={i} lang={lang} known={{ body: true, program: true, subject: true }} />)}</div></section>}
       {others.length > 0 && <section className="rw-group"><div className="rw-row-head"><h2>{hi ? <>{loc(lang, p.program, p.program_hi)} {p.year} के दूसरे विषय</> : <>Other subjects · {loc(lang, p.program, p.program_hi)} {p.year}</>}</h2>
         <Link className="rw-link" href={`/papers?body=${p.body_id}&program=${p.program_id}&year=${p.year}`}>{hi ? "सब देखें" : "See all"}</Link></div>
