@@ -1,6 +1,6 @@
 "use client";
-// Scan a paper with the phone's camera, page after page. The page's edges are followed live (in a worker, so the
-// view stays smooth); when the page is held still the outline locks and the picture takes itself. Every page comes
+// Scan a paper with the phone's camera, page after page. A small neural network follows the page's corners live (in a
+// worker, so the view stays smooth) and light flows around the page it found; when the page is held still the outline locks and the picture takes itself. Every page comes
 // out straightened, cleaned and sharpened for reading — one best version, no filters or manual cropping to fiddle with;
 // a page can only be removed before it goes to the uploader.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,17 +15,20 @@ import "./scanner.css";
 const MAX = 16;
 type Page = { id: string; out: Blob; url: string };
 type View = "camera" | "review";
-type Phase = "search" | "track" | "lock" | "wait"; // wait: the page just taken is still in view
+// load: the corner model is on its way; far, cut: a page that is too small or runs off the view, so no picture by itself;
+// wait: the page just taken is still in view
+type Phase = "load" | "search" | "dark" | "far" | "cut" | "track" | "lock" | "wait";
+const HOLD = 600; // ms a page stays outlined when a frame or two misses it
 const uid = () => Math.random().toString(36).slice(2);
 const FULL: Q4 = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
 
 const T = {
-  en: { search: "Looking for a page", track: "Hold steady", lock: "Got it", wait: "Next page", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
+  en: { load: "Getting ready", search: "Point at your paper", dark: "Too dark. Add some light", far: "Move closer", cut: "Fit the whole page", track: "Hold steady", lock: "Got it", wait: "Next page", next: "Next page", close: "Close", auto: "Auto", flash: "Flash", gallery: "Import photos",
     shot: "Take picture", pages: (n: number) => `${n} page${n === 1 ? "" : "s"}`, done: (n: number) => `Use ${n} page${n === 1 ? "" : "s"}`, discard: "Discard",
     sure: "Discard the scanned pages?", crop: "Crop", rot: "Rotate", del: "Delete", add: "Add page",
     cancel: "Cancel", save: "Done", whole: "No crop", detect: "Detect", max: `${MAX} pages max`, noCam: "Camera isn't available", noCamS: "Take a photo of each page instead — they'll be straightened and cleaned.",
     take: "Take a photo", choose: "Choose photos", working: "Working…" },
-  hi: { search: "पेज ढूँढ रहे हैं", track: "स्थिर रखें", lock: "हो गया", wait: "अगला पेज", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
+  hi: { load: "तैयार हो रहा है", search: "कैमरा पेपर पर रखें", dark: "अँधेरा है, रोशनी करें", far: "थोड़ा पास लाएँ", cut: "पूरा पेज दिखाएँ", track: "स्थिर रखें", lock: "हो गया", wait: "अगला पेज", next: "अगला पेज", close: "बंद करें", auto: "ऑटो", flash: "फ़्लैश", gallery: "फ़ोटो चुनें",
     shot: "फ़ोटो लें", pages: (n: number) => `${n} पेज`, done: (n: number) => `${n} पेज इस्तेमाल करें`, discard: "हटाएँ",
     sure: "स्कैन किए पेज हटा दें?", crop: "क्रॉप", rot: "घुमाएँ", del: "हटाएँ", add: "पेज जोड़ें",
     cancel: "रद्द करें", save: "हो गया", whole: "पूरी फ़ोटो", detect: "ढूँढें", max: `ज़्यादा से ज़्यादा ${MAX} पेज`, noCam: "कैमरा उपलब्ध नहीं है", noCamS: "हर पेज की फ़ोटो लें — वे सीधी और साफ़ हो जाएँगी।",
@@ -38,18 +41,18 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const [view, setView] = useState<View>("camera");
   const [pages, setPages] = useState<Page[]>([]); const [sel, setSel] = useState(0);
   const [cam, setCam] = useState<"starting" | "on" | "off">("starting");
-  const [phase, setPhase] = useState<Phase>("search"); const [justShot, setJustShot] = useState(false);
+  const [phase, setPhase] = useState<Phase>("load"); const [justShot, setJustShot] = useState(false);
   const [auto, setAuto] = useState(true); const [torch, setTorch] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(0);
   const video = useRef<HTMLVideoElement>(null); const stream = useRef<MediaStream | null>(null);
-  const card = useRef<HTMLDivElement>(null); const poly = useRef<SVGPolygonElement>(null); const svg = useRef<SVGSVGElement>(null); const tick = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null); const svg = useRef<SVGSVGElement>(null); const tick = useRef<HTMLDivElement>(null);
   const slot = useRef<HTMLButtonElement>(null); const fileIn = useRef<HTMLInputElement>(null);
   const pagesRef = useRef(pages); pagesRef.current = pages;
   // live tracking (refs: these change many times a second and never re-render)
   const target = useRef<Q4 | null>(null); const shown = useRef<Q4 | null>(null); const seen = useRef(0); const fade = useRef(0);
   const hist = useRef<{ at: number; q: Q4 }[]>([]); const lockAt = useRef(0); const armed = useRef(true); const shotQ = useRef<Q4 | null>(null); const lostAt = useRef(0);
   const sig = useRef<number[] | null>(null); const shotSig = useRef<number[] | null>(null); const coolUntil = useRef(0); // what the page in view looks like; the one just taken; a short rest after each picture
-  const shooting = useRef(false); const autoRef = useRef(auto); autoRef.current = auto; const phaseRef = useRef<Phase>("search");
+  const shooting = useRef(false); const autoRef = useRef(auto); autoRef.current = auto; const phaseRef = useRef<Phase>("load"); const noModel = useRef(0); // when the corner model last failed to load (tried again after 5 s)
   const go = (p: Phase) => { if (phaseRef.current !== p) { phaseRef.current = p; setPhase(p); } };
 
   // ---- camera
@@ -64,8 +67,9 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         setTorch(caps.torch ? false : null); setCam("on");
       } catch { if (live) setCam("off"); }
     })();
-    const o = document.body.style.overflow; document.body.style.overflow = "hidden";
-    return () => { live = false; stream.current?.getTracks().forEach((x) => x.stop()); document.body.style.overflow = o; stopWorker(); };
+    void corners(null, { data: new Uint8ClampedArray(4), width: 1, height: 1 }); // start loading the corner model while the camera opens
+    const o = document.body.style.overflow; document.body.style.overflow = "hidden"; const root = document.documentElement; root.dataset.bar = "#0c0e13"; // the phone's status bar turns dark too
+    return () => { live = false; stream.current?.getTracks().forEach((x) => x.stop()); document.body.style.overflow = o; delete root.dataset.bar; stopWorker(); };
   }, []);
   useEffect(() => { // rest the camera while reviewing
     const tr = stream.current?.getVideoTracks()[0]; if (tr) tr.enabled = view === "camera";
@@ -85,8 +89,8 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   const toCard = (q: Q4) => { const L = layout(); if (!L) return null; return q.map((p) => ({ x: L.ox + p.x * L.vw * L.s, y: L.oy + p.y * L.vh * L.s })); };
 
   // ---- a page from a full picture
-  const makePage = useCallback(async (img: Img, quad: Q4 | null, hint: Q4 | null = null) => {
-    const r = await job<PageOut>({ op: "page", img, quad, hint, look: "auto", rot: 0 }, [img.data.buffer]);
+  const makePage = useCallback(async (img: Img, quad: Q4 | null, guess = false) => {
+    const r = await job<PageOut>({ op: "page", img, quad, guess, look: "auto", rot: 0 }, [img.data.buffer]);
     const out = await toBlob(r.out, 0.9);
     const p: Page = { id: uid(), out, url: URL.createObjectURL(out) };
     setPages((ps) => (ps.length >= MAX ? ps : [...ps, p]));
@@ -97,14 +101,14 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     const v = video.current; if (!v || !v.videoWidth || shooting.current || pagesRef.current.length >= MAX) return;
     shooting.current = true; setBusy((b) => b + 1);
     try { navigator.vibrate?.(12); } catch { /* no vibration */ }
-    const fresh = performance.now() - seen.current < 400 ? target.current : null;
+    const fresh = performance.now() - seen.current < HOLD ? target.current : null;
     // the preview frame: for the little "flying into the stack" picture, and kept if it's the sharper picture
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
     const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(v, 0, 0);
     fly(c, fresh);
     // A real photo where the camera can give one (Chrome on Android): video frames are small and soft. Not needed when
     // the video is already large. A hand that moved while the photo was taken blurs it, so the sharper of the two wins.
-    let img: Img; let quad: Q4 | null = fresh, hint: Q4 | null = null;
+    let img: Img; let last = fresh; // where the live view last saw the page, on this picture
     const still = Math.max(c.width, c.height) >= 2400 ? null : await takeStill(stream.current);
     try {
       if (still) {
@@ -112,9 +116,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         const pc = fitCanvas(still, 3000, (still.width > still.height) !== (c.width > c.height)); still.close?.();
         if (sharpness(pc) >= sharpness(c) * 0.7) {
           const same = Math.abs(pc.width / pc.height - c.width / c.height) < 0.03;
-          // otherwise the photo frames a little more than the preview: its corners are found on the photo itself,
-          // with the preview's (mapped across) to fall back on
-          if (!same) { quad = null; hint = fresh && mapQuad(fresh, c.width / c.height, pc.width / pc.height); }
+          if (!same) last = fresh && mapQuad(fresh, c.width / c.height, pc.width / pc.height); // the photo frames a little more than the preview
           img = { data: pc.getContext("2d")!.getImageData(0, 0, pc.width, pc.height).data, width: pc.width, height: pc.height };
         } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
       } else img = { data: x.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
@@ -125,9 +127,9 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
     // the camera is free again at once; the page is straightened and cleaned in the background
     shooting.current = false;
     try {
-      // no corners from the live view: ask the corner model on the picture itself (the edge finder tries again too)
-      if (!quad) quad = await corners(still ? null : c, img);
-      await makePage(img, quad, hint);
+      // the corners on the picture itself: the hand moved since the live view last looked
+      const q = await corners(still ? null : c, img);
+      await makePage(img, q || last, q === undefined);
     } finally { setBusy((b) => b - 1); }
   }, [makePage]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -152,24 +154,23 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
   // ---- live edge finding: one frame at a time through the worker
   useEffect(() => {
     if (view !== "camera" || cam !== "on") return;
-    let stop = false, lastAlign = 0; const small = document.createElement("canvas"); const sx = small.getContext("2d", { willReadFrequently: true })!;
+    let stop = false; const small = document.createElement("canvas"); const sx = small.getContext("2d", { willReadFrequently: false })!; // false: the graphics chip shrinks the 12-megapixel frame, not the page's own thread
+    sx.imageSmoothingQuality = "medium";
     const loop = async () => {
       while (!stop) {
         const v = video.current; const t0 = performance.now();
         if (v && v.videoWidth && !document.hidden) {
           const W = 256, H = Math.round((v.videoHeight / v.videoWidth) * W);
-          if (small.width !== W || small.height !== H) { small.width = W; small.height = H; }
-          sx.drawImage(v, 0, 0, W, H); const d = sx.getImageData(0, 0, W, H); const keep = new Uint8ClampedArray(d.data); // the worker takes d
-          let f = await job<Found | null>({ op: "detect", img: { data: d.data, width: W, height: H } }, [d.data.buffer]).catch(() => null);
-          // the edge finder isn't sure: the corner model has a look at the same frame (at most twice a second)
-          if ((!f || f.score < 0.6) && performance.now() - lastAlign > 500) {
-            lastAlign = performance.now(); const d2 = sx.getImageData(0, 0, W, H);
-            const a = await job<Found | null>({ op: "align", img: { data: d2.data, width: W, height: H } }, [d2.data.buffer]).catch(() => null);
-            if (a) f = { quad: a.quad, score: Math.max(0.66, Math.min(0.9, a.score)) };
+          if (small.width !== W || small.height !== H) { small.width = W; small.height = H; sx.imageSmoothingQuality = "medium"; }
+          sx.drawImage(v, 0, 0, W, H); const d = sx.getImageData(0, 0, W, H); const keep = new Uint8ClampedArray(d.data); let f: Found | null = null; // the worker takes d
+          const old = !!noModel.current && performance.now() - noModel.current < 5000;
+          const frame = { op: old ? "detect" : "align", img: { data: d.data, width: W, height: H } } as const;
+          try { f = await job<Found | null>(frame, [d.data.buffer]); } catch { noModel.current = performance.now(); }
+          if (f) {
+            const pl = paperLike({ data: keep, width: W, height: H }, f.quad); sig.current = pl.sig;
+            if (old && !pl.ok) f = null; // the edge finder alone outlines desks and floors too: only a bright printed sheet counts
           }
-          // only a printed sheet counts: not a screen, a book cover, a table edge or a blank wall
-          if (f) { const pl = paperLike({ data: keep, width: W, height: H }, f.quad); if (pl.ok) sig.current = pl.sig; else f = null; }
-          if (stop) return; react(f);
+          if (stop) return; react(f, isDark(keep));
         }
         await new Promise((r) => setTimeout(r, Math.max(16, 90 - (performance.now() - t0))));
       }
@@ -181,44 +182,53 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
 // short rest, and the next one waits for a different page (what's printed changed, or the page left the view).
   // A hand-held phone always shakes a little, so "the same place" allows a few percent of the view; one missed
   // frame doesn't start the wait again. (A phone finds edges 3–5 times a second.)
-  const react = (f: Found | null) => {
+  const react = (f: Found | null, dark: boolean) => {
     const now = performance.now();
-    if (!f || f.score < 0.55) {
+    if (!f) {
       if (!lostAt.current) lostAt.current = now;
       if (now - lostAt.current > 500) armed.current = true; // page taken away: ready for the next
       if (now - lostAt.current > 300) { hist.current = []; lockAt.current = 0; }
-      if (now - seen.current > 350) go("search");
+      if (now - seen.current > HOLD) go(dark ? "dark" : "search");
       return;
     }
     lostAt.current = 0; target.current = f.quad; seen.current = now;
+    if (shooting.current) return; // "Got it" stays up while the picture is taken
     // a different page: what's printed changed (moving the same page around doesn't count)
     if (!armed.current && shotSig.current && sig.current && sigDiff(sig.current, shotSig.current) > 0.07) armed.current = true;
     if (!armed.current && !shotQ.current) armed.current = true;
-    hist.current.push({ at: now, q: f.quad }); hist.current = hist.current.filter((h) => now - h.at < 800);
+    hist.current.push({ at: now, q: f.quad }); hist.current = hist.current.filter((h, i, a) => now - h.at < 800 || i >= a.length - 3); // a slow phone: the last three
+    const cut = f.quad.some((p) => p.x < -0.015 || p.y < -0.015 || p.x > 1.015 || p.y > 1.015), far = area(f.quad) < 0.12;
     // held still for about half a second, then "Got it" shows for a moment before the picture: calm, never a burst
     const still = hist.current.length >= 3 && now - hist.current[0].at >= 520 && hist.current.every((h) => maxMove(h.q, f.quad) < 0.03);
-    if (still && f.score >= 0.65 && armed.current && now >= coolUntil.current && autoRef.current && !shooting.current && pagesRef.current.length < MAX) {
+    if (still && !cut && !far && f.score >= 0.6 && armed.current && now >= coolUntil.current && autoRef.current && !shooting.current && pagesRef.current.length < MAX) {
       if (!lockAt.current) lockAt.current = now; go("lock");
       if (now - lockAt.current > 350) { lockAt.current = 0; void shoot(); }
-    } else { lockAt.current = 0; go(armed.current && now >= coolUntil.current ? "track" : "wait"); }
+    } else { lockAt.current = 0; go(!armed.current || now < coolUntil.current ? "wait" : cut ? "cut" : far ? "far" : "track"); }
   };
 
   // ---- the outline glides toward the latest detection, every display frame
   useEffect(() => {
-    if (view !== "camera") return; let raf = 0, last = performance.now();
+    if (view !== "camera") return; let raf = 0, last = performance.now(); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const draw = (now: number) => {
       const dt = Math.min(64, now - last); last = now;
-      const want = target.current && now - seen.current < 350 && !shooting.current ? 1 : 0;
+      const want = target.current && now - seen.current < HOLD && !shooting.current ? 1 : 0;
       fade.current += (want - fade.current) * Math.min(1, dt / 120);
       if (target.current) {
         if (!shown.current || fade.current < 0.05) shown.current = target.current.map((p) => ({ ...p })) as Q4;
         const k = 1 - Math.pow(0.001, dt / 1000 * 2.2); // ~ quick ease, frame-rate independent
         shown.current = shown.current.map((p, i) => ({ x: p.x + (target.current![i].x - p.x) * k, y: p.y + (target.current![i].y - p.y) * k })) as Q4;
         const pts = toCard(shown.current);
-        if (pts && poly.current) {
-          poly.current.setAttribute("points", pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "));
-          const L = layout()!; svg.current!.setAttribute("viewBox", `0 0 ${L.cw} ${L.ch}`);
-          if (tick.current) { const cx = pts.reduce((a, p) => a + p.x, 0) / 4, cy = pts.reduce((a, p) => a + p.y, 0) / 4; tick.current.style.transform = `translate(${cx}px, ${cy}px)`; }
+        if (pts && svg.current) {
+          const s = svg.current, at = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "); s.querySelectorAll("polygon").forEach((p) => p.setAttribute("points", at));
+          const L = layout()!; s.setAttribute("viewBox", `0 0 ${L.cw} ${L.ch}`);
+          const cx = pts.reduce((a, p) => a + p.x, 0) / 4, cy = pts.reduce((a, p) => a + p.y, 0) / 4;
+          // the colours turn around the page's middle; a band of light drifts down the page, from its top edge to its bottom one
+          const line = (g: Element, x1: number, y1: number, x2: number, y2: number) => { for (const [k, v] of Object.entries({ x1, y1, x2, y2 })) g.setAttribute(k, v.toFixed(1)); };
+          const [hue, band] = s.querySelectorAll("linearGradient"), r = Math.hypot(pts[0].x - cx, pts[0].y - cy), a = calm ? 0.8 : now / 900;
+          line(hue, cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          const top = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, dx = (pts[3].x + pts[2].x) / 2 - top.x, dy = (pts[3].y + pts[2].y) / 2 - top.y, k = calm ? -1 : ((now / 2400) % 1) * 1.7 - 0.5;
+          line(band, top.x + dx * k, top.y + dy * k, top.x + dx * (k + 0.4), top.y + dy * (k + 0.4));
+          if (tick.current) { tick.current.style.transform = `translate(${cx}px, ${cy}px)`; }
         }
       }
       if (svg.current) svg.current.style.opacity = fade.current.toFixed(3);
@@ -236,7 +246,7 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
         const bmp = await createImageBitmap(f, { imageOrientation: "from-image" } as ImageBitmapOptions);
         const c = fitCanvas(bmp, 2600); bmp.close?.();
         const img = { data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data, width: c.width, height: c.height };
-        await makePage(img, await corners(c, img));
+        const q = await corners(c, img); await makePage(img, q || null, q === undefined);
       }
       setSel(Math.max(0, pagesRef.current.length - 1)); setView("review");
     } finally { setBusy((b) => b - 1); }
@@ -262,9 +272,17 @@ export default function Scanner({ lang = "en", onDone, onClose }: { lang?: strin
           </div>
           <div className="scn-card" ref={card}>
             <video ref={video} playsInline muted autoPlay className="scn-video" />
-            <svg ref={svg} className={`scn-outline ${phase}`} aria-hidden><polygon ref={poly} /></svg>
+            <svg ref={svg} className="scn-outline" data-phase={phase} aria-hidden>
+              <defs>
+                <linearGradient id="scn-hue" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#FFD43B" /><stop offset=".35" stopColor="#FF6B5E" /><stop offset=".65" stopColor="#FFD43B" /><stop offset="1" stopColor="#3EC6FF" /></linearGradient>
+                <linearGradient id="scn-band" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".6" stopColor="#FFE27A" stopOpacity=".32" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+              </defs>
+              {/* a glow made of wide faint strokes: a real blur would be redrawn every frame, too slow for cheap phones */}
+              {Array.from({ length: 11 }, (_, i) => <polygon key={i} className="glow" strokeWidth={56 - i * 5} />)}
+              <polygon className="band" /><polygon className="edge" />
+            </svg>
             <div ref={tick} className={`scn-tick${phase === "lock" ? " on" : ""}`} aria-hidden>{I.check}</div>
-            <p className={`scn-status ${phase}`} aria-live="polite"><span className="scn-dot" />{status}</p>
+            <div className="scn-status" data-phase={phase} role="status"><span className="scn-dot" />{status}</div>
           </div>
           <div className="scn-bar">
             <button type="button" ref={slot} className="scn-slot" onClick={() => (pages.length ? (setSel(pages.length - 1), setView("review")) : fileIn.current?.click())} aria-label={pages.length ? t.pages(pages.length) : t.gallery}>
@@ -334,6 +352,8 @@ function Pager({ pages, sel, onSel }: { pages: Page[]; sel: number; onSel: (i: n
 
 
 // ---- small helpers
+const area = (q: Q4) => Math.abs(q.reduce((s, p, i) => s + p.x * q[(i + 1) % 4].y - q[(i + 1) % 4].x * p.y, 0)) / 2;
+const isDark = (d: Uint8ClampedArray) => { let lit = 0, n = 0; for (let i = 1; i < d.length; i += 64) { if (Math.max(d[i - 1], d[i]) > 60) lit++; n++; } return lit < n * 0.02; }; // nothing in view catches light (a dark desk still does)
 const maxMove = (a: Q4, b: Q4) => Math.max(...a.map((p, i) => Math.hypot(p.x - b[i].x, p.y - b[i].y)));
 // A full-resolution still from the camera (ImageCapture.takePhoto), or null where the browser can't (then the
 // preview frame is used). Never throws, and gives up after 3 s so a stuck camera can't hang the scanner.
@@ -350,14 +370,13 @@ async function takeStill(s: MediaStream | null): Promise<ImageBitmap | null> {
     return await createImageBitmap(blob, { imageOrientation: "from-image" } as ImageBitmapOptions);
   } catch { return null; }
 }
-/** The corner model's answer for a picture (from its canvas, or from its pixels), or null. */
-async function corners(c: HTMLCanvasElement | null, img: Img): Promise<Q4 | null> {
-  const s = document.createElement("canvas"); s.width = 256; s.height = 256; const x = s.getContext("2d", { willReadFrequently: true })!;
+/** The corner model's answer for a picture (from its canvas, or from its pixels): null when no page is there, undefined when the model can't load. */
+async function corners(c: HTMLCanvasElement | null, img: Img): Promise<Q4 | null | undefined> {
+  const s = document.createElement("canvas"); s.width = 256; s.height = 256; const x = s.getContext("2d", { willReadFrequently: true })!; x.imageSmoothingQuality = "high";
   if (c) x.drawImage(c, 0, 0, 256, 256);
   else { const t = document.createElement("canvas"); t.width = img.width; t.height = img.height; t.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.width, img.height), 0, 0); x.drawImage(t, 0, 0, 256, 256); }
   const d = x.getImageData(0, 0, 256, 256);
-  const f = await job<Found | null>({ op: "align", img: { data: d.data, width: 256, height: 256 } }, [d.data.buffer]).catch(() => null);
-  return f?.quad ?? null;
+  try { return (await job<Found | null>({ op: "align", img: { data: d.data, width: 256, height: 256 } }, [d.data.buffer]))?.quad ?? null; } catch { return undefined; }
 }
 /** A picture on a canvas no bigger than max on its long side; turn: a quarter turn clockwise. */
 function fitCanvas(src: ImageBitmap, max: number, turn = false) {

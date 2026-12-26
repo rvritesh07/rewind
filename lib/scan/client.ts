@@ -23,7 +23,7 @@ export async function job<T>(j: Job, transfer: Transferable[] = []): Promise<T> 
   if (w) {
     try {
       return await new Promise<T>((ok, bad) => { const id = ++seq; waiting.set(id, { ok: ok as (v: unknown) => void, bad }); w.postMessage({ id, ...j }, transfer); });
-    } catch { /* fall through to the main thread */ }
+    } catch (e) { if (j.op === "align") throw e; /* the rest falls through to the main thread */ }
   }
   if (j.op === "align") return (await (await import("./aligner")).align(j.img)) as T;
   const { run } = await import("./ops"); return run(j).out as T;

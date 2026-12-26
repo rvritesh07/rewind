@@ -2,6 +2,8 @@
 // upright and levelled. Pages here are drawn: lines of "print" starting at an even left margin. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { align } from "../lib/scan/aligner";
 import { paperLike, sigDiff, uprightOf } from "../lib/scan/paper";
 import { levelPixels, rotatePixels, type Img } from "../lib/scan/image-core";
 import type { Q4 } from "../lib/scan/detect-core";
@@ -53,4 +55,28 @@ test("the same page twice looks the same; a different page doesn't", () => {
 test("an upside-down page that is also tilted is levelled and turned", () => {
   const u = uprightOf(levelPixels(rotatePixels(page(), 2), 4));
   assert.equal(u.quarter, 2); assert.ok(Math.abs(u.angle + 4) <= 1, String(u.angle));
+});
+
+// The corner model (lib/scan/aligner), run for real: a page on a desk in warm, dim room light is found where it is,
+// also when it runs off the view, and a bare desk has no page on it. (The old edge finder outlined desks and missed these.)
+test("the corner model finds a page in warm, dim light and none on a bare desk", async () => {
+  const ort = await import("onnxruntime-web/wasm"); ort.env.wasm.numThreads = 1;
+  const s = await ort.InferenceSession.create(readFileSync("public/models/docaligner/lcnet100_256_half.onnx"));
+  const look = (img: Img) => align(img, async () => ({ ort, s }));
+  const scene = (box: number[] | null): Img => {
+    const W = 256, H = 341, d = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4, on = !!box && x >= box[0] && x < box[2] && y >= box[1] && y < box[3];
+      const row = box ? Math.floor((y - box[1]) / 7) : 0; // lines of words, ending raggedly
+      const ink = on && box && (y - box[1]) % 7 < 2 && row > 2 && y < box[3] - 14 && x > box[0] + 16 && x < box[2] - 16 - ((row * 37) % 50) && (x * 5 + row * 3) % 23 > 5;
+      const l = on ? (ink ? 85 : 150) : 45 + 5 * Math.sin(x / 9 + Math.sin(y / 30));
+      d[o] = l; d[o + 1] = l * 0.84; d[o + 2] = l * 0.62; d[o + 3] = 255;
+    }
+    return { data: d, width: W, height: H };
+  };
+  assert.equal(await look(scene(null)), null);
+  for (const box of [[50, 50, 206, 280], [40, 40, 252, 330]]) {
+    const f = await look(scene(box)); assert.ok(f, `no page at ${box}`);
+    f.quad.forEach((p, i) => { assert.ok(Math.abs(p.x * 256 - box[i === 0 || i === 3 ? 0 : 2]) < 6 && Math.abs(p.y * 341 - box[i < 2 ? 1 : 3]) < 8, JSON.stringify(f.quad)); });
+  }
 });

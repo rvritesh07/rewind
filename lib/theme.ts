@@ -37,8 +37,8 @@ if(!L){var os=c.match(/(?:^|; )sky=(day|sunset|night)/),ot=c.match(/(?:^|; )them
 if(/(?:^|; )(sky|theme)=/.test(c)){document.cookie="sky=; path=/; max-age=0";document.cookie="theme=; path=/; max-age=0"}
 var auto=!L;if(auto)L=(h>=${DUSK_FROM}||h<${DAY_FROM})?"sunset":"day";
 d.dataset.theme=L==="night"?"dark":"light";if(auto)d.dataset.auto="1";d.dataset.sky=L;
-var bar=function(){var w=d.dataset.theme==="dark"?"#111214":"#EAF4FE";document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.content!==w)m.content=w})};
+var bar=function(){var w=d.dataset.bar||(d.dataset.theme==="dark"?"#111214":"#EAF4FE");document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.content!==w)m.content=w})};
 new MutationObserver(bar).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:["content"]});
-new MutationObserver(bar).observe(d,{attributes:true,attributeFilter:["data-theme"]});bar();
+new MutationObserver(bar).observe(d,{attributes:true,attributeFilter:["data-theme","data-bar"]});bar();
 d.dataset.tod=h<5?"late":h<12?"morning":h<${DUSK_FROM}?"afternoon":h<${NIGHT_FROM}?"evening":"night";
 if(location.pathname.indexOf("/admin")===0)d.classList.add("admin-on")}catch(e){}})();`;
