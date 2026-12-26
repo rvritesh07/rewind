@@ -54,6 +54,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
+        {/* Google AdSense, in the page itself so its reviewer finds it. It shows no ads until Google approves the site (app/privacy says it loads) */}
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4079381539032606" crossOrigin="anonymous" />
         {/* for Google: the site's name and logo (its results and knowledge panel use these) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([
           { "@type": "WebSite", name: SITE.name, alternateName: "Rewind PYQ", url: SITE.url },

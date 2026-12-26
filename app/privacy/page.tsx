@@ -7,7 +7,7 @@ export const metadata = { alternates: { canonical: "/privacy" }, title: "Privacy
 
 export default function Privacy() {
   return (
-    <InfoPage title="Privacy" updated="26 December 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
+    <InfoPage title="Privacy" updated="26 December 2026" lead="We keep only what Rewind needs to work, and never sell your data.">
       <Section title="What we keep">
         <Rows items={[
           ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],
@@ -42,7 +42,7 @@ export default function Privacy() {
       <Section title="Ads">
         {ADS_ON
           ? <p>Reading a paper never shows an ad. A short video ad is only an optional way to unlock extra Revi papers or downloads in a day. These ads come from Google, which may use cookies to show and measure them (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>.</p>
-          : <p>Rewind shows no ads at all today, and loads nothing from any ad service. If that ever changes, this page will say so first.</p>}
+          : <p>Rewind shows no ads today. We have applied to show ads from Google AdSense, so its script loads on our pages. Google and its partners may use cookies, your IP address and similar identifiers to choose, show and measure ads, based on your visits to Rewind and other websites (<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">how Google uses this data</a>). You can turn off personalised ads at <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">adssettings.google.com</a>.</p>}
       </Section>
       <Section title="Your choices">
         <p>Change your name or delete your account on the <Link href="/account">account page</Link> — papers you shared stay, without your name. Or email <Mail to={SITE.email} /> and we&apos;ll do it within 7 days.</p>
