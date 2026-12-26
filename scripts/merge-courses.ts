@@ -108,6 +108,9 @@ async function main() {
       if (!APPLY) continue;
       let sid = subs.find((s) => s.program_id === m.to.id && key(s.name) === key(m.subject))?.id;
       if (!sid) { sid = (ok(await sb.from("subjects").upsert({ program_id: m.to.id, name: m.subject, active: true }, { onConflict: "program_id,name" }).select("id").single()).data as { id: string }).id; subs.push({ id: sid, program_id: m.to.id, name: m.subject, active: 1 }); }
+      // a hidden paper (an earlier second copy) may hold this place: it steps aside, still hidden
+      const held = (await d1All<{ id: string; published: number }>("SELECT id, published FROM papers WHERE subject_id = ? AND year = ? AND variant = ? AND language = ? AND id <> ?", [sid, m.paper.year, variant, m.paper.language, m.paper.id]))[0];
+      if (held && !held.published) ok(await sb.from("papers").update({ variant: `${variant} · hidden ${held.id.slice(0, 4)}` }).eq("id", held.id));
       ok(await sb.from("papers").update({ subject_id: sid, variant }).eq("id", m.paper.id));
     }
     // 3. what is empty now (and nothing files into) is switched off
