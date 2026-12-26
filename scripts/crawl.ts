@@ -10,6 +10,14 @@ const sb = coreClient(null); // catalogue and papers on Cloudflare D1, files on 
 async function main() {
   const only = process.argv[3]; if (!only) return console.log(JSON.stringify(await runCrawl(sb, { budgetMs: minutes * 60_000, maxItems: 100000, log: (s) => console.log(s) }), null, 2));
   const { data, error } = await sb.from("crawl_sources").select("id,name").eq("enabled", true).ilike("url", `%${only}%`); if (error) throw new Error(error.message);
-  for (const s of (data || []) as { id: string; name: string }[]) { console.log(`== ${s.name}`); console.log(JSON.stringify(await runCrawl(sb, { sourceId: s.id, budgetMs: (minutes * 60_000) / data!.length, maxItems: 1000, log: (l) => console.log(l) }), null, 2)); }
+  const end = Date.now() + minutes * 60_000;
+  for (const [i, s] of ((data || []) as { id: string; name: string }[]).entries()) {
+    console.log(`== ${s.name}`); const till = Date.now() + (end - Date.now()) / (data!.length - i);
+    // papers cut out of a combined file join the queue behind the reader, so the queue is read again until nothing moves
+    for (let again = false; till - Date.now() > 60_000; again = true) {
+      const r = await runCrawl(sb, { sourceId: s.id, budgetMs: till - Date.now(), maxItems: 20_000, discover: !again, log: (l) => console.log(l) });
+      console.log(JSON.stringify(r, null, 2)); if (!r.remaining || !(r.published + r.review)) break;
+    }
+  }
 }
 main().catch((e) => { console.error(e); process.exit(1); });

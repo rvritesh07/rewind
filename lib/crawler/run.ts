@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import type { Db } from "@/lib/coreDb";
 import { extractLinks } from "./extract";
 import { ADAPTERS } from "./adapters";
-import { classify, norm, ruleSubject, tidyLabel } from "./classify";
+import { classify, norm, ruleSubject, snapName, tidyLabel } from "./classify";
 import { bedCourse } from "./bed";
 import { cleanSubjectName } from "../subjectName";
 import { canRender, getBinary, getRendered, getText } from "./fetcher";
@@ -71,7 +71,7 @@ export async function loadCatalog(sb: Db, bodyIds: string[]) {
 }
 
 // a site whose every file holds many papers (adapter_cfg split: "auto" in scripts/sources.ts)
-const cfgOf = (s: Source) => (s.adapter_state as { cfg?: { split?: string; header?: string } } | null)?.cfg;
+const cfgOf = (s: Source) => (s.adapter_state as { cfg?: { split?: string; header?: string; names?: string[] } } | null)?.cfg;
 const splitCfg = (s: Source) => cfgOf(s)?.split;
 const splitAuto = (s: Source) => splitCfg(s) === "auto";
 // papers named by their own printed header, never by the file's name (adapter_cfg header: "rtu", read free: bundle.core rtuHead)
@@ -219,7 +219,7 @@ export async function runCrawl(sb: Db, opts: RunOptions = {}): Promise<RunSummar
   // fingerprints of older papers (duplicate check): a few per round while time is left
   if (Date.now() < deadline - 15_000) { try { const b = await backfillPrints({ limit: 10, deadline: deadline - 8_000 }); if (b.done) sum.notes.push(`Fingerprinted ${b.done} older paper(s) for the duplicate check`); } catch (e) { log(`prints: ${(e as Error).message}`); } }
   // diagram backfill scans every retyped paper: only in the long daily run, never in each admin "Run" round
-  if ((opts.budgetMs ?? 0) > 300_000 && Date.now() < deadline - 40_000) {
+  if (!opts.sourceId && (opts.budgetMs ?? 0) > 300_000 && Date.now() < deadline - 40_000) {
     try { const f = await fixMissingFigures(sb, { limit: 8, deadline, log }); if (f.fixed || f.pulled) sum.notes.push(`Diagrams: ${f.fixed} paper(s) fixed, ${f.pulled} taken offline until checked`); }
     catch (e) { sum.notes.push(`Diagram backfill: ${(e as Error).message}`); }
   }
@@ -810,7 +810,7 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
   if (sem && (!g.variant || g.variant === (s.default_variant || "Main exam") || /^Main exam · /.test(g.variant))) g.variant = `Semester ${sem}`;
   // a session the source names ("April exam · Affiliated colleges") keeps its name and gains the semester
   else if (sem && !/semester/i.test(g.variant)) g.variant = `${g.variant} · Semester ${sem}`;
-  if ((!g.year || rtu(s)) && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
+  if ((!g.year || (rtu(s) && Math.abs((h.year || 0) - g.year) < 2)) && h.year && h.year >= (s.min_year || 1990) && h.year <= new Date().getFullYear()) g.year = h.year;
   // the code printed on the paper tells "Major I" and "Major II" papers of one subject and exam apart
   if (h.exam_code) g.variant = `${g.variant} · ${h.exam_code}`;
   // course
@@ -830,7 +830,8 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
     if (p) g.program_id = p.id;
   }
   // subject: the header's title decides (file names inside these bundles are codes like "BCH-VI-GSTCL")
-  const read = h.subject ? headSubject(h.subject) : "", name = (rtu(s) && ruleSubject(s, read, g.program_id)) || read; // rules mend misread names
+  const read = h.subject ? headSubject(h.subject) : "", names = cfgOf(s)?.names;
+  const name = names ? snapName(read, names) || "" : (rtu(s) && ruleSubject(s, read, g.program_id)) || read; // misread names are mended
   if (name.length >= 3) {
     const same = g.program_id ? subjects.find((x) => x.program_id === g.program_id && norm(x.name) === norm(name)) : undefined;
     g.subject_id = same?.id || null; g.subject_name = same ? null : name;
@@ -839,6 +840,7 @@ async function applyHint(sb: Db, g: ReturnType<typeof classify>, h: Head, s: Sou
   if (!g.program_id) miss.push("class/course not recognised");
   if (!g.year) miss.push("year not found");
   if (!g.subject_id && !(s.auto_create_subjects && g.subject_name)) miss.push("subject not recognised");
+  if (h.short) miss.push(`a page may be missing: its header says ${h.pages}`);
   g.confident = !miss.length; g.reason = miss.join(", ");
 }
 

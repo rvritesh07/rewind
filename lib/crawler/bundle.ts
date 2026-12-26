@@ -3,7 +3,7 @@ import type { Db } from "@/lib/coreDb";
 import { svc } from "../aiServer";
 import { savePaperFile, deletePaperFiles } from "../paperFiles";
 import type { Source } from "./types";
-import { rtuHead, startScore } from "./bundle.core";
+import { pageMissing, rtuHead, startScore, words } from "./bundle.core";
 export { startScore };
 
 // Combined PDFs: one file holding many question papers ("B.A. Honours 2023 — all subjects, all semesters").
@@ -19,7 +19,7 @@ export { startScore };
 //  • Sources marked header: "rtu": the printed header is read with free text recognition (tesseract, on GitHub's runner);
 //    the AI is asked only about pages that can't be read that way.
 
-export type Head = { subject_only?: boolean; new_paper?: boolean; guess?: boolean; board?: string; course?: string; semester?: string; subject?: string; paper_code?: string; year?: number | null; exam?: string; exam_code?: string };
+export type Head = { subject_only?: boolean; new_paper?: boolean; guess?: boolean; board?: string; course?: string; semester?: string; subject?: string; paper_code?: string; year?: number | null; exam?: string; exam_code?: string; pages?: number; short?: boolean; turn?: number };
 export type Part = { from: number; to: number; head: Head | null };
 type Flags = Record<number, Head | false>; // page → its header (a paper starts there) or false (continues)
 
@@ -67,6 +67,7 @@ function toParts(flags: Flags, pages: number): Part[] {
     const prev = out[out.length - 1];
     if (prev && key(prev.head) && key(prev.head) === key(p.head) && key(p.head) !== "||") prev.to = p.to; else out.push({ ...p });
   }
+  for (const p of out) if (p.head && pageMissing(p.head, p.to - p.from + 1)) p.head.short = true;
   return out;
 }
 
@@ -109,7 +110,11 @@ export async function findPapers(bytes: Uint8Array, o: { deadline: number; flags
       const batch = todo.slice(i, i + 6); i += batch.length;
       const got = await Promise.all(batch.map(async (p) => {
         try {
-          const top = await pageTop(doc, p); const text = o.rtu ? await ocr(top) : null, free = text === null ? null : rtuHead(text); if (free !== null) return free;
+          const top = await pageTop(doc, p); const text = o.rtu ? await ocr(top) : null;
+          if (text !== null) {
+            if (words(text) < 4) { const t = await sideways(doc, p); const h = t && rtuHead(t.text); if (t) return { ...(h || (h === null ? { new_paper: true, paper_code: "?" } : {})), pages: undefined, turn: t.turn }; } // two pages a sheet: its count says nothing
+            const free = rtuHead(text); if (free !== null) return free;
+          }
           const jpg = (await sharp(top).jpeg({ quality: 70 }).toBuffer()).toString("base64");
           const r = await withTimeout(svc<{ head: Head }>("head", { image: jpg }), 25_000);
           return r.head?.new_paper ? { ...clean(r.head), new_paper: true } : false;
@@ -127,13 +132,14 @@ export async function findPapers(bytes: Uint8Array, o: { deadline: number; flags
   } finally { doc.destroy?.(); }
 }
 
-/** The top 40% of a page, which holds any header, as a picture. */
-async function pageTop(doc: import("mupdf").Document, p: number): Promise<Buffer> {
+/** The top half of a page, which holds any header, as a picture. */
+const pageTop = async (doc: import("mupdf").Document, p: number) => pagePng(doc, p, 0.5);
+async function pagePng(doc: import("mupdf").Document, p: number, share: number): Promise<Buffer> {
   const mupdf = await import("mupdf"); const sharp = (await import("sharp")).default;
   const pg = doc.loadPage(p - 1); const [x0, y0, x1, y1] = pg.getBounds(); const sc = 1100 / Math.max(1, x1 - x0);
   const pix = pg.toPixmap(mupdf.Matrix.scale(sc, sc), mupdf.ColorSpace.DeviceGray, false, true);
   const png = Buffer.from(pix.asPNG()); pix.destroy?.(); pg.destroy?.();
-  return sharp(png).extract({ left: 0, top: 0, width: Math.floor((x1 - x0) * sc), height: Math.round((y1 - y0) * sc * 0.4) }).png().toBuffer();
+  return sharp(png).extract({ left: 0, top: 0, width: Math.floor((x1 - x0) * sc), height: Math.floor((y1 - y0) * sc * share) }).png().toBuffer();
 }
 
 /** Free text recognition; null where tesseract isn't installed (the AI is asked then, as for any other scan). */
@@ -145,6 +151,17 @@ async function ocr(png: Buffer): Promise<string | null> {
   });
 }
 
+/** A sheet scanned sideways (two pages side by side): which way to turn it, and the text at the top of its left page. */
+async function sideways(doc: import("mupdf").Document, p: number): Promise<{ turn: number; text: string } | null> {
+  const sharp = (await import("sharp")).default; const png = await pagePng(doc, p, 1); let best: { turn: number; text: string } | null = null;
+  for (const turn of [90, 270]) {
+    const { data, info } = await sharp(png).rotate(turn).png().toBuffer({ resolveWithObject: true });
+    const text = await ocr(await sharp(data).extract({ left: 0, top: 0, width: info.width >> 1, height: Math.floor(info.height * 0.55) }).resize({ width: 1100 }).png().toBuffer()) || "";
+    if (words(text) > Math.max(9, best ? words(best.text) : 0)) best = { turn, text };
+  }
+  return best;
+}
+
 /** What a single paper's first page says about it (course, semester, subject, year) — for files whose names are codes. */
 export async function firstHead(bytes: Uint8Array, deadline: number, rtu = false): Promise<Head | undefined> {
   if (Date.now() > deadline - 15_000) return undefined;
@@ -153,7 +170,7 @@ export async function firstHead(bytes: Uint8Array, deadline: number, rtu = false
     const doc = mupdf.Document.openDocument(bytes, "application/pdf");
     try {
       if (!doc.countPages()) return undefined;
-      if (rtu) { const free = rtuHead((await ocr(await pageTop(doc, 1))) || ""); if (free) return free; }
+      if (rtu) { const free = rtuHead((await ocr(await pageTop(doc, 1))) || ""); if (free) return { ...free, short: pageMissing(free, doc.countPages()) }; }
       const pg = doc.loadPage(0); const text = pageText(pg as never); pg.destroy?.();
       if (text.replace(/\s/g, "").length > 150) {
         const top = text.split(/\n/).filter((l) => l.trim()).slice(0, 25).join("\n");
@@ -180,11 +197,12 @@ async function mapLimit<T, R>(xs: T[], n: number, f: (x: T) => Promise<R>): Prom
 const withTimeout = <T,>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<T>((_r, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
 /** Pages from..to (1-based) as their own PDF — the official pages, unchanged. */
-export async function cutPdf(bytes: Uint8Array, from: number, to: number) {
+export async function cutPdf(bytes: Uint8Array, from: number, to: number, flags: Flags = {}) {
   const mupdf = await import("mupdf");
   const part = mupdf.Document.openDocument(bytes, "application/pdf").asPDF();
   if (!part) throw new Error("not a PDF");
   part.rearrangePages(Array.from({ length: to - from + 1 }, (_x, i) => from - 1 + i));
+  for (let p = from; p <= to; p++) { const t = flags[p]; if (t && t.turn) { const pg = part.findPage(p - from); pg.put("Rotate", t.turn); } } // sideways scans are turned upright
   const data = part.saveToBuffer("garbage=compact,compress").asUint8Array(); part.destroy?.();
   return new Uint8Array(data);
 }
@@ -217,7 +235,7 @@ export async function splitIfBundle(sb: Db, it: Item, s: Source, bytes: Uint8Arr
   const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "paper";
   let made = 0;
   for (const p of r.parts) {
-    const piece = await cutPdf(bytes, p.from, p.to);
+    const piece = await cutPdf(bytes, p.from, p.to, r.flags);
     const path = await savePaperFile(sb, `auto/${slug(body)}/bundles/${it.id.slice(0, 8)}/p${p.from}-${p.to}-${slug(partTitle(p.head))}.pdf`, piece);
     const title = partTitle(p.head);
     const heading = [it.heading, p.head?.course, p.head?.semester ? `Semester ${p.head.semester}` : "", p.head?.exam].filter(Boolean).join(" · ").slice(0, 400);

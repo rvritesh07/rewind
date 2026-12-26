@@ -7,6 +7,7 @@
 // (the crawler checks it on every page), and only real exam papers (syllabus, answer keys, notices are excluded).
 import { coreClient } from "../lib/coreDb";
 import { EXCLUDE } from "../lib/crawler/findSource";
+import { RTU_BTECH } from "./rtuBtech";
 
 type Prog = { name: string; level?: string; match: string };
 export type Def = {
@@ -472,6 +473,16 @@ export const SOURCES: Def[] = [
       ["^Multi ?[-—].*Media Management", "Multi-Media Management"], ["^New Enterprise and Innovation", "New Enterprise and Innovation Management"], ["^Operations? Research$", "Operations Research"], ["^Operations? Management II$", "Operations Management II"],
       ["^Prajert Management", "Project Management"], ["^Quantitative Techniques?$", "Quantitative Techniques"], ["^Retail Recruitment", "Recruitment and Selection"], ["^Sales Distribution and Logistics$", "Sales Distribution and Logistics Management"], ["^Business Ethics & Corporate Governance", "Business Ethics & Corporate Governance"],
       ["^Training & Organi[sz]ational Development", "Training & Organisational Development"]] as const).map(([match, subject]) => ({ match, subject })),
+    auto_publish: true, enabled: true,
+  },
+  {
+    body: "Rajasthan Technical University, Kota", name: "RTU B.Tech question papers (SKIT Jaipur digital library)",
+    url: "https://digilib.skit.ac.in/Papers/", adapter: "tree", adapter_cfg: { split: "auto", header: "rtu", rewalkDays: 30, names: RTU_BTECH },
+    follow_pattern: "/Papers/(?!MBA).+/$", link_pattern: "/Papers/(?!MBA).+\\.(pdf|zip)$", min_year: 2006,
+    exclude_pattern: "(III_CS-IT_2012|CS_IV SEM_2012|CS_VSEM_2011|CS VI SEM 2012|EE IV SEM 2012|EE VI SEM 2012|EC 6 SEM 2012)/[^/]*\\d\\.pdf|/scan\\.pdf|/paloda\\.pdf", // a file per page: they would go up as one-page papers
+    programs: ([["1ST YEAR", "1st Year"], ["(CS-IT|IT) PAPERS", "Computer Science & IT"], ["EC PAPERS", "Electronics & Communication"], ["EE PAPERS", "Electrical"], ["ME PAPERS", "Mechanical"], ["CIVIL PAPERS", "Civil"]] as const)
+      .map(([match, name]) => ({ name: `B.Tech ${name}`, level: "ug", match: `/Papers/${match}` })),
+    variant_rules: [{ match: "([1-8])(st|nd|rd|th) sem", variant: "Semester $1" }],
     auto_publish: true, enabled: true,
   },
 ];

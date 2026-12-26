@@ -16,6 +16,16 @@ export function similarity(a: string, b: string) {
   let hit = 0; for (const x of B) { const n = m.get(x); if (n) { hit++; m.set(x, n - 1); } }
   return (2 * hit) / (A.length + B.length);
 }
+/** A name read off a scan → the listed name it means ("Compuier Networks" → "Computer Networks"), or null. I, II, III must agree. */
+export function snapName(read: string, names: string[]): string | null {
+  const part = (x: string) => norm(x.replace(/\s*\(.*$/, "")).replace(/\badvance\b/g, "advanced").replace(/^(program|open) elective( ii)? /, ""), num = (x: string) => /\b(i{1,3}|iv)$/.exec(part(x))?.[0] || "";
+  const same = names.find((n) => norm(n) === part(read)); if (same) return same;
+  let best: string | null = null, top = 0.84; // the closest wrong pair of real names ("Digital / Optical Communication") scores 0.8
+  for (const n of names) { if (num(n) !== num(read)) continue; const d = similarity(part(n), part(read)); if (d > top) { top = d; best = n; } }
+  // "Mathematics Hi": a short ending that isn't the listed name's own is a misread I, II or III
+  const last = (x: string) => part(x).split(" ").pop()!;
+  return best && last(read).length < 4 && last(read) !== last(best) ? null : best;
+}
 const fileStem = (url: string, entry = "") => {
   const raw = entry || decodeURIComponent(new URL(url).pathname.split("/").pop() || "");
   return raw.replace(/\.[a-z0-9]+$/i, "").split("/").pop()!;
