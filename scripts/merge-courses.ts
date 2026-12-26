@@ -33,7 +33,7 @@ export function skmuPlace(p: { subject: string; year: number; variant: string; l
   const sem = /semester (\d)/i.exec(p.variant)?.[1] || /sem[\s-]*([ivx]+|\d)/i.exec(label)?.[1];
   const t = /\b(core|dse|mj|mn|mdc|ge|sec|sfc|aec|vac)(?![a-z])\s*[-–]?\s*(\d{1,2}\b|[ivx]+\b)?/i.exec(all), n = /\(?\b([1-5]0[1-4])\b/.exec(all)?.[1];
   const type = t?.[1].toUpperCase().replace("SFC", "SEC"), nep = !!type && /^(MJ|MN|MDC|AEC|VAC|SEC)$/.test(type) && !/\bKK\b/i.test(all) || /spoken english/i.test(all), group = /\bgr\.?\s*([a-c])\b(?!\s*&)/i.exec(all)?.[1].toUpperCase();
-  const code = (t && t[2] ? `${type}-${num(t[2])}` : type === "GE" ? "GE" : n ? CBCS[n] : "") + (nep && t?.[2] && group ? `, Group ${group}` : ""); // each group sits a paper of its own
+  const code = (t && t[2] ? `${type}-${num(t[2])}` : type === "GE" ? "GE" : n ? CBCS[n] || "" : "") + (nep && t?.[2] && group ? `, Group ${group}` : ""); // each group sits a paper of its own
   let name = label ? label.replace(/^20\d\d\s*/, "").replace(/^.*?sem[\s-]*([ivx]+|\d)\)?\s*/i, "") : p.subject;
   name = name.replace(/\bcode\s*[-–]?\s*\d+\s*(\(\s*\w\s*\(?\)?)?/gi, " ").replace(/\b(core|dse|mj|mn|mdc|ge|sec|sfc|aec|vac)\s*[-–]?\s*(\d+|[ivx]+)?\b/gi, " ").replace(/\bgr\.?\s*[a-c](\s*&\s*[a-c])?\b/gi, " ")
     .replace(/\(?\b\d{3}\b\)?/g, " ").replace(/\([^)]*\)?|[()=:]/g, " ").replace(/^(kk|ug|ss)\b/i, " ").replace(/\s+/g, " ").replace(/^[\s\-–—.]+|[\s\-–—.]+$/g, "").trim();
