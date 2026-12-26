@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Script from "next/script";
 import { ldJson } from "@/lib/ld";
 import type { Metadata, Viewport } from "next";
 import AiFab from "@/components/AiFab";
@@ -54,8 +55,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* picks the sky for page banners before first paint: Menu → Sky choice, else dark theme → night, else the visitor's clock */}
         <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
-        {/* Google AdSense, in the page itself so its reviewer finds it. It shows no ads until Google approves the site (app/privacy says it loads) */}
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4079381539032606" crossOrigin="anonymous" />
         {/* for Google: the site's name and logo (its results and knowledge panel use these) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([
           { "@type": "WebSite", name: SITE.name, alternateName: "Rewind PYQ", url: SITE.url },
@@ -73,6 +72,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AiFab lang={lang} />
             <UploadNotices />
             <PushPrompt lang={lang} />
+            {/* Google AdSense: no ads until Google approves the site (app/privacy says it loads). Last, because it adds to the
+                page, and doing that while React starts up made React draw the whole page again */}
+            <Script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4079381539032606" crossOrigin="anonymous" strategy="lazyOnload" />
             <AppShell /><Clarity /><ErrorReport /><AskNps lang={lang} /><Suspense fallback={null}><RouteVeil /></Suspense><HumanGate /><StatusBox /><Outage />
         </>
       </body>
