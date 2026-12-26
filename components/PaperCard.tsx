@@ -10,7 +10,7 @@ import { PaperThumb, SaveButton } from "./ClientBits";
  *  subject's own list the title is the exam (December exam, Main exam) instead of the subject again. */
 export default function PaperCard({ p, i = 0, lang, known = {} }: { p: Paper; i?: number; lang: Lang; known?: { body?: boolean; program?: boolean; subject?: boolean } }) {
   const session = /^main exam$/i.test(p.variant) ? "" : p.variant.replace(/^Main exam\s*·\s*/i, "");
-  const meta = [known.body ? "" : p.body_short || bodyLabel(lang, p), known.program ? "" : loc(lang, p.program, p.program_hi), known.subject ? "" : session, langTag(lang, p.language), p.memory_based ? DICT[lang].mem : ""]
+  const meta = [known.body ? "" : p.body_short || bodyLabel(lang, p), known.program ? "" : loc(lang, p.program, p.program_hi), known.subject ? "" : session, p.langs ? (lang === "hi" ? `${p.langs.length} भाषाएँ` : `${p.langs.length} languages`) : langTag(lang, p.language), p.memory_based ? DICT[lang].mem : ""]
     .filter(Boolean).filter((x, k, a) => a.indexOf(x) === k).join(" · ");
   const title = known.subject ? p.variant || (lang === "hi" ? "मुख्य परीक्षा" : "Main exam") : loc(lang, p.subject, p.subject_hi);
   // the top of the paper itself (board, exam, subject), so students see what they'll open; typed-out papers and files

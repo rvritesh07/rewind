@@ -544,6 +544,8 @@ html[data-ui="sky"] .rw-paper { padding-bottom: 64px }
 .rw-round:hover { border-color: var(--ink) }
 .rw-ynav { display: flex; gap: 8px; flex-wrap: wrap; margin: -8px 0 24px }
 .rw-ynav b { font-weight: 600; color: var(--ink) }
+.rw-langs { margin-bottom: 24px } /* the paper's languages */
+.rw-ynav + .rw-langs { margin-top: -14px }
 .rw-playout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start }
 html[data-ui="sky"] .rw-playout .viewer { border: 0; border-radius: 16px; background: var(--surface-2) }
 .rw-side { position: sticky; top: 92px }
@@ -576,6 +578,7 @@ html[data-ui="sky"] .rw-side .btn:not(.dl):hover { border-color: var(--ink) }
   .rw-phead { margin: 0 0 18px }
   .rw-phead h1 { font-size: 28px }
   .rw-ynav { margin: -6px 0 16px }
+  .rw-ynav + .rw-langs { margin-top: -6px }
   html[data-ui="sky"] .rw-playout .viewer { border-radius: 12px }
   .rw-paper .rw-group { margin-top: 40px }
 }
