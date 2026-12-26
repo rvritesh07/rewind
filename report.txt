@@ -1,0 +1,112 @@
+commit: 3dbb2c1
+url: https://dev-rewind-site.rkritesh2580.workers.dev
+/ 200
+/pyq/skmu/bca 200
+/about 200
+heavy: HTTP/2 401  x-served-by: heavy 
+data service read step: 401 (401 = there)
+
+--- log
+└ ƒ /verify                              2.22 kB         107 kB
++ First Load JS shared by all             105 kB
+  ├ chunks/1255-e08acf0b592372e1.js      46.3 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+  └ other shared chunks (total)          4.49 kB
+
+
+ƒ Middleware                             35.7 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+heavy app: 177M
+│ -           "size_mb": 8000
+│ +           "size_mb": 4096
+│           },
+│           "entrypoint": [],
+│ -         "image": "registry.cloudflare.com/bba53556a95653618ac05564040fcb97/rewind-heavy-heavy@sha256:d71219d1a853cc9a632075e2df13bdbee915338b04af89d1709aa32ff07cd413",
+│ +         "image": "registry.cloudflare.com/bba53556a95653618ac05564040fcb97/rewind-heavy-heavy@sha256:feb880c6880bb6fda858f6aa64e9644b27fa58e2644066ef2e9a444a2c714daa",
+│           "memory": "4GiB",
+│ -         "memory_mib": 4096,
+│ +         "memory_mib": 1536,
+│           "network": {
+│             "assign_ipv4": "none",
+│             "assign_ipv6": "none",
+│
+Untagged: rewind-heavy-heavy:wrangler-6aed4a53-465f-479a-87a9-17e9da743b49
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+
+[31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mError rolling out application "rewind-heavy-heavy" due to a misconfiguration:[0m
+
+  
+  	VALIDATE_INPUT
+  vcpu Custom instance types must have 1 vCPU or more. For under 1 vCPU, use the pre-set instance types.
+
+
+🪵  Logs were written to "/home/runner/.config/.wrangler/logs/wrangler-2026-12-26_03-29-01_375.log"
+
+  The earlier case clause is here:
+
+    .open-next/server-functions/default/.next/server/chunks/5215.js:1:147834:
+      1 │ ...1:return em(a,2790,2799,!0,d);case 22:return em(a,2662,2671,!0,d...
+        ╵                                  ~~~~
+
+▲ [WARNING] This case clause will never be evaluated because it duplicates an earlier case clause [duplicate-case]
+
+    .open-next/server-functions/default/.next/server/chunks/6878.js:1:372977:
+      1 │ ...2:return em(a,2662,2671,!0,d);case 22:return ek(a,1,10999,ei,3,d...
+        ╵                                  ~~~~
+
+  The earlier case clause is here:
+
+    .open-next/server-functions/default/.next/server/chunks/6878.js:1:372941:
+      1 │ ...1:return em(a,2790,2799,!0,d);case 22:return em(a,2662,2671,!0,d...
+        ╵                                  ~~~~
+
+▲ [WARNING] Comparison with -0 using the "==" operator will also match 0 [equals-negative-zero]
+
+    .open-next/server-functions/default/.next/server/chunks/149.js:1:178198:
+      1 │ ...,a}function Ns(a){return yJ(a)?-0==a?0:a:function(a){if(0>ac8(a,...
+        ╵                                   ~~
+
+  Floating-point equality is defined such that 0 and -0 are equal, so "x === -0" returns true for both 0 and -0. You need to use "Object.is(x, -0)" instead to test for -0.
+
+[35mWorker saved in `.open-next/worker.js` 🚀
+[0m
+OpenNext build complete.
+
+Populating remote R2 incremental cache...
+[0G 20%|█████████                                    | 1/5 [00:00:<00:00:, 0.00it/s][0G 40%|██████████████████                           | 2/5 [00:00:<00:00:, 333.33it/s][0G 60%|███████████████████████████                  | 3/5 [00:00:<00:00:, 500.00it/s][0G 80%|████████████████████████████████████         | 4/5 [00:00:<00:00:, 571.43it/s][0G100%|█████████████████████████████████████████████| 5/5 [00:00:<00:00:, 625.00it/s]
+Successfully populated cache with 5 entries
+Tag cache does not need populating
+
+Total Upload: 36262.32 KiB / gzip: 7906.95 KiB
+Worker Startup Time: 36 ms
+Your Worker has access to the following bindings:
+Binding                                                                        Resource                     
+env.EMAIL (unrestricted)                                                       Send Email                   
+env.NEXT_INC_CACHE_R2_BUCKET (rewind-site-cache)                               R2 Bucket                    
+env.WORKER_SELF_REFERENCE (rewind-site)                                        Worker                       
+env.DATA (rewind-data)                                                         Worker                       
+env.HEAVY_APP (rewind-heavy-dev#Front)                                         Worker                       
+env.IMAGES                                                                     Images                       
+env.AI                                                                         AI                           
+env.ASSETS                                                                     Assets                       
+env.CF_VERSION                                                                 Worker Version Metadata      
+env.DATA_API_URL ("https://rewind-data.rkritesh2580.work...")                  Environment Variable         
+env.R2_ACCOUNT_ID ("bba53556a95653618ac05564040fcb97")                         Environment Variable         
+env.R2_BUCKET ("rewind-papers")                                                Environment Variable         
+env.HEAVY_VIA ("(hidden)")                                                     Environment Variable         
+
+Uploaded rewind-site (13.12 sec)
+Worker Version ID: 7dc6aee2-3b3e-42f9-9caf-6a3a29fb9342
+Version Preview URL: https://7dc6aee2-rewind-site.rkritesh2580.workers.dev
+Version Preview Alias URL: https://dev-rewind-site.rkritesh2580.workers.dev
+
+To deploy this version to production traffic use the command wrangler versions deploy
+
+Changes to non-versioned settings (config properties 'logpush' or 'tail_consumers') take effect after your next deployment using the command wrangler versions deploy
+
+Changes to triggers (routes, custom domains, cron schedules, etc) must be applied with the command wrangler triggers deploy
+
