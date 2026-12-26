@@ -1,0 +1,8 @@
+404 1245 2.618870s https://nta.ac.in/robots.txt
+<!DOC
+200 3292322 3.227568s https://nta.ac.in/Download/ExamPaper/Paper_20230320133453.pdf
+%PDF-
+200 5052010 5.147446s https://nta.ac.in/Download/ExamPaper/Paper_20250715181844.pdf
+%PDF-
+200 5052010 12.103122s https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2026/11/202611201015393057.pdf
+%PDF-
