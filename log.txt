@@ -1,0 +1,56 @@
+control b0c23453-56f6-4f77-a898-c5d3772baed3: text [] · ai false ()
+control a6e99359-d1b3-4011-aa11-11e09bfbcbee: text [] · ai false (none)
+control be07b591-f45a-42cc-a6fa-cf055144de39: text [] · ai false ()
+control ce96b660-101f-4370-a358-ea14976f4e05: text [] · ai false ()
+control: 0 of 4 coaching-site papers caught (they may be the boards' own files, unmarked)
+control (stamped page): ai true (watermark 'studyhub-papers.com' and footer 'Downloaded from www.studyhub-papers.com')
+2096 retyped papers have an original to check
+d6979bab-7f04-4d4c-8bd5-c4166116e08e ai: retype (Large diagonal watermark 'DOWNLOADED FROM') · saw: Large diagonal watermark 'DOWNLOADED FROM'
+f1cea9ca-68ff-4480-9824-4f3d33ea015c R2 read link failed (400) Bad path
+80a6e7f3-36ea-4c79-99c2-6823ac21c157 text: original
+8f82bafa-2e42-46fc-b942-793e769ff114 text: original
+06a557cd-b12b-4edb-a069-06a8830867e5 text: original
+7cf5e2ad-e1dc-40d7-aff5-544bf4766240 text: original
+87c97d16-a468-4b25-962c-bc5e5d74c193 text: original
+a3d661b5-27fa-4080-9d95-1c4c4bfdb249 text: original
+de9f5a8f-ba7f-4487-a6a0-fbae8a9bd4a5 text: original
+b71f0ef6-1cbd-4913-a290-bbaa5067eb40 text: original
+4e7c8101-4eaf-4ee3-b83b-f10e6d92b800 text: original
+38ba96e0-4e80-4eb8-9822-a8f38123052e text: original
+982de639-3583-4bda-bee1-c5d8d2b11dbf text: original
+f3c89c3a-0400-4ed2-8a91-fe4d5fec24d1 text: original
+92efb826-d5f6-4aa5-8fb5-e1c819d5cf9a text: original
+9321cbd4-1826-47cc-8d8c-981e16a29b3b text: original
+8e59040e-dfd3-4125-8be8-d11b5a185147 text: original
+d6aad79d-02cc-486a-ac9a-76b2c66fadde text: original
+6c58a04a-565e-4bd3-9999-7dbcdfa4654d text: original
+77fb57e5-f9e1-44ca-ace4-c05af4176777 text: original
+00c80dcc-96bd-4cce-87ba-aeebcd155cf9 text: original
+a62efa0e-9f7e-4f60-a859-b8369aebde2f text: original
+cf9e9d9d-f508-482f-99a3-37cf6b3dd321 text: original
+d33bb657-56e5-402c-a74d-d3dbceacc33b text: original
+fdf1f679-fb89-47ab-8aed-cc76b32b4350 text: original
+c58c8a66-d4c0-4710-912a-d2a98f665224 text: original
+e17ee8cb-f1f0-4bdd-90cd-d663f5dbd5d7 text: original
+12109122-b3bf-4522-a08e-b7149e48f5a5 text: original
+fcd8ff2f-be41-4176-beed-32ca2fadaa3f text: original
+ede2abd4-9a4b-4eb8-a191-00b443f8a626 text: original
+f6847159-e18c-414e-b92c-18f1434bb4d1 text: original
+a5425bbb-85f1-4026-9dca-bb0d6185f7cd text: original
+b48988d5-8993-4aa7-a6b6-28c288bae19a text: original
+Warning: TT: undefined function: 32
+87fcb7fa-fc68-47bf-a072-968fe3000dc5 text: original
+Warning: TT: undefined function: 32
+694e1594-5e8f-420f-8876-0b5edbb472c5 text: original
+Warning: TT: undefined function: 32
+0b663f10-7878-48bb-ab6a-211a904eb86b text: original
+Warning: TT: undefined function: 32
+1b7b81c4-d00a-40da-be91-e51cf92c1736 text: retype (asp.net, ado.net)
+Warning: TT: undefined function: 32
+9bd0b7ee-2a41-495c-8eff-617032625d3d text: original
+Warning: TT: undefined function: 32
+d95f6d12-1d01-4f9c-8228-db812c886722 text: original
+Warning: TT: undefined function: 32
+284c710d-4d62-4133-8e0f-ffc3c42be7a8 text: original
+5c9410f4-ea85-4212-89d0-4afff0cca7ed text: original
+done: 38 show the original, 2 keep the retype (another site's mark), 1 couldn't be checked
