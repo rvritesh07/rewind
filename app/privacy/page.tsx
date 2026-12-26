@@ -7,7 +7,7 @@ export const metadata = { alternates: { canonical: "/privacy" }, title: "Privacy
 
 export default function Privacy() {
   return (
-    <InfoPage title="Privacy" updated="24 December 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
+    <InfoPage title="Privacy" updated="26 December 2026" lead="We keep only what Rewind needs to work. No selling your data, no tracking you across other sites.">
       <Section title="What we keep">
         <Rows items={[
           ["Your account", "Name and email (and your photo, if you sign in with Google) — to sign you in. We never see your Google password."],
@@ -16,9 +16,10 @@ export default function Privacy() {
           ["Revi history", "The papers you used Revi on, so you can reopen them."],
           ["Papers you download", "To count your free downloads each day."],
           ["Paper requests", "What you asked for, so we can find it."],
+          ["Instagram messages", "If you message, comment to or mention @rewindpyq: what you wrote and your Instagram ID or username, so we can reply. An AI service (Groq or Cloudflare) reads what you wrote to write the reply."],
           ["Notifications", "Only if you allow them — to tell you when your paper is live."],
         ]} />
-        <p style={{ marginTop: 12 }}>You don&apos;t need an account to read a paper; downloading one needs a free account. Without an account, nothing above is kept except requests you send. Revi&apos;s AI only sees a paper&apos;s questions or the pages you show it — never your name or email.</p>
+        <p style={{ marginTop: 12 }}>You don&apos;t need an account to read a paper; downloading one needs a free account. Without an account, nothing above is kept except requests and Instagram messages you send. Revi&apos;s AI only sees a paper&apos;s questions or the pages you show it — never your name or email.</p>
       </Section>
       <Section title="Kept only on your phone or computer">
         <p>Language, look and theme, papers you opened recently, and offline copies of your saved papers. Clearing your browser removes them.</p>
