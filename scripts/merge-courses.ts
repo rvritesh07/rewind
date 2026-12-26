@@ -43,7 +43,8 @@ export function skmuPlace(p: { subject: string; year: number; variant: string; l
   if (/^hin$/i.test(name)) name = "Hindi"; if (/^stat$/i.test(name)) name = "Statistics"; if (/^mgt$/i.test(name)) name = "Management"; if (/^(evs|environmental)/i.test(name)) name = "Environmental Studies"; if (/^dig/i.test(name)) name = "Digital Education";
   if (COMMERCE.test(name)) name = "Commerce"; name = name === name.toUpperCase() && name.length > 4 ? name.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()) : name; name = cleanSubjectName(name) || name;
   if (/^ml$/i.test(name)) name = "Maithili"; else if (/^M Edu/.test(p.course || "")) name = "Value and Moral Education"; else if (!name || name.length < 3) return null;
-  const variant = sem ? `Semester ${num(sem)}` : p.variant;
+  const core = Number(/^CORE-(\d+)$/.exec(code)?.[1]) || 0; // which semester each core paper is in, whatever the file's name says
+  const variant = core ? `Semester ${[2, 4, 7, 10, 12, 14].findIndex((n) => core <= n) + 1}` : sem ? `Semester ${num(sem)}` : p.variant;
   if (/\bBCA\b/i.test(label)) return { course: "BCA", subject: BCA.find(([re]) => re.test(name))?.[1] || name, variant };
   if (/\bBBA\b/i.test(label)) return { course: "BBA", subject: name.replace(/bussiness/i, "Business"), variant };
   const withCode = code ? `${name} (${code})` : name;
@@ -68,10 +69,10 @@ async function main() {
     const labels = new Map(skmu ? (await Promise.all(sources.filter((s) => s.name === "Admin uploads · SKMU").map((s) => d1All<{ paper_id: string; entry: string }>("SELECT paper_id, entry FROM crawl_items WHERE source_id = ? AND status = 'published'", [s.id])))).flat().map((r) => [r.paper_id, r.entry]) : []);
     const papersOf = async (id: string) => (await d1All<Omit<Paper, "label">>(`SELECT x.id, x.subject_id, s.program_id, s.name AS subject, x.year, x.variant, x.language, json_extract(x.content, '$.meta.course') AS course, json_extract(x.content, '$.meta.paperCode') AS code, json_extract(x.content, '$.meta.subject') AS said FROM papers x JOIN subjects s ON s.id = x.subject_id WHERE s.program_id = ? AND x.published`, [id])).map((x): Paper => ({ ...x, label: labels.get(x.id) || null }));
     // 1. the same course written more than once
-    const groups = new Map<string, Prog[]>(); for (const p of progs) if (isCourse(p.name)) { const k = courseKey(p.name); groups.set(k, [...(groups.get(k) || []), p]); }
+    const groups = new Map<string, Prog[]>(); for (const p of progs) if (isCourse(p.name) && !(skmu && p.name === "UG")) { const k = courseKey(p.name); groups.set(k, [...(groups.get(k) || []), p]); }
     for (const g of groups.values()) {
       if (g.length < 2) continue;
-      const [to, ...rest] = [...g].sort((x, y) => Number(used(y.id)) - Number(used(x.id)) || y.active - x.active || y.n - x.n || x.name.length - y.name.length);
+      const [to, ...rest] = [...g].sort((x, y) => Number(used(y.id)) - Number(used(x.id)) || y.active - x.active || Number(/[a-z]/.test(y.name)) - Number(/[a-z]/.test(x.name)) || y.n - x.n || x.name.length - y.name.length);
       if (!to.active) continue;
       for (const p of rest) {
         if (p.active || p.n) say(`${b.name}: "${p.name}" (${p.n}) → "${to.name}" (${to.n})`);
@@ -85,7 +86,7 @@ async function main() {
       }
     }
     // 2. SKMU's names that are no course
-    if (skmu) for (const p of progs.filter((x) => x.n && (!isCourse(x.name) || /^M Edu/.test(x.name)))) for (const x of await papersOf(p.id)) {
+    if (skmu) for (const p of progs.filter((x) => x.n && (!isCourse(x.name) || x.name === "UG"))) for (const x of await papersOf(p.id)) {
       const at = skmuPlace(x); let to = at && progs.find((y) => y.name === at.course);
       if (at && !to) { say(`${b.name}: new course ${at.course}`); to = { id: "", body_id: b.id, name: at.course, active: 1, n: 0 };
         if (APPLY) to.id = (ok(await sb.from("programs").upsert({ body_id: b.id, name: at.course, level: "ug" }, { onConflict: "body_id,name" }).select("id").single()).data as { id: string }).id; progs.push(to); }
