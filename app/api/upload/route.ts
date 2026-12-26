@@ -271,7 +271,7 @@ async function ensureCatalog(sb: Db, id: Identity): Promise<string> {
   if (!bodyId) throw new Error("no body");
   let programId = id.program_id;
   if (!programId) {
-    const { data, error } = await sb.from("programs").upsert({ body_id: bodyId, name: id.programName, level: id.programLevel }, { onConflict: "body_id,name" }).select("id").single();
+    const { data, error } = await sb.from("programs").upsert({ body_id: bodyId, name: id.programName, level: id.programLevel, active: true }, { onConflict: "body_id,name" }).select("id").single();
     if (error) throw new Error(error.message); programId = data.id;
   }
   if (id.subject_id) return id.subject_id;

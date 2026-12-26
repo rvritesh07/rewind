@@ -546,7 +546,7 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
   if (g.confident && s.auto_publish) {
     // a new course is made only now, for a paper that is really filed (one read and never used left 200 empty courses behind)
     if (!g.program_id && g.program_name) {
-      const { data: made, error } = await sb.from("programs").upsert({ body_id: s.body_id, name: g.program_name }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
+      const { data: made, error } = await sb.from("programs").upsert({ body_id: s.body_id, name: g.program_name, active: true }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
       if (error) throw new Error(error.message);
       g.program_id = made.id; g.program_name = null; if (!programs.some((x) => x.id === made.id)) programs.push(made as ProgramRow);
     }
@@ -702,7 +702,7 @@ async function nameFromPaper(sb: Db, it: Item, s: Source, g: ReturnType<typeof c
   if (ruled) p = programs.find((x) => x.id === ruled.program_id);
   if (!p) for (const k of keys) { p = programs.find((x) => x.body_id === s.body_id && sameCourse(x.name) === sameCourse(COURSES[k])); if (p) break; }
   if (!p && s.auto_create_subjects && keys.length) {
-    const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: COURSES[keys[0]] }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
+    const { data } = await sb.from("programs").upsert({ body_id: s.body_id, name: COURSES[keys[0]], active: true }, { onConflict: "body_id,name" }).select("id,body_id,name").single();
     if (data) { p = data as ProgramRow; programs.push(p); }
   }
   if (p && (!g.program_id || generic || ruled)) { if (g.program_id !== p.id) g.subject_id = null; g.program_id = p.id; }

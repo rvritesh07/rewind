@@ -64,8 +64,9 @@ async function main() {
     const progs = await d1All<Prog>("SELECT p.id, p.body_id, p.name, p.active, (SELECT count(*) FROM subjects s JOIN papers x ON x.subject_id = s.id WHERE s.program_id = p.id AND x.published) AS n FROM programs p WHERE p.body_id = ?", [b.id]);
     const subs = await d1All<{ id: string; program_id: string; name: string; active: number }>("SELECT s.id, s.program_id, s.name, s.active FROM subjects s JOIN programs p ON p.id = s.program_id WHERE p.body_id = ?", [b.id]);
     const skmu = /^Sido Kanhu/.test(b.name); const plan: { paper: Paper; to: Prog; subject: string; variant: string }[] = []; const emptied = new Set<string>();
-    const papersOf = (id: string) => d1All<Paper>(`SELECT x.id, x.subject_id, s.program_id, s.name AS subject, x.year, x.variant, x.language, (SELECT c.entry FROM crawl_items c WHERE c.paper_id = x.id LIMIT 1) AS label,
-      json_extract(x.content, '$.meta.course') AS course, json_extract(x.content, '$.meta.paperCode') AS code, json_extract(x.content, '$.meta.subject') AS said FROM papers x JOIN subjects s ON s.id = x.subject_id WHERE s.program_id = ? AND x.published`, [id]);
+    // names inside SKMU's ZIP, read by the queue's own index (looked up per paper, each one read the whole queue)
+    const labels = new Map(skmu ? (await Promise.all(sources.filter((s) => s.name === "Admin uploads · SKMU").map((s) => d1All<{ paper_id: string; entry: string }>("SELECT paper_id, entry FROM crawl_items WHERE source_id = ? AND status = 'published'", [s.id])))).flat().map((r) => [r.paper_id, r.entry]) : []);
+    const papersOf = async (id: string) => (await d1All<Omit<Paper, "label">>(`SELECT x.id, x.subject_id, s.program_id, s.name AS subject, x.year, x.variant, x.language, json_extract(x.content, '$.meta.course') AS course, json_extract(x.content, '$.meta.paperCode') AS code, json_extract(x.content, '$.meta.subject') AS said FROM papers x JOIN subjects s ON s.id = x.subject_id WHERE s.program_id = ? AND x.published`, [id])).map((x): Paper => ({ ...x, label: labels.get(x.id) || null }));
     // 1. the same course written more than once
     const groups = new Map<string, Prog[]>(); for (const p of progs) if (isCourse(p.name)) { const k = courseKey(p.name); groups.set(k, [...(groups.get(k) || []), p]); }
     for (const g of groups.values()) {
