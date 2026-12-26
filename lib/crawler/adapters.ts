@@ -226,4 +226,11 @@ export async function githubDiscover(s: Source, _until: number, log: (m: string)
   return { links, state: { ...prev, cfg, listedAt: Date.now() }, note: `${cfg.repo}: ${links.length} paper link(s)` };
 }
 
-export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover, tree: treeDiscover, github: githubDiscover };
+// "list": addresses and names checked by us beforehand (cfg.links, scripts/jeeMain.ts), for a site whose own list is wrong
+// or behind a form. Handed over once; the list is then dropped from the source's row.
+export async function listDiscover(s: Source): Promise<Discovered> {
+  const { links = [], ...cfg } = ((s.adapter_state?.cfg || {}) as { links?: [string, string][] });
+  return { links: links.map(([url, link_text]) => ({ url, link_text, row_text: "", heading: "" })), state: { cfg }, note: `${links.length} checked paper(s)` };
+}
+
+export const ADAPTERS: Record<string, typeof jpscDiscover> = { jpsc: jpscDiscover, bpsc: bpscDiscover, tree: treeDiscover, github: githubDiscover, list: listDiscover };

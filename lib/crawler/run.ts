@@ -539,6 +539,8 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
       }
     }
   }
+  // a checked list: every shift has the same cover page, so a look-alike first page says nothing
+  if (print?.like && s.adapter === "list") print.like = undefined;
   if (print?.like) { g.confident = false; g.reason = [g.reason, `looks like a paper already on the site (/paper/${print.like.ref}) — same paper?`].filter(Boolean).join(", "); }
   const file_path = stored ? stored.path : await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
   const fileSize = stored ? stored.size : bytes.length;
