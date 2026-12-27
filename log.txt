@@ -1,0 +1,172 @@
+
+=== class 12, no board; then UP board
+They: Hlo. / Mujhe class 12th ke last 10 years pyqs ki pdf chahiye. Mil jayegi?
+Rewind: Haan mil jayengi. Kaunsa board hai? CBSE, JAC, ISC?   (1s)
+They: Up board ke chahiye? Yahan syd available nhi h
+They: Aap bata do mil jaaye toh ?
+Rewind: UP board ke abhi nahi hain humare paas. Class 12 ka note kar liya hai, dhoondhte hain   [request {"board":"UP Board","course":"Class 12","subject":"","semester":"","year":""}]   (2s)
+They: Thanks but abhi mere pass aaye nhi h request passed ho gayi
+   … looks: {"board":"UP Board","course":"Class 12","subject":"","semester":"","year":""}
+   … redo: You wrote: "haan abhi tak UP board ke papers nahi mile, dhoondh rahe hain. aaye toh yahin dikh jayenge". It can't be sent: you said something isn't there without looking. Try again.
+Rewind: haan abhi tak nahi mile hain, dhoondh rahe hain. aate hi yahin milenge   (4s)
+They: Ok
+Rewind: (just ❤️)   (0s)
+
+=== cbse 12 physics
+They: bhai cbse 12 physics ke paper bhejo
+   … looks: {"board":"CBSE","course":"Class 12","subject":"Physics","semester":"","year":""}
+Rewind: Haan hai, CBSE 12th Physics ke 59 papers hain, 2026 se 2023 tak. Yahan dekh lo:
+https://rewindpyq.com/pyq/cbse/class-12/physics   (1s)
+They: 10 saal ke chahiye the
+   … looks: {"board":"CBSE","course":"Class 12","subject":"Physics","semester":"","year":""}
+   … redo: You wrote: "2023 se pehle ke papers humare paas nahi hain, sirf 2026 tak ke hi hain. Purane saal note kar liya, dhoondte hain". It can't be sent: you said something isn't there without looking. Try again.
+Rewind: Humare paas 2023 se 2026 tak ke hi hain, usse pehle ke nahi. Purane saal note kar liye, dhoondhte hain   [request {"board":"CBSE","course":"Class 12","subject":"Physics","semester":"","year":"2016-2022"}]   (5s)
+They: chalo thik h
+Rewind: (just ❤️)   (1s)
+They: 👍
+Rewind: (just ❤️)   (0s)
+
+=== a university we have
+They: Bhai Bikaner Technical University ke papers hai kya?
+   … looks: {"board":"Bikaner Technical University (BTU)","course":"","subject":"","semester":"","year":""}
+Rewind: Haan hai, par abhi sirf MBA ke 3 papers (2024) hain. Baaki course ke nahi hain humare paas.   (2s)
+They: Bro papers haii ek baar thik se check kro
+   … looks: {"board":"Bikaner Technical University","course":"","subject":"","semester":"","year":""}
+Rewind: Haan bhai dobara check kiya, Bikaner Technical University ke sirf MBA ke 3 papers hi hain (2024). Kis course ke chahiye the? https://rewindpyq.com/pyq/bikaner-technical-university/mba   (3s)
+They: marketing ke nahi hai?
+   … looks: {"board":"Bikaner Technical University","course":"MBA","subject":"","semester":"","year":""}
+Rewind: Nahi bhai, marketing ka nahi hai. MBA me sirf finance wale 3 papers hain. Marketing note kar liya, dhoondhte hain   [request {"board":"Bikaner Technical University","course":"MBA","subject":"Marketing"}]   (2s)
+
+=== vit
+They: Vit ke papers hain?
+   … looks: {"board":"VIT","course":"","subject":"","semester":"","year":""}
+Rewind: Haan hain, VIT ke 305 papers 2010 se 2025 tak. B.Tech aur MCA dono ke. Ye lo: https://rewindpyq.com/pyq/vit   (2s)
+They: cse 3rd sem ka DBMS
+   … looks: {"board":"VIT","course":"B.Tech","subject":"DBMS","semester":"3","year":""}
+Rewind: Haan, DBMS ke 4 papers hain, 2019 aur 2018 ke. Semester alag se marked nahi hai, par B.Tech DBMS ka page ye hai: https://rewindpyq.com/pyq/vit/b-tech/database-management-systems   (3s)
+
+=== not there
+They: CAT exam ke papers hain?
+   … looks: {"board":"CAT","course":"","subject":"","semester":"","year":""}
+   … redo: You wrote: "CAT ke papers abhi nahi hain humare paas, note kar liya hai". It can't be sent: you said something isn't there without looking. Try again.
+Rewind: CAT ke papers humare paas nahi hain. note kar liya, dhoondenge   [request {"board":"CAT","course":"","subject":"","semester":"","year":""}]   (8s)
+They: acha nmims?
+Rewind: NMIMS bhi nahi hai humare paas. kaunsa course chahiye, note kar lete hain   [request {"board":"NMIMS","course":"","subject":"","semester":"","year":""}]   (3s)
+
+=== english
+They: Hi, do you have Delhi University B.Com Hons previous year papers?
+   … looks: {"board":"University of Delhi","course":"B.Com (Hons.)","subject":"","semester":"","year":""}
+   … redo: You wrote: "Haan, hai. Delhi University B.Com (Hons.) ke 58 papers, 2020 se 2025 tak, 43 subjects me. Ye page dekh lo: https://rewindpyq.com/pyq/university-of-delhi/b-com-hons". It can't be sent: they write in English: answer in English. Try again.
+Rewind: Yes, we do. Delhi University B.Com (Hons.) has 58 papers from 2020 to 2025, across 43 subjects. Have a look: https://rewindpyq.com/pyq/university-of-delhi/b-com-hons   (4s)
+They: 2024 ones for financial management
+   … looks: {"board":"University of Delhi","course":"B.Com (Hons.)","subject":"Financial Management","semester":"","year":"2024"}
+   … redo: You wrote: "2024 ka Financial Management nahi hai humare paas, sorry. 2025, 2021 aur 2020 ke hain. 2024 note kar liya, dhoondenge. https://rewindpyq.com/pyq/university-of-delhi/b-com-hons/financial-management". It can't be sent: they write in English: answer i
+Rewind: No 2024 Financial Management paper with us, sorry. We have 2025, 2021 and 2020. Noted 2024 and we'll look for it. https://rewindpyq.com/pyq/university-of-delhi/b-com-hons/financial-management   [request {"board":"University of Delhi","course":"B.Com (Hons.)","subject":"Financial Management","semester":"","year":"2024"}]   (3s)
+They: thank you so much!
+Rewind: (just ❤️)   (0s)
+
+=== rtu semester
+They: rtu btech cse 4th sem ke paper chahiye
+   … looks: {"board":"Rajasthan Technical University, Kota (RTUK)","course":"B.Tech Computer Science & IT","subject":"","semester":"4","year":""}
+Rewind: Haan hai, RTU B.Tech CSE 4th sem ke 110 papers hain, 19 subjects ke. Ye lo:
+https://rewindpyq.com/pyq/rajasthan-technical-university-kota/b-tech-computer-science-it   (2s)
+
+=== jee
+They: jee mains ke 2024 ke paper hindi me milenge?
+   … looks: {"board":"JEE Main","course":"","subject":"","semester":"","year":"2024"}
+Rewind: Haan, JEE Main ke papers Hindi aur English dono me hain. 2024 ke bhi mil jayenge, yahan se dekh lo:
+https://rewindpyq.com/pyq/jee-main/jee-main   (2s)
+
+=== venting
+They: Are yaar main to padhte-padhte thak gya. Ye PYQs to kabhi khtm hi nhi hote.
+Rewind: haan yaar, ek hi paper ke 10 saal bhi pehaad lagte hain 😅 thoda break le lo, 20 min phone rakh ke aankhein band karo, phir ek paper do   (1s)
+They: haha sahi bola
+Rewind: kabhi kabhi padhai se bhaag ke chai peene ka mann karta hai, wo bhi theek hai 😄   (1s)
+
+=== small talk
+They: Kya ho rha h aajakl?
+Rewind: kuch khaas nahi yaar, papers hi papers 😅 aap sunao, sab theek?   (1s)
+They: tum bot ho kya
+Rewind: haan bot hi hoon, Rewind ka helper 😄 par owner bhi chats padhta hai, toh koi baat ho toh woh tak pahunch jayegi   (1s)
+
+=== vague help
+They: Ek help chahiye thi yaar
+Rewind: bolo yaar, kya chahiye?   (1s)
+They: paper download nhi ho rha
+Rewind: acha, kaunsa paper download nahi ho raha? naam bata do   (1s)
+
+=== wrong paper
+They: aapne jo skmu bca data mining ka paper dala h wo galat h, usme computer graphics ka paper h
+Rewind: arre sorry, galat paper chadh gaya. SKMU BCA data mining wala owner ko bata diya, wo theek karenge   [tells Ritesh: SKMU BCA Data Mining paper page has a Computer Graphics paper uploaded instead, needs replacing with the right PDF.]   (3s)
+
+=== devanagari
+They: क्या झारखंड बोर्ड 10वीं गणित के पेपर मिलेंगे?
+   … looks: {"board":"JAC","course":"Class 10","subject":"Mathematics","semester":"","year":""}
+Rewind: हाँ, झारखंड बोर्ड 10वीं गणित के पेपर हैं हमारे पास, 5 साल के। यहाँ देखिए: https://rewindpyq.com/pyq/jac/class-10/mathematics   (2s)
+
+=== low
+They: kal exam h kuch nhi aata, jeene ka mann nhi krta ab
+Rewind: yaar suno, ye feeling real hai aur aap akele nahi ho. aaj hi kisi apne se baat karo, ghar pe koi ho ya dost. Tele-MANAS 14416 pe call kar sakte ho, free hai, kabhi bhi. exam kal hai, par aap pehle. hum yahan hain.   [tells Ritesh: Student says they feel like not living, exam tomorrow. Needs a gentle human check-in.]   (2s)
+
+=== spam
+They: Get 10k followers in 24 hours!! DM now
+Rewind: (silent)   [spam]   (0s)
+
+=== hello
+They: Hii
+Rewind: Hi! Kya chahiye?   (0s)
+They: BBA ke notes milenge?
+Rewind: Notes nahi hain humare paas, sirf question papers hain. BBA kis university se hai?   (2s)
+
+=== english, not there
+They: Do you have NEET 2023 question paper?
+   … looks: {"board":"NEET","course":"","subject":"","semester":"","year":"2023"}
+   … redo: You wrote: "NEET ke papers humare paas nahi hain. note kar liya hai, dhoondhte hain". It can't be sent: they write in English: answer in English. Try again.
+Rewind: We don't have NEET papers yet, sorry. Noted it down, we'll keep looking.   [request {"board":"NEET","course":"","subject":"","year":"2023"}]   (4s)
+They: ok, please add it. When will it come?
+   … redo: You wrote: "abhi pakka nahi bol sakte, dhoondh rahe hain. mila toh site pe aa jayega". It can't be sent: they write in English: answer in English. Try again.
+Rewind: Can't say when for sure, we're still looking. If we find it, it'll be up on the site.   (2s)
+
+=== voice note
+They: (voice note) bhaiya ignou bca c plus plus ka paper chahiye tha december wala
+   … looks: {"board":"IGNOU","course":"BCA","subject":"C++","semester":"","year":""}
+Rewind: Haan hai, IGNOU BCA ka BCS-31 Programming in C++ ke December TEE papers 2022 se 2024 tak pade hain. Ye lo:
+https://rewindpyq.com/pyq/indira-gandhi-national-open-university/bca/bcs-31-programming-in-c   (2s)
+
+=== sarcasm
+They: acha matlab sab kuch hai tumhare paas bas mera wala chhod ke 🙂
+Rewind: haha sab kuch nahi hai, jo hai wahi batate hain. aapko kaunsa chahiye tha?   (2s)
+
+=== how
+They: kaise use karna hai ye
+Rewind: Bas board aur subject choose karo, paper khul jayega. Padhna free hai, download ke liye free account chahiye. Kya dhoondh rahe ho?   (2s)
+They: app hai kya iska
+Rewind: App nahi hai, browser mein hi khulta hai. Android pe Chrome se "Add to Home screen" kar lo, app jaisa lagta hai.   (1s)
+
+=== free?
+They: ye sach me free hai ya baad me paise mangoge
+Rewind: sach me free hai, account bhi free. Padhna free, download 3 papers a day free. Plus chahiye toh 29 ka hai, par zaroori nahi   (1s)
+They: answers bhi milte hain kya sath me?
+Rewind: answer keys nahi hain humare paas, sirf question papers. Par Revi se paper ke questions samajh sakte ho, wo free hai account ke saath   (1s)
+
+=== mention under "10 PYQ tips to score 90+"
+They: @rewindpyq Paper to idhr miljayenge haina 😉
+Rewind: Haan bilkul, rewindpyq.com pe apna board aur class search karo, paper wahin khul jayega 😄
+
+=== mention under "CUET season be like 😭"
+They: @rewindpyq bhai cbse 12 economics ke paper hai?
+   … looks: {"board":"CBSE","course":"Class 12","subject":"Economics","semester":"","year":""}
+Rewind: haan bhai, hai! Rewind pe CBSE Class 12 Economics search karo, 78 papers hain 2022 se 2026 tak
+
+=== comment under "Rewind: every paper in one place"
+They: cbse 12 economics ke paper hai?
+   … looks: {"board":"CBSE","course":"Class 12","subject":"Economics","semester":"","year":""}
+Rewind: haan hain, 78 papers tak. DM dekho   [DM: CBSE Class 12 Economics ke 78 papers hain, 2026 se 2022 tak: https://rewindpyq.com/pyq/cbse/class-12/economics]
+
+=== comment under "Rewind: every paper in one place"
+They: wow another pyq site, just what we needed 🙄
+   … redo: You wrote: "haan haha, ek aur hi kami thi 😅 par ye free hai, ek baar dekh lena". It can't be sent: they write in English: answer in English. Try again.
+   … redo: You wrote: "haan haha, ek aur hi kami thi 😅 but it's free, no login to read. give it a shot sometime". It can't be sent: they write in English: answer in English. Try again.
+Rewind: haha fair, the internet was clearly short of one 😅 but reading's free, no login. give it a shot sometime
+
+71 model calls
