@@ -41,6 +41,13 @@ function cfText(r: unknown): string {
   return "";
 }
 
+/** Chatty replies (Instagram): the model that jokes best in Hinglish, well under 0.1 US cents a call; null when it can't answer (ask() is the way out). */
+export async function chatty(env: AiEnv, msgs: Msg[], temperature: number): Promise<Row | null> {
+  if (!env.AI) return null;
+  const run = env.AI.run("@cf/deepseek-ai/deepseek-v4.1-flash-1214", { messages: msgs, max_tokens: 3000, temperature, response_format: { type: "json_object" } }).then(cfText); // without the format it often answers in plain text
+  return parse(await Promise.race([run, new Promise<string>((r) => setTimeout(() => r(""), 25_000))]).catch(() => ""));
+}
+
 /** Ask the models in order until one gives usable JSON. */
 // Background jobs (the crawler naming the papers in a combined PDF) ask a simple question many times a day: they use the
 // smaller model with little reasoning, and Cloudflare's paid model only up to a daily count (BG_DAILY), so the jobs can

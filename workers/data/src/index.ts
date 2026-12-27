@@ -137,15 +137,17 @@ export default {
     setNtfy(env.NTFY_TOPIC); const url = new URL(req.url); const raw = env.DB;
     const from = (req.headers.get("x-from") || (req.headers.get("x-sync-key") ? "key" : "open")).replace(/[^a-z0-9:_-]/gi, "").slice(0, 20);
     const t = { tag: `${from}:${url.pathname.replace(/^\//, "").replace(/\//g, ":")}` };
-    // Instagram's webhook (src/igbot.ts): answered after the quick 200, so it needs ctx
-    if (url.pathname.startsWith("/ig/")) { t.tag = "igbot"; const r = await igRoute(req, { ...env, DB: tracked(raw, () => t.tag) }, url, search, (p) => ctx.waitUntil(p)); if (r) { ctx.waitUntil(flush(raw)); return r; } }
+    // Instagram's webhook (src/igbot.ts): kept here, answered by the minute timer
+    if (url.pathname.startsWith("/ig/")) { t.tag = "igbot"; const r = await igRoute(req, { ...env, DB: tracked(raw, () => t.tag) }, url); if (r) { ctx.waitUntil(flush(raw)); return r; } }
     try { return await handle(req, { ...env, DB: tracked(raw, () => t.tag) } as Env, url, t); }
     finally { ctx.waitUntil(flush(raw)); }
   },
   // every 5 minutes (wrangler.toml): scheduled announcements that are due, the hourly sweep, the R2 mirror, the site check,
   // reading typed PDFs into text
-  async scheduled(_c: unknown, env: Env, ctx: Ctx) {
-    setNtfy(env.NTFY_TOPIC); const raw = env.DB; env = { ...env, DB: tracked(raw, () => "cron") } as Env;
+  async scheduled(c: { cron?: string }, env: Env, ctx: Ctx) {
+    setNtfy(env.NTFY_TOPIC); const raw = env.DB;
+    // every minute: Instagram DMs and comments (src/igbot.ts). A timer, not the webhook: several messages in a row get one answer
+    if (c.cron === "* * * * *") { ctx.waitUntil(answerNew({ ...env, DB: raw }).catch((e) => console.error("ig bot", (e as Error).message))); return; } env = { ...env, DB: tracked(raw, () => "cron") } as Env;
     if (env.SYNC_KEY) ctx.waitUntil(announceDue(env.DB, (p, init) => env.SITE.fetch(`${env.SITE_URL}${p}`, init), env.SYNC_KEY).catch((e) => console.error("announce due", (e as Error).message)));
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
     // the site check, every 10 minutes (src/sitecheck.ts)
@@ -155,8 +157,7 @@ export default {
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     // Instagram posts whose time has come (src/social.ts)
     ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));
-    // Instagram DMs and comments the webhook didn't get to (src/igbot.ts); the account's subscription once an hour
-    ctx.waitUntil(answerNew({ ...env, DB: raw }, search).catch((e) => console.error("ig bot", (e as Error).message)));
+    // the account's subscription to Instagram's messages, once an hour (src/igbot.ts)
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(igSubscribe({ ...env, DB: raw }).catch((e) => console.error("ig subscribe", (e as Error).message)));
     // typed PDFs into text (src/readpdf.ts)
     ctx.waitUntil(readPdfs({ ...env, DB: raw } as unknown as ReadEnv).catch((e) => console.error("read pdfs", (e as Error).message)));

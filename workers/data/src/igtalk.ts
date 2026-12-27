@@ -50,6 +50,7 @@ export const boardList = (all: Facet[]) => boards(all).map((b) => {
 
 // what students call them, where the name itself doesn't show it
 const NICK: Record<string, string> = { du: "University of Delhi", bit: "Birla Institute of Technology, Ranchi", "bit mesra": "Birla Institute of Technology, Ranchi", icse: "CISCE", isc: "CISCE", mgu: "Mahatma Gandhi University, Kottayam", sndt: "Smt. Nathibai Damodar Thackersey Women's University, Mumbai", vnsgu: "Veer Narmad South Gujarat University, Surat" };
+const SHORT: Record<string, string> = { dbms: "database management", dsa: "data structure", ds: "data structure", oops: "object oriented", oop: "object oriented", os: "operating system", cn: "computer network", sst: "social science", eco: "economics", bst: "business studies", accounts: "account", pol: "political science" };
 function findBoard(all: Facet[], asked: string) {
   const a = NICK[norm(asked)] || asked, short = norm(asked).replace(/ /g, "");
   // "Bihar board" is a school board: BPSC and the state's universities are not it
@@ -61,11 +62,12 @@ function findBoard(all: Facet[], asked: string) {
 /** One look at the shelf. Says what is there at that level, with the page to send; never just "not found". */
 export function look(all: Facet[], a: Ask): string {
   const link = (ids: Parameters<ReturnType<typeof listPaths>["path"]>[0]) => `${SITE}${listPaths(all).path(ids) || "/papers"}`;
-  const asked = String(a.board || "").trim(); const hit = asked ? findBoard(all, asked) : [];
+  const asked = String(a.board || "").replace(/\(.*?\)|=.*$/g, "").trim(); const hit = asked ? findBoard(all, asked) : [];
   if (!hit.length) return asked ? `No board, university or exam called "${asked}". Read ON REWIND: if it is there under another name, look again with that exact name; if it isn't, we have none of its papers.` : "Name the board, university or exam.";
   if (hit.length > 1) return `Which one: ${hit.map((b) => b.short).join(" / ")}?`;
   const b = hit[0], cs = courses(b.rows);
-  let c = cs.length === 1 ? cs : a.course ? best(cs, (x) => [x.name], a.course) : [];
+  // an exam has one "course", itself (JEE Main); a university with one course still doesn't have the others
+  let c = cs.length === 1 && (!a.course || b.rows[0].category_id === "entrance") ? cs : a.course ? best(cs, (x) => [x.name], a.course) : [];
   const all1 = `${b.short}: ${b.n} papers, ${span(b)}. Courses: ${cs.slice(0, 40).map((x) => `${x.name} (${x.n} papers, ${span(x)})`).join("; ")}. Page: ${link({ body: b.id })}`;
   if (!c.length) return a.course ? `${b.short} is on Rewind but has no course called "${a.course}" (it may be under another name). ${all1}` : all1;
   // the same subject can sit in several courses of a name ("B.Tech Civil", "B.Tech Electrical"): keep those that have it
@@ -78,10 +80,10 @@ export function look(all: Facet[], a: Ask): string {
     else note = `(Papers here aren't marked semester ${sem}.) `;
   }
   const ss = groupBy(rows, (f) => f.subject_id, (f) => [f.subject, f.subject]);
-  const s = a.subject ? best(ss, (x) => [x.name, initials(x.name)], a.subject) : []; // "DBMS" is Database Management Systems
+  const s = a.subject ? best(ss, (x) => [x.name, initials(x.name)], SHORT[norm(a.subject)] || a.subject) : [];
   if (!s.length) {
     const t = { n: rows.reduce((x, f) => x + f.n, 0), from: Math.min(...ss.map((x) => x.from)), to: Math.max(...ss.map((x) => x.to)) };
-    return `${note}${a.subject ? `${where} has no subject called "${a.subject}" (it may be under another name in the list). ` : ""}${where}: ${t.n} papers, ${span(t)}, ${ss.length} subjects: ${ss.slice(0, 60).map((x) => `${x.name} (${span(x)})`).join(", ")}${ss.length > 60 ? ", …" : ""}. Page: ${page}`;
+    return `${note}${a.subject ? `${where} has no subject called "${a.subject}" (it may be under another name in the list). ` : ""}${where}: ${t.n} papers, ${span(t)}, ${ss.length} subjects: ${ss.slice(0, 60).map((x) => `${x.name} (${span(x)})`).join(", ")}${ss.length > 60 ? ", …" : ""}. Page: ${page} (for one subject's own page, look again with its name from this list)`;
   }
   const y = Number(String(a.year || "").match(/(?:19|20)\d\d/)?.[0]) || 0;
   return note + s.slice(0, 5).map((x) => {
@@ -153,7 +155,7 @@ const THEIRS = `It is under another account's post: talk about Rewind only if th
 const DEVANAGARI = /[\u0900-\u097F]/;
 const CANNED = /reach(ing|ed) out|happy to help|let me know|get back to you|team (will|has|ko|jal)|personally repl|glad (to|you)|happy studying|request a paper|request (file|darj|daal)/i;
 const DENIES = /\b(nahi|nhi|nahin|not|don'?t|isn'?t|no)\b.{0,40}\b(hai|hain|have|rewind|available|yet)\b|\b(hai|hain) nahi/i;
-const HINDI = /\b(hai|hain|nahi|nhi|kya|chahiye|mil|milenge|bhai|yaar|haan|abhi|aur|humare|ke|ka|ki|ko|mein|kaunsa|wala|kar|rahe|raha)\b/gi;
+const HINDI = /\b(hai|hain|nahi|nhi|kya|chahiye|mil|milenge|bhai|yaar|haan|abhi|aur|humare|ke|ka|ki|ko|mein|kaunsa|wala|kar|rahe|raha|haina|idha?r|\w{3,}(?:enge|ega|egi|unga|oge))\b/gi;
 const urls = (t: string) => t.match(/https?:\/\/[^\s)"'<>]+/g)?.map((u) => u.replace(/[.,!?]+$/, "")) || [];
 /** Why a reply can't be sent, in words the model can act on; "" when it's fine. */
 export function check(o: Out, seen: string, chat: Turn[], fresh: string[], open: boolean): string {
@@ -164,9 +166,10 @@ export function check(o: Out, seen: string, chat: Turn[], fresh: string[], open:
   if (!DEVANAGARI.test(theirs) && !theirs.match(HINDI) && theirs.split(/\s+/).length > 4 && (text.match(HINDI) || []).length > 1) return "they write in English: answer in English";
   const bad = urls(text).find((u) => !seen.includes(u) && u !== SITE && u !== `${SITE}/upload`); if (bad) return `the link ${bad} did not come from a look`;
   if (urls(text).some((u) => ours.some((t) => t.includes(u)))) return "that link is already in the chat";
+  if (!urls(text).length && !open && /\bye lo\b|\byahan (se|hai|hain|dekh)|\blink:|here it is|here you go/i.test(text)) return "it points at a page but has no link: add the page a look gave";
   if (CANNED.test(text)) return `"${text.match(CANNED)![0]}" is customer-care talk; say it like a friend would`;
   if (ours.some((t) => norm(t) === norm(o.reply) && norm(t).length > 12)) return "you already said exactly this";
-  if (!seen && DENIES.test(text) && /paper|pyq|rewind/i.test(text)) return "you said something isn't there without looking";
+  if (!seen && DENIES.test(text) && /paper|pyq|rewind/i.test(text) && !/answer|notes|solution|account/i.test(text)) return "you said something isn't there without looking";
   if (o.reply.length > (open ? 220 : 420)) return "it is too long";
   if (open && urls(o.reply).length) return "a public comment can't have a link; put it in dm";
   return "";
@@ -189,6 +192,7 @@ export async function think(say: Say, all: Facet[], chat: Turn[], fresh: string[
     const q = r.request && typeof r.request === "object" ? (r.request as Row) : null;
     const o: Out = { reply: typed(r.reply), dm: ctx.open === "comment" ? typed(r.dm) : "", heart: r.heart === true, human: String(r.human || "").slice(0, 200), spam: r.spam === true,
       request: q ? Object.fromEntries(Object.entries(q).map(([k, v]) => [k, String(v ?? "").slice(0, 120)])) as Ask : null };
+    for (const e of new Set(o.reply.match(/\p{Extended_Pictographic}\uFE0F?/gu) || [])) if (chat.some((t) => t.us && t.text.includes(e))) o.reply = o.reply.replaceAll(e, "").replace(/ {2,}/g, " ").trim(); // the same emoji every time is what gave the old one away
     const why = check(o, seen, chat, fresh, !!ctx.open);
     if (!why) return o;
     extra = `\n\nYou wrote: ${JSON.stringify(o.reply || o.dm)}. It can't be sent: ${why}. Try again.`;
