@@ -1,0 +1,19 @@
+name: Instagram helper, dry run
+# Plays made-up chats through the helper (scripts/ig-try.ts) and writes its answers to the ig-out branch. Sends nothing to anyone.
+on: { push: { branches: [preview], paths: [scripts/ig-try.ts, workers/data/src/igtalk.ts, .github/workflows/ig-try.yml] } }
+permissions: { contents: write }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: bba53556a95653618ac05564040fcb97 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node --conditions=react-server --import tsx scripts/ig-try.ts 2>&1 | tee /tmp/log.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ig-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin ig-out
