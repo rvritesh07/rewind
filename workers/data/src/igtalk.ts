@@ -89,7 +89,8 @@ export function look(all: Facet[], a: Ask): string {
   return note + s.slice(0, 5).map((x) => {
     const inYear = y ? x.rows.filter((f) => f.year === y) : [];
     const years = [...new Set(x.rows.map((f) => f.year))].sort((p, q) => q - p);
-    return `${where} ${x.name}: ${x.n} papers, years ${years.slice(0, 20).join(", ")}${y && !inYear.length ? ` (none from ${y})` : ""}. Page: ${inYear.length ? `${SITE}/papers?subject=${x.id}&year=${y}` : link({ body: b.id, program: g.id, subject: x.id })}`;
+    const exams = [...new Set(x.rows.map((f) => f.variant || ""))].filter((v) => v && !/^main exam$/i.test(v));
+    return `${where} ${x.name}: ${x.n} papers, years ${years.slice(0, 20).join(", ")}${exams.length ? ` (exams: ${exams.slice(0, 8).join(", ")}${exams.length > 8 ? ", …" : ""})` : ""}${y && !inYear.length ? ` (none from ${y})` : ""}. Page: ${inYear.length ? `${SITE}/papers?subject=${x.id}&year=${y}` : link({ body: b.id, program: g.id, subject: x.id })}`;
   }).join("\n");
 }
 
@@ -166,7 +167,7 @@ export function check(o: Out, seen: string, chat: Turn[], fresh: string[], open:
   if (!DEVANAGARI.test(theirs) && !theirs.match(HINDI) && theirs.split(/\s+/).length > 4 && (text.match(HINDI) || []).length > 1) return "they write in English: answer in English";
   const bad = urls(text).find((u) => !seen.includes(u) && u !== SITE && u !== `${SITE}/upload`); if (bad) return `the link ${bad} did not come from a look`;
   if (urls(text).some((u) => ours.some((t) => t.includes(u)))) return "that link is already in the chat";
-  if (!urls(text).length && !open && /\bye lo\b|\byahan (se|hai|hain|dekh)|\blink:|here it is|here you go/i.test(text)) return "it points at a page but has no link: add the page a look gave";
+  if (!urls(text).length && !open && !o.human && /\bye lo\b|\byahan (se|dekh)|\blink:|here it is|here you go/i.test(text)) return "it points at a page but has no link: add the page a look gave";
   if (CANNED.test(text)) return `"${text.match(CANNED)![0]}" is customer-care talk; say it like a friend would`;
   if (ours.some((t) => norm(t) === norm(o.reply) && norm(t).length > 12)) return "you already said exactly this";
   if (!seen && DENIES.test(text) && /paper|pyq|rewind/i.test(text) && !/answer|notes|solution|account/i.test(text)) return "you said something isn't there without looking";
