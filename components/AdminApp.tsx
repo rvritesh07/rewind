@@ -9,6 +9,7 @@ import Activity from "./admin/Activity";
 import Searches from "./admin/Searches";
 import Notify from "./admin/Notify";
 import Emails from "./admin/Emails";
+import Blog from "./admin/Blog";
 import Team from "./admin/Team";
 import Students from "./admin/Students";
 import SignInFlow from "./auth/SignInFlow";
@@ -20,7 +21,7 @@ import "./admin/admin.css";
 const GROUPS = [
   { name: "Needs you", tabs: [["inbox", "Inbox", "Everything that needs a person: papers to check, combined PDFs, students' requests and failures."]] },
   { name: "Papers", tabs: [["upload", "Add papers", "One place for every upload. Rewind works out the rest."], ["manage", "Manage papers", "Find any paper on the site to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites Rewind checks every day."]] },
-  { name: "Site", tabs: [["catalog", "Catalog", "Boards, universities and exams with their courses and subjects; categories, year notes and imports."]] },
+  { name: "Site", tabs: [["catalog", "Catalog", "Boards, universities and exams with their courses and subjects; categories, year notes and imports."], ["blog", "Blog", "Articles for students. Each goes live by itself on its day; tap one to read, change or publish it."]] },
   { name: "Students", tabs: [["students", "Students & Plus", "Every account, whether it's on Plus, and what it paid. Owner and admins only."], ["notify", "Notifications", "Send a short announcement to students' phones: everyone, or one university or course."], ["emails", "Emails", "One email to every account, each Sunday at 5:30 pm. Tap one to send, move or delete it."], ["searches", "Insights", "What students type into search, and what found nothing."]] },
   { name: "Team", tabs: [["team", "Team", "Who else can work here, with what role, and what everyone did."]] },
 ] as const;
@@ -32,6 +33,7 @@ const ICON: Record<string, string> = {
   manage: "M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm7 0v4h4M9 13h6M9 17h4",
   sources: "M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4",
   catalog: "M4 7l8-4 8 4-8 4zm0 5 8 4 8-4M4 17l8 4 8-4",
+  blog: "M4 20h16M6 16l1-4L16 3l3 3-9 9z",
   students: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6 9c0-3.3 2.7-6 6-6s6 2.7 6 6m1-16a3.5 3.5 0 0 1 0 7m2 3c2.3.6 4 2.8 4 5.4",
   notify: "M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zm4 4h4",
   emails: "M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm-.6.8 8.6 6.7 8.6-6.7",
@@ -143,7 +145,7 @@ export default function AdminApp() {
           </select></div>
           <section className="admin-main" aria-labelledby="admin-title">
             <header className="admin-head"><h1 id="admin-title">{current[1]}</h1><p>{current[2]}</p></header>
-            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "students" ? <Students /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "emails" ? <Emails /> : tab === "team" ? <Team role={role || ""} myEmail={who} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
+            {tab === "inbox" ? <InboxHub role={role || ""} /> : tab === "students" ? <Students /> : tab === "searches" ? <Searches /> : tab === "notify" ? <Notify /> : tab === "emails" ? <Emails /> : tab === "blog" ? <Blog /> : tab === "team" ? <Team role={role || ""} myEmail={who} /> : tab === "sources" ? <Sources /> : tab === "upload" ? <AddPapers />
               : tab === "manage" ? <Manager /> : <CatalogHub />}
           </section>
         </div>

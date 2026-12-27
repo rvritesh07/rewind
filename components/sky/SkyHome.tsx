@@ -1,3 +1,5 @@
+import { livePosts } from "@/lib/blog";
+import BlogCards from "@/components/blog/Cards";
 import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
@@ -149,7 +151,7 @@ function LowerHold() {
     </div></section>);
 }
 async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
-  const [cats, packed, month, lbs] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("month", 3), getLbSummary()]);
+  const [cats, packed, month, lbs, posts] = await Promise.all([getCategories(), getFacetsPacked(), getLeaderboard("month", 3), getLbSummary(), livePosts(3).catch(() => [])]);
   // a month nobody has shared in yet (its first days) falls back to all time
   const allTime = !month.length && lbs.students > 0;
   const top = allTime ? await getLeaderboard("all", 3) : month;
@@ -201,6 +203,14 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
           </article>
         </div>
       </div></section>
+
+      {posts.length > 0 && <section className="rw-sec" aria-labelledby="blog-h"><div className="wrap">
+        <div className="rw-sec-head">
+          <h2 id="blog-h">{hi ? <>ब्लॉग से। <span>AI से पढ़ाई, परीक्षा की खबरें और पढ़ने के तरीके।</span></> : <>From the blog. <span>Studying with AI, exam news and study skills.</span></>}</h2>
+          <Link className="rw-link" href="/blog">{hi ? "सभी लेख देखें" : "See all articles"}</Link>
+        </div>
+        <BlogCards list={posts} />
+      </div></section>}
     </>
   );
 }
