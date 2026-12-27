@@ -18,6 +18,8 @@
 .bl-art > header { display: grid; gap: 12px; margin: 28px 0 24px }
 .bl-art h1 { margin: 0; font: 650 clamp(1.75rem, 5vw, 2.6rem)/1.15 var(--f-body); letter-spacing: -.025em; color: var(--ink); text-wrap: balance }
 .bl-art > header > p { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ink-2) }
+.bl-by { display: flex; align-items: center; gap: 12px; margin-top: 4px } .bl-by > span:last-child { display: grid; gap: 1px } .bl-by b { font: 600 15.5px/1.3 var(--f-body); color: var(--ink) }
+.bl-face { position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--sun); color: #16181D; font: 600 18px var(--f-body) } .bl-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .bl-crumb { font-size: 14.5px; color: var(--ink-3) } .bl-crumb a { color: var(--ink); text-underline-offset: 3px }
 .bl-hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; background: var(--surface-2) }
 .bl-text { margin-top: 28px; font-size: 17px; line-height: 1.7; color: var(--ink-2); overflow-wrap: break-word }

@@ -1,6 +1,7 @@
 slug: six-week-board-exam-plan-2027
 title: Six weeks to boards: a plan that still works if you're behind
 description: CBSE papers start on 16 February. A week-by-week plan built on how memory works, with a version for students who haven't finished the syllabus.
+author: Ritesh Kumar
 topic: Study skills
 at: 2027-01-05T18:30:00+05:30
 image: /blog/six-weeks-to-boards.jpg

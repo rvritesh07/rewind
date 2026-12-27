@@ -1,6 +1,7 @@
 slug: chatgpt-study-mode-gemini-guided-learning-gemini-notebook
 title: ChatGPT, Gemini or Gemini Notebook: which one should you study with?
 description: Two of them teach you step by step. One works from your own notes. How to turn each on, what it's good for, and prompts you can copy.
+author: Ritesh Kumar
 topic: AI for study
 at: 2026-12-28T00:03:00+05:30
 image: /blog/chatgpt-gemini-notebook.jpg

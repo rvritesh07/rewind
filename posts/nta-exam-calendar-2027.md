@@ -1,6 +1,7 @@
 slug: nta-exam-calendar-2027
 title: NTA's revised 2027 exam calendar: every date, and how it fits around your boards
 description: JEE Main, CUET PG, UGC NET, CMAT and more. What changed in October, what still has no date, and how many days you get between boards and JEE.
+author: Ritesh Kumar
 topic: Exam news
 at: 2026-12-28T00:01:00+05:30
 image: /blog/nta-exam-dates.jpg

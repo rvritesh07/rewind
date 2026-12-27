@@ -1,6 +1,7 @@
 slug: study-methods-that-work-research
 title: Highlighting feels like studying. Research says do these two things instead
 description: Psychologists compared ten popular study methods. Two came out on top, and rereading and highlighting were near the bottom. How to switch, starting tonight.
+author: Ritesh Kumar
 topic: Study skills
 at: 2027-01-01T18:30:00+05:30
 image: /blog/highlighting-or-testing.jpg

@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   try {
     if (b.action === "new") {
       const p = cleanPost(b.post || {}); if (typeof p === "string") return bad(p);
-      if (!(await savePost(p, true))) return bad("There is already an article with this title.");
+      if (!(await savePost({ ...p, author_id: w!.uid }, true))) return bad("There is already an article with this title.");
       await logStaff(w!.uid, "added article", p.title, p.slug); return list();
     }
     const old = (await allPosts()).find((x) => x.slug === b.slug); if (!old) return bad("That article isn't in the list any more.", 404);

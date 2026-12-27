@@ -1,6 +1,7 @@
 slug: gemini-notebook-notebooklm-exam-revision
 title: How to turn a semester of notes into quizzes and audio with Gemini Notebook
 description: The tool you knew as NotebookLM can quiz you from your own notes, free. A 30-minute setup, the mistakes to avoid, and how to use it the week before an exam.
+author: Ritesh Kumar
 topic: AI for study
 at: 2027-01-08T18:30:00+05:30
 image: /blog/gemini-notebook-revision.jpg

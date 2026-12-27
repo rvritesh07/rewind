@@ -16,11 +16,11 @@ const when = (p: Post) => p.status === "gone" ? "Deleted" : p.status === "draft"
 const local = (iso: string) => { const d = new Date(iso); return new Date(+d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
 
 export default function Blog() {
-  const [token, setToken] = useState(""); const [list, setList] = useState<Post[] | null>(null);
+  const [token, setToken] = useState(""); const [me, setMe] = useState({ id: "", name: "" }); const [list, setList] = useState<Post[] | null>(null);
   const [open, setOpen] = useState<string | null>(null); // the article on screen, or "new"
   const [edit, setEdit] = useState(false); const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const box = useRef<HTMLDialogElement>(null); const dirty = useRef(false);
-  useEffect(() => { client.auth.getSession().then(({ data }) => setToken(data.session?.access_token || "")); }, []);
+  useEffect(() => { client.auth.getSession().then(({ data }) => { const u = data.session?.user; setMe({ id: u?.id || "", name: u?.user_metadata.full_name || "" }); setToken(data.session?.access_token || ""); }); }, []);
   const call = useCallback(async (body?: object) => {
     const r = await fetch("/api/admin/blog", { method: body ? "POST" : "GET", cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); setList(j.list);
@@ -52,7 +52,7 @@ export default function Blog() {
       {list && !list.length && <p className="hint">No articles yet.</p>}
 
       <dialog ref={box} className="em-box ab-box" aria-label={cur?.title || "New article"} onClose={() => setOpen(null)} onCancel={(e) => { if (busy || !leave()) e.preventDefault(); }}>
-        {(open === "new" || (cur && edit)) && <Form key={open} old={cur} token={token} touch={() => { dirty.current = true; }} save={(x) => save(x, cur)} close={() => { if (!leave()) return; dirty.current = false; if (cur) setEdit(false); else setOpen(null); }} />}
+        {(open === "new" || (cur && edit)) && <Form key={open} old={cur} token={token} touch={() => { dirty.current = true; }} me={list?.find((p) => p.author_id === me.id)?.author || me.name} save={(x) => save(x, cur)} close={() => { if (!leave()) return; dirty.current = false; if (cur) setEdit(false); else setOpen(null); }} />}
         {cur && !edit && <>
           <header className="em-top"><button type="button" className="em-x" aria-label="Close" disabled={!!busy} onClick={() => setOpen(null)}>{CROSS}</button><div><b>{cur.title}</b><span>{when(cur)}</span></div></header>
           <div className="ab-read"><Read p={cur} /></div>
@@ -78,8 +78,8 @@ async function shape(f: File): Promise<Blob> {
   x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, 675); x.drawImage(b, (1200 - w) / 2, (675 - h) / 2, w, h);
   return new Promise((ok, no) => c.toBlob((o) => (o ? ok(o) : no(new Error("Couldn't read that picture."))), "image/jpeg", 0.85));
 }
-function Form({ old, token, touch, save, close }: { old?: Post; token: string; touch: () => void; save: (p: object) => Promise<void>; close: () => void }) {
-  const [d, setD] = useState(() => old ? { ...old, publish_at: local(old.publish_at) } : { title: "", description: "", body: "", image: "", alt: "", topic: TOPICS[0], status: "draft" as Post["status"], publish_at: local(new Date(Date.now() + 86400_000).toISOString()) });
+function Form({ old, me, token, touch, save, close }: { old?: Post; me: string; token: string; touch: () => void; save: (p: object) => Promise<void>; close: () => void }) {
+  const [d, setD] = useState(() => old ? { ...old, publish_at: local(old.publish_at) } : { title: "", author: me, description: "", body: "", image: "", alt: "", topic: TOPICS[0], status: "draft" as Post["status"], publish_at: local(new Date(Date.now() + 86400_000).toISOString()) });
   const [busy, setBusy] = useState(""); const [err, setErr] = useState("");
   const set = (x: Partial<typeof d>) => { touch(); setD((v) => ({ ...v, ...x })); };
   const pic = async (f?: File) => { if (!f) return; setBusy("pic"); setErr(""); try { set({ image: await putPicture(await shape(f), token) }); } catch (e) { setErr((e as Error).message || "Couldn't read that picture."); } finally { setBusy(""); } };
@@ -94,6 +94,7 @@ function Form({ old, token, touch, save, close }: { old?: Post; token: string; t
         <div className="field"><label htmlFor="ab-d">One-line summary (Google and shared links show this)</label><textarea id="ab-d" className="input" rows={3} maxLength={220} value={d.description} onChange={(e) => set({ description: e.target.value })} /></div>
         <div className="em-two"><div className="field"><label htmlFor="ab-s">Status</label><div className="select"><select id="ab-s" className="input" value={d.status} onChange={(e) => set({ status: e.target.value as Post["status"] })}><option value="on">Goes live on its date</option><option value="draft">Draft, stays hidden</option></select></div></div>
           <div className="field"><label htmlFor="ab-c">Topic</label><div className="select"><select id="ab-c" className="input" value={d.topic} onChange={(e) => set({ topic: e.target.value })}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></div></div></div>
+        <div className="field"><label htmlFor="ab-by">Written by</label><input id="ab-by" className="input" maxLength={60} required value={d.author} onChange={(e) => set({ author: e.target.value })} /></div>
         <div className="field"><label htmlFor="ab-w">Day and time</label><input id="ab-w" type="datetime-local" className="input" required value={d.publish_at} onChange={(e) => set({ publish_at: e.target.value })} /></div>
         <div className="field"><label htmlFor="ab-p">Picture{busy === "pic" ? " · uploading…" : ""}</label><input id="ab-p" type="file" accept="image/*" disabled={!!busy} onChange={(e) => { void pic(e.target.files?.[0]); e.target.value = ""; }} /></div>
         <div className="field"><label htmlFor="ab-a">What the picture shows (for people who can&apos;t see it)</label><input id="ab-a" className="input" maxLength={200} value={d.alt} onChange={(e) => set({ alt: e.target.value })} /></div>

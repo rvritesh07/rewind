@@ -1,6 +1,7 @@
 slug: why-ai-gives-wrong-answers-how-to-check
 title: Why AI gives wrong answers so confidently, and 6 ways to catch them
 description: Chatbots are trained to guess when they don't know. Which answers to doubt, and quick checks to do before one ends up in your exam.
+author: Ritesh Kumar
 topic: AI for study
 at: 2026-12-28T00:04:00+05:30
 image: /blog/checking-ai-answers.jpg

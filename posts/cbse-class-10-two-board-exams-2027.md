@@ -1,6 +1,7 @@
 slug: cbse-class-10-two-board-exams-2027
 title: CBSE Class 10 now has two board exams. Should you take the second one?
 description: The first is compulsory, the second is your choice. The rules for 2027 in plain words, the main dates, and a simple way to decide.
+author: Ritesh Kumar
 topic: Exam news
 at: 2026-12-28T00:02:00+05:30
 image: /blog/cbse-two-board-exams.jpg

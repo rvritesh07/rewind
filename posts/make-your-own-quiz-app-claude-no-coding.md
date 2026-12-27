@@ -1,6 +1,7 @@
 slug: make-your-own-quiz-app-claude-no-coding
 title: Make your own quiz app with Claude, even if you've never written code
 description: Describe the app you want and it appears next to the chat. A prompt to copy, ideas for your subject, and when Claude Code is worth paying for.
+author: Ritesh Kumar
 topic: AI for study
 at: 2027-01-12T18:30:00+05:30
 image: /blog/quiz-app-with-claude.jpg
