@@ -32,7 +32,7 @@ html[data-ui="sky"] .big-search:focus-within { border-color: var(--ink-3) }
    menu pill. A hairline under it on every page but home. Phones keep their own layout (quiet.css, under 641px). */
 @media (min-width: 641px) {
   html[data-ui="sky"] .header .wrap { height: 68px; gap: 40px }
-  html[data-ui="sky"] .header .nav { gap: 28px; margin-left: 0 }
+  html[data-ui="sky"] .header .nav { gap: clamp(20px, 2.1vw, 28px); margin-left: 0 }
   html[data-ui="sky"] .header .nav a { position: relative; padding: 6px 0; border-radius: 0; background: none; font: 500 15px var(--f-body); color: var(--ink-2); transition: color .15s ease }
   html[data-ui="sky"] .header .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .15s var(--ease) }
   html[data-ui="sky"] .header .nav a:is(:hover, [aria-current="page"]) { color: var(--ink); background: none }

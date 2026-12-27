@@ -21,6 +21,7 @@ export default async function Header({ cats, lang }: { cats: Category[]; lang: L
       <Link href="/" className="logo" aria-label={`${SITE.name} home`}><Logo /></Link>
       <nav className="nav" aria-label="Categories">
         {cats.map((c) => <Link key={c.id} href={`/papers?category=${c.id}`}>{loc(lang, c.name, c.name_hi)}</Link>)}
+        <Link href="/blog">{lang === "hi" ? "ब्लॉग" : "Blog"}</Link>
       </nav>
       <div className="hd-right"><SavedCount lang={lang} /><UserMenu lang={lang} me={await lastMe()} cats={cats} /></div>
     </div></header>

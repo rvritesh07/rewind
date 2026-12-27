@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import Link from "@/components/Link";
+import Article from "@/components/blog/Article";
+import "@/components/blog/blog.css";
+import BlogCards from "@/components/blog/Cards";
+import Comments from "@/components/blog/Comments";
+import ShareButton from "@/components/ShareButton";
+import { livePost, livePosts } from "@/lib/blog";
+import { commentsOf } from "@/lib/comments";
+import { postDate, postImage, readMins } from "@/lib/blogPost";
+import { ldJson } from "@/lib/ld";
+import { SITE } from "@/lib/site";
+
+// One article (Admin → Blog). Only shown once its time has come.
+export const dynamic = "force-dynamic";
+type P = { params: Promise<{ slug: string }> };
+const load = cache((slug: string) => livePost(slug));
+const GOOGLE_PIC = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//;
+const abs = (p: string) => `${SITE.url}${postImage(p)}`;
+export async function generateMetadata(props: P): Promise<Metadata> {
+  const p = await load((await props.params).slug).catch(() => null); if (!p) return { title: "Not found", robots: { index: false } };
+  const images = [{ url: abs(p.image), width: 1200, height: 675, alt: p.alt }];
+  return { title: p.title, description: p.description, authors: [{ name: p.author }], alternates: { canonical: `/blog/${p.slug}` },
+    openGraph: { siteName: SITE.name, locale: "en_IN", type: "article", title: p.title, description: p.description, publishedTime: p.publish_at, authors: [p.author], images }, twitter: { card: "summary_large_image", images: [images[0].url] } };
+}
+export default async function BlogPost(props: P) {
+  const p = await load((await props.params).slug); if (!p) notFound(); // a failed read shows the site's error page, never "not found"
+  const [latest, said] = await Promise.all([livePosts(4).catch(() => []), commentsOf(p.slug).catch(() => [])]);
+  const more = latest.filter((x) => x.slug !== p.slug).slice(0, 3);
+  const url = `${SITE.url}/blog/${p.slug}`; const updated = p.updated_at > p.publish_at ? p.updated_at : p.publish_at;
+  const org = { "@type": "Organization", name: SITE.name, url: SITE.url };
+  return (
+    <main className="wrap rw-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ "@type": "BlogPosting", headline: p.title, description: p.description, image: abs(p.image), datePublished: p.publish_at, dateModified: updated, mainEntityOfPage: url, author: { "@type": "Person", name: p.author }, publisher: org, commentCount: said.length }) }} />
+      <article className="bl-art">
+        <header>
+          <span className="bl-crumb"><Link href="/blog">Blog</Link> · {p.topic}</span>
+          <h1>{p.title}</h1><p>{p.description}</p>
+          <div className="bl-by"><span className="bl-face" aria-hidden="true">{p.author.trim()[0]?.toUpperCase()}{p.photo && GOOGLE_PIC.test(p.photo) && <img src={p.photo} alt="" width={44} height={44} referrerPolicy="no-referrer" />}</span>
+            <span><b>{p.author}</b><span className="bl-meta">{postDate(p.publish_at)}{postDate(updated) !== postDate(p.publish_at) ? ` · Updated ${postDate(updated)}` : ""} · {readMins(p.body)} min read</span></span></div>
+        </header>
+        <img className="bl-hero" src={postImage(p.image)} alt={p.alt} width={1200} height={675} fetchPriority="high" />
+        <Article text={p.body} />
+        <footer className="bl-end"><p>Researched and written with AI help, with facts checked against the sources above.{p.image.startsWith("/blog/") ? " The cover photo is made with AI; logos belong to their owners." : ""} Spotted a mistake? <Link href="/contact">Tell us</Link>.</p>
+          <ShareButton className="rw-btn line" data={{ title: p.title, text: p.title, url, wa: `*${p.title}*\n${url}` }}>Share</ShareButton></footer>
+      </article>
+      <Comments key={p.slug} slug={p.slug} first={said} />
+      {more.length > 0 && <section className="bl-more"><h2>More to read</h2><BlogCards list={more} /></section>}
+    </main>
+  );
+}

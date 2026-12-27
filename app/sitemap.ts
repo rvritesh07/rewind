@@ -4,6 +4,7 @@ import { SITE } from "@/lib/site";
 import { listPaths } from "@/lib/listPath";
 import type { Facet } from "@/lib/types";
 import { listGuides } from "@/lib/guides";
+import { livePosts } from "@/lib/blog";
 
 export const revalidate = 3600;
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ const P = (facets: Facet[]) => listPaths(facets);
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // every paper with the date it was added (so search engines see what's new); kept an hour, ~one read per paper an hour
   // (fine on the Workers Paid plan). The cached paper list (no dates) only if that read fails.
-  const [dated, facets, guides] = await Promise.all([getAllIds(), getFacets(), listGuides(1000).catch(() => [])]);
+  const [dated, facets, guides, posts] = await Promise.all([getAllIds(), getFacets(), listGuides(1000).catch(() => []), livePosts(1000).catch(() => [])]);
   const ids: { id: string; created_at?: string }[] = dated.length ? dated : ((await getIndexIds()) || []).map((id) => ({ id }));
   // every board, every class/course and every subject with two papers or more: a subject's list with one paper only repeats
   // that paper's page, and 8,490 of those kept Google from the papers themselves (they still work, and stay linked)
@@ -26,6 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE.url, changeFrequency: "daily", priority: 1 },
     { url: `${SITE.url}/papers`, changeFrequency: "daily", priority: 0.9 },
+    ...(posts.length ? [{ url: `${SITE.url}/blog`, changeFrequency: "weekly" as const, priority: 0.8 }] : []),
+    ...posts.map((p) => ({ url: `${SITE.url}/blog/${p.slug}`, lastModified: p.publish_at, priority: 0.8 })),
     ...(guides.length ? [{ url: `${SITE.url}/guides`, changeFrequency: "weekly" as const, priority: 0.7 }] : []),
     ...guides.map((g) => ({ url: `${SITE.url}/guides/${g.slug}`, ...(g.published_at ? { lastModified: g.published_at } : {}), priority: 0.8 })),
     { url: `${SITE.url}/leaderboard`, changeFrequency: "daily", priority: 0.5 },
