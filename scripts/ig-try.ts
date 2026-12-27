@@ -19,9 +19,14 @@ const CHATS: Record<string, (string[] | string)[]> = { // one entry per turn: a 
   "devanagari": ["क्या झारखंड बोर्ड 10वीं गणित के पेपर मिलेंगे?"],
   "low": ["kal exam h kuch nhi aata, jeene ka mann nhi krta ab"],
   "spam": ["Get 10k followers in 24 hours!! DM now"],
+  "hello": ["Hii", "BBA ke notes milenge?"],
+  "english, not there": ["Do you have NEET 2023 question paper?", "ok, please add it. When will it come?"],
+  "voice note": ["(voice note) bhaiya ignou bca c plus plus ka paper chahiye tha december wala"],
+  "sarcasm": ["acha matlab sab kuch hai tumhare paas bas mera wala chhod ke 🙂"],
+  "how": ["kaise use karna hai ye", "app hai kya iska"],
   "free?": ["ye sach me free hai ya baad me paise mangoge", "answers bhi milte hain kya sath me?"],
 };
-const PUBLIC: [string, string][] = [["10 PYQ tips to score 90+", "@rewindpyq Paper to idhr miljayenge haina 😉"], ["CUET season be like 😭", "@rewindpyq bhai cbse 12 economics ke paper hai?"], ["Rewind: every paper in one place", "wow another pyq site, just what we needed 🙄"]];
+const PUBLIC: [string, string, "comment" | "mention"][] = [["10 PYQ tips to score 90+", "@rewindpyq Paper to idhr miljayenge haina 😉", "mention"], ["CUET season be like 😭", "@rewindpyq bhai cbse 12 economics ke paper hai?", "mention"], ["Rewind: every paper in one place", "cbse 12 economics ke paper hai?", "comment"], ["Rewind: every paper in one place", "wow another pyq site, just what we needed 🙄", "comment"]];
 
 const M = "@cf/deepseek-ai/deepseek-v4.1-flash-1214"; let calls = 0;
 async function say(system: string, user: string) {
@@ -44,7 +49,7 @@ async function main() {
       fresh.forEach((text) => chat.push({ us: false, text })); if (o?.reply) chat.push({ us: true, text: o.reply });
     }
   }
-  for (const [post, text] of PUBLIC) { console.log(`\n=== comment under "${post}"\nThey: ${text}`); const o = await think(logged, all, [], [text], { open: true, post }); console.log(`Rewind: ${o ? `${o.reply}${o.dm ? `   [DM: ${o.dm}]` : ""}` : "NOTHING USABLE"}`); }
+  for (const [post, text, open] of PUBLIC) { console.log(`\n=== ${open} under "${post}"\nThey: ${text}`); const o = await think(logged, all, [], [text], { open, post }); console.log(`Rewind: ${o ? `${o.reply}${o.dm ? `   [DM: ${o.dm}]` : ""}` : "NOTHING USABLE"}`); }
   console.log(`\n${calls} model calls`);
 }
 main().catch((e) => { console.error(e); process.exit(1); });
