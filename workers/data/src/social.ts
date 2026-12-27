@@ -1,4 +1,4 @@
-// Rewind's Instagram posts (made by scripts/social/post.mjs, daily from .github/workflows/social.yml):
+// Rewind's Instagram posts (handed over by scripts/social/send.mjs, daily from .github/workflows/social.yml):
 //   POST /social/upload  {id, image (base64 JPEG), images? (a carousel: 2–10, the first = image), caption, publish_at}
 //                        an id starting "story-" goes out as a story (1080 × 1920; Instagram shows no caption on one)
 //                        (x-sync-key) → kept in R2 (social/<id>.jpg, then social/<id>-2.jpg …) and
@@ -42,11 +42,6 @@ export async function socialRoute(req: Request, env: SocialEnv, url: URL): Promi
     if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
     await env.DB.prepare(TABLE).run();
     return json({ posts: (await env.DB.prepare("SELECT id, status, publish_at, error FROM social_posts ORDER BY created_at DESC LIMIT 60").all()).results || [] });
-  }
-  if (url.pathname === "/social/stats" && req.method === "GET") { // live numbers for the posts' text
-    // shortcut: counts the papers table (~12k reads), fine once a day from the post job; a stored count if it's ever hot
-    const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM papers WHERE published").first<{ n: number }>();
-    return json({ papers: r?.n || 0 });
   }
   if (url.pathname === "/social/upload" && req.method === "POST") {
     if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
