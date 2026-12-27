@@ -1,0 +1,21 @@
+name: Add articles
+# Written articles (posts/*.md on the preview branch) go into Admin → Blog with their day (scripts/add-posts.ts); never overwrites one.
+on: { push: { branches: [preview], paths: ["posts/**"] } }
+permissions: { contents: write }
+concurrency: { group: add-posts, cancel-in-progress: false }
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsx --conditions=react-server scripts/add-posts.ts 2>&1 | tee /tmp/log.txt
+      - name: Report to the posts-out branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan posts-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin posts-out

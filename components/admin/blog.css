@@ -1,0 +1,12 @@
+/* Admin → Blog: rows by status, and one article open in the same box Emails uses (emails.css .em-box) */
+.ab { display: grid; gap: 22px; justify-items: start; max-width: 860px } .ab > * { width: 100% } .ab > .btn { width: auto }
+html[data-ui] .adm .ab h2 { margin: 0 0 8px; font: 600 16px var(--f-body); color: var(--ink) } .ab h2 span { margin-left: 4px; font-weight: 500; color: var(--ink-3) }
+.ab ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface) } .ab section li + li { border-top: 1px solid var(--line) }
+.ab section button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer } .ab section button:hover { background: var(--raised) } .ab section button:focus-visible { outline: 3px solid var(--sun); outline-offset: -3px }
+.ab section :is(img, i) { flex: none; width: 96px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 9px; background: var(--surface-2) }
+.ab section button > span { min-width: 0; display: grid; gap: 3px } .ab section b { font: 600 15px/1.35 var(--f-body) } .ab section small { font-size: 13px; color: var(--ink-3) }
+.ab-box { width: min(760px, 100vw) } .ab-read { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 32px }
+.ab-read .bl-art ul { border: 0; border-radius: 0; background: none; overflow: visible; list-style: disc; padding-left: 1.3em } .ab-read h1 { font-size: 1.7rem } html[data-ui] .adm .ab-read .bl-text h2 { margin: 1.7em 0 .5em; font: 650 1.35em/1.25 var(--f-body) }
+.ab .em-acts .btn { text-decoration: none } .ab-body { line-height: 1.55 } html[data-ui] .adm .ab .em-form textarea.ab-body { resize: vertical }
+@media (max-width: 899px) { .ab-side { display: none } .ab .em-form { flex: 1; border-top: 0 } }
+@media (min-width: 900px) { .em-box.ab-box:has(.em-make.form) { width: min(1240px, 96vw) } }
