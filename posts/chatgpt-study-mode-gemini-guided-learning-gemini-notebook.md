@@ -3,12 +3,12 @@ title: ChatGPT, Gemini or Gemini Notebook: which one should you study with?
 description: Two of them teach you step by step. One works from your own notes. How to turn each on, what it's good for, and prompts you can copy.
 topic: AI for study
 at: 2026-12-28T00:03:00+05:30
-image: /blog/ai-study-modes.jpg
-alt: Three cards on a desk: a chat bubble with a question mark, a set of steps, and a notebook with a tab
+image: /blog/chatgpt-gemini-notebook.jpg
+alt: A college student writes notes beside his laptop in a library, with the ChatGPT, Gemini and Gemini Notebook logos
 ---
-Ask an AI a question from your textbook and it will hand you a finished answer. You copy it, feel good, and remember nothing on exam day.
+Ask an AI a question from your textbook and it will hand you a finished answer. You copy it down, and by exam day it's gone.
 
-The AI companies know this. ChatGPT and Gemini now have a mode that teaches instead of answering, and Google has a separate tool that works from your own notes. Most students never switch them on. Here is what each one does, and when to use it.
+ChatGPT and Gemini now have a mode that teaches you the steps before it gives an answer. Google also has a separate tool that works from your own notes. They're easy to miss, because you have to switch them on.
 
 ## Which one, for what
 
@@ -27,7 +27,7 @@ The AI companies know this. ChatGPT and Gemini now have a mode that teaches inst
 
 **Cost:** it's on the free plan, with the same message limits as normal chat.
 
-**Watch out:** nothing stops you from leaving Study mode and asking for the answer. That part is up to you.
+**Watch out:** nothing stops you from leaving Study mode and just asking for the answer.
 
 ## Gemini: Guided Learning
 
@@ -37,11 +37,11 @@ The AI companies know this. ChatGPT and Gemini now have a mode that teaches inst
 
 ## Gemini Notebook, which you may know as NotebookLM
 
-This one is different. You give it your material first: class notes, a chapter PDF, slides, a YouTube lecture with captions. Then it answers from those sources and shows a citation you can open to see the original line.
+Google renamed it in July 2026. You give it your material first: class notes, a chapter PDF, slides, a YouTube lecture with captions. Then it answers from those sources and shows a citation you can open to see the original line.
 
 From the same notes it can make flashcards, quizzes, a study guide, a mind map or an audio discussion. The free plan allows 100 notebooks with up to 50 sources in each, which is more than a full year of subjects.
 
-**Use it when what your teacher taught matters more than what the internet says.** That's most school and university exams.
+Use it when what your teacher taught matters more than what the internet says, which is most school and university exams.
 
 ## Prompts worth copying
 
@@ -63,28 +63,29 @@ To practise written answers:
 Here is a 5-mark question and my answer. Don't rewrite it. Tell me which points are missing and which sentences add nothing.
 ```
 
-The third one is the most useful and the least used. You did the writing, so you are the one who improves.
+If you try only one, try the third. You do the writing, so you get the practice.
 
 ## A 40-minute session that works
 
-1. **10 minutes:** read the topic in your textbook. Yes, before the AI.
-2. **15 minutes:** use Study mode or Guided Learning on the one part you didn't follow.
-3. **10 minutes:** close everything and write the idea from memory on paper.
-4. **5 minutes:** check it against the book and mark what you missed.
+1. 10 minutes: read the topic in your textbook. Yes, before the AI.
+2. 15 minutes: use Study mode or Guided Learning on the one part you didn't follow.
+3. 10 minutes: close everything and write the idea from memory on paper.
+4. 5 minutes: check it against the book and mark what you missed.
 
-Step 3 is where the learning happens. If you skip it, you've had a pleasant chat.
+Don't skip step 3. Writing it from memory is the part that helps you remember.
 
 ## Before you start: age rules
 
-- **ChatGPT:** 13 or older, and you need a parent's permission if you are under 18.
-- **Gemini app:** 13 or older on a personal account.
+- ChatGPT: 13 or older, and you need a parent's permission if you are under 18.
+- Gemini app: 13 or older on a personal account.
 
-And all of them make mistakes. Check dates, formulas and definitions against your book before you write them in an exam.
+All of them make mistakes, so check dates, formulas and definitions against your book before you write them in an exam.
 
 ## Sources
 
 - [OpenAI Help: Study mode](https://help.openai.com/en/articles/11780217-chatgpt-study-mode)
 - [Google Help: Guided Learning](https://support.google.com/gemini/answer/16448384)
 - [Google Help: Gemini Notebook sources and limits](https://support.google.com/gemininotebook/answer/16215270)
+- [NLM Tools: NotebookLM is now Gemini Notebook](https://www.nlmtools.com/blog/notebooklm-is-now-gemini-notebook)
 - [OpenAI: terms of use, minimum age](https://openai.com/policies/row-terms-of-use/)
 - [Google Help: who can use the Gemini app](https://support.google.com/gemini/answer/13278668)

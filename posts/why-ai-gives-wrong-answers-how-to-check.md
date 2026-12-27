@@ -1,12 +1,12 @@
 slug: why-ai-gives-wrong-answers-how-to-check
 title: Why AI gives wrong answers so confidently, and 6 ways to catch them
-description: It isn't lying, it's guessing. What goes wrong inside a chatbot, which subjects are riskiest, and quick checks to do before you write it in an exam.
+description: Chatbots are trained to guess when they don't know. Which answers to doubt, and quick checks to do before one ends up in your exam.
 topic: AI for study
 at: 2026-12-28T00:04:00+05:30
-image: /blog/ai-wrong-answers.jpg
-alt: A chat bubble giving a wrong sum with great confidence, corrected in red pen
+image: /blog/checking-ai-answers.jpg
+alt: A student frowns at her phone while keeping a finger on the same line in her textbook
 ---
-Ask a chatbot the year of a battle and it will tell you. If it doesn't know, it will often tell you anyway, in the same calm voice. For a student that is the dangerous part. A wrong answer that looks unsure is easy to catch. A wrong answer that looks perfect goes straight into your notes.
+Ask a chatbot the year of a battle and it will tell you. If it doesn't know, it will often tell you anyway, in the same calm voice, and the wrong year goes straight into your notes.
 
 ## Why it happens
 
@@ -16,7 +16,7 @@ If you leave a question blank, you get zero. If you guess, you might get lucky. 
 
 OpenAI gives the example of someone's birthday. If the model says "10 September" it has a 1 in 365 chance of being right. If it says "I don't know", it scores zero for sure. Over thousands of questions, the guesser looks better on the scoreboard.
 
-There is a second reason. A chatbot learns patterns in language. Spelling and grammar follow strong patterns, so it rarely gets them wrong. A random fact, like the date of a small treaty, follows no pattern at all. The only thing to do is remember it or make it up.
+There is a second reason. A chatbot learns patterns in language. Spelling and grammar follow strong patterns, so it rarely gets them wrong. A random fact, like the date of a small treaty, follows no pattern at all. The model either remembers it or makes it up.
 
 ## Where to be careful
 
@@ -29,7 +29,7 @@ There is a second reason. A chatbot learns patterns in language. Spelling and gr
 | Big ideas in science | Long calculations with many steps |
 | Topics everyone studies | Your state's syllabus, local history, new laws and schemes |
 
-The pattern is simple. The more specific and less famous the fact, the more likely it is a guess.
+The more specific and less famous the fact, the more likely it is a guess.
 
 ## Six checks that take a minute
 
@@ -39,7 +39,7 @@ The pattern is simple. The more specific and less famous the fact, the more like
 
 **3. Don't lead it.** "Why did the Battle of Plassey happen in 1764?" contains a mistake, and the AI may go along with it. (It was 1757.) Ask "When was the Battle of Plassey?" instead.
 
-**4. Give it room to say no.** Add this line: *If you aren't sure, say so, and tell me which part.* It won't fix everything, but it gives the model a reason to admit doubt.
+**4. Give it room to say no.** Add this line: *If you aren't sure, say so, and tell me which part.* It won't fix everything, but it makes it easier for the model to admit doubt.
 
 **5. For maths, put the answer back in.** If it says x = 4, put 4 into the equation. For physics, check the units. These two habits catch a lot, and they are worth doing with your own answers as well.
 
@@ -47,7 +47,7 @@ The pattern is simple. The more specific and less famous the fact, the more like
 
 ## Use the mistakes
 
-Here is a good way to study with a tool that is sometimes wrong. Ask it for this:
+You can also turn the wrong answers into practice. Ask it for this:
 
 ```
 Write a short paragraph on the French Revolution with three factual mistakes hidden in it. Don't tell me what they are. I'll find them, then you check me.
@@ -59,7 +59,7 @@ Finding the errors makes you search your memory, which is one of the best ways t
 
 Don't upload a photo of a full question paper and copy out the answers as your notes. If two of them are wrong, you won't know which two, and you will revise them again and again until they feel true.
 
-Solve it yourself first. Then use the AI to compare. When your answer and the AI's answer are different, you have found something worth looking up. That is where the tool really earns its place.
+Solve it yourself first. Then use the AI to compare. When your answer and the AI's answer are different, you have found something worth looking up.
 
 ## Quick answers
 

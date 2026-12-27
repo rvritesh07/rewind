@@ -3,10 +3,10 @@ title: NTA's revised 2027 exam calendar: every date, and how it fits around your
 description: JEE Main, CUET PG, UGC NET, CMAT and more. What changed in October, what still has no date, and how many days you get between boards and JEE.
 topic: Exam news
 at: 2026-12-28T00:01:00+05:30
-image: /blog/nta-exam-calendar-2027.jpg
-alt: A desk calendar open at January 2027 with the 20th circled in red
+image: /blog/nta-exam-dates.jpg
+alt: A student in a navy sweater circles a date on a wall calendar, with the National Testing Agency logo beside her
 ---
-On 26 October 2026, the National Testing Agency (NTA) replaced the exam calendar it had put out in September. Many websites still show the old one. These are the dates from NTA's revised PDF, plus the part most lists leave out: what they mean if you also have board exams.
+On 26 October 2026, the National Testing Agency (NTA) replaced the exam calendar it had put out in September. Many websites still show the old one. These are the dates from NTA's revised PDF, and what they mean if you also have board exams.
 
 ## The dates in one table
 
@@ -22,21 +22,21 @@ On 26 October 2026, the National Testing Agency (NTA) replaced the exam calendar
 
 The December exams moved too. UGC NET was set for 14 to 18 and 21 December, and Joint CSIR UGC NET for 19, 22 and 27 December 2026.
 
-NTA prints a line on the calendar that is easy to miss: the dates are tentative and may change. Treat them as a plan, and your admit card as the final word.
+NTA says on the calendar that these dates are tentative and may change. Plan around them, but go by your admit card.
 
 ## Two big exams are missing
 
-**CUET UG 2027 and NEET UG 2027 are not on this calendar.** If a website gives you an exact date for either, ask where it came from. When we checked in late December, NTA's calendar had no date for them.
+CUET UG 2027 and NEET UG 2027 are not on this calendar. If a website gives you an exact date for either, ask where it came from. When we checked in late December, NTA's calendar had no date for them.
 
-That doesn't mean there is nothing to do. Your syllabus, your documents and your practice don't depend on the date. Only your final revision plan does.
+You can carry on without it. Only your last few weeks of revision depend on the date.
 
 ## If you are in Class 12 with CBSE
 
 CBSE's Class 12 papers run from 16 February to 9 April 2027. Put that next to the JEE Main dates and three useful gaps appear.
 
-- **28 January to 16 February: 19 days.** That is the time between the last day of JEE Main Session 1 and Physics, the first big Class 12 science paper. It's enough to switch from multiple choice to written answers, and not enough to learn a new chapter from zero.
-- **27 February to 9 March: 10 days.** This is the gap between Chemistry and Mathematics.
-- **9 March to 2 April: 24 days.** That is from the Maths paper to the start of JEE Main Session 2. It's your longest clear run for JEE after January.
+- 28 January to 16 February, 19 days. That is the time between the last day of JEE Main Session 1 and Physics, the first big Class 12 science paper. It's enough to switch from multiple choice to written answers, and not enough to learn a new chapter from zero.
+- 27 February to 9 March, 10 days. This is the gap between Chemistry and Mathematics.
+- 9 March to 2 April, 24 days. That is from the Maths paper to the start of JEE Main Session 2. It's your longest clear run for JEE after January.
 
 JEE Main Session 2 (2 to 7 April) falls inside the Class 12 exam window. Most science students will have finished their main papers by then, but optional subjects can come late. Open your own date sheet and check your last paper before you relax.
 
@@ -46,7 +46,7 @@ JEE Main Session 2 (2 to 7 April) falls inside the Class 12 exam window. Most sc
 
 **29 January to 15 February:** flip it. Give most of the day to board subjects, starting with Physics because it comes first. Keep JEE alive with one short set of questions a day.
 
-**During the boards:** study only for the next paper. Nothing else pays off as well.
+**During the boards:** study only for the next paper.
 
 **10 March to 1 April:** go back to JEE. Start with the chapters that cost you marks in Session 1, not with the ones you enjoy.
 
@@ -54,10 +54,10 @@ If you scored well in Session 1, you can also choose to spend this last stretch 
 
 ## Four things to check this week
 
-1. **Your name and date of birth.** They should match across your Class 10 certificate, Aadhaar and exam form. Fixing a mismatch takes time.
-2. **Your login.** Make sure you can still open the email address and phone number you used on the form. Admit cards and corrections go there.
-3. **The website.** Use nta.ac.in and the exam's own site, such as jeemain.nta.nic.in. Search results also show look-alike pages.
-4. **The calendar itself.** Look at it again in mid-January. If NTA moves a date, it posts a notice on its home page.
+1. Your name and date of birth. They should match across your Class 10 certificate, Aadhaar and exam form. Fixing a mismatch takes time.
+2. Your login. Make sure you can still open the email address and phone number you used on the form. Admit cards and corrections go there.
+3. The website. Use nta.ac.in and the exam's own site, such as jeemain.nta.nic.in. Search results also show look-alike pages.
+4. The calendar itself. Look at it again in mid-January. If NTA moves a date, it posts a notice on its home page.
 
 ## Quick answers
 

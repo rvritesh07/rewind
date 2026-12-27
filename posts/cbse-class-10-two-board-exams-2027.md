@@ -3,10 +3,10 @@ title: CBSE Class 10 now has two board exams. Should you take the second one?
 description: The first is compulsory, the second is your choice. The rules for 2027 in plain words, the main dates, and a simple way to decide.
 topic: Exam news
 at: 2026-12-28T00:02:00+05:30
-image: /blog/cbse-two-exams.jpg
-alt: Two answer sheets side by side, one marked 71 and the other 84, with the higher mark circled
+image: /blog/cbse-two-board-exams.jpg
+alt: Two Class 10 students in uniform talk over a question paper in a school corridor, with the CBSE logo beside them
 ---
-If you are in Class 10 with CBSE, you can sit your board exam twice in the same year. It sounds like a safety net, and it partly is. But the second exam has rules that can catch you out, so it helps to know them before February.
+If you are in Class 10 with CBSE, you can sit your board exam twice in the same year. The second exam has rules that can catch you out, so it helps to know them before February.
 
 ## The short version
 
@@ -22,19 +22,19 @@ The better of your two scores in a subject is the one that counts. Taking the se
 
 ## Main paper dates for the first exam
 
-- **Mathematics (Standard and Basic):** 17 February
-- **Science:** 22 February
-- **English:** 26 February
-- **Hindi:** 3 March
-- **Social Science:** 8 March
+- Mathematics (Standard and Basic): 17 February
+- Science: 22 February
+- English: 26 February
+- Hindi: 3 March
+- Social Science: 8 March
 
 Papers start at 10:30 am. We took these from two education sites that agree with each other, because the text in CBSE's own PDF can't be searched or copied. Match them with the date sheet from your school before you plan around them.
 
 ## The rule that catches people out
 
-You can't skip the first exam and use the second as your real one. If you miss three or more subjects in the first exam, you are not allowed to sit the second. You go into a category called **Essential Repeat**, and take the main exam the next February.
+You can't skip the first exam and use the second as your real one. If you miss three or more subjects in the first exam, you are not allowed to sit the second. You go into a category called Essential Repeat, and take the main exam the next February.
 
-So "I'll skip February and prepare properly for May" is not a plan. It can cost you a year.
+Skipping February to prepare for May can cost you a year.
 
 ## Which subjects can you improve?
 
@@ -44,7 +44,7 @@ Clearing a compartment this way isn't automatic. In 2026, 1,49,822 students sat 
 
 ## Should you take the second exam?
 
-Go subject by subject, not all three because you can. Ask three questions.
+Decide for each subject separately. Three questions help.
 
 **1. Do you know why you lost the marks?** If you ran out of time, misread a question or left out a chapter you now know, a second try can help. If you prepared well and your score is close to your mock tests, May will probably look the same.
 
@@ -52,11 +52,11 @@ Go subject by subject, not all three because you can. Ask three questions.
 
 **3. What will it cost you?** April and May are when Class 11 begins. Physics, Chemistry, Maths and Accountancy move fast from the first week. Three subjects of revision on top of that is a lot. One is manageable.
 
-> A fair rule: take the second exam in a subject if you can name the reason you lost marks and fix it in four weeks. If you can't name it, put those weeks into Class 11.
+Our suggestion: take the second exam in a subject only if you can say why you lost marks there and fix it in four weeks. If you can't, put those weeks into Class 11.
 
 ## What to do now
 
-**Before February,** prepare as if there is only one exam. The students who gain most from a second chance are the ones who took the first one seriously, because they know exactly which subject to repeat.
+**Before February,** prepare as if there is only one exam. If you've studied every subject properly the first time, it's much easier to see which one is worth repeating.
 
 **Straight after each paper,** write down what went wrong while you remember it: the questions you guessed, and the ones you didn't finish. This five-minute note is what you will use to decide in April.
 

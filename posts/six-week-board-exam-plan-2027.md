@@ -3,12 +3,12 @@ title: Six weeks to boards: a plan that still works if you're behind
 description: CBSE papers start on 16 February. A week-by-week plan built on how memory works, with a version for students who haven't finished the syllabus.
 topic: Study skills
 at: 2027-01-05T18:30:00+05:30
-image: /blog/six-week-plan.jpg
-alt: A six-week wall planner with coloured dots that move further apart each week
+image: /blog/six-weeks-to-boards.jpg
+alt: A student sticks a note onto a large wall planner made of coloured paper
 ---
-CBSE's first papers are on 16 February 2027. If you're reading this on 5 January, that is exactly six weeks. It's enough time to change your result, but not enough to do everything, so the plan has to choose.
+CBSE's first papers are on 16 February 2027. If you're reading this on 5 January, that is exactly six weeks. That's enough time to change your result, but not enough to do everything.
 
-## First, spend one hour being honest
+## First, sort your chapters into A, B and C
 
 Make a list of every chapter in every subject. Next to each one write a letter.
 
@@ -16,7 +16,7 @@ Make a list of every chapter in every subject. Next to each one write a letter.
 - **B:** I've studied it, but I'd make mistakes.
 - **C:** I haven't really done it.
 
-Don't use your feelings for this. Close the book and try to write down the main points. If the page stays empty, it's a C.
+To check, close the book and try to write down the main points. If the page stays empty, it's a C.
 
 Now look at the marks each chapter carries, from your board's marking scheme or your teacher. A big chapter marked B is the most valuable thing on your list. You are close, and there's a lot to gain.
 
@@ -31,17 +31,17 @@ Now look at the marks each chapter carries, from your board's marking scheme or 
 | 5 | 2 to 8 February | Fix what those papers showed you |
 | 6 | 9 to 15 February | Light revision, short tests, normal sleep |
 
-The hard part is the line in week 3. Stopping new chapters three weeks before the exam feels wrong. But a chapter you half-learn in the last week gives you few marks and takes hours from the ones you nearly know.
+Stopping new chapters after week 3 feels wrong. But a chapter you half-learn in the last week gives you few marks and takes hours from the ones you nearly know.
 
 ## Come back to each chapter, with bigger gaps
 
 Studying a chapter once and leaving it is how people "forget everything". Research on memory is clear that several short returns beat one long sitting. So each time you finish a chapter, write three dates next to it:
 
-1. **2 days later:** 15 minutes. Write the main points from memory.
-2. **A week later:** 15 minutes. Answer three or four questions.
-3. **About 3 weeks later:** 10 minutes. Only what you got wrong before.
+1. 2 days later: 15 minutes. Write the main points from memory.
+2. A week later: 15 minutes. Answer three or four questions.
+3. About 3 weeks later: 10 minutes. Only what you got wrong before.
 
-Those gaps are our suggestion and not a law. What matters is that they grow, and that you test yourself each time instead of rereading.
+These gaps are our suggestion. If you change them, keep them growing, and test yourself each time instead of rereading.
 
 ## What a day can look like
 
@@ -59,29 +59,29 @@ That's under five hours. If you can do more with full attention, do more. If you
 
 ## If you're far behind
 
-Suppose most of your list is C. You can still do a lot.
+Suppose most of your list is C.
 
-- **Choose, don't spread.** In each subject, pick the chapters that together carry about 60 to 70 percent of the marks. Learn those well and leave the rest for the end.
-- **Start with chapters that stand alone.** Some need three earlier chapters first. Others you can learn in two days. Do the second kind now.
-- **Learn the paper's shape.** Know how many questions there are, how many marks each carries, and where you get a choice.
-- **Never leave a blank.** A diagram, a formula or the first two steps can earn marks. An empty space can't.
+- In each subject, pick the chapters that together carry about 60 to 70 percent of the marks. Learn those well and leave the rest for the end.
+- Start with chapters that stand alone. Some need three earlier chapters first. Others you can learn in two days. Do the second kind now.
+- Learn the paper's shape. Know how many questions there are, how many marks each carries, and where you get a choice.
+- Never leave a blank. A diagram, a formula or the first two steps can earn marks.
 
 ## The timed papers in week 4
 
-Sit at a table with the phone in another room. Use the full time. Then do the part people skip and spend 30 minutes on *why* you lost marks. There are only four reasons:
+Sit at a table with the phone in another room. Use the full time. Then spend 30 minutes on why you lost marks. Put each lost mark under one of these:
 
 1. I didn't know it.
 2. I knew it but couldn't recall it.
 3. I made a silly mistake.
 4. I ran out of time.
 
-Each one needs a different fix. The first needs study, the second needs more self-testing, the third needs you to check your work, and the fourth needs practice at writing faster. "Study harder" isn't on the list.
+Each one needs a different fix. The first needs study, the second needs more self-testing, the third needs you to check your work, and the fourth needs practice at writing faster.
 
 ## The last week
 
 Don't start anything new. Go through your wrong answers, formulas and diagrams. Sleep at your normal time. Memory settles while you sleep, so giving up sleep to revise is a bad trade.
 
-Keep your admit card, pens and school ID in one place by 14 February. It's a small thing, and it saves you a horrible morning.
+Keep your admit card, pens and school ID in one place by 14 February, so you aren't searching for them on the morning of the paper.
 
 If the pressure gets too heavy, talk to someone at home or at school. You can also call **Tele-MANAS on 14416**. It's the government's free mental health helpline, open day and night.
 

@@ -3,10 +3,10 @@ title: Make your own quiz app with Claude, even if you've never written code
 description: Describe the app you want and it appears next to the chat. A prompt to copy, ideas for your subject, and when Claude Code is worth paying for.
 topic: AI for study
 at: 2027-01-12T18:30:00+05:30
-image: /blog/quiz-app.jpg
-alt: A phone showing a simple quiz question, with a sentence turning into the app beside it
+image: /blog/quiz-app-with-claude.jpg
+alt: Two college friends laugh at a phone beside an open laptop, with the Claude logo
 ---
-Every quiz app has the same problem. Its questions are not from your syllabus. You can now fix that by making your own, and you don't need to know any coding. You describe it in normal words and an AI builds it.
+Most quiz apps ask questions that aren't from your syllabus. You can make your own instead. You describe it in normal words and an AI builds it, so you don't need to know any coding.
 
 This guide uses Claude, made by Anthropic. **You have to be 18 or older to use it**, so this one is mainly for college students. If you're younger, a parent or teacher can build it for you.
 
@@ -19,7 +19,7 @@ This guide uses Claude, made by Anthropic. **You have to be 18 or older to use i
 | Good for | A quiz, a timer, a formula sheet | A real project with many files |
 | Do you need to know coding? | No | It helps |
 
-Start with the first one. For a study tool, that's all you need.
+For a study tool, the first one is all you need.
 
 ## Make the quiz app
 
@@ -49,19 +49,19 @@ Notes:
 
 ## Why building it helps
 
-There's a hidden benefit. To make a good quiz you have to decide what matters in the unit, and to check it you have to go through every point. By the time the app is ready, you've already revised once.
+To make a good quiz you have to decide what matters in the unit, and to check it you have to go through every point. By the time the app is ready, you've already revised once.
 
 After that, use it properly. Don't take it five times in one evening. Take it today, again in two days, and again next week. Testing yourself with gaps in between is one of the methods research rates highest.
 
 ## Ideas for your subject
 
-- **Accountancy:** an app that shows a transaction and asks which account to debit and which to credit.
-- **Chemistry:** a reaction with one part missing.
-- **History:** six events to drag into the right order.
-- **Law:** a short situation, and you pick the section that applies.
-- **Programming:** a few lines of code, and you predict the output.
-- **English:** a sentence with one mistake to find.
-- **Any subject:** a countdown that shows how many days and how many units are left.
+- Accountancy: an app that shows a transaction and asks which account to debit and which to credit.
+- Chemistry: a reaction with one part missing.
+- History: six events to drag into the right order.
+- Law: a short situation, and you pick the section that applies.
+- Programming: a few lines of code, and you predict the output.
+- English: a sentence with one mistake to find.
+- Any subject: a countdown that shows how many days and how many units are left.
 
 ## When Claude Code makes sense
 
@@ -69,7 +69,7 @@ Claude Code works on real projects. You open a folder, tell it what you want, an
 
 If you are doing BCA, B.Tech or MCA, it can be useful for a semester project. Two warnings first.
 
-- **It isn't free.** It comes with Claude's paid plans. The cheapest is 20 dollars a month, or 17 a month if you pay for the year. For a quiz app, that is money wasted.
+- **It isn't free.** It comes with Claude's paid plans. The cheapest is 20 dollars a month, or 17 a month if you pay for the year. You don't need it for a quiz app.
 - **You still have to explain your project.** In the viva they will ask why you wrote a function that way. If the honest answer is "the AI did it", you are in trouble. Ask it to explain each part, and change something yourself to see what breaks.
 
 Read your college's rules on AI as well. If you're allowed to use it, say so in the report.
@@ -82,7 +82,7 @@ Read your college's rules on AI as well. If you're allowed to use it, say so in 
 
 **You hit the free limit:** wait and come back later. Finish one unit at a time and it's rarely a problem.
 
-**The app forgets your score:** saving data is not part of the free plan. Write your score on paper, with the date. It works.
+**The app forgets your score:** saving data is not part of the free plan. Write your score on paper, with the date.
 
 ## Sources
 
