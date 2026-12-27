@@ -38,7 +38,7 @@ export default async function BlogPost(props: P) {
         </header>
         <img className="bl-hero" src={postImage(p.image)} alt={p.alt} width={1200} height={675} fetchPriority="high" />
         <Article text={p.body} />
-        <footer className="bl-end"><p>Researched and written with AI help, with facts checked against the sources above. Spotted a mistake? <Link href="/contact">Tell us</Link>.</p>
+        <footer className="bl-end"><p>Researched and written with AI help, with facts checked against the sources above.{p.image.startsWith("/blog/") ? " The cover photo is made with AI; logos belong to their owners." : ""} Spotted a mistake? <Link href="/contact">Tell us</Link>.</p>
           <ShareButton className="rw-btn line" data={{ title: p.title, text: p.title, url, wa: `*${p.title}*\n${url}` }}>Share</ShareButton></footer>
       </article>
       {more.length > 0 && <section className="bl-more"><h2>More to read</h2><BlogCards list={more} /></section>}

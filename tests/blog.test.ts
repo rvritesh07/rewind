@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cleanPost, isLive, postImage, type Post } from "../lib/blogPost";
 
-const good = { title: "How to revise in a week", description: "A plan for the last seven days before an exam, hour by hour.", body: "word ".repeat(320), image: "/blog/six-week-plan.jpg", alt: "", topic: "Study skills", status: "on", publish_at: "2027-01-05T18:30:00+05:30" };
+const good = { title: "How to revise in a week", description: "A plan for the last seven days before an exam, hour by hour.", body: "word ".repeat(320), image: "/blog/six-weeks-to-boards.jpg", alt: "", topic: "Study skills", status: "on", publish_at: "2027-01-05T18:30:00+05:30" };
 
 test("an article is checked before it can go live; a draft may be unfinished; its address never changes", () => {
   const p = cleanPost(good) as Post; assert.equal(p.slug, "how-to-revise-in-a-week"); assert.equal(p.publish_at, "2027-01-05T13:00:00.000Z");
