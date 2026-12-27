@@ -10,3 +10,5 @@ html[data-ui] .adm .ab h2 { margin: 0 0 8px; font: 600 16px var(--f-body); color
 .ab .em-acts .btn { text-decoration: none } .ab-body { line-height: 1.55 } html[data-ui] .adm .ab .em-form textarea.ab-body { resize: vertical }
 @media (max-width: 899px) { .ab-side { display: none } .ab .em-form { flex: 1; border-top: 0 } }
 @media (min-width: 900px) { .em-box.ab-box:has(.em-make.form) { width: min(1240px, 96vw) } }
+.ab .ab-c { display: grid; gap: 8px; padding: 14px } .ab-c p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere } .ab-c p:first-child { font-size: 13px; color: var(--ink-3); white-space: normal } .ab-c p:first-child b { color: var(--ink) } .ab-c a { color: inherit } .ab-c em { margin-left: 8px; padding: 2px 7px; border-radius: 6px; background: var(--sun); color: #16181D; font: 600 12px var(--f-body) }
+.ab section .ab-c > div { display: flex; gap: 8px } html[data-ui] .adm .ab section .ab-c button { display: inline-flex; width: auto; padding: 0 11px; border: 1px solid var(--line-2) } html[data-ui] .adm .ab section .ab-c .btn-primary { background: var(--ink); color: var(--bg) }

@@ -93,3 +93,6 @@ CREATE TABLE IF NOT EXISTS user_bans (user_id TEXT PRIMARY KEY, until TEXT NOT N
 
 -- Rewind's blog (lib/blog, Admin → Blog). status: on (live once publish_at has passed), draft, gone (deleted, can come back)
 CREATE TABLE IF NOT EXISTS posts (slug TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', image TEXT NOT NULL DEFAULT '', alt TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author TEXT NOT NULL DEFAULT '', author_id TEXT NOT NULL DEFAULT '', publish_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+-- Comments under the articles (lib/comments). status: on, held (being checked), gone (removed, text wiped)
+CREATE TABLE IF NOT EXISTS post_comments (id TEXT PRIMARY KEY, slug TEXT NOT NULL, user_id TEXT NOT NULL, parent TEXT, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'held', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
+CREATE INDEX IF NOT EXISTS post_comments_slug ON post_comments (slug, status, at);

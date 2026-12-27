@@ -5,8 +5,10 @@ import Link from "@/components/Link";
 import Article from "@/components/blog/Article";
 import "@/components/blog/blog.css";
 import BlogCards from "@/components/blog/Cards";
+import Comments from "@/components/blog/Comments";
 import ShareButton from "@/components/ShareButton";
 import { livePost, livePosts } from "@/lib/blog";
+import { commentsOf } from "@/lib/comments";
 import { postDate, postImage, readMins } from "@/lib/blogPost";
 import { ldJson } from "@/lib/ld";
 import { SITE } from "@/lib/site";
@@ -25,12 +27,13 @@ export async function generateMetadata(props: P): Promise<Metadata> {
 }
 export default async function BlogPost(props: P) {
   const p = await load((await props.params).slug); if (!p) notFound(); // a failed read shows the site's error page, never "not found"
-  const more = (await livePosts(4).catch(() => [])).filter((x) => x.slug !== p.slug).slice(0, 3);
+  const [latest, said] = await Promise.all([livePosts(4).catch(() => []), commentsOf(p.slug).catch(() => [])]);
+  const more = latest.filter((x) => x.slug !== p.slug).slice(0, 3);
   const url = `${SITE.url}/blog/${p.slug}`; const updated = p.updated_at > p.publish_at ? p.updated_at : p.publish_at;
   const org = { "@type": "Organization", name: SITE.name, url: SITE.url };
   return (
     <main className="wrap rw-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ "@type": "BlogPosting", headline: p.title, description: p.description, image: abs(p.image), datePublished: p.publish_at, dateModified: updated, mainEntityOfPage: url, author: { "@type": "Person", name: p.author }, publisher: org }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({ "@type": "BlogPosting", headline: p.title, description: p.description, image: abs(p.image), datePublished: p.publish_at, dateModified: updated, mainEntityOfPage: url, author: { "@type": "Person", name: p.author }, publisher: org, commentCount: said.length }) }} />
       <article className="bl-art">
         <header>
           <span className="bl-crumb"><Link href="/blog">Blog</Link> · {p.topic}</span>
@@ -43,6 +46,7 @@ export default async function BlogPost(props: P) {
         <footer className="bl-end"><p>Researched and written with AI help, with facts checked against the sources above.{p.image.startsWith("/blog/") ? " The cover photo is made with AI; logos belong to their owners." : ""} Spotted a mistake? <Link href="/contact">Tell us</Link>.</p>
           <ShareButton className="rw-btn line" data={{ title: p.title, text: p.title, url, wa: `*${p.title}*\n${url}` }}>Share</ShareButton></footer>
       </article>
+      <Comments key={p.slug} slug={p.slug} first={said} />
       {more.length > 0 && <section className="bl-more"><h2>More to read</h2><BlogCards list={more} /></section>}
     </main>
   );

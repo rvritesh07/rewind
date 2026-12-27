@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { client } from "@/lib/authClient";
 import { isLive, postImage, readMins, TOPICS, type Post } from "@/lib/blogPost";
+import type { Comment } from "@/lib/commentRule";
 import Article from "../blog/Article";
 import { fmtDateTime, putPicture } from "./shared";
 import "./emails.css";
@@ -16,14 +17,14 @@ const when = (p: Post) => p.status === "gone" ? "Deleted" : p.status === "draft"
 const local = (iso: string) => { const d = new Date(iso); return new Date(+d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
 
 export default function Blog() {
-  const [token, setToken] = useState(""); const [me, setMe] = useState({ id: "", name: "" }); const [list, setList] = useState<Post[] | null>(null);
+  const [token, setToken] = useState(""); const [me, setMe] = useState({ id: "", name: "" }); const [list, setList] = useState<Post[] | null>(null); const [talk, setTalk] = useState<(Comment & { slug: string; title: string })[]>([]);
   const [open, setOpen] = useState<string | null>(null); // the article on screen, or "new"
   const [edit, setEdit] = useState(false); const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const box = useRef<HTMLDialogElement>(null); const dirty = useRef(false);
   useEffect(() => { client.auth.getSession().then(({ data }) => { const u = data.session?.user; setMe({ id: u?.id || "", name: u?.user_metadata.full_name || "" }); setToken(data.session?.access_token || ""); }); }, []);
   const call = useCallback(async (body?: object) => {
     const r = await fetch("/api/admin/blog", { method: body ? "POST" : "GET", cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); setList(j.list);
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); setList(j.list); setTalk(j.comments || []); dispatchEvent(new Event("rw:inbox"));
   }, [token]);
   useEffect(() => { if (token) call().catch((e) => setNote({ ok: false, text: (e as Error).message })); }, [token, call]);
   useEffect(() => { const d = box.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
@@ -36,6 +37,7 @@ export default function Blog() {
     setBusy(action); setNote(null);
     try { await call({ action, slug: p.slug }); setNote({ ok: true, text: done }); if (action === "delete") setOpen(null); } catch (e) { setNote({ ok: false, text: (e as Error).message }); } finally { setBusy(""); }
   };
+  const comment = async (action: string, id: string) => { setBusy(action); setNote(null); try { await call({ action, id }); } catch (e) { setNote({ ok: false, text: (e as Error).message }); } finally { setBusy(""); } };
   const save = async (post: object, p?: Post) => { await call(p ? { action: "edit", slug: p.slug, post } : { action: "new", post }); dirty.current = false; setNote({ ok: true, text: "Saved." }); if (p) setEdit(false); else setOpen(null); };
   const said = note && <p className={`nf-note em-note ${note.ok ? "ok" : "bad"}`} role="status">{note.text}</p>;
   const groups: [string, Post[]][] = [["Going out", (list || []).filter((p) => p.status === "on" && !isLive(p)).reverse()], ["Drafts", (list || []).filter((p) => p.status === "draft")], ["Live", (list || []).filter((p) => isLive(p))], ["Deleted", (list || []).filter((p) => p.status === "gone")]];
@@ -49,6 +51,9 @@ export default function Blog() {
           <ul>{posts.map((p) => <li key={p.slug}><button type="button" onClick={() => show(p.slug)}>
             {p.image ? <img src={postImage(p.image)} alt="" loading="lazy" /> : <i aria-hidden="true" />}
             <span><b>{p.title}</b><small>{when(p)} · {p.topic}</small></span></button></li>)}</ul></section>))}
+      {talk.length > 0 && <section><h2>Comments <span>{talk.length}</span></h2>
+        <ul>{talk.map((c) => <li key={c.id} className="ab-c"><p><b>{c.name}</b> on <a href={`/blog/${c.slug}#comments`} target="_blank" rel="noreferrer">{c.title}</a> · {fmtDateTime(c.at)}{c.held && <em>Waiting for you</em>}</p><p>{c.body}</p>
+          <div>{c.held && <button type="button" className="btn btn-sm btn-primary" disabled={!!busy} onClick={() => void comment("comment-pass", c.id)}>Show it</button>}<button type="button" className="btn btn-sm btn-danger" disabled={!!busy} onClick={() => { if (window.confirm("Delete this comment and the replies under it?")) void comment("comment-drop", c.id); }}>Delete</button></div></li>)}</ul></section>}
       {list && !list.length && <p className="hint">No articles yet.</p>}
 
       <dialog ref={box} className="em-box ab-box" aria-label={cur?.title || "New article"} onClose={() => setOpen(null)} onCancel={(e) => { if (busy || !leave()) e.preventDefault(); }}>

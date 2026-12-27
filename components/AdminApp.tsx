@@ -91,16 +91,17 @@ export default function AdminApp() {
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, [sb]);
-  const [counts, setCounts] = useState<{ inbox: number; requests: number; split: number }>({ inbox: 0, requests: 0, split: 0 });
+  const [counts, setCounts] = useState<{ inbox: number; requests: number; split: number; held: number }>({ inbox: 0, requests: 0, split: 0, held: 0 });
   useEffect(() => {
     if (!isAdmin) return;
     const count = async () => {
-      const [a, b, c] = await Promise.all([
+      const [a, b, c, d] = await Promise.all([
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
         sb.auth.getSession().then(({ data: s }) => fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).catch(() => ({})),
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "split"),
+        sb.auth.getSession().then(({ data: s }) => fetch("/api/admin/blog?held=1", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).catch(() => ({})),
       ]);
-      setCounts({ inbox: a.count || 0, requests: (b as { count?: number }).count || 0, split: c.count || 0 });
+      setCounts({ inbox: a.count || 0, requests: (b as { count?: number }).count || 0, split: c.count || 0, held: (d as { held?: number }).held || 0 });
     };
     // the badge counts read every waiting row: every 2 minutes, only while the admin tab is on screen (was every 30 s, always)
     let last = 0; const tick = () => { if (document.visibilityState === "visible" && Date.now() - last > 60_000) { last = Date.now(); void count(); } };
@@ -115,7 +116,7 @@ export default function AdminApp() {
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;
   const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
-  const waiting = (k: Tab) => (k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : 0);
+  const waiting = (k: Tab) => (k === "inbox" ? counts.inbox + counts.requests + (allowed(role ?? null, "sources") ? counts.split : 0) : k === "blog" ? counts.held : 0);
   // a plain number, not a red badge: how many things wait in that section
   const badge = (k: Tab) => { const n = waiting(k); return n > 0 ? <span className="an-n" aria-label={`${n} waiting`}>{n > 999 ? "999+" : n.toLocaleString("en-IN")}</span> : null; };
   const who = session.user.email || "";
