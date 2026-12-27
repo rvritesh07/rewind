@@ -12,6 +12,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: A proxy to Workers AI for this job only (wrangler's remote preview; nothing is deployed)
+        run: |
+          mkdir -p /tmp/ai && cd /tmp/ai
+          echo 'export default { async fetch(q, e) { try { const b = await q.json(); return Response.json(await e.AI.run(b.model, b.input)); } catch (x) { return new Response(String(x), { status: 500 }); } } }' > w.js
+          printf 'name = "ig-try"\nmain = "w.js"\ncompatibility_date = "2026-11-01"\n[ai]\nbinding = "AI"\n' > wrangler.toml
+          npm i -g wrangler@4.164.0 >/dev/null 2>&1; (wrangler dev --remote --port 8799 > /tmp/w.log 2>&1 &); sleep 25; tail -8 /tmp/w.log
       - run: node --conditions=react-server --import tsx scripts/ig-try.ts 2>&1 | tee /tmp/log.txt
       - if: always()
         run: |

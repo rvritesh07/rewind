@@ -26,10 +26,10 @@ const PUBLIC: [string, string][] = [["10 PYQ tips to score 90+", "@rewindpyq Pap
 const M = "@cf/deepseek-ai/deepseek-v4.1-flash-1214"; let calls = 0;
 async function say(system: string, user: string) {
   calls++;
-  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/run/${M}`, { method: "POST", headers: { authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: 3000, temperature: 0.7, response_format: { type: "json_object" } }), signal: AbortSignal.timeout(60_000) }).catch((e) => ({ ok: false, status: (e as Error).message, text: async () => "" }) as never as Response);
+  const r = await fetch("http://127.0.0.1:8799", { method: "POST", signal: AbortSignal.timeout(60_000), // the job's own proxy to Workers AI
+    body: JSON.stringify({ model: M, input: { messages: [{ role: "system", content: system }, { role: "user", content: user }], max_tokens: 3000, temperature: 0.7, response_format: { type: "json_object" } } }) }).catch((e) => ({ ok: false, status: (e as Error).message, text: async () => "" }) as never as Response);
   if (!r.ok) { console.log(`   [model: ${r.status} ${(await r.text()).slice(0, 160)}]`); return null; }
-  const t = String(((await r.json()) as { result?: { choices?: { message?: { content?: string } }[] } }).result?.choices?.[0]?.message?.content || "");
+  const t = String(((await r.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content || "");
   try { return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) as Record<string, unknown>; } catch { return null; }
 }
 const logged = async (s: string, u: string) => { const r = await say(s, u); if (r?.look) console.log(`   … looks: ${JSON.stringify(r.look)}`); if (/It can't be sent/.test(u)) console.log(`   … redo: ${u.match(/You wrote: .*/)?.[0].slice(0, 260)}`); return r; };
