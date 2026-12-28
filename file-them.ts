@@ -1,8 +1,9 @@
 // One-time: files the checked UP Board scans in ../files/pdf through the app's own filing code (lib/crawler/run fileOne).
 import { readdirSync, readFileSync } from "node:fs";
 import { coreClient } from "../lib/coreDb";
-import { d1Run } from "../lib/d1";
+import { d1All, d1Run } from "../lib/d1";
 import { extractLinks } from "../lib/crawler/extract";
+import { savePaperFile } from "../lib/paperFiles";
 import { fileOne, loadCatalog, type Item, type RunSummary } from "../lib/crawler/run";
 import type { Source } from "../lib/crawler/types";
 const DIR = "files/pdf/", LIMIT = Number(process.argv[2] || 5000);
@@ -28,6 +29,17 @@ async function main() {
     await worker1(worker);
   }
   console.log(JSON.stringify(sum));
+  // the ones filed before their ad was taken out: same address, clean file; then all of them go live
+  const clean = new Set(readFileSync("files/cleaned.txt", "utf8").split("\n").filter(Boolean)); let swapped = 0, bad = 0;
+  const live = await d1All<{ id: string; file_path: string; file_size: number; source_url: string }>("SELECT id, file_path, file_size, source_url FROM papers WHERE published = 0 AND source_id IN (SELECT id FROM crawl_sources WHERE url LIKE 'https://www.upboardonline.com/%')");
+  for (const r of live) {
+    const f = r.source_url.split("/").pop()!, name = f.replace(".pdf", "");
+    try {
+      if (clean.has(name)) { const b = new Uint8Array(readFileSync(DIR + f)); await savePaperFile(sb, r.file_path.replace(/^r2\//, ""), b); await d1Run("UPDATE papers SET file_size = ? WHERE id = ?", [b.length, r.id]); swapped++; }
+      await d1Run("UPDATE papers SET published = 1 WHERE id = ?", [r.id]);
+    } catch (e) { bad++; console.log(`SWAP FAILED ${name}: ${(e as Error).message}`); }
+  }
+  console.log(`hidden before: ${live.length}, clean file put in: ${swapped}, failed: ${bad}`); if (live.length) sum.published += live.length;
   if (sum.published) await d1Run("INSERT INTO d1_meta (k, v) VALUES ('release', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v", [String(Date.now())]);
 }
 const worker1 = (w: () => Promise<void>) => Promise.all([w(), w(), w(), w()]);
