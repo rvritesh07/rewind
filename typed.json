@@ -2,10 +2,10 @@
 {
 "cls": "Class 12",
 "subject": "Biology",
-"year": 2017,
+"year": 2016,
 "variant": "Main exam",
 "language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/biology-paper-2017",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2016/biology-paper-2016",
 "c": {
 "v": 1,
 "by": "ai",
@@ -18,102 +18,102 @@
 "questions": [
 {
 "n": "1",
-"text": "Cross-pollination in maize plant takes place by means of",
+"text": "Which type of the self-pollination takes place in underground bisexual flowers which never open?",
 "options": [
-"Entomophily",
-"Zoophily",
-"Melacophily",
-"Anemophily"
+"Herkogamy",
+"Homogamy",
+"Cleistogamy",
+"Decliny"
 ]
 },
 {
 "n": "2",
-"text": "Flow of energy in ecosystem is",
+"text": "Which of the following is a diploid structure?",
 "options": [
-"unidirectional",
-"bidirectional",
-"multiple directional",
-"without direction"
+"Egg cell",
+"Synergids",
+"Antipodal cell",
+"Secondary nuclei"
 ]
 },
 {
 "n": "3",
-"text": "The science which deals with the study of fruits is known as",
+"text": "Aril is found in which of the following fruits?",
 "options": [
-"Pomology",
-"Carpelology",
-"Horticulture",
-"None of these"
+"Mango",
+"Apple",
+"Lichi",
+"Pear"
 ]
 },
 {
 "n": "4",
-"text": "Who had coined the term 'Mutation'?",
+"text": "Vivipary is found in",
 "options": [
-"Morgan",
-"Hugo de Vries",
-"Alexander Flemming",
-"Dixon and Jolly"
+"Calotropis",
+"Rhizophora",
+"Water chestnut",
+"Bigonia"
 ]
 },
 {
 "n": "5",
-"text": "The phenomenon in which a single gene controls two or more characters is known as",
+"text": "The two contrasting aspects of the same character used in Mendel's experiment are called",
 "options": [
-"Pleotropism",
-"Atavism",
-"Pseudollelism",
-"Polymorphism"
+"Gene",
+"Phenotype",
+"Genotype",
+"Allelomorph"
 ]
 },
 {
 "n": "6",
-"text": "DNA molecule constructed by joining outside the cell, natural or synthetic segments of DNA molecule is capable of replication in living cell is",
+"text": "Mendel's principle was rediscovered by",
 "options": [
-"Reciprocal DNA",
-"Recombinant DNA",
-"Regenerated DNA",
-"Y-DNA"
+"Hugo de Vries",
+"E. von Tschermak",
+"Correns",
+"all of them"
 ]
 },
 {
 "n": "7",
-"text": "Threatened plants and animals are conserved at special places other than their habitat which is known as",
+"text": "When a red skinned animal is crossed with white skinned animal then Roan coloured animal is produced in F1 generation. This shows",
 "options": [
-"In-situ conservation",
-"Ex-situ conservation",
-"Cryopreservation",
-"None of these"
+"Co-dominance",
+"Complete dominance",
+"Incomplete dominance",
+"Linkage"
 ]
 },
 {
 "n": "8",
-"text": "In the ecosystem herbivores are",
+"text": "Which vitamin is transferred in Golden rice?",
 "options": [
-"Primary consumer",
-"Secondary consumer",
-"Tertiary consumer",
-"Autotrophs"
+"Vitamin A",
+"Vitamin B",
+"Vitamin C",
+"Vitamin D"
 ]
 },
 {
 "n": "9",
-"text": "Which is greenhouse gas?",
+"text": "Source of energy in any ecosystem is",
 "options": [
-"H₂",
-"CH₄",
-"O₂",
-"NH₃"
+"fermentation of sugar",
+"decomposition of plants and animals by bacteria",
+"photosynthesis by plants",
+"sunlight"
 ]
 },
 {
 "n": "10",
-"text": "In genetic engineering, the commonly used vector is",
+"text": "Ti-plasmid is found in",
 "options": [
-"Plastic DNA",
-"Plasmid DNA",
-"Cosmid DNA",
-"Chromatid DNA"
+"Agrobacterium tumifaciens",
+"E.coli",
+"Bacteriophage",
+"none of these"
 ]
 }
 ],
@@ -124,15 +124,15 @@
 "questions": [
 {
 "n": "11",
-"text": "Describe the different types of nucleic acids and write the differences between them."
+"text": "What is emasculation?"
 },
 {
 "n": "12",
-"text": "............... bacteria converts the ammonia into nitrite and ............... bacteria converts the nitrite into nitrate. (Nitrosomonas/Nitrobacter)"
+"text": "Write any two significance of linkage."
 },
 {
 "n": "13",
-"text": "Define extinct and endangered species."
+"text": "In central dogma, RNA is formed from replicated DNA by ............... and protein is synthesized from RNA by ............... . (Hint: transformation, translation, transcription)"
 }
 ]
 },
@@ -141,29 +141,29 @@
 "questions": [
 {
 "n": "14",
-"text": "Fill in the blanks:",
+"text": "Write short notes on the following:",
 "parts": [
 {
 "n": "a",
-"text": "The relationship where one organism is benefitted while the other is neither benefitted nor harmed is referred as ................"
+"text": "Embryosac"
 },
 {
 "n": "b",
-"text": "Association of two species in which both are benefitted is called as ................"
+"text": "Endosperm"
 },
 {
 "n": "c",
-"text": "Aggregation of individuals of specimen is called ................"
+"text": "Parthenocarpic fruit"
 }
 ]
 },
 {
 "n": "15",
-"text": "Write the name of component cells of an embryo sac."
+"text": "What are the differences between a monohybrid and a dihybrid cross?"
 },
 {
 "n": "16",
-"text": "Give a brief account of any three types of Bio-diversity."
+"text": "Match the terms in Column A with suitable terms in Column B.\nColumn A\nI. Central Dogma\nII. DNA\nIII. RNA\nColumn B\n(a) Watson and Crick\n(b) F.H.C. Crick\n(c) AUGC"
 }
 ]
 },
@@ -172,16 +172,16 @@
 "questions": [
 {
 "n": "17",
-"text": "How will you differentiate between complete dominance and incomplete dominance? Explain them with example.",
+"text": "Describe sex-linked inheritance with the help of an example.",
 "alt": {
-"text": "Describe the inheritance pattern of blood groups in human beings."
+"text": "Discuss Mendel's laws of inheritance."
 }
 },
 {
 "n": "18",
-"text": "What is genetically modified plant? How are genetically modified plants useful?",
+"text": "Describe the structure of DNA with the help of diagram.",
 "alt": {
-"text": "What is an ecological pyramid? Describe the pyramid of number of organisms."
+"text": "Define pollination. Give an account of the varied means of cross-pollination in plants."
 }
 }
 ]
@@ -191,102 +191,102 @@
 "questions": [
 {
 "n": "1",
-"text": "Kaziranga National Park is famous for",
+"text": "Which species of the following is unisexual?",
 "options": [
-"Tiger",
-"Musk deer",
-"Elephant",
-"Rhinoceros"
+"Cockroach",
+"Earthworm",
+"Sponge",
+"Tapeworm"
 ]
 },
 {
 "n": "2",
-"text": "Minamata disease is due to pollution of water by",
+"text": "The external fertilization takes place in",
 "options": [
-"Oil",
-"Fluoride",
-"Mercury",
-"Arsenic"
+"Fish",
+"Reptiles",
+"Birds",
+"Mammals"
 ]
 },
 {
 "n": "3",
-"text": "Crossing over takes place during which of the following stages?",
+"text": "When only one pair of contrasting traits are considered in a cross, it is called",
 "options": [
-"Diplotene",
-"Pachytene",
-"Leptotene",
-"Diakinesis"
+"Monohybrid cross",
+"Dihybrid cross",
+"Single cross",
+"Double cross"
 ]
 },
 {
 "n": "4",
-"text": "Which pyramid is always upright?",
+"text": "The chromosomal theory of inheritance was proved doing experiment on fruit fly (Drosophila melanogaster) by",
 "options": [
-"Pyramid of number",
-"Pyramid of biomass",
-"Pyramid of energy",
-"None of these"
+"Mendel",
+"Sutton and Boveri",
+"Thomas Hunt Morgan",
+"Henking"
 ]
 },
 {
 "n": "5",
-"text": "Darwin's theory is based on",
+"text": "Mycorrhiza is a relation between",
 "options": [
-"natural selection",
-"acquired character",
-"mutation",
-"none of these"
+"Higher plant roots and Glomus",
+"Algae and fungi",
+"Protozoan and algae",
+"Leguminous roots and Rhizobium"
 ]
 },
 {
 "n": "6",
-"text": "Which of the following micro-organisms manufactures genetically engineered insulin?",
+"text": "The bacteria which converts milk into curd is",
 "options": [
-"Penicillium",
-"Rhizopus",
-"E.coli",
-"Pseudomonas"
+"lactobacillus",
+"streptococcus",
+"clostridium",
+"spirillium"
 ]
 },
 {
 "n": "7",
-"text": "Which is a greenhouse gas?",
+"text": "PCR cycle completes into",
 "options": [
-"H₂ (hydrogen)",
-"O₂ (oxygen)",
-"NH₃ (ammonia)",
-"CH₄ (methane)"
+"denaturation",
+"annealing",
+"extension",
+"all of these"
 ]
 },
 {
 "n": "8",
-"text": "A cross between hybrid and recessive parent is called",
+"text": "Gene-gun is used to",
 "options": [
-"Back cross",
-"Test cross",
-"Monohybrid cross",
-"Dihybrid cross"
+"cut the plasmid",
+"bind the cut DNA",
+"introduce alien DNA into host cell",
+"purify DNA"
 ]
 },
 {
 "n": "9",
-"text": "Complete linkage is observed in",
+"text": "Bhopal gas tragedy is related to which gas leak?",
 "options": [
-"Drosophila",
-"Snake",
-"Bird",
-"Man"
+"PAN",
+"Smog",
+"Methyl isocyanate",
+"SO₂"
 ]
 },
 {
 "n": "10",
-"text": "Stroma is present in",
+"text": "Which of the following is not a cause of loss of biodiversity?",
 "options": [
-"Testis",
-"Ovary",
-"Uterus",
-"Epididymis"
+"Habitat loss",
+"Over-exploitation",
+"Alien species invasion",
+"Reforestation"
 ]
 }
 ],
@@ -297,15 +297,15 @@
 "questions": [
 {
 "n": "11",
-"text": "What are transgenic animals?"
+"text": "Name chief layers of a human ovum."
 },
 {
 "n": "12",
-"text": "Name two secondary pollutants."
+"text": "Write the main difference of DNA and RNA."
 },
 {
 "n": "13",
-"text": "What is immune system?"
+"text": "What are other bioactive molecules? Name them."
 }
 ],
 "note": "Answer the following questions:"
@@ -315,22 +315,23 @@
 "questions": [
 {
 "n": "14",
-"text": "What is Bio-gas?"
+"text": "What is gene therapy?"
 },
 {
 "n": "15",
-"text": "What is the difference between homologous and analogous organs?"
-},
-{
-"n": "16",
 "text": "Label the diagram given below:",
 "figures": [
 {
-"src": "12_2017_biology-0.webp",
-"w": 600,
-"h": 410
+"src": "12_2016_biology-0.webp",
+"w": 436,
+"h": 173
 }
-]
+],
+"figure": true
+},
+{
+"n": "16",
+"text": "What is acid rain?"
 }
 ],
 "note": "Answer the following questions:"
@@ -340,16 +341,16 @@
 "questions": [
 {
 "n": "17",
-"text": "Match the following from Column A with Column B:\nColumn A\n(a) DNA\n(b) Acid rain\n(c) Producer\n(d) Grosshopper\n(e) Sertoli cell\nColumn B\n(i) Consumer\n(ii) Testis\n(iii) Nucleotide\n(iv) SO₂\n(v) Plant",
+"text": "Discuss the role of FSH and LH in gamete formation.",
 "alt": {
-"text": "What do you mean by a recombinant DNA technique? List various steps involved in this technology."
+"text": "Distinguish between Back cross and Test cross."
 }
 },
 {
 "n": "18",
-"text": "What is bio-magnification? Explain it by giving one example.",
+"text": "Match the following from column A with column B:\nColumn A\n1. Producer\n2. Decomposer\n3. Phytoplankton\n4. DNA\n5. Histones\nColumn B\n(i) Diatoms\n(ii) Plants\n(iii) Micro-organisms\n(iv) Protein\n(v) Nucleotides",
 "alt": {
-"text": "Describe Mendel's law of segregation by giving suitable example."
+"text": "Discuss the biotic components of pond ecosystem."
 }
 }
 ],
@@ -360,18 +361,18 @@
 "meta": {
 "board": "JAC",
 "subject": "Biology",
-"year": 2017
+"year": 2016
 }
 },
-"key": "12_2017_biology"
+"key": "12_2016_biology"
 },
 {
 "cls": "Class 12",
 "subject": "Computer Science",
-"year": 2017,
+"year": 2016,
 "variant": "Main exam",
 "language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/computer-science-paper-2017",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2016/computer-science-paper-2016",
 "c": {
 "v": 1,
 "by": "ai",
@@ -386,162 +387,162 @@
 "parts": [
 {
 "n": "a",
-"text": "While loop checks the condition on",
+"text": "Header files have the file extension",
 "options": [
-"top",
-"bottom",
-"middle",
-"none of these"
+".h",
+".he",
+".hea",
+".head"
 ]
 },
 {
 "n": "b",
-"text": "A keyword is",
+"text": "A row in a relation is called",
 "options": [
-"an identifier",
-"in lower case alphabets",
-"reserved for instructions",
+"Data",
+"Tuple",
+"Domain",
 "none of these"
 ]
 },
 {
 "n": "c",
-"text": "If a class X inherits from class Y, then Y is called .......... of X.",
+"text": "A Token is",
 "options": [
-"Super Class",
-"Sub Class",
-"Abstract Class",
-"none of these"
+"keyword",
+"an identifier",
+"smallest unit of a program",
+"operator"
 ]
 },
 {
 "n": "d",
-"text": "A set of Relational Operators are",
+"text": "The condition on While loop is checked on",
 "options": [
-"+, −, *, /, %",
-">, <, >=, <=, ==, !=",
-"&&, ||, !",
-"? :"
-]
-},
-{
-"n": "e",
-"text": "An inline function is",
-"options": [
-"prefixed with keyword inline",
-"declared and defined inside the class",
-"prefixed with inline on the header and defined outside the class",
+"middle",
+"top",
+"bottom",
 "all of these"
 ]
 },
 {
-"n": "f",
-"text": "Constructors",
+"n": "e",
+"text": "Destructor is a",
 "options": [
-"are special function",
-"have the same name as that of the class",
-"have no return type",
+"member function",
+"overloaded",
+"constructor",
+"none of these"
+]
+},
+{
+"n": "f",
+"text": "Base class is",
+"options": [
+"normal class",
+"derived class",
+"child class",
 "all of these"
 ]
 },
 {
 "n": "g",
-"text": "In protected inheritance, a public data member of the base class will be treated in a derived class as",
+"text": "In Private inheritance, a protected data member of the base class will be treated in a derived class as",
 "options": [
 "public",
-"private",
 "protected",
+"private",
 "none of these"
 ]
 },
 {
 "n": "h",
-"text": "In a queue, insertion is done at",
+"text": "Binary Search uses",
 "options": [
-"Rear",
-"Front",
-"both (i) and (ii)",
-"none of these"
+"Divide & conquer method",
+"Back tracking approach",
+"Heuristic search",
+"Greedy approach"
 ]
 },
 {
 "n": "i",
-"text": "FIFO means",
+"text": "A linked list is a collection of data elements, called",
 "options": [
-"First In First Out",
-"Fast In First Out",
-"Fast In Fast Out",
-"none of these"
+"Array",
+"Pointer",
+"Nodes",
+"all of these"
 ]
 },
 {
 "n": "j",
-"text": "Arranging elements of an array in specific order is called",
+"text": "The elements are inserted in a queue from the end called",
 "options": [
-"Arrays",
-"Records",
-"Pointers",
-"none of these"
+"Top",
+"Middle",
+"Front",
+"Rear"
 ]
 },
 {
 "n": "k",
-"text": "Number of tuples in a relation is called",
+"text": "Attribute in a relation is called",
 "options": [
-"Degree",
-"Cardinality",
-"Attribute",
+"Record",
+"Column",
+"Tuple",
 "None of these"
 ]
 },
 {
 "n": "l",
-"text": "The duplication of data is known as",
+"text": "Normalization is used to reduce",
 "options": [
-"data redundancy",
-"data inconsistency",
-"data security",
+"Data redundancy",
+"Data inconsistency",
+"Data security",
 "none of these"
 ]
 },
 {
 "n": "m",
-"text": "How many gates would be required to implement the following Boolean expression after simplification?\nXY + X(X + Z) + Y(X + Z)",
+"text": "Identity law states that",
 "options": [
-"1",
-"2",
-"4",
-"5"
+"X + X̅ = 1",
+"0 + X = X",
+"X + X = X",
+"X.X = X"
 ]
 },
 {
 "n": "n",
-"text": "The solution of X.(X + Y) is equal to",
+"text": "The solution of X + XY is equal to",
 "options": [
 "X",
 "X̅",
 "X + Y",
-"none of these"
+"None of these"
 ]
 },
 {
 "n": "o",
-"text": "Which of the following layers is not in OSI model?",
+"text": "A small file that a web server can store on your machine is",
 "options": [
-"Physical layer",
-"Internet layer",
-"Network layer",
-"Transport layer"
+"Hacker",
+"Cracker",
+"Firewall",
+"Cookies"
 ]
 },
 {
 "n": "p",
-"text": "Web Browser is/are",
+"text": "Network device(s) is/are",
 "options": [
-"Google Chrome",
-"Firefox",
-"Internet Explorer",
-"All of these"
+"Ethernet Card",
+"hub",
+"Router",
+"all of these"
 ]
 }
 ]
@@ -553,67 +554,49 @@
 "questions": [
 {
 "n": "2",
-"text": "Differentiate between data hiding and Encapsulation."
+"text": "How are abstraction and encapsulation interrelated?"
 },
 {
 "n": "3",
-"text": "What will be the sizes of following constants: '\\a', \"A\\a\" and \"JAC-2017\\a\"?"
+"text": "Write the names of header files to which the following belong:",
+"parts": [
+{
+"n": "a",
+"text": "clrscr( )"
+},
+{
+"n": "b",
+"text": "gets( )"
+}
+]
 },
 {
 "n": "4",
-"text": "Evaluate the following C++ expressions where a, b, c are integers and d, f are floating point numbers. The values are a = 4, b = 4 and d = 1.5.",
-"parts": [
-{
-"n": "a",
-"text": "c = a++ + ++b * ++d"
-},
-{
-"n": "b",
-"text": "f = ++b * b++ − ++a"
-}
-]
+"text": "What is structure? Give suitable example."
 },
 {
 "n": "5",
-"text": "What data types would you use to represent the following items?",
-"parts": [
-{
-"n": "a",
-"text": "The registration letter of a car"
-},
-{
-"n": "b",
-"text": "The population of a city"
-},
-{
-"n": "c",
-"text": "The average marks in a class"
-},
-{
-"n": "d",
-"text": "The number of students in the class"
-}
-]
+"text": "What is the difference between constructor function and Normal function?"
 },
 {
 "n": "6",
-"text": "Describe the similarities and differences between queues and stacks."
+"text": "What is Queue? In a queue, what is the purpose of Front & Rear?"
 },
 {
 "n": "7",
-"text": "Write an algorithm to search for an ITEM in linked list L."
+"text": "What do you mean by Linked list?"
 },
 {
 "n": "8",
-"text": "Define second and third normal forms."
+"text": "Define Primary key & Candidate key."
 },
 {
 "n": "9",
-"text": "Prepare a truth table for XY + YZ̅ + X̅Z̅."
+"text": "Prepare a truth table for NOT (A + B)."
 },
 {
 "n": "10",
-"text": "What is a modem? What is its function?"
+"text": "What is Networking? Write the advantage of Networking."
 }
 ]
 },
@@ -622,79 +605,75 @@
 "questions": [
 {
 "n": "11",
-"text": "What is polymorphism? Give an example to show its implementation in C++."
+"text": "What is the difference between object oriented programming and procedural programming?"
 },
 {
 "n": "12",
-"text": "Write the output of the following program:\n#include <iostream.h>\n#include <conio.h>\nvoid main( )\n{\nclrscr( );\nint r;\nfor (int i = 1; i < 5; i++)\n{\nr = pow(i, i);\ncout << \"\\n\" << i << \"\\t\" << r;\n}\ngetch( );\n}"
+"text": "What will be the output of the following program:\n#include <iostream.h>\nint area (int s)\n{\nreturn (s*s);\n}\nfloat area (int b, int h)\n{\nreturn (0.5*b*h);\n}\nvoid main( )\n{\ncout << area(5) << endl;\ncout << area(4, 3) << endl;\ncout << area(b, area(3)) << endl;\n}"
 },
 {
 "n": "13",
-"text": "Write a program in C++ to find the sum of following series using constructor and destructor member functions:\nS = x + x³ + x⁵ + ... + up to nth term."
+"text": "Write a program to create a class RESORT in C++ with the following description:\nPrivate Members:\nrno - Room no\nName - Customer name\nCharges - Per day charges\nDays - no. of days stay\nCompute( ) - A function to calculate and return amount as Days * Charges and if the value of Days * Charges is more than 11000 then as 1.02 * Days * Charges.\nPublic Members:\nGetinfo( ) - A function to enter the content rno, name, charges and days\nDispinfo( ) - A function to display rno, name, charges, days and amount. (Amount to be displayed by calling function compute( ))"
 },
 {
 "n": "14",
-"text": "What are the advantages offered by inheritance?"
+"text": "Define Multilevel and multiple inheritance in context of object oriented programming. Give suitable example to illustrate the same."
 },
 {
 "n": "15",
-"text": "An electricity board charges according to following rates:\nFor the first 100 units - Rs. 4 per unit\nFor the next 200 units - Rs. 5 per unit\nBeyond 300 units - Rs. 6 per unit\nAll users are charged meter charge also, which is Rs. 70. Write a program in C++ to read the number of units consumed and print out the charges."
+"text": "Write a program to swap values of two variables using pass by reference method."
 },
 {
 "n": "16",
-"text": "Evaluate the following postfix expression using a stack and show the contents of stack after execution of each operation:\n120, 45, 20, +, 25, 15, −, +, *"
+"text": "Evaluate the postfix operation AB + C * D / if A = 2, B = 3, C = 4 & D = 5 using a stack."
 },
 {
 "n": "17",
-"text": "Transform each of the following expressions to infix form:",
-"parts": [
-{
-"n": "a",
-"text": "+ − A B C"
-},
-{
-"n": "b",
-"text": "+ (A − B) C"
-},
-{
-"n": "c",
-"text": "+ − / A C * D ↑ E F G"
-}
-]
+"text": "What is the difference between static memory allocation and dynamic memory allocation?"
 },
 {
 "n": "18",
-"text": "Write an algorithm for Quick sort procedure."
+"text": "Explain sorting along with two popular sort techniques."
 },
 {
 "n": "19",
-"text": "Write SQL commands for (a) to (d) on the basis of STUDENT relation given below:\nSl. No. | Name | Age | Department | Date of adm. | Charges | Sex\n1 | Amit | 22 | Computer | 10/01/98 | 320 | M\n2 | Neha | 23 | History | 24/03/99 | 400 | F\n3 | Karan | 22 | Hindi | 12/12/97 | 500 | M\n4 | Khushboo | 21 | History | 01/07/99 | 600 | F\n5 | Aman | 22 | Hindi | 05/09/98 | 350 | M\n6 | Vikash | 21 | History | 27/06/99 | 400 | M\n7 | Asit | 23 | Computer | 25/02/98 | 310 | M\n8 | Anubhuti | 23 | Hindi | 31/07/98 | 300 | F",
+"text": "Write SQL commands for the queries (a) to (d) on the basis of Employee relation given below:\nNo. | Name | Salary | Area | Age | Grade | Dept.\n1 | Pankaj Kr. | 40,000 | West | 45 | C | Civil\n2 | Salini | 35,000 | South | 38 | A | Elec\n3 | Sanjay Singh | 60,000 | North | 52 | B | Civil\n4 | Rakesh | 38,000 | North | 29 | B | Civil\n5 | Surya Prasad | 42,000 | East | 35 | A | Comp\n6 | Dinesh Kr. | 29,000 | South | 34 | A | Mech",
 "parts": [
 {
 "n": "a",
-"text": "To show all information about the students of Hindi department."
+"text": "To display the name of all employees who are in the area south."
 },
 {
 "n": "b",
-"text": "To list the names of female students who are in History department."
+"text": "To display name and age of all employees having age > 40."
 },
 {
 "n": "c",
-"text": "To list the names of all students with their date of admission in descending order."
+"text": "To display list of all employees whose salary >= 30,000 & <= 40,000."
 },
 {
 "n": "d",
-"text": "To count the number of students with age > 22."
+"text": "To display the employees names in descending order of age."
 }
 ]
 },
 {
 "n": "20",
-"text": "Obtain a simplified form for the following Boolean Expression using Karnaugh Map:\nF(A, B, C, D) = Σ(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)"
+"text": "State and verify De Morgan's law in Boolean algebra using truth table."
 },
 {
 "n": "21",
-"text": "What are the components required for networking?"
+"text": "Write short notes on the following:",
+"parts": [
+{
+"n": "a",
+"text": "e-mail"
+},
+{
+"n": "b",
+"text": "www"
+}
+]
 }
 ]
 }
@@ -703,27 +682,27 @@
 "meta": {
 "board": "JAC",
 "subject": "Computer Science",
-"year": 2017
+"year": 2016
 }
 },
-"key": "12_2017_cs"
+"key": "12_2016_cs"
 },
 {
 "cls": "Class 12",
 "subject": "Economics",
-"year": 2017,
+"year": 2016,
 "variant": "Main exam",
 "language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/economics-paper-2017",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2016/economics-paper-2016",
 "c": {
 "v": 1,
 "by": "ai",
 "instructions": [
 "All questions in both Groups are compulsory.",
 "Question Nos. 1 to 5 and 17 to 21 are Multiple Choice type Questions carrying 1 mark each.",
-"Question Nos. 6 to 10 and 22 to 26 are short-answer-I type questions carrying 3 marks each. Answer to these questions should not exceed 60 words each.",
-"Question Nos. 11 to 13 and 27 to 29 are also short-answer-II type questions carrying 4 marks each. Answers to these questions should not exceed 70 words each.",
-"Question Nos. 14 to 16 and 30 to 32 are long-answer type questions carrying 6 marks each. Answers of these questions should not exceed 100 words each.",
+"Question Nos. 6 to 10 and 22 to 26 are short-answer-I type questions carrying 3 marks each. Answer to these should not exceed 60 words each.",
+"Question Nos. 11 to 13 and 27 to 29 are also short-answer-II type questions carrying 4 marks each. Answers to these should not exceed 70 words each.",
+"Question Nos. 14 to 16 and 30 to 32 are long-answer type questions carrying 6 marks each. Answers of these should not exceed 100 words each.",
 "Attempt all parts of questions at one place."
 ],
 "sections": [
@@ -732,52 +711,52 @@
 "questions": [
 {
 "n": "1",
-"text": "Which of the following is a source of production?",
+"text": "Which of the following is studied under Micro-economics?",
 "options": [
-"Land",
-"Labour",
-"Capital",
+"Individual family",
+"Individual firm",
+"Individual industry",
 "All of these"
 ]
 },
 {
 "n": "2",
-"text": "The slope of a production possibility curve falls",
+"text": "Meaning of price elasticity of demand is",
 "options": [
-"from left to right",
-"from right to left",
-"from top to bottom",
-"from bottom to top"
+"change in demand due to change in price",
+"change in demand",
+"change in real income",
+"change in price"
 ]
 },
 {
 "n": "3",
-"text": "When TU becomes maximum MU is",
+"text": "Which of the following is a characteristics of utility?",
 "options": [
-"positive",
-"negative",
-"zero",
-"none of these"
+"Utility is a psychological phenomenon",
+"Utility is subjective",
+"Utility is a relative concept",
+"All of these"
 ]
 },
 {
 "n": "4",
-"text": "In perfect competition which of the following remains constant?",
+"text": "Which is the central problem of an economy?",
 "options": [
-"AR",
-"MR",
-"Both AR and MR",
-"None of these"
+"Allocation of resources",
+"Optimum utilisation of resources",
+"Economic development",
+"All of these"
 ]
 },
 {
 "n": "5",
-"text": "How many types of elasticity of demand are there?",
+"text": "What does a monopolist market show?",
 "options": [
-"Three",
-"Five",
-"Six",
-"Seven"
+"Production process",
+"Distribution system",
+"Nature of market",
+"None of these"
 ]
 }
 ],
@@ -790,23 +769,23 @@
 "questions": [
 {
 "n": "6",
-"text": "What is opportunity cost?"
+"text": "What do you mean by Micro-economics?"
 },
 {
 "n": "7",
-"text": "What is marginal utility?"
+"text": "What is average production?"
 },
 {
 "n": "8",
-"text": "Distinguish between 'Desire' and 'Demand'."
+"text": "Distinguish between economic goods and free goods with suitable example."
 },
 {
 "n": "9",
-"text": "Mention the elasticity of demand for following goods:\n(i) Salt  (ii) Diamond  (iii) Milk"
+"text": "What is meant by perfect competition? What are its main characteristics?"
 },
 {
 "n": "10",
-"text": "What is meant by variable cost? Give two examples."
+"text": "Discuss any four factors affecting the demand."
 }
 ],
 "note": "Answer the following questions:",
@@ -818,15 +797,15 @@
 "questions": [
 {
 "n": "11",
-"text": "Explain the relationship between MR and AR. Use diagram."
+"text": "Define Marginal Cost. Explain its relation with average cost."
 },
 {
 "n": "12",
-"text": "Mention one point of difference between increase in supply and extension in supply."
+"text": "What is law of supply? Explain it with illustration & diagram."
 },
 {
 "n": "13",
-"text": "Mention the basic features of market."
+"text": "Explain two points of distinction between monopoly and monopolistic competition."
 }
 ],
 "note": "Answer the following questions:",
@@ -838,17 +817,17 @@
 "questions": [
 {
 "n": "14",
-"text": "Differentiate between market price and normal price."
+"text": "What do you mean by production function? Discuss its main characteristics."
 },
 {
 "n": "15",
-"text": "What do you mean by production cost? Distinguish between Explicit Cost and Implicit Cost."
+"text": "Explain any five factors determining price elasticity of demand."
 },
 {
 "n": "16",
-"text": "Why does Demand Curve slope downward from left to right?",
+"text": "What do you mean by equilibrium price? How is it determined in perfect competition? Explain with diagram.",
 "alt": {
-"text": "Explain the important characteristics of monopoly market."
+"text": "Define market. Explain the four bases on which different markets are defined."
 }
 }
 ],
@@ -861,52 +840,52 @@
 "questions": [
 {
 "n": "17",
-"text": "Reserve Bank of India was established in",
+"text": "Through which method can we withdraw money from Bank?",
 "options": [
-"1947",
-"1935",
-"1937",
-"1950"
-]
-},
-{
-"n": "18",
-"text": "Which one is included in primary sector?",
-"options": [
-"Land",
-"Forest",
-"Mining",
+"Withdrawal form",
+"Cheque",
+"ATM",
 "All of these"
 ]
 },
 {
-"n": "19",
-"text": "Multiplier can be expressed as",
+"n": "18",
+"text": "Direct Tax is",
 "options": [
-"K = ΔS/ΔI",
-"K = ΔY/ΔI",
-"K = I − S",
+"Income tax",
+"Gift Tax",
+"both (a) and (b)",
 "none of these"
 ]
 },
 {
-"n": "20",
-"text": "Which is a component of Budget?",
+"n": "19",
+"text": "The commercial bank",
 "options": [
-"Budget Receipts",
-"Budget Expenditure",
-"Both (a) and (b)",
-"None of these"
+"accepts deposits",
+"advances loan",
+"provides locker facilities",
+"all of these"
+]
+},
+{
+"n": "20",
+"text": "Which sector is included in an economy?",
+"options": [
+"Primary",
+"Secondary",
+"Tertiary",
+"All of these"
 ]
 },
 {
 "n": "21",
-"text": "Which of the following is not included in the calculation of Gross National Product?",
+"text": "Foreign exchange rate is determined by",
 "options": [
-"Purchase and sale of old commodities",
-"Intermediate commodities",
-"Both (a) and (b)",
-"None of these"
+"Government",
+"Bargaining",
+"World Bank",
+"Demand and Supply forces"
 ]
 }
 ],
@@ -919,23 +898,23 @@
 "questions": [
 {
 "n": "22",
-"text": "What is meant by circular flow of National Income?"
+"text": "Define National Income."
 },
 {
 "n": "23",
-"text": "What is transfer payment?"
+"text": "Who supplies money?"
 },
 {
 "n": "24",
-"text": "What is Aggregate Demand?"
+"text": "What do you mean by Macro-economics?"
 },
 {
 "n": "25",
-"text": "What is Fixed Rate of Exchange?"
+"text": "Explain marginal propensity to save with the help of diagram."
 },
 {
 "n": "26",
-"text": "What is Balance of Trade?"
+"text": "Define Inflationary Gap."
 }
 ],
 "note": "Answer the following questions:",
@@ -947,15 +926,15 @@
 "questions": [
 {
 "n": "27",
-"text": "What are meant by Capital Expenditure and Revenue Expenditure? Give an example of each."
+"text": "What is the meaning of Flexible Exchange Rate?"
 },
 {
 "n": "28",
-"text": "State the main functions of central bank."
+"text": "What is government budget? What are the main features of a government budget?"
 },
 {
 "n": "29",
-"text": "What is the difference between Micro-Economics and Macro-Economics?"
+"text": "Explain the functions of a commercial bank."
 }
 ],
 "note": "Answer the following questions:",
@@ -967,17 +946,17 @@
 "questions": [
 {
 "n": "30",
-"text": "Define Investment Multiplier. How is it related with marginal propensity to consume?"
+"text": "Mention the various methods of credit control of central bank."
 },
 {
 "n": "31",
-"text": "Explain the reasons of adverse balance of payment."
+"text": "What is National Income? Discuss the methods of measuring national income."
 },
 {
 "n": "32",
-"text": "What are the difficulties of the barter system? Explain how money has removed these difficulties.",
+"text": "What do you mean by exchange rate? How is it determined?",
 "alt": {
-"text": "What is deficient demand in an economy? What is its impact on production and employment?"
+"text": "Discuss the main features of Keynesian theory of employment."
 }
 }
 ],
@@ -991,303 +970,18 @@
 "meta": {
 "board": "JAC",
 "subject": "Economics",
-"year": 2017
+"year": 2016
 }
 },
-"key": "12_2017_economics"
-},
-{
-"cls": "Class 12",
-"subject": "English Core",
-"year": 2017,
-"variant": "Main exam",
-"language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/english-core-paper-2017",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"This question paper contains 12 (Twelve) questions in 3 (three) Sections.",
-"All the answers must be correctly numbered as in the question paper.",
-"All the parts of a question must be written together.",
-"Strictly adhere to the word limit, if given.",
-"Answers of the questions must be in the contexts of the instructions given therein."
-],
-"sections": [
-{
-"title": "Section - A (Reading Comprehension and Note Making) (20 Marks)",
-"questions": [
-{
-"n": "1",
-"text": "Read the passage carefully and answer the questions that follow:",
-"figures": [
-{
-"src": "12_2017_english-0.webp",
-"w": 544,
-"h": 1067
-},
-{
-"src": "12_2017_english-1.webp",
-"w": 544,
-"h": 62
-}
-],
-"figure": true,
-"parts": [
-{
-"n": "a",
-"text": "How was grandfather?"
-},
-{
-"n": "b",
-"text": "Why was it difficult for grandfather to eat and drink?"
-},
-{
-"n": "c",
-"text": "Why did daughter-in-law scold the grandfather?"
-},
-{
-"n": "d",
-"text": "Why did the young man sit speechless?"
-},
-{
-"n": "e",
-"text": "What should the parents do for children?"
-},
-{
-"n": "f",
-"text": "Find the words from the passage which mean the same as the following: (i) chide (para-2) (ii) to copy (para-3)"
-}
-]
-},
-{
-"n": "2",
-"text": "Read the following passage carefully and answer the questions that follow:",
-"figures": [
-{
-"src": "12_2017_english-2.webp",
-"w": 548,
-"h": 602
-},
-{
-"src": "12_2017_english-3.webp",
-"w": 534,
-"h": 100
-}
-],
-"figure": true,
-"parts": [
-{
-"n": "a",
-"text": "On the basis of your reading of the above passage make a note on it. You may use headings, sub-headings and abbreviations."
-},
-{
-"n": "b",
-"text": "Write a summary of the above passage in about 80 words."
-}
-]
-}
-],
-"marks": 20
-},
-{
-"title": "Section - B (Advanced Writing Skills)",
-"questions": [
-{
-"n": "3",
-"text": "You are the principal of +2 school, Ranchi. Write a notice for the school notice board advising the students to stop chewing tobacco products.",
-"alt": {
-"text": "You have an old car in good condition which you want to sell. Write an advertisement to be published in a newspaper."
-}
-},
-{
-"n": "4",
-"text": "Your school celebrated the Teacher's Day on 5th September. Prepare a report to be sent to a local daily newspaper.",
-"alt": {
-"text": "Write a report on fire accident that you have witnessed."
-}
-},
-{
-"n": "5",
-"text": "You are disturbed by loud music played at night. Write a letter to the Editor of the Times of India expressing your feelings.",
-"alt": {
-"text": "You are the Head boy of St. Paul's College, Ranchi. Write an application to the Principal asking for permission to organise a class picnic."
-}
-},
-{
-"n": "6",
-"text": "Write an article on the performance of Indian team in the Olympic Games, 2016.",
-"alt": {
-"text": "Write an article on 'Price Hike' in about 150-200 words."
-}
-}
-]
-},
-{
-"title": "Section - C (Literature) (45 Marks)",
-"questions": [
-{
-"n": "7",
-"text": "Read the following extract and answer the following questions:",
-"figures": [
-{
-"src": "12_2017_english-4.webp",
-"w": 262,
-"h": 125
-}
-],
-"figure": true,
-"parts": [
-{
-"n": "a",
-"text": "Name the poet and the poem."
-},
-{
-"n": "b",
-"text": "What should fishermen not do?"
-},
-{
-"n": "c",
-"text": "Why do fishermen go to the sea?"
-}
-],
-"alt": {
-"text": "Read the following extract and answer the following questions:",
-"figures": [
-{
-"src": "12_2017_english-5.webp",
-"w": 399,
-"h": 108
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Name the poet."
-},
-{
-"n": "b",
-"text": "What is Aunt Jennifer doing?"
-},
-{
-"n": "c",
-"text": "Why is Aunt Jennifer upset?"
-}
-]
-}
-},
-{
-"n": "8",
-"text": "Answer any three in 35 words each:",
-"parts": [
-{
-"n": "a",
-"text": "What were the things on the wall of the classroom?"
-},
-{
-"n": "b",
-"text": "What according to Pablo Neruda would be an exotic moment?"
-},
-{
-"n": "c",
-"text": "How is a thing of beauty a joy forever?"
-},
-{
-"n": "d",
-"text": "What was on sale on the roadside stand?"
-}
-]
-},
-{
-"n": "9",
-"text": "Answer any five in 35 words each:",
-"parts": [
-{
-"n": "a",
-"text": "Who was M. Hamel? Why was he sad?"
-},
-{
-"n": "b",
-"text": "Which language would replace French in schools? Why?"
-},
-{
-"n": "c",
-"text": "Who was Mukesh? What was his ambition?"
-},
-{
-"n": "d",
-"text": "What is the meaning of Saheb-e-Alam?"
-},
-{
-"n": "e",
-"text": "Who was Danny Casey?"
-},
-{
-"n": "f",
-"text": "How did the crofter earn 30 kroners?"
-}
-]
-},
-{
-"n": "10",
-"text": "Answer the following question in about 100 words: Draw a character sketch of Franz.",
-"alt": {
-"text": "Describe about life in Seemapuri."
-}
-},
-{
-"n": "11",
-"text": "Answer the following question in about 100 words: Draw a character sketch of the Tiger King.",
-"alt": {
-"text": "Why and how did Dr. Sadao help the prisoner of war to escape? Do you find him guilty of harbouring an enemy?"
-}
-},
-{
-"n": "12",
-"text": "Answer any four in about 35 words each:",
-"parts": [
-{
-"n": "a",
-"text": "What does the chief astrologer tell to be the causes of the Maharaja's death?"
-},
-{
-"n": "b",
-"text": "When were India and Antarctica part of the same landmass?"
-},
-{
-"n": "c",
-"text": "Who was Hana and where did Sadao meet her? How were they married?"
-},
-{
-"n": "d",
-"text": "What is wrong with Derry's face? How do people react when they look at it?"
-},
-{
-"n": "e",
-"text": "Describe Jack's style of storytelling."
-}
-]
-}
-],
-"marks": 45
-}
-],
-"lang": "en",
-"meta": {
-"board": "JAC",
-"subject": "English Core",
-"year": 2017
-}
-},
-"key": "12_2017_english"
+"key": "12_2016_economics"
 },
 {
 "cls": "Class 12",
 "subject": "Physics",
-"year": 2017,
+"year": 2016,
 "variant": "Main exam",
 "language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/physics-paper-2017",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2016/physics-paper-2016",
 "c": {
 "v": 1,
 "by": "ai",
@@ -1309,152 +1003,152 @@
 "parts": [
 {
 "n": "i",
-"text": "The unit for electric intensity is",
+"text": "The unit for permittivity of free space (ε₀) is",
 "options": [
-"N m⁻¹",
-"V m⁻¹",
-"dyne cm⁻¹",
-"V m⁻²"
+"C N² m⁻²",
+"C N m⁻¹",
+"C² N⁻¹ m⁻²",
+"C N⁻¹ m⁻²"
 ]
 },
 {
 "n": "ii",
-"text": "An electric dipole of moment p is lying along a uniform electric field E. The work done in rotating the dipole by 90° is",
+"text": "In an electric circuit the algebraic sum of currents meeting at a point is",
 "options": [
-"2pE",
-"pE/2",
-"pE",
-"√2 pE"
+"zero",
+"infinity",
+"positive",
+"negative"
 ]
 },
 {
 "n": "iii",
-"text": "Three capacitors, each of capacitance C are connected in series. Their equivalent capacitance will be",
+"text": "A wire carries a current of 1 μA. If charge on an electron is 1.5 × 10⁻¹⁹ C, then number of electrons flowing per second through the wire is",
 "options": [
-"C/3",
-"3C",
-"3/C",
-"1/(3C)"
+"0.625 × 10¹³",
+"0.625 × 10¹⁹",
+"1.6 × 10⁻¹⁹",
+"1.6 × 10⁻¹³"
 ]
 },
 {
 "n": "iv",
-"text": "As temperature increases, the resistance of a conductor",
+"text": "When an ammeter is shunted, its measuring range",
 "options": [
-"remains unchanged",
-"increases",
 "decreases",
+"increases",
+"remains unchanged",
 "none of these"
 ]
 },
 {
 "n": "v",
-"text": "Two cells of e.m.f. E₁ and E₂ and internal resistances r₁ and r₂ respectively are connected in parallel. Equivalent e.m.f. of the combination is",
+"text": "A magnet of magnetic moment 𝐌 is lying along a uniform magnetic field 𝐁. The work done in rotating the magnet by 90° is",
 "options": [
-"(E₁r₂ + E₂r₁)/(r₁ + r₂)",
-"(E₁r₁ + E₂r₂)/(r₁ + r₂)",
-"(E₁ + E₂)/2",
-"E₁ + E₂"
+"zero",
+"MB/2",
+"MB",
+"2MB"
 ]
 },
 {
 "n": "vi",
-"text": "An electron having charge e and mass m is moving in a uniform electric field 𝐄. Its acceleration will be",
+"text": "The ratio of root-mean-square value and peak value of alternating current is",
 "options": [
-"e²/m",
-"e²𝐄/m",
-"e𝐄/m",
-"m𝐄/e"
+"1/√2",
+"√2",
+"1/2",
+"2√2"
 ]
 },
 {
 "n": "vii",
-"text": "The impedance of L-R circuit is",
+"text": "Speed of electromagnetic wave in free space is",
 "options": [
-"R² + ω²L²",
-"√(R + ωL)",
-"R + ωL",
-"√(R² + ω²L²)"
+"μ₀ε₀",
+"√(μ₀ε₀)",
+"1/√(μ₀ε₀)",
+"1/(μ₀ε₀)"
 ]
 },
 {
 "n": "viii",
-"text": "If φ be the phase difference between alternating current and e.m.f. then the power factor is",
+"text": "When a ray of light passes from one medium to another, which of the following does not change?",
 "options": [
-"tan φ",
-"cos φ",
-"sin φ",
-"cos² φ"
+"Velocity",
+"Frequency",
+"Refractive index",
+"Wavelength"
 ]
 },
 {
 "n": "ix",
-"text": "In a step-up transformer the numbers of turns in the primary and secondary coils are respectively N₁ and N₂, then",
+"text": "Dimensions of Planck constant (h) is",
 "options": [
-"N₁ > N₂",
-"N₁ < N₂",
-"N₁ = N₂",
-"N₁ = 0"
+"MLT⁻¹",
+"ML²T⁻¹",
+"ML²T⁻²",
+"MLT⁻²"
 ]
 },
 {
 "n": "x",
-"text": "Direction of propagation of electromagnetic waves is",
+"text": "Which of the following is not a fundamental particle?",
 "options": [
-"parallel to 𝐄",
-"parallel to 𝐁",
-"parallel to 𝐁 × 𝐄",
-"parallel to 𝐄 × 𝐁"
+"Neutron",
+"Proton",
+"α-particle",
+"Electron"
 ]
 },
 {
 "n": "xi",
-"text": "The length of an astronomical telescope in normal adjustment is",
+"text": "In an atom, electrons can revolve only in those orbits in which its angular momentum is integral multiple of",
 "options": [
-"fₒ − fₑ",
-"fₒ × fₑ",
-"fₒ + fₑ",
-"fₒ/fₑ"
-]
-},
-{
-"n": "xii",
-"text": "Energy of a photon of wavelength λ is",
-"options": [
-"hcλ",
-"hc/λ",
-"hλ/c",
-"h/(cλ)"
-]
-},
-{
-"n": "xiii",
-"text": "β-particles are fast moving",
-"options": [
-"electrons",
-"protons",
-"neutrons",
-"photons"
-]
-},
-{
-"n": "xiv",
-"text": "When a forward bias is applied to a p-n junction, it",
-"options": [
-"raises the potential barrier",
-"reduces the majority carrier current to zero",
-"lowers the potential barrier",
+"h/2π",
+"2πh",
+"2π/h",
 "none of these"
 ]
 },
 {
-"n": "xv",
-"text": "The Boolean expression for NAND gate is",
+"n": "xii",
+"text": "As temperature increases, the resistance of a semiconductor",
+"options": [
+"increases",
+"decreases",
+"remains constant",
+"depends upon the semiconductor"
+]
+},
+{
+"n": "xiii",
+"text": "The Boolean expression for OR gate is",
 "options": [
 "A + B = Y",
-"NOT (A + B) = Y",
 "A.B = Y",
-"NOT (A.B) = Y"
+"NOT (A.B) = Y",
+"A̅ = A"
+]
+},
+{
+"n": "xiv",
+"text": "Radio waves are reflected from",
+"options": [
+"Ionosphere",
+"Stratosphere",
+"Troposphere",
+"Both (b) and (c)"
+]
+},
+{
+"n": "xv",
+"text": "Coaxial cable has a band width of",
+"options": [
+"750 Hz",
+"750 kHz",
+"750 MHz",
+"750 GHz"
 ]
 }
 ]
@@ -1466,35 +1160,35 @@
 "questions": [
 {
 "n": "2",
-"text": "State and explain the principle of quantisation of charge."
+"text": "What are electric field lines? Mention two of its properties."
 },
 {
 "n": "3",
-"text": "Define the terms magnetic permeability and magnetic susceptibility."
+"text": "Define emf of a cell. Mention two differences between emf and terminal potential difference."
 },
 {
 "n": "4",
-"text": "The core of the transformer is laminated. Why?"
+"text": "Define critical angle. Mention the conditions for total internal reflection of light."
 },
 {
 "n": "5",
-"text": "What are electromagnetic waves? Mention two properties of electromagnetic waves."
+"text": "What are microwaves? Mention two of its applications."
 },
 {
 "n": "6",
-"text": "Define limit of resolution and resolving power of an optical instrument."
+"text": "Define coefficient of self induction and coefficient of mutual induction."
 },
 {
 "n": "7",
-"text": "What is nuclear fission? Give an example."
+"text": "What is Rutherford's nuclear model of atom?"
 },
 {
 "n": "8",
-"text": "What is a solar cell? Mention two of its applications."
+"text": "Define mass defect and nuclear binding energy."
 },
 {
 "n": "9",
-"text": "Why are sky waves not used for transmitting TV signals?"
+"text": "Why is the base region of a transistor thin and lightly doped? Explain."
 }
 ],
 "note": "Answer the following questions:",
@@ -1506,35 +1200,35 @@
 "questions": [
 {
 "n": "10",
-"text": "Derive an expression for the energy stored in a charged capacitor."
+"text": "Explain the principle of a potentiometer. Draw the circuit diagram for the comparison of emf of two primary cells using a potentiometer."
 },
 {
 "n": "11",
-"text": "The equation of an alternating current is I = 20 sin 200πt. Calculate frequency, peak value and r.m.s. value of current."
+"text": "Derive an expression for the magnetic dipole moment of orbital electron of an atom."
 },
 {
 "n": "12",
-"text": "When a white ray of light passes through a prism, it is dispersed. Why? Why does violet colour deviate most but red colour deviate least while dispersed by a prism?"
+"text": "A circular coil of wire consisting of 100 turns, each of radius 8.0 cm, carries a current of 0.40 A. What is the magnitude of magnetic field at the centre of the coil?"
 },
 {
 "n": "13",
-"text": "Focal length of a convex lens in air is 20 cm. Find its focal length when immersed in water. Given μ_g = 3/2, μ_w = 4/3."
+"text": "What is polarisation of light? State and explain Brewster's law."
 },
 {
 "n": "14",
-"text": "With reference to photoelectric effect define the terms work function, threshold frequency and stopping potential."
+"text": "In Young's experiment, the slits are 0.03 cm apart and screen is 1.5 m away from the surface of the slits. The distance between the central fringe and the fourth bright fringe is 1 cm. Find the wavelength of light used."
 },
 {
 "n": "15",
-"text": "What is radioactivity? Derive the relation N = N₀e^(−λt), where terms have their usual meanings."
+"text": "What is photoelectric effect? Establish Einstein's equation for photoelectric effect."
 },
 {
 "n": "16",
-"text": "Describe with circuit diagram the working of a p-n junction diode as a full wave rectifier."
+"text": "What is a Zener diode? Explain its action as a voltage regulator."
 },
 {
 "n": "17",
-"text": "What are the essential elements of communication system? Explain briefly with block diagram."
+"text": "What is modulation? Why is modulation needed?"
 }
 ],
 "note": "Answer the following questions:",
@@ -1546,23 +1240,23 @@
 "questions": [
 {
 "n": "18",
-"text": "What is Biot-Savart Law? Derive an expression for magnetic field at a point on the axis of a current carrying circular coil.",
+"text": "Define electric potential. Derive an expression for electric potential at any point due to an electric dipole.",
 "alt": {
-"text": "Describe with principle, the construction and working of cyclotron."
+"text": "State Gauss's theorem in electrostatics. Use this theorem to derive expressions for electric field due to uniformly charged thin spherical shell at a point (i) outside and, (ii) inside the shell."
 }
 },
 {
 "n": "19",
-"text": "Define drift velocity and derive an expression for it. Deduce Ohm's law using the concept of drift velocity.",
+"text": "State Faraday's law of electromagnetic induction. Derive expression for emf induced in a coil rotating uniformly in a uniform magnetic field. Mention the nature of this emf.",
 "alt": {
-"text": "State Kirchhoff's laws for electric circuit. With the help of these laws obtain the condition for balance of a Wheatstone bridge."
+"text": "Derive expression for instantaneous current in a series L-C-R circuit if connected to an alternating emf. Obtain the condition for resonance."
 }
 },
 {
 "n": "20",
-"text": "Draw a labelled diagram to show the formation of image of an object in a compound microscope. Derive an expression for its magnifying power.",
+"text": "For refraction at any spherical surface, establish the relation μ₂/v − μ₁/u = (μ₂ − μ₁)/R; where terms have usual meanings.",
 "alt": {
-"text": "Distinguish between interference and diffraction of light. Explain the diffraction of light by a single slit."
+"text": "State Huygens' principle. Establish the laws of refraction of light using Huygens' principle."
 }
 }
 ],
@@ -1576,9 +1270,9 @@
 "meta": {
 "board": "JAC",
 "subject": "Physics",
-"year": 2017
+"year": 2016
 }
 },
-"key": "12_2017_physics"
+"key": "12_2016_physics"
 }
 ]
