@@ -12,10 +12,11 @@ export const livePosts = (limit = 100) => d1All<PostCard>(`SELECT slug, title, d
 export const livePost = async (slug: string) => (/^[a-z0-9-]{3,90}$/.test(slug) ? d1One<Post>(`SELECT posts.*, (SELECT avatar_url FROM users WHERE id = posts.author_id) photo FROM posts WHERE slug = ? AND ${DUE}`, [slug]) : null);
 
 // post_work: changes to an article readers can already see (or that is on its way out), kept apart until they're put out.
-// post_versions: earlier versions. post_stats: a row a day and one ('all') for ever. post_claps: how many each reader gave.
+// post_versions: earlier versions. post_voice: the article read aloud (scripts/voice.ts makes it). post_stats: a row a day and one ('all') for ever. post_claps: how many each reader gave.
 const MORE = ["CREATE TABLE IF NOT EXISTS post_work (slug TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT NOT NULL, at TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS post_versions (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, at TEXT NOT NULL, by TEXT NOT NULL DEFAULT '', title TEXT NOT NULL, description TEXT NOT NULL, body TEXT NOT NULL)",
-  "CREATE INDEX IF NOT EXISTS post_versions_slug ON post_versions (slug, id)"];
+  "CREATE INDEX IF NOT EXISTS post_versions_slug ON post_versions (slug, id)",
+  "CREATE TABLE IF NOT EXISTS post_voice (slug TEXT PRIMARY KEY, path TEXT NOT NULL, secs INTEGER NOT NULL, hash TEXT NOT NULL, at TEXT NOT NULL)"];
 const COUNTS = ["CREATE TABLE IF NOT EXISTS post_stats (slug TEXT NOT NULL, day TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, reads INTEGER NOT NULL DEFAULT 0, shares INTEGER NOT NULL DEFAULT 0, claps INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (slug, day)) WITHOUT ROWID",
   "CREATE TABLE IF NOT EXISTS post_claps (slug TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (slug, who)) WITHOUT ROWID"];
 const makeCounts = () => d1Batch(COUNTS.map((sql) => ({ sql })));
@@ -99,3 +100,12 @@ export async function clap(slug: string, who: string, n: number): Promise<number
 export const countsOf = async (slug: string): Promise<Counts> => (await d1One<Counts>("SELECT views, reads, shares, claps FROM post_stats WHERE slug = ? AND day = 'all'", [slug]).catch(() => null)) || { views: 0, reads: 0, shares: 0, claps: 0 };
 /** Every article's numbers for the admin: for ever ('all') and each of the last 30 days. */
 export const allCounts = () => d1All<Counts & { slug: string; day: string }>("SELECT slug, day, views, reads, shares, claps FROM post_stats WHERE day = 'all' OR day > date('now', '+330 minutes', '-30 days') ORDER BY day");
+
+// ---- read aloud
+export type Voice = { path: string; secs: number; hash: string; at: string };
+export const voiceOf = (slug: string) => d1One<Voice>("SELECT path, secs, hash, at FROM post_voice WHERE slug = ?", [slug]).catch(() => null); // no recording yet: no Listen button
+/** Articles that are out or have their day, changed since they were last read aloud. */
+export const unread = async () => { await make(); return d1All<Post & { was: string | null }>("SELECT posts.*, v.hash was FROM posts LEFT JOIN post_voice v ON v.slug = posts.slug WHERE posts.status = 'on' AND (v.slug IS NULL OR v.at < posts.updated_at) ORDER BY posts.publish_at LIMIT 12"); };
+export const saveVoice = (slug: string, v: Voice) => d1Run("INSERT INTO post_voice (slug, path, secs, hash, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (slug) DO UPDATE SET path = excluded.path, secs = excluded.secs, hash = excluded.hash, at = excluded.at", [slug, v.path, v.secs, v.hash, v.at]);
+/** The words are the ones already recorded (only the cover or topic changed): nothing to record. */
+export const sameVoice = (slug: string, at: string) => d1Run("UPDATE post_voice SET at = ? WHERE slug = ?", [at, slug]);

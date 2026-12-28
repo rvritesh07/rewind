@@ -21,5 +21,8 @@ test("the board: a draft saves itself, never over someone else's words; changes 
     await B.keepVersion({ ...p, slug: "how-to", body: "one" }, "u1"); await B.keepVersion({ ...p, slug: "how-to", body: "two" }, "u1"); await B.keepVersion({ ...p, slug: "how-to", body: "three" }, "u1", true); assert.deepEqual((await B.versionsOf("how-to")).map((v) => v.body), ["three", "one"]);
     db.exec("DROP TABLE post_stats; DROP TABLE post_claps"); await B.countOne("how-to", "views"); await B.countOne("how-to", "views"); assert.equal(await B.clap("how-to", "a", 3), 3); assert.equal(await B.clap("how-to", "a", 2), 3); assert.equal(await B.clap("how-to", "b", 999), 53);
     assert.deepEqual({ ...(await B.countsOf("how-to")) }, { views: 2, reads: 0, shares: 0, claps: 53 }); assert.equal((await B.allCounts()).length, 2); assert.equal(await B.isOut("how-to"), true); assert.equal(await B.isOut("draft-0a1b2c3d"), false);
+    // read aloud: an article is due until it's recorded, and again once it changes
+    assert.deepEqual((await B.unread()).map((x) => x.slug).sort(), ["how-to", "older"]); const v = { path: "r2/voice/a.mp3", secs: 9, hash: "h", at: (await B.onePost("how-to"))!.updated_at }; await B.saveVoice("how-to", v); assert.deepEqual((await B.unread()).map((x) => x.slug), ["older"]); assert.equal((await B.voiceOf("how-to"))!.secs, 9);
+    await wait(); await B.savePost({ ...p, slug: "how-to", body: "changed" }, false); assert.equal((await B.unread()).find((x) => x.slug === "how-to")!.was, "h");
   } finally { globalThis.fetch = real; }
 });

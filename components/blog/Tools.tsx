@@ -24,7 +24,8 @@ export function Counted({ slug }: { slug: string }) {
   return null;
 }
 
-export default function Tools({ slug, claps, said, data }: { slug: string; claps: number; said: number | null; data: ShareData }) {
+export default function Tools({ slug, claps, said, data, voice }: { slug: string; claps: number; said: number | null; data: ShareData; voice?: Heard }) {
+  const [hear, setHear] = useState(false);
   const [all, setAll] = useState(claps); const [mine, setMine] = useState(0); const [pop, setPop] = useState(0); const t = useRef(0);
   // the bar is on the page twice: a clap on one shows on the other
   useEffect(() => { setMine(kept().n[slug] || 0); const f = (e: Event) => { const [n, a] = (e as CustomEvent<[number, number]>).detail; setMine(n); setAll(a); }; addEventListener("rw-clap", f); return () => removeEventListener("rw-clap", f); }, [slug]);
@@ -34,29 +35,36 @@ export default function Tools({ slug, claps, said, data }: { slug: string; claps
     const k = kept(); k.n[slug] = n; try { localStorage.setItem(KEY, JSON.stringify(k)); } catch { /* private mode */ }
     clearTimeout(t.current); t.current = window.setTimeout(async () => { const r = await send({ slug, what: "claps", n, who: k.id }); const j = r?.ok ? await r.json().catch(() => null) : null; if (j) tell(n, j.claps); }, 700);
   };
-  return (
+  return (<>
     <div className="bl-tools">
       <button type="button" className={mine ? "on" : ""} onClick={clap} aria-label={`Clap for this article. ${all} claps${mine ? `, ${mine} from you` : ""}`}><Svg d={CLAP} /><span>{all.toLocaleString("en-IN")}</span>{pop > 0 && <i key={pop} aria-hidden="true">+{mine}</i>}</button>
       {said !== null && <a href="#comments" aria-label={`${said} comments`}><Svg d="M4 5h16v11H9l-5 4z" /><span>{said}</span></a>}
-      <Listen />
+      {voice && <button type="button" aria-expanded={hear} onClick={() => setHear(!hear)}><Svg d="M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" /><span>Listen</span></button>}
       <span onClickCapture={() => { if (!seen(`rw.s.${slug}`)) void send({ slug, what: "shares" }); }}><ShareButton data={data} label="Share"><Svg d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6" /><span>Share</span></ShareButton></span>
     </div>
-  );
+    {voice && <Player slug={slug} v={voice} open={hear} close={() => setHear(false)} />}
+  </>);
 }
 
-/** Reads the article aloud with the voice the phone or laptop already has. */
-function Listen() {
-  const [on, setOn] = useState<"" | "play" | "pause">(""); const [can, setCan] = useState(false); const id = useRef(0);
-  const stop = useCallback(() => { id.current++; speechSynthesis.cancel(); setOn(""); }, []);
-  useEffect(() => { if (!("speechSynthesis" in window)) return; setCan(true); return () => { id.current++; speechSynthesis.cancel(); }; }, []);
-  if (!can) return null;
-  const play = () => {
-    const parts = [...document.querySelectorAll<HTMLElement>(".bl-art h1, .bl-text > :is(h2, h3, p, blockquote), .bl-text li")].flatMap((e) => (e.innerText.match(/[^.!?।]+[.!?।]*\s*/g) || [])).map((s) => s.trim()).filter(Boolean); // a sentence at a time: Chrome goes quiet in long ones
-    const run = ++id.current; speechSynthesis.cancel(); setOn("play"); const voice = speechSynthesis.getVoices().find((v) => /en[-_]IN/i.test(v.lang));
-    const next = (k: number) => { if (run !== id.current) return; if (k >= parts.length) return setOn(""); const u = new SpeechSynthesisUtterance(parts[k]); u.lang = /[\u0900-\u097F]/.test(parts[k]) ? "hi-IN" : "en-IN"; if (voice && u.lang === "en-IN") u.voice = voice; u.onend = () => next(k + 1); u.onerror = () => { if (run === id.current) setOn(""); }; speechSynthesis.speak(u); };
-    next(0);
-  };
-  return <>
-    <button type="button" onClick={() => { if (!on) play(); else if (on === "play") { speechSynthesis.pause(); setOn("pause"); } else { speechSynthesis.resume(); setOn("play"); } }}><Svg d={on === "play" ? "M9 6v12M15 6v12" : "M8 5.500v13l11-6.500z"} /><span>{on === "play" ? "Pause" : on ? "Carry on" : "Listen"}</span></button>
-    {on && <button type="button" onClick={stop}><Svg d="M7 7h10v10H7z" /><span>Stop</span></button>}</>;
+/** The article read aloud: a recording made ahead (scripts/voice.ts). Nothing is downloaded until it's played. */
+export type Heard = { secs: number; title: string; author: string; picture: string };
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const SPEEDS = [1, 1.25, 1.5, 0.75];
+function Player({ slug, v, open, close }: { slug: string; v: Heard; open: boolean; close: () => void }) {
+  const a = useRef<HTMLAudioElement>(null); const [on, setOn] = useState(false); const [at, setAt] = useState(0); const [long, setLong] = useState(v.secs); const [rate, setRate] = useState(0); const [bad, setBad] = useState(false);
+  const play = useCallback(() => { setBad(false); a.current?.play().catch((e) => { if ((e as Error).name !== "AbortError") setBad(true); }); }, []);
+  useEffect(() => { if (open) play(); else a.current?.pause(); }, [open, play]);
+  useEffect(() => { if (on && "mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: v.title, artist: v.author, album: "Rewind", artwork: [{ src: v.picture, sizes: "1200x675", type: "image/jpeg" }] }); }, [on, v]); // the phone's lock screen
+  const to = (s: number) => { if (a.current) { a.current.currentTime = s; setAt(s); } };
+  return (
+    <div className="bl-play" hidden={!open} role="group" aria-label="Listen to this article">
+      <audio ref={a} src={`/api/blog/voice?slug=${slug}`} preload="none" onPlay={() => setOn(true)} onPause={() => setOn(false)} onEnded={() => to(0)} onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} onLoadedMetadata={(e) => { if (Number.isFinite(e.currentTarget.duration)) setLong(e.currentTarget.duration); e.currentTarget.playbackRate = SPEEDS[rate]; }} onError={() => { setOn(false); setBad(true); }} />
+      <button type="button" className="go" aria-label={on ? "Pause" : "Play"} onClick={() => (on ? a.current?.pause() : play())}><Svg d={on ? "M9 6v12M15 6v12" : "M8 5.500v13l11-6.500z"} /></button>
+      <input type="range" min={0} max={Math.ceil(long)} step={1} value={at} aria-label="Where you are" aria-valuetext={`${clock(at)} of ${clock(long)}`} style={{ "--at": `${(at / long) * 100}%` } as React.CSSProperties} onChange={(e) => to(Number(e.target.value))} />
+      <time>{clock(at)} / {clock(long)}</time>
+      <button type="button" aria-label={`Speed, now ${SPEEDS[rate]} times`} onClick={() => { const n = (rate + 1) % SPEEDS.length; setRate(n); if (a.current) a.current.playbackRate = SPEEDS[n]; }}>{SPEEDS[rate]}×</button>
+      <button type="button" aria-label="Close the player" onClick={close}><Svg d="M6 6l12 12M18 6 6 18" /></button>
+      <small role={bad ? "alert" : undefined}>{bad ? "The recording didn't play. Check your connection and try again." : "Read by an AI voice"}</small>
+    </div>
+  );
 }
