@@ -10,7 +10,7 @@ export type Vocab = { n: number; df: Map<string, number> };
 
 // "Answer the following", "Choose the correct option", "Write short notes on any two": the questions are in its parts
 const LEAD = /\b(answer|attempt|choose|select|tick|fill\s+in|short\s+notes?|state\s+(whether|true)|true\s+(or|\/)\s+false|write\s+notes?|do\s+as\s+directed|multiple\s+choice|very\s+short|any\s+(one|two|three|four|five|six|seven|eight|ten)|each\s+of\s+the\s+following|define\s+the\s+following|explain\s+the\s+following|differentiate|distinguish)\b|उत्तर\s*(दीजिए|दें|लिख)|सही\s+(विकल्प|उत्तर)|रिक्त\s+स्थान|टिप्पणी|किन्हीं|निम्नलिखित\s+(में\s+से\s+किन्हीं|प्रश्नों|वाक्यों)/i;
-const flat = (s: string) => s.replace(/\s+/g, " ").trim();
+const flat = (s: string) => s.replace(/\(?\s*(answer\s+in|in)\s+(about\s+|maximum\s+|not\s+more\s+than\s+)?\d+(\s*(-|–|to)\s*\d+)?\s+words\s*(each)?\s*\)?|\(\s*उत्तर[^()]{0,40}शब्दों\s+में[^()]{0,12}\)/gi, " ").replace(/\s+/g, " ").trim();
 // the marks at the end ("2 + 3 = 5", "[5]", "(2)") and the options when the reader left them in the question
 const tidy = (s: string) => flat(s).replace(/\s*[([]\s*(a|A|1|i|क)\s*[)\]]\s.*[([]\s*(b|B|2|ii|ख)\s*[)\]]\s.*$/, "")
   .replace(/^\s*(q\.?\s*)?\d{1,3}\s*[.)]\s+/i, "").replace(/[\s([]*\d{1,2}(\s*[+×x=]\s*\d{1,2})*\s*(marks?|अंक)?[\s)\]]*$/i, (m, _a, _b, at: number, all: string) => (/[a-zऀ-ॿ:?।.]\s*$/i.test(all.slice(0, at)) && /[+×=[(]|marks?|अंक|^\s+\d$/.test(m) ? "" : m)).trim();
@@ -44,11 +44,11 @@ export function vocab(texts: Iterable<string>): Vocab {
 }
 
 // the box on an answer sheet, the cover of a booklet, a site's footer
-const FORM = /roll\s*(code|no)|reg(istration)?\.?\s*no|signature|full\s+marks|pass\s+marks|serial\s+no|total\s+(no|number)\s+of\s+(pages|questions)|equal\s+marks|penalty|commission\s+may|हस्ताक्षर|पंजीयन|पंजीकरण|रौल|रोल\s*(कोड|न)|प्राप्तांक|पूर्णांक|मुद्रित\s+पृष्ठ|overwrite|erase|allotted|blacken|darken|P\s+a\s+g\s+e|गोलों|अनुदेश|विवेकानुसार|instructions|www\.|https?:|\.com\b/i;
+const FORM = /roll\s*(code|no)|reg(istration)?\.?\s*no|signature|full\s+marks|pass\s+marks|serial\s+no|total\s+(no|number)\s+of\s+(pages|questions)|equal\s+marks|penalty|commission\s+may|हस्ताक्षर|पंजीयन|पंजीकरण|रौल|रोल\s*(कोड|न)|प्राप्तांक|पूर्णांक|मुद्रित\s+पृष्ठ|overwrite|erase|allotted|blacken|darken|P\s+a\s+g\s+e|गोलों|अनुदेश|विवेकानुसार|तथ्यात्मक|मुद्रण|प्रश्नों\s+(में\s+से\s+किन्हीं|के\s+उत्तर)|instructions|www\.|https?:|\.com\b/i;
 const ASKS = /\?|:\s*$|\.{4,}|_{3,}|…|\b(what|which|who|whom|whose|when|where|why|how|define|explain|describe|discuss|state|write|find|prove|show|solve|draw|name|list|give|calculate|evaluate|compare|differentiate|distinguish|derive|obtain|determine|compute|mention|identify|illustrate|examine|analy[sz]e|elaborate|enumerate|justify|verify|construct|design|outline|comment|critically|short\s+notes?|convert|express|simplify|sketch|suggest|classify|examine|translate|summari[sz]e|assertion|integrate|differentiate|balance|label|do\s+you)\b|क्या|कौन|किस|कहाँ|कब|क्यों|कैसे|कितन|लिखिए|लिखें|कीजिए|करें|दीजिए|बताइए|बताएँ|बताओ|समझाइए|लिखो|करो|कथन|ज्ञात|खींचिए|सिद्ध|दर्शाइए/i;
 
 // what goes before a set of questions, or a "read the passage" with nothing of its own to ask
-const SHELL = /\bquestions?\s*(numbers?|nos?\.?)\s*\d+|\b(any\s+sort\s+of\s+mistake|codes?\s+given\s+below|select(ing)?\s+the\s+(correct|appropriate)\s+(answer|option))|उत्तर\s*पत्र|प्रश्न\s*(संख्या|सं\.?|क्रमांक)\s*\d+|प्रश्न-?\s*पुस्तिका|अनुक्रमांक|^(consider|read|study|observe|match|look\s+at|based\s+on)\s+(the\s+)?(following|given|above|column|list|passage)(\s+\S+){0,9}$|^(निम्नलिखित|दिए\s+गए|नीचे)(\s+\S+){0,4}\s+(पर\s+विचार|को\s+(पढ़|पढ))|outline\s+map|रेखा-?\s*मानचित्र|\b(in|from)\s+(the|this)\s+(above\s+|given\s+)?(passage|extract|poem|lines)|गद्यांश|काव्यांश|\b(following|given\s+below)\b[^?]{0,50}:\s*$|^[^?]*\b(any\s+\w+|terms?)?\s*(of\s+)?the\s+following\s*(terms?|questions?)?[\s.:]*$|(निम्नलिखित|नीचे)[^?]{0,70}:\s*$|^two\s+statements/i;
+const SHELL = /\bquestions?\s*(numbers?|nos?\.?)\s*\d+|\b(any\s+sort\s+of\s+mistake|codes?\s+given\s+below|select(ing)?\s+the\s+(correct|appropriate)\s+(answer|option))|उत्तर\s*पत्र|प्रश्न\s*(संख्या|सं\.?|क्रमांक)\s*\d+|प्रश्न-?\s*पुस्तिका|अनुक्रमांक|^(consider|read|study|observe|match|look\s+at|based\s+on)\s+(the\s+)?(following|given|above|column|list|passage)(\s+\S+){0,9}$|^(निम्नलिखित|दिए\s+गए|नीचे)(\s+\S+){0,4}\s+(पर\s+विचार|को\s+(पढ़|पढ))|outline\s+map|रेखा-?\s*मानचित्र|\b(in|from)\s+(the|this)\s+(above\s+|given\s+)?(passage|extract|poem|lines)|गद्यांश|काव्यांश|\b(following|given\s+below)\b[^?]{0,50}:\s*$|^[^?]*\b(any\s+\w+|terms?)?\s*(of\s+)?the\s+following\s*(terms?|questions?)?[\s.:]*$|(निम्नलिखित|नीचे)[^?]{0,70}:\s*$|^(two\s+statements|read\s+the\s+(following|given))|^given\s+below\s+are\s+two\s+statements[^:]*[.:]?$|above\s+passage|\bcolumns?\s*[-–]?\s*(I|A)\b/i;
 /** The question in one language, when it reads like a question a person can follow; "" when the scan spoilt it. */
 export function readable(text: string, v: Vocab): string {
   const t = text.trim(); if (t.length < 12 || FORM.test(t) || SHELL.test(t) || isInstruction(t) || !ASKS.test(t)) return "";
@@ -59,7 +59,7 @@ export function readable(text: string, v: Vocab): string {
   const main = DEV.test(t) ? /[^\p{Script=Devanagari}\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]/u : /[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]/u;
   const other = !DEV.test(t) && !/[a-z]{3}/i.test(t); // a paper in Urdu, Bengali, Tamil…: its own letters are fine
   if (!other && main.test(t)) return "";
-  const ws = words(t); if (ws.length < 2) return "";
+  const ws = words(t); if (ws.length < (/\?\s*$/.test(t) && !ASKS.test(t.replace(/\?/g, "")) ? 4 : 2)) return "";
   const known = ws.filter((w) => (v.df.get(w) || 0) >= 4).length / ws.length;
   const loose = t.split(/\s+/).filter((x) => /^[^\p{L}\p{N}\p{M}]*[\p{L}\p{N}][^\p{L}\p{N}\p{M}]*$/u.test(x) && !/^[aAIixyzabcnPQRSTVABC0-9(),.:?]+$/.test(x)).length; // stray letters: "o W o"
   return known >= 0.85 && loose <= 1 + ws.length * 0.1 ? t : "";
@@ -81,7 +81,7 @@ export function split(text: string): string[] {
 }
 
 // words of the frame, not of the question: "Which of the following is not correctly matched?" says nothing by itself
-const FRAME = new Set(["following", "correct", "correctly", "incorrect", "incorrectly", "matched", "match", "pair", "pairs", "statement", "statements", "option", "options", "answer", "select", "choose", "arrange", "order", "chronological", "chronologically", "true", "false", "consider", "given", "below", "above", "column", "list", "blank", "blanks", "fill", "suitable", "word", "words", "read", "passage", "carefully", "question", "questions", "prove", "find", "value", "solve", "evaluate", "simplify", "explain", "write", "short", "note", "notes", "sentence", "sentences", "figure", "diagram", "marks", "either", "any", "one", "two", "three", "four", "five", "assertion", "reason", "reasons", "give", "define", "terms", "term", "differentiate", "distinguish", "between", "data", "items", "expression", "expressions",
+const FRAME = new Set(["not", "following", "correct", "correctly", "incorrect", "incorrectly", "matched", "match", "pair", "pairs", "statement", "statements", "option", "options", "answer", "select", "choose", "arrange", "order", "chronological", "chronologically", "true", "false", "consider", "given", "below", "above", "column", "list", "blank", "blanks", "fill", "suitable", "word", "words", "read", "passage", "carefully", "question", "questions", "prove", "find", "value", "solve", "evaluate", "simplify", "explain", "write", "short", "note", "notes", "sentence", "sentences", "figure", "diagram", "marks", "either", "any", "one", "two", "three", "four", "five", "assertion", "reason", "reasons", "give", "define", "terms", "term", "differentiate", "distinguish", "between", "data", "items", "expression", "expressions",
   ..."निम्नलिखित निम्न मिलान सुमेलित युग्म युग्मों कथन कथनों कथन विकल्प विकल्पों सही गलत सत्य असत्य चयन चुनिए चुनें कीजिए करें लिखिए लिखें दीजिए सिद्ध ज्ञात मान हल कालक्रमानुसार कालक्रम व्यवस्थित क्रम विचार पढ़िए पढ़कर गद्यांश ध्यानपूर्वक प्रश्न प्रश्नों उत्तर रिक्त स्थान स्थानों पूर्ति भरिए वाक्य वाक्यों शब्द शब्दों टिप्पणी संक्षिप्त व्याख्या वर्णन चित्र अभिकथन कारण सूची निकालिए बताइए किन्हीं किसी दो तीन चार पाँच टिप्पणियाँ अंतर अन्तर शुद्ध अशुद्ध आँकड़ों पदों स्पष्ट स्तंभ".split(" ").map((w) => norm(w))]);
 // a word that turns the question round: both must have it, or neither
 const TURNS = [/\b(not|never|incorrect|false|except)\b|नहीं|असत्य|गलत/i, /\b(minimum|least|lowest|smallest|decreases?|disadvantages?|demerits?)\b|न्यूनतम|सबसे\s+(कम|छोटा)|हानि/i, /\b(maximum|most|highest|largest|increases?|advantages?|merits?)\b|अधिकतम|सबसे\s+(अधिक|बड़ा)|लाभ/i];
@@ -101,7 +101,7 @@ export function sameQuestion(a: Side, b: Side, v: Vocab, weight: (w: string) => 
   const best = (w: string, set: Set<string>, list: string[]) => { if (set.has(w)) return 1; const odd = (v.df.get(w) || 0) < 4; let m = 0; for (const x of list) if (odd || (v.df.get(x) || 0) < 4) { const d = near(w, x); if (d > m) m = d; } return m >= 0.6 ? m : 0; };
   for (const w of a.w) sum += weight(w) * best(w, bs, b.w);
   for (const w of b.w) sum += weight(w) * best(w, as, a.w);
-  return sum / (a.total + b.total) >= 0.78;
+  return sum / (a.total + b.total) >= 0.75;
 }
 
 /** The questions asked in two or more years. years[i] is the year of paper i. Most years first, then the newest. */

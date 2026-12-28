@@ -13,7 +13,7 @@ jobs:
       - run: npm ci
       - run: echo 'export const env = {}; export const pipeline = async () => null;' > /tmp/none.mjs
       - run: node --max-old-space-size=6000 --conditions=react-server --import tsx scripts/question-index.ts 25 > /tmp/a.txt 2>&1; tail -1 /tmp/a.txt | cut -c1-200
-      - run: sed -i 's/>= 0.78;/>= 0.70;/' lib/repeats.ts && node --max-old-space-size=6000 --conditions=react-server --import tsx scripts/question-index.ts 25 > /tmp/b.txt 2>&1
+      - run: sed -i 's/>= 0.75;/>= 0.70;/' lib/repeats.ts && node --max-old-space-size=6000 --conditions=react-server --import tsx scripts/question-index.ts 25 > /tmp/b.txt 2>&1
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
