@@ -1,57 +1,102 @@
 [
  {
-  "file": "english-a-core-44037-2024.pdf",
-  "from": "https://www.selfstudys.com/sitepdfs/G1HydDKyntHFAoA1m5zy",
-  "sha": "ad9edb1cc6f80dd8c17aa4ab948fb5feac47dff3d600e7af5c38d673615c03e9",
-  "cls": "Class 12",
-  "subject": "English Core",
-  "year": 2024,
-  "variant": "Main exam (Science/Commerce)",
-  "language": "English",
-  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2024/english-a-core-44037-2024/1103742"
+  "file": "10-hindi-a-2018.pdf",
+  "sha": "7075a6f609635a7b3ce7ac6dbf70b4e1eca615f9d7c22e40d45663377bcd5460",
+  "cls": "Class 10",
+  "subject": "Hindi A",
+  "year": 2018,
+  "variant": "Main exam",
+  "language": "Hindi",
+  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2018/hindi-set-a-2018/1176565"
  },
  {
-  "file": "english-a-core-9120-2025.pdf",
-  "from": "https://www.selfstudys.com/sitepdfs/M91mSRriGLJjpGckElc8",
-  "sha": "dfeaf8478ff45af6f5700047530357698479a6900829673d69bc098fe21eaffd",
-  "cls": "Class 12",
-  "subject": "English Core",
-  "year": 2025,
-  "variant": "Main exam (Arts)",
+  "file": "10-english-2018.pdf",
+  "sha": "6e0ebee27d67fa7b94b10a808b1985169231c945e47bd8a1368f677aa2e93362",
+  "cls": "Class 10",
+  "subject": "English",
+  "year": 2018,
+  "variant": "Main exam",
   "language": "English",
-  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2025/english-a-core-9120-2025/1176608"
+  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2018/english-set-a-2018/1176566"
  },
  {
-  "file": "english-a-core-9222-2025.pdf",
-  "from": "https://www.selfstudys.com/sitepdfs/Lr4CSf67XeJkzSMmfnLk",
-  "sha": "e922198c32b2346c681a3ded6e3a9ccd0c5003011090cf8703d48c8ec3eb533b",
-  "cls": "Class 12",
-  "subject": "English Core",
-  "year": 2025,
-  "variant": "Main exam (Science/Commerce)",
-  "language": "English",
-  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2025/english-a-core-9222-2025/1176607"
- },
- {
-  "file": "english-a-core-1203-2026.pdf",
-  "from": "https://www.selfstudys.com/sitepdfs/uzIWs5W7sjwZ3REUM4AA",
-  "sha": "175c5a90a0ce3b2918293cb590a89c83c51e038f0348918d6e680e684b02672e",
-  "cls": "Class 12",
-  "subject": "English Core",
-  "year": 2026,
-  "variant": "Main exam (Science/Commerce)",
-  "language": "English",
-  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2026/english-a-core-1203-2026/1222474"
- },
- {
-  "file": "economics-arts-1744-2026.pdf",
-  "from": "https://www.selfstudys.com/sitepdfs/h5yxVf0aRAskEwf94bDk",
-  "sha": "df886e50b14319069cd137f621679dadd76c0878c22f2335ccfde102f8b9d5a1",
-  "cls": "Class 12",
-  "subject": "Economics",
-  "year": 2026,
-  "variant": "Main exam (Arts)",
+  "file": "10-science-2018.pdf",
+  "sha": "afb103dc65f9148098e0235592f4f4d6d6aa9fda7c06ee8f4c16107101ef78d0",
+  "cls": "Class 10",
+  "subject": "Science",
+  "year": 2018,
+  "variant": "Main exam",
   "language": "Hindi + English",
-  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2026/economics-arts-1744-2026/1222477"
+  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2018/science-set-a-2018/1176568"
+ },
+ {
+  "file": "10-sanskrit-2018.pdf",
+  "sha": "e39990a7f5a4aa4da6b0260c7b21bf18648c6e6684a88bd6c711aa6a87ffd417",
+  "cls": "Class 10",
+  "subject": "Sanskrit",
+  "year": 2018,
+  "variant": "Main exam",
+  "language": "Sanskrit",
+  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2018/sanskrit-set-a-2018/1176564"
+ },
+ {
+  "file": "10-english-2020.pdf",
+  "sha": "65de066bf955feea1011ddd7f4ed47091e1fa6486329ad4e81628f816d1bcbc6",
+  "cls": "Class 10",
+  "subject": "English",
+  "year": 2020,
+  "variant": "Main exam",
+  "language": "English",
+  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2020/english-set-a-2020/1176572"
+ },
+ {
+  "file": "10-science-2020.pdf",
+  "sha": "bea5ecd32fa7ac8a1812404047cc716453392b0364652e3364cf3341c34fed3f",
+  "cls": "Class 10",
+  "subject": "Science",
+  "year": 2020,
+  "variant": "Main exam",
+  "language": "Hindi + English",
+  "url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2020/science-set-a-2020/1176574"
+ },
+ {
+  "file": "12-accountancy-2018.pdf",
+  "sha": "d4e7ff44edfcf081fe508d049e50ef0e293bcc9681755839c1af006d42bc70ae",
+  "cls": "Class 12",
+  "subject": "Accountancy",
+  "year": 2018,
+  "variant": "Main exam",
+  "language": "Hindi + English",
+  "url": "https://docs.aglasem.com/view/f1a33efe-f0ca-11ed-bc53-0a5e36bc6706"
+ },
+ {
+  "file": "12-business-studies-2018.pdf",
+  "sha": "cf24190657943a6fab114f975ef0e4a29c95a89f06caac7dd4b34cec332feb29",
+  "cls": "Class 12",
+  "subject": "Business Studies",
+  "year": 2018,
+  "variant": "Main exam",
+  "language": "Hindi + English",
+  "url": "https://docs.aglasem.com/view/f1997018-f0ca-11ed-923d-0a5e36bc6706"
+ },
+ {
+  "file": "12-hindi-core-2020.pdf",
+  "sha": "f28f103a437cf7d273fe4a7229cc363937474cc50c16a7f25f8271b00732a835",
+  "cls": "Class 12",
+  "subject": "Hindi Core",
+  "year": 2020,
+  "variant": "Main exam (Arts)",
+  "language": "Hindi",
+  "url": "https://docs.aglasem.com/view/18d51ec0-f0cb-11ed-a93e-0a5e36bc6706"
+ },
+ {
+  "file": "12-political-science-2020.pdf",
+  "sha": "d086d2655ea0aee733fcfe9c5cc7ae096ebecb179508887ba2cae4e2cde6712f",
+  "cls": "Class 12",
+  "subject": "Political Science",
+  "year": 2020,
+  "variant": "Main exam",
+  "language": "Hindi + English",
+  "url": "https://docs.aglasem.com/view/18dd4366-f0cb-11ed-b54c-0a5e36bc6706"
  }
 ]
