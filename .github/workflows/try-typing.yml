@@ -1,0 +1,28 @@
+name: Try typing UP Board papers
+on: { push: { branches: [up-board-files], paths: [try] } }
+permissions: { contents: write }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/checkout@v5
+        with: { ref: up-board-files, path: files }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: npm ci && cp files/type-them.ts scripts/
+      - run: node --conditions=react-server --import tsx scripts/type-them.ts list work 0 1 5000
+      - run: |
+          cd work/in && ls | shuf -n 16 --random-source=<(yes) > ../keep && for f in *; do grep -qx "$f" ../keep || rm "$f"; done; cd ../..
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q "marker-pdf==2.2.0"
+          time timeout 1800 marker work/in --output_dir work/marker --mode fast --paginate_output --disable_image_extraction
+          node --conditions=react-server --import tsx scripts/type-them.ts try work/marker work 2>&1 | grep -v "not read" | tee work/marker/log.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -r work/marker /tmp/out; rm -rf files; git checkout -q --orphan typing-out && git rm -rqf . && mkdir -p out && cp /tmp/out/*.json /tmp/out/*.txt out/ && git add out && git commit -qm report && git push -qf origin HEAD:typing-out
