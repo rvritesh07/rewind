@@ -1,0 +1,27 @@
+name: File the Bihar Board papers (once)
+on: { push: { branches: [bihar-files], paths: [go] } }
+concurrency: { group: bihar-files, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  file:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}", NEXT_PUBLIC_SITE_URL: "https://rewindpyq.com" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/checkout@v5
+        with: { ref: bihar-files, path: files }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Download, compare with the checked copies, clean
+        run: |
+          pip install -q pymupdf; cd files; mkdir raw pdf
+          awk '{print $2}' sums.txt | xargs -P 4 -I{} curl -sfL --retry 4 -m 180 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o raw/{} https://www.bsebstudy.com/papers/{}
+          (cd raw && sha256sum --quiet -c ../sums.txt); python3 clean.py raw pdf $(awk '{sub(/\.pdf$/,"",$2); print $2}' sums.txt); ls pdf | wc -l
+      - run: set -o pipefail; cp files/file-them.ts scripts/; (node --conditions=react-server --import tsx scripts/sources.ts bsebstudy.com && node --conditions=react-server --import tsx scripts/file-them.ts $(cat files/go)) 2>&1 | tee /tmp/log.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf files; git checkout -q --orphan sources-out && git rm -rqf . && (cp /tmp/log.txt log.txt || echo "stopped before filing" > log.txt) && git add log.txt && git commit -qm report && git push -qf origin sources-out
