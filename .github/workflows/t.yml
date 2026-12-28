@@ -1,4 +1,4 @@
-name: Find the site's address on the Bihar Board scans
+name: Read again the cleaned the Bihar Board scans
 on: { push: { branches: [bihar-try] } }
 permissions: { contents: write }
 jobs:
@@ -9,10 +9,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: |
-          sudo apt-get install -y -qq tesseract-ocr >/dev/null; pip install -q pymupdf; mkdir -p pdf full
+          sudo apt-get install -y -qq tesseract-ocr >/dev/null; pip install -q pymupdf; mkdir -p pdf full raw
           python3 -c "import json;print('\n'.join(json.load(open('keep.json'))[${{ matrix.s }}::20]))" > n.txt
-          while read n; do curl -sfL --retry 3 -m 120 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o pdf/$n.pdf https://www.bsebstudy.com/papers/$n.pdf || echo "FAILED $n"; done < n.txt
-          sed -i 's/ProcessPoolExecutor(2)/ProcessPoolExecutor(4)/' full.py; python3 -W ignore full.py $(cat n.txt); (cd pdf && sha256sum *.pdf) > full/sums-${{ matrix.s }}.txt
+          while read n; do curl -sfL --retry 3 -m 120 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o raw/$n.pdf https://www.bsebstudy.com/papers/$n.pdf || echo "FAILED $n"; done < n.txt
+          python3 clean.py raw pdf $(cat n.txt); sed -i 's/ProcessPoolExecutor(2)/ProcessPoolExecutor(4)/' full.py; python3 -W ignore full.py $(cat n.txt); (cd raw && sha256sum *.pdf) > full/sums-${{ matrix.s }}.txt; (cd pdf && wc -c *.pdf) > full/size-${{ matrix.s }}.txt
       - uses: actions/upload-artifact@v4
         with: { name: "s${{ matrix.s }}", path: full }
   out:
