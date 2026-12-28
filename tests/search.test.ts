@@ -16,6 +16,10 @@ test("short forms and word starts", () => {
   assert.deepEqual(subjects("jac 10 maths"), ["Mathematics"]);
   assert.deepEqual(subjects("chem"), ["Chemistry"]);
 });
+test("BSEB and deled, as students type them", () => {
+  const b = groups([f("Bihar Board", "D.El.Ed.", "Proficiency in English (F-9)", 2024), f("Bihar Board", "Class 10", "English", 2024)]);
+  assert.deepEqual(findGroups(makeIndex(b), new Map(b.map((g) => [g.id, g])), "bseb deled").map((x) => x.g.program), ["D.El.Ed."]);
+});
 test("typos are forgiven", () => {
   assert.deepEqual(subjects("phisics"), ["Physics"]);
   assert.deepEqual(subjects("chemsitry"), ["Chemistry"]);
