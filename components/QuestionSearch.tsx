@@ -7,7 +7,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
 import Anim from "@/components/Anim";
 import type { Shard } from "@/lib/questions";
-import { DIM, isInstruction, realRepeats, unpackVectors } from "@/lib/questions";
+import { DIM, isInstruction, unpackVectors } from "@/lib/questions";
+import { pickRepeats } from "@/lib/repeatPick";
 import type { Lang } from "@/lib/i18n";
 
 type Hit = { i: number; score: number };
@@ -36,7 +37,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
   const db = useRef<Promise<DB> | null>(null);
   useEffect(() => {
     let live = true;
-    fetch(`/api/qindex/${subject}`).then((r) => (r.ok ? r.json() : null)).then((s: Shard | null) => { if (live && s?.q?.length) setShard(s); }).catch(() => {});
+    fetch(`/api/qindex/${subject}?v=2`).then((r) => (r.ok ? r.json() : null)).then((s: Shard | null) => { if (live && s?.q?.length) setShard(s); }).catch(() => {});
     return () => { live = false; };
   }, [subject]);
   useEffect(() => {
@@ -52,11 +53,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
     }, 200);
     return () => { live = false; clearTimeout(t); };
   }, [q, shard]);
-  const repeats = useMemo(() => (shard ? realRepeats(shard) : []).slice(0, 8).map((g) => {
-    const years = [...new Set(g.map((i) => shard!.papers[shard!.q[i][0]][1]))].sort();
-    const newest = g.reduce((a, i) => (shard!.papers[shard!.q[i][0]][1] > shard!.papers[shard!.q[a][0]][1] ? i : a), g[0]);
-    return { i: newest, years };
-  }), [shard]);
+  const repeats = useMemo(() => pickRepeats(shard, null, hi).items.slice(0, 8), [shard, hi]);
   if (!shard) return null;
 
   const href = (i: number) => { const r = shard.q[i]; return `/paper/${shard.papers[r[0]][0]}${r[1] ? `#q${r[1]}` : ""}`; }; // no anchor: the paper has no typed-out version
@@ -73,7 +70,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
       ) : repeats.length > 0 && (
         <>
           <h3>{hi ? "एक से ज़्यादा बार पूछे गए" : "Asked more than once"}</h3>
-          <ul className="qs-list">{repeats.map((r) => <li key={r.i}><Link href={href(r.i)} prefetch={false}><span>{shard.q[r.i][3]}</span><small>{r.years.map((y) => <b key={y}>{y}</b>)}</small></Link></li>)}</ul>
+          <ul className="qs-list">{repeats.map((r) => <li key={r.href + r.t}><Link href={r.href} prefetch={false}><span>{r.t}</span><small>{r.years.map((y) => <b key={y}>{y}</b>)}</small></Link></li>)}</ul>
         </>
       )}
       {hits && smart && <p className="qs-foot">{hi ? "शब्दों और अर्थ, दोनों से" : "Matched by words and meaning"}</p>}
