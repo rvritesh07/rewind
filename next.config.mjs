@@ -29,7 +29,6 @@ const nextConfig = {
       { source: "/pdf.worker.v4.min.js", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
     ];
   },
-  rewrites: async () => [{ source: "/pic/:id([0-9a-f-]{36}.jpg)", destination: "/api/push/image?p=r2/notify/:id" }], // articles' pictures (lib/blogText pictureUrl)
   // pdf.js (the in-page paper viewer) has an optional Node-only "canvas" dependency the browser build never uses
   // ONNX Runtime (scanner corner model, question-search embeddings): one plain WebAssembly CPU build for everything,
   // its engine file served from /ort/ (scripts/copy-ort.mjs). transformers.js asks for the WebGPU build, whose engine
