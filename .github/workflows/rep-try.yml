@@ -1,0 +1,20 @@
+name: Repeat finder, dry run
+on: { push: { branches: [rep-try] } }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    timeout-minutes: 40
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}", DRY: "1", TRANSFORMERS: /tmp/none.mjs }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: echo 'export const env = {}; export const pipeline = async () => null;' > /tmp/none.mjs
+      - run: node --max-old-space-size=6000 --conditions=react-server --import tsx scripts/question-index.ts 25 > /tmp/a.txt 2>&1; tail -1 /tmp/a.txt | cut -c1-200
+      - run: sed -i 's/>= 0.84;/>= 0.74;/' lib/repeats.ts && node --max-old-space-size=6000 --conditions=react-server --import tsx scripts/question-index.ts 25 > /tmp/b.txt 2>&1
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan sources-out && git rm -rqf . && cp /tmp/a.txt log.txt; cp /tmp/b.txt b.txt; git add log.txt b.txt && git commit -qm report && git push -qf origin sources-out
