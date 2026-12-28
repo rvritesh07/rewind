@@ -1,255 +1,1584 @@
 [
 {
-"cls": "Class 10",
-"subject": "Social Science",
-"year": 2019,
+"cls": "Class 12",
+"subject": "Biology",
+"year": 2017,
 "variant": "Main exam",
-"language": "Hindi + English",
-"url": "https://drive.google.com/file/d/1e5EA3A0d9QxEeq51JxWGodQuEh0InpDS",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/biology-paper-2017",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"This question paper consists of four Groups, i.e. A, B, C and D, in each Section."
+],
+"sections": [
+{
+"title": "Section - A (Botany) : Group - A (Multiple Choice / Objective Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Cross-pollination in maize plant takes place by means of",
+"options": [
+"Entomophily",
+"Zoophily",
+"Melacophily",
+"Anemophily"
+]
+},
+{
+"n": "2",
+"text": "Flow of energy in ecosystem is",
+"options": [
+"unidirectional",
+"bidirectional",
+"multiple directional",
+"without direction"
+]
+},
+{
+"n": "3",
+"text": "The science which deals with the study of fruits is known as",
+"options": [
+"Pomology",
+"Carpelology",
+"Horticulture",
+"None of these"
+]
+},
+{
+"n": "4",
+"text": "Who had coined the term 'Mutation'?",
+"options": [
+"Morgan",
+"Hugo de Vries",
+"Alexander Flemming",
+"Dixon and Jolly"
+]
+},
+{
+"n": "5",
+"text": "The phenomenon in which a single gene controls two or more characters is known as",
+"options": [
+"Pleotropism",
+"Atavism",
+"Pseudollelism",
+"Polymorphism"
+]
+},
+{
+"n": "6",
+"text": "DNA molecule constructed by joining outside the cell, natural or synthetic segments of DNA molecule is capable of replication in living cell is",
+"options": [
+"Reciprocal DNA",
+"Recombinant DNA",
+"Regenerated DNA",
+"Y-DNA"
+]
+},
+{
+"n": "7",
+"text": "Threatened plants and animals are conserved at special places other than their habitat which is known as",
+"options": [
+"In-situ conservation",
+"Ex-situ conservation",
+"Cryopreservation",
+"None of these"
+]
+},
+{
+"n": "8",
+"text": "In the ecosystem herbivores are",
+"options": [
+"Primary consumer",
+"Secondary consumer",
+"Tertiary consumer",
+"Autotrophs"
+]
+},
+{
+"n": "9",
+"text": "Which is greenhouse gas?",
+"options": [
+"H₂",
+"CH₄",
+"O₂",
+"NH₃"
+]
+},
+{
+"n": "10",
+"text": "In genetic engineering, the commonly used vector is",
+"options": [
+"Plastic DNA",
+"Plasmid DNA",
+"Cosmid DNA",
+"Chromatid DNA"
+]
+}
+],
+"note": "Choose the correct answer:"
+},
+{
+"title": "Section - A (Botany) : Group - B (Very Short Answer Type Questions)",
+"questions": [
+{
+"n": "11",
+"text": "Describe the different types of nucleic acids and write the differences between them."
+},
+{
+"n": "12",
+"text": "............... bacteria converts the ammonia into nitrite and ............... bacteria converts the nitrite into nitrate. (Nitrosomonas/Nitrobacter)"
+},
+{
+"n": "13",
+"text": "Define extinct and endangered species."
+}
+]
+},
+{
+"title": "Section - A (Botany) : Group - C (Short Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "Fill in the blanks:",
+"parts": [
+{
+"n": "a",
+"text": "The relationship where one organism is benefitted while the other is neither benefitted nor harmed is referred as ................"
+},
+{
+"n": "b",
+"text": "Association of two species in which both are benefitted is called as ................"
+},
+{
+"n": "c",
+"text": "Aggregation of individuals of specimen is called ................"
+}
+]
+},
+{
+"n": "15",
+"text": "Write the name of component cells of an embryo sac."
+},
+{
+"n": "16",
+"text": "Give a brief account of any three types of Bio-diversity."
+}
+]
+},
+{
+"title": "Section - A (Botany) : Group - D (Long Answer Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "How will you differentiate between complete dominance and incomplete dominance? Explain them with example.",
+"alt": {
+"text": "Describe the inheritance pattern of blood groups in human beings."
+}
+},
+{
+"n": "18",
+"text": "What is genetically modified plant? How are genetically modified plants useful?",
+"alt": {
+"text": "What is an ecological pyramid? Describe the pyramid of number of organisms."
+}
+}
+]
+},
+{
+"title": "Section - B (Zoology) : Group - A",
+"questions": [
+{
+"n": "1",
+"text": "Kaziranga National Park is famous for",
+"options": [
+"Tiger",
+"Musk deer",
+"Elephant",
+"Rhinoceros"
+]
+},
+{
+"n": "2",
+"text": "Minamata disease is due to pollution of water by",
+"options": [
+"Oil",
+"Fluoride",
+"Mercury",
+"Arsenic"
+]
+},
+{
+"n": "3",
+"text": "Crossing over takes place during which of the following stages?",
+"options": [
+"Diplotene",
+"Pachytene",
+"Leptotene",
+"Diakinesis"
+]
+},
+{
+"n": "4",
+"text": "Which pyramid is always upright?",
+"options": [
+"Pyramid of number",
+"Pyramid of biomass",
+"Pyramid of energy",
+"None of these"
+]
+},
+{
+"n": "5",
+"text": "Darwin's theory is based on",
+"options": [
+"natural selection",
+"acquired character",
+"mutation",
+"none of these"
+]
+},
+{
+"n": "6",
+"text": "Which of the following micro-organisms manufactures genetically engineered insulin?",
+"options": [
+"Penicillium",
+"Rhizopus",
+"E.coli",
+"Pseudomonas"
+]
+},
+{
+"n": "7",
+"text": "Which is a greenhouse gas?",
+"options": [
+"H₂ (hydrogen)",
+"O₂ (oxygen)",
+"NH₃ (ammonia)",
+"CH₄ (methane)"
+]
+},
+{
+"n": "8",
+"text": "A cross between hybrid and recessive parent is called",
+"options": [
+"Back cross",
+"Test cross",
+"Monohybrid cross",
+"Dihybrid cross"
+]
+},
+{
+"n": "9",
+"text": "Complete linkage is observed in",
+"options": [
+"Drosophila",
+"Snake",
+"Bird",
+"Man"
+]
+},
+{
+"n": "10",
+"text": "Stroma is present in",
+"options": [
+"Testis",
+"Ovary",
+"Uterus",
+"Epididymis"
+]
+}
+],
+"note": "Choose the correct answer:"
+},
+{
+"title": "Section - B (Zoology) : Group - B",
+"questions": [
+{
+"n": "11",
+"text": "What are transgenic animals?"
+},
+{
+"n": "12",
+"text": "Name two secondary pollutants."
+},
+{
+"n": "13",
+"text": "What is immune system?"
+}
+],
+"note": "Answer the following questions:"
+},
+{
+"title": "Section - B (Zoology) : Group - C",
+"questions": [
+{
+"n": "14",
+"text": "What is Bio-gas?"
+},
+{
+"n": "15",
+"text": "What is the difference between homologous and analogous organs?"
+},
+{
+"n": "16",
+"text": "Label the diagram given below:",
+"figures": [
+{
+"src": "12_2017_biology-0.webp",
+"w": 600,
+"h": 410
+}
+]
+}
+],
+"note": "Answer the following questions:"
+},
+{
+"title": "Section - B (Zoology) : Group - D",
+"questions": [
+{
+"n": "17",
+"text": "Match the following from Column A with Column B:\nColumn A\n(a) DNA\n(b) Acid rain\n(c) Producer\n(d) Grosshopper\n(e) Sertoli cell\nColumn B\n(i) Consumer\n(ii) Testis\n(iii) Nucleotide\n(iv) SO₂\n(v) Plant",
+"alt": {
+"text": "What do you mean by a recombinant DNA technique? List various steps involved in this technology."
+}
+},
+{
+"n": "18",
+"text": "What is bio-magnification? Explain it by giving one example.",
+"alt": {
+"text": "Describe Mendel's law of segregation by giving suitable example."
+}
+}
+],
+"note": "Answer the following questions:"
+}
+],
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Biology",
+"year": 2017
+}
+},
+"key": "12_2017_biology"
+},
+{
+"cls": "Class 12",
+"subject": "Computer Science",
+"year": 2017,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/computer-science-paper-2017",
 "c": {
 "v": 1,
 "by": "ai",
 "instructions": [],
 "sections": [
 {
-"title": "इकाई - I : इतिहास (History)",
+"title": "Group - A (Multiple Choice Type Questions)",
 "questions": [
 {
 "n": "1",
-"text": "नेपोलियन बोनापार्ट कौन थे? (उत्तर 30 शब्दों में दें)\nWho was Napoleon Bonaparte? (Answer in 30 words)",
-"marks": 1,
-"alt": {
-"text": "समन्वयवाद से आप क्या समझते हैं? (उत्तर 30 शब्दों में दें)\nWhat do you understand by syncretism? (Answer in 30 words)"
-}
+"text": "Choose the correct answer from the following:",
+"parts": [
+{
+"n": "a",
+"text": "While loop checks the condition on",
+"options": [
+"top",
+"bottom",
+"middle",
+"none of these"
+]
 },
 {
+"n": "b",
+"text": "A keyword is",
+"options": [
+"an identifier",
+"in lower case alphabets",
+"reserved for instructions",
+"none of these"
+]
+},
+{
+"n": "c",
+"text": "If a class X inherits from class Y, then Y is called .......... of X.",
+"options": [
+"Super Class",
+"Sub Class",
+"Abstract Class",
+"none of these"
+]
+},
+{
+"n": "d",
+"text": "A set of Relational Operators are",
+"options": [
+"+, −, *, /, %",
+">, <, >=, <=, ==, !=",
+"&&, ||, !",
+"? :"
+]
+},
+{
+"n": "e",
+"text": "An inline function is",
+"options": [
+"prefixed with keyword inline",
+"declared and defined inside the class",
+"prefixed with inline on the header and defined outside the class",
+"all of these"
+]
+},
+{
+"n": "f",
+"text": "Constructors",
+"options": [
+"are special function",
+"have the same name as that of the class",
+"have no return type",
+"all of these"
+]
+},
+{
+"n": "g",
+"text": "In protected inheritance, a public data member of the base class will be treated in a derived class as",
+"options": [
+"public",
+"private",
+"protected",
+"none of these"
+]
+},
+{
+"n": "h",
+"text": "In a queue, insertion is done at",
+"options": [
+"Rear",
+"Front",
+"both (i) and (ii)",
+"none of these"
+]
+},
+{
+"n": "i",
+"text": "FIFO means",
+"options": [
+"First In First Out",
+"Fast In First Out",
+"Fast In Fast Out",
+"none of these"
+]
+},
+{
+"n": "j",
+"text": "Arranging elements of an array in specific order is called",
+"options": [
+"Arrays",
+"Records",
+"Pointers",
+"none of these"
+]
+},
+{
+"n": "k",
+"text": "Number of tuples in a relation is called",
+"options": [
+"Degree",
+"Cardinality",
+"Attribute",
+"None of these"
+]
+},
+{
+"n": "l",
+"text": "The duplication of data is known as",
+"options": [
+"data redundancy",
+"data inconsistency",
+"data security",
+"none of these"
+]
+},
+{
+"n": "m",
+"text": "How many gates would be required to implement the following Boolean expression after simplification?\nXY + X(X + Z) + Y(X + Z)",
+"options": [
+"1",
+"2",
+"4",
+"5"
+]
+},
+{
+"n": "n",
+"text": "The solution of X.(X + Y) is equal to",
+"options": [
+"X",
+"X̅",
+"X + Y",
+"none of these"
+]
+},
+{
+"n": "o",
+"text": "Which of the following layers is not in OSI model?",
+"options": [
+"Physical layer",
+"Internet layer",
+"Network layer",
+"Transport layer"
+]
+},
+{
+"n": "p",
+"text": "Web Browser is/are",
+"options": [
+"Google Chrome",
+"Firefox",
+"Internet Explorer",
+"All of these"
+]
+}
+]
+}
+]
+},
+{
+"title": "Section - B (Very Short Answer Questions)",
+"questions": [
+{
 "n": "2",
-"text": "वियतनामी कम्युनिस्ट पार्टी की स्थापना कब और किसने की? (उत्तर 30 शब्दों में दें)\nWhen and who formed the Vietnamese Communist Party? (Answer in 30 words)",
-"marks": 1
+"text": "Differentiate between data hiding and Encapsulation."
 },
 {
 "n": "3",
-"text": "वियतनाम के केवल एक तिहाई विद्यार्थी ही स्कूली पढ़ाई की परीक्षा सफलतापूर्वक पूरी कर पाते थे। व्याख्या कीजिए। (उत्तर 60-80 शब्दों में दें)\nOnly one-third of the students in Vietnam would pass the school leaving examinations. Explain. (Answer in 60-80 words)",
-"marks": 3,
-"alt": {
-"text": "खाद्य उपलब्धता पर तकनीक के प्रभाव को दर्शाने के लिए इतिहास से दो उदाहरण दीजिए। (उत्तर 60-80 शब्दों में दें)\nGive two examples from history to show the impact of technology on food availability. (Answer in 60-80 words)"
-}
+"text": "What will be the sizes of following constants: '\\a', \"A\\a\" and \"JAC-2017\\a\"?"
 },
 {
 "n": "4",
-"text": "ब्रिटेन की महिला कामगारों ने स्पिनिंग जेनी मशीनों पर हमले किए। व्याख्या कीजिए। (उत्तर 60-80 शब्दों में दें)\nWomen workers in Britain attacked the Spinning Jenny. Explain. (Answer in 60-80 words)",
-"marks": 3,
-"alt": {
-"text": "अठारहवीं सदी के मध्य से लंदन की आबादी क्यों फैलने लगी? कारण बताइए। (उत्तर 60-80 शब्दों में दें)\nGive reasons why the population of London expanded from the middle of the eighteenth century. (Answer in 60-80 words)"
+"text": "Evaluate the following C++ expressions where a, b, c are integers and d, f are floating point numbers. The values are a = 4, b = 4 and d = 1.5.",
+"parts": [
+{
+"n": "a",
+"text": "c = a++ + ++b * ++d"
+},
+{
+"n": "b",
+"text": "f = ++b * b++ − ++a"
 }
+]
 },
 {
 "n": "5",
-"text": "राजनीतिक नेता पृथक निर्वाचिका के सवाल पर क्यों बँटे हुए थे? चर्चा कीजिए। (उत्तर 100-125 शब्दों में दें)\nWhy did political leaders differ sharply over the question of separate electorates? Discuss. (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "पहले विश्व युद्ध ने भारत में राष्ट्रीय आन्दोलन के विकास में किस प्रकार योगदान दिया? व्याख्या कीजिए। (उत्तर 100-125 शब्दों में दें)\nHow did the First World War help in the growth of the National Movement in India? Explain. (Answer in 100-125 words)"
+"text": "What data types would you use to represent the following items?",
+"parts": [
+{
+"n": "a",
+"text": "The registration letter of a car"
+},
+{
+"n": "b",
+"text": "The population of a city"
+},
+{
+"n": "c",
+"text": "The average marks in a class"
+},
+{
+"n": "d",
+"text": "The number of students in the class"
 }
+]
 },
 {
 "n": "6",
-"text": "मार्टिन लूथर कैसे मुद्रण के पक्ष में था और उसने उसकी खुलेआम प्रशंसा की? व्याख्या कीजिए। (उत्तर 100-125 शब्दों में दें)\nHow was Martin Luther in favour of print and spoke out in praise of it? Explain. (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "औपनिवेशिक भारत में उपन्यास किस तरह उपनिवेशकारों और राष्ट्रवादियों, दोनों के लिए लाभदायक था? (उत्तर 100-125 शब्दों में दें)\nIn what ways was the novel in colonial India useful for both the colonisers as well as the nationalists? (Answer in 100-125 words)"
-}
+"text": "Describe the similarities and differences between queues and stacks."
 },
 {
 "n": "7",
-"text": "दिए गए विश्व के रेखा मानचित्र में निम्नलिखित स्थानों को दर्शाइए:\nIn the given outline map of world mark the following places:",
-"marks": 2,
-"parts": [
-{
-"n": "क",
-"text": "उत्तरी अमेरिका (North America)"
+"text": "Write an algorithm to search for an ITEM in linked list L."
 },
-{
-"n": "ख",
-"text": "हिंद महासागर (Indian Ocean)"
-}
-]
-}
-]
-},
-{
-"title": "इकाई - II : भूगोल (Geography)",
-"questions": [
 {
 "n": "8",
-"text": "ज्वारीय ऊर्जा निम्नलिखित में से किस प्रकार का संसाधन है?\nUnder which of the following type of resources can tidal energy be put?",
-"marks": 1,
-"options": [
-"पुनः पूर्ति योग्य (Replenishable)",
-"अजैव (Abiotic)",
-"मानवकृत (Human-made)",
-"अचक्रीय (Non-recyclable)"
-]
+"text": "Define second and third normal forms."
 },
 {
 "n": "9",
-"text": "निम्न में से कौन-सी रबी फसल है?\nWhich one of the following is rabi crop?",
-"marks": 1,
-"options": [
-"चावल (Rice)",
-"बाजरा (Millets)",
-"चना (Gram)",
-"कपास (Cotton)"
-]
+"text": "Prepare a truth table for XY + YZ̅ + X̅Z̅."
 },
 {
 "n": "10",
-"text": "औद्योगिक अवस्थिति को प्रभावित करने वाले तीन भौतिक कारकों को बताइए। (उत्तर 60-80 शब्दों में दें)\nName any three physical factors, which affect the location of industry. (Answer in 60-80 words)",
-"marks": 3,
-"alt": {
-"text": "परंपरागत तथा गैर-परंपरागत ऊर्जा के साधनों में अन्तर स्पष्ट करें। (उत्तर 60-80 शब्दों में दें)\nDistinguish between conventional and non-conventional sources of energy. (Answer in 60-80 words)"
+"text": "What is a modem? What is its function?"
 }
+]
 },
 {
+"title": "Section - C (Long Answer Questions)",
+"questions": [
+{
 "n": "11",
-"text": "उद्योग पर्यावरण को कैसे प्रदूषित करते हैं? (उत्तर 100-125 शब्दों में दें)\nHow do industries pollute the environment? (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "चावल की खेती के लिए उपयुक्त भौगोलिक परिस्थितियों का वर्णन करें। (उत्तर 100-125 शब्दों में दें)\nDescribe the geographical conditions required for the growth of rice. (Answer in 100-125 words)"
-}
+"text": "What is polymorphism? Give an example to show its implementation in C++."
 },
 {
 "n": "12",
-"text": "राजस्थान के अर्द्धशुष्क क्षेत्रों में वर्षा जल संग्रहण किस प्रकार किया जाता है? व्याख्या कीजिए। (उत्तर 100-125 शब्दों में दें)\nDiscuss how rain water harvesting in semi-arid regions of Rajasthan is carried out. (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "परिवहन तथा संचार के साधन किसी देश की जीवन रेखा तथा अर्थव्यवस्था क्यों कहे जाते हैं? (उत्तर 100-125 शब्दों में दें)\nWhy are the means of transportation and communication called the lifeline of a nation and its economy? (Answer in 100-125 words)"
-}
+"text": "Write the output of the following program:\n#include <iostream.h>\n#include <conio.h>\nvoid main( )\n{\nclrscr( );\nint r;\nfor (int i = 1; i < 5; i++)\n{\nr = pow(i, i);\ncout << \"\\n\" << i << \"\\t\" << r;\n}\ngetch( );\n}"
 },
 {
 "n": "13",
-"text": "मानचित्र कार्य (Map work):",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "दिए गये भारत के रेखा मानचित्र पर निम्नलिखित को दर्शाइए: (i) थार मरुस्थल (ii) लक्षद्वीप\nShow the following in the given outline map of India: (i) Thar Desert (ii) Lakshadweep",
-"marks": 2
+"text": "Write a program in C++ to find the sum of following series using constructor and destructor member functions:\nS = x + x³ + x⁵ + ... + up to nth term."
 },
-{
-"n": "ख",
-"text": "दिए गए भारत के रेखा मानचित्र का ध्यानपूर्वक अध्ययन कीजिए और (क), (ख), (ग) द्वारा प्रदर्शित जगहों को पहचान कर नामांकित कीजिए।\nStudy the outline map of India carefully and name and identify the places which are indicated by (a), (b) and (c).\n(क)/(a) ▲ परमाणु ऊर्जा केन्द्र (Atomic energy centre)\n(ख)/(b) ▤ सॉफ्टवेयर टेक्नोलॉजी पार्क (Software technology park)\n(ग)/(c) ● समुद्री पत्तन (Seaport)",
-"marks": 3,
-"figures": [
-{
-"src": "10_2019_sst-0.webp",
-"w": 900,
-"h": 908
-}
-]
-}
-]
-}
-]
-},
-{
-"title": "इकाई - III : नागरिक शास्त्र (Civics)",
-"questions": [
 {
 "n": "14",
-"text": "कोष्ठक में से सही शब्द को चुनकर रिक्त स्थान को भरिए: धार्मिक आधार पर ............... सांप्रदायिकता का दूसरा रूप है। (राजनीतिक गोलबंदी, आर्थिक गोलबंदी)\nFill in the blank with correct word given in brackets: ............... on religious lines is another form of communalism. (Political mobilisation, Economic mobilisation)",
-"marks": 1
+"text": "What are the advantages offered by inheritance?"
 },
 {
 "n": "15",
-"text": "कोष्ठक में से सही शब्द को चुनकर रिक्त स्थान को भरिए: ............... राजनीति में अनेक रूप धारण कर सकती है। (धर्मनिरपेक्षता, सांप्रदायिकता)\nFill in the blank with correct word given in brackets: ............... can take various forms in politics. (Secularism, Communalism)",
-"marks": 1
+"text": "An electricity board charges according to following rates:\nFor the first 100 units - Rs. 4 per unit\nFor the next 200 units - Rs. 5 per unit\nBeyond 300 units - Rs. 6 per unit\nAll users are charged meter charge also, which is Rs. 70. Write a program in C++ to read the number of units consumed and print out the charges."
 },
 {
 "n": "16",
-"text": "सामाजिक अंतर कब और कैसे सामाजिक विभाजनों का रूप ले लेते हैं? (उत्तर 60-80 शब्दों में दें)\nWhen and how do social differences give rise to social divisions? (Answer in 60-80 words)",
-"marks": 3
+"text": "Evaluate the following postfix expression using a stack and show the contents of stack after execution of each operation:\n120, 45, 20, +, 25, 15, −, +, *"
 },
 {
 "n": "17",
-"text": "सत्ता की साझेदारी क्यों जरूरी है? स्पष्ट करें। (उत्तर 100-125 शब्दों में दें)\nWhy is power sharing desirable? Explain. (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "भारत की संघीय व्यवस्था में बेल्जियम से मिलती-जुलती एक विशेषता और उससे अलग एक विशेषता को बताएँ।\nPoint out one feature in the practice of federalism in India that is similar to and one feature that is different from that of Belgium. (Answer in 100-125 words)"
-}
+"text": "Transform each of the following expressions to infix form:",
+"parts": [
+{
+"n": "a",
+"text": "+ − A B C"
 },
 {
-"n": "18",
-"text": "दबाव समूहों और राजनीतिक दलों के आपसी संबंधों का स्वरूप कैसा होता है? वर्णन कीजिए। (उत्तर 100-125 शब्दों में दें)\nDescribe the forms of relationship between pressure groups and political parties. (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "राजनीतिक दल का कार्य क्या है? किन्हीं चार का वर्णन कीजिए। (उत्तर 100-125 शब्दों में दें)\nWhat are the functions of political party? Explain any four. (Answer in 100-125 words)"
-}
+"n": "b",
+"text": "+ (A − B) C"
 },
 {
-"n": "19",
-"text": "लोकतंत्र किन स्थितियों में सामाजिक विविधता को संभालता है और उनके बीच सामंजस्य बैठाता है? (उत्तर 100-125 शब्दों में दें)\nWhat are the conditions under which democracies accommodate social diversities and harmonise them? (Answer in 100-125 words)",
-"marks": 5,
-"alt": {
-"text": "भारतीय लोकतंत्र की प्रमुख चुनौतियों का वर्णन कीजिए। (उत्तर 100-125 शब्दों में दें)\nDescribe major challenges to democracy in India. (Answer in 100-125 words)"
-}
+"n": "c",
+"text": "+ − / A C * D ↑ E F G"
 }
 ]
 },
 {
-"title": "इकाई - IV : अर्थशास्त्र (Economics)",
-"questions": [
+"n": "18",
+"text": "Write an algorithm for Quick sort procedure."
+},
+{
+"n": "19",
+"text": "Write SQL commands for (a) to (d) on the basis of STUDENT relation given below:\nSl. No. | Name | Age | Department | Date of adm. | Charges | Sex\n1 | Amit | 22 | Computer | 10/01/98 | 320 | M\n2 | Neha | 23 | History | 24/03/99 | 400 | F\n3 | Karan | 22 | Hindi | 12/12/97 | 500 | M\n4 | Khushboo | 21 | History | 01/07/99 | 600 | F\n5 | Aman | 22 | Hindi | 05/09/98 | 350 | M\n6 | Vikash | 21 | History | 27/06/99 | 400 | M\n7 | Asit | 23 | Computer | 25/02/98 | 310 | M\n8 | Anubhuti | 23 | Hindi | 31/07/98 | 300 | F",
+"parts": [
+{
+"n": "a",
+"text": "To show all information about the students of Hindi department."
+},
+{
+"n": "b",
+"text": "To list the names of female students who are in History department."
+},
+{
+"n": "c",
+"text": "To list the names of all students with their date of admission in descending order."
+},
+{
+"n": "d",
+"text": "To count the number of students with age > 22."
+}
+]
+},
 {
 "n": "20",
-"text": "धारणीयता का विषय, विकास के लिए क्यों महत्वपूर्ण है? (उत्तर 30 शब्दों में दें)\nWhy is the issue of sustainability important for development? (Answer in 30 words)",
-"marks": 1
+"text": "Obtain a simplified form for the following Boolean Expression using Karnaugh Map:\nF(A, B, C, D) = Σ(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)"
 },
 {
 "n": "21",
-"text": "एक उदाहरण दीजिए, जहाँ स्थितियों की तुलना के लिए औसत का प्रयोग किया जाता है। (उत्तर 30 शब्दों में दें)\nGive one example where an average is used for comparing situations. (Answer in 30 words)",
-"marks": 1
-},
-{
-"n": "22",
-"text": "\"जब दोनों पक्ष एक दूसरे से चीजें खरीदने और बेचने पर सहमति रखते हों\", इसे क्या कहा जाता है? (उत्तर 30 शब्दों में दें)\n\"When both parties agree to sell and buy commodities between each other\", what is it called? (Answer in 30 words)",
-"marks": 1
-},
-{
-"n": "23",
-"text": "भारत में केन्द्रीय सरकार की तरफ से करेंसी नोट कौन जारी करता है? (उत्तर 30 शब्दों में दें)\nWho issues currency notes on behalf of the central Government in India? (Answer in 30 words)",
-"marks": 1
-},
-{
-"n": "24",
-"text": "उपभोक्ता सुरक्षा अधिनियम, 1986 के निर्माण की जरूरत क्यों पड़ी? (उत्तर 30 शब्दों में दें)\nWhat is the rationale behind the enactment of Consumer Protection Act, 1986? (Answer in 30 words)",
-"marks": 3
-},
-{
-"n": "25",
-"text": "तृतीयक क्षेत्रक अन्य क्षेत्रकों से भिन्न कैसे है? सोदाहरण व्याख्या कीजिए। (उत्तर 60-80 शब्दों में दें)\nHow is the tertiary sector different from other sectors? Illustrate with examples. (Answer in 60-80 words)",
-"marks": 3
-},
-{
-"n": "26",
-"text": "भारतीय रिजर्व बैंक अन्य बैंकों की गतिविधियों पर किस तरह नजर रखता है? यह जरूरी क्यों है? (उत्तर 100-125 शब्दों में दें)\nIn what ways does the Reserve Bank of India supervise the functioning of other banks? (Answer in 100-125 words)",
-"marks": 5
-},
-{
-"n": "27",
-"text": "भारत सरकार द्वारा विदेश व्यापार एवं विदेशी निवेश पर अवरोधक लगाने के क्या कारण थे? इन अवरोधकों को सरकार क्यों हटाना चाहती थी? (उत्तर 100-125 शब्दों में दें)\nWhat were the reasons for putting barriers to foreign trade and foreign investment by Government of India? Why did government wish to remove these barriers? (Answer in 100-125 words)",
-"marks": 5
+"text": "What are the components required for networking?"
 }
 ]
 }
 ],
-"time": "3 Hours / 3 घण्टे",
-"maxMarks": 80,
-"lang": "bi",
+"lang": "en",
 "meta": {
 "board": "JAC",
-"subject": "Social Science",
-"year": 2019
+"subject": "Computer Science",
+"year": 2017
 }
 },
-"key": "10_2019_sst"
+"key": "12_2017_cs"
+},
+{
+"cls": "Class 12",
+"subject": "Economics",
+"year": 2017,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/economics-paper-2017",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"All questions in both Groups are compulsory.",
+"Question Nos. 1 to 5 and 17 to 21 are Multiple Choice type Questions carrying 1 mark each.",
+"Question Nos. 6 to 10 and 22 to 26 are short-answer-I type questions carrying 3 marks each. Answer to these questions should not exceed 60 words each.",
+"Question Nos. 11 to 13 and 27 to 29 are also short-answer-II type questions carrying 4 marks each. Answers to these questions should not exceed 70 words each.",
+"Question Nos. 14 to 16 and 30 to 32 are long-answer type questions carrying 6 marks each. Answers of these questions should not exceed 100 words each.",
+"Attempt all parts of questions at one place."
+],
+"sections": [
+{
+"title": "Group - A (Multiple Choice Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Which of the following is a source of production?",
+"options": [
+"Land",
+"Labour",
+"Capital",
+"All of these"
+]
+},
+{
+"n": "2",
+"text": "The slope of a production possibility curve falls",
+"options": [
+"from left to right",
+"from right to left",
+"from top to bottom",
+"from bottom to top"
+]
+},
+{
+"n": "3",
+"text": "When TU becomes maximum MU is",
+"options": [
+"positive",
+"negative",
+"zero",
+"none of these"
+]
+},
+{
+"n": "4",
+"text": "In perfect competition which of the following remains constant?",
+"options": [
+"AR",
+"MR",
+"Both AR and MR",
+"None of these"
+]
+},
+{
+"n": "5",
+"text": "How many types of elasticity of demand are there?",
+"options": [
+"Three",
+"Five",
+"Six",
+"Seven"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "Group - A (Short Answer Type I Questions)",
+"questions": [
+{
+"n": "6",
+"text": "What is opportunity cost?"
+},
+{
+"n": "7",
+"text": "What is marginal utility?"
+},
+{
+"n": "8",
+"text": "Distinguish between 'Desire' and 'Demand'."
+},
+{
+"n": "9",
+"text": "Mention the elasticity of demand for following goods:\n(i) Salt  (ii) Diamond  (iii) Milk"
+},
+{
+"n": "10",
+"text": "What is meant by variable cost? Give two examples."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×5=15",
+"marks": 15
+},
+{
+"title": "Group - A (Short Answer Type II Questions)",
+"questions": [
+{
+"n": "11",
+"text": "Explain the relationship between MR and AR. Use diagram."
+},
+{
+"n": "12",
+"text": "Mention one point of difference between increase in supply and extension in supply."
+},
+{
+"n": "13",
+"text": "Mention the basic features of market."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "4×3=12",
+"marks": 12
+},
+{
+"title": "Group - A (Long Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "Differentiate between market price and normal price."
+},
+{
+"n": "15",
+"text": "What do you mean by production cost? Distinguish between Explicit Cost and Implicit Cost."
+},
+{
+"n": "16",
+"text": "Why does Demand Curve slope downward from left to right?",
+"alt": {
+"text": "Explain the important characteristics of monopoly market."
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "6×3=18",
+"marks": 18
+},
+{
+"title": "Group - B (Multiple Choice Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "Reserve Bank of India was established in",
+"options": [
+"1947",
+"1935",
+"1937",
+"1950"
+]
+},
+{
+"n": "18",
+"text": "Which one is included in primary sector?",
+"options": [
+"Land",
+"Forest",
+"Mining",
+"All of these"
+]
+},
+{
+"n": "19",
+"text": "Multiplier can be expressed as",
+"options": [
+"K = ΔS/ΔI",
+"K = ΔY/ΔI",
+"K = I − S",
+"none of these"
+]
+},
+{
+"n": "20",
+"text": "Which is a component of Budget?",
+"options": [
+"Budget Receipts",
+"Budget Expenditure",
+"Both (a) and (b)",
+"None of these"
+]
+},
+{
+"n": "21",
+"text": "Which of the following is not included in the calculation of Gross National Product?",
+"options": [
+"Purchase and sale of old commodities",
+"Intermediate commodities",
+"Both (a) and (b)",
+"None of these"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "Group - B (Short Answer Type I Questions)",
+"questions": [
+{
+"n": "22",
+"text": "What is meant by circular flow of National Income?"
+},
+{
+"n": "23",
+"text": "What is transfer payment?"
+},
+{
+"n": "24",
+"text": "What is Aggregate Demand?"
+},
+{
+"n": "25",
+"text": "What is Fixed Rate of Exchange?"
+},
+{
+"n": "26",
+"text": "What is Balance of Trade?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×5=15",
+"marks": 15
+},
+{
+"title": "Group - B (Short Answer Type II Questions)",
+"questions": [
+{
+"n": "27",
+"text": "What are meant by Capital Expenditure and Revenue Expenditure? Give an example of each."
+},
+{
+"n": "28",
+"text": "State the main functions of central bank."
+},
+{
+"n": "29",
+"text": "What is the difference between Micro-Economics and Macro-Economics?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "4×3=12",
+"marks": 12
+},
+{
+"title": "Group - B (Long Answer Type Questions)",
+"questions": [
+{
+"n": "30",
+"text": "Define Investment Multiplier. How is it related with marginal propensity to consume?"
+},
+{
+"n": "31",
+"text": "Explain the reasons of adverse balance of payment."
+},
+{
+"n": "32",
+"text": "What are the difficulties of the barter system? Explain how money has removed these difficulties.",
+"alt": {
+"text": "What is deficient demand in an economy? What is its impact on production and employment?"
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "6×3=18",
+"marks": 18
+}
+],
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Economics",
+"year": 2017
+}
+},
+"key": "12_2017_economics"
+},
+{
+"cls": "Class 12",
+"subject": "English Core",
+"year": 2017,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/english-core-paper-2017",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"This question paper contains 12 (Twelve) questions in 3 (three) Sections.",
+"All the answers must be correctly numbered as in the question paper.",
+"All the parts of a question must be written together.",
+"Strictly adhere to the word limit, if given.",
+"Answers of the questions must be in the contexts of the instructions given therein."
+],
+"sections": [
+{
+"title": "Section - A (Reading Comprehension and Note Making) (20 Marks)",
+"questions": [
+{
+"n": "1",
+"text": "Read the passage carefully and answer the questions that follow:",
+"figures": [
+{
+"src": "12_2017_english-0.webp",
+"w": 544,
+"h": 1067
+},
+{
+"src": "12_2017_english-1.webp",
+"w": 544,
+"h": 62
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "How was grandfather?"
+},
+{
+"n": "b",
+"text": "Why was it difficult for grandfather to eat and drink?"
+},
+{
+"n": "c",
+"text": "Why did daughter-in-law scold the grandfather?"
+},
+{
+"n": "d",
+"text": "Why did the young man sit speechless?"
+},
+{
+"n": "e",
+"text": "What should the parents do for children?"
+},
+{
+"n": "f",
+"text": "Find the words from the passage which mean the same as the following: (i) chide (para-2) (ii) to copy (para-3)"
+}
+]
+},
+{
+"n": "2",
+"text": "Read the following passage carefully and answer the questions that follow:",
+"figures": [
+{
+"src": "12_2017_english-2.webp",
+"w": 548,
+"h": 602
+},
+{
+"src": "12_2017_english-3.webp",
+"w": 534,
+"h": 100
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "On the basis of your reading of the above passage make a note on it. You may use headings, sub-headings and abbreviations."
+},
+{
+"n": "b",
+"text": "Write a summary of the above passage in about 80 words."
+}
+]
+}
+],
+"marks": 20
+},
+{
+"title": "Section - B (Advanced Writing Skills)",
+"questions": [
+{
+"n": "3",
+"text": "You are the principal of +2 school, Ranchi. Write a notice for the school notice board advising the students to stop chewing tobacco products.",
+"alt": {
+"text": "You have an old car in good condition which you want to sell. Write an advertisement to be published in a newspaper."
+}
+},
+{
+"n": "4",
+"text": "Your school celebrated the Teacher's Day on 5th September. Prepare a report to be sent to a local daily newspaper.",
+"alt": {
+"text": "Write a report on fire accident that you have witnessed."
+}
+},
+{
+"n": "5",
+"text": "You are disturbed by loud music played at night. Write a letter to the Editor of the Times of India expressing your feelings.",
+"alt": {
+"text": "You are the Head boy of St. Paul's College, Ranchi. Write an application to the Principal asking for permission to organise a class picnic."
+}
+},
+{
+"n": "6",
+"text": "Write an article on the performance of Indian team in the Olympic Games, 2016.",
+"alt": {
+"text": "Write an article on 'Price Hike' in about 150-200 words."
+}
+}
+]
+},
+{
+"title": "Section - C (Literature) (45 Marks)",
+"questions": [
+{
+"n": "7",
+"text": "Read the following extract and answer the following questions:",
+"figures": [
+{
+"src": "12_2017_english-4.webp",
+"w": 262,
+"h": 125
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "Name the poet and the poem."
+},
+{
+"n": "b",
+"text": "What should fishermen not do?"
+},
+{
+"n": "c",
+"text": "Why do fishermen go to the sea?"
+}
+],
+"alt": {
+"text": "Read the following extract and answer the following questions:",
+"figures": [
+{
+"src": "12_2017_english-5.webp",
+"w": 399,
+"h": 108
+}
+],
+"parts": [
+{
+"n": "a",
+"text": "Name the poet."
+},
+{
+"n": "b",
+"text": "What is Aunt Jennifer doing?"
+},
+{
+"n": "c",
+"text": "Why is Aunt Jennifer upset?"
+}
+]
+}
+},
+{
+"n": "8",
+"text": "Answer any three in 35 words each:",
+"parts": [
+{
+"n": "a",
+"text": "What were the things on the wall of the classroom?"
+},
+{
+"n": "b",
+"text": "What according to Pablo Neruda would be an exotic moment?"
+},
+{
+"n": "c",
+"text": "How is a thing of beauty a joy forever?"
+},
+{
+"n": "d",
+"text": "What was on sale on the roadside stand?"
+}
+]
+},
+{
+"n": "9",
+"text": "Answer any five in 35 words each:",
+"parts": [
+{
+"n": "a",
+"text": "Who was M. Hamel? Why was he sad?"
+},
+{
+"n": "b",
+"text": "Which language would replace French in schools? Why?"
+},
+{
+"n": "c",
+"text": "Who was Mukesh? What was his ambition?"
+},
+{
+"n": "d",
+"text": "What is the meaning of Saheb-e-Alam?"
+},
+{
+"n": "e",
+"text": "Who was Danny Casey?"
+},
+{
+"n": "f",
+"text": "How did the crofter earn 30 kroners?"
+}
+]
+},
+{
+"n": "10",
+"text": "Answer the following question in about 100 words: Draw a character sketch of Franz.",
+"alt": {
+"text": "Describe about life in Seemapuri."
+}
+},
+{
+"n": "11",
+"text": "Answer the following question in about 100 words: Draw a character sketch of the Tiger King.",
+"alt": {
+"text": "Why and how did Dr. Sadao help the prisoner of war to escape? Do you find him guilty of harbouring an enemy?"
+}
+},
+{
+"n": "12",
+"text": "Answer any four in about 35 words each:",
+"parts": [
+{
+"n": "a",
+"text": "What does the chief astrologer tell to be the causes of the Maharaja's death?"
+},
+{
+"n": "b",
+"text": "When were India and Antarctica part of the same landmass?"
+},
+{
+"n": "c",
+"text": "Who was Hana and where did Sadao meet her? How were they married?"
+},
+{
+"n": "d",
+"text": "What is wrong with Derry's face? How do people react when they look at it?"
+},
+{
+"n": "e",
+"text": "Describe Jack's style of storytelling."
+}
+]
+}
+],
+"marks": 45
+}
+],
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "English Core",
+"year": 2017
+}
+},
+"key": "12_2017_english"
+},
+{
+"cls": "Class 12",
+"subject": "Physics",
+"year": 2017,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2017/physics-paper-2017",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"Group-A has 15 objective type questions each of 1 mark.",
+"Group-B has 8 questions, each of 2 marks.",
+"Group-C has 8 questions, each of 3 marks.",
+"Group-D has 3 questions, each of 5 marks.",
+"Letters in bold (such as 𝐚, 𝐛) stand for vectors."
+],
+"sections": [
+{
+"title": "Group - A",
+"questions": [
+{
+"n": "1",
+"text": "Answer the following questions:",
+"marksText": "1×15=15",
+"parts": [
+{
+"n": "i",
+"text": "The unit for electric intensity is",
+"options": [
+"N m⁻¹",
+"V m⁻¹",
+"dyne cm⁻¹",
+"V m⁻²"
+]
+},
+{
+"n": "ii",
+"text": "An electric dipole of moment p is lying along a uniform electric field E. The work done in rotating the dipole by 90° is",
+"options": [
+"2pE",
+"pE/2",
+"pE",
+"√2 pE"
+]
+},
+{
+"n": "iii",
+"text": "Three capacitors, each of capacitance C are connected in series. Their equivalent capacitance will be",
+"options": [
+"C/3",
+"3C",
+"3/C",
+"1/(3C)"
+]
+},
+{
+"n": "iv",
+"text": "As temperature increases, the resistance of a conductor",
+"options": [
+"remains unchanged",
+"increases",
+"decreases",
+"none of these"
+]
+},
+{
+"n": "v",
+"text": "Two cells of e.m.f. E₁ and E₂ and internal resistances r₁ and r₂ respectively are connected in parallel. Equivalent e.m.f. of the combination is",
+"options": [
+"(E₁r₂ + E₂r₁)/(r₁ + r₂)",
+"(E₁r₁ + E₂r₂)/(r₁ + r₂)",
+"(E₁ + E₂)/2",
+"E₁ + E₂"
+]
+},
+{
+"n": "vi",
+"text": "An electron having charge e and mass m is moving in a uniform electric field 𝐄. Its acceleration will be",
+"options": [
+"e²/m",
+"e²𝐄/m",
+"e𝐄/m",
+"m𝐄/e"
+]
+},
+{
+"n": "vii",
+"text": "The impedance of L-R circuit is",
+"options": [
+"R² + ω²L²",
+"√(R + ωL)",
+"R + ωL",
+"√(R² + ω²L²)"
+]
+},
+{
+"n": "viii",
+"text": "If φ be the phase difference between alternating current and e.m.f. then the power factor is",
+"options": [
+"tan φ",
+"cos φ",
+"sin φ",
+"cos² φ"
+]
+},
+{
+"n": "ix",
+"text": "In a step-up transformer the numbers of turns in the primary and secondary coils are respectively N₁ and N₂, then",
+"options": [
+"N₁ > N₂",
+"N₁ < N₂",
+"N₁ = N₂",
+"N₁ = 0"
+]
+},
+{
+"n": "x",
+"text": "Direction of propagation of electromagnetic waves is",
+"options": [
+"parallel to 𝐄",
+"parallel to 𝐁",
+"parallel to 𝐁 × 𝐄",
+"parallel to 𝐄 × 𝐁"
+]
+},
+{
+"n": "xi",
+"text": "The length of an astronomical telescope in normal adjustment is",
+"options": [
+"fₒ − fₑ",
+"fₒ × fₑ",
+"fₒ + fₑ",
+"fₒ/fₑ"
+]
+},
+{
+"n": "xii",
+"text": "Energy of a photon of wavelength λ is",
+"options": [
+"hcλ",
+"hc/λ",
+"hλ/c",
+"h/(cλ)"
+]
+},
+{
+"n": "xiii",
+"text": "β-particles are fast moving",
+"options": [
+"electrons",
+"protons",
+"neutrons",
+"photons"
+]
+},
+{
+"n": "xiv",
+"text": "When a forward bias is applied to a p-n junction, it",
+"options": [
+"raises the potential barrier",
+"reduces the majority carrier current to zero",
+"lowers the potential barrier",
+"none of these"
+]
+},
+{
+"n": "xv",
+"text": "The Boolean expression for NAND gate is",
+"options": [
+"A + B = Y",
+"NOT (A + B) = Y",
+"A.B = Y",
+"NOT (A.B) = Y"
+]
+}
+]
+}
+]
+},
+{
+"title": "Group - B",
+"questions": [
+{
+"n": "2",
+"text": "State and explain the principle of quantisation of charge."
+},
+{
+"n": "3",
+"text": "Define the terms magnetic permeability and magnetic susceptibility."
+},
+{
+"n": "4",
+"text": "The core of the transformer is laminated. Why?"
+},
+{
+"n": "5",
+"text": "What are electromagnetic waves? Mention two properties of electromagnetic waves."
+},
+{
+"n": "6",
+"text": "Define limit of resolution and resolving power of an optical instrument."
+},
+{
+"n": "7",
+"text": "What is nuclear fission? Give an example."
+},
+{
+"n": "8",
+"text": "What is a solar cell? Mention two of its applications."
+},
+{
+"n": "9",
+"text": "Why are sky waves not used for transmitting TV signals?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "2×8=16",
+"marks": 16
+},
+{
+"title": "Group - C",
+"questions": [
+{
+"n": "10",
+"text": "Derive an expression for the energy stored in a charged capacitor."
+},
+{
+"n": "11",
+"text": "The equation of an alternating current is I = 20 sin 200πt. Calculate frequency, peak value and r.m.s. value of current."
+},
+{
+"n": "12",
+"text": "When a white ray of light passes through a prism, it is dispersed. Why? Why does violet colour deviate most but red colour deviate least while dispersed by a prism?"
+},
+{
+"n": "13",
+"text": "Focal length of a convex lens in air is 20 cm. Find its focal length when immersed in water. Given μ_g = 3/2, μ_w = 4/3."
+},
+{
+"n": "14",
+"text": "With reference to photoelectric effect define the terms work function, threshold frequency and stopping potential."
+},
+{
+"n": "15",
+"text": "What is radioactivity? Derive the relation N = N₀e^(−λt), where terms have their usual meanings."
+},
+{
+"n": "16",
+"text": "Describe with circuit diagram the working of a p-n junction diode as a full wave rectifier."
+},
+{
+"n": "17",
+"text": "What are the essential elements of communication system? Explain briefly with block diagram."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×8=24",
+"marks": 24
+},
+{
+"title": "Group - D",
+"questions": [
+{
+"n": "18",
+"text": "What is Biot-Savart Law? Derive an expression for magnetic field at a point on the axis of a current carrying circular coil.",
+"alt": {
+"text": "Describe with principle, the construction and working of cyclotron."
+}
+},
+{
+"n": "19",
+"text": "Define drift velocity and derive an expression for it. Deduce Ohm's law using the concept of drift velocity.",
+"alt": {
+"text": "State Kirchhoff's laws for electric circuit. With the help of these laws obtain the condition for balance of a Wheatstone bridge."
+}
+},
+{
+"n": "20",
+"text": "Draw a labelled diagram to show the formation of image of an object in a compound microscope. Derive an expression for its magnifying power.",
+"alt": {
+"text": "Distinguish between interference and diffraction of light. Explain the diffraction of light by a single slit."
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "5×3=15",
+"marks": 15
+}
+],
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Physics",
+"year": 2017
+}
+},
+"key": "12_2017_physics"
 }
 ]
