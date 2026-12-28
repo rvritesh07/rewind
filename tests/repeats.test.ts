@@ -17,6 +17,7 @@ test("the same question in other words, or badly scanned, is found; the clean co
   assert.equal(run("हिन्दी भाषा के सम्बन्ध में मुंशी प्रेमचन्द ने क्या कहा?", "हिंदी भाषा के संबंध में मुंशी प्रेमचंद ने क्या कहा?"), 1);
   const good = "Explain the photosynthesis process in plants.", r = comeBack([u(0, "Explain the photosynthesls process in plants."), u(1, good)], years, known(good));
   assert.equal(r.length, 1); assert.equal(r[0].t, good);
+  assert.equal(comeBack([u(0, "Which lens is used to correct ncarsightedness?"), u(1, "Which type of lens is used to correct nearsightedness?")], years, known("Which type of lens is used to correct nearsightedness?"))[0]?.t, "Which type of lens is used to correct nearsightedness?");
 });
 
 test("a different question is not a repeat", () => {

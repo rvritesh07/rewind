@@ -11,7 +11,7 @@ import { mdLines } from "../lib/rebuild/markdown";
 import { parsePaper } from "../lib/rebuild/parse";
 import { presign, sitePost } from "./siteFiles";
 
-const RULES = "3"; // change it when lib/repeats finds repeats differently: every subject is worked out again, its vectors reused
+const RULES = "4"; // change it when lib/repeats finds repeats differently: every subject is worked out again, its vectors reused
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
 type Row = { id: string; subject_id: string; year: number; variant: string; content: string; rid: number };
 

@@ -138,8 +138,9 @@ export function comeBack(us: Unit[], years: number[], v: Vocab): Again[] {
     const members = [...new Set([sides[i].u, ...l.map((j) => sides[j].u)])].filter((u) => !used.has(u));
     if (!members.includes(sides[i].u) || new Set(members.map((u) => year[us[u].paper])).size < 2) continue;
     members.forEach((u) => used.add(u));
-    // the words shown: the clearest copy of each language
-    const pick = (d: boolean) => sides.filter((s) => s.ok && DEV.test(s.text) === d && members.includes(s.u)).sort((a, b) => a.text.length - b.text.length)[0]?.text;
+    // the words shown: the clearest copy of each language, the one with the fewest words nobody else has written
+    const odd = (s: Side) => s.w.filter((w) => (v.df.get(w) || 0) < 4).length;
+    const pick = (d: boolean) => sides.filter((s) => s.ok && DEV.test(s.text) === d && members.includes(s.u)).sort((a, b) => odd(a) - odd(b) || a.text.length - b.text.length)[0]?.text;
     const at = new Map<number, Again["at"][number]>(); for (const u of members) if (!at.has(us[u].paper)) at.set(us[u].paper, [us[u].paper, us[u].anchor, us[u].n]);
     out.push({ t: pick(false) || pick(true)!, h: pick(true), at: [...at.values()] });
   }
