@@ -534,7 +534,8 @@ export const SOURCES: Def[] = [
     link_pattern: `/papers/up-board-class-${n}-.+-20\\d\\d\\.pdf$`,
     exclude_pattern: "-(model-paper|half-yearly|hy|pb|pre-board|qtr|quarterly|quaterly|ft|ut\\d|\\d{6,8}|answer|syllabus)-" + UP_NOT,
     programs: [{ name: cls, level: "school", match: "." }], default_program: cls, subject_rules: UP_SUBJECTS[n].map(([match, subject]) => ({ match: `class-${n}-(${match})-`, subject, on: "url" as const })),
-    variant_rules: UP_SETS, adapter_cfg: { split: "never" }, default_language: "Hindi + English", min_year: 2011, auto_publish: true, enabled: true,
+    variant_rules: UP_SETS, adapter_cfg: { split: "never" }, default_language: "Hindi + English", min_year: 2011, auto_publish: true, enabled: false, // the site turns GitHub's servers away
+    // (HTTP 403, 28 Dec 2026), so its 1,055 papers were filed once from checked copies. New ones: admin → crawler, through a browser
   })),
 ];
 

@@ -23,7 +23,9 @@ const flat = (x: string) => {
 };
 /** The same course in any spelling → the same key; "" when the text names no course ("Second Semester", "DEGREE"). */
 export function courseKey(name: string): string {
-  const w = flat(name).replace(NOISE, " ").split(" ").filter(Boolean);
+  // a school class is its number: "Class 12" and "Class XII" are one course, "Class 10" another
+  const cls = flat(name).replace(/\bclass (\d+|ix|xi{0,2})(st|nd|rd|th)?\b/g, (_m, n: string) => `class${({ ix: 9, x: 10, xi: 11, xii: 12 } as Record<string, number>)[n] || n}`);
+  const w = cls.replace(NOISE, " ").split(" ").filter(Boolean);
   return [...new Set(w)].filter((x) => x !== "prog" || !w.some((y) => /diploma|certificate/.test(y))).sort().join(" "); // Delhi's "B.A. (Programme)" is its own course
 }
 /** Does it name a degree, diploma or certificate? "Hist", "Core-III", "PYQs" and "KK" don't. */
