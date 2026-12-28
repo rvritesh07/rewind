@@ -1,11 +1,26 @@
-name: Try the Bihar Board site
+name: Find the site's address on the Bihar Board scans
 on: { push: { branches: [bihar-try] } }
 permissions: { contents: write }
 jobs:
-  t:
+  scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { s: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19] } }
     steps:
+      - uses: actions/checkout@v5
       - run: |
-          mkdir r && cd r && for n in bihar-board-class-10-english-113-set-d-2026 deled-1-year-art-integrated-education-f-11-2024 bihar-board-class-12-physics-117-set-c-2026; do curl -sL -m 60 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o /tmp/x.pdf -w "$n %{http_code} %{content_type} %{size_download}\n" https://www.bsebstudy.com/papers/$n.pdf; done | tee log.txt
-          git init -q && git config user.name bot && git config user.email noreply@anthropic.com && git add log.txt && git commit -qm report && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/bihar-out
+          sudo apt-get install -y -qq tesseract-ocr >/dev/null; pip install -q pymupdf; mkdir -p pdf full
+          python3 -c "import json;print('\n'.join(json.load(open('keep.json'))[${{ matrix.s }}::20]))" > n.txt
+          while read n; do curl -sfL --retry 3 -m 120 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o pdf/$n.pdf https://www.bsebstudy.com/papers/$n.pdf || echo "FAILED $n"; done < n.txt
+          sed -i 's/ProcessPoolExecutor(2)/ProcessPoolExecutor(4)/' full.py; python3 -W ignore full.py $(cat n.txt); (cd pdf && sha256sum *.pdf) > full/sums-${{ matrix.s }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "s${{ matrix.s }}", path: full }
+  out:
+    needs: scan
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: full, merge-multiple: true }
+      - run: |
+          git init -q && git config user.name bot && git config user.email noreply@anthropic.com && git add full && git commit -qm "$(ls full | wc -l) files" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/bihar-out
