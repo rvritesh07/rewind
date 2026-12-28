@@ -5,7 +5,7 @@ import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
 import Link from "@/components/Link";
 import LbPodium from "@/components/LbPodium";
-import { getFacetsPacked, popularSubjects, searchPapers } from "@/lib/data";
+import { getFacetsPacked, popularSubjects, searchedThisWeek, searchPapers } from "@/lib/data";
 import type { Filters, Paper } from "@/lib/types";
 import { classLabel, loc, seal } from "@/lib/util";
 import QuickChips, { ChipsAgain } from "./QuickChips";
@@ -26,7 +26,7 @@ import { unstable_cache } from "next/cache";
 import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
-// The home page: a yellow panel (the logo's colour) with the headline, search and quick links, the newest papers rising
+// The home page: a yellow panel (the logo's colour) with the headline, search and quick links, papers students are looking for rising
 // from its foot, then the step-by-step finder, recently viewed, and the upload and leaderboard panes. The headline and search need no data, so they are sent at once; the
 // count, sources, quick links and everything below stream in after (each with a placeholder of the same size). The
 // covers are kept for a day, so they are read before the page is sent: no empty card shapes, no second entrance.
@@ -80,36 +80,30 @@ async function Sources({ hi }: { hi: boolean }) {
     </Link>);
 }
 
-// A paper from each of the five subjects students actually open most (popularSubjects: downloads per subject), one
-// per university so the row isn't five papers from one place. Before anything has been downloaded, and to fill any
-// gap, it falls back to the universities with the most papers.
-// D1: popularSubjects is the same kept answer the chips below already ask for, and searchPapers is served from the
-// cached paper index, so Home still reads D1 for none of this however many students visit.
-const coverPapers = unstable_cache(async () => {
-  const [packed, pop] = await Promise.all([getFacetsPacked(), popularSubjects()]);
-  const facets = unpackFacets(packed);
-  const bodyOf = new Map(facets.map((f) => [f.subject_id, f.body_id]));
-  const seen = new Set<string>(); const want: Filters[] = [];
-  for (const { s } of pop) { // most-opened first
-    const body = bodyOf.get(s); if (!body || seen.has(body)) continue;
-    seen.add(body); want.push({ subject: s }); if (want.length === 5) break;
+// What students searched for this week (searchedThisWeek), then what they download most, then the biggest universities:
+// one paper per board, so the row isn't all from one place, and another paper of that subject every day. A subject with
+// no picture to show gives its place to the next one. Computers show as many of the seven as fit; tablets and phones three.
+// D1: a week of searches read once a day; everything else comes from answers the site already keeps.
+const COVERS = 7;
+const coverPapers = unstable_cache(async (day: number) => {
+  const [packed, asked, pop] = await Promise.all([getFacetsPacked(), searchedThisWeek(), popularSubjects()]);
+  const facets = unpackFacets(packed); const bodyOf = new Map(facets.map((f) => [f.subject_id, f.body_id])), n = new Map<string, number>();
+  for (const f of facets) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
+  const seen = new Set<string>(), out: Paper[] = [];
+  for (const f of [...[...asked, ...pop.map((p) => p.s)].map((subject): Filters => ({ subject })), ...[...n].sort((a, b) => b[1] - a[1]).map(([body]): Filters => ({ body }))]) {
+    const body = f.body || bodyOf.get(f.subject!); if (!body || seen.has(body)) continue;
+    const items = (await searchPapers(f, 1, 12).catch(() => ({ items: [] as Paper[] }))).items.filter((p) => p.file_path);
+    if (!items.length) continue;
+    seen.add(body); out.push(items[day % items.length]); if (out.length === COVERS) break;
   }
-  if (want.length < 5) { // a new site, or too few subjects downloaded yet: the biggest universities fill the row
-    const n = new Map<string, number>();
-    for (const f of facets) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
-    for (const [body] of [...n].sort((a, b) => b[1] - a[1])) {
-      if (seen.has(body)) continue; seen.add(body); want.push({ body }); if (want.length === 5) break;
-    }
-  }
-  const lists = await Promise.all(want.map((f) => searchPapers(f, 1, 6).then((r) => r.items).catch(() => [] as Paper[])));
-  return lists.map((l) => l.find((p) => p.file_path)).filter((p): p is Paper => !!p);
-}, ["home-covers-v4"], { revalidate: 21600, tags: ["catalog"] });
+  return out;
+}, ["home-covers-v5"], { revalidate: 86400, tags: ["catalog"] });
 async function Covers({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
-  const papers = await coverPapers().catch(() => []);
+  const papers = await coverPapers(Math.floor((Date.now() + 19800e3) / 86400e3)).catch(() => []); // the day in India
   if (!papers.length) return <div className="rw-covers" aria-hidden="true" />;
   return (
-    <nav className="rw-covers" aria-label={lang === "hi" ? "हाल ही में जोड़े गए पेपर" : "Recently added papers"}>
+    <nav className="rw-covers" aria-label={hi ? "स्टूडेंट्स जो पेपर ढूँढ रहे हैं" : "Papers students are looking for"}>
       {papers.map((p, i) => {
         const subject = loc(lang, p.subject, p.subject_hi);
         // a paper whose picture isn't drawn yet shows its header set in type

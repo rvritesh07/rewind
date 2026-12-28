@@ -203,6 +203,16 @@ export function find(ix: Index, q: string): Found {
   return { hits: got.keep.map(({ g, score }) => ({ g, score })).sort((a, b) => b.score - a.score), years: yearIn ? r.years : undefined, missed, fixed };
 }
 
+/** The subjects behind a list of searches, most asked first. One search counts five times at most, so nobody repeating
+ *  theirs (or a health check) decides the answer. */
+export function askedFor(ix: Index, searches: { q: string; n: number }[]): string[] {
+  const m = new Map<string, number>();
+  for (const { q, n } of searches) {
+    if (!readSearch(ix, q).terms.some((t) => t.w === 6 || t.w === 3)) continue; // "semester 1" names no board or subject
+    const r = find(ix, q), g = r.missed.length ? undefined : r.hits[0]?.g; if (g) m.set(g.subject_id, (m.get(g.subject_id) || 0) + Math.min(n, 5)); }
+  return [...m].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+
 /** A search that found nothing, turned into the "Request a paper" form's fields: "chemistry jac 12 2019" →
  *  board JAC, course Class 12, subject Chemistry, year 2019 (board names from the catalog; what's left is the subject). */
 export function requestFromSearch(q: string, facets: Pick<Facet, "body" | "body_short">[]): { body: string; course: string; subject: string; year: string } {

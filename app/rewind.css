@@ -92,7 +92,7 @@ a.rw-sources:hover { background: rgba(255, 255, 255, .35) }
 .rw-seal img { display: block; width: 80%; height: 80%; object-fit: contain }
 .rw-src-s { display: none }
 
-/* the newest papers rising from the panel's foot, each a paper sheet and a link: a small top line, the real top of
+/* papers students are looking for, rising from the panel's foot, each a paper sheet and a link: a small top line, the real top of
    page 1, then the subject and its course. The foot cuts them off, as if they stood behind it. */
 .rw-covers { position: relative; z-index: 1; margin-top: auto; width: min(1260px, calc(100% - 80px)); height: clamp(250px, 39%, 410px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: end }
 .rw-cover { height: calc(100% + 14px); margin-bottom: -14px; display: flex; flex-direction: column; padding: 18px 18px 0; background: #fff; color: #16181D; border: 1.5px solid #16181D; border-bottom: 0; border-radius: 12px 12px 0 0; overflow: hidden; text-decoration: none; transition: transform .18s ease }

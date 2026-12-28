@@ -1,7 +1,7 @@
 // The paper search: how students really type (most of these are from Admin → Searches). Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { find, groups, makeIndex } from "../lib/paperSearch";
+import { askedFor, find, groups, makeIndex } from "../lib/paperSearch";
 import type { Facet } from "../lib/types";
 
 const FULL: Record<string, [string, string]> = { JAC: ["Jharkhand Academic Council", "school-boards"], CBSE: ["Central Board of Secondary Education", "school-boards"], "Bihar Board": ["Bihar School Examination Board", "school-boards"],
@@ -51,6 +51,10 @@ test("years: one, a batch, a range; a year we don't have still shows the rest, a
 test("a subject under another name", () => assert.deepEqual(got("class 10 jac board history"), ["JAC / Class 10 / Social Science"]));
 test("exams we don't have are never passed off as ones we do", () => { assert.deepEqual(got("ctet"), []); assert.deepEqual(got("nimcet"), []); assert.deepEqual(find(ix, "neet physics").missed, ["neet"]); });
 test("session words", () => assert.deepEqual(got("supplementary"), ["Bihar / Class 10 / Science"]));
+test("the home page's papers follow what students search, and one search repeated all day doesn't decide it", () => {
+  const ids = askedFor(ix, [{ q: "btu mba", n: 500 }, { q: "jac 10 maths", n: 4 }, { q: "class 10th jacmath", n: 3 }, { q: "hello", n: 90 }, { q: "ctet", n: 50 }, { q: "samester 6", n: 50 }]);
+  assert.deepEqual(ids, ["JAC-Class 10-Mathematics", "Bikaner Technical University-MBA-Security Analysis & Portfolio Management"]);
+});
 test("a search with no results fills the request form", async () => {
   const { requestFromSearch } = await import("../lib/paperSearch");
   const cat = [{ body: "Jharkhand Academic Council", body_short: "JAC" }, { body: "JEE Main", body_short: "JEE Main" }];

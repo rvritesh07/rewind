@@ -10,7 +10,7 @@ import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 import { allPages } from "./allPages";
-import { cachedIndex, listPapers } from "./paperIndex";
+import { cachedIndex, listPapers, searchedSubjects } from "./paperIndex";
 import { oneSitting } from "./paperSearch";
 import { facetsFrom } from "./catalogFromIndex";
 import { d1One } from "./d1";
@@ -206,11 +206,23 @@ export async function getUploader(id: string): Promise<string | null> {
 }
 export const getTopContributors = (n = 8) => topContributors(n).catch(() => []);
 
-/** The subjects students download most (the home page adds them up by class), for the quick links under the home search. One small grouped read,
- *  kept 6 hours (a few reads a day, not per visit); [] when it can't be had (the home page then uses paper counts). */
+/** The subjects students download most (the home page adds them up by class), for the quick links under the home search. One grouped read,
+ *  kept a day (it reads every paper, 30k rows, and hardly changes; so not again for each new paper); [] when it can't be had (the home page then uses paper counts). */
 const cachedPopular = unstable_cache(async () => d1All<{ s: string; d: number }>(
-  "SELECT subject_id s, SUM(downloads) d FROM papers WHERE published AND downloads > 0 GROUP BY 1 ORDER BY d DESC LIMIT 60"), ["popular-subjects-v1"], { revalidate: 21600, tags: ["catalog"] });
+  "SELECT subject_id s, SUM(downloads) d FROM papers WHERE published AND downloads > 0 GROUP BY 1 ORDER BY d DESC LIMIT 60"), ["popular-subjects-v1"], { revalidate: 86400 });
 export async function popularSubjects() { try { return await cachedPopular(); } catch { return []; } }
+
+// a week of searches, read once a day by its time index (not tied to the catalog: a new paper doesn't read it again)
+const weekOfSearches = unstable_cache(async () => d1All<{ q: string; n: number }>(
+  "SELECT q, COUNT(*) n FROM search_log WHERE created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days') GROUP BY q ORDER BY n DESC LIMIT 400"), ["week-of-searches-v1"], { revalidate: 86400 });
+/** The subjects students searched for this week, most asked first; [] when it can't be had. */
+export async function searchedThisWeek(): Promise<string[]> {
+  try {
+    const stamp = await catalogStamp(); if (stamp === "none") return [];
+    const [packed, data, week] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp), weekOfSearches()]); if (!packed) return [];
+    return searchedSubjects(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data.extra, week);
+  } catch { return []; }
+}
 
 /** Revi's quick suggestions, the same for everyone: the papers the most students used Revi on (two or more students
  *  each), then the most downloaded papers to fill up. Names come from the papers themselves, never from what a student

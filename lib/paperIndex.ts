@@ -6,7 +6,7 @@ import "server-only";
 import type { Facet, Filters, Paper } from "./types";
 import { d1Batch } from "./d1";
 import { r2Get, r2Put } from "./r2";
-import { capPerList, find, groups, makeIndex, oneSitting, type Group, type Index as Words } from "./paperSearch";
+import { askedFor, capPerList, find, groups, makeIndex, oneSitting, type Group, type Index as Words } from "./paperSearch";
 
 import { facetsFrom, STEP, type Names, type Packed } from "./catalogFromIndex";
 type Fetch = <T>(fn: string, args?: Record<string, unknown>, ms?: number) => Promise<T | undefined>;
@@ -84,6 +84,9 @@ function prepared(key: string, facets: () => Facet[], extra: Record<string, stri
   const m = memo;
   return { ...m, get words() { return (m.ix ??= makeIndex(m.gs)); } };
 }
+
+/** The subjects students' searches were about, most asked first (askedFor). */
+export const searchedSubjects = (key: string, facets: () => Facet[], extra: Record<string, string>, searches: { q: string; n: number }[]) => askedFor(prepared(key, facets, extra).words, searches);
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // byte order, as D1 sorts
 /** One page of papers for the filters / words, in the order the D1 search gave: best fit first, then newest. */
