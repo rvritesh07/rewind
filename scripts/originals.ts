@@ -61,7 +61,8 @@ async function main() {
     if (!t?.other) { console.error("the AI didn't see a stamped watermark: its answers can't be trusted, nothing is changed"); process.exit(1); }
   }
   const rows = await d1All<Row>(`SELECT id, file_path, json_extract(content, '$.show') AS show, json_extract(content, '$.scan[0].src') AS scan0
-    FROM papers WHERE published AND content IS NOT NULL AND (file_path LIKE 'r2/%' OR json_extract(content, '$.scan[0].src') IS NOT NULL)`);
+    FROM papers WHERE published AND content IS NOT NULL AND (file_path LIKE 'r2/%' OR json_extract(content, '$.scan[0].src') IS NOT NULL)
+      AND (source_id IS NULL OR source_id NOT IN (SELECT id FROM crawl_sources WHERE ignore_robots = 1))`); // scans posted with their owner's permission (UP Board) stay one tap away, mark and all
   console.log(`${rows.length} retyped papers have an original to check`);
   const report: object[] = []; let shown = 0, kept = 0, unsure = 0;
   for (const p of rows) {
