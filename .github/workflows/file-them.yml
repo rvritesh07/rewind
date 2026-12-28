@@ -1,0 +1,22 @@
+name: File the UP Board papers (once)
+on: { push: { branches: [up-board-files], paths: [go] } }
+concurrency: { group: up-board-files, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  file:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}", NEXT_PUBLIC_SITE_URL: "https://rewindpyq.com" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/checkout@v5
+        with: { ref: up-board-files, path: files }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: set -o pipefail; cp files/file-them.ts scripts/; node --conditions=react-server --import tsx scripts/file-them.ts $(cat files/go) 2>&1 | tee /tmp/log.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf files; git checkout -q --orphan sources-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin sources-out
