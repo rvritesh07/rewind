@@ -1,0 +1,25 @@
+name: File the JAC papers (once)
+on: { push: { branches: [jac-files], paths: [go] } }
+concurrency: { group: jac-files, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  file:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}", NEXT_PUBLIC_SITE_URL: "https://rewindpyq.com" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: main }
+      - uses: actions/checkout@v5
+        with: { ref: jac-files, path: files }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: |
+          mkdir files/pdf
+          jq -r '.[] | "\(.from) \(.file)"' files/scans.json | while read u f; do curl -sfL --retry 4 -m 180 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o files/pdf/$f "$u" || echo "no $f"; done
+      - run: set -o pipefail; cp files/file-jac.ts scripts/; node --conditions=react-server --import tsx scripts/file-jac.ts $(cat files/go) 2>&1 | tee /tmp/log.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf files; git checkout -q --orphan sources-out && git rm -rqf . && (cp /tmp/log.txt log.txt || echo "stopped before filing" > log.txt) && git add log.txt && git commit -qm report && git push -qf origin sources-out

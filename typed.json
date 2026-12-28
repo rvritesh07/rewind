@@ -1,0 +1,7337 @@
+[
+{
+"cls": "Class 10",
+"subject": "Mathematics",
+"year": 2025,
+"variant": "Main exam",
+"language": "Hindi + English",
+"url": "https://jacboardsolutions.com",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"This Question-cum-Answer Booklet has four Sections — A, B, C & D. इस प्रश्न-सह-उत्तर पुस्तिका में चार खण्ड - A, B, C तथा D हैं।",
+"Section - A: Q. Nos. 1 to 30 are of MCQ type of 1 mark each. All questions are compulsory. There is no negative marking for wrong answer. खण्ड - A: प्रश्न संख्या 1 से 30 तक बहुविकल्पीय प्रश्न हैं जो प्रत्येक 1 अंक का है। सभी प्रश्न अनिवार्य हैं। गलत उत्तर के लिए अंक नहीं काटा जायेगा।",
+"Section - B: Q. Nos. 31 to 38 are of VSAQ type of 2 marks each. Answer any six questions. खण्ड - B: प्रश्न संख्या 31 से 38 तक अति लघु उत्तरीय प्रश्न हैं जो प्रत्येक 2 अंकों का है। किन्हीं छः प्रश्नों के उत्तर दें।",
+"Section - C: Q. Nos. 39 to 46 are of SAQ type of 3 marks each. Answer any six questions. खण्ड - C: प्रश्न संख्या 39 से 46 तक लघु उत्तरीय प्रश्न हैं जो प्रत्येक 3 अंकों का है। किन्हीं छः प्रश्नों के उत्तर दें।",
+"Section - D: Q. Nos. 47 to 52 are of LAQ type of 5 marks each. Answer any four questions. खण्ड - D: प्रश्न संख्या 47 से 52 तक दीर्घ उत्तरीय प्रश्न हैं जो प्रत्येक 5 अंकों का है। किन्हीं चार प्रश्नों के उत्तर दें।",
+"Draw neat and clear diagrams wherever necessary. जहाँ आवश्यक हो स्वच्छ तथा स्पष्ट रेखाचित्र अवश्य बनाएँ।"
+],
+"sections": [
+{
+"title": "Section - A / खण्ड - A",
+"questions": [
+{
+"n": "1",
+"text": "How many prime factors are there in 120?\n120 के कितने अभाज्य गुणनखंड हैं?",
+"options": [
+"3",
+"5",
+"7",
+"None of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "2",
+"text": "The HCF of 5 and 0 is\n5 तथा 0 का HCF है",
+"options": [
+"0",
+"5",
+"1",
+"∞"
+]
+},
+{
+"n": "3",
+"text": "Which of the following is not irrational?\nनिम्न में कौन अपरिमेय नहीं है?",
+"options": [
+"√(64/81)",
+"2√3",
+"√(21/35)",
+"√3 · √2"
+]
+},
+{
+"n": "4",
+"text": "Which of the following is not the graph of a quadratic polynomial?\nनिम्न में कौन-सा द्विघात बहुपद का आलेख नहीं है?",
+"figures": [
+{
+"src": "10_2025_mathematics-0.webp",
+"w": 610,
+"h": 309
+}
+],
+"figure": true
+},
+{
+"n": "5",
+"text": "The product of the zeroes of the polynomial 2 − x(x − 1) is\nबहुपद 2 − x(x − 1) के शून्यकों का गुणनफल है",
+"options": [
+"−1",
+"1",
+"−2",
+"2"
+]
+},
+{
+"n": "6",
+"text": "The pair of linear equations x + 3y − 4 = 0 and 2x − 5y − 1 = 0 is\nरैखिक समीकरण युग्म x + 3y − 4 = 0 तथा 2x − 5y − 1 = 0 है",
+"options": [
+"Consistent / अविरोधी",
+"Inconsistent / विरोधी",
+"Dependent / आश्रित",
+"None of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "7",
+"text": "The solution of pair of equations 3x + 4y = 10 and 2x − 2y = 2 is\nसमीकरण युग्म 3x + 4y = 10 और 2x − 2y = 2 का हल है",
+"options": [
+"x = 2, y = 1",
+"x = 2, y = −1",
+"x = −2, y = 1",
+"x = −2, y = −1"
+]
+},
+{
+"n": "8",
+"text": "Which of the following is a quadratic equation?\nनिम्न में कौन द्विघात समीकरण है?",
+"options": [
+"3x + x² = x² + 5",
+"(x + 2)² = 2(x² − 5)",
+"(√2x + 3)² = 2x² + 6",
+"(x − 1)² = x² + x − 2"
+]
+},
+{
+"n": "9",
+"text": "ax² + bx + c = 0 will have two real and distinct roots if\nax² + bx + c = 0 के दो भिन्न वास्तविक मूल होंगे यदि",
+"options": [
+"b² − 4ac > 0",
+"b² − 4ac < 0",
+"b² − 4ac = 0",
+"None of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "10",
+"text": "The common difference of the A.P. 1², 5², 7², ..... is\nA.P. 1², 5², 7², ..... का सार्व अंतर है",
+"options": [
+"2",
+"4",
+"24",
+"42"
+]
+},
+{
+"n": "11",
+"text": "In an A.P., if d = −4, n = 7 and aₙ = 4, then the value of a is\nएक A.P. में, यदि d = −4, n = 7 और aₙ = 4, तब a का मान है",
+"options": [
+"6",
+"7",
+"28",
+"None of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "12",
+"text": "What will be the distance of the point (36, 15) from the origin?\nबिन्दु (36, 15) की दूरी मूल बिन्दु से कितनी होगी?",
+"options": [
+"19",
+"29",
+"39",
+"None of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "13",
+"text": "The coordinates of the middle point of the line segment joining the points (3, 4) and (−3, 8) are\nबिन्दुओं (3, 4) और (−3, 8) को मिलाने वाले रेखाखंड का मध्य बिन्दु का निर्देशांक है",
+"options": [
+"(6, 0)",
+"(0, 12)",
+"(6, −4)",
+"(0, 6)"
+]
+},
+{
+"n": "14",
+"text": "Which of the following two triangles are similar?\nनिम्न में कौन दो त्रिभुज समरूप होते हैं?",
+"options": [
+"Right angled triangle / समकोण त्रिभुज",
+"Isosceles triangle / समद्विबाहु त्रिभुज",
+"Equilateral triangle / समबाहु त्रिभुज",
+"None of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "15",
+"text": "In the figure DE ∥ BC, then the value of x is\nआकृति में DE ∥ BC, तो x का मान है",
+"figures": [
+{
+"src": "10_2025_mathematics-1.webp",
+"w": 337,
+"h": 254
+}
+],
+"figure": true,
+"options": [
+"20",
+"25",
+"35",
+"30"
+]
+},
+{
+"n": "16",
+"text": "If ΔABC ~ ΔPQR, ∠B = 47°, ∠R = 83°, then the value of ∠A will be\nयदि ΔABC ~ ΔPQR, ∠B = 47°, ∠R = 83°, तो ∠A का मान होगा",
+"options": [
+"50°",
+"60°",
+"70°",
+"80°"
+]
+},
+{
+"n": "17",
+"text": "From a point Q, the length of the tangent to a circle is 24 cm and the distance of Q from the centre is 25 cm. Then the radius of the circle is\nबिन्दु Q से किसी वृत्त की स्पर्श रेखा की लम्बाई 24 cm है और केन्द्र से Q की दूरी 25 cm है। तब वृत्त की त्रिज्या है",
+"options": [
+"7 cm",
+"12 cm",
+"15 cm",
+"24.5 cm"
+]
+},
+{
+"n": "18",
+"text": "A line intersecting a circle in two points is called a\nवृत्त को दो बिन्दुओं पर प्रतिच्छेद करने वाली रेखा को कहते हैं",
+"options": [
+"tangent / स्पर्श रेखा",
+"radius / त्रिज्या",
+"secant / छेदक रेखा",
+"none of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "19",
+"text": "In the given figure, AB is a chord of big circle which touches the small circle. Then the length of chord AB is\nदी गई आकृति में AB बड़े वृत्त की जीवा है जो छोटे वृत्त को स्पर्श करती है, तो जीवा AB की लम्बाई है",
+"figures": [
+{
+"src": "10_2025_mathematics-2.webp",
+"w": 206,
+"h": 205
+}
+],
+"figure": true,
+"options": [
+"4 cm",
+"8 cm",
+"√34 cm",
+"7 cm"
+]
+},
+{
+"n": "20",
+"text": "If sec A = 5/3, then sin A is equal to\nयदि sec A = 5/3 हो, तो sin A बराबर है",
+"options": [
+"4/5",
+"3/5",
+"2/5",
+"1/5"
+]
+},
+{
+"n": "21",
+"text": "Which of the following has value 0?\nनिम्न में किसका मान 0 के बराबर है?",
+"options": [
+"tan 0°",
+"cos 0°",
+"sin 90°",
+"cot 0°"
+]
+},
+{
+"n": "22",
+"text": "5 tan²A − 5 sec²A is equal to\n5 tan²A − 5 sec²A बराबर है",
+"options": [
+"5",
+"−5",
+"10",
+"none of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "23",
+"text": "The reciprocal of sin θ · cot θ is\nsin θ · cot θ का व्युत्क्रम है",
+"options": [
+"tan θ",
+"cos θ",
+"sec θ",
+"cosec θ"
+]
+},
+{
+"n": "24",
+"text": "The angle of elevation of a tower at a point 100 m away from the tower is 60°. Then the height of the tower is\nएक मीनार से 100 m दूर स्थित बिन्दु पर मीनार का उन्नयन कोण 60° है, तो मीनार की ऊँचाई है",
+"options": [
+"100√3 m",
+"100/√3 m",
+"50√3 m",
+"200/√3 m"
+]
+},
+{
+"n": "25",
+"text": "What is the length of the arc of a sector with angle θ and radius r?\nकोण θ एवं त्रिज्या r वाले त्रिज्यखण्ड के चाप की लम्बाई है",
+"options": [
+"πr/360°",
+"2πr/360°",
+"2θπr/360°",
+"θπr/360°"
+]
+},
+{
+"n": "26",
+"text": "The area of a sector is 132/7 cm², whose angle is 60°. Then the radius of the circle will be\nएक त्रिज्यखण्ड का क्षेत्रफल 132/7 cm² है जिसका कोण 60° है, तो वृत्त की त्रिज्या होगी",
+"options": [
+"7 cm",
+"6 cm",
+"5 cm",
+"4 cm"
+]
+},
+{
+"n": "27",
+"text": "From a solid cylinder whose height is 2.4 cm and diameter 1.4 cm, a conical cavity of the same height and same diameter is hollowed out. Then the curved surface area of the conical cavity will be\nऊँचाई 2.4 cm और व्यास 1.4 cm वाले ठोस बेलन में से इसी ऊँचाई और इसी व्यास का एक शंक्वाकार खोल काट लिया जाता है, तो शंक्वाकार खोल का वक्र पृष्ठ क्षेत्रफल होगा",
+"options": [
+"4.5 cm²",
+"5.5 cm²",
+"6.5 cm²",
+"none of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "28",
+"text": "A solid is in the shape of a cuboid whose dimensions are 15 cm × 10 cm × 3.5 cm. Then the volume of the solid is\nएक ठोस घनाभ के आकार की है जिसकी विमाएँ 15 cm × 10 cm × 3.5 cm हैं, तो ठोस का आयतन है",
+"options": [
+"425 cm³",
+"455 cm³",
+"525 cm³",
+"none of these / इनमें से कोई नहीं"
+]
+},
+{
+"n": "29",
+"text": "The median of the first 10 prime numbers is\nप्रथम 10 अभाज्य संख्याओं की माध्यिका है",
+"options": [
+"11",
+"12",
+"14",
+"13"
+]
+},
+{
+"n": "30",
+"text": "Which of the following numbers cannot be the probability of an event?\nनिम्न में कौन-सी संख्या किसी घटना की प्रायिकता नहीं हो सकती है?",
+"options": [
+"2/3",
+"−1.5",
+"15%",
+"0.7"
+]
+}
+],
+"note": "Question Nos. 1 to 30 are Multiple Choice Questions and carry 1 mark each. (प्रश्न संख्या 1 से 30 तक बहुविकल्पीय प्रश्न हैं और प्रत्येक 1 अंक का है।)",
+"marksText": "1×30=30",
+"marks": 30
+},
+{
+"title": "Section - B / खण्ड - B",
+"questions": [
+{
+"n": "31",
+"text": "Find the LCM of 126 and 156 by prime factorisation.\nअभाज्य गुणनखण्ड द्वारा 126 और 156 का LCM ज्ञात कीजिए।"
+},
+{
+"n": "32",
+"text": "Find the zeros of 4x² + 8x.\n4x² + 8x का शून्यक ज्ञात कीजिए।"
+},
+{
+"n": "33",
+"text": "The 17th term of an A.P. exceeds its 10th term by 7. Find its common difference.\nकिसी A.P. का 17 वाँ पद उसके 10 वें पद से 7 अधिक है। इसका सार्व अंतर ज्ञात कीजिए।"
+},
+{
+"n": "34",
+"text": "Half the perimeter of a rectangular garden, whose length is 4 m more than its width, is 36 m. Find the dimensions of the garden.\nएक आयताकार बाग, जिसकी लम्बाई, चौड़ाई से 4 m अधिक है, का अर्ध परिमाप 36 m है। बाग की विमाएँ ज्ञात कीजिए।"
+},
+{
+"n": "35",
+"text": "Find the point on the y-axis which is equidistant from (6, 5) and (−4, 3).\ny-अक्ष पर वह बिन्दु ज्ञात कीजिए जो (6, 5) और (−4, 3) से समदूरस्थ है।"
+},
+{
+"n": "36",
+"text": "Evaluate / मान निकालिए:\n5 cos²60° + 4 sec²30° − tan²45°"
+},
+{
+"n": "37",
+"text": "S and T are the points on sides PR and QR of ΔPQR such that ∠P = ∠RTS. Prove that ΔRPQ ~ ΔRTS.\nΔPQR की भुजाओं PR और QR पर क्रमशः बिन्दु S और T इस प्रकार स्थित हैं कि ∠P = ∠RTS है। सिद्ध कीजिए कि ΔRPQ ~ ΔRTS."
+},
+{
+"n": "38",
+"text": "Find the probability of getting a multiple of 3 when a die is thrown once.\nएक पासे की एक फेंक में 3 का अपवर्त्य आने की प्रायिकता ज्ञात कीजिए।"
+}
+],
+"note": "Question Nos. 31 to 38 carry 2 marks each. Answer any six of these questions. (प्रश्न संख्या 31 से 38 तक प्रत्येक 2 अंकों का है। इनमें से किन्हीं छः प्रश्नों के उत्तर दीजिए।)",
+"marksText": "2×6=12",
+"marks": 12
+},
+{
+"title": "Section - C / खण्ड - C",
+"questions": [
+{
+"n": "39",
+"text": "Prove that 7√5 is not a rational number.\nसिद्ध कीजिए कि 7√5 एक परिमेय संख्या नहीं है।"
+},
+{
+"n": "40",
+"text": "Solve graphically / ग्राफीय विधि से हल कीजिए:\n2x − y = 2, 4x − y = 4."
+},
+{
+"n": "41",
+"text": "In an A.P. given a = 5, d = 3 and aₙ = 50. Find n and Sₙ.\nएक A.P. में a = 5, d = 3 और aₙ = 50 दिया है। n और Sₙ ज्ञात कीजिए।"
+},
+{
+"n": "42",
+"text": "Find the ratio in which the line segment joining the points (−3, 10) and (6, −8) is divided by the point (−1, 6).\nबिन्दुओं (−3, 10) और (6, −8) को जोड़ने वाले रेखाखण्ड को बिन्दु (−1, 6) किस अनुपात में विभाजित करता है?"
+},
+{
+"n": "43",
+"text": "ABCD is a trapezium in which AB ∥ DC and its diagonals intersect each other at the point O. Prove that AO/BO = CO/DO.\nABCD एक समलम्ब है जिसमें AB ∥ DC है तथा इसके विकर्ण परस्पर बिन्दु O पर प्रतिच्छेद करते हैं। सिद्ध कीजिए कि AO/BO = CO/DO."
+},
+{
+"n": "44",
+"text": "Prove that the angle between the two tangents drawn from an external point to a circle is supplementary to the angle subtended by the line segment joining the points of contact at the centre.\nसिद्ध कीजिए कि किसी बाह्य बिन्दु से किसी वृत्त पर खींची गई स्पर्श रेखाओं के बीच का कोण स्पर्श बिन्दुओं को मिलाने वाले रेखाखण्ड द्वारा केन्द्र पर अंतरित कोण का संपूरक होता है।"
+},
+{
+"n": "45",
+"text": "Prove that / सिद्ध कीजिए कि\n(sec A + tan A)² = (1 + sin A)/(1 − sin A)"
+},
+{
+"n": "46",
+"text": "The length of the minute hand of a clock is 14 cm. Find the area swept by the minute hand in 5 minutes.\nएक घड़ी की मिनट की सूई की लम्बाई 14 cm है। इस सूई द्वारा 5 मिनट में रचित क्षेत्रफल ज्ञात कीजिए।"
+}
+],
+"note": "Question Nos. 39 to 46 carry 3 marks each. Answer any six of these questions. (प्रश्न संख्या 39 से 46 तक प्रत्येक 3 अंकों का है। इनमें से किन्हीं छः प्रश्नों के उत्तर दीजिए।)",
+"marksText": "3×6=18",
+"marks": 18
+},
+{
+"title": "Section - D / खण्ड - D",
+"questions": [
+{
+"n": "47",
+"text": "Find out the discriminant and roots, using quadratic formula, of the quadratic equation 3x² − 4√3x + 4 = 0.\nद्विघात समीकरण 3x² − 4√3x + 4 = 0 का विविक्तकर एवं द्विघाती सूत्र का उपयोग कर मूल ज्ञात कीजिए।"
+},
+{
+"n": "48",
+"text": "Prove that, if a line is drawn parallel to one side of a triangle to intersect the other two sides in distinct points then the other two sides are divided in the same ratio.\nसिद्ध कीजिए कि यदि किसी त्रिभुज की एक भुजा के समांतर अन्य दो भुजाओं को भिन्न-भिन्न बिन्दुओं पर प्रतिच्छेद करने के लिए एक रेखा खींची जाय तो ये अन्य दो भुजाएँ एक ही अनुपात में विभाजित हो जाती हैं।"
+},
+{
+"n": "49",
+"text": "The angle of elevation of the top of a building from the foot of a tower is 30° and the angle of elevation of the top of the tower from the foot of the building is 60°. If the tower is 50 m high, find the height of the building.\nएक मीनार के पाद-बिन्दु से एक भवन के शिखर का उन्नयन कोण 30° है और भवन के पाद-बिन्दु से मीनार के शिखर का उन्नयन कोण 60° है। यदि मीनार 50 m ऊँची हो, तो भवन की ऊँचाई ज्ञात कीजिए।"
+},
+{
+"n": "50",
+"text": "A solid toy is in the form of a hemisphere surmounted by a right circular cone. The height of the cone is 2 cm and the diameter of the base is 4 cm. Find the volume of the toy.\nएक ठोस खिलौना एक अर्धगोले के आकार का है जिस पर एक लंबवृत्तीय शंकु आरोपित है। इस शंकु की ऊँचाई 2 cm है और आधार का व्यास 4 cm है। इस खिलौने का आयतन ज्ञात कीजिए।"
+},
+{
+"n": "51",
+"text": "Find the mean / माध्य ज्ञात कीजिए:\nClass interval (वर्ग अंतराल):  0-10  |  10-20  |  20-30  |  30-40  |  40-50\nFrequency (बारंबारता):  5  |  10  |  25  |  5  |  11"
+},
+{
+"n": "52",
+"text": "Find the mode / बहुलक ज्ञात कीजिए:\nClass interval (वर्ग अंतराल):  0-20  |  20-40  |  40-60  |  60-80  |  80-100  |  100-120\nFrequency (बारंबारता):  10  |  35  |  52  |  61  |  38  |  29"
+}
+],
+"note": "Question Nos. 47 to 52 carry 5 marks each. Answer any four of these questions. (प्रश्न संख्या 47 से 52 तक प्रत्येक 5 अंकों का है। इनमें से किन्हीं चार प्रश्नों के उत्तर दीजिए।)",
+"marksText": "5×4=20",
+"marks": 20
+}
+],
+"maxMarks": 80,
+"lang": "bi",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
+"year": 2025
+}
+},
+"key": "10_2025_mathematics"
+},
+{
+"cls": "Class 10",
+"subject": "English",
+"year": 2022,
+"variant": "Term I",
+"language": "English",
+"url": "https://jacupdate.in",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [],
+"sections": [
+{
+"title": "Section - A : Reading (Marks: 10)",
+"questions": [
+{
+"n": "1",
+"text": "This passage is about",
+"options": [
+"Tagore School",
+"Kalpana Chawla",
+"Engineering College",
+"None of these"
+]
+},
+{
+"n": "2",
+"text": "Karnal is a small town in",
+"options": [
+"Haryana",
+"America",
+"Punjab",
+"None of these"
+]
+},
+{
+"n": "3",
+"text": "She became an astronaut in",
+"options": [
+"1976",
+"1982",
+"1995",
+"1997"
+]
+},
+{
+"n": "4",
+"text": "Her first flight was for ....... days.",
+"options": [
+"ten",
+"fifteen",
+"five",
+"twenty"
+]
+},
+{
+"n": "5",
+"text": "Astronaut is a person who",
+"options": [
+"travels in space",
+"likes to travel",
+"studies about stars",
+"none of these"
+]
+}
+],
+"note": "I. Read the passage given below carefully and choose the correct option:\nKalpana Chawla was born in a small town at Karnal on 1st July, 1961. It is in Haryana, India. In 1976, she passed out from Tagore school, Karnal. Then she joined Punjab Engineering College in 1982 and became a graduate. After doing her PhD in aerospace engineering in 1988, she worked as a research scientist at NASA. In March 1995, she became an astronaut. On 19th November, 1997, she made her first flight in an American Space Shuttle for fifteen days."
+},
+{
+"title": "Section - A : Reading (Marks: 10)",
+"questions": [
+{
+"n": "6",
+"text": "Choose the most suitable title for the given passage.",
+"options": [
+"Animal life",
+"Plastic pollution",
+"Plant life",
+"Earth life"
+]
+},
+{
+"n": "7",
+"text": "Why is plastic used everywhere?",
+"options": [
+"People are compelled to use it",
+"It is not harmful for us",
+"It is cheap and convenient to use",
+"It has become a symbol of social status"
+]
+},
+{
+"n": "8",
+"text": "Plastic is harmful for",
+"options": [
+"people",
+"plants",
+"animals",
+"all of these"
+]
+},
+{
+"n": "9",
+"text": "What should we be aware of according to the passage?",
+"options": [
+"The bad effects of watching TV",
+"The bad effects of eating junk foods",
+"The bad effects of smoking",
+"The bad effects of using plastics"
+]
+},
+{
+"n": "10",
+"text": "The opposite of 'harmless' is",
+"options": [
+"pollution",
+"harmful",
+"aware",
+"cheap"
+]
+}
+],
+"note": "II. Read the passage given below carefully and choose the correct option:\nPlastic is used everywhere because it is cheap and convenient to use. People use plastic bags and other things made from plastic. The use of plastic is creating plastic pollution. Plastic cannot dissolve, so they remain for a long time. Plastic pollution is harmful for life on earth. Animals on land and sea eat plastic mistaking it as food. Plastic is also harmful for the soil. Plant cannot grow well in such soil. Water also gets polluted. Use of plastic is very harmful. We all have to be aware of its harmful effects."
+},
+{
+"title": "Section - B : Grammar (Marks: 10)",
+"questions": [
+{
+"n": "11",
+"text": "Are you writing a letter? This sentence is in",
+"options": [
+"Present perfect tense",
+"Present continuous tense",
+"Present perfect continuous tense",
+"None of these"
+]
+},
+{
+"n": "12",
+"text": "She always........ the truth.",
+"options": [
+"speaking",
+"spoked",
+"speak",
+"speaks"
+]
+},
+{
+"n": "13",
+"text": "They ......... dance well.",
+"options": [
+"can",
+"shall",
+"ought",
+"none of these"
+]
+},
+{
+"n": "14",
+"text": ".......... God have mercy on you!",
+"options": [
+"Must",
+"Should",
+"Can",
+"May"
+]
+},
+{
+"n": "15",
+"text": "She ought ........... her parents.",
+"options": [
+"obey",
+"obeyed",
+"to obey",
+"obeying"
+]
+},
+{
+"n": "16",
+"text": "......... is injurious to health.",
+"options": [
+"Smoked",
+"Smoking",
+"To smoking",
+"None of these"
+]
+},
+{
+"n": "17",
+"text": "Passive Voice of 'Boys are playing football' is",
+"options": [
+"Football played by boys",
+"Football is played by boys",
+"Football is being played by boys",
+"None of these"
+]
+},
+{
+"n": "18",
+"text": "I don't know......... she is crying.",
+"options": [
+"what",
+"why",
+"which",
+"where"
+]
+},
+{
+"n": "19",
+"text": "Can you tell me......... will teach us English?",
+"options": [
+"which",
+"what",
+"how",
+"who"
+]
+},
+{
+"n": "20",
+"text": "Indirect speech of \"He said, I am fine\" is",
+"options": [
+"He said he is fine.",
+"He said her he was fine",
+"He said that he is fine",
+"He said that he was fine"
+]
+}
+],
+"note": "III. Choose the correct option:"
+},
+{
+"title": "Section - C : Literature (Marks: 20) - Prose",
+"questions": [
+{
+"n": "21",
+"text": "Who read the letter?",
+"figures": [
+{
+"src": "10_2022_english-0.webp",
+"w": 1076,
+"h": 150
+},
+{
+"src": "10_2022_english-1.webp",
+"w": 1076,
+"h": 99
+}
+],
+"figure": true,
+"options": [
+"Lencho",
+"Postmaster",
+"Postman",
+"Farmer"
+]
+},
+{
+"n": "22",
+"text": "Who is 'I' in the passage?",
+"options": [
+"Lencho",
+"Postmaster",
+"Postman",
+"None of these"
+]
+},
+{
+"n": "23",
+"text": "How much money did Lencho receive?",
+"options": [
+"30 pesos",
+"70 pesos",
+"100 pesos",
+"None of these"
+]
+},
+{
+"n": "24",
+"text": "Find a word from the passage which means 'dishonest person'.",
+"options": [
+"since",
+"rest",
+"mail",
+"crooks"
+]
+}
+],
+"note": "IV. Read the passage given below (printed with question 21) carefully and choose the correct option:"
+},
+{
+"title": "Section - C : Literature (Marks: 20) - Prose",
+"questions": [
+{
+"n": "25",
+"text": "What comes more naturally to human heart, according to Mandela?",
+"options": [
+"hate",
+"love",
+"jealousy",
+"failure"
+]
+},
+{
+"n": "26",
+"text": "In which subject was Anne not sure of passing?",
+"options": [
+"Science",
+"English",
+"Maths",
+"None of these"
+]
+},
+{
+"n": "27",
+"text": "The lesson \"His First Flight\" is about a",
+"options": [
+"farmer",
+"seagull",
+"girl",
+"scientist"
+]
+},
+{
+"n": "28",
+"text": "Which control station did the pilot contact on his way?",
+"options": [
+"India",
+"Paris",
+"England",
+"Russia"
+]
+}
+],
+"note": "V. Choose the correct options:"
+},
+{
+"title": "Section - C : Literature - Poetry",
+"questions": [
+{
+"n": "29",
+"text": "Who has written these lines?",
+"figures": [
+{
+"src": "10_2022_english-2.webp",
+"w": 490,
+"h": 227
+}
+],
+"figure": true,
+"options": [
+"Robert Frost",
+"Carl Sandburg",
+"Leslie Norris",
+"Walt Whitman"
+]
+},
+{
+"n": "30",
+"text": "Who is 'He' in these lines?",
+"options": [
+"Leopard",
+"Hyena",
+"Bear",
+"Tiger"
+]
+},
+{
+"n": "31",
+"text": "What does plump mean?",
+"options": [
+"Small",
+"Thin",
+"Fat",
+"Slim"
+]
+},
+{
+"n": "32",
+"text": "Where should 'he' be according to this extract?",
+"options": [
+"Zoo",
+"Jungle",
+"Park",
+"Market"
+]
+}
+],
+"note": "VI. Read the extract given below (printed with question 29) and choose the correct option:"
+},
+{
+"title": "Section - C : Literature - Poetry",
+"questions": [
+{
+"n": "33",
+"text": "The crow and hemlock tree symbolize",
+"options": [
+"happiness",
+"death",
+"sorrow",
+"none of these"
+]
+},
+{
+"n": "34",
+"text": "Where has the boy lost his ball?",
+"options": [
+"In the school",
+"In the playground",
+"In the desert",
+"In the water"
+]
+}
+],
+"note": "VII. Choose the correct options:"
+},
+{
+"title": "Section - C : Literature - Supplementary Reader",
+"questions": [
+{
+"n": "35",
+"text": "Who is responsible for Tricki's illness?",
+"options": [
+"Tricki",
+"Hodgkin",
+"Mrs. Pumphrey",
+"Mr. Herriot"
+]
+},
+{
+"n": "36",
+"text": "Who is Mrs. Pumphrey?",
+"options": [
+"Owner of the dog",
+"Veterinary surgeon",
+"Gardener",
+"None of these"
+]
+},
+{
+"n": "37",
+"text": "According to Mrs. Pumphrey Tricki was suffering from",
+"options": [
+"allergy",
+"fever",
+"malnutrition",
+"cold"
+]
+},
+{
+"n": "38",
+"text": "Hari Singh was a",
+"options": [
+"Clerk",
+"Doctor",
+"Writer",
+"Thief"
+]
+},
+{
+"n": "39",
+"text": "Who was Anil in the story, \"The Thief's Story\"?",
+"options": [
+"Wrestler",
+"Lockmaker",
+"Scientist",
+"Magazine writer"
+]
+},
+{
+"n": "40",
+"text": "How often did the boy (the thief) change his name?",
+"options": [
+"Everyday",
+"Every month",
+"Every week",
+"Every year"
+]
+}
+],
+"note": "VIII. Choose the correct options:"
+}
+],
+"maxMarks": 40,
+"title": "English (Term - I, MCQ Type)",
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "English",
+"year": 2022
+}
+},
+"key": "10_2022_english"
+},
+{
+"cls": "Class 10",
+"subject": "Sanskrit",
+"year": 2022,
+"variant": "Term I",
+"language": "Sanskrit",
+"url": "https://jacupdate.in",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [],
+"sections": [
+{
+"title": "खण्ड - क (अपठित-अवबोधनम्)",
+"questions": [
+{
+"n": "1",
+"text": "के वैद्यं प्रेषितवन्तः?",
+"figures": [
+{
+"src": "10_2022_sanskrit-0.webp",
+"w": 1075,
+"h": 530
+}
+],
+"figure": true,
+"options": [
+"संस्थाधिकारिणः",
+"ग्रामसेवकाः",
+"महाजनाः",
+"कर्मकाराः"
+]
+},
+{
+"n": "2",
+"text": "कस्य समीपं रुग्णाः न गच्छन्ति?",
+"options": [
+"तान्त्रिकस्य",
+"दैवस्य",
+"वैद्यस्य",
+"मन्दिरस्य"
+]
+},
+{
+"n": "3",
+"text": "गुर्जरप्रान्तस्य ग्रामे किम् आसीत्?",
+"options": [
+"शिष्यकुलम्",
+"पुष्करम्",
+"नकुलम्",
+"गुरुकुलम्"
+]
+},
+{
+"n": "4",
+"text": "वैद्यराज! अस्य एकं ........ अस्ति।",
+"options": [
+"वृत्तम्",
+"रहस्यम्",
+"उपायः",
+"उपचारः"
+]
+},
+{
+"n": "5",
+"text": "'स्वस्थः' इति पदस्य विलोमपदं लिखत",
+"options": [
+"धनिकः",
+"बलवान्",
+"रुग्णः",
+"वैद्यः"
+]
+}
+],
+"note": "I. अधोलिखितम् अनुच्छेदं पठित्वा तदाधारितानां प्रश्नानाम् उत्तराणि प्रदत्तविकल्पेभ्यः चिनुत (निम्नलिखित अनुच्छेद को पढ़कर उस पर आधारित प्रश्नों के उत्तर दिए गए विकल्पों में से चुनें। अनुच्छेद प्रश्न 1 के साथ दिया गया है।)",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "खण्ड - ख (अनुप्रयुक्तव्याकरणम्)",
+"questions": [
+{
+"n": "6",
+"text": "अयं 'गायकः' मधुरं गायति। (रेखांकितपदस्य सन्धि-विच्छेदं कुरुत।)",
+"options": [
+"गे + अकः",
+"गी + अकः",
+"गै + अकः",
+"गै + इक"
+]
+},
+{
+"n": "7",
+"text": "धनं विना जीवनं 'वि + अर्थम्'। (रेखांकितपदस्य सन्धि कुरुत।)",
+"options": [
+"व्यर्थम्",
+"व्ययार्थम्",
+"व्यर्थः",
+"व्यर्थानि"
+]
+},
+{
+"n": "8",
+"text": "'वट + छाया' शीतला भवति। (रेखांकितपदस्य सन्धि कुरुत।)",
+"options": [
+"वटच्छायायाम्",
+"वटच्छाया",
+"वटच्छायम्",
+"वटछाया"
+]
+},
+{
+"n": "9",
+"text": "प्रयागे गंगायमुनयोः 'संगमः' वर्तते। (रेखांकितपदस्य सन्धि-विच्छेदं कुरुत।)",
+"options": [
+"सम् + गमम्",
+"सङ् + गमः",
+"सं + गमः",
+"सम् + गमः"
+]
+},
+{
+"n": "10",
+"text": "'पार्वती च शंकरः च' कैलासे निवसतः। (रेखांकितपदस्य समासं लिखत।)",
+"options": [
+"पार्वतीशंकरे",
+"पार्वतीशंकरः",
+"पार्वतीशंकरौ",
+"पार्वतीशंकराः"
+]
+},
+{
+"n": "11",
+"text": "'कर्मकुशलः' नरः सर्वत्र प्रशंस्यते। (रेखांकितपदस्य समास विग्रहं कुरुत।)",
+"options": [
+"कर्मणः कुशलः",
+"कर्मणि कुशलः",
+"कर्मणि कुशलः",
+"कर्मे कुशलः"
+]
+},
+{
+"n": "12",
+"text": "'रामश्यामौ' मित्रे स्तः। (रेखांकित पदस्य समास-विग्रहं कुरुत।)",
+"options": [
+"रामः च श्यामौ च",
+"रामश्च श्यामश्च",
+"राम-श्याम",
+"रामाः च श्यामाः च"
+]
+},
+{
+"n": "13",
+"text": "प्रकृतिमाता 'सस्नेह' प्रविशति। (रेखांकित पदस्य समास विग्रहं कुरुत।)",
+"options": [
+"स्नेहेन सहितम्",
+"स्नेह सहितम्",
+"स्नेहात् सहितम्",
+"स्नेहस्य सहितम्"
+]
+},
+{
+"n": "14",
+"text": "........... चत्वारः जनाः संलापं कुर्वन्ति। (रिक्तस्थानं अव्ययपदैः पूरयत।)",
+"options": [
+"कदा",
+"तत्र",
+"विना",
+"च"
+]
+},
+{
+"n": "15",
+"text": "सः ........... मम प्रकोष्ठे प्राविशत्।",
+"options": [
+"बहिः",
+"कुत्र",
+"श्वः",
+"सहसा"
+]
+},
+{
+"n": "16",
+"text": "परिश्रमिणः ........... लक्ष्यं प्राप्नुवन्ति।",
+"options": [
+"नूनम्",
+"विना",
+"ह्यः",
+"अपि"
+]
+},
+{
+"n": "17",
+"text": "मम भ्राता ........ दशमश्रेण्यां पठति।",
+"options": [
+"अपि",
+"बहिः",
+"सहसा",
+"श्वः"
+]
+},
+{
+"n": "18",
+"text": "मया आगरायाः ताजमहल 'दर्शनीयम्'। (धातु-प्रत्ययौ वियोज्य लिखत।)",
+"options": [
+"दृश् + तव्यत",
+"दृश् + अनीयर",
+"दृश् + क्त",
+"दृश् + क्तिन्"
+]
+},
+{
+"n": "19",
+"text": "'दीर्घ + तमप्' इयं लक्ष्म्या प्रतिमा। (प्रकृति-प्रत्ययौ संयोज्य लिखत।)",
+"options": [
+"दीर्घतमम्",
+"सदीर्घः",
+"दीर्घतमा",
+"दीर्घतमः"
+]
+},
+{
+"n": "20",
+"text": "'आचार्या' कक्षायां छात्रान् पाठयति। (प्रकृति-प्रत्ययौ वियोज्य लिखत।)",
+"options": [
+"आचार्य + टाप्",
+"आचार्य + डाप्",
+"आचार्य + चाप्",
+"आचार्य + ङीप्"
+]
+}
+],
+"note": "II. प्रदत्तविकल्पेभ्यः समुचितम् उत्तरं चित्वा लिखत (दिए गए विकल्पों में से उपयुक्त उत्तर चुनकर लिखें। रेखांकित पद यहाँ उद्धरण चिह्न में हैं।)",
+"marksText": "1×15=15",
+"marks": 15
+},
+{
+"title": "खण्ड - ग (पठित-अवबोधनम्)",
+"questions": [
+{
+"n": "21",
+"text": "भृशं दूषितं किम् अस्ति?",
+"options": [
+"मण्डलम्",
+"वायुमण्डलम्",
+"प्रमण्डलम्",
+"पर्यावरणम्"
+]
+},
+{
+"n": "22",
+"text": "का धूमं मुञ्चति?",
+"options": [
+"शतशकटीयानम्",
+"चुल्लिका",
+"दीपमाला",
+"वह्निः"
+]
+},
+{
+"n": "23",
+"text": "जलं कीदृशं नास्ति?",
+"options": [
+"निर्मलम्",
+"अशुद्धम्",
+"अपेयम्",
+"मलिनम्"
+]
+},
+{
+"n": "24",
+"text": "कविः कुतः नेतुम् इच्छति?",
+"options": [
+"नगरात्",
+"ग्रामात्",
+"राज्यात्",
+"आश्रमात्"
+]
+},
+{
+"n": "25",
+"text": "'प्रकृत्याम्' इति पदस्य पर्यायं चिनुत।",
+"options": [
+"अरण्ये",
+"उपवने",
+"निसर्गे",
+"पर्वते"
+]
+},
+{
+"n": "26",
+"text": "राजसिंहस्य भार्या का आसीत्?",
+"options": [
+"बुद्धिमती",
+"चन्द्रावती",
+"कुसुमावती",
+"ईश्वरी"
+]
+},
+{
+"n": "27",
+"text": "सा व्याघ्रं दृष्ट्वा पुत्रौ कया प्रहृतवती?",
+"options": [
+"प्रस्तरखण्डेन",
+"पादप्रहारेण",
+"मृत्पिण्डेन",
+"चपेटया"
+]
+},
+{
+"n": "28",
+"text": "शृगालः कीदृशः आसीत्?",
+"options": [
+"वृद्धः",
+"धूर्तः",
+"उद्यमशीलः",
+"स्थूलः"
+]
+},
+{
+"n": "29",
+"text": "ग्रामस्य किम् नाम अस्ति?",
+"options": [
+"पाटनम्",
+"चकला",
+"देउला",
+"रामपुरम्"
+]
+},
+{
+"n": "30",
+"text": "'त्वया' इति पदे कः मूलशब्दः अस्ति?",
+"options": [
+"युष्मद्",
+"अस्मद्",
+"तत्",
+"वत्"
+]
+},
+{
+"n": "31",
+"text": "व्यायामः केभ्यः पथ्यः भवति?",
+"options": [
+"दीर्घसूत्रीणाम्",
+"स्निग्धभोजिनाम्",
+"स्फूर्त्तनाम्",
+"जाग्रतानाम्"
+]
+},
+{
+"n": "32",
+"text": "श्रमेण किं जायते?",
+"options": [
+"क्लमम्",
+"शक्तिः",
+"श्वेदम्",
+"वसा"
+]
+},
+{
+"n": "33",
+"text": "'जरा' शब्दस्य कः अर्थः अस्ति?",
+"options": [
+"कौमार्यम्",
+"यौवनम्",
+"बार्द्धक्यम्",
+"शैशवम्"
+]
+},
+{
+"n": "34",
+"text": "वयोबलशरीराणि असमीक्ष्य व्यायामिनः किं प्राप्नुवन्ति?",
+"options": [
+"आरोग्यम्",
+"रोगम्",
+"सुपरिणामं",
+"शुभाशंसनम्"
+]
+},
+{
+"n": "35",
+"text": "शीते वसन्ते च व्यायामः कीदृशः स्मृतः?",
+"options": [
+"प्रातः भ्रमणम्",
+"अपूर्वः",
+"अनुत्तमम्",
+"पथ्यतमः"
+]
+},
+{
+"n": "36",
+"text": "अपत्येषु का वत्सला भवति?",
+"options": [
+"युवती",
+"वृद्धा",
+"जनकः",
+"जननी"
+]
+},
+{
+"n": "37",
+"text": "कीदृशे पुत्रे अभ्यधिका कृपा?",
+"options": [
+"दुर्बले",
+"विक्षिप्ते",
+"रुग्णे",
+"निरक्षरे"
+]
+},
+{
+"n": "38",
+"text": "पश्यतः एव किं सञ्जातम्?",
+"options": [
+"हिमपातः",
+"प्रवर्षः",
+"बज्रपातः",
+"सन्निपातः"
+]
+},
+{
+"n": "39",
+"text": "'बाढ़' इत्यर्थे कः शब्दः प्रयुक्तः?",
+"options": [
+"प्लेगः",
+"दुर्भिक्षः",
+"जलोपप्लवः",
+"प्रकोपः"
+]
+},
+{
+"n": "40",
+"text": "'भूमौ' इति पदे का विभक्तिः?",
+"options": [
+"सप्तमी",
+"चतुर्थी",
+"प्रथमा",
+"सम्बोधनम्"
+]
+}
+],
+"note": "III. प्रदत्तविकल्पेभ्यः समुचितम् उत्तरं चित्वा लिखत (दिए गए विकल्पों में से उपयुक्त उत्तर चुनकर लिखें।)",
+"marksText": "1×20=20",
+"marks": 20
+}
+],
+"maxMarks": 40,
+"title": "संस्कृत (Term - I, MCQ Type)",
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Sanskrit",
+"year": 2022
+}
+},
+"key": "10_2022_sanskrit"
+},
+{
+"cls": "Class 10",
+"subject": "English",
+"year": 2019,
+"variant": "Main exam",
+"language": "English",
+"url": "https://jacupdate.in",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"This paper consists of four sections: Section-A - Reading : 20 Marks; Section-B - Writing : 20 Marks; Section-C - Grammar : 15 Marks; Section-D - Text Books : 45 Marks.",
+"All questions are compulsory.",
+"Figures in the margin indicate full marks.",
+"Candidates are required to give their answers in their own words as far as practicable.",
+"Answers of the questions must be in the context of the instructions given therein."
+],
+"sections": [
+{
+"title": "Section - A (Reading : 20 Marks)",
+"questions": [
+{
+"n": "1",
+"text": "Read the passage given below and answer the questions that follow:",
+"figures": [
+{
+"src": "10_2019_english-0.webp",
+"w": 1068,
+"h": 408
+},
+{
+"src": "10_2019_english-1.webp",
+"w": 1067,
+"h": 202
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "What is one of the most important natural resources?"
+},
+{
+"n": "b",
+"text": "Which two methods have been suggested for conservation of water?"
+},
+{
+"n": "c",
+"text": "What purpose can the water collected from the method of waste water harvesting be used for?"
+},
+{
+"n": "d",
+"text": "Complete the following: (i) Wise conservation of ................. (ii) Efforts have been made to collect ................."
+}
+]
+},
+{
+"n": "2",
+"text": "Read the following passage carefully and answer the questions that follow:",
+"figures": [
+{
+"src": "10_2019_english-2.webp",
+"w": 1068,
+"h": 640
+},
+{
+"src": "10_2019_english-3.webp",
+"w": 1067,
+"h": 253
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "What roles do Indian women play in life?"
+},
+{
+"n": "b",
+"text": "Give two reasons behind working by a majority of women."
+},
+{
+"n": "c",
+"text": "Why do a majority of working women prefer to stay in joint families?"
+},
+{
+"n": "d",
+"text": "When do the working women do shopping?"
+},
+{
+"n": "e",
+"text": "Complete the following: (i) They are committed ................. (ii) A sizeable section of women ................."
+},
+{
+"n": "f",
+"text": "Make sentences with the following words: (i) heavy (ii) qualified."
+}
+]
+}
+],
+"marks": 20
+},
+{
+"title": "Section - B (Writing : 20 Marks)",
+"questions": [
+{
+"n": "3",
+"text": "Write a letter to your mother about your hostel life.",
+"alt": {
+"text": "Write an application to your Principal for providing computer learning facility. (In about 100 words)"
+}
+},
+{
+"n": "4",
+"text": "Write a paragraph on any one of the following topics in about 100-150 words:",
+"parts": [
+{
+"n": "a",
+"text": "Your aim in life"
+},
+{
+"n": "b",
+"text": "An Ideal teacher"
+},
+{
+"n": "c",
+"text": "Your hobby"
+}
+]
+}
+],
+"marks": 20
+},
+{
+"title": "Section - C (Grammar : 15 Marks)",
+"questions": [
+{
+"n": "5",
+"text": "Fill in the blanks with suitable option given in brackets:\n(visited, to see, reading, where, as, until)",
+"parts": [
+{
+"n": "a",
+"text": "She likes ................. a cricket match."
+},
+{
+"n": "b",
+"text": "He is fond of ................. novels."
+},
+{
+"n": "c",
+"text": "Do ................. you like."
+},
+{
+"n": "d",
+"text": "Wait ................. the rain stops."
+},
+{
+"n": "e",
+"text": "He ................. this place last month."
+},
+{
+"n": "f",
+"text": "Do you know ................. she lives?"
+}
+]
+},
+{
+"n": "6",
+"text": "Transform the following sentences as directed in the brackets:",
+"parts": [
+{
+"n": "a",
+"text": "He is too fat to run. (Remove 'too')"
+},
+{
+"n": "b",
+"text": "Man is mortal. (Into Indirect speech)"
+},
+{
+"n": "c",
+"text": "He said to me, \"I have written a letter.\" (Into Indirect speech)"
+},
+{
+"n": "d",
+"text": "He is reading a book. (Into Passive voice)"
+}
+]
+},
+{
+"n": "7",
+"text": "Fill in the blanks with suitable modals given in brackets:\n(may, can, might, must)",
+"parts": [
+{
+"n": "a",
+"text": "Candidates ................. answer all the questions."
+},
+{
+"n": "b",
+"text": "I ................. speak three languages."
+},
+{
+"n": "c",
+"text": "It ................. rain today."
+},
+{
+"n": "d",
+"text": "She worked hard so that she ................. pass."
+}
+]
+}
+],
+"marks": 15
+},
+{
+"title": "Section - D (Literature Text Book) : (a) Prose (10 Marks)",
+"questions": [
+{
+"n": "8",
+"text": "(a) Read the following passage given below and answer the questions that follow:",
+"figures": [
+{
+"src": "10_2019_english-4.webp",
+"w": 1069,
+"h": 459
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "How did the people in Goa look at the baker?"
+},
+{
+"n": "b",
+"text": "What did the narrator long for?"
+},
+{
+"n": "c",
+"text": "What does the narrator mean by some Paskine or Bastine?"
+},
+{
+"n": "d",
+"text": "Find a word from the passage which means 'ringing or clinking sound'."
+}
+]
+}
+],
+"marks": 10
+},
+{
+"title": "Section - D (Literature Text Book) : (a) Prose, continued",
+"questions": [
+{
+"n": "8",
+"text": "(b) Answer the following question: Why did Lencho write a letter to God?",
+"alt": {
+"text": "\"Paper has more patience than people.\" Explain."
+}
+}
+]
+},
+{
+"title": "Section - D (Literature Text Book) : (b) Poetry (10 Marks)",
+"questions": [
+{
+"n": "9",
+"text": "Read the extract given below and answer the questions that follow:",
+"figures": [
+{
+"src": "10_2019_english-5.webp",
+"w": 611,
+"h": 47
+},
+{
+"src": "10_2019_english-6.webp",
+"w": 659,
+"h": 175
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "Name the poem from where this extract has been taken."
+},
+{
+"n": "b",
+"text": "Who has written these lines?"
+},
+{
+"n": "c",
+"text": "What did he have in his hands?"
+},
+{
+"n": "d",
+"text": "Where was the bright cutlass?"
+}
+]
+},
+{
+"n": "10",
+"text": "Answer any two of the following questions in about 20-30 words each:",
+"parts": [
+{
+"n": "a",
+"text": "Describe how the fog comes and what form it assumes."
+},
+{
+"n": "b",
+"text": "Where has the boy lost his ball? What is the effect of the loss on his mind?"
+},
+{
+"n": "c",
+"text": "What is a dust of snow? What does the poet say has changed his mind?"
+}
+]
+}
+],
+"marks": 10
+},
+{
+"title": "Section - D (Literature Text Book) : (c) Supplementary Reader (10 Marks)",
+"questions": [
+{
+"n": "11",
+"text": "(A) Give a character-sketch of Matilda.",
+"alt": {
+"text": "Discuss the role of the teacher in moulding the personality of Bholi."
+}
+}
+],
+"marks": 10
+},
+{
+"title": "Section - D (Literature Text Book) : (c) Supplementary Reader, continued",
+"questions": [
+{
+"n": "11",
+"text": "(B) Who was Griffin? What kind of a man was he?",
+"alt": {
+"text": "Who was Max? Why did he enter Ausable's room?"
+}
+}
+]
+}
+],
+"time": "3 Hours",
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "English",
+"year": 2019
+}
+},
+"key": "10_2019_english"
+},
+{
+"cls": "Class 10",
+"subject": "Hindi A",
+"year": 2019,
+"variant": "Main exam",
+"language": "Hindi",
+"url": "https://jacupdate.in",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"इस प्रश्न पत्र के चार खण्ड हैं यथा क, ख, ग एवं घ। चारों खण्डों से सभी प्रश्न अनिवार्य हैं।",
+"प्रश्नों के उत्तर प्रश्नों के साथ दिए गए निर्देश के आलोक में ही लिखें।",
+"1 अंक के प्रश्नों का उत्तर प्रत्येक एक शब्द या एक वाक्य में, 2 अंक के प्रश्नों के उत्तर प्रत्येक लगभग 40 शब्दों में, 3 अंक के प्रश्नों के उत्तर प्रत्येक लगभग 60 शब्दों में, 4 अंक के प्रश्नों का उत्तर प्रत्येक लगभग 80 शब्दों में, 5 अंक के प्रश्नों के उत्तर प्रत्येक लगभग 100 शब्दों में एवं 10 अंक के प्रश्नों का उत्तर लगभग 200 शब्दों में लिखें।"
+],
+"sections": [
+{
+"title": "खण्ड - क : अपठित गद्यांश (15 अंक)",
+"questions": [
+{
+"n": "1",
+"text": "निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर पूछे गए प्रश्नों के उत्तर संक्षेप में दीजिए:",
+"figures": [
+{
+"src": "10_2019_hindi-0.webp",
+"w": 1056,
+"h": 637
+},
+{
+"src": "10_2019_hindi-1.webp",
+"w": 1067,
+"h": 154
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "क",
+"text": "शास्त्री जी की सबसे बड़ी विशेषता क्या थी?"
+},
+{
+"n": "ख",
+"text": "किन गुणों के कारण शास्त्री जी का जीवन गाँधीजी के करीब था?"
+},
+{
+"n": "ग",
+"text": "शास्त्री जी ने हमारे देश के स्वतंत्रता संग्राम में किनके आह्वान पर और कब प्रवेश किया?"
+},
+{
+"n": "घ",
+"text": "शास्त्री जी 1926 ई. में किसमें शामिल हो गए?"
+},
+{
+"n": "ङ",
+"text": "'विनम्र ही पृथ्वी के वारिस होंगे' का क्या आशय है?"
+}
+]
+},
+{
+"n": "2",
+"text": "निम्नलिखित काव्यांश को ध्यानपूर्वक पढ़कर उससे पूछे गए प्रश्नों के उत्तर दीजिए:",
+"figures": [
+{
+"src": "10_2019_hindi-2.webp",
+"w": 590,
+"h": 705
+},
+{
+"src": "10_2019_hindi-3.webp",
+"w": 592,
+"h": 446
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "क",
+"text": "इस काव्यांश का मूल भाव क्या है?"
+},
+{
+"n": "ख",
+"text": "कवि अपनी मातृभूमि का ऋण कैसे चुकाना चाहते हैं?"
+},
+{
+"n": "ग",
+"text": "'तुझे कुछ और भी दूँ' में 'तुझे' संबोधन किसके लिए है?"
+},
+{
+"n": "घ",
+"text": "कवि के पास माँ का क्या ऋण है?"
+},
+{
+"n": "ङ",
+"text": "कवि मातृभूमि से क्या विनती कर रहे हैं?"
+}
+]
+}
+],
+"marks": 15
+},
+{
+"title": "खण्ड - ख : व्यावहारिक व्याकरण (15 अंक)",
+"questions": [
+{
+"n": "3",
+"text": "निर्देशानुसार उत्तर दीजिए:",
+"parts": [
+{
+"n": "क",
+"text": "पवन रसगुल्ला खा रहा है। (क्रिया के भेद का नाम लिखिए।)"
+},
+{
+"n": "ख",
+"text": "गाड़ी तेज नहीं चलना चाहिए। (क्रिया पद छाँटकर लिखिए।)"
+},
+{
+"n": "ग",
+"text": "वह तुम्हारा नाम जानता है। (क्रिया पद छाँटकर लिखिए।)"
+}
+]
+},
+{
+"n": "4",
+"text": "रिक्त स्थानों की पूर्ति अव्यय पदों से कीजिए:",
+"parts": [
+{
+"n": "क",
+"text": "वह .............. विद्यालय जाता है।"
+},
+{
+"n": "ख",
+"text": "अनुराग .............. आलोचना ही करता है।"
+},
+{
+"n": "ग",
+"text": "मेरे घर के .............. मैदान है।"
+},
+{
+"n": "घ",
+"text": ".............. ! तुमने अच्छी तरक्की की।"
+}
+]
+},
+{
+"n": "5",
+"text": "निर्देशानुसार उत्तर दीजिए:",
+"parts": [
+{
+"n": "क",
+"text": "रचना के अनुसार वाक्य के भेदों के नाम लिखिए।"
+},
+{
+"n": "ख",
+"text": "जहाँ-जहाँ वह गया, उसका बहुत सम्मान हुआ। (यह कौन वाक्य है?)"
+},
+{
+"n": "ग",
+"text": "सिपाही द्वारा चोर पकड़ा गया। (कर्तृवाच्य में बदलें)"
+},
+{
+"n": "घ",
+"text": "कलाकार मूर्ति गढ़ता है। (कर्मवाच्य में बदलें)"
+}
+]
+},
+{
+"n": "6",
+"text": "निर्देशानुसार उत्तर दीजिए:",
+"parts": [
+{
+"n": "क",
+"text": "'कृष्णार्जुन' का समास विग्रह करें।"
+},
+{
+"n": "ख",
+"text": "'यथासंभव' कौन समास है?"
+},
+{
+"n": "ग",
+"text": "बहुव्रीहि समास का एक उदाहरण दें।"
+},
+{
+"n": "घ",
+"text": "'गुरु' के दो भिन्न अर्थ लिखिए।"
+}
+]
+}
+],
+"marks": 15
+},
+{
+"title": "खण्ड - ग : पाठ्य पुस्तकें (30 अंक)",
+"questions": [
+{
+"n": "7",
+"text": "निम्नलिखित गद्यांश को पढ़कर उससे संबंधित प्रश्नों के उत्तर दीजिए:",
+"figures": [
+{
+"src": "10_2019_hindi-4.webp",
+"w": 1071,
+"h": 472
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "क",
+"text": "हालदार साहब को कौन-सी बात विचित्र और कौतुक-भरी लग रही थी?"
+},
+{
+"n": "ख",
+"text": "हालदार साहब ने पानवाले से क्या पूछा?"
+},
+{
+"n": "ग",
+"text": "पानवाला किसलिए हँस पड़ा?"
+}
+],
+"alt": {
+"text": "(अथवा) निम्नलिखित गद्यांश को पढ़कर प्रश्नों के उत्तर दीजिए:",
+"figures": [
+{
+"src": "10_2019_hindi-5.webp",
+"w": 1065,
+"h": 412
+}
+],
+"parts": [
+{
+"n": "क",
+"text": "यहाँ किस डॉ. साहब की चर्चा है? उन्होंने लेखिका के प्रति किस बात की प्रशंसा की?"
+},
+{
+"n": "ख",
+"text": "लेखिका के पिताजी का अंतर्विरोध क्या था?"
+},
+{
+"n": "ग",
+"text": "लेखिका किस शहर में रह रही थी?"
+}
+]
+}
+},
+{
+"n": "8",
+"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
+"parts": [
+{
+"n": "क",
+"text": "पठित पाठ के आधार पर बालगोबिन भगत के मधुर गायन की विशेषताएँ लिखिए।"
+},
+{
+"n": "ख",
+"text": "नवाब साहब ने बहुत ही यत्न से खीरा काटा, नमक-मिर्च बुरका, अंततः सूँघकर ही खिड़की से बाहर फेंक दिया। उन्होंने ऐसा क्यों किया होगा?"
+},
+{
+"n": "ग",
+"text": "फादर की उपस्थिति देवदार की छाया जैसी क्यों लगती थी?"
+},
+{
+"n": "घ",
+"text": "काशी में हो रहे कौन-से परिवर्तन बिस्मिल्ला खाँ को व्यथित करते थे?"
+}
+]
+},
+{
+"n": "9",
+"text": "निम्नलिखित काव्यांश को पढ़कर उससे संबंधित प्रश्नों के उत्तर दीजिए:",
+"figures": [
+{
+"src": "10_2019_hindi-6.webp",
+"w": 628,
+"h": 123
+},
+{
+"src": "10_2019_hindi-7.webp",
+"w": 658,
+"h": 250
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "क",
+"text": "गोपियों द्वारा उद्धव को भाग्यवान कहने में क्या व्यंग्य निहित है?"
+},
+{
+"n": "ख",
+"text": "उद्धव के व्यवहार की तुलना किस-किस से की गयी है?"
+},
+{
+"n": "ग",
+"text": "गोपियाँ किसे भोली और अबला कह रही हैं?"
+}
+],
+"alt": {
+"text": "(अथवा) निम्नलिखित काव्यांश को पढ़कर प्रश्नों के उत्तर दीजिए:",
+"figures": [
+{
+"src": "10_2019_hindi-8.webp",
+"w": 548,
+"h": 437
+}
+],
+"parts": [
+{
+"n": "क",
+"text": "कवि बादल से फुहार, रिमझिम या बरसने के स्थान पर 'गरजने' के लिए क्यों कह रहे हैं?"
+},
+{
+"n": "ख",
+"text": "कवि बादल को क्या घेरने के लिए कह रहे हैं और क्यों?"
+},
+{
+"n": "ग",
+"text": "'विद्युत-छवि उर में' का क्या तात्पर्य है?"
+}
+]
+}
+},
+{
+"n": "10",
+"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
+"parts": [
+{
+"n": "क",
+"text": "साहस और शक्ति के साथ विनम्रता हो तो बेहतर है। इस कथन पर अपने विचार लिखिए।"
+},
+{
+"n": "ख",
+"text": "बच्चे की मुस्कान और एक बड़े व्यक्ति की मुस्कान में क्या अन्तर है?"
+},
+{
+"n": "ग",
+"text": "कवि ने कठिन यथार्थ के पूजन की बात क्यों कही है?"
+},
+{
+"n": "घ",
+"text": "सफलता के चरम शिखर पर पहुँचने के दौरान यदि व्यक्ति लड़खड़ाते हैं तब उसे सहयोगी किस तरह सँभालते हैं?"
+}
+]
+},
+{
+"n": "11",
+"text": "'माता के अँचल' पाठ में आए ऐसे प्रसंगों का वर्णन कीजिए जो आपके दिल को छू गए हों।",
+"alt": {
+"text": "जितेन नार्गे ने लेखिका को सिक्किम की भौगोलिक स्थिति एवं वहाँ के जनजीवन के बारे में जो महत्वपूर्ण जानकारियाँ दीं, उसे अपने शब्दों में लिखिए।"
+}
+}
+],
+"marks": 30
+},
+{
+"title": "खण्ड - घ : रचना (20 अंक)",
+"questions": [
+{
+"n": "12",
+"text": "दिए गए संकेत बिन्दुओं के आधार पर निम्नलिखित में से किसी एक विषय पर लगभग 200 से 250 शब्दों में निबंध लिखें:",
+"parts": [
+{
+"n": "क",
+"text": "समाचार पत्र का महत्व : (संकेत बिन्दु - भूमिका, लोकतंत्र का प्रहरी, प्रचार का सशक्त माध्यम, उपसंहार)"
+},
+{
+"n": "ख",
+"text": "कम्प्यूटर - विज्ञान का अद्भुत वरदान : (संकेत बिन्दु - भूमिका, कम्प्यूटर के उपकरण, कम्प्यूटर का कार्य, उपसंहार)"
+},
+{
+"n": "ग",
+"text": "हमारा राज्य झारखण्ड : (संकेत बिन्दु - परिचय, इतिहास, सीमा, निवासी एवं साधन, उपसंहार)"
+}
+]
+},
+{
+"n": "13",
+"text": "समय के सदुपयोग और परिश्रम का महत्व बतलाते हुए अपने छोटे भाई को एक पत्र लिखिए।",
+"alt": {
+"text": "अपने मुहल्ले में सड़कों एवं नालियों की समुचित सफाई-व्यवस्था उपलब्ध कराने हेतु नगरपालिका अध्यक्ष को एक अनुरोध पत्र लिखिए।"
+}
+},
+{
+"n": "14",
+"text": "समाज में बढ़ रहे अपराधों के प्रति जन जागरूकता हेतु लगभग 50 शब्दों में एक विज्ञापन तैयार कीजिए।",
+"alt": {
+"text": "'किसी प्रसिद्ध हर्बल साबुन' उत्पाद की बिक्री हेतु लगभग 50 शब्दों में एक आकर्षक विज्ञापन तैयार कीजिए।"
+}
+}
+],
+"marks": 20
+}
+],
+"time": "3 घण्टे",
+"maxMarks": 80,
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Hindi A",
+"year": 2019
+}
+},
+"key": "10_2019_hindi"
+},
+{
+"cls": "Class 12",
+"subject": "Biology",
+"year": 2020,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2020/biology-paper-2020",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"The paper has two Sections, Section - A (Full Marks 35) and Section - B, Zoology (Full Marks 35).",
+"Q. Nos. 1 to 10 and 19 to 28 are Multiple Choice / Objective Type, each of 1 mark.",
+"Q. Nos. 11 to 13 and 29 to 31 are Very Short Answer (VSA) Type, each of 2 marks.",
+"Q. Nos. 14 to 16 and 32 to 34 are Short Answer Type, each of 3 marks.",
+"Q. Nos. 17, 18, 35 and 36 are Long Answer Type, each of 5 marks."
+],
+"sections": [
+{
+"title": "Section - A : Group - A (Multiple Choice / Objective Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Mycorrhiza shows",
+"options": [
+"Parasitism",
+"Commensalism",
+"Mutualism",
+"None of these"
+]
+},
+{
+"n": "2",
+"text": "If chromosome number in diploid cell of maize is 20, then the chromosome number in gametes of maize will be",
+"options": [
+"10",
+"20",
+"5",
+"None of these"
+]
+},
+{
+"n": "3",
+"text": "Organization responsible for maintaining Red data book is",
+"options": [
+"IUCN",
+"CITES",
+"WWF",
+"IBWL"
+]
+},
+{
+"n": "4",
+"text": "Breeding crops with higher levels of vitamins, minerals and protein is called as",
+"options": [
+"Bio-magnification",
+"Bio-fortification",
+"Single cell protein",
+"Somaclone"
+]
+},
+{
+"n": "5",
+"text": "What is the percentage of energy that passes from one trophic level to the next trophic level?",
+"options": [
+"10%",
+"20%",
+"50%",
+"100%"
+]
+},
+{
+"n": "6",
+"text": "The book 'Origin of Species' was written by",
+"options": [
+"Malthus",
+"Haldane",
+"Darwin",
+"Lamarck"
+]
+},
+{
+"n": "7",
+"text": "The process of formation of RNA from DNA is",
+"options": [
+"Translation",
+"Transamination",
+"Replication",
+"Transcription"
+]
+},
+{
+"n": "8",
+"text": "A mature angiosperm embryo sac is",
+"options": [
+"7 celled-7 nucleate",
+"8 celled-8 nucleate",
+"7 celled-8 nucleate",
+"8 celled-7 nucleate"
+]
+},
+{
+"n": "9",
+"text": "The ratio of monohybrid cross is",
+"options": [
+"9 : 3 : 3 : 1",
+"3 : 1",
+"1 : 2 : 1",
+"2 : 1"
+]
+},
+{
+"n": "10",
+"text": "What are herbivores in an ecosystem?",
+"options": [
+"Primary consumer",
+"Secondary consumer",
+"Tertiary consumer",
+"Autotrophs"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - A : Group - B (Very Short Answer Type Questions)",
+"questions": [
+{
+"n": "11",
+"text": "Define ecological succession."
+},
+{
+"n": "12",
+"text": "Write the names of two nucleic acids."
+},
+{
+"n": "13",
+"text": "Define Test cross and draw diagram."
+}
+],
+"marksText": "2×3=6",
+"marks": 6
+},
+{
+"title": "Section - A : Group - C (Short Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "Write the names of A, B and C in the following picture:",
+"figures": [
+{
+"src": "12_2020_biology-0.webp",
+"w": 662,
+"h": 174
+}
+],
+"figure": true
+},
+{
+"n": "15",
+"text": "What is greenhouse effect? Write the names of two gases affecting greenhouse effect."
+},
+{
+"n": "16",
+"text": "What is restriction enzyme? Give example."
+}
+],
+"marksText": "3×3=9",
+"marks": 9
+},
+{
+"title": "Section - A : Group - D (Long Answer Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "Draw a well labelled diagram of DNA double helix.",
+"alt": {
+"text": "With a neat diagram explain the development of 7-celled, 8-nucleate female gametophyte in angiosperms."
+}
+},
+{
+"n": "18",
+"text": "Write the answers of following questions:",
+"marksText": "2+3",
+"parts": [
+{
+"n": "i",
+"text": "What is ecological pyramid?"
+},
+{
+"n": "ii",
+"text": "Write the suitable names of A, B, C, D, E and F in the given picture.",
+"figures": [
+{
+"src": "12_2020_biology-1.webp",
+"w": 639,
+"h": 419
+}
+]
+}
+],
+"alt": {
+"text": "What is global warming? Discuss the cause and effect of global warming. What measures need to be taken to control global warming?"
+}
+}
+],
+"marksText": "5×2=10",
+"marks": 10
+},
+{
+"title": "Section - B (Zoology) : Group - A (Multiple Choice / Objective Type Questions)",
+"questions": [
+{
+"n": "19",
+"text": "Conservation of organisms in their natural habitat is called as",
+"options": [
+"In situ conservation",
+"Ex situ conservation",
+"both (a) and (b)",
+"None of these"
+]
+},
+{
+"n": "20",
+"text": "A person suffering from colour blindness cannot differentiate which of the following colours?",
+"options": [
+"Blue and green colour",
+"Red and green colour",
+"Red and yellow colour",
+"Red and blue colour"
+]
+},
+{
+"n": "21",
+"text": "Which of the following is a sexually transmitted disease?",
+"options": [
+"Cholera",
+"Syphilis",
+"Typhoid",
+"Elephantiasis"
+]
+},
+{
+"n": "22",
+"text": "How many sperms are produced from a single spermatogonium?",
+"options": [
+"6",
+"1",
+"4",
+"3"
+]
+},
+{
+"n": "23",
+"text": "The structure which provides vascular connection between foetus and uterus is called as",
+"options": [
+"Placenta",
+"Fallopian tube",
+"Trophoblast",
+"Endometrium"
+]
+},
+{
+"n": "24",
+"text": "The ratio of dihybrid cross is",
+"options": [
+"3 : 1",
+"9 : 3 : 3 : 1",
+"9 : 7",
+"12 : 3 : 1"
+]
+},
+{
+"n": "25",
+"text": "The toxin protein produced by B. thuringiensis is",
+"options": [
+"Lysin",
+"Ligase",
+"Cry protein",
+"Histamin"
+]
+},
+{
+"n": "26",
+"text": "Who proposed the 'Theory of Natural Selection'?",
+"options": [
+"Charles Darwin",
+"Malthus",
+"Lamarck",
+"None of them"
+]
+},
+{
+"n": "27",
+"text": "Which of the following is the cause of skin cancer and high mutation rate?",
+"options": [
+"CO₂ pollution",
+"CO pollution",
+"Acid rain",
+"Ozone depletion"
+]
+},
+{
+"n": "28",
+"text": "An enzyme catalyzing the removal of nucleotides from the ends of DNA is",
+"options": [
+"Endonuclease",
+"Exonuclease",
+"DNA ligase",
+"Helicase"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B (Zoology) : Group - B (Very Short Answer Type Questions)",
+"questions": [
+{
+"n": "29",
+"text": "What is ozone hole?"
+},
+{
+"n": "30",
+"text": "Name two infectious diseases."
+},
+{
+"n": "31",
+"text": "What is co-dominance? Give one example."
+}
+],
+"marksText": "2×3=6",
+"marks": 6
+},
+{
+"title": "Section - B (Zoology) : Group - C (Short Answer Type Questions)",
+"questions": [
+{
+"n": "32",
+"text": "Write the differences between spermatogenesis and oogenesis."
+},
+{
+"n": "33",
+"text": "What is genetic engineering? How is it beneficial?"
+},
+{
+"n": "34",
+"text": "What is amniocentesis? Write the use of amniocentesis."
+}
+],
+"marksText": "3×3=9",
+"marks": 9
+},
+{
+"title": "Section - B (Zoology) : Group - D (Long Answer Type Questions)",
+"questions": [
+{
+"n": "35",
+"text": "With the help of a diagram describe the structure of human sperm.",
+"alt": {
+"text": "What is population? List any three characteristics of population."
+}
+},
+{
+"n": "36",
+"text": "Write in detail the process of semiconservative replication of DNA.",
+"alt": {
+"text": "Match Column A with Column B:\nColumn - A\n(a) Yeast\n(b) Use and disuse of organs\n(c) Vector\n(d) Light\n(e) Azotobacter\nColumn - B\n(i) Plasmid\n(ii) Nitrogen fixation\n(iii) Budding\n(iv) Lamarck\n(v) Abiotic factors"
+}
+}
+],
+"marksText": "5×2=10",
+"marks": 10
+}
+],
+"time": "3 Hours",
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Biology",
+"year": 2020
+}
+},
+"key": "12_2020_biology"
+},
+{
+"cls": "Class 12",
+"subject": "Computer Science",
+"year": 2020,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2020/computer-science-paper-2020",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"All questions are compulsory.",
+"Figures in the margin indicate full marks.",
+"Candidates are required to give their answers in their own words as far as practicable."
+],
+"sections": [
+{
+"title": "Section - A (Multiple Choice Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Choose the correct answer from the following:",
+"marksText": "1×16=16",
+"parts": [
+{
+"n": "a",
+"text": "C++ is developed by",
+"options": [
+"Dennis Ritchie",
+"Ken Thompson",
+"Martin Richard",
+"Bjarne Stroustrup"
+]
+},
+{
+"n": "b",
+"text": "String Terminator character is",
+"options": [
+"'\\0'",
+"'\\n'",
+"'\\b'",
+"none of these"
+]
+},
+{
+"n": "c",
+"text": "DBMS stands for",
+"options": [
+"Database Management System",
+"Database Manual System",
+"Define Management Solution",
+"none of these"
+]
+},
+{
+"n": "d",
+"text": "The smallest individual unit in a program is",
+"options": [
+"Semicolon",
+"Data type",
+"Token",
+"Keyword"
+]
+},
+{
+"n": "e",
+"text": "The process of finding the location of the particular element in the array is called",
+"options": [
+"Traversal",
+"Searching",
+"Sorting",
+"none of these"
+]
+},
+{
+"n": "f",
+"text": "The Boolean expression A.(B + C) = AB + AC is",
+"options": [
+"Associative law",
+"Commutative law",
+"Absorption law",
+"Distributive law"
+]
+},
+{
+"n": "g",
+"text": "Destructor name is preceded by",
+"options": [
+"!",
+"#",
+"$",
+"~"
+]
+},
+{
+"n": "h",
+"text": "The term 'attribute' refers to a",
+"options": [
+"Table",
+"Row",
+"Column",
+"Relation"
+]
+},
+{
+"n": "i",
+"text": "Main is a/an",
+"options": [
+"Object",
+"Function",
+"Literal",
+"none of these"
+]
+},
+{
+"n": "j",
+"text": "Fstream class is used for",
+"options": [
+"Input operation",
+"Output operation",
+"Input/Output operation",
+"none of these"
+]
+},
+{
+"n": "k",
+"text": "A set of logical operators is",
+"options": [
+"+ − * / %",
+"? :",
+"> < >= <=",
+"None of these"
+]
+},
+{
+"n": "l",
+"text": "Pointer is a",
+"options": [
+"variable that holds address of other variable",
+"Pointer name is preceded by *",
+"void pointer is a pointer which can hold the address of any data type",
+"All of these"
+]
+},
+{
+"n": "m",
+"text": "STACK follows",
+"options": [
+"GIGO Technique",
+"FIFO Technique",
+"LIFO Technique",
+"none of these"
+]
+},
+{
+"n": "n",
+"text": "When several classes inherit the properties of same common class it is called",
+"options": [
+"Single inheritance",
+"Multiple inheritance",
+"Hierarchical inheritance",
+"None of these"
+]
+},
+{
+"n": "o",
+"text": "People standing in a line is an example of",
+"options": [
+"STACK",
+"QUEUE",
+"ARRAY",
+"Linked list"
+]
+},
+{
+"n": "p",
+"text": "................ is a Browser",
+"options": [
+"C++",
+"Firefox",
+"Telnet",
+"Cookies"
+]
+}
+]
+}
+]
+},
+{
+"title": "Section - B (Very Short Answer Questions)",
+"questions": [
+{
+"n": "2",
+"text": "Write the differences between Data and Information."
+},
+{
+"n": "3",
+"text": "What is Token? What are the names of different types of Token?"
+},
+{
+"n": "4",
+"text": "Write the differences between Unary operator and Ternary operator."
+},
+{
+"n": "5",
+"text": "Give the output of the following:\nvoid main()\n{\nint x;\nfor (x = 1; x <= 12; x *= 2)\ncout << x << endl;\n}"
+},
+{
+"n": "6",
+"text": "What is function? Write the types of function."
+},
+{
+"n": "7",
+"text": "Explain the concept of Encapsulation."
+},
+{
+"n": "8",
+"text": "Explain the concepts of minterm and maxterm."
+},
+{
+"n": "9",
+"text": "Define:",
+"parts": [
+{
+"n": "a",
+"text": "Hub"
+},
+{
+"n": "b",
+"text": "Repeater"
+}
+]
+},
+{
+"n": "10",
+"text": "What is Inheritance?"
+}
+],
+"marksText": "2×9=18",
+"marks": 18
+},
+{
+"title": "Section - C (Long Answer Questions)",
+"questions": [
+{
+"n": "11",
+"text": "Write a program in C++ to find the sum of any five odd numbers.",
+"marks": 3
+},
+{
+"n": "12",
+"text": "What is Inline function? Write its advantages and disadvantages.",
+"marks": 3
+},
+{
+"n": "13",
+"text": "Define Datatype. Explain different types of datatype with examples.",
+"marks": 3
+},
+{
+"n": "14",
+"text": "Write an algorithm of Bubble sort or Binary search.",
+"marks": 3
+},
+{
+"n": "15",
+"text": "What is array in C++? Explain its types.",
+"marks": 3
+},
+{
+"n": "16",
+"text": "Draw the circuit diagram and truth table of X + X̅Y.",
+"marks": 3
+},
+{
+"n": "17",
+"text": "Define single inheritance and explain with suitable example.",
+"marks": 3
+},
+{
+"n": "18",
+"text": "What is guided media? Explain.",
+"marks": 3
+},
+{
+"n": "19",
+"text": "Obtain postfix notation for the following infix notation manually:",
+"marks": 4,
+"parts": [
+{
+"n": "a",
+"text": "A + C − D * B"
+},
+{
+"n": "b",
+"text": "(A + B) * C + D / E − F"
+}
+]
+},
+{
+"n": "20",
+"text": "What is logic gate? Explain fundamental logic gates with circuit diagram and truth table.",
+"marks": 4
+},
+{
+"n": "21",
+"text": "Write short notes on the following:",
+"marks": 4,
+"parts": [
+{
+"n": "a",
+"text": "DDL"
+},
+{
+"n": "b",
+"text": "DBMS"
+},
+{
+"n": "c",
+"text": "Tautology"
+},
+{
+"n": "d",
+"text": "Server"
+}
+]
+}
+]
+}
+],
+"time": "3 Hours",
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Computer Science",
+"year": 2020
+}
+},
+"key": "12_2020_cs"
+},
+{
+"cls": "Class 12",
+"subject": "Economics",
+"year": 2020,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2020/economics-paper-2020",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"Candidates are required to give their answers in their own words as far as practicable. Figures in the margin indicate full marks.",
+"All questions in both the Groups are compulsory.",
+"Question Nos. 1 to 5 and 17 to 21 are Multiple Choice type carrying 1 mark each.",
+"Question Nos. 6 to 10 and 22 to 26 are Short answer I type carrying 3 marks each. Answer to these questions should not exceed 60 words each.",
+"Question Nos. 11 to 13 and 27 to 29 are Short answer II type carrying 4 marks each. Answer to these questions should not exceed 70 words each.",
+"Question Nos. 14 to 16 and 30 to 32 are Long answer type carrying 6 marks each. Answer to these questions should not exceed 100 words each.",
+"Attempt all parts of questions at one place."
+],
+"sections": [
+{
+"title": "Group - A (Multiple Choice Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Who was the father of Economics?",
+"options": [
+"J. B. Say",
+"Malthus",
+"Adam Smith",
+"Mrs. Joan Robinson"
+]
+},
+{
+"n": "2",
+"text": "The alternative name of opportunity cost is",
+"options": [
+"Economic cost",
+"Equilibrium price",
+"Marginal cost",
+"Average cost"
+]
+},
+{
+"n": "3",
+"text": "Market price is defined as",
+"options": [
+"Short period market",
+"Long period market",
+"Very long period market",
+"All of these"
+]
+},
+{
+"n": "4",
+"text": "The first condition of firm's equilibrium is",
+"options": [
+"Marginal cost = Marginal Revenue",
+"Marginal Revenue = Total Revenue",
+"Marginal Revenue = Average Revenue",
+"Average cost = Average Revenue"
+]
+},
+{
+"n": "5",
+"text": "If total product at 2 units of labour employed is 22 and total product at 1 unit is 10, then MP is",
+"options": [
+"10",
+"12",
+"14",
+"16"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "Group - A (Short Answer I Type Questions)",
+"questions": [
+{
+"n": "6",
+"text": "Distinguish between contraction of demand and decrease in demand."
+},
+{
+"n": "7",
+"text": "Mention the basic features of market."
+},
+{
+"n": "8",
+"text": "Write the features of Monopolistic competition."
+},
+{
+"n": "9",
+"text": "Discuss the assumptions of law of demand."
+},
+{
+"n": "10",
+"text": "Differentiate between substitute goods and complementary goods."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×5=15",
+"marks": 15
+},
+{
+"title": "Group - A (Short Answer II Type Questions)",
+"questions": [
+{
+"n": "11",
+"text": "How is price determined under perfect competition?"
+},
+{
+"n": "12",
+"text": "What is the effect of shift of demand and shift of supply on price?"
+},
+{
+"n": "13",
+"text": "What is the difference between short run and long run production function?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "4×3=12",
+"marks": 12
+},
+{
+"title": "Group - A (Long Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "Explain the law of diminishing marginal utility with the help of diagram."
+},
+{
+"n": "15",
+"text": "What do you mean by equilibrium price? How is it determined in perfect competition? Explain with diagram."
+},
+{
+"n": "16",
+"text": "How is price determined under monopoly market?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "6×3=18",
+"marks": 18
+},
+{
+"title": "Group - B (Multiple Choice Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "Which one is included in Secondary sector?",
+"options": [
+"Insurance",
+"Manufacturing",
+"Trade",
+"All of these"
+]
+},
+{
+"n": "18",
+"text": "Who is the writer of the book 'General Theory of Employment, Interest and Money'?",
+"options": [
+"Pigou",
+"Malthus",
+"J. M. Keynes",
+"Marshall"
+]
+},
+{
+"n": "19",
+"text": "APC + APS = ?",
+"options": [
+"0",
+"1",
+"∞",
+"None of these"
+]
+},
+{
+"n": "20",
+"text": "Tax revenue of the Government includes",
+"options": [
+"Income Tax",
+"Corporate Tax",
+"Excise duty",
+"All of these"
+]
+},
+{
+"n": "21",
+"text": "In India one rupee note is issued by",
+"options": [
+"Reserve Bank of India",
+"Finance Ministry of Government of India",
+"State Bank of India",
+"None of these"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "Group - B (Short Answer I Type Questions)",
+"questions": [
+{
+"n": "22",
+"text": "What is meant by National Income?"
+},
+{
+"n": "23",
+"text": "Define Macro-Economics."
+},
+{
+"n": "24",
+"text": "What is factor income?"
+},
+{
+"n": "25",
+"text": "What is Balance of Payment?"
+},
+{
+"n": "26",
+"text": "What is aggregate demand?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×5=15",
+"marks": 15
+},
+{
+"title": "Group - B (Short Answer II Type Questions)",
+"questions": [
+{
+"n": "27",
+"text": "What are the differences between Micro-Economics and Macro Economics?"
+},
+{
+"n": "28",
+"text": "What are the differences between Balance of Trade and Balance of Payment?"
+},
+{
+"n": "29",
+"text": "What is Government budget? What are the main features of a Government budget?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "4×3=12",
+"marks": 12
+},
+{
+"title": "Group - B (Long Answer Type Questions)",
+"questions": [
+{
+"n": "30",
+"text": "Explain the concept of Inflationary gap with the help of a diagram. State any two methods of correcting it."
+},
+{
+"n": "31",
+"text": "What is central bank? Mention its main functions with reference to India."
+},
+{
+"n": "32",
+"text": "Explain Balanced Budget, Surplus Budget and Deficit Budget."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "6×3=18",
+"marks": 18
+}
+],
+"time": "3 Hours",
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Economics",
+"year": 2020
+}
+},
+"key": "12_2020_economics"
+},
+{
+"cls": "Class 12",
+"subject": "Mathematics",
+"year": 2020,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2020/mathematics-paper-2020",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"The question paper consists of 29 questions divided into three Sections - A, B and C.",
+"Section - A comprises 10 questions of 1 mark each, Section - B comprises 12 questions of 4 marks each and Section - C comprises 7 questions of 6 marks each.",
+"Use of calculator is not permitted. However, you may ask for logarithmic and statistical tables, if required.",
+"Letters in bold (such as 𝐚, 𝐛) stand for vectors."
+],
+"sections": [
+{
+"title": "Section - A",
+"questions": [
+{
+"n": "1",
+"text": "Let * be the binary operation on Z⁺, defined by a * b = |a − b|. Find the value of 3 * 7.",
+"marks": 1
+},
+{
+"n": "2",
+"text": "Evaluate sin{π/3 − sin⁻¹(−1/2)}.",
+"marks": 1
+},
+{
+"n": "3",
+"text": "Find the values of x and y, where\n[ 2x + y    3y ]    [ 6    0 ]\n[     6        4  ] = [ 6    4 ]",
+"marks": 1
+},
+{
+"n": "4",
+"text": "Find minors of all the elements of the determinant\n| 2   −4 |\n| 0     3 |",
+"marks": 1
+},
+{
+"n": "5",
+"text": "Find the slope of the tangent to the curve x² + y² = 25 at point (−3, 4).",
+"marks": 1
+},
+{
+"n": "6",
+"text": "Find dy/dx : y = tan⁻¹x + cot⁻¹x.",
+"marks": 1
+},
+{
+"n": "7",
+"text": "Solve : ∫ a^(3 logₐ x) dx.",
+"marks": 1
+},
+{
+"n": "8",
+"text": "For what value of p the vectors 3î + 2ĵ + 9k̂ and î + pĵ + 3k̂ are parallel.",
+"marks": 1
+},
+{
+"n": "9",
+"text": "Find the order and degree of the differential equation (dy/dx)⁴ + 3 d²y/dx² = 0.",
+"marks": 1
+},
+{
+"n": "10",
+"text": "Find the direction ratio and direction cosines of the line (x − 5)/3 = (y − 1)/4 = (z − 4)/5.",
+"marks": 1
+}
+]
+},
+{
+"title": "Section - B",
+"questions": [
+{
+"n": "11",
+"text": "If the function f : R → R be given by f(x) = x² + 2 and g : R → R be given by g(x) = x/(x − 1), x ≠ 1, find fog and gof.",
+"marks": 4
+},
+{
+"n": "12",
+"text": "Prove that tan⁻¹(2/3) + sin⁻¹(3/5) = tan⁻¹(17/6).",
+"marks": 4
+},
+{
+"n": "13",
+"text": "Prove that\n| x + y + 2z        x              y         |\n|      z          y + z + 2x       y         |\n|      z              x        z + x + 2y |  = 2(x + y + z)³",
+"marks": 4,
+"alt": {
+"text": "Prove that\n| α    α²    β + γ |\n| β    β²    γ + α |\n| γ    γ²    α + β |  = (α + β + γ)(α − β)(β − γ)(γ − α)"
+}
+},
+{
+"n": "14",
+"text": "Find the relationship between a and b so that function f defined by\nf(x) = ax + 1, if x ≤ 3\nf(x) = bx + 3, if x > 3\nis continuous at x = 3.",
+"marks": 4
+},
+{
+"n": "15",
+"text": "Find dy/dx, if y = (sin x)ˣ.",
+"marks": 4,
+"alt": {
+"text": "If y = sin⁻¹x, then show that (1 − x²) d²y/dx² − x dy/dx = 0."
+}
+},
+{
+"n": "16",
+"text": "Find the intervals in which the function f given by f(x) = 4x³ − 6x² − 72x + 30 is",
+"marks": 4,
+"parts": [
+{
+"n": "a",
+"text": "strictly increasing,"
+},
+{
+"n": "b",
+"text": "strictly decreasing."
+}
+],
+"alt": {
+"text": "An edge of a variable cube is increasing at the rate of 3 cm/sec. How fast is the volume of the cube increasing when the edge is 10 cm long?"
+}
+},
+{
+"n": "17",
+"text": "Find the value of ∫ (5x − 2)/(3x² + 2x + 1) dx.",
+"marks": 4
+},
+{
+"n": "18",
+"text": "Find the value of ∫ (2x − 3)/[(x² − 1)(2x + 3)] dx.",
+"marks": 4,
+"alt": {
+"text": "Evaluate ∫ₐᵇ x dx as a limit of a sum."
+}
+},
+{
+"n": "19",
+"text": "Evaluate ∫₀^(π/2) (sin x − cos x)/(1 + sin x · cos x) dx.",
+"marks": 4
+},
+{
+"n": "20",
+"text": "If 𝐚 = î + ĵ + k̂, 𝐛 = 2î + 5ĵ, 𝐜 = î − 6ĵ − k̂, then find",
+"marks": 4,
+"parts": [
+{
+"n": "i",
+"text": "2𝐚 − 𝐛"
+},
+{
+"n": "ii",
+"text": "𝐚 · 𝐜"
+},
+{
+"n": "iii",
+"text": "𝐛 × 𝐜"
+},
+{
+"n": "iv",
+"text": "𝐛²"
+}
+]
+},
+{
+"n": "21",
+"text": "Find the angle between the following pair of lines\nx/2 = y/2 = z/1 and (x − 5)/4 = (y − 2)/1 = (z − 3)/8.",
+"marks": 4,
+"alt": {
+"text": "Find the equation of the plane that contains the point (1, −1, 2) and is perpendicular to each of the planes 2x + 3y − 2z = 5 and x + 2y − 3z = 8."
+}
+},
+{
+"n": "22",
+"text": "Let A and B be independent events with P(A) = 0.3 and P(B) = 0.4, then find",
+"marks": 4,
+"parts": [
+{
+"n": "i",
+"text": "P(A ∩ B)"
+},
+{
+"n": "ii",
+"text": "P(A ∪ B)"
+},
+{
+"n": "iii",
+"text": "P(A/B)"
+},
+{
+"n": "iv",
+"text": "P(B/A)"
+}
+],
+"alt": {
+"text": "Mother, father and son line up at random for a family picture. Find P(E/F) where\nE → Son on one end\nF → Father in middle"
+}
+}
+]
+},
+{
+"title": "Section - C",
+"questions": [
+{
+"n": "23",
+"text": "Solve the system of linear equations using matrix method:\nx − y + 2z = 1\n2y − 3z = 1\n3x − 2y + 4z = 2",
+"marks": 6,
+"alt": {
+"text": "Obtain the inverse of the matrix using elementary operations:\nA =\n[ −1   1   2 ]\n[   1   2   3 ]\n[   3   1   1 ]"
+}
+},
+{
+"n": "24",
+"text": "Find the local maximum and local minimum values of the function f given by f(x) = 3x⁴ + 4x³ − 12x² + 12.",
+"marks": 6
+},
+{
+"n": "25",
+"text": "Find the area of the smaller region bounded by the ellipse x²/a² + y²/b² = 1 and the line x/a + y/b = 1.",
+"marks": 6,
+"alt": {
+"text": "Prove that ∫₀^(π/2) log(sin x) dx = −(π/2) log 2."
+}
+},
+{
+"n": "26",
+"text": "Solve the differential equation 2xy + y² − 2x² dy/dx = 0, y = 2 at x = 1.",
+"marks": 6,
+"alt": {
+"text": "Solve the differential equation x · log x dy/dx + y = (2/x) log x."
+}
+},
+{
+"n": "27",
+"text": "Find the shortest distance between the following pair of parallel lines whose equations are\n𝐫 = (î + ĵ) + λ(2î − ĵ + k̂) and\n𝐫 = (2î + ĵ − k̂) + μ(4î − 2ĵ + 2k̂)",
+"marks": 6
+},
+{
+"n": "28",
+"text": "Bag A contains 2 red and 3 black balls while another Bag B contains 3 red and 4 black balls. One ball is drawn at random from one of the bags and it is found to be red. Find the probability that it was drawn from Bag B.",
+"marks": 6,
+"alt": {
+"text": "Two cards are drawn successively with replacement from a well-shuffled deck of 52 cards. Find the probability distribution of the number of aces."
+}
+},
+{
+"n": "29",
+"text": "Solve the following LPP graphically:\nMaximize Z = 3x + 2y\nSubject to constraints\nx + y ≤ 4\nx − y ≤ 2\nx, y ≥ 0",
+"marks": 6
+}
+]
+}
+],
+"time": "3 Hours",
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
+"year": 2020
+}
+},
+"key": "12_2020_mathematics"
+},
+{
+"cls": "Class 12",
+"subject": "Physics",
+"year": 2020,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2020/physics-paper-2020",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"Group-A has 15 objective type questions each of 1 mark.",
+"Group-B has 8 questions, each of 2 marks.",
+"Group-C has 8 questions, each of 3 marks.",
+"Group-D has 3 questions, each of 5 marks."
+],
+"sections": [
+{
+"title": "Group - A",
+"questions": [
+{
+"n": "1",
+"text": "Answer the following questions:",
+"marksText": "1×15=15",
+"parts": [
+{
+"n": "i",
+"text": "A positively charged body has",
+"options": [
+"excess of electrons",
+"deficit of electrons",
+"excess of protons",
+"deficit of protons"
+]
+},
+{
+"n": "ii",
+"text": "If a uniform wire of resistance 16 Ω is cut into four equal parts and attached in parallel combination, the equivalent resistance is",
+"options": [
+"1 Ω",
+"4 Ω",
+"1/4 Ω",
+"1/16 Ω"
+]
+},
+{
+"n": "iii",
+"text": "Kirchhoff's point rule is a direct consequence of law of conservation of",
+"options": [
+"Energy",
+"Linear momentum",
+"Angular momentum",
+"Charge"
+]
+},
+{
+"n": "iv",
+"text": "Two long parallel wires each carrying a current of 1 A in the same direction, are placed 1 m apart. The force of attraction between them is",
+"options": [
+"2 × 10⁻⁷ N m⁻¹",
+"2 × 10⁻⁴ N m⁻¹",
+"1 × 10⁻⁷ N m⁻¹",
+"4 × 10⁻⁷ N m⁻¹"
+]
+},
+{
+"n": "v",
+"text": "The phase difference between current and voltage in an ac circuit containing resistance only is",
+"options": [
+"180°",
+"90°",
+"60°",
+"0°"
+]
+},
+{
+"n": "vi",
+"text": "Electromagnetic waves can be deflected by",
+"options": [
+"electric field only",
+"magnetic field only",
+"both electric and magnetic fields",
+"none of these"
+]
+},
+{
+"n": "vii",
+"text": "If the refractive indices of water and glass are 4/3 and 3/2 respectively, the refractive index of glass with respect to water is",
+"options": [
+"1/2",
+"9/8",
+"8/9",
+"2"
+]
+},
+{
+"n": "viii",
+"text": "If the focal length of objective lens of an astronomical telescope is 20 cm and the length of it is 25 cm, the magnification of the telescope for normal adjustment is",
+"options": [
+"5",
+"4",
+"1.25",
+"1"
+]
+},
+{
+"n": "ix",
+"text": "Huygens' wave theory of light cannot explain",
+"options": [
+"Reflection of light",
+"Refraction of light",
+"Total internal reflection",
+"Photoelectric effect"
+]
+},
+{
+"n": "x",
+"text": "The momentum of a photon of frequency ν is",
+"options": [
+"h/c",
+"hc",
+"hν",
+"hν/c"
+]
+},
+{
+"n": "xi",
+"text": "If the radius of the first Bohr's orbit is r, the radius of second Bohr's orbit is",
+"options": [
+"2r",
+"4r",
+"r/2",
+"r/4"
+]
+},
+{
+"n": "xii",
+"text": "The nuclear radius is of the order of",
+"options": [
+"10⁻¹⁰ m",
+"10⁻¹² m",
+"10⁻¹⁵ m",
+"10⁻¹⁹ m"
+]
+},
+{
+"n": "xiii",
+"text": "When ₇N¹⁴ nuclei are bombarded by neutrons and the resultant nuclei are ₆N¹⁴, the emitted particles will be",
+"options": [
+"Proton",
+"Neutrino",
+"Deuteron",
+"Electron"
+]
+},
+{
+"n": "xiv",
+"text": "If the forbidden energy gap in a substance is 1 eV, the substance is a",
+"options": [
+"Conductor",
+"Semiconductor",
+"Insulator",
+"Superconductor"
+]
+},
+{
+"n": "xv",
+"text": "In a semiconductor, the electrical conductivity is due to",
+"options": [
+"electrons only",
+"holes only",
+"electrons and holes both",
+"none of these"
+]
+}
+]
+}
+]
+},
+{
+"title": "Group - B",
+"questions": [
+{
+"n": "2",
+"text": "What are electric field lines? Mention any two of its properties.",
+"marksText": "1+1"
+},
+{
+"n": "3",
+"text": "An infinite line charge produces an electric field of 1.8 × 10⁵ N C⁻¹ at a distance of 2 cm. Calculate the linear charge density."
+},
+{
+"n": "4",
+"text": "What are the factors on which the resistance of a conductor depends? Give the corresponding relation.",
+"marksText": "1+1"
+},
+{
+"n": "5",
+"text": "Define diamagnetic and paramagnetic materials.",
+"marksText": "1+1"
+},
+{
+"n": "6",
+"text": "Define coefficient of self induction and coefficient of mutual induction.",
+"marksText": "1+1"
+},
+{
+"n": "7",
+"text": "Name six types of electromagnetic waves in ascending order in terms of their wavelength."
+},
+{
+"n": "8",
+"text": "The output of an AND gate is connected to the input of a NOT gate. Draw the logic circuit of this combination of gates and write the truth table.",
+"marksText": "1+1"
+},
+{
+"n": "9",
+"text": "What do you understand by communication system? What are its essential elements?",
+"marksText": "1+1"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "2×8=16",
+"marks": 16
+},
+{
+"title": "Group - C",
+"questions": [
+{
+"n": "10",
+"text": "Derive an expression for the electric potential at a point in axial position due to an electric dipole."
+},
+{
+"n": "11",
+"text": "State the principle of potentiometer. Compare the electromotive force of two cells using potentiometer.",
+"marksText": "1+2"
+},
+{
+"n": "12",
+"text": "An object is placed at a distance of 60 cm from a concave lens of focal length 15 cm. Determine the magnification of the lens."
+},
+{
+"n": "13",
+"text": "What do you understand by the term 'interference of light'? Mention the necessary conditions for sustained interference.",
+"marksText": "1½+1½"
+},
+{
+"n": "14",
+"text": "What is photoelectric effect? Define threshold frequency and stopping potential.",
+"marksText": "1+1+1"
+},
+{
+"n": "15",
+"text": "Mention Rutherford's nuclear atomic model. What are its drawbacks?",
+"marksText": "2+1"
+},
+{
+"n": "16",
+"text": "Define semiconductor. Explain different types of semiconductor.",
+"marksText": "1+2"
+},
+{
+"n": "17",
+"text": "Define Modem. With the help of a block diagram explain the function of modem between two computers.",
+"marksText": "1+2"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×8=24",
+"marks": 24
+},
+{
+"title": "Group - D",
+"questions": [
+{
+"n": "18",
+"text": "With the help of a diagram describe the principle, construction and working of a cyclotron.",
+"marksText": "1+1+3",
+"alt": {
+"text": "Derive an expression for the torque acting on a current carrying rectangular coil placed in a uniform magnetic field."
+}
+},
+{
+"n": "19",
+"text": "Answer the following:",
+"marksText": "2½+2½",
+"parts": [
+{
+"n": "a",
+"text": "Derive an expression for average or mean value of alternating current for half cycle."
+},
+{
+"n": "b",
+"text": "Derive an expression for root mean square value of alternating current for one full cycle."
+}
+],
+"alt": {
+"text": "What is a transformer? Describe the principle, construction and working method of a transformer."
+}
+},
+{
+"n": "20",
+"text": "Derive the lens maker's formula for a thin lens:\n1/f = (μ − 1)(1/R₁ − 1/R₂)",
+"alt": {
+"text": "What do you understand by the term 'interference'? Describe Young's double slit experiment and discuss the formation of fringes."
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "5×3=15",
+"marks": 15
+}
+],
+"time": "3 Hours",
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Physics",
+"year": 2020
+}
+},
+"key": "12_2020_physics"
+},
+{
+"cls": "Class 12",
+"subject": "Biology",
+"year": 2019,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2019/biology-paper-2019",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"This question paper consists of four Groups, i.e. A, B, C and D, in each Section."
+],
+"sections": [
+{
+"title": "Section - A : Group - A (Multiple Choice / Objective Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Cross pollination in maize takes place by means of",
+"options": [
+"Entomophily",
+"Zoophily",
+"Ornithophily",
+"Anemophily"
+]
+},
+{
+"n": "2",
+"text": "Darwin's theory is based on",
+"options": [
+"Natural selection",
+"Acquired character",
+"Mutation",
+"Struggle for existence"
+]
+},
+{
+"n": "3",
+"text": "The toxic protein produced by Bacillus thuringiensis is",
+"options": [
+"Auxin",
+"Cytokinin",
+"Cry-protein",
+"Leg-haemoglobin"
+]
+},
+{
+"n": "4",
+"text": "Where is Kanha National Park situated?",
+"options": [
+"Madhya Pradesh",
+"Karnataka",
+"Kerala",
+"Bihar"
+]
+},
+{
+"n": "5",
+"text": "Perisperm is remaining part of which of the following?",
+"options": [
+"Nucellus",
+"Embryo",
+"Endosperm",
+"Integument"
+]
+},
+{
+"n": "6",
+"text": "The theory of Natural Selection was proposed by",
+"options": [
+"Lamarck",
+"Charles Darwin",
+"Hugo de Vries",
+"Mendel"
+]
+},
+{
+"n": "7",
+"text": "Removal of anther to prevent self-pollination is called",
+"options": [
+"Anthesis",
+"Emasculation",
+"Fermentation",
+"none of these"
+]
+},
+{
+"n": "8",
+"text": "Bhopal gas tragedy is related to which gas?",
+"options": [
+"Methyl isocyanate",
+"Methyl isocyanide",
+"CO₂",
+"SO₂"
+]
+},
+{
+"n": "9",
+"text": "The inheritance of flower colour (pink) in Mirabilis jalapa is the example of",
+"options": [
+"incomplete dominance",
+"codominance",
+"linkage",
+"complete dominance"
+]
+},
+{
+"n": "10",
+"text": "Compressed natural gas (CNG) is",
+"options": [
+"Propane",
+"Ethane",
+"Methane",
+"Butane"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - A : Group - B (Very Short Answer Type Questions)",
+"questions": [
+{
+"n": "11",
+"text": "What is exon?"
+},
+{
+"n": "12",
+"text": "What is gene-gun?"
+},
+{
+"n": "13",
+"text": "Write two sources of biofertilizer."
+}
+],
+"marksText": "2×3=6",
+"marks": 6
+},
+{
+"title": "Section - A : Group - C (Short Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "Why is the process of fertilization in angiosperm referred to as double fertilization?"
+},
+{
+"n": "15",
+"text": "List four applications of genetically modified plants."
+},
+{
+"n": "16",
+"text": "What is global warming? Give any two causes responsible for global warming."
+}
+],
+"marksText": "3×3=9",
+"marks": 9
+},
+{
+"title": "Section - A : Group - D (Long Answer Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "What do you understand by seed dormancy? What are the natural ways of breaking the seed dormancy?",
+"alt": {
+"text": "What is ecological succession? Describe primary and secondary succession."
+}
+},
+{
+"n": "18",
+"text": "Describe main steps of plant breeding.",
+"alt": {
+"text": "What is population? Describe S and J shaped population growth curve."
+}
+}
+],
+"marksText": "5×2=10",
+"marks": 10
+},
+{
+"title": "Section - B (Zoology) : Group - A (Multiple Choice / Objective Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Ozone depletion is caused by",
+"options": [
+"CO",
+"CFC",
+"heat",
+"DDT"
+]
+},
+{
+"n": "2",
+"text": "Uracil is present in",
+"options": [
+"DNA",
+"Protein",
+"RNA",
+"Sugar"
+]
+},
+{
+"n": "3",
+"text": "Central Drug Research Institute is located in",
+"options": [
+"Patna",
+"Ranchi",
+"Lucknow",
+"Kanpur"
+]
+},
+{
+"n": "4",
+"text": "Which of the following antibodies is found in abundance in colostrum (mother's milk)?",
+"options": [
+"IgG",
+"IgM",
+"IgE",
+"IgA"
+]
+},
+{
+"n": "5",
+"text": "\"Struggle for existence\" in natural selection theory was given by",
+"options": [
+"Lamarck",
+"Fisher",
+"Darwin",
+"Muller"
+]
+},
+{
+"n": "6",
+"text": "Morgan's experiments were on",
+"options": [
+"housefly",
+"fruit fly",
+"sand fly",
+"mosquito"
+]
+},
+{
+"n": "7",
+"text": "'Endonuclease' enzyme causes in a DNA strand",
+"options": [
+"cut at specific site",
+"combination of lagging pieces",
+"unwinding of DNA strands",
+"duplication of DNA strand"
+]
+},
+{
+"n": "8",
+"text": "Genes which code for a pair of contrasting traits are known as",
+"options": [
+"Heterozygous",
+"Alleles",
+"Homozygous",
+"Recessive"
+]
+},
+{
+"n": "9",
+"text": "In Honeybee sex-determination and development is through",
+"options": [
+"Parthenogenesis",
+"Gametogenesis",
+"Spermatogenesis",
+"Oogenesis"
+]
+},
+{
+"n": "10",
+"text": "Mendel dihybrid ratio is",
+"options": [
+"2 : 1",
+"3 : 1",
+"9 : 3 : 3 : 1",
+"9 : 7"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B (Zoology) : Group - B (Very Short Answer Type Questions)",
+"questions": [
+{
+"n": "11",
+"text": "What is gene therapy?"
+},
+{
+"n": "12",
+"text": "What is amoebiasis? Write the name of its causative agent."
+},
+{
+"n": "13",
+"text": "What do you understand by the term 'Hormone'?"
+}
+],
+"marksText": "2×3=6",
+"marks": 6
+},
+{
+"title": "Section - B (Zoology) : Group - C (Short Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "What is biogas?"
+},
+{
+"n": "15",
+"text": "What is genetic engineering?"
+},
+{
+"n": "16",
+"text": "Name chief layers of human ovum."
+}
+],
+"marksText": "3×3=9",
+"marks": 9
+},
+{
+"title": "Section - B (Zoology) : Group - D (Long Answer Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "Describe the process of oogenesis with suitable diagram."
+},
+{
+"n": "18",
+"text": "What is Hardy-Weinberg equilibrium? Write the equation and name the factors affecting the Hardy-Weinberg equilibrium.",
+"alt": {
+"text": "Match Column A with Column B:\nColumn (A)\n(a) Spermatogonia\n(b) Histone\n(c) Transcription\n(d) Decomposer\n(e) Replication\nColumn (B)\n(i) Micro-organism\n(ii) DNA\n(iii) Protein\n(iv) m-RNA\n(v) Sperm"
+}
+}
+],
+"marksText": "5×2=10",
+"marks": 10
+}
+],
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Biology",
+"year": 2019
+}
+},
+"key": "12_2019_biology"
+},
+{
+"cls": "Class 12",
+"subject": "Chemistry",
+"year": 2019,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2019/chemistry-paper-2019",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"All questions are compulsory.",
+"Question Nos. 1 to 8 are Multiple Choice Type which carry 1 mark each.",
+"Question Nos. 9 to 15 are Very Short Answer Type which carry 1 mark each.",
+"Question Nos. 16 to 23 are Short Answer Type-I which carry 2 marks each.",
+"Question Nos. 24 to 31 are Short Answer Type-II which carry 3 marks each.",
+"Question Nos. 32 to 34 are Long Answer Type which carry 5 marks each."
+],
+"sections": [
+{
+"title": "Multiple Choice Type Questions",
+"questions": [
+{
+"n": "1",
+"text": "H₂O (ice) is an example of",
+"options": [
+"Polar molecular solid",
+"Hydrogen bonded molecular solid",
+"Ionic solid",
+"None of these"
+]
+},
+{
+"n": "2",
+"text": "Rate = K[H₂O₂] is an example of",
+"options": [
+"zero order reaction",
+"first order reaction",
+"second order reaction",
+"none of these"
+]
+},
+{
+"n": "3",
+"text": "CH₃Br + 2Na + CH₃Br —(Dry ether)→ CH₃–CH₃ + 2NaBr\nThe reaction is",
+"options": [
+"Friedel-Crafts reaction",
+"Wurtz reaction",
+"Fittig reaction",
+"none of these"
+]
+},
+{
+"n": "4",
+"text": "Calamine is an ore of",
+"options": [
+"Zn",
+"Al",
+"Cu",
+"Fe"
+]
+},
+{
+"n": "5",
+"text": "Toluene —(Cl₂/hν)→ A\n'A' is",
+"options": [
+"Benzene",
+"Benzaldehyde",
+"Chlorobenzene",
+"none of these"
+]
+},
+{
+"n": "6",
+"text": "Acetaldehyde + 4[H] —(Zn-Hg/HCl)→ A\n'A' is",
+"options": [
+"Methane",
+"Ethane",
+"Propane",
+"none of these"
+]
+},
+{
+"n": "7",
+"text": "Which enzyme helps in converting sucrose into glucose and fructose?",
+"options": [
+"Lactase",
+"Invertase",
+"Urease",
+"none of these"
+]
+},
+{
+"n": "8",
+"text": "CH₃COOH + SOCl₂ → Product\nThe product is",
+"options": [
+"CH₃COCl",
+"CH₃Cl",
+"C₂H₅Cl",
+"none of these"
+]
+}
+],
+"marksText": "1×8=8",
+"marks": 8
+},
+{
+"title": "Very Short Answer Type Questions",
+"questions": [
+{
+"n": "9",
+"text": "Calculate the overall order of a reaction which has the rate expression Rate = K[A]¹[B]¹."
+},
+{
+"n": "10",
+"text": "Beri-beri occurs due to the deficiency of which vitamin?"
+},
+{
+"n": "11",
+"text": "Write dispersed phase and dispersion medium of milk, a colloidal solution."
+},
+{
+"n": "12",
+"text": "Write the monomer used for getting the polymer, Glyptal."
+},
+{
+"n": "13",
+"text": "Write IUPAC name of CH₃CH₂C(CH₃)₂CH₂I."
+},
+{
+"n": "14",
+"text": "Give an example of aldohexose."
+},
+{
+"n": "15",
+"text": "Give an example of food preservative."
+}
+],
+"marksText": "1×7=7",
+"marks": 7
+},
+{
+"title": "Short Answer-I Type Questions",
+"questions": [
+{
+"n": "16",
+"text": "Define conductance and give its unit."
+},
+{
+"n": "17",
+"text": "Giving examples, differentiate between roasting and calcination."
+},
+{
+"n": "18",
+"text": "Write any two features that distinguish between physisorption and chemisorption."
+},
+{
+"n": "19",
+"text": "What are the different oxidation states exhibited by Lanthanoids?"
+},
+{
+"n": "20",
+"text": "Complete the following:",
+"parts": [
+{
+"n": "a",
+"text": "XeF₂ + H₂ →"
+},
+{
+"n": "b",
+"text": "XeF₆ + 3H₂O →"
+}
+]
+},
+{
+"n": "21",
+"text": "What are the expected products of hydrolysis of Lactose?"
+},
+{
+"n": "22",
+"text": "Explain the difference between Buna-N and Buna-S."
+},
+{
+"n": "23",
+"text": "Write briefly with one example on the following:",
+"parts": [
+{
+"n": "a",
+"text": "Analgesics"
+},
+{
+"n": "b",
+"text": "Antiseptic"
+}
+]
+}
+],
+"marksText": "2×8=16",
+"marks": 16
+},
+{
+"title": "Short Answer-II Type Questions",
+"questions": [
+{
+"n": "24",
+"text": "Explain ferromagnetic substance and anti-ferromagnetic substance."
+},
+{
+"n": "25",
+"text": "Explain rate of chemical reaction."
+},
+{
+"n": "26",
+"text": "Explain the following terms:",
+"parts": [
+{
+"n": "a",
+"text": "Dialysis"
+},
+{
+"n": "b",
+"text": "Tyndall effect"
+}
+]
+},
+{
+"n": "27",
+"text": "How will you bring about the following transformations?",
+"parts": [
+{
+"n": "a",
+"text": "Methyl alcohol to Methyl iodide"
+},
+{
+"n": "b",
+"text": "Ethyl bromide to Ethene"
+},
+{
+"n": "c",
+"text": "Benzyl bromide to Benzyl cyanide"
+}
+]
+},
+{
+"n": "28",
+"text": "Using IUPAC norms write formulae for the following:",
+"parts": [
+{
+"n": "a",
+"text": "Potassium tri(oxalato)chromate(III)"
+},
+{
+"n": "b",
+"text": "Tetrabromidocuprate(II)"
+},
+{
+"n": "c",
+"text": "Hexaamminenickel(II) chloride"
+}
+]
+},
+{
+"n": "29",
+"text": "What are oxidation potential and reduction potential?"
+},
+{
+"n": "30",
+"text": "Predict the product:",
+"parts": [
+{
+"n": "a",
+"text": "CH₃.CH₂.Br + KCN —(aq. ethanol)→"
+},
+{
+"n": "b",
+"text": "(CH₃)₃C–OC₂H₅ —(HI)→"
+},
+{
+"n": "c",
+"text": "CH₃COONa —(NaOH / CaO, Δ)→"
+}
+]
+},
+{
+"n": "31",
+"text": "Complete the following reactions:",
+"parts": [
+{
+"n": "a",
+"text": "C + HNO₃ (conc.) →"
+},
+{
+"n": "b",
+"text": "Sn + PCl₅ →"
+},
+{
+"n": "c",
+"text": "C₆H₆ (benzene) + CH₃COCl —(AlCl₃ anhydrous)→"
+}
+]
+}
+],
+"marksText": "3×8=24",
+"marks": 24
+},
+{
+"title": "Long Answer Type Questions",
+"questions": [
+{
+"n": "32",
+"text": "Vapour pressure of water at 293 K is 17.535 mm Hg. Calculate the vapour pressure of water at 293 K when 25 g of glucose is dissolved in 450 g of water.",
+"alt": {
+"text": "Draw the structures of the following compounds:",
+"parts": [
+{
+"n": "a",
+"text": "XeOF₂"
+},
+{
+"n": "b",
+"text": "H₃PO₄"
+},
+{
+"n": "c",
+"text": "H₃PO₃"
+},
+{
+"n": "d",
+"text": "IF₅"
+},
+{
+"n": "e",
+"text": "IF₇"
+}
+]
+}
+},
+{
+"n": "33",
+"text": "Give the principle involved in the manufacture of nitric acid by Ostwald process. How does concentrated HNO₃ react with (i) C and (ii) I₂?",
+"alt": {
+"text": "How does white phosphorus react with (i) H₂SO₄, (ii) sulphur, (iii) Mg, (iv) Na and (v) HNO₃?"
+}
+},
+{
+"n": "34",
+"text": "Write short notes on the following:",
+"parts": [
+{
+"n": "a",
+"text": "Aldol condensation"
+},
+{
+"n": "b",
+"text": "Sandmeyer reaction"
+},
+{
+"n": "c",
+"text": "Stephen reaction"
+}
+],
+"alt": {
+"text": "Identify 'X', 'Y' and 'Z' in the following:",
+"figures": [
+{
+"src": "12_2019_chemistry-0.webp",
+"w": 635,
+"h": 442
+}
+]
+}
+}
+],
+"marksText": "5×3=15",
+"marks": 15
+}
+],
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Chemistry",
+"year": 2019
+}
+},
+"key": "12_2019_chemistry"
+},
+{
+"cls": "Class 12",
+"subject": "Computer Science",
+"year": 2019,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2019/computer-science-paper-2019",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [],
+"sections": [
+{
+"title": "Section - A",
+"questions": [
+{
+"n": "1",
+"text": "Choose the correct answer from the following:",
+"parts": [
+{
+"n": "a",
+"text": "A set of conditional / ternary operator(s) is/are",
+"options": [
+"+, −, *, /, %",
+">, <, >=, <=, ==, !=",
+"&&, ||, !",
+"? :"
+]
+},
+{
+"n": "b",
+"text": "Which operator has the lowest precedence?",
+"options": [
+"Sizeof",
+"Unary",
+"Assignment",
+"Comma"
+]
+},
+{
+"n": "c",
+"text": "In C++ programming strlen( ) function is used for",
+"options": [
+"Count length of a string",
+"Copy two strings",
+"Compare two strings",
+"Concatenate two strings"
+]
+},
+{
+"n": "d",
+"text": "In C++ programming array index always starts from",
+"options": [
+"0",
+"1",
+"2",
+"3"
+]
+},
+{
+"n": "e",
+"text": "While loop checks the condition on",
+"options": [
+"top",
+"bottom",
+"middle",
+"none of these"
+]
+},
+{
+"n": "f",
+"text": "Which of the following is the symbol for AND operator?",
+"options": [
+"||",
+"&&",
+"&",
+"none of these"
+]
+},
+{
+"n": "g",
+"text": "What will be the output of the following condition statement A = 15 >= 15 ? 15 : 16",
+"options": [
+"16",
+"15",
+"31",
+"none of these"
+]
+},
+{
+"n": "h",
+"text": "If an array is declared as int arr[5][5], how many elements can it store?",
+"options": [
+"0",
+"5",
+"10",
+"25"
+]
+},
+{
+"n": "i",
+"text": "In C++ programming '\\v' is used for",
+"options": [
+"Form feed",
+"Line break",
+"Vertical tab",
+"Alarm"
+]
+},
+{
+"n": "j",
+"text": "Which of the following data structures is non-linear type?",
+"options": [
+"Strings",
+"Lists",
+"Stacks",
+"none of these"
+]
+},
+{
+"n": "k",
+"text": "The operation of processing each element in the list is known as",
+"options": [
+"Sorting",
+"Merging",
+"Inserting",
+"Traversal"
+]
+},
+{
+"n": "l",
+"text": "A boolean function of n variables has ........ rows of possible input combinations.",
+"options": [
+"n",
+"2n",
+"2ⁿ",
+"2n − 1"
+]
+},
+{
+"n": "m",
+"text": "Which of the following is not a type of constructor?",
+"options": [
+"Copy constructor",
+"Parameterised constructor",
+"Default constructor",
+"Friend constructor"
+]
+},
+{
+"n": "n",
+"text": "The Boolean expression A.(B + C) = AB + AC is called",
+"options": [
+"Associative Law",
+"Commutative Law",
+"Absorption Law",
+"Distributive Law"
+]
+},
+{
+"n": "o",
+"text": "In which topology has every node an equal chance to transmit data?",
+"options": [
+"Ring",
+"Star",
+"Bus",
+"Mesh"
+]
+},
+{
+"n": "p",
+"text": "How many layers are there in the TCP/IP model?",
+"options": [
+"1 layer",
+"3 layers",
+"5 layers",
+"7 layers"
+]
+}
+]
+}
+]
+},
+{
+"title": "Section - B (Very Short Answer Questions)",
+"questions": [
+{
+"n": "2",
+"text": "What is the difference between Character and String in C++?"
+},
+{
+"n": "3",
+"text": "Differentiate between Variable and Identifier."
+},
+{
+"n": "4",
+"text": "Evaluate the following C++ expressions where a, b, c are integers and d, f are floating point numbers. The values are a = 5, b = 6 and d = 3.5.",
+"parts": [
+{
+"n": "a",
+"text": "c = a++ − (b++) * (−−d)"
+},
+{
+"n": "b",
+"text": "f = (++b) * b − a++"
+}
+]
+},
+{
+"n": "5",
+"text": "What data types would you use to represent the following items?",
+"parts": [
+{
+"n": "a",
+"text": "The number of employees in a Department"
+},
+{
+"n": "b",
+"text": "The Salary of an employee"
+},
+{
+"n": "c",
+"text": "The identification number of an employee"
+},
+{
+"n": "d",
+"text": "The registration number of a vehicle"
+}
+]
+},
+{
+"n": "6",
+"text": "Write an algorithm to insert an element in queue."
+},
+{
+"n": "7",
+"text": "Write an algorithm to count total number of nodes in a linked list."
+},
+{
+"n": "8",
+"text": "What is the role of a Database Administrator in a database system?"
+},
+{
+"n": "9",
+"text": "Prepare a truth table for ABC̅ + BC."
+},
+{
+"n": "10",
+"text": "What is Topology?"
+}
+],
+"marksText": "2×9=18",
+"marks": 18
+},
+{
+"title": "Section - C (Long Answer Questions)",
+"questions": [
+{
+"n": "11",
+"text": "What is the concept of Data hiding and how is it achieved using class and objects?"
+},
+{
+"n": "12",
+"text": "Give the output of the following program:\n#include <iostream.h>\n#include <conio.h>\nvoid main( )\n{\nint s = 0;\nclrscr( );\nfor (int i = 2; i < 15; i++)\n{\ns = s + i;\ncout << \"\\n\" << i << \"\\t\" << s;\n}\n}"
+},
+{
+"n": "13",
+"text": "Write a program in C++ to find the product of any five numbers using constructor member functions."
+},
+{
+"n": "14",
+"text": "What is an operator overloading and operator overriding? Explain it with a suitable example."
+},
+{
+"n": "15",
+"text": "Define the terms 'constructor' and 'destructor' in detail with suitable examples. Write their difference."
+},
+{
+"n": "16",
+"text": "Evaluate the following postfix expressions using a stack and show the contents of stack after execution of each operation: 300, 10, 30, +, 20, *, +."
+},
+{
+"n": "17",
+"text": "Transform each of the following expressions to prefix and postfix form:",
+"marks": 3,
+"parts": [
+{
+"n": "a",
+"text": "(A − B * (C + D)) / E * F"
+},
+{
+"n": "b",
+"text": "(A + B) − C * D"
+}
+]
+},
+{
+"n": "18",
+"text": "Write an algorithm for Insertion Sort sorting procedure."
+},
+{
+"n": "19",
+"text": "Write SQL commands for (a) to (d) on the basis of M_C_DEPT relation given below:",
+"figures": [
+{
+"src": "12_2019_cs-0.webp",
+"w": 759,
+"h": 406
+}
+],
+"figure": true,
+"parts": [
+{
+"n": "a",
+"text": "To show all information about the patients of Cardiology department."
+},
+{
+"n": "b",
+"text": "To list the names of female patients who are in Gynaecology department."
+},
+{
+"n": "c",
+"text": "To list the names of all patients with their dates of admission in ascending order."
+},
+{
+"n": "d",
+"text": "To count the number of patients with age < 36."
+}
+]
+},
+{
+"n": "20",
+"text": "Obtain a simplified form for the following Boolean Expression using Karnaugh Map.\nF(A, B, C, D) = Σ(0, 2, 5, 7, 8, 10, 13, 15)"
+},
+{
+"n": "21",
+"text": "Define the terms",
+"parts": [
+{
+"n": "i",
+"text": "Node"
+},
+{
+"n": "ii",
+"text": "Network"
+},
+{
+"n": "iii",
+"text": "Client"
+},
+{
+"n": "iv",
+"text": "Server"
+}
+]
+}
+]
+}
+],
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Computer Science",
+"year": 2019
+}
+},
+"key": "12_2019_cs"
+},
+{
+"cls": "Class 12",
+"subject": "Mathematics",
+"year": 2019,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2019/mathematics-paper-2019",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"The question paper consists of 29 questions divided into three Sections - A, B and C. Section - A has 10 questions of 1 mark each, Section - B has 12 questions of 4 marks each and Section - C has 7 questions of 6 marks each.",
+"Use of calculator is not permitted. If required, logarithmic or statistical tables may be provided on demand.",
+"Letters in bold (such as 𝐚, 𝐛) stand for vectors."
+],
+"sections": [
+{
+"title": "Section - A (Objective Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Let R be the set of real numbers. An operation * is defined on R by a * b = a + b + 2ab. Then find the value of 2 * 3."
+},
+{
+"n": "2",
+"text": "Find the value of cot⁻¹(−1)."
+},
+{
+"n": "3",
+"text": "Find the value of x and y, if\n[ 2x + y       2     ]    [ 7    2 ]\n[     1       x − 2y ] = [ 1    4 ]"
+},
+{
+"n": "4",
+"text": "Evaluate the determinant\n| sin 70°    −cos 70° |\n| sin 20°      cos 20° |"
+},
+{
+"n": "5",
+"text": "If y = log(sin x) then find dy/dx."
+},
+{
+"n": "6",
+"text": "Find the value of ∫ eˣ(tan x + sec²x) dx."
+},
+{
+"n": "7",
+"text": "Find the slope of the tangent to the curve y = x³ − 2x + 1 at the point x = 2."
+},
+{
+"n": "8",
+"text": "Find the value of λ for which the vector λ(î − ĵ + k̂) is a unit vector."
+},
+{
+"n": "9",
+"text": "Given |𝐚| = 10, |𝐛| = 2 and 𝐚 · 𝐛 = 12, then find the value of |𝐚 × 𝐛|."
+},
+{
+"n": "10",
+"text": "Find the Cartesian equation of the plane whose vector equation is 𝐫 · (2î + 5ĵ − 6k̂) = 7."
+}
+],
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B",
+"questions": [
+{
+"n": "11",
+"text": "Let f : R → R be given by f(x) = x² − 5x + 4, then find value of fof(1)."
+},
+{
+"n": "12",
+"text": "Prove that tan⁻¹(2/5) + tan⁻¹(1/3) + tan⁻¹(1/12) = π/4."
+},
+{
+"n": "13",
+"text": "Prove that\n|  a      a + b           a + b + c      |\n| 2a    3a + 2b    4a + 3b + 2c   |\n| 3a    6a + 3b    10a + 6b + 3c |  = a³",
+"alt": {
+"text": "If A is the matrix given below, then show that A² − 5A + 7I₂ = 0. Hence find A⁻¹.\nA =\n[   3    1 ]\n[ −1    2 ]"
+}
+},
+{
+"n": "14",
+"text": "Determine if f defined by\nf(x) = x² sin(1/x), if x ≠ 0\nf(x) = 0, if x = 0\nis a continuous function."
+},
+{
+"n": "15",
+"text": "If x = a(θ − sin θ), y = a(1 − cos θ), then find dy/dx.",
+"alt": {
+"text": "If xʸ + yˣ = 1, find dy/dx."
+}
+},
+{
+"n": "16",
+"text": "Find the interval on which the function f(x) = 2x³ − 21x² + 36x − 40 is increasing or decreasing.",
+"alt": {
+"text": "A particle moves along the curve y = (2/3)x³ + 1. Find the points on the curve at which the y-coordinate is changing twice as fast as the x-coordinate."
+}
+},
+{
+"n": "17",
+"text": "Find the value of ∫ (x + 3)/(x² − 2x − 5) dx."
+},
+{
+"n": "18",
+"text": "Evaluate ∫ (2x − 1)/[(x − 1)(x + 2)(x − 3)] dx.",
+"alt": {
+"text": "Evaluate ∫₂³ x² dx as limit of a sum."
+}
+},
+{
+"n": "19",
+"text": "Evaluate ∫₀⁴ √x / (√(4 − x) + √x) dx."
+},
+{
+"n": "20",
+"text": "If 𝐚 = 3î + 2ĵ − 4k̂ and 𝐛 = î + 2ĵ + 3k̂ then find",
+"parts": [
+{
+"n": "i",
+"text": "2𝐚 + 𝐛"
+},
+{
+"n": "ii",
+"text": "𝐚 · 𝐛"
+},
+{
+"n": "iii",
+"text": "𝐚 × 𝐛"
+},
+{
+"n": "iv",
+"text": "|𝐚 − 𝐛|"
+}
+]
+},
+{
+"n": "21",
+"text": "Find the angle between the planes 𝐫 · (3î − 6ĵ + 2k̂) = 7 and 𝐫 · (2î + 2ĵ − 2k̂) = 5.",
+"alt": {
+"text": "Find the value of p so that the lines\n(1 − x)/3 = (7y − 14)/2p = (z − 3)/2 and (7 − 7x)/3p = (y − 5)/1 = (6 − z)/5\nare perpendicular."
+}
+},
+{
+"n": "22",
+"text": "Two cards are drawn at random and without replacement from a pack of 52 cards. Find the probability that both are black.",
+"alt": {
+"text": "If 2P(A) = P(B) = 5/13 and P(A/B) = 2/5, then find P(A ∪ B)."
+}
+}
+],
+"marksText": "4×12=48",
+"marks": 48
+},
+{
+"title": "Section - C",
+"questions": [
+{
+"n": "23",
+"text": "Using matrices, solve the following system of equations:\nx + y + z = 3, x − 2y + 3z = 2, 2x − y + z = 2.",
+"alt": {
+"text": "Find the inverse of the matrix using elementary operations:\nA =\n[ 0    1    2 ]\n[ 1    2    3 ]\n[ 3    1    1 ]"
+}
+},
+{
+"n": "24",
+"text": "Find the absolute maximum and absolute minimum of a function f given by f(x) = 2x³ − 15x² + 36x + 1 in the interval [1, 5]."
+},
+{
+"n": "25",
+"text": "Find the area of the region bounded by the parabola y² = 4x and the line x = 3.",
+"alt": {
+"text": "Using integration find the area of the region bounded by the triangle whose vertices are (1, 0), (2, 2) and (3, 1)."
+}
+},
+{
+"n": "26",
+"text": "Solve the differential equation: x · log x dy/dx + y = (2/x) · log x.",
+"alt": {
+"text": "Solve the differential equation: x dy/dx − y = x tan(y/x), given that y = π/2 when x = 1."
+}
+},
+{
+"n": "27",
+"text": "Find the shortest distance between the lines\n𝐫 = î + 2ĵ + 3k̂ + λ(2î + 3ĵ + 4k̂) and\n𝐫 = 2î + 4ĵ + 5k̂ + t(3î + 4ĵ + 5k̂)"
+},
+{
+"n": "28",
+"text": "A card from a pack of 52 cards is lost. From the remaining cards of the pack two cards are drawn and are found to be both diamonds. Find the probability of the lost card being a diamond.",
+"alt": {
+"text": "A person buys 50 tickets of a lottery, in each of which his chance of winning a prize is 1/100. What is the probability that he will win a prize (a) at least once, (b) exactly once, (c) at least twice?"
+}
+},
+{
+"n": "29",
+"text": "Solve the following LPP graphically:\nMinimize Z = 20x + 50y\nSubject to constraints\nx + 2y ≥ 10\n3x + 4y ≤ 24\nx ≥ 0, y ≥ 0"
+}
+],
+"marksText": "6×7=42",
+"marks": 42
+}
+],
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
+"year": 2019
+}
+},
+"key": "12_2019_mathematics"
+},
+{
+"cls": "Class 12",
+"subject": "Physics",
+"year": 2019,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2019/physics-paper-2019",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"Group-A has 15 objective type questions each of 1 mark.",
+"Group-B has 8 questions, each of 2 marks.",
+"Group-C has 8 questions, each of 3 marks.",
+"Group-D has 3 questions, each of 5 marks."
+],
+"sections": [
+{
+"title": "Group - A",
+"questions": [
+{
+"n": "1",
+"text": "Answer the following questions:",
+"marksText": "1×15=15",
+"parts": [
+{
+"n": "i",
+"text": "Two point charges of +3 μC and +4 μC repel each other with a force of 10 N. If each is given an additional charge of −6 μC, then the new force is",
+"options": [
+"2 N",
+"4 N",
+"5 N",
+"7.5 N"
+]
+},
+{
+"n": "ii",
+"text": "Two copper wires of length l and 2l have radii r and 2r respectively. The ratio of their specific resistances is",
+"options": [
+"1 : 2",
+"2 : 1",
+"1 : 1",
+"1 : 3"
+]
+},
+{
+"n": "iii",
+"text": "A uniform wire of resistance R is cut into n equal parts. These parts are then connected in parallel with each other. The equivalent resistance of combination is",
+"options": [
+"R/n²",
+"nR",
+"R/n",
+"n/R²"
+]
+},
+{
+"n": "iv",
+"text": "A proton enters a uniform magnetic field of 5 T with velocity 4 × 10⁷ m s⁻¹ at right angles to the field. The magnetic force acting on the proton is (charge on a proton = 1.6 × 10⁻¹⁹ C)",
+"options": [
+"3.2 × 10⁻¹³ N",
+"3.2 × 10⁻¹¹ N",
+"2.3 × 10⁻¹³ N",
+"3.0 × 10⁻¹³ N"
+]
+},
+{
+"n": "v",
+"text": "The phase difference between current and voltage in an A.C. circuit containing inductance only is",
+"options": [
+"90°",
+"0°",
+"180°",
+"60°"
+]
+},
+{
+"n": "vi",
+"text": "If V_g, V_x and V_m are the speeds of gamma rays, X-rays and microwaves respectively in vacuum, then",
+"options": [
+"V_g = V_x = V_m",
+"V_g > V_x > V_m",
+"V_g > V_x < V_m",
+"V_g < V_x < V_m"
+]
+},
+{
+"n": "vii",
+"text": "On which principle does optical fibre act?",
+"options": [
+"Interference of light",
+"Total internal reflection of light",
+"Reflection of light",
+"Refraction of light"
+]
+},
+{
+"n": "viii",
+"text": "In an astronomical telescope focal lengths of the two lenses are 0.3 m and 0.05 m. In normal adjustment the distance between them is",
+"options": [
+"0.25 m",
+"0.175 m",
+"0.35 m",
+"0.15 m"
+]
+},
+{
+"n": "ix",
+"text": "Which of the following phenomena shows that light is a transverse wave?",
+"options": [
+"Diffraction of light",
+"Refraction of light",
+"Polarisation of light",
+"Interference of light"
+]
+},
+{
+"n": "x",
+"text": "In a photoelectric experiment, if both the intensity and frequency of incident light are doubled, then saturation photoelectric current",
+"options": [
+"remains constant",
+"is halved",
+"becomes four times",
+"is doubled"
+]
+},
+{
+"n": "xi",
+"text": "Which spectral series of hydrogen spectrum lies in the visible region of electromagnetic spectrum?",
+"options": [
+"Balmer",
+"Lyman",
+"Paschen",
+"Brackett"
+]
+},
+{
+"n": "xii",
+"text": "If the radius of the first orbit of hydrogen atom is 5.3 × 10⁻¹¹ m, then the radius of the second orbit is",
+"options": [
+"1.12 Å",
+"2.12 Å",
+"3.22 Å",
+"4.54 Å"
+]
+},
+{
+"n": "xiii",
+"text": "Which one of the following has maximum penetrating power?",
+"options": [
+"α-rays",
+"β-rays",
+"γ-rays",
+"cathode rays"
+]
+},
+{
+"n": "xiv",
+"text": "When indium is doped to silicon as impurity, the resulting material is",
+"options": [
+"p-type semiconductor",
+"n-type semiconductor",
+"p-type conductor",
+"n-type conductor"
+]
+},
+{
+"n": "xv",
+"text": "Photodiode functions in",
+"options": [
+"Forward biased condition",
+"Reverse biased condition",
+"Both forward and reverse biased conditions",
+"None of these"
+]
+}
+]
+}
+]
+},
+{
+"title": "Group - B",
+"questions": [
+{
+"n": "2",
+"text": "State the principle of conservation and principle of quantization of electric charge.",
+"marksText": "1+1"
+},
+{
+"n": "3",
+"text": "An electric dipole with dipole moment 4 × 10⁻⁹ C m is inclined at 30° with the direction of a uniform electric field of magnitude 5 × 10⁴ N C⁻¹. Calculate the magnitude of torque acting on the dipole."
+},
+{
+"n": "4",
+"text": "Define internal resistance of a cell. State two factors on which it depends.",
+"marksText": "1+½+½"
+},
+{
+"n": "5",
+"text": "What are paramagnetic substances? How does its magnetic susceptibility vary with temperature?",
+"marksText": "1+1"
+},
+{
+"n": "6",
+"text": "What are eddy currents? Mention two of its applications.",
+"marksText": "1+½+½"
+},
+{
+"n": "7",
+"text": "Give two uses each of ultraviolet rays and microwaves."
+},
+{
+"n": "8",
+"text": "Give the symbol and truth table of OR gate and AND gate.",
+"marksText": "1+1"
+},
+{
+"n": "9",
+"text": "What do you mean by space wave propagation and sky wave propagation?",
+"marksText": "1+1"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "2×8=16",
+"marks": 16
+},
+{
+"title": "Group - C",
+"questions": [
+{
+"n": "10",
+"text": "Derive an expression for the capacitance of a parallel plate capacitor."
+},
+{
+"n": "11",
+"text": "Explain with circuit diagram the parallel combination of identical cells. Obtain the condition for maximum current in the external resistance connected with the combination.",
+"marksText": "2+1"
+},
+{
+"n": "12",
+"text": "A 4.5 cm needle is placed 12 cm away from a convex mirror of focal length 15 cm. Give the location of the image and determine the magnification."
+},
+{
+"n": "13",
+"text": "What is polarization of light? State and explain Brewster's law.",
+"marksText": "1+1+1"
+},
+{
+"n": "14",
+"text": "Light of frequency 7.21 × 10¹⁴ Hz is incident on a metal surface. Electrons with a maximum speed of 6.0 × 10⁵ m/s are ejected from the surface. What is the threshold frequency for photoemission of electrons?\n(mₑ = 9.1 × 10⁻³¹ kg and h = 6.6 × 10⁻³⁴ J s)"
+},
+{
+"n": "15",
+"text": "What are isotopes, isobars and isotones? Give one example for each.",
+"marksText": "1+1+1"
+},
+{
+"n": "16",
+"text": "What is Zener diode? Explain its action as a voltage regulator.",
+"marksText": "1+2"
+},
+{
+"n": "17",
+"text": "What are the essential elements of communication system? Explain briefly with block diagram.",
+"marksText": "1+2"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×8=24",
+"marks": 24
+},
+{
+"title": "Group - D",
+"questions": [
+{
+"n": "18",
+"text": "Derive an expression for the magnetic field at a point on the axis of a current carrying circular coil. Also find the magnetic field at the centre of the coil.",
+"marksText": "4+1",
+"alt": {
+"text": "Find the force acting on a current carrying conductor in uniform magnetic field. Using it find the force between two parallel current carrying conductors. (2½+2½)"
+}
+},
+{
+"n": "19",
+"text": "State Faraday's law of electromagnetic induction. Find the mutual inductance between two long co-axial solenoids.",
+"marksText": "1+4",
+"alt": {
+"text": "Define reactance and impedance in A.C. circuits. Derive expression for instantaneous current in a series L-C-R circuit if connected to an alternating emf. (1+1+3)"
+}
+},
+{
+"n": "20",
+"text": "What is angle of minimum deviation? For refraction of light through a prism, establish the relation\nμ = sin((A + δₘ)/2) / sin(A/2); where terms have usual meanings.",
+"marksText": "1+4",
+"alt": {
+"text": "Define wavefront and secondary wavelets. Establish the laws of reflection of light on the basis of Huygens' principle. (1+1+3)"
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "5×3=15",
+"marks": 15
+}
+],
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Physics",
+"year": 2019
+}
+},
+"key": "12_2019_physics"
+},
+{
+"cls": "Class 12",
+"subject": "Biology",
+"year": 2018,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2018/biology-paper-2018",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"This question paper consists of four Groups, i.e. A, B, C and D, in each Section."
+],
+"sections": [
+{
+"title": "Section - A (Botany) : Group - A (Multiple Choice / Objective Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Conidia is an asexual reproducing structure of which organism?",
+"options": [
+"Algae",
+"Fungi",
+"Bryophytes",
+"Protozoa"
+]
+},
+{
+"n": "2",
+"text": "Which law of Mendel is discarded by incomplete dominance?",
+"options": [
+"Law of dominance",
+"Law of segregation",
+"Law of independent assortment",
+"All of these"
+]
+},
+{
+"n": "3",
+"text": "What is the distance between two strands of DNA?",
+"options": [
+"34 Å",
+"20 Å",
+"10 Å",
+"9.8 Å"
+]
+},
+{
+"n": "4",
+"text": "In a typical embryo sac, how many cells and nuclei are found?",
+"options": [
+"6 cells and 8 nuclei",
+"7 cells and 8 nuclei",
+"8 cells and 8 nuclei",
+"8 cells and 7 nuclei"
+]
+},
+{
+"n": "5",
+"text": "'Marijuana' drug is obtained from which plant?",
+"options": [
+"Papaver somniferum",
+"Cannabis sativa",
+"Erythroxylum coca",
+"Datura stramonium"
+]
+},
+{
+"n": "6",
+"text": "Who is the father of Green revolution?",
+"options": [
+"Verghese Kurien",
+"M. S. Swaminathan",
+"P. Maheswari",
+"Mendel"
+]
+},
+{
+"n": "7",
+"text": "The toxic protein produced by Bacillus thuringiensis is",
+"options": [
+"Auxin",
+"Leg-haemoglobin",
+"Cry Protein",
+"Cytokinin"
+]
+},
+{
+"n": "8",
+"text": "Which region is known as 'Lungs of the planet'?",
+"options": [
+"Silent valley",
+"Amazon rain forest",
+"Western ghats",
+"Eastern ghats"
+]
+},
+{
+"n": "9",
+"text": "Who is secondary consumer in a food chain?",
+"options": [
+"Omnivorous",
+"Herbivorous",
+"Carnivorous",
+"Producer"
+]
+},
+{
+"n": "10",
+"text": "The edible part of Apple is",
+"options": [
+"Endocarp",
+"Mesocarp",
+"Endosperm",
+"Thalamus"
+]
+}
+],
+"note": "Choose the correct answer:"
+},
+{
+"title": "Section - A (Botany) : Group - B (Very Short Answer Type Questions)",
+"questions": [
+{
+"n": "11",
+"text": "What is Single Cell Protein (SCP)? Give two examples."
+},
+{
+"n": "12",
+"text": "What is triple fusion? Name the nuclei involved in triple fusion."
+},
+{
+"n": "13",
+"text": "What is test cross? Show phenotypic ratio 1 : 1 in a Monohybrid test cross through Punnett square."
+}
+]
+},
+{
+"title": "Section - A (Botany) : Group - C (Short Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "Give the difference between Homologous and Analogous organ with examples. Which type of evolution is shown by these two organs?"
+},
+{
+"n": "15",
+"text": "Match the following:\nColumn - A\n1. Lactobacillus\n2. Saccharomyces cerevisiae\n3. Penicillium notatum\nColumn - B\n(a) Fermentation\n(b) Antibiotics\n(c) Curd"
+},
+{
+"n": "16",
+"text": "Describe the following in brief:",
+"parts": [
+{
+"n": "a",
+"text": "PCR"
+},
+{
+"n": "b",
+"text": "Restriction enzyme"
+},
+{
+"n": "c",
+"text": "Gene cloning"
+}
+]
+}
+]
+},
+{
+"title": "Section - A (Botany) : Group - D (Long Answer Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "Describe the structure of typical Angiospermic microsporangium with diagram. Also explain the functions of each part.",
+"alt": {
+"text": "What are the differences between Incomplete dominance and Co-dominance? Explain with example."
+}
+},
+{
+"n": "18",
+"text": "Define Biodiversity. What are the major causes of loss of Bio-diversity? Give two conservation strategies to protect Bio-diversity.",
+"alt": {
+"text": "What is Recombinant DNA technology? How is Recombinant DNA prepared by using Restriction enzyme? Describe briefly with the help of diagram."
+}
+}
+]
+},
+{
+"title": "Section - B (Zoology) : Group - A",
+"questions": [
+{
+"n": "1",
+"text": "Which of the following is sexually transmitted disease?",
+"options": [
+"AIDS",
+"Polio",
+"Elephantiasis",
+"Tuberculosis"
+]
+},
+{
+"n": "2",
+"text": "Leydig cells are present in",
+"options": [
+"Ovary",
+"Testis",
+"Kidney",
+"Uterus"
+]
+},
+{
+"n": "3",
+"text": "The chromosomal type of sex-determination in human being is",
+"options": [
+"XX — XO",
+"XX — XY",
+"ZZ — ZO",
+"ZZ — ZW"
+]
+},
+{
+"n": "4",
+"text": "Mendel monohybrid ratio is",
+"options": [
+"2 : 1",
+"3 : 1",
+"9 : 3 : 3 : 1",
+"9 : 7"
+]
+},
+{
+"n": "5",
+"text": "Main cause of extinction of species from tropical area is",
+"options": [
+"Pollution",
+"Soil erosion",
+"Deforestation",
+"Forest fire"
+]
+},
+{
+"n": "6",
+"text": "Which of the following is not an air pollutant?",
+"options": [
+"SO₂",
+"CFC",
+"CO₂",
+"Aerosol"
+]
+},
+{
+"n": "7",
+"text": "Which is the most polluted river of Jharkhand?",
+"options": [
+"Damodar",
+"Swarnarekha",
+"Koel",
+"None of these"
+]
+},
+{
+"n": "8",
+"text": "How many pairs of contrasting characters were studied by Mendel?",
+"options": [
+"5 pairs",
+"6 pairs",
+"7 pairs",
+"8 pairs"
+]
+},
+{
+"n": "9",
+"text": "'Inheritance of acquired characters' was proposed by",
+"options": [
+"Darwin",
+"Lamarck",
+"Morgan",
+"Mendel"
+]
+},
+{
+"n": "10",
+"text": "Which enzyme is used to join the cut in DNA?",
+"options": [
+"Ligase",
+"Cellulase",
+"Pectinase",
+"EcoRI"
+]
+}
+],
+"note": "Choose the correct answer:"
+},
+{
+"title": "Section - B (Zoology) : Group - B",
+"questions": [
+{
+"n": "11",
+"text": "Define crossing over."
+},
+{
+"n": "12",
+"text": "Name two sex-linked diseases in human beings."
+},
+{
+"n": "13",
+"text": "What is green-house effect?"
+}
+],
+"note": "Answer the following questions:"
+},
+{
+"title": "Section - B (Zoology) : Group - C",
+"questions": [
+{
+"n": "14",
+"text": "How many types of blood groups are found in human being? Which blood group is universal donor?"
+},
+{
+"n": "15",
+"text": "What are transgenic animals? Name any two such animals."
+},
+{
+"n": "16",
+"text": "Label the diagram given below:",
+"figures": [
+{
+"src": "12_2018_biology-0.webp",
+"w": 339,
+"h": 464
+}
+],
+"figure": true
+}
+],
+"note": "Answer the following questions:"
+},
+{
+"title": "Section - B (Zoology) : Group - D",
+"questions": [
+{
+"n": "17",
+"text": "Match the following from Column A with Column B:\nColumn A\n(a) Water\n(b) Grasshopper\n(c) Nucleotide\n(d) Testis\n(e) Decomposer\nColumn B\n(i) Spermatogenesis\n(ii) Micro-organism\n(iii) Abiotic component\n(iv) Consumer\n(v) DNA",
+"alt": {
+"text": "Describe the process of spermatogenesis with suitable diagrams."
+}
+},
+{
+"n": "18",
+"text": "What is Eutrophication? What are its effects on aquatic organisms?",
+"alt": {
+"text": "How does the sex-determination take place in human?"
+}
+}
+]
+}
+],
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Biology",
+"year": 2018
+}
+},
+"key": "12_2018_biology"
+},
+{
+"cls": "Class 12",
+"subject": "Chemistry",
+"year": 2018,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2018/chemistry-paper-2018",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"All questions are compulsory.",
+"Question Nos. 1 to 8 are Multiple Choice Type which carry 1 mark each.",
+"Question Nos. 9 to 15 are Very Short Answer Type which carry 1 mark each.",
+"Question Nos. 16 to 23 are Short Answer Type-I which carry 2 marks each.",
+"Question Nos. 24 to 31 are Short Answer Type-II which carry 3 marks each.",
+"Question Nos. 32 to 34 are Long Answer Type which carry 5 marks each."
+],
+"sections": [
+{
+"title": "Multiple Choice Type Questions",
+"questions": [
+{
+"n": "1",
+"text": "The total number of particles in a body centred cubic [bcc] unit cell is",
+"options": [
+"one",
+"two",
+"three",
+"four"
+]
+},
+{
+"n": "2",
+"text": "Unit of rate constant of third order reaction, k is",
+"options": [
+"s⁻¹",
+"mol⁻¹ L s⁻¹",
+"mol⁻² L² s⁻¹",
+"mol L⁻¹ s⁻¹"
+]
+},
+{
+"n": "3",
+"text": "CH₃–CH₂–Cl + NaI —(acetone, heat)→ CH₃–CH₂–I + NaCl\nThe reaction is",
+"options": [
+"Wurtz reaction",
+"Fittig reaction",
+"Finkelstein reaction",
+"none of these"
+]
+},
+{
+"n": "4",
+"text": "Cuprite is an ore of",
+"options": [
+"Fe",
+"Cu",
+"Zn",
+"Pb"
+]
+},
+{
+"n": "5",
+"text": "Ethanoyl chloride + Ethanol → A\n'A' is",
+"options": [
+"Methyl ethanoate",
+"Ethyl ethanoate",
+"Ethyl methanoate",
+"None of these"
+]
+},
+{
+"n": "6",
+"text": "Acid chloride is reduced to aldehyde by which of the following?",
+"options": [
+"Wurtz reaction",
+"Rosenmund reduction",
+"Fittig reaction",
+"None of these"
+]
+},
+{
+"n": "7",
+"text": "Enzymes are",
+"options": [
+"Carbohydrates",
+"Proteins",
+"Vitamins",
+"None of these"
+]
+},
+{
+"n": "8",
+"text": "CH₃–CN —(Na/C₂H₅OH)→ Product, the product is",
+"options": [
+"CH₃.CH₂.NH₂",
+"CH₃.NH₂",
+"CH₃.CH₂.CH₂.NH₂",
+"None of these"
+]
+}
+],
+"marksText": "1×8=8",
+"marks": 8
+},
+{
+"title": "Very Short Answer Type Questions",
+"questions": [
+{
+"n": "9",
+"text": "For the reaction 2HI → H₂ + I₂ what is the order of reaction?"
+},
+{
+"n": "10",
+"text": "Write the diseases caused by deficiency of vitamin K."
+},
+{
+"n": "11",
+"text": "What is the particle size of colloidal solution?"
+},
+{
+"n": "12",
+"text": "What is the use of polyvinyl chloride?"
+},
+{
+"n": "13",
+"text": "Write IUPAC name of CH₃.C(C₂H₅)₂.CH₂Br."
+},
+{
+"n": "14",
+"text": "Give one example of oligosaccharides."
+},
+{
+"n": "15",
+"text": "Give an example of antibiotic."
+}
+],
+"marksText": "1×7=7",
+"marks": 7
+},
+{
+"title": "Short Answer I Type Questions",
+"questions": [
+{
+"n": "16",
+"text": "Distinguish between electronic conduction and electrolytic conduction."
+},
+{
+"n": "17",
+"text": "Explain the following:",
+"parts": [
+{
+"n": "a",
+"text": "Metallurgy"
+},
+{
+"n": "b",
+"text": "Flux"
+}
+]
+},
+{
+"n": "18",
+"text": "Why does NH₃ form hydrogen bonding while PH₃ does not?"
+},
+{
+"n": "19",
+"text": "Predict which of the following ions will be coloured in aqueous solution. Give reason for each:\nCu⁺ and Fe³⁺."
+},
+{
+"n": "20",
+"text": "Complete the following:",
+"parts": [
+{
+"n": "a",
+"text": "CH₃.CH₂.Br + KOH (alc) →"
+},
+{
+"n": "b",
+"text": "C₂H₅Cl + C₂H₅ONa →"
+}
+]
+},
+{
+"n": "21",
+"text": "What happens when glucose is treated with the following reagent?",
+"parts": [
+{
+"n": "a",
+"text": "HI"
+},
+{
+"n": "b",
+"text": "Bromine"
+}
+]
+},
+{
+"n": "22",
+"text": "Write any two differences between thermoplastics and thermosetting polymers."
+},
+{
+"n": "23",
+"text": "Write briefly with one example:",
+"parts": [
+{
+"n": "a",
+"text": "Disinfectants"
+},
+{
+"n": "b",
+"text": "Antacids"
+}
+]
+}
+],
+"marksText": "2×8=16",
+"marks": 16
+},
+{
+"title": "Short Answer II Type Questions",
+"questions": [
+{
+"n": "24",
+"text": "Write the properties of Transition element with reference to (a) Oxidation state and (b) Magnetic properties."
+},
+{
+"n": "25",
+"text": "Differentiate between order and molecularity of reaction."
+},
+{
+"n": "26",
+"text": "Define the following terms:",
+"parts": [
+{
+"n": "a",
+"text": "Adsorbent"
+},
+{
+"n": "b",
+"text": "Brownian movement"
+}
+]
+},
+{
+"n": "27",
+"text": "How will you bring about the following transformations?",
+"parts": [
+{
+"n": "a",
+"text": "Ethyl alcohol to Ethyl chloride"
+},
+{
+"n": "b",
+"text": "Acetylene to acetaldehyde"
+},
+{
+"n": "c",
+"text": "Aniline to Benzene diazonium chloride"
+}
+]
+},
+{
+"n": "28",
+"text": "Using IUPAC norms, write the formulae for the following:",
+"parts": [
+{
+"n": "a",
+"text": "hexaamminecobalt(III) sulphate"
+},
+{
+"n": "b",
+"text": "tetraaquadichloridochromium(III) ion"
+},
+{
+"n": "c",
+"text": "potassium dicyanoargentate(I)"
+}
+]
+},
+{
+"n": "29",
+"text": "What is salt bridge? Mention its functions."
+},
+{
+"n": "30",
+"text": "Predict the product:",
+"parts": [
+{
+"n": "a",
+"text": "CHCl₃ + O₂ —(sunlight)→"
+},
+{
+"n": "b",
+"text": "CH₃–CH(OH)–CH₃ —(85% H₃PO₄, 440 K)→"
+},
+{
+"n": "c",
+"text": "The following reaction:",
+"figures": [
+{
+"src": "12_2018_chemistry-0.webp",
+"w": 540,
+"h": 187
+}
+]
+}
+]
+},
+{
+"n": "31",
+"text": "Complete the following reactions:",
+"parts": [
+{
+"n": "a",
+"text": "XeF₄ + H₂ →"
+},
+{
+"n": "b",
+"text": "XeF₄ + Pt →"
+},
+{
+"n": "c",
+"text": "XeOF₄ + 3H₂ →"
+}
+]
+}
+],
+"marksText": "3×8=24",
+"marks": 24
+},
+{
+"title": "Long Answer Type Questions",
+"questions": [
+{
+"n": "32",
+"text": "An antifreeze solution is prepared from 222.6 g of ethylene glycol, C₂H₄(OH)₂ and 200 g of water. Calculate the molality of the solution. If the density of the solution is 1.072 g mL⁻¹, then what shall be the molarity of the solution?",
+"alt": {
+"text": "Show that for a first order reaction the time required for 99% completion of a reaction is twice the time required to complete 90% of the reaction."
+}
+},
+{
+"n": "33",
+"text": "How is phosphine prepared in laboratory? How does it react with (a) CuSO₄ and (b) HgCl₂?",
+"alt": {
+"text": "Discuss the general characteristics of group 16 elements with reference to (a) atomic size, (b) ionisation enthalpy and (c) electronegativity."
+}
+},
+{
+"n": "34",
+"text": "Write short notes on the following:",
+"parts": [
+{
+"n": "a",
+"text": "Carbylamine reaction"
+},
+{
+"n": "b",
+"text": "Hofmann's bromamide reaction"
+},
+{
+"n": "c",
+"text": "Gattermann reaction"
+}
+],
+"alt": {
+"text": "Identify 'X', 'Y' and 'Z' in the following:",
+"figures": [
+{
+"src": "12_2018_chemistry-1.webp",
+"w": 815,
+"h": 177
+}
+]
+}
+}
+],
+"marksText": "5×3=15",
+"marks": 15
+}
+],
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Chemistry",
+"year": 2018
+}
+},
+"key": "12_2018_chemistry"
+},
+{
+"cls": "Class 12",
+"subject": "Computer Science",
+"year": 2018,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2018/computer-science-paper-2018",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [],
+"sections": [
+{
+"title": "Section - A (Multiple Choice Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Choose the correct answer from the following:",
+"parts": [
+{
+"n": "a",
+"text": "main( ) is a/an",
+"options": [
+"keyword",
+"object",
+"function",
+"none of these"
+]
+},
+{
+"n": "b",
+"text": "Destructor has the same name as the constructor and it is preceded by",
+"options": [
+"!",
+"@",
+"~",
+"$"
+]
+},
+{
+"n": "c",
+"text": "A set of logical operators is",
+"options": [
+"+, −, *, /, %",
+">, <, >=, <=, ==, !=",
+"&&, ||, !",
+"? :"
+]
+},
+{
+"n": "d",
+"text": "Which of the following is not a feature of C++?",
+"options": [
+"Operator overloading",
+"Inheritance",
+"Namespace",
+"Reflection"
+]
+},
+{
+"n": "e",
+"text": "Which of the following is not a type of constructor?",
+"options": [
+"Copy constructor",
+"Parameterised constructor",
+"Default constructor",
+"Friend constructor"
+]
+},
+{
+"n": "f",
+"text": "Which of the following is not the member of class?",
+"options": [
+"Static function",
+"Friend function",
+"Const function",
+"Virtual function"
+]
+},
+{
+"n": "g",
+"text": "Which of the following concepts provides facility of using object of one class inside another class?",
+"options": [
+"Encapsulation",
+"Composition",
+"Abstraction",
+"Inheritance"
+]
+},
+{
+"n": "h",
+"text": "Which of the following sorting algorithms is of divide-and-conquer type?",
+"options": [
+"Bubble sort",
+"Insertion sort",
+"Quick sort",
+"All of these"
+]
+},
+{
+"n": "i",
+"text": "The operation of processing each element in the list is known as",
+"options": [
+"Sorting",
+"Merging",
+"Inserting",
+"Traversal"
+]
+},
+{
+"n": "j",
+"text": "Transformation of infix operation (A + B * C − D) / E * F to post-fix is",
+"options": [
+"ABC*+D−EF*/",
+"ABC+*D−EF*/",
+"ABC*+D−EF/*",
+"none of these"
+]
+},
+{
+"n": "k",
+"text": "The following are components of a database except",
+"options": [
+"user data",
+"metadata",
+"reports",
+"Indexes"
+]
+},
+{
+"n": "l",
+"text": "A row in a relation is called",
+"options": [
+"Data",
+"Tuple",
+"Domain",
+"none of these"
+]
+},
+{
+"n": "m",
+"text": "The Boolean Expression A.(B.C) = (A.B).C is called",
+"options": [
+"Associative Law",
+"Commutative Law",
+"Absorption Law",
+"Distributive Law"
+]
+},
+{
+"n": "n",
+"text": "Tautology means a Boolean Expression that always results in",
+"options": [
+"true",
+"false",
+"both (a) and (b)",
+"none of these"
+]
+},
+{
+"n": "o",
+"text": "................ is a network of networks.",
+"options": [
+"Internet",
+"Intranet",
+"Webpage",
+"Browser"
+]
+},
+{
+"n": "p",
+"text": "Which of the following layers is not in OSI model?",
+"options": [
+"Physical layer",
+"Internet layer",
+"Network layer",
+"Transport layer"
+]
+}
+]
+}
+]
+},
+{
+"title": "Section - B (Very Short Answer Questions)",
+"questions": [
+{
+"n": "2",
+"text": "Write two major differences between Object Oriented Programming and Procedural Programming."
+},
+{
+"n": "3",
+"text": "What is the difference between a keyword and an identifier?"
+},
+{
+"n": "4",
+"text": "Evaluate the following C++ expressions where a, b, c are integers and d, f are floating point numbers. The values are a = 3, b = 5 and d = 1.5.",
+"parts": [
+{
+"n": "a",
+"text": "c = a++ + b * ++d"
+},
+{
+"n": "b",
+"text": "f = b * b++ − ++a"
+}
+]
+},
+{
+"n": "5",
+"text": "What data types would you use to represent the following items?",
+"parts": [
+{
+"n": "a",
+"text": "The average marks in a class"
+},
+{
+"n": "b",
+"text": "The number of students in the class"
+},
+{
+"n": "c",
+"text": "The registration letter of a car"
+},
+{
+"n": "d",
+"text": "The population of a city"
+}
+]
+},
+{
+"n": "6",
+"text": "List four important operations associated with linear data structure. Describe each."
+},
+{
+"n": "7",
+"text": "Write an algorithm to count total number of nodes in a linked list."
+},
+{
+"n": "8",
+"text": "How many types of users work on database system?"
+},
+{
+"n": "9",
+"text": "Prepare a truth table for XYZ + YZ̅ + X̅Z̅."
+},
+{
+"n": "10",
+"text": "What are repeaters?"
+}
+]
+},
+{
+"title": "Section - C (Long Answer Questions)",
+"questions": [
+{
+"n": "11",
+"text": "What are the advantages offered by inheritance?"
+},
+{
+"n": "12",
+"text": "Write the output of the following program:\n#include <iostream.h>\nvoid main( )\nint x = 5, y = 5;\ncout << x++;\ncout << \",\";\ncout << ++x;\ncout << \",\";\ncout << y++ << \",\" << ++y;"
+},
+{
+"n": "13",
+"text": "Write a program in C++ to find the sum of any five numbers using constructor member functions."
+},
+{
+"n": "14",
+"text": "What is an inheritance? What are the different types of inheritance supported by C++?"
+},
+{
+"n": "15",
+"text": "An electricity board charges according to following rates:\nFor the first 100 units - Rs. 2 per unit\nFor the next 200 units - Rs. 3 per unit\nBeyond 300 units - Rs. 4 per unit\nAll users are charged meter charge also, which is Rs. 50. Write a program in C++ to read the number of units consumed and print out the charges."
+},
+{
+"n": "16",
+"text": "Evaluate the following postfix expression using a stack and show the contents of stack after execution of each operation:\n500, 20, 30, 10, *, +."
+},
+{
+"n": "17",
+"text": "Transform each of the following expressions to infix form:",
+"parts": [
+{
+"n": "a",
+"text": "+ * A B C"
+},
+{
+"n": "b",
+"text": "− + / A C ↑ D / E F G"
+}
+]
+},
+{
+"n": "18",
+"text": "Write an algorithm for Merge sort procedure."
+},
+{
+"n": "19",
+"text": "Write SQL commands for (a) to (d) on the basis of SPORTS relation given below:\nStudent No | Class | Name | Game1 | Grade | Game2 | Grade\n10 | 7 | Smith | Cricket | B | Swimming | A\n11 | 8 | Raju | Tennis | A | Skating | C\n12 | 7 | Kamlesh | Swimming | B | Football | B\n13 | 7 | Bina | Tennis | C | Tennis | A\n14 | 9 | Anjana | Basketball | A | Cricket | A\n15 | 10 | Arpit | Cricket | A | Athletics | C",
+"parts": [
+{
+"n": "a",
+"text": "Display the names of the students who have grade C in either Game1 or Game2 or both."
+},
+{
+"n": "b",
+"text": "Display the number of students getting Grade A in Cricket."
+},
+{
+"n": "c",
+"text": "Display the names of students who have same game for both Game1 and Game2."
+},
+{
+"n": "d",
+"text": "Display the game taken up by the students, whose names start with A."
+}
+]
+},
+{
+"n": "20",
+"text": "Obtain a simplified form for the following Boolean Expression using Karnaugh Map:\nF(A, B, C, D) = Σ(0, 1, 2, 3, 5, 7, 8, 9, 10, 11, 13, 15)"
+},
+{
+"n": "21",
+"text": "Why do we need to network our systems?"
+}
+]
+}
+],
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Computer Science",
+"year": 2018
+}
+},
+"key": "12_2018_cs"
+},
+{
+"cls": "Class 12",
+"subject": "Economics",
+"year": 2018,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2018/economics-paper-2018",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"All questions in both Groups are compulsory.",
+"Question Nos. 1 to 5 and 17 to 21 are Multiple Choice type Questions carrying 1 mark each.",
+"Question Nos. 6 to 10 and 22 to 26 are short-answer-I type questions carrying 3 marks each. Answer to these questions should not exceed 60 words each.",
+"Question Nos. 11 to 13 and 27 to 29 are also short-answer-II type questions carrying 4 marks each. Answers to these questions should not exceed 70 words each.",
+"Question Nos. 14 to 16 and 30 to 32 are long-answer type questions carrying 6 marks each. Answers of these questions should not exceed 100 words each.",
+"Attempt all parts of questions at one place."
+],
+"sections": [
+{
+"title": "Group - A (Multiple Choice Type Questions)",
+"questions": [
+{
+"n": "1",
+"text": "According to whom economics is a science of human welfare?",
+"options": [
+"A. Marshall",
+"Paul Robbins Samuelson",
+"J. S. Mill",
+"Adam Smith"
+]
+},
+{
+"n": "2",
+"text": "With rise in coffee price the demand of tea",
+"options": [
+"rises",
+"falls",
+"remains stable",
+"none of these"
+]
+},
+{
+"n": "3",
+"text": "The price of a good is determined by",
+"options": [
+"Demand",
+"Supply",
+"Both demand & supply",
+"Government"
+]
+},
+{
+"n": "4",
+"text": "Which is the central problem of an economy?",
+"options": [
+"Allocation of resources",
+"Optimum utilisation of resources",
+"Economic development",
+"All of these"
+]
+},
+{
+"n": "5",
+"text": "At which time all the factors of production may be changed?",
+"options": [
+"Short-run",
+"Long-run",
+"very long-run",
+"All of these"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "Group - A (Short Answer Type I Questions)",
+"questions": [
+{
+"n": "6",
+"text": "What are the main causes of origin of economic problems?"
+},
+{
+"n": "7",
+"text": "Explain any three features of perfect competition."
+},
+{
+"n": "8",
+"text": "What is average production?"
+},
+{
+"n": "9",
+"text": "What is the meaning of returns to scale?"
+},
+{
+"n": "10",
+"text": "Explain the 'Law of Supply'."
+}
+],
+"marksText": "3×5=15",
+"marks": 15
+},
+{
+"title": "Group - A (Short Answer Type II Questions)",
+"questions": [
+{
+"n": "11",
+"text": "Distinguish between flow and stock."
+},
+{
+"n": "12",
+"text": "Explain the law of diminishing marginal utility."
+},
+{
+"n": "13",
+"text": "Define Market. Explain those four bases on which different markets are defined."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "4×3=12",
+"marks": 12
+},
+{
+"title": "Group - A (Long Answer Type Questions)",
+"questions": [
+{
+"n": "14",
+"text": "How is price determined under monopoly market?"
+},
+{
+"n": "15",
+"text": "What do you understand by price elasticity of demand? What are its degrees?"
+},
+{
+"n": "16",
+"text": "Explain the relation between marginal cost and average cost with the help of a cost-table.",
+"alt": {
+"text": "Discuss the difference between law of return and return to scale."
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "6×3=18",
+"marks": 18
+},
+{
+"title": "Group - B (Multiple Choice Type Questions)",
+"questions": [
+{
+"n": "17",
+"text": "Through which method can we withdraw money from Bank?",
+"options": [
+"Withdrawal form",
+"Cheque",
+"ATM",
+"All of these"
+]
+},
+{
+"n": "18",
+"text": "What is Central Bank of India?",
+"options": [
+"Commercial Bank",
+"Central Bank",
+"Private Bank",
+"None of these"
+]
+},
+{
+"n": "19",
+"text": "Direct Tax is",
+"options": [
+"Income Tax",
+"Gift Tax",
+"both (a) and (b)",
+"none of these"
+]
+},
+{
+"n": "20",
+"text": "The function of Money is",
+"options": [
+"Medium of Exchange",
+"Measure of Value",
+"Store of Value",
+"All of these"
+]
+},
+{
+"n": "21",
+"text": "On which factor does Keynesian theory of employment depend?",
+"options": [
+"Effective demand",
+"Supply",
+"Production efficiency",
+"None of these"
+]
+}
+],
+"note": "Choose the correct answer:",
+"marksText": "1×5=5",
+"marks": 5
+},
+{
+"title": "Group - B (Short Answer Type I Questions)",
+"questions": [
+{
+"n": "22",
+"text": "What is Macro-Economics?"
+},
+{
+"n": "23",
+"text": "Define Government Budget."
+},
+{
+"n": "24",
+"text": "Discuss two main functions of Money."
+},
+{
+"n": "25",
+"text": "What do you mean by Gross National Product?"
+},
+{
+"n": "26",
+"text": "What do you mean by balance of payment?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×5=15",
+"marks": 15
+},
+{
+"title": "Group - B (Short Answer Type II Questions)",
+"questions": [
+{
+"n": "27",
+"text": "Differentiate between direct taxes and indirect taxes."
+},
+{
+"n": "28",
+"text": "What is Investment? Explain."
+},
+{
+"n": "29",
+"text": "Discuss the main features of government budget."
+}
+],
+"marksText": "4×3=12",
+"marks": 12
+},
+{
+"title": "Group - B (Long Answer Type Questions)",
+"questions": [
+{
+"n": "30",
+"text": "Describe the merits and demerits of flexible exchange rate system."
+},
+{
+"n": "31",
+"text": "What is National income? Discuss the method of measuring national income."
+},
+{
+"n": "32",
+"text": "What are Ex-post savings and Ex-post Investment?",
+"alt": {
+"text": "Discuss the main features of Keynesian theory of employment."
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "6×3=18",
+"marks": 18
+}
+],
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Economics",
+"year": 2018
+}
+},
+"key": "12_2018_economics"
+},
+{
+"cls": "Class 12",
+"subject": "Mathematics",
+"year": 2018,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2018/mathematics-paper-2018",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"The question paper consists of 29 questions divided into three Sections - A, B and C. Section - A has 10 questions of 1 mark each, Section - B has 12 questions of 4 marks each and Section - C has 7 questions of 6 marks each.",
+"Use of calculator is not permitted. If required, logarithmic or statistical tables may be provided on demand.",
+"Letters in bold (such as 𝐚, 𝐛) stand for vectors."
+],
+"sections": [
+{
+"title": "Section - A (Objective Questions)",
+"questions": [
+{
+"n": "1",
+"text": "Let * be the binary operation defined by a * b = 3a + b − 2. Find the value of 3 * 5."
+},
+{
+"n": "2",
+"text": "Find the value of sin(tan⁻¹x + cot⁻¹x)."
+},
+{
+"n": "3",
+"text": "Construct a (2 × 3) matrix whose elements are given by aᵢⱼ = 2i + j."
+},
+{
+"n": "4",
+"text": "Find the value of x:\n| 8    3 |    | x    2 |\n| 4    x | = | 2    4 |"
+},
+{
+"n": "5",
+"text": "Find the slope of the tangent to the curve y = x³ − x at x = 2."
+},
+{
+"n": "6",
+"text": "Find dy/dx : y = cos √(sin x)"
+},
+{
+"n": "7",
+"text": "Find the value of ∫ e^(tan⁻¹z)/(1 + z²) dz."
+},
+{
+"n": "8",
+"text": "Find a unit vector in the direction of vector (6î + 8ĵ)."
+},
+{
+"n": "9",
+"text": "Find the projection of 𝐚 = 2î + ĵ + k̂ on 𝐛 = î + 2ĵ + k̂."
+},
+{
+"n": "10",
+"text": "Find the direction ratios and direction cosines of the vector 𝐫 = 2î + 3ĵ + 4k̂."
+}
+],
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B",
+"questions": [
+{
+"n": "11",
+"text": "Let f : R → R and g : R → R be defined by f(x) = x² − 1 and g(x) = 2x + 3. Find fog and gof."
+},
+{
+"n": "12",
+"text": "Show that tan⁻¹(1/3) + tan⁻¹(1/5) + tan⁻¹(1/7) + tan⁻¹(1/8) = π/4."
+},
+{
+"n": "13",
+"text": "Prove that\n| a − b − c        2a              2a       |\n|     2b        b − c − a        2b       |\n|     2c             2c        c − a − b |  = (a + b + c)³",
+"alt": {
+"text": "Prove that\n| 1    a    a² |\n| 1    b    b² |\n| 1    c    c² |  = (a − b)(b − c)(c − a)"
+}
+},
+{
+"n": "14",
+"text": "Find the value of k so that the function f(x) is continuous at x = 5.\nf(x) = kx + 1, if x ≤ 5\nf(x) = 3x − 5, if x > 5"
+},
+{
+"n": "15",
+"text": "Differentiate √[ (x − 1)(x − 2) / ((x − 3)(x − 4)(x − 5)) ] with respect to x.",
+"alt": {
+"text": "If xʸ + yˣ = 1, find dy/dx."
+}
+},
+{
+"n": "16",
+"text": "Find the intervals on which the function f(x) = (x + 1)³(x − 1)³ is",
+"parts": [
+{
+"n": "a",
+"text": "increasing"
+},
+{
+"n": "b",
+"text": "decreasing"
+}
+],
+"alt": {
+"text": "A stone is dropped into a quiet lake and waves move in circles at a speed of 4 cm per second. At the instant, when the radius of the circular wave is 10 cm, how fast is the enclosed area increasing?"
+}
+},
+{
+"n": "17",
+"text": "Find the value of ∫ (2x + 1)/√(x² + 2x − 1) dx."
+},
+{
+"n": "18",
+"text": "Find the value of ∫ cos x/[(1 − sin x)(2 − sin x)] dx.",
+"alt": {
+"text": "Evaluate ∫₀⁵ (x + 1) dx as a limit of a sum."
+}
+},
+{
+"n": "19",
+"text": "Find the value of ∫₀^(π/2) cos³x/(cos³x + sin³x) dx."
+},
+{
+"n": "20",
+"text": "If 𝐚 = 2î + 2ĵ + 3k̂, 𝐛 = −î + 2ĵ + k̂ and 𝐜 = 3î + ĵ are such that (𝐚 + λ𝐛) is perpendicular to 𝐜, then find the value of λ."
+},
+{
+"n": "21",
+"text": "Find the acute angle between the following planes:\n2x − y + z + 8 = 0\nx + y + 2z − 14 = 0",
+"alt": {
+"text": "Find the angle between the following pair of lines:\n𝐫 = 3î + 2ĵ − 4k̂ + λ(î + 2ĵ + 2k̂) and\n𝐫 = 5î − 2ĵ + μ(3î + 2ĵ + 6k̂)"
+}
+},
+{
+"n": "22",
+"text": "Let A and B be events such that P(A) = 7/18, P(B) = 9/13 and P(A ∩ B) = 4/13. Find:",
+"parts": [
+{
+"n": "i",
+"text": "P(A/B)"
+},
+{
+"n": "ii",
+"text": "P(B/A)"
+},
+{
+"n": "iii",
+"text": "P(A ∪ B)"
+},
+{
+"n": "iv",
+"text": "P(B̅/A̅)"
+}
+],
+"alt": {
+"text": "Two dice are thrown. Find the probability that the numbers appeared has a sum 8, if it is known that the second die always exhibits 4."
+}
+}
+],
+"marksText": "4×12=48",
+"marks": 48
+},
+{
+"title": "Section - C",
+"questions": [
+{
+"n": "23",
+"text": "Solve the system of linear equations using matrix method.\nx + y + z = 6\ny + 3z = 11\nx − 2y + z = 0",
+"alt": {
+"text": "Obtain the inverse of the matrix using elementary operations:\nA =\n[ 2    0    −1 ]\n[ 5    1      0 ]\n[ 0    1      3 ]"
+}
+},
+{
+"n": "24",
+"text": "Find the maximum and minimum values of given function f(x) = 2x³ − 21x² + 36x − 20."
+},
+{
+"n": "25",
+"text": "Find the area bounded by the curve y = sin x between x = 0 and x = 2π.",
+"alt": {
+"text": "Find the area of the smaller part of the circle x² + y² = a² cut off by the straight line x = a/√2."
+}
+},
+{
+"n": "26",
+"text": "Solve the differential equation: (x − y) dy − (x + y) dx = 0",
+"alt": {
+"text": "Find the general solution of the differential equation: (1 + x²) dy + 2xy dx = cot x dx (x ≠ 0)"
+}
+},
+{
+"n": "27",
+"text": "Find shortest distance between the lines\n𝐫 = î + 2ĵ + k̂ + λ(î − ĵ + k̂) and 𝐫 = 2î − ĵ − k̂ + μ(2î + ĵ + 2k̂)"
+},
+{
+"n": "28",
+"text": "An insurance company insured 2000 scooter drivers, 4000 car drivers and 6000 truck drivers. The probabilities of an accident involving a scooter, a car and a truck are 0.01, 0.03 and 0.15 respectively. One of the insured drivers meets with an accident. What is the probability that he is a scooter driver?",
+"alt": {
+"text": "Six coins are tossed simultaneously. Find the probability of getting",
+"parts": [
+{
+"n": "i",
+"text": "3 heads"
+},
+{
+"n": "ii",
+"text": "at least one head"
+},
+{
+"n": "iii",
+"text": "not more than 3 heads"
+}
+]
+}
+},
+{
+"n": "29",
+"text": "Maximize Z = 20x + 10y\nSubject to\n1.5x + 3y ≤ 42\n3x + y ≤ 24\nand x, y ≥ 0"
+}
+],
+"marksText": "6×7=42",
+"marks": 42
+}
+],
+"maxMarks": 100,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
+"year": 2018
+}
+},
+"key": "12_2018_mathematics"
+},
+{
+"cls": "Class 12",
+"subject": "Physics",
+"year": 2018,
+"variant": "Main exam",
+"language": "English",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-12th/2018/physics-paper-2018",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"Group-A has 15 objective type questions each of 1 mark.",
+"Group-B has 8 questions, each of 2 marks.",
+"Group-C has 8 questions, each of 3 marks.",
+"Group-D has 3 questions, each of 5 marks.",
+"Letters in bold (such as 𝐚, 𝐛) stand for vectors."
+],
+"sections": [
+{
+"title": "Group - A",
+"questions": [
+{
+"n": "1",
+"text": "Answer the following questions:",
+"marksText": "1×15=15",
+"parts": [
+{
+"n": "i",
+"text": "The electrostatic potential energy of two point charges, 1 μC each, placed 1 m apart in vacuum is",
+"options": [
+"9 × 10³ J",
+"9 × 10⁹ J",
+"9 × 10⁻³ J",
+"9 × 10⁻³ eV"
+]
+},
+{
+"n": "ii",
+"text": "1 kilowatt-hour (kWh) is equal to",
+"options": [
+"3.6 × 10⁶ J",
+"3.6 × 10¹⁰ J",
+"6.3 × 10⁶ J",
+"6.3 × 10¹⁰ J"
+]
+},
+{
+"n": "iii",
+"text": "For a conductor, the relation between current density (𝐉), conductivity (σ) and electric field intensity (𝐄) is",
+"options": [
+"𝐉 = σ/𝐄",
+"𝐉 = σ𝐄",
+"𝐉 = 𝐄/σ",
+"None of these"
+]
+},
+{
+"n": "iv",
+"text": "Magnetic susceptibility of platinum is 0.0001. Its relative permeability is",
+"options": [
+"1.0000",
+"0.9999",
+"1.0001",
+"0"
+]
+},
+{
+"n": "v",
+"text": "The dimensional formula of inductance is",
+"options": [
+"ML²T⁻²A⁻²",
+"ML⁻²T²A²",
+"ML²T⁻²A²",
+"M⁻¹L⁻²T²A²"
+]
+},
+{
+"n": "vi",
+"text": "In a series LCR circuit L = 8 H, C = 0.5 μF and R = 100 Ω. The resonant frequency of the circuit is",
+"options": [
+"1000/π Hz",
+"500/π Hz",
+"250/π Hz",
+"125/π Hz"
+]
+},
+{
+"n": "vii",
+"text": "The magnitudes of electric and magnetic fields in an electromagnetic wave are related as",
+"options": [
+"B₀ = CE₀",
+"E₀ = CB₀",
+"E₀B₀ = C",
+"None of these"
+]
+},
+{
+"n": "viii",
+"text": "When light wave travels from air to glass",
+"options": [
+"its wavelength decreases",
+"its wavelength increases",
+"its wavelength remains unchanged",
+"its frequency decreases"
+]
+},
+{
+"n": "ix",
+"text": "Momentum of a photon of frequency ν is",
+"options": [
+"hν/c",
+"hνc",
+"h/νc",
+"hc/ν"
+]
+},
+{
+"n": "x",
+"text": "The photoelectric cut-off voltage in a certain experiment is 1.5 V. The maximum kinetic energy of emitted photoelectrons is",
+"options": [
+"1.5 × 10⁻¹⁹ J",
+"1.5 × 10⁻¹⁰ J",
+"2.4 × 10⁻¹⁹ J",
+"1.6 × 10⁻¹⁹ J"
+]
+},
+{
+"n": "xi",
+"text": "In ₈₈R²²⁶ nucleus, there are",
+"options": [
+"138 protons and 88 neutrons",
+"138 neutrons and 88 protons",
+"226 protons and 88 electrons",
+"226 neutrons and 138 electrons"
+]
+},
+{
+"n": "xii",
+"text": "In n-type semiconductor, the majority charge carriers are",
+"options": [
+"photons",
+"electrons",
+"holes",
+"protons"
+]
+},
+{
+"n": "xiii",
+"text": "Which of the following gates is a universal logic gate?",
+"options": [
+"NOT",
+"OR",
+"AND",
+"NAND"
+]
+},
+{
+"n": "xiv",
+"text": "Which of the following devices converts message signals into equivalent electrical signals?",
+"options": [
+"Converter",
+"Transformer",
+"Transducer",
+"Inverter"
+]
+},
+{
+"n": "xv",
+"text": "Optical fibre has a bandwidth of",
+"options": [
+"100 Hz",
+"100 kHz",
+"100 MHz",
+"100 GHz"
+]
+}
+]
+}
+]
+},
+{
+"title": "Group - B",
+"questions": [
+{
+"n": "2",
+"text": "Define Equipotential Surface. Mention its two properties."
+},
+{
+"n": "3",
+"text": "A battery of e.m.f. 10 V and internal resistance 3 Ω is connected to a resistor. If the current in the circuit is 0.5 A, what is the resistance of the resistor?"
+},
+{
+"n": "4",
+"text": "Define magnetic declination and dip at a place."
+},
+{
+"n": "5",
+"text": "Mention two applications each of X-rays and infra-red radiations."
+},
+{
+"n": "6",
+"text": "Define critical angle. What are the conditions for total internal reflection?"
+},
+{
+"n": "7",
+"text": "What are de-Broglie waves? Calculate de-Broglie wavelength of a proton of momentum 2.55 × 10⁻²² kg m s⁻¹ (h = 6.6 × 10⁻³⁴ J s)."
+},
+{
+"n": "8",
+"text": "Define mass defect and nuclear binding energy."
+},
+{
+"n": "9",
+"text": "What is LED? Mention two of its applications."
+}
+],
+"note": "Answer the following questions:",
+"marksText": "2×8=16",
+"marks": 16
+},
+{
+"title": "Group - C",
+"questions": [
+{
+"n": "10",
+"text": "Describe with circuit diagram an experiment to compare the e.m.f. of two cells with the help of a potentiometer."
+},
+{
+"n": "11",
+"text": "Derive an expression for the self-inductance of a long solenoid carrying current."
+},
+{
+"n": "12",
+"text": "A 60 μF capacitor is connected to a 110 V, 60 Hz a.c. supply. Determine the root-mean-square value of the current in the circuit."
+},
+{
+"n": "13",
+"text": "Find an expression for the equivalent focal length for a system of two thin lenses in contact."
+},
+{
+"n": "14",
+"text": "The far point of a myopic person is 70 cm in front of the eye. Calculate the focal length and power of the lens needed by him to see the distant objects clearly."
+},
+{
+"n": "15",
+"text": "Mention the postulates of Bohr's model of atom. What are the limitations of Bohr's model?"
+},
+{
+"n": "16",
+"text": "Draw the labelled circuit diagram of a common emitter transistor amplifier. What is meant by phase reversal?"
+},
+{
+"n": "17",
+"text": "What is modulation? Why is modulation needed?"
+}
+],
+"note": "Answer the following questions:",
+"marksText": "3×8=24",
+"marks": 24
+},
+{
+"title": "Group - D",
+"questions": [
+{
+"n": "18",
+"text": "Define electric dipole moment. Derive an expression for the electric field at a point on equatorial (broad-side-on) position of an electric dipole.",
+"alt": {
+"text": "State Gauss's theorem in electrostatics. Use this theorem to derive expressions for electric field due to uniformly charged thin spherical shell at a point (i) outside and (ii) inside the shell."
+}
+},
+{
+"n": "19",
+"text": "Describe with principle, the construction and working of a moving coil galvanometer.",
+"alt": {
+"text": "State Ampere's circuital law. Using this law find the magnetic field at a point inside a current carrying toroid. Hence find magnetic field at a point inside a long solenoid carrying current."
+}
+},
+{
+"n": "20",
+"text": "For refraction through a thin lens, derive the relation\n1/f = (μ₂/μ₁ − 1)(1/R₁ − 1/R₂), where terms have usual meanings.",
+"alt": {
+"text": "Describe Young's double slit experiment with necessary theory and obtain expression for fringe width."
+}
+}
+],
+"note": "Answer the following questions:",
+"marksText": "5×3=15",
+"marks": 15
+}
+],
+"maxMarks": 70,
+"lang": "en",
+"meta": {
+"board": "JAC",
+"subject": "Physics",
+"year": 2018
+}
+},
+"key": "12_2018_physics"
+}
+]
