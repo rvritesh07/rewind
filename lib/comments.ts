@@ -15,7 +15,7 @@ const show = (r: Row, me?: string | null): Comment => { const author = !!r.autho
 
 /** An article's comments, oldest first; `me` also gets their own that are still being checked. */
 export async function commentsOf(slug: string, me?: string | null): Promise<Comment[]> {
-  return (await d1All<Row>(`${SELECT} WHERE c.slug = ? AND (c.status = 'on' OR (c.status = 'held' AND c.user_id = ?)) ORDER BY c.at LIMIT 300`, [slug, me || ""])).map((r) => show(r, me));
+  return (await d1All<Row>(`${SELECT} WHERE c.slug = ? AND (c.status = 'on' OR (c.status = 'held' AND c.user_id = ?)) ORDER BY c.at, c.rowid LIMIT 300`, [slug, me || ""])).map((r) => show(r, me));
 }
 export async function addComment(c: { slug: string; uid: string; parent: string | null; body: string; on: boolean }) {
   await d1Batch([{ sql: COMMENTS_TABLE }, { sql: INDEX }]);
