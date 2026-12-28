@@ -35,6 +35,6 @@ export default function RepeatQs({ subject, paper, years, hi }: { subject: strin
         : (hi ? `${r.years[0]}–${r.years[r.years.length - 1]} के पेपरों में एक से ज़्यादा साल पूछे गए` : `Asked in more than one year, across the ${r.years[0]}–${r.years[r.years.length - 1]} papers`)}</p>
       <ul className="qs-list">{shown.map((x) => (
         <li key={x.href + x.t}><Link href={x.href} prefetch={false}><span>{x.t}</span><small>{x.years.map((y) => <b key={y}>{y}</b>)}</small></Link></li>))}</ul>
-      {shown.length < r.items.length && <button type="button" className="btn ghost sm rpq-all" onClick={() => setAll(true)}>{hi ? `सभी ${r.items.length} देखें` : `Show all ${r.items.length}`}</button>}
+      {shown.length < r.items.length && <button type="button" className="btn btn-sm rpq-all" onClick={() => setAll(true)}>{hi ? `सभी ${r.items.length} देखें` : `Show all ${r.items.length}`}</button>}
     </section>);
 }

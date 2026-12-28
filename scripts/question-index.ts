@@ -11,7 +11,7 @@ import { mdLines } from "../lib/rebuild/markdown";
 import { parsePaper } from "../lib/rebuild/parse";
 import { presign, sitePost } from "./siteFiles";
 
-const RULES = "2"; // change it when lib/repeats finds repeats differently: every subject is worked out again, its vectors reused
+const RULES = "3"; // change it when lib/repeats finds repeats differently: every subject is worked out again, its vectors reused
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
 type Row = { id: string; subject_id: string; year: number; variant: string; content: string; rid: number };
 
@@ -87,7 +87,7 @@ async function main() {
     manifest[subject] = hash(rs);
   };
   const queue = [...todo];
-  await Promise.all(Array.from({ length: 8 }, async () => { for (let s = queue.shift(); s; s = queue.shift()) { if (Date.now() > deadline) { queue.length = 0; console.log("time's up; the rest next run"); break; } await one(s).catch((e) => console.log(`${s![0]}: ${e}`)); } }));
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let s = queue.shift(); s; s = queue.shift()) { if (Date.now() > deadline) { queue.length = 0; console.log("time's up; the rest next run"); break; } await one(s).catch(() => one(s!)).catch((e) => console.log(`${s![0]}: ${e} (next run)`)); } }));
   console.log(`${again} questions came back in another year, in ${withAgain} subjects`);
   if (DRY) { for (const l of show) console.log(l); return; }
   await writeJSON("r2/qindex/manifest.json", manifest);

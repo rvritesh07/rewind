@@ -36,7 +36,8 @@ const DEV = /[ऀ-ॿ]/;
 /** One spelling per word: Hindi has several for the same word (हिन्दी/हिंदी, चाँद/चांद, क़लम/कलम). */
 const norm = (s: string) => s.normalize("NFD").replace(/[़‌‍]/g, "").normalize("NFC").toLowerCase().replace(/ँ/g, "ं").replace(/[ङञणनम]्(?=[क-ह])/g, "ं");
 export const words = (s: string) => norm(s).match(/[\p{L}\p{M}]{2,}/gu) || [];
-const numbers = (s: string) => (s.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966)).match(/\d+(\.\d+)?/g) || []);
+const ORDER: [RegExp, string][] = [[/\bfirst\b|प्रथम|पहल[ेाी]/gi, "1"], [/\bsecond\b|द्वितीय|दूसर[ेाी]/gi, "2"], [/\bthird\b|तृतीय|तीसर[ेाी]/gi, "3"], [/\bfourth\b|चतुर्थ|चौथ[ेाी]/gi, "4"]]; // the first Governor isn't the third
+const numbers = (s: string) => (ORDER.reduce((t, [r, d]) => t.replace(r, ` ${d} `), s.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966))).match(/\d+(\.\d+)?/g) || []);
 export function vocab(texts: Iterable<string>): Vocab {
   const v: Vocab = { n: 0, df: new Map() };
   for (const t of texts) { v.n++; for (const w of new Set(words(t))) v.df.set(w, (v.df.get(w) || 0) + 1); }
@@ -81,8 +82,8 @@ export function split(text: string): string[] {
 }
 
 // words of the frame, not of the question: "Which of the following is not correctly matched?" says nothing by itself
-const FRAME = new Set(["not", "following", "correct", "correctly", "incorrect", "incorrectly", "matched", "match", "pair", "pairs", "statement", "statements", "option", "options", "answer", "select", "choose", "arrange", "order", "chronological", "chronologically", "true", "false", "consider", "given", "below", "above", "column", "list", "blank", "blanks", "fill", "suitable", "word", "words", "read", "passage", "carefully", "question", "questions", "prove", "find", "value", "solve", "evaluate", "simplify", "explain", "write", "short", "note", "notes", "sentence", "sentences", "figure", "diagram", "marks", "either", "any", "one", "two", "three", "four", "five", "assertion", "reason", "reasons", "give", "define", "terms", "term", "differentiate", "distinguish", "between", "data", "items", "expression", "expressions",
-  ..."निम्नलिखित निम्न मिलान सुमेलित युग्म युग्मों कथन कथनों कथन विकल्प विकल्पों सही गलत सत्य असत्य चयन चुनिए चुनें कीजिए करें लिखिए लिखें दीजिए सिद्ध ज्ञात मान हल कालक्रमानुसार कालक्रम व्यवस्थित क्रम विचार पढ़िए पढ़कर गद्यांश ध्यानपूर्वक प्रश्न प्रश्नों उत्तर रिक्त स्थान स्थानों पूर्ति भरिए वाक्य वाक्यों शब्द शब्दों टिप्पणी संक्षिप्त व्याख्या वर्णन चित्र अभिकथन कारण सूची निकालिए बताइए किन्हीं किसी दो तीन चार पाँच टिप्पणियाँ अंतर अन्तर शुद्ध अशुद्ध आँकड़ों पदों स्पष्ट स्तंभ".split(" ").map((w) => norm(w))]);
+const FRAME = new Set(["not", "following", "correct", "correctly", "incorrect", "incorrectly", "matched", "match", "pair", "pairs", "statement", "statements", "option", "options", "answer", "select", "choose", "arrange", "order", "chronological", "chronologically", "true", "false", "consider", "given", "below", "above", "column", "list", "blank", "blanks", "fill", "suitable", "word", "words", "read", "passage", "carefully", "question", "questions", "prove", "find", "value", "solve", "evaluate", "simplify", "explain", "write", "short", "note", "notes", "sentence", "sentences", "figure", "diagram", "marks", "either", "any", "one", "two", "three", "four", "five", "assertion", "reason", "reasons", "give", "define", "terms", "term", "differentiate", "distinguish", "between", "describe", "discuss", "highlight", "mention", "analyse", "analyze", "examine", "justify", "support", "elaborate", "state", "comment", "evaluate", "enumerate", "outline", "what", "which", "briefly", "detail", "suitable", "example", "examples", "main", "data", "items", "expression", "expressions",
+  ..."निम्नलिखित निम्न मिलान सुमेलित युग्म युग्मों कथन कथनों कथन विकल्प विकल्पों सही गलत सत्य असत्य चयन चुनिए चुनें कीजिए करें लिखिए लिखें दीजिए सिद्ध ज्ञात मान हल कालक्रमानुसार कालक्रम व्यवस्थित क्रम विचार पढ़िए पढ़कर गद्यांश ध्यानपूर्वक प्रश्न प्रश्नों उत्तर रिक्त स्थान स्थानों पूर्ति भरिए वाक्य वाक्यों शब्द शब्दों टिप्पणी संक्षिप्त व्याख्या वर्णन चित्र अभिकथन कारण सूची निकालिए बताइए किन्हीं किसी दो तीन चार पाँच टिप्पणियाँ अंतर अन्तर शुद्ध अशुद्ध आँकड़ों पदों स्पष्ट चर्चा विवेचना उल्लेख उजागर विश्लेषण उदाहरण सहित प्रमुख मुख्य समझाइए स्तंभ".split(" ").map((w) => norm(w))]);
 // a word that turns the question round: both must have it, or neither
 const TURNS = [/\b(not|never|incorrect|false|except)\b|नहीं|असत्य|गलत/i, /\b(minimum|least|lowest|smallest|decreases?|disadvantages?|demerits?)\b|न्यूनतम|सबसे\s+(कम|छोटा)|हानि/i, /\b(maximum|most|highest|largest|increases?|advantages?|merits?)\b|अधिकतम|सबसे\s+(अधिक|बड़ा)|लाभ/i];
 const turn = (s: string) => TURNS.map((r) => (r.test(s) ? 1 : 0)).join("");
@@ -98,10 +99,10 @@ export function sameQuestion(a: Side, b: Side, v: Vocab, weight: (w: string) => 
   }
   const bs = new Set(b.w), as = new Set(a.w); let sum = 0;
   // a word the scan spelt wrong (unknown elsewhere) may stand for a near one; "advantages" and "disadvantages", both real words, may not
-  const best = (w: string, set: Set<string>, list: string[]) => { if (set.has(w)) return 1; const odd = (v.df.get(w) || 0) < 4; let m = 0; for (const x of list) if (odd || (v.df.get(x) || 0) < 4) { const d = near(w, x); if (d > m) m = d; } return m >= 0.6 ? m : 0; };
+  const best = (w: string, set: Set<string>, list: string[]) => { if (set.has(w)) return 1; const odd = (v.df.get(w) || 0) < 4; let m = 0; for (const x of list) if (w.length > 4 && x.slice(0, 5) === w.slice(0, 5) && Math.abs(x.length - w.length) <= 3) return 1; else if (odd || (v.df.get(x) || 0) < 4) { const d = near(w, x); if (d > m) m = d; } return m >= 0.6 ? m : 0; };
   const top = Math.max(...a.w.map(weight), ...b.w.map(weight)); let oddA = false, oddB = false; // a telling word on each side that the other lacks
-  for (const w of a.w) { const m = best(w, bs, b.w); sum += weight(w) * m; if (!m && weight(w) > top * 0.55 && !b.run.includes(w)) oddA = true; }
-  for (const w of b.w) { const m = best(w, as, a.w); sum += weight(w) * m; if (!m && weight(w) > top * 0.55 && !a.run.includes(w)) oddB = true; }
+  for (const w of a.w) { const m = best(w, bs, b.w); sum += weight(w) * m; if (!m && weight(w) > top * 0.6 && !b.run.includes(w)) oddA = true; }
+  for (const w of b.w) { const m = best(w, as, a.w); sum += weight(w) * m; if (!m && weight(w) > top * 0.6 && !a.run.includes(w)) oddB = true; }
   return !(oddA && oddB) && sum / (a.total + b.total) >= 0.75;
 }
 
