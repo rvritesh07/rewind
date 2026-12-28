@@ -9,6 +9,7 @@ test("every listed logo has its file, and is found by short or full name", () =>
   assert.equal(logoKey("CBSE", null), "cbse");
   assert.equal(logoKey(null, "Ranchi University"), "ru");
   assert.equal(logoKey("UP Board", "Uttar Pradesh Madhyamik Shiksha Parishad"), "upmsp");
+  assert.equal(logoKey("Bihar Board", "Bihar School Examination Board"), "bseb");
   assert.equal(logoKey("JEE Main", "Joint Entrance Examination (Main)"), "nta");
   assert.equal(logoKey("UPSC", "Union Public Service Commission"), undefined);
 });

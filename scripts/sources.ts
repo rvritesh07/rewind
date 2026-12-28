@@ -8,6 +8,7 @@
 import { coreClient } from "../lib/coreDb";
 import { EXCLUDE } from "../lib/crawler/findSource";
 import { RTU_BTECH } from "./rtuBtech";
+import { BIHAR_CLASSES, BIHAR_LANGS, BIHAR_SUBJECTS } from "./biharBoard";
 import { JEE_LANGS, JEE_MAIN } from "./jeeMain";
 import { courseKey, isCourse } from "../lib/courses";
 
@@ -537,6 +538,19 @@ export const SOURCES: Def[] = [
     variant_rules: UP_SETS, adapter_cfg: { split: "never" }, default_language: "Hindi + English", min_year: 2011, auto_publish: true, enabled: false, // the site turns GitHub's servers away
     // (HTTP 403, 28 Dec 2026), so its 1,055 papers were filed once from checked copies. New ones: admin → crawler, through a browser
   })),
+  // Bihar Board only publishes model papers; PYQ Online's Bihar site has scans of the printed ones. Filed once (scripts/biharBoard.ts)
+  // after covering that site's address and advert on the pages, so this has no list to crawl: it would file them with the marks on.
+  {
+    body: "Bihar School Examination Board",
+    create: { category_id: "school-boards", short_name: "Bihar Board", name_hi: "बिहार विद्यालय परीक्षा समिति", state: "Bihar", website: "https://biharboardonline.com" },
+    name: "Bihar Board past papers (bsebstudy.com) — scans of the printed papers", url: "https://www.bsebstudy.com/",
+    permission: "Owner permission via WhatsApp, 4 Nov 2026 (PYQ Online, who also run bsebstudy.com; the message is noted on the jharkhandstudy.com sources): all their papers may be downloaded and used.",
+    adapter: "list", adapter_cfg: { split: "never" }, link_pattern: "/papers/.+\\.pdf$", min_year: 2015,
+    programs: BIHAR_CLASSES.map((name) => ({ name, level: name.startsWith("Class") ? "school" : "diploma", match: `${name.replace(/\./g, "\\.")} \\|` })),
+    subject_rules: BIHAR_SUBJECTS.map((subject) => ({ match: `\\| ${subject.replace(/[()]/g, "\\$&")} \\|`, subject })),
+    variant_rules: [{ match: "\\| ([^|]+ exam[^|]*) \\| (20\\d\\d) \\|", variant: "$1", year: "$2" }, ...BIHAR_LANGS.map((x) => ({ match: `\\| ${x.replace(/\+/g, "\\+")}\\s*$`, language: x }))],
+    default_language: "Hindi + English", auto_publish: true, enabled: false,
+  },
 ];
 
 // ---- save them
