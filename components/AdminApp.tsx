@@ -46,7 +46,7 @@ type Tab = (typeof GROUPS)[number]["tabs"][number][0];
 const ALL = (GROUPS as unknown as { tabs: [Tab, string, string][] }[]).flatMap((g) => g.tabs);
 const isTab = (t: string | null): t is Tab => ALL.some(([k]) => k === t);
 // what each team role sees (owner and admin see everything)
-const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "upload"], reviewer: ["inbox"] };
+const LIMITED: Record<string, Tab[]> = { uploader: ["inbox", "upload"], reviewer: ["inbox"], writer: ["blog"] };
 const allowed = (role: string | null, t: Tab) => !!role && (!LIMITED[role] || LIMITED[role].includes(t));
 
 export default function AdminApp() {
@@ -95,6 +95,7 @@ export default function AdminApp() {
   useEffect(() => {
     if (!isAdmin) return;
     const count = async () => {
+      if (role === "writer") return; // nothing waits for a writer
       const [a, b, c, d] = await Promise.all([
         db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review"),
         sb.auth.getSession().then(({ data: s }) => fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${s.session?.access_token || ""}` }, cache: "no-store" })).then((r) => r.json()).catch(() => ({})),
@@ -109,9 +110,9 @@ export default function AdminApp() {
     const now = () => { last = Date.now(); void count(); };
     addEventListener("focus", tick); addEventListener("rw:inbox", now);
     return () => { clearInterval(t); removeEventListener("focus", tick); removeEventListener("rw:inbox", now); };
-  }, [sb, isAdmin, tab]);
+  }, [sb, isAdmin, tab, role]);
   useEffect(() => { if (!session) { setRole(undefined); return; } db.rpc("my_role").then(({ data }) => setRole((data as string | null) || null)); }, [sb, session]);
-  useEffect(() => { if (role && !allowed(role, tab)) setTab("inbox"); }, [role, tab, setTab]);
+  useEffect(() => { if (role && !allowed(role, tab)) setTab(LIMITED[role][0]); }, [role, tab, setTab]);
 
   if (!session) return <Login />;
   const current = ALL.find(([k]) => k === tab)!;

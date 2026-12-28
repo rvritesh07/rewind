@@ -1,111 +1,78 @@
 "use client";
-// Admin → Blog: every article by what happens to it next: going out (soonest first), drafts, live, deleted. Tap one to
-// read it as students will, then change it, publish it now or delete it. Scheduled ones go live by themselves.
-import { useCallback, useEffect, useRef, useState } from "react";
+// Admin → Blog: every article by what happens to it next (waiting for you, going out, drafts, live, deleted) with its
+// readers. Tap one to open it in the writing board (BlogBoard). A writer sees only their own.
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { client } from "@/lib/authClient";
-import { isLive, postImage, readMins, TOPICS, type Post } from "@/lib/blogPost";
+import { isLive, postImage, type Post } from "@/lib/blogPost";
+import type { Counts, Work } from "@/lib/blog";
 import type { Comment } from "@/lib/commentRule";
-import Article from "../blog/Article";
-import { fmtDateTime, putPicture } from "./shared";
+import type { Call } from "./BlogBoard";
+import { fmtDateTime } from "./shared";
 import "./emails.css";
 import "../blog/blog.css";
 import "./blog.css";
 
-const CROSS = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
-const when = (p: Post) => p.status === "gone" ? "Deleted" : p.status === "draft" ? "Draft" : `${isLive(p) ? "Live since" : "Goes live"} ${fmtDateTime(p.publish_at)}`;
-/** a time as the date box wants it, in this device's own time zone */
-const local = (iso: string) => { const d = new Date(iso); return new Date(+d - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
+const Board = dynamic(() => import("./BlogBoard"), { ssr: false, loading: () => <p className="hint bb-page">Opening…</p> });
+type Data = { full: boolean; list: Post[]; work: Record<string, Work>; counts: (Counts & { slug: string; day: string })[]; comments: (Comment & { slug: string; title: string })[] };
+const N = (n: number) => n.toLocaleString("en-IN");
+const when = (p: Post) => p.status === "gone" ? "Deleted" : p.status === "draft" ? `Draft, last changed ${fmtDateTime(p.updated_at)}` : `${isLive(p) ? "Live since" : "Goes live"} ${fmtDateTime(p.publish_at)}`;
 
 export default function Blog() {
-  const [token, setToken] = useState(""); const [me, setMe] = useState({ id: "", name: "" }); const [list, setList] = useState<Post[] | null>(null); const [talk, setTalk] = useState<(Comment & { slug: string; title: string })[]>([]);
-  const [open, setOpen] = useState<string | null>(null); // the article on screen, or "new"
-  const [edit, setEdit] = useState(false); const [busy, setBusy] = useState(""); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const box = useRef<HTMLDialogElement>(null); const dirty = useRef(false);
-  useEffect(() => { client.auth.getSession().then(({ data }) => { const u = data.session?.user; setMe({ id: u?.id || "", name: u?.user_metadata.full_name || "" }); setToken(data.session?.access_token || ""); }); }, []);
+  const [token, setToken] = useState(""); const [me, setMe] = useState({ id: "", name: "" }); const [data, setData] = useState<Data | null>(null);
+  const [open, setOpen] = useState<string | null>(null); // the article in the board, or "new"
+  const [busy, setBusy] = useState(false); const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null); const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => { client.auth.getSession().then(({ data: s }) => { const u = s.session?.user; setMe({ id: u?.id || "", name: u?.user_metadata.full_name || "" }); setToken(s.session?.access_token || ""); }); }, []);
   const call = useCallback(async (body?: object) => {
-    const r = await fetch("/api/admin/blog", { method: body ? "POST" : "GET", cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, ...(body ? { body: JSON.stringify(body) } : {}) });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `Failed (${r.status})`); setList(j.list); setTalk(j.comments || []); dispatchEvent(new Event("rw:inbox"));
+    const t = (await client.auth.getSession()).data.session?.access_token || token; // a long evening of writing outlives one token
+    const r = await fetch("/api/admin/blog", { method: body ? "POST" : "GET", cache: "no-store", headers: { "content-type": "application/json", authorization: `Bearer ${t}` }, ...(body ? { body: JSON.stringify(body) } : {}) }).catch(() => { throw new Error("No internet. Your words are still here; saving again shortly."); });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || `Failed (${r.status})`), { status: r.status }); if (j.list) setData(j); return j;
   }, [token]);
-  useEffect(() => { if (token) call().catch((e) => setNote({ ok: false, text: (e as Error).message })); }, [token, call]);
+  const load = useCallback(() => { call().then(() => dispatchEvent(new Event("rw:inbox"))).catch((e) => setNote({ ok: false, text: (e as Error).message })); }, [call]);
+  useEffect(() => { if (token) load(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const d = box.current; if (!d) return; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); }, [open]);
 
-  const cur = list?.find((p) => p.slug === open);
-  const show = (s: string) => { setNote(null); setEdit(false); dirty.current = false; setOpen(s); };
-  const leave = () => !dirty.current || window.confirm("Leave without saving your changes?");
-  const act = async (action: string, p: Post, done: string) => {
-    if (action === "publish" && !window.confirm(`Publish “${p.title}” now? Everyone will be able to read it.`)) return;
-    setBusy(action); setNote(null);
-    try { await call({ action, slug: p.slug }); setNote({ ok: true, text: done }); if (action === "delete") setOpen(null); } catch (e) { setNote({ ok: false, text: (e as Error).message }); } finally { setBusy(""); }
-  };
-  const comment = async (action: string, id: string) => { setBusy(action); setNote(null); try { await call({ action, id }); } catch (e) { setNote({ ok: false, text: (e as Error).message }); } finally { setBusy(""); } };
-  const save = async (post: object, p?: Post) => { await call(p ? { action: "edit", slug: p.slug, post } : { action: "new", post }); dirty.current = false; setNote({ ok: true, text: "Saved." }); if (p) setEdit(false); else setOpen(null); };
-  const said = note && <p className={`nf-note em-note ${note.ok ? "ok" : "bad"}`} role="status">{note.text}</p>;
-  const groups: [string, Post[]][] = [["Going out", (list || []).filter((p) => p.status === "on" && !isLive(p)).reverse()], ["Drafts", (list || []).filter((p) => p.status === "draft")], ["Live", (list || []).filter((p) => isLive(p))], ["Deleted", (list || []).filter((p) => p.status === "gone")]];
+  const list = data?.list || []; const cur = list.find((p) => p.slug === open); const full = !!data?.full;
+  const start = useRef<{ p?: Post; w?: Work }>({}); // as it was when opened: the board keeps its own copy while it saves
+  const show = (p?: Post) => { setNote(null); start.current = { p, w: p && data?.work[p.slug] }; setOpen(p?.slug || "new"); };
+  const done = (said?: string) => { setOpen(null); if (said) setNote({ ok: true, text: said }); load(); };
+  const comment = async (action: string, id: string) => { setBusy(true); setNote(null); try { await call({ action, id }); dispatchEvent(new Event("rw:inbox")); } catch (e) { setNote({ ok: false, text: (e as Error).message }); } finally { setBusy(false); } };
+  const ever = useMemo(() => Object.fromEntries((data?.counts || []).filter((c) => c.day === "all").map((c) => [c.slug, c])), [data]);
+  const talk = data?.comments || []; const said = (slug: string) => talk.filter((c) => c.slug === slug).length;
+  const ready = (p: Post) => p.status === "draft" && !!p.ready;
+  const groups: [string, Post[]][] = [[full ? "Ready for you" : "With the admin", list.filter(ready)], ["Going out", list.filter((p) => p.status === "on" && !isLive(p)).reverse()], ["Drafts", list.filter((p) => p.status === "draft" && !p.ready).sort((a, b) => b.updated_at.localeCompare(a.updated_at))], ["Live", list.filter((p) => isLive(p))], ["Deleted", list.filter((p) => p.status === "gone")]];
 
   return (
     <div className="ab">
-      <button type="button" className="btn btn-primary" onClick={() => show("new")}>New article</button>
-      {!open && said}
-      {!list ? !note && <p className="hint">Loading…</p> : groups.map(([name, posts]) => posts.length > 0 && (
+      <button type="button" className="btn btn-primary" onClick={() => show()}>Write an article</button>
+      {!open && note && <p className={`nf-note em-note ${note.ok ? "ok" : "bad"}`} role="status">{note.text}</p>}
+      {data && <Month counts={data.counts} />}
+      {!data ? !note && <p className="hint">Loading…</p> : groups.map(([name, posts]) => posts.length > 0 && (
         <section key={name}><h2>{name} <span>{posts.length}</span></h2>
-          <ul>{posts.map((p) => <li key={p.slug}><button type="button" onClick={() => show(p.slug)}>
+          <ul>{posts.map((p) => { const c = ever[p.slug]; return <li key={p.slug}><button type="button" onClick={() => show(p)}>
             {p.image ? <img src={postImage(p.image)} alt="" loading="lazy" /> : <i aria-hidden="true" />}
-            <span><b>{p.title}</b><small>{when(p)} · {p.topic}</small></span></button></li>)}</ul></section>))}
+            <span><b>{p.title || "Untitled"}</b><small>{when(p)}{full && p.author !== me.name ? ` · ${p.author}` : ""}{data.work[p.slug] ? " · has changes not out yet" : ""}</small>
+              {isLive(p) && <small className="ab-n">{c ? `${N(c.views)} views · ${N(c.reads)} read it · ${N(c.claps)} claps · ${N(c.shares)} shares` : "No readers counted yet"}{full ? ` · ${N(said(p.slug))} comments` : ""}</small>}</span></button></li>; })}</ul></section>))}
       {talk.length > 0 && <section><h2>Comments <span>{talk.length}</span></h2>
         <ul>{talk.map((c) => <li key={c.id} className="ab-c"><p><b>{c.name}</b> on <a href={`/blog/${c.slug}#comments`} target="_blank" rel="noreferrer">{c.title}</a> · {fmtDateTime(c.at)}{c.held && <em>Waiting for you</em>}</p><p>{c.body}</p>
-          <div>{c.held && <button type="button" className="btn btn-sm btn-primary" disabled={!!busy} onClick={() => void comment("comment-pass", c.id)}>Show it</button>}<button type="button" className="btn btn-sm btn-danger" disabled={!!busy} onClick={() => { if (window.confirm("Delete this comment and the replies under it?")) void comment("comment-drop", c.id); }}>Delete</button></div></li>)}</ul></section>}
-      {list && !list.length && <p className="hint">No articles yet.</p>}
+          <div>{c.held && <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => void comment("comment-pass", c.id)}>Show it</button>}<button type="button" className="btn btn-sm btn-danger" disabled={busy} onClick={() => { if (window.confirm("Delete this comment and the replies under it?")) void comment("comment-drop", c.id); }}>Delete</button></div></li>)}</ul></section>}
+      {data && !list.length && <p className="hint">{full ? "No articles yet." : "Nothing here yet. Write your first article, then send it to the admin to put out."}</p>}
 
-      <dialog ref={box} className="em-box ab-box" aria-label={cur?.title || "New article"} onClose={() => setOpen(null)} onCancel={(e) => { if (busy || !leave()) e.preventDefault(); }}>
-        {(open === "new" || (cur && edit)) && <Form key={open} old={cur} token={token} touch={() => { dirty.current = true; }} me={list?.find((p) => p.author_id === me.id)?.author || me.name} save={(x) => save(x, cur)} close={() => { if (!leave()) return; dirty.current = false; if (cur) setEdit(false); else setOpen(null); }} />}
-        {cur && !edit && <>
-          <header className="em-top"><button type="button" className="em-x" aria-label="Close" disabled={!!busy} onClick={() => setOpen(null)}>{CROSS}</button><div><b>{cur.title}</b><span>{when(cur)}</span></div></header>
-          <div className="ab-read"><Read p={cur} /></div>
-          <footer className="em-acts">{said}
-            {cur.status === "gone" ? <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => void act("restore", cur, "It's back, as a draft.")}>Bring back</button> : <>
-              {isLive(cur) ? <a className="btn btn-primary" href={`/blog/${cur.slug}`} target="_blank" rel="noreferrer">Open on the site</a> : <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => void act("publish", cur, "It's live.")}>{busy === "publish" ? "Publishing…" : "Publish now"}</button>}
-              <button type="button" className="btn" disabled={!!busy} onClick={() => { setNote(null); setEdit(true); }}>Edit</button>
-              <button type="button" className="btn btn-danger" disabled={!!busy} onClick={() => void act("delete", cur, `Deleted “${cur.title}”. It's under Deleted if you want it back.`)}>Delete</button></>}
-          </footer></>}
+      <dialog ref={box} className="em-box bb-box" aria-label={cur?.title || "New article"} onClose={() => setOpen(null)} onCancel={(e) => { e.preventDefault(); box.current?.querySelector<HTMLButtonElement>(".bb-top .em-x")?.click(); }}>
+        {open && data && <Board key={open} start={start.current.p} work={start.current.w} full={full} me={me.id} name={list.find((p) => p.author_id === me.id)?.author || me.name} token={token} call={call as Call} done={done} />}
       </dialog>
     </div>
   );
 }
 
-const Read = ({ p }: { p: Pick<Post, "title" | "description" | "image" | "alt" | "body"> }) => (
-  <article className="bl-art"><header><h1>{p.title || "No title yet"}</h1><p>{p.description}</p><span className="bl-meta">{readMins(p.body)} min read</span></header>
-    {p.image && <img className="bl-hero" src={postImage(p.image)} alt={p.alt} />}<Article text={p.body} /></article>);
-
-/** The picture an admin picks, cut to the blog's shape (16:9) and shrunk. */
-async function shape(f: File): Promise<Blob> {
-  const b = await createImageBitmap(f); const c = document.createElement("canvas"); c.width = 1200; c.height = 675;
-  const s = Math.max(1200 / b.width, 675 / b.height); const w = b.width * s, h = b.height * s; const x = c.getContext("2d")!;
-  x.fillStyle = "#fff"; x.fillRect(0, 0, 1200, 675); x.drawImage(b, (1200 - w) / 2, (675 - h) / 2, w, h);
-  return new Promise((ok, no) => c.toBlob((o) => (o ? ok(o) : no(new Error("Couldn't read that picture."))), "image/jpeg", 0.85));
-}
-function Form({ old, me, token, touch, save, close }: { old?: Post; me: string; token: string; touch: () => void; save: (p: object) => Promise<void>; close: () => void }) {
-  const [d, setD] = useState(() => old ? { ...old, publish_at: local(old.publish_at) } : { title: "", author: me, description: "", body: "", image: "", alt: "", topic: TOPICS[0], status: "draft" as Post["status"], publish_at: local(new Date(Date.now() + 86400_000).toISOString()) });
-  const [busy, setBusy] = useState(""); const [err, setErr] = useState("");
-  const set = (x: Partial<typeof d>) => { touch(); setD((v) => ({ ...v, ...x })); };
-  const pic = async (f?: File) => { if (!f) return; setBusy("pic"); setErr(""); try { set({ image: await putPicture(await shape(f), token) }); } catch (e) { setErr((e as Error).message || "Couldn't read that picture."); } finally { setBusy(""); } };
-  const go = async (e: React.FormEvent) => { e.preventDefault(); setBusy("save"); setErr(""); try { await save({ ...d, publish_at: new Date(d.publish_at).toISOString() }); } catch (x) { setErr((x as Error).message); setBusy(""); } };
+/** The last 30 days: how many opened an article and how many stayed to read. */
+function Month({ counts }: { counts: Data["counts"] }) {
+  const days = useMemo(() => { const by = new Map<string, { views: number; reads: number; claps: number; shares: number }>(); for (const c of counts) if (c.day !== "all") { const d = by.get(c.day) || { views: 0, reads: 0, claps: 0, shares: 0 }; d.views += c.views; d.reads += c.reads; d.claps += c.claps; d.shares += c.shares; by.set(c.day, d); }
+    return Array.from({ length: 30 }, (_, i) => { const day = new Date(Date.now() + 330 * 60_000 - (29 - i) * 86400_000).toISOString().slice(0, 10); return { day, ...(by.get(day) || { views: 0, reads: 0, claps: 0, shares: 0 }) }; }); }, [counts]);
+  const sum = (k: "views" | "reads" | "claps" | "shares") => days.reduce((n, d) => n + d[k], 0); const top = Math.max(1, ...days.map((d) => d.views)); const views = sum("views"); if (!views) return null;
   return (
-    <form className="em-make form" onSubmit={go}>
-      <header className="em-top"><button type="button" className="em-x" aria-label="Close" disabled={!!busy} onClick={close}>{CROSS}</button><div><b>{old ? "Edit article" : "New article"}</b></div><button className="btn btn-primary btn-sm" disabled={!!busy}>{busy === "save" ? "Saving…" : "Save"}</button></header>
-      <div className="ab-read ab-side"><Read p={d} /></div>
-      <div className="em-form">
-        {err && <p className="nf-note bad em-note" role="alert">{err}</p>}
-        <div className="field"><label htmlFor="ab-t">Title</label><textarea id="ab-t" className="input" rows={2} maxLength={140} required value={d.title} onChange={(e) => set({ title: e.target.value.replace(/\n/g, " ") })} /></div>
-        <div className="field"><label htmlFor="ab-d">One-line summary (Google and shared links show this)</label><textarea id="ab-d" className="input" rows={3} maxLength={220} value={d.description} onChange={(e) => set({ description: e.target.value })} /></div>
-        <div className="em-two"><div className="field"><label htmlFor="ab-s">Status</label><div className="select"><select id="ab-s" className="input" value={d.status} onChange={(e) => set({ status: e.target.value as Post["status"] })}><option value="on">Goes live on its date</option><option value="draft">Draft, stays hidden</option></select></div></div>
-          <div className="field"><label htmlFor="ab-c">Topic</label><div className="select"><select id="ab-c" className="input" value={d.topic} onChange={(e) => set({ topic: e.target.value })}>{TOPICS.map((t) => <option key={t}>{t}</option>)}</select></div></div></div>
-        <div className="field"><label htmlFor="ab-by">Written by</label><input id="ab-by" className="input" maxLength={60} required value={d.author} onChange={(e) => set({ author: e.target.value })} /></div>
-        <div className="field"><label htmlFor="ab-w">Day and time</label><input id="ab-w" type="datetime-local" className="input" required value={d.publish_at} onChange={(e) => set({ publish_at: e.target.value })} /></div>
-        <div className="field"><label htmlFor="ab-p">Picture{busy === "pic" ? " · uploading…" : ""}</label><input id="ab-p" type="file" accept="image/*" disabled={!!busy} onChange={(e) => { void pic(e.target.files?.[0]); e.target.value = ""; }} /></div>
-        <div className="field"><label htmlFor="ab-a">What the picture shows (for people who can&apos;t see it)</label><input id="ab-a" className="input" maxLength={200} value={d.alt} onChange={(e) => set({ alt: e.target.value })} /></div>
-        <div className="field"><label htmlFor="ab-b">Article</label><textarea id="ab-b" className="input ab-body" rows={18} maxLength={40_000} value={d.body} onChange={(e) => set({ body: e.target.value })} />
-          <p className="hint">## makes a heading, - a list, **bold**, and [words](https://link) a link.</p></div>
-      </div>
-    </form>
+    <section className="ab-month"><h2>Last 30 days</h2><dl>{([["Views", views], ["Read it", sum("reads")], ["Claps", sum("claps")], ["Shares", sum("shares")]] as const).map(([l, n]) => <div key={l}><dt>{l}</dt><dd>{N(n)}</dd></div>)}</dl>
+      <div className="ab-days" role="img" aria-label={`Views a day: ${days.filter((d) => d.views).map((d) => `${d.day} ${d.views}`).join(", ")}`}>{days.map((d) => <i key={d.day} title={`${new Date(d.day).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}: ${N(d.views)} views, ${N(d.reads)} read it`} style={{ height: `${Math.max(d.views ? 6 : 2, (d.views / top) * 100)}%` }} />)}</div>
+      <p className="hint">A view is someone opening an article. “Read it” means they stayed 30 seconds or more.</p></section>
   );
 }

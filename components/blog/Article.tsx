@@ -1,25 +1,27 @@
 import { Fragment, type ReactNode } from "react";
 import { parse, type Block } from "@/components/revi/mdParse";
+import { media, pictureUrl, pieces, type Piece } from "@/lib/blogText";
 import { slug } from "@/lib/util";
 
-// An article's text, written in light Markdown (## heading, lists, tables, **bold**, [link](https://…)), as real page
-// headings and links. Built as React elements: the text is never inserted as HTML.
-const TOKEN = /\[([^\]\n]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)|\*\*([^*\n]+)\*\*|\*([^*\s][^*\n]*)\*|`([^`\n]+)`/g;
-export function Inline({ text }: { text: string }) {
-  const out: ReactNode[] = []; let at = 0;
-  for (const m of text.matchAll(TOKEN)) {
-    if (m.index > at) out.push(text.slice(at, m.index));
-    const own = m[2]?.startsWith("/") && !m[2].startsWith("//");
-    out.push(m[1] ? <a key={m.index} href={m[2]} {...(own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{m[1]}</a>
-      : m[3] ? <strong key={m.index}><Inline text={m[3]} /></strong> : m[4] ? <em key={m.index}>{m[4]}</em> : <code key={m.index}>{m[5]}</code>);
-    at = m.index + m[0].length;
-  }
-  out.push(text.slice(at)); return <>{out}</>;
-}
+// An article's text, written in light Markdown (## heading, lists, tables, **bold**, [link](https://…), a picture or a
+// YouTube address on its own line), as real page headings and links. Built as React elements: the text is never inserted as HTML.
+const draw1 = (p: Piece, k: number): ReactNode => {
+  if (typeof p === "string") return p;
+  if (p.t === "code") return <code key={k}>{p.text}</code>;
+  const kids = p.kids.map(draw1); if (p.t !== "a") return p.t === "strong" ? <strong key={k}>{kids}</strong> : <em key={k}>{kids}</em>;
+  const own = p.href.startsWith("/") && !p.href.startsWith("//");
+  return <a key={k} href={p.href} {...(own ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{kids}</a>;
+};
+export const Inline = ({ text }: { text: string }) => <>{pieces(text.replace(/^\u2060/, "")).map(draw1)}</>;
+/** a heading's words without its marks, for its address and the contents list */
+export const bare = (text: string): string => { const f = (p: Piece): string => (typeof p === "string" ? p : p.t === "code" ? p.text : p.kids.map(f).join("")); return pieces(text).map(f).join(""); };
 const Lines = ({ lines }: { lines: string[] }) => <>{lines.map((x, k) => <Fragment key={k}>{k > 0 && <br />}<Inline text={x} /></Fragment>)}</>;
 function draw(b: Block, k: number): ReactNode {
+  const m = media(b);
+  if (m?.t === "pic") return <figure key={k}><img src={pictureUrl(m.src)} alt={m.alt} loading="lazy" />{m.caption && <figcaption>{m.caption}</figcaption>}</figure>;
+  if (m) return <div key={k} className="bl-video"><iframe src={`https://www.youtube-nocookie.com/embed/${m.id}`} title="YouTube video" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen /></div>;
   switch (b.t) {
-    case "h": return <h2 key={k} id={slug(b.text)}><Inline text={b.text} /></h2>;
+    case "h": { const H = (b.level || 2) > 2 ? "h3" : "h2"; return <H key={k} id={slug(bare(b.text))}><Inline text={b.text} /></H>; }
     case "p": return <p key={k}><Lines lines={b.lines} /></p>;
     case "hr": return <hr key={k} />;
     case "quote": return <blockquote key={k}><Lines lines={b.lines} /></blockquote>;
@@ -31,3 +33,5 @@ function draw(b: Block, k: number): ReactNode {
   }
 }
 export default function Article({ text }: { text: string }) { return <div className="bl-text">{parse(text).map(draw)}</div>; }
+/** The article's main headings, for "On this page". */
+export const headings = (text: string) => parse(text).flatMap((b) => (b.t === "h" && (b.level || 2) === 2 ? [bare(b.text)] : []));
