@@ -22,6 +22,7 @@ test("the same question in other words, or badly scanned, is found; the clean co
 test("a different question is not a repeat", () => {
   assert.equal(run("यूनाइटेड किंगडम की राजधानी क्या है?", "बिहार का सबसे बड़ा जिला कौन है?"), 0); // Hindi is compared by its words
   assert.equal(run("Explain the advantages of database systems.", "Explain the disadvantages of database systems."), 0);
+  assert.equal(run("Name any three human factors influencing the location of industry.", "Name any three physical factors influencing the location of industry."), 0);
   assert.equal(run("Which of these is an insulator?", "Which of these is not an insulator?"), 0);
   assert.equal(run("Find the roots of the quadratic polynomial x² − 15.", "Find the roots of the quadratic polynomial x² − 3."), 0);
   assert.equal(run("Which of the following is not correctly matched?", "Which one of the following is not correctly matched?"), 0);

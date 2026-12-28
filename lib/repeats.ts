@@ -48,7 +48,7 @@ const FORM = /roll\s*(code|no)|reg(istration)?\.?\s*no|signature|full\s+marks|pa
 const ASKS = /\?|:\s*$|\.{4,}|_{3,}|…|\b(what|which|who|whom|whose|when|where|why|how|define|explain|describe|discuss|state|write|find|prove|show|solve|draw|name|list|give|calculate|evaluate|compare|differentiate|distinguish|derive|obtain|determine|compute|mention|identify|illustrate|examine|analy[sz]e|elaborate|enumerate|justify|verify|construct|design|outline|comment|critically|short\s+notes?|convert|express|simplify|sketch|suggest|classify|examine|translate|summari[sz]e|assertion|integrate|differentiate|balance|label|do\s+you)\b|क्या|कौन|किस|कहाँ|कब|क्यों|कैसे|कितन|लिखिए|लिखें|कीजिए|करें|दीजिए|बताइए|बताएँ|बताओ|समझाइए|लिखो|करो|कथन|ज्ञात|खींचिए|सिद्ध|दर्शाइए/i;
 
 // what goes before a set of questions, or a "read the passage" with nothing of its own to ask
-const SHELL = /\bquestions?\s*(numbers?|nos?\.?)\s*\d+|\b(any\s+sort\s+of\s+mistake|codes?\s+given\s+below|select(ing)?\s+the\s+(correct|appropriate)\s+(answer|option))|उत्तर\s*पत्र|प्रश्न\s*(संख्या|सं\.?|क्रमांक)\s*\d+|प्रश्न-?\s*पुस्तिका|अनुक्रमांक|^(consider|read|study|observe|match|look\s+at|based\s+on)\s+(the\s+)?(following|given|above|column|list|passage)(\s+\S+){0,9}$|^(निम्नलिखित|दिए\s+गए|नीचे)(\s+\S+){0,4}\s+(पर\s+विचार|को\s+(पढ़|पढ))|outline\s+map|रेखा-?\s*मानचित्र|\b(in|from)\s+(the|this)\s+(above\s+|given\s+)?(passage|extract|poem|lines)|गद्यांश|काव्यांश|\b(following|given\s+below)\b[^?]{0,50}:\s*$|^[^?]*\b(any\s+\w+|terms?)?\s*(of\s+)?the\s+following\s*(terms?|questions?)?[\s.:]*$|(निम्नलिखित|नीचे)[^?]{0,70}:\s*$|^(two\s+statements|read\s+the\s+(following|given))|^given\s+below\s+are\s+two\s+statements[^:]*[.:]?$|above\s+passage|\bcolumns?\s*[-–]?\s*(I|A)\b/i;
+const SHELL = /\bquestions?\s*(numbers?|nos?\.?)\s*\d+|\b(any\s+sort\s+of\s+mistake|codes?\s+given\s+below|select(ing)?\s+the\s+(correct|appropriate)\s+(answer|option))|उत्तर\s*पत्र|प्रश्न\s*(संख्या|सं\.?|क्रमांक)\s*\d+|प्रश्न-?\s*पुस्तिका|अनुक्रमांक|^(consider|read|study|observe|match|look\s+at|based\s+on)\s+(the\s+)?(following|given|above|column|list|passage)(\s+\S+){0,9}$|^(निम्नलिखित|दिए\s+गए|नीचे)(\s+\S+){0,4}\s+(पर\s+विचार|को\s+(पढ़|पढ))|outline\s+map|रेखा-?\s*मानचित्र|\b(in|from)\s+(the|this)\s+(above\s+|given\s+)?(passage|extract|poem|lines)|गद्यांश|काव्यांश|\b(following|given\s+below)\b[^?]{0,50}:\s*$|^[^?]*\b(any\s+\w+|terms?)?\s*(of\s+)?the\s+following\s*(terms?|questions?)?[\s.:]*$|(निम्नलिखित|नीचे)[^?]{0,70}:\s*$|^(two\s+statements|read\s+the\s+(following|given))|^given\s+below\s+are\s+two\s+statements[^:]*[.:]?$|above\s+passage|\b(these\s+lines|this\s+extract|form\s+of\s+the\s+words)\b|इस\s+पृष्ठ|कॉलम|प्रत्येक\s+का|^(write|explain|define|describe|discuss|give|state)\b.*\b(in|of|the|and|for|by|with|any)$|\bcolumns?\s*[-–]?\s*(I|A)\b/i;
 /** The question in one language, when it reads like a question a person can follow; "" when the scan spoilt it. */
 export function readable(text: string, v: Vocab): string {
   const t = text.trim(); if (t.length < 12 || FORM.test(t) || SHELL.test(t) || isInstruction(t) || !ASKS.test(t)) return "";
@@ -86,7 +86,7 @@ const FRAME = new Set(["not", "following", "correct", "correctly", "incorrect", 
 // a word that turns the question round: both must have it, or neither
 const TURNS = [/\b(not|never|incorrect|false|except)\b|नहीं|असत्य|गलत/i, /\b(minimum|least|lowest|smallest|decreases?|disadvantages?|demerits?)\b|न्यूनतम|सबसे\s+(कम|छोटा)|हानि/i, /\b(maximum|most|highest|largest|increases?|advantages?|merits?)\b|अधिकतम|सबसे\s+(अधिक|बड़ा)|लाभ/i];
 const turn = (s: string) => TURNS.map((r) => (r.test(s) ? 1 : 0)).join("");
-type Side = { u: number; text: string; ok: boolean; w: string[]; nums: string[]; not: string; total: number };
+type Side = { u: number; text: string; ok: boolean; w: string[]; run: string; nums: string[]; not: string; total: number };
 const tri = (w: string) => { const p = ` ${w} `, s = new Set<string>(); for (let i = 0; i < p.length - 2; i++) s.add(p.slice(i, i + 3)); return s; };
 const near = (a: string, b: string) => { const x = tri(a), y = tri(b); let c = 0; for (const t of x) if (y.has(t)) c++; return (2 * c) / (x.size + y.size); };
 
@@ -99,9 +99,10 @@ export function sameQuestion(a: Side, b: Side, v: Vocab, weight: (w: string) => 
   const bs = new Set(b.w), as = new Set(a.w); let sum = 0;
   // a word the scan spelt wrong (unknown elsewhere) may stand for a near one; "advantages" and "disadvantages", both real words, may not
   const best = (w: string, set: Set<string>, list: string[]) => { if (set.has(w)) return 1; const odd = (v.df.get(w) || 0) < 4; let m = 0; for (const x of list) if (odd || (v.df.get(x) || 0) < 4) { const d = near(w, x); if (d > m) m = d; } return m >= 0.6 ? m : 0; };
-  for (const w of a.w) sum += weight(w) * best(w, bs, b.w);
-  for (const w of b.w) sum += weight(w) * best(w, as, a.w);
-  return sum / (a.total + b.total) >= 0.75;
+  const top = Math.max(...a.w.map(weight), ...b.w.map(weight)); let oddA = false, oddB = false; // a telling word on each side that the other lacks
+  for (const w of a.w) { const m = best(w, bs, b.w); sum += weight(w) * m; if (!m && weight(w) > top * 0.55 && !b.run.includes(w)) oddA = true; }
+  for (const w of b.w) { const m = best(w, as, a.w); sum += weight(w) * m; if (!m && weight(w) > top * 0.55 && !a.run.includes(w)) oddB = true; }
+  return !(oddA && oddB) && sum / (a.total + b.total) >= 0.75;
 }
 
 /** The questions asked in two or more years. years[i] is the year of paper i. Most years first, then the newest. */
@@ -111,7 +112,7 @@ export function comeBack(us: Unit[], years: number[], v: Vocab): Again[] {
   const sides: Side[] = [];
   us.forEach((x, u) => { for (const text of split(x.text)) {
     const w = [...new Set(words(text))]; if (w.length < 2 || !w.some(rare)) continue;
-    sides.push({ u, text, ok: !!readable(x.mcq ? `${text} :` : text, v), w, nums: numbers(text), not: turn(text), total: w.reduce((s, y) => s + weight(y), 0) });
+    sides.push({ u, text, ok: !!readable(x.mcq ? `${text} :` : text, v), w, run: words(text).join(""), nums: numbers(text), not: turn(text), total: w.reduce((s, y) => s + weight(y), 0) });
   } });
   // only questions sharing one of their rarer words are compared
   const by = new Map<string, number[]>();
