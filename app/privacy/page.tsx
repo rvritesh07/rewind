@@ -17,6 +17,7 @@ export default function Privacy() {
           ["Papers you download", "To count your free downloads each day."],
           ["Paper requests", "What you asked for, so we can find it."],
           ["Blog comments", "What you write under an article, shown with your first name and photo. An AI service (Groq or Cloudflare) checks it for abuse first. You can delete it any time."],
+          ["Blog claps and views", "How many claps you gave an article, kept with your account, or with a random number in your browser if you aren't signed in. How often an article is opened, read and shared is only counted: not who did it."],
           ["Instagram messages", "If you message, comment to or mention @rewindpyq: what you wrote and your Instagram ID or username, so we can reply. An AI service (Groq or Cloudflare) reads what you wrote to write the reply."],
           ["Notifications", "Only if you allow them — to tell you when your paper is live."],
         ]} />

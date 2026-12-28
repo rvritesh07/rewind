@@ -1,13 +1,13 @@
 // The shape of one of Revi's answers: light Markdown (bold, lists, tables, a heading line), maths as LaTeX and
 // fenced blocks (mermaid for a diagram). Kept apart from the typesetting (Md.tsx) so it can be tested on its own.
 export type Block =
-  | { t: "p"; lines: string[] } | { t: "h"; text: string } | { t: "math"; s: string } | { t: "hr" }
+  | { t: "p"; lines: string[] } | { t: "h"; text: string; level?: number } | { t: "math"; s: string } | { t: "hr" }
   | { t: "list"; ordered: boolean; start: number; items: { text: string[]; sub: Block[] }[] } | { t: "table"; head: string[]; rows: string[][] } | { t: "quote"; lines: string[] }
   | { t: "code"; lang: string; code: string; done: boolean };
 
 const LI = /^(\s*)([-*•]|\d{1,3}[.)])\s+(.*)$/;
 const FENCE = "`".repeat(3);
-const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+const cells = (l: string) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim());
 
 export function parse(src: string): Block[] {
   const lines = src.replace(/\r\n?/g, "\n").split("\n"); const out: Block[] = [];
@@ -50,7 +50,7 @@ export function parse(src: string): Block[] {
       out.push({ t: "code", lang, code: body.join("\n").trim(), done }); continue;
     }
     if (/^(-{3,}|\*{3,}|_{3,})$/.test(tr)) { out.push({ t: "hr" }); i++; continue; }
-    const h = tr.match(/^#{1,6}\s+(.*)$/); if (h) { out.push({ t: "h", text: h[1].replace(/\s*#+$/, "") }); i++; continue; }
+    const h = tr.match(/^(#{1,6})\s+(.*)$/); if (h) { out.push({ t: "h", text: h[2].replace(/\s*#+$/, ""), level: h[1].length }); i++; continue; }
     if (tr.startsWith("|") && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
       const head = cells(tr); i += 2; const rows: string[][] = [];
       while (i < lines.length && lines[i].trim().startsWith("|")) rows.push(cells(lines[i++]));

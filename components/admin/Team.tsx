@@ -7,15 +7,16 @@ import { client } from "@/lib/authClient";
 import { fmtDate } from "./shared";
 
 type Member = { email: string; role: Role; created_at: string };
-type Role = "admin" | "uploader" | "reviewer";
+type Role = "admin" | "uploader" | "reviewer" | "writer";
 type Log = { id: number; at: string; email: string | null; role: string | null; action: string; what: string | null; ref: string | null };
 
 export const ROLES: Record<Role, { name: string; can: string }> = {
   admin: { name: "Admin", can: "Everything except managing the team" },
   uploader: { name: "Uploader", can: "Upload papers, Inbox and requests — can't delete or change site structure" },
   reviewer: { name: "Reviewer", can: "Inbox and requests only — approve or reject papers" },
+  writer: { name: "Writer", can: "Blog only: write their own articles and send them to you. You put them out" },
 };
-const ROLE_NAME: Record<string, string> = { owner: "Owner", admin: "Admin", uploader: "Uploader", reviewer: "Reviewer" };
+const ROLE_NAME: Record<string, string> = { owner: "Owner", admin: "Admin", uploader: "Uploader", reviewer: "Reviewer", writer: "Writer" };
 
 export default function Team({ role, myEmail }: { role: string; myEmail: string }) {
   const sb = client;

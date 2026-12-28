@@ -4,7 +4,7 @@ import { d1All, d1Run } from "@/lib/d1";
 
 // Team roles, kept on Cloudflare D1: the owner is in `admins`; everyone else is in `team` by email and gets their
 // role once that email has signed in (confirmed). Who a request comes from = Rewind's own sign-in token (lib/auth).
-export type Role = "owner" | "admin" | "uploader" | "reviewer";
+export type Role = "owner" | "admin" | "uploader" | "reviewer" | "writer"; // a writer only reaches the blog: isPaperTeam is false for them
 type Person = { id: string; email: string | null; confirmed: boolean };
 
 /** The signed-in person behind a request (from their sign-in token). */
@@ -33,6 +33,8 @@ async function roleLookup(p: Person): Promise<Role | null> {
   return p.confirmed && r[0]?.role ? (r[0].role as Role) : null;
 }
 export const roleOfId = async (id: string | null | undefined) => (id ? roleOf(await personById(id)) : null);
+/** Anyone on the team who works with papers (everyone but writers). */
+export const isPaperTeam = (r: string | null | undefined) => !!r && r !== "writer";
 export const isFullRole = (r: string | null | undefined) => r === "owner" || r === "admin";
 
 /** One line in the team's activity log — only for team members, like before. */

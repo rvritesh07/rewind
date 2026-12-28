@@ -3,7 +3,7 @@ import { mailUser } from "@/lib/mail";
 import { uploadReceived } from "@/lib/emailTemplates";
 import { claimsOf } from "@/lib/auth";
 import { rateHit } from "@/lib/limits";
-import { roleOf } from "@/lib/roles";
+import { isPaperTeam, roleOf } from "@/lib/roles";
 import { addNotice } from "@/lib/pushServer";
 import { NextResponse } from "next/server";
 import { after } from "next/server";
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
   if (!token) return err(401, "Please sign in to upload.");
   const c = await claimsOf(req); const u = c ? { user: { id: c.sub } } : null;
   if (!u?.user || !c) return err(401, "Please sign in again.");
-  const role = await roleOf({ id: c.sub, email: c.email, confirmed: !!c.ec }); const isAdmin = !!role; // the whole team uploads like admins (no daily limit, keeps the original)
+  const role = await roleOf({ id: c.sub, email: c.email, confirmed: !!c.ec }); const isAdmin = isPaperTeam(role); // the whole team uploads like admins (no daily limit, keeps the original)
   const sb = coreClient(u.user.id);
 
   const body = await req.json().catch(() => null) as { lines?: Line[]; images?: Array<{ mime?: string; data?: string }>; pages?: number; fileName?: string; filePath?: string; fileSize?: number; bodyId?: string; bodyName?: string; year?: number; course?: string; subject?: string } | null;
