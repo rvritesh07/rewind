@@ -10,7 +10,7 @@ test("an article is checked before it can go live; a draft may be unfinished; it
   assert.equal((cleanPost({ ...good, title: "A new title for it" }, p) as Post).slug, p.slug);
   for (const [x, why] of [[{ body: "short" }, /300 words/], [{ image: "" }, /picture/], [{ image: "https://evil.example/x.jpg" }, /can't be used/], [{ image: "r2/papers/secret.pdf" }, /can't be used/], [{ topic: "Other" }, /topic/], [{ author: " " }, /who wrote/], [{ publish_at: "soon" }, /day/], [{ title: "परीक्षा की तैयारी" }, /address/]] as const) assert.match(cleanPost({ ...good, ...x }) as string, why);
   assert.equal((cleanPost({ ...good, body: "", image: "", status: "draft" }) as Post).status, "draft");
-  assert.equal(postImage("r2/notify/3f1c2a9e-1b2c-4d5e-8f90-a1b2c3d4e5f6.jpg"), "/api/push/image?p=r2%2Fnotify%2F3f1c2a9e-1b2c-4d5e-8f90-a1b2c3d4e5f6.jpg");
+  assert.equal(postImage("r2/notify/3f1c2a9e-1b2c-4d5e-8f90-a1b2c3d4e5f6.jpg"), "/pic/3f1c2a9e-1b2c-4d5e-8f90-a1b2c3d4e5f6.jpg");
 });
 
 test("students see an article only once its time has come, and never a draft or a deleted one", async () => {

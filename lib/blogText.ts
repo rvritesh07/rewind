@@ -23,8 +23,9 @@ export function pieces(text: string): Piece[] {
 
 // ---- a picture or a YouTube video: a line of its own
 export const PICTURE = /^(\/blog\/[a-z0-9-]+\.jpg|r2\/notify\/[0-9a-f-]{36}\.jpg)$/;
-/** The picture's address: one that ships with the site (/blog/…), or one a writer uploaded (stored like a notification's). */
-export const pictureUrl = (p: string) => (p.startsWith("/blog/") ? p : `/api/push/image?p=${encodeURIComponent(p)}`);
+/** The picture's address: one that ships with the site (/blog/…), or one a writer uploaded (stored like a notification's).
+ *  Not under /api/, which robots.txt closes: X, LinkedIn and others wouldn't fetch it for a shared link's preview. */
+export const pictureUrl = (p: string) => (p.startsWith("/blog/") ? p : p.replace("r2/notify/", "/pic/"));
 export const youtubeId = (s: string) => s.trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})(?:[?&#/]\S*)?$/i)?.[1] || null;
 export type Media = { t: "pic"; src: string; alt: string; caption: string } | { t: "video"; id: string };
 export function media(b: Block): Media | null {

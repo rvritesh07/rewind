@@ -1,0 +1,46 @@
+name: Articles read aloud
+# Records new and changed blog articles for the Listen button (scripts/voice.ts) with Kokoro, a free open voice that runs
+# right here. Every hour; most runs find nothing and stop after the first step.
+on:
+  schedule: [{ cron: "37 * * * *" }]
+  workflow_dispatch: {}
+  push: { branches: [preview], paths: [scripts/voice.ts, scripts/voice.py, lib/blogSay.ts, .github/workflows/voice.yml] }
+concurrency: { group: voice, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { DATA_SYNC_KEY: "${{ secrets.DATA_SYNC_KEY }}" }
+    steps:
+      - name: Anything to record?
+        id: any
+        run: |
+          n=$(curl -sS -X POST https://rewind-data.rkritesh2580.workers.dev/q -H "content-type: application/json" -H "x-sync-key: $(echo -n "$DATA_SYNC_KEY" | tr -d '[:space:]')" -H "x-from: gh-voice" \
+            -d "{\"stmts\":[{\"sql\":\"SELECT COUNT(*) n FROM posts LEFT JOIN post_voice v ON v.slug = posts.slug WHERE posts.status = 'on' AND (v.slug IS NULL OR v.at < posts.updated_at)\"}]}" | jq -r '.results[0][0].n // "ask"')
+          echo "to record: $n"; echo "n=$n" >> "$GITHUB_OUTPUT"
+      - if: steps.any.outputs.n != '0'
+        uses: actions/checkout@v5
+      - if: steps.any.outputs.n != '0'
+        uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - if: steps.any.outputs.n != '0'
+        uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - if: steps.any.outputs.n != '0'
+        uses: actions/cache@v5
+        with: { path: ~/.cache/huggingface, key: kokoro-82m-1 }
+      - if: steps.any.outputs.n != '0'
+        run: |
+          npm ci
+          pip install -q "kokoro==0.9.4" "misaki[en]==0.9.4" soundfile "torch==2.8.0" --extra-index-url https://download.pytorch.org/whl/cpu
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - if: steps.any.outputs.n != '0'
+        run: |
+          set -o pipefail
+          node --conditions=react-server --import tsx scripts/voice.ts 2>&1 | tee /tmp/log.txt
+      - name: Report to the voice-out branch
+        if: always() && steps.any.outputs.n != '0'
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan voice-out && git rm -rqf . && cp /tmp/log.txt log.txt && git add log.txt && git commit -qm report && git push -qf origin voice-out
