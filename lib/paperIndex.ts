@@ -3,11 +3,10 @@ import "server-only";
 // The copy (one row per paper, ~60 bytes) is read again only when the catalog changes (same "stamp" as the finder's
 // catalog), so a busy day of searching and browsing costs a few thousand reads instead of hundreds of thousands.
 // Names come from the catalog the site already caches. If the copy can't be had, callers read D1 directly.
-import type MiniSearch from "minisearch";
 import type { Facet, Filters, Paper } from "./types";
 import { d1Batch } from "./d1";
 import { r2Get, r2Put } from "./r2";
-import { capPerList, closest, findGroups, groups, makeIndex, oneSitting, type Group } from "./paperSearch";
+import { capPerList, find, groups, makeIndex, oneSitting, type Group, type Index as Words } from "./paperSearch";
 
 import { facetsFrom, STEP, type Names, type Packed } from "./catalogFromIndex";
 type Fetch = <T>(fn: string, args?: Record<string, unknown>, ms?: number) => Promise<T | undefined>;
@@ -75,30 +74,30 @@ export async function cachedIndex(fromD1: Fetch, stamp: string): Promise<Index> 
 
 // built once per server instance and stamp: the lookups, and the word index only when words are searched (building it
 // took most of a first visit's time on a fresh server, and lists picked in the finder never use it)
-type Memo = { key: string; gs: Group[]; ix: MiniSearch<Group> | null; groups: Map<string, Group>; bySub: Map<string, Group> };
+type Memo = { key: string; gs: Group[]; ix: Words | null; bySub: Map<string, Group> };
 let memo: Memo | null = null;
 function prepared(key: string, facets: () => Facet[], extra: Record<string, string>) {
   if (memo?.key !== key) {
     const gs = groups(facets(), extra);
-    memo = { key, gs, ix: null, groups: new Map(gs.map((g) => [g.id, g])), bySub: new Map(gs.map((g) => [g.subject_id, g])) };
+    memo = { key, gs, ix: null, bySub: new Map(gs.map((g) => [g.subject_id, g])) };
   }
   const m = memo;
-  return { ...m, get ms() { return (m.ix ??= makeIndex(m.gs)); } };
+  return { ...m, get words() { return (m.ix ??= makeIndex(m.gs)); } };
 }
 
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // byte order, as D1 sorts
 /** One page of papers for the filters / words, in the order the D1 search gave: best fit first, then newest. */
 export function listPapers(key: string, facets: () => Facet[], data: { index: Packed; extra: Record<string, string> }, f: Filters, page: number, perPage: number) {
-  const pr = prepared(key, facets, data.extra); const { groups: all, bySub } = pr; const P = data.index;
-  const hits = f.q ? findGroups(pr.ms, all, f.q) : null; // the word index is built only here, when words were typed
-  const score = hits && new Map(hits.map((h) => [h.g.id, h.score]));
-  const year = f.year || hits?.[0]?.year;
+  const pr = prepared(key, facets, data.extra); const { bySub } = pr; const P = data.index;
+  const got = f.q ? find(pr.words, f.q) : null; // the word index is built only here, when words were typed
+  const score = got && new Map(got.hits.map((h) => [h.g.id, h.score]));
+  const [from, to] = f.year ? [f.year, f.year] : got?.years || [0, 9999], year = from === to;
   const out: { p: Paper; s: number }[] = [];
   for (let i = 0; i < P.ids.length; i++) {
     const o = i * STEP; const g0 = bySub.get(P.subs[P.rows[o]]); if (!g0) continue; // subject, class or board switched off
     const yr = P.rows[o + 1], variant = P.vars[P.rows[o + 2]];
     if ((f.category && g0.category_id !== f.category) || (f.body && g0.body_id !== f.body) || (f.program && g0.program_id !== f.program)
-      || (f.subject && g0.subject_id !== f.subject) || (f.session && variant !== f.session) || (year && yr !== year)) continue;
+      || (f.subject && g0.subject_id !== f.subject) || (f.session && variant !== f.session) || yr < from || yr > to) continue;
     const s = score ? score.get(`${g0.subject_id}|${variant}`) : 0; if (s === undefined) continue;
     const flags = P.rows[o + 5];
     out.push({ s: s || 0, p: {
@@ -113,11 +112,5 @@ export function listPapers(key: string, facets: () => Facet[], data: { index: Pa
   const cards = oneSitting(out);
   const shown = f.q && !year ? capPerList(cards, 4) : cards; // 4: two full rows on phones, one row on wider screens
   const items = shown.slice((page - 1) * perPage, page * perPage).map((x) => x.p);
-  return { items, hasMore: shown.length > page * perPage, total: out.length };
-}
-
-/** For a search that found nothing: the closest lists (any of the words, more typos allowed). */
-export function closestLists(key: string, facets: () => Facet[], data: { index: Packed; extra: Record<string, string> }, q: string) {
-  const { ms, groups: all } = prepared(key, facets, data.extra);
-  return closest(ms, all, q);
+  return { items, hasMore: shown.length > page * perPage, total: out.length, missed: got?.missed || [], fixed: got?.fixed || [] };
 }

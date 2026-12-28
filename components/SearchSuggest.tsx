@@ -1,7 +1,7 @@
 "use client";
 // Suggestions while typing in a search box, straight from the catalog the finder already loads: "jac 10 maths" →
 // "JAC · Class 10 · Mathematics" (and the year if one was typed). Picking one opens that exact list of papers; Enter
-// without picking runs the full search, which uses the same MiniSearch index (lib/paperSearch), so the two agree.
+// without picking runs the full search, which uses the same search (lib/paperSearch), so the two agree.
 // Runs on the phone: no database reads, typos forgiven.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,7 +9,7 @@ import { useCatalog } from "@/lib/useCatalog";
 import type { Facet } from "@/lib/types";
 import type { Lang } from "@/lib/i18n";
 import { loc } from "@/lib/util";
-import { findGroups, groups, makeIndex } from "@/lib/paperSearch";
+import { find, groups, inYears, makeIndex } from "@/lib/paperSearch";
 import { listPaths } from "@/lib/listPath";
 
 type Sug = { key: string; label: string; sub: string; href: string; n: number };
@@ -20,14 +20,15 @@ export function useSuggestions(q: string, lang: Lang): Sug[] {
   const typed = useRef(false); if (q.trim()) typed.current = true; // and kept after that
   const facets = useCatalog(undefined, typed.current) as Facet[] | null;
   const paths = useMemo(() => (facets?.length ? listPaths(facets) : null), [facets]);
-  const idx = useMemo(() => { if (!facets?.length || !typed.current) return null; const gs = groups(facets); return { ms: makeIndex(gs), all: new Map(gs.map((g) => [g.id, g])) }; }, [facets, typed.current]); // eslint-disable-line react-hooks/exhaustive-deps
+  const idx = useMemo(() => { if (!facets?.length || !typed.current) return null; return makeIndex(groups(facets)); }, [facets, typed.current]); // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
     if (!idx || !q.trim()) return [];
     // the index has one entry per session; a suggestion is one per board · class · subject
     const m = new Map<string, Sug & { score: number }>();
-    for (const { g, score, year } of findGroups(idx.ms, idx.all, q)) {
+    const { hits, years } = find(idx, q), year = years && years[0] === years[1] ? years[0] : undefined;
+    for (const { g, score } of hits) {
       const k = `${g.body_id}|${g.program_id}|${g.subject_id}`; const cur = m.get(k);
-      const n = year ? g.byYear[year] || 0 : g.n;
+      const n = years ? inYears(g, years) : g.n; if (!n) continue;
       if (cur) { cur.n += n; cur.score = Math.max(cur.score, score); continue; }
       const b = g.body_short || g.body, pr = loc(lang, g.program, g.program_hi);
       m.set(k, { key: k, score, n, label: loc(lang, g.subject, g.subject_hi),

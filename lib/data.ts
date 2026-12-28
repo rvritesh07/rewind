@@ -10,7 +10,7 @@ import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 import { allPages } from "./allPages";
-import { cachedIndex, closestLists, listPapers } from "./paperIndex";
+import { cachedIndex, listPapers } from "./paperIndex";
 import { oneSitting } from "./paperSearch";
 import { facetsFrom } from "./catalogFromIndex";
 import { d1One } from "./d1";
@@ -142,16 +142,6 @@ async function fromIndex(f: Filters, page: number, perPage: number) {
   } catch (e) { console.error("paper index → D1 search:", (e as Error).message); return null; }
 }
 
-/** A search found nothing: the closest lists to offer instead (empty if the cached list can't be had). */
-export async function closestToSearch(q: string) {
-  if (!DATA_API) return [];
-  try {
-    const stamp = await catalogStamp(); if (stamp === "none") return [];
-    const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]); if (!packed) return [];
-    return closestLists(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, q);
-  } catch { return []; }
-}
-
 // "Recently added" (nothing picked or typed): the papers newest to Rewind first. The paper list behind the other
 // lists has no add date, so these come from D1 (an indexed read of one page), kept until the catalog changes.
 const recentPage = (stamp: string, page: number, perPage: number) => unstable_cache(
@@ -167,7 +157,8 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
         hasMore: rows.length > perPage, total: fast.total as number | undefined };
     } catch (e) { console.error("recently added:", (e as Error).message); } // the year-ordered list below still works
   }
-  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined }; }
+  // close matches are logged as "found nothing": Admin → Searches is for the papers students asked for and we don't have
+  if (fast) { if (f.q && page === 1) logSearch(f.q, fast.missed.length ? 0 : Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined, missed: fast.missed, fixed: fast.fixed }; }
   const rows = await searchRows({
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,
