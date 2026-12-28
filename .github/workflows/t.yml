@@ -1,0 +1,11 @@
+name: Try the Bihar Board site
+on: { push: { branches: [bihar-try] } }
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          mkdir r && cd r && for n in bihar-board-class-10-english-113-set-d-2026 deled-1-year-art-integrated-education-f-11-2024 bihar-board-class-12-physics-117-set-c-2026; do curl -sL -m 60 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36" -o /tmp/x.pdf -w "$n %{http_code} %{content_type} %{size_download}\n" https://www.bsebstudy.com/papers/$n.pdf; done | tee log.txt
+          git init -q && git config user.name bot && git config user.email noreply@anthropic.com && git add log.txt && git commit -qm report && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/bihar-out
