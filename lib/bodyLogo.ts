@@ -25,6 +25,7 @@ export const LOGO_NAMES: [string, string[]][] = [
   ["bknmu", ["Bhakta Kavi Narsinh Mehta University"]],
   ["wbjeeb", ["WBJEEB", "West Bengal Joint Entrance Examinations Board"]],
   ["jac", ["JAC", "Jharkhand Academic Council"]],
+  ["upmsp", ["UP Board", "Uttar Pradesh Madhyamik Shiksha Parishad"]],
   ["utkal", ["Utkal University, Bhubaneswar"]],
   ["alagappa", ["Alagappa University, Alagappa Nagar, Karaikudi"]],
   ["nest", ["NEST", "National Entrance Screening Test"]],
