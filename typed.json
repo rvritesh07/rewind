@@ -1,3720 +1,678 @@
 [
 {
 "cls": "Class 10",
-"subject": "English",
-"year": 2012,
-"variant": "Main exam",
-"language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2012/english-paper-2012/454242",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"This paper consists of four Sections: Section - A : Reading : 20 marks, Section - B : Writing : 20 marks, Section - C : Grammar : 15 marks, Section - D : Text-book : 45 marks.",
-"All questions are compulsory.",
-"Figures in the margin indicate full marks.",
-"Candidates are required to give their answers in their own words as far as practicable."
-],
-"sections": [
-{
-"title": "Section - A : Reading (20 Marks)",
-"questions": [
-{
-"n": "1",
-"text": "Read the passage given below and answer the questions that follow:",
-"marks": 8,
-"figures": [
-{
-"src": "10_2012_english-0.webp",
-"w": 581,
-"h": 402
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "When did the author's fingers touch the dry leaves?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "What made the author angry?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "Where do birds build nests?",
-"marks": 2
-},
-{
-"n": "d",
-"text": "Find a word in the passage which means 'Jumping'.",
-"marks": 2
-}
-]
-},
-{
-"n": "2",
-"text": "Read the following passage carefully and answer the questions that follow:",
-"marks": 12,
-"figures": [
-{
-"src": "10_2012_english-1.webp",
-"w": 567,
-"h": 360
-},
-{
-"src": "10_2012_english-2.webp",
-"w": 505,
-"h": 267
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "How is vegetable oil of utmost importance for every household?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "What for is mineral oil used?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "What is the origin of mineral oil?",
-"marks": 2
-},
-{
-"n": "d",
-"text": "Give two uses of mineral oil other than driving various vehicles?",
-"marks": 2
-},
-{
-"n": "e",
-"text": "Find words from the passage which mean the following: (i) Long past (ii) to get less",
-"marks": 2
-},
-{
-"n": "f",
-"text": "Use the following words in your sentences to make their meaning clear: (i) perfumes (ii) lubrication",
-"marks": 2
-}
-]
-}
-],
-"marks": 20
-},
-{
-"title": "Section - B : Writing (20 Marks)",
-"questions": [
-{
-"n": "3",
-"text": "Write a letter to your younger brother scolding him for having neglected his health. (in about 100 words)",
-"marks": 8,
-"alt": {
-"text": "Write an application to your headmistress/headmaster for providing computer learning facility."
-}
-},
-{
-"n": "4",
-"text": "Write a paragraph on any one of the following topics in about 80 words.",
-"marks": 4,
-"parts": [
-{
-"n": "a",
-"text": "Work is worship"
-},
-{
-"n": "b",
-"text": "The season you like most"
-},
-{
-"n": "c",
-"text": "Joy of living in a village"
-}
-]
-},
-{
-"n": "5",
-"text": "Write a paragraph on 'Things I like about my English Teacher.'",
-"marks": 8
-}
-],
-"marks": 20
-},
-{
-"title": "Section - C : Grammar (15 Marks)",
-"questions": [
-{
-"n": "6",
-"text": "Fill in the blanks with the correct forms of the verbs given in the brackets: (lost, going, to climb, broken)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "The tree is easy ................"
-},
-{
-"n": "b",
-"text": "................ abroad is not an easy work."
-},
-{
-"n": "c",
-"text": "A ................ chair is of no use."
-},
-{
-"n": "d",
-"text": "Aruna found her ................ purse."
-}
-]
-},
-{
-"n": "7",
-"text": "Fill in the blanks with suitable sentence connectors given in brackets: (as, than, since)",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "................ I have no money I can't buy a new car."
-},
-{
-"n": "b",
-"text": "Milk is more wholesome ................ bread."
-},
-{
-"n": "c",
-"text": "................ he came late, the teacher sent him home."
-}
-]
-},
-{
-"n": "8",
-"text": "Transform the following sentences as directed in the brackets:",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "She was too busy. (Remove 'too')"
-},
-{
-"n": "b",
-"text": "Think well before you decide. (Into Negative)"
-},
-{
-"n": "c",
-"text": "I know his birth place. (Into Complex)"
-}
-]
-},
-{
-"n": "9",
-"text": "Fill in the blanks with suitable modals given below: (may, will, must, can)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "................ I ask a question?"
-},
-{
-"n": "b",
-"text": "We ................ help the poor."
-},
-{
-"n": "c",
-"text": "................ you tell me, why you are weeping?"
-},
-{
-"n": "d",
-"text": "Who ................ win the race?"
-}
-]
-},
-{
-"n": "10",
-"text": "Change into indirect speech:",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "Amar - Where are you going, Mohit?"
-},
-{
-"n": "b",
-"text": "Mohit - I was going to doctor's house."
-}
-]
-},
-{
-"n": "11",
-"text": "Fill in the blanks with who, how, where:",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "You may go ................ you like."
-},
-{
-"n": "b",
-"text": "I don't know ................ is he?"
-},
-{
-"n": "c",
-"text": "He told me the way ................ he solved the sum."
-}
-]
-}
-],
-"marks": 15
-},
-{
-"title": "Section - D : Text-book, (a) Prose (20 Marks)",
-"questions": [
-{
-"n": "12",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2012_english-3.webp",
-"w": 492,
-"h": 135
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Why did the class roar?",
-"marks": 1
-},
-{
-"n": "b",
-"text": "Why did Anne feel it was time to come up with something original?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "What was the title of the essay Anne was given to write on?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "Why did Anne jump with joy?",
-"marks": 1
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'funny'.",
-"marks": 1
-}
-]
-},
-{
-"n": "13",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2012_english-4.webp",
-"w": 513,
-"h": 222
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "How did Miss Mason behave after reading the letter?",
-"marks": 1
-},
-{
-"n": "b",
-"text": "What did Miss Mason feel about the hurting of anyone's feelings?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "What did she call that happening which occurred 'in thoughtlessness'?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "What advice did she give to the class?",
-"marks": 1
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'removed'.",
-"marks": 1
-}
-]
-},
-{
-"n": "14",
-"text": "\"Paper has more patience than people\". Elucidate.",
-"marks": 6
-},
-{
-"n": "15",
-"text": "In what way was Wanda different from the other children?",
-"marks": 4
-}
-],
-"marks": 20
-},
-{
-"title": "(b) Poetry (10 Marks)",
-"questions": [
-{
-"n": "16",
-"text": "Answer any two of the following questions in about 30-40 words each:",
-"marks": 4,
-"parts": [
-{
-"n": "a",
-"text": "What do the people say about the ending of the world? What is the poet's stand?"
-},
-{
-"n": "b",
-"text": "How does the tiger walk in the cage? How is he?"
-},
-{
-"n": "c",
-"text": "Is Amanda an orphan? Why does she say so?"
-}
-]
-},
-{
-"n": "17",
-"text": "Answer any two of the following questions in about 30-40 words each:",
-"marks": 6,
-"parts": [
-{
-"n": "a",
-"text": "What happens to the house when the trees move out of it?"
-},
-{
-"n": "b",
-"text": "Why did Custard cry for a nice safe cage?"
-},
-{
-"n": "c",
-"text": "How do the animals act about their 'conditions', 'sins', and God?"
-}
-]
-}
-],
-"marks": 10
-},
-{
-"title": "(c) Supplementary Reader (15 Marks)",
-"questions": [
-{
-"n": "18",
-"text": "How did Bholi's teacher play an important role in changing the course of her life?",
-"marks": 8
-},
-{
-"n": "19",
-"text": "How did the author treat Tricki at the surgery?",
-"marks": 4
-},
-{
-"n": "20",
-"text": "Why was Matilda unhappy?",
-"marks": 3
-}
-],
-"note": "Answer the following in about 80 words:",
-"marks": 15
-}
-],
-"time": "3 Hours",
-"maxMarks": 100,
-"lang": "en",
-"meta": {
-"board": "JAC",
-"subject": "English",
-"year": 2012
-}
-},
-"key": "10_2012_english"
-},
-{
-"cls": "Class 10",
-"subject": "Hindi A",
+"subject": "Mathematics",
 "year": 2012,
 "variant": "Main exam",
 "language": "Hindi",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2012/hindi-paper-2012/454241",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [],
-"sections": [
-{
-"title": "खण्ड - क : अपठित गद्यांश (20 अंक)",
-"questions": [
-{
-"n": "1",
-"text": "नीचे दिये गये गद्यांश को ध्यानपूर्वक पढ़कर पूछे गए प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 12,
-"figures": [
-{
-"src": "10_2012_hindi-0.webp",
-"w": 546,
-"h": 979
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "इस गद्यांश का उपयुक्त शीर्षक दीजिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "आपकी दृष्टि में कौन कंडे की आगी में चीज भून रहा है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "बुढ़िया क्या कर रही है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "आग की दहक से बच्चे का चेहरा कैसा लग रहा है?",
-"marks": 1
-},
-{
-"n": "ङ",
-"text": "गाँव की पृष्ठभूमि में कौन, कैसे मस्तक उठाए झूम रहे हैं?",
-"marks": 1
-},
-{
-"n": "च",
-"text": "सूखे हुए नाले में कौन खड़ा है?",
-"marks": 1
-},
-{
-"n": "छ",
-"text": "प्रकृति ने क्रूर मजाक किसके साथ किया है?",
-"marks": 1
-},
-{
-"n": "ज",
-"text": "दस साल के बच्चे का व्यक्तित्व कैसा है?",
-"marks": 1
-},
-{
-"n": "झ",
-"text": "शाश्वत-बुभुक्षा का अर्थ लिखिए।",
-"marks": 1
-},
-{
-"n": "ञ",
-"text": "सड़कों का दृश्य कैसा है?",
-"marks": 1
-},
-{
-"n": "ट",
-"text": "सड़क के दृश्य का वर्णन करें।",
-"marks": 1
-},
-{
-"n": "ठ",
-"text": "भुने हुए चीज की हिस्सेदारी कौन-कौन लेना चाहते हैं?",
-"marks": 1
-}
-]
-},
-{
-"n": "2",
-"text": "निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर उससे संबंधित प्रश्नों के उत्तर दीजिए:",
-"marks": 8,
-"figures": [
-{
-"src": "10_2012_hindi-1.webp",
-"w": 515,
-"h": 690
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "उपर्युक्त गद्यांश के लिए उपयुक्त शीर्षक लिखिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "आस्तिक व्यक्ति का पहला धर्म क्या है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "दीनबंधु की ओट में हम क्या कर रहे हैं?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "हमने क्या सुन रखा है?",
-"marks": 1
-},
-{
-"n": "ङ",
-"text": "धनी लोग ईश्वर के बारे में क्या सोचते हैं?",
-"marks": 1
-},
-{
-"n": "च",
-"text": "ईश्वर के दर्शन कहाँ हो सकते हैं?",
-"marks": 1
-},
-{
-"n": "छ",
-"text": "ईश्वर कहाँ-कहाँ नहीं रहता?",
-"marks": 1
-},
-{
-"n": "ज",
-"text": "दो व्यक्तिवाचक संज्ञाओं को छाँटकर लिखें।",
-"marks": 1
-}
-]
-}
-],
-"marks": 20
-},
-{
-"title": "खण्ड - ख : रचना (15 अंक)",
-"questions": [
-{
-"n": "3",
-"text": "निम्नलिखित विषयों में से किसी एक विषय पर लगभग 200 शब्दों में निबंध लिखें:",
-"marks": 10,
-"parts": [
-{
-"n": "क",
-"text": "राष्ट्रीय एकता: (संकेत बिन्दु - अर्थ और महत्त्व, भारत में विभिन्नता, अनेकता में एकता, राष्ट्रीय एकता के बाधक तत्त्व, समाधान)"
-},
-{
-"n": "ख",
-"text": "समय का महत्त्व: (संकेत बिन्दु - समय और अवसर कभी नहीं ठहरते, समय का सदुपयोग कैसे, दुरुपयोग के परिणाम, सफलता समय की दासी है)"
-},
-{
-"n": "ग",
-"text": "हमारा राज्य झारखंड: (संकेत बिन्दु - परिचय, सीमा, निवासी, साधन, उपसंहार)"
-}
-]
-},
-{
-"n": "4",
-"text": "अपने प्रधानाचार्य को पत्र लिखकर अपना मासिक शुल्क कम कराने की प्रार्थना कीजिए।",
-"marks": 5,
-"alt": {
-"text": "आपके क्षेत्र में कूड़े-कचरों की अधिकता हो गयी है। अतः स्वास्थ्य अधिकारी को उचित माध्यम से सफाई की व्यवस्था करने के लिये पत्र लिखिए।"
-}
-}
-],
-"marks": 15
-},
-{
-"title": "खण्ड - ग : व्यावहारिक व्याकरण (15 अंक)",
-"questions": [
-{
-"n": "5",
-"text": "वाक्य में प्रयुक्त क्रिया पद छाँट कर भेदों के नाम लिखिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "छोटा बच्चा बहुत देर से रो रहा है।"
-},
-{
-"n": "ख",
-"text": "महेन्द्र ने नरेन्द्र से चाय पिलवाई।"
-},
-{
-"n": "ग",
-"text": "बच्चों को खेलने दो।"
-}
-]
-},
-{
-"n": "6",
-"text": "रिक्त स्थानों की पूर्ति अव्यय पदों से कीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "खूब मन लगाकर पढ़ो ............... परीक्षा में प्रथम आ सको।"
-},
-{
-"n": "ख",
-"text": "रमेश अब ............... पढ़ रहा है।"
-},
-{
-"n": "ग",
-"text": "...............! कहाँ से बदबू आ रही है?"
-}
-]
-},
-{
-"n": "7",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "सूर्योदय होने पर उजाला फैल गया। (संयुक्त वाक्य में बदलें)"
-},
-{
-"n": "ख",
-"text": "गाड़ी धीरे-धीरे चल रही है। (क्रिया-विशेषण छाँटकर लिखें)"
-},
-{
-"n": "ग",
-"text": "शाम हुई और तारे निकले। (यह किस प्रकार का वाक्य है)"
-}
-]
-},
-{
-"n": "8",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "सुरेश से दौड़ा नहीं जाता। (कर्तृवाच्य में बदलें)"
-},
-{
-"n": "ख",
-"text": "लड़के से पढ़ा जाता है। (वाक्य किस वाच्य में है?)"
-},
-{
-"n": "ग",
-"text": "सीता चल नहीं सकती। (भाववाच्य)"
-}
-]
-},
-{
-"n": "9",
-"text": "निम्नलिखित के उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "'देशभक्ति' का समास विग्रह करके समास का नाम लिखें।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "'पत्र' के दो भिन्न अर्थ लिखें।",
-"marks": 1
-}
-]
-}
-],
-"marks": 15
-},
-{
-"title": "खण्ड - घ : पाठ्य-पुस्तकें (50 अंक)",
-"questions": [
-{
-"n": "10",
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2012_hindi-2.webp",
-"w": 480,
-"h": 96
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि किस तरह की उज्ज्वल गाथा नहीं सुनना चाहता है?"
-},
-{
-"n": "ख",
-"text": "'स्वप्न देखकर जाग जाने से' कवि का क्या तात्पर्य है?"
-},
-{
-"n": "ग",
-"text": "कवि ने चाँदनी रातों की गाथा को उज्ज्वल क्यों कहा है?"
-}
-],
-"alt": {
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2012_hindi-3.webp",
-"w": 399,
-"h": 142
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।"
-},
-{
-"n": "ख",
-"text": "उद्धव के मन में अनुराग नहीं है, फिर भी गोपियाँ उन्हें बड़भागी क्यों कहती हैं?"
-},
-{
-"n": "ग",
-"text": "उद्धव के व्यवहार की तुलना किस-किस से की गई है?"
-}
-]
-}
-},
-{
-"n": "11",
-"text": "निम्न में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marksText": "3×3=9",
-"parts": [
-{
-"n": "क",
-"text": "लक्ष्मण के स्वभाव की विशेषताएँ लिखें।"
-},
-{
-"n": "ख",
-"text": "कवि ने 'श्री ब्रजदूलह' किसके लिये प्रयुक्त किया है और उन्हें संसार-रूपी मंदिर का दीपक क्यों कहा है?"
-},
-{
-"n": "ग",
-"text": "कवि की आँख फागुन की सुन्दरता से क्यों नहीं हट रही है?"
-},
-{
-"n": "घ",
-"text": "कवि ने कठिन यथार्थ के पूजन की बात क्यों कही है?"
-}
-]
-},
-{
-"n": "12",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marksText": "3×2=6",
-"parts": [
-{
-"n": "क",
-"text": "कवि नागार्जुन के अनुसार फसल क्या है?"
-},
-{
-"n": "ख",
-"text": "अपने किसी मित्र के स्वभाव की विशेषताएँ लिखें।"
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "माँ ने बेटी को क्या सीख दी?"
-},
-{
-"n": "ख",
-"text": "गोपियों द्वारा उद्धव को भाग्यवान कहने में क्या व्यंग्य निहित है?"
-}
-]
-}
-},
-{
-"n": "13",
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2012_hindi-4.webp",
-"w": 483,
-"h": 108
-}
-],
-"parts": [
-{
-"n": "i",
-"text": "किसे सबसे अधिक छायादार, फल फूल भरा कहा गया है और क्यों?",
-"marks": 2
-},
-{
-"n": "ii",
-"text": "मानवीय करुणा की दिव्य चमक लहलहाने वाला किसे कहा गया है और क्यों?",
-"marks": 2
-},
-{
-"n": "iii",
-"text": "'यज्ञ की पवित्र आग की तरह' कहने का क्या आशय है?",
-"marks": 2
-}
-],
-"alt": {
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2012_hindi-5.webp",
-"w": 496,
-"h": 220
-}
-],
-"parts": [
-{
-"n": "i",
-"text": "नवाब साहब ने खीरे का स्वाद किस प्रकार लिया?"
-},
-{
-"n": "ii",
-"text": "नवाब साहब किस कारण गर्व अनुभव कर रहे थे?"
-},
-{
-"n": "iii",
-"text": "इस गद्यांश में किस पर व्यंग्य किया गया है?"
-}
-]
-}
-},
-{
-"n": "14",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marksText": "3×3=9",
-"parts": [
-{
-"n": "क",
-"text": "कैप्टन, मूर्ति का चश्मा क्यों बार-बार बदल देता है? पठित पाठ के आधार पर उत्तर दें।"
-},
-{
-"n": "ख",
-"text": "भगत ने बेटे की मृत्यु पर अपनी भावनाएँ किस प्रकार प्रकट कीं?"
-},
-{
-"n": "ग",
-"text": "फादर कामिल बुल्के के व्यक्तित्व को अपने शब्दों में लिखें।"
-},
-{
-"n": "घ",
-"text": "शहनाई की दुनिया में डुमराँव को क्यों याद किया जाता है?"
-}
-]
-},
-{
-"n": "15",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "बालगोबिन भगत की दिनचर्या लोगों के लिये अचरज का कारण क्यों थी?"
-},
-{
-"n": "ख",
-"text": "हालदार साहब हमेशा चौराहे पर रुकते और नेताजी को क्यों निहारते थे?"
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "किन महत्त्वपूर्ण आवश्यकताओं की पूर्ति के लिये सूई-धागे का आविष्कार हुआ है?"
-},
-{
-"n": "ख",
-"text": "बालगोबिन भगत ने पुत्र-वधू के भाई को पुनर्विवाह का आदेश क्यों दिया?"
-}
-]
-}
-},
-{
-"n": "16",
-"text": "कभी श्वेत तो कभी रंगीन पताकाओं का फहराना किन अलग-अलग अवसरों की ओर संकेत करता है?",
-"alt": {
-"text": "हिरोशिमा की घटना विज्ञान का भयानकतम दुरुपयोग है। आपकी दृष्टि में विज्ञान का दुरुपयोग कहाँ-कहाँ किस तरह से हो रहा है?"
-}
-},
-{
-"n": "17",
-"text": "निम्नलिखित प्रश्नों में से किन्हीं तीन के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "पूजा पाठ करने के बाद बाबूजी क्या करते थे?"
-},
-{
-"n": "ख",
-"text": "प्रकृति ने जल संचय की व्यवस्था किस प्रकार की?"
-},
-{
-"n": "ग",
-"text": "रात्रिकालीन गंतोक के सौन्दर्य का वर्णन अपने शब्दों में करें।"
-},
-{
-"n": "घ",
-"text": "कठोर हृदय वाली दुलारी टुन्नू की मृत्यु पर क्यों विचलित हुई?"
-}
-]
-}
-],
-"marks": 50
-}
-],
-"time": "3 घंटे",
-"maxMarks": 100,
-"lang": "hi",
-"meta": {
-"board": "JAC",
-"subject": "Hindi A",
-"year": 2012
-}
-},
-"key": "10_2012_hindi"
-},
-{
-"cls": "Class 10",
-"subject": "English",
-"year": 2013,
-"variant": "Main exam",
-"language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2013/english-paper-2013/454237",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2012/mathematics-paper-2012/454243",
 "c": {
 "v": 1,
 "by": "ai",
 "instructions": [
-"This paper consists of four Sections: Section - A : Reading : 20 marks, Section - B : Writing : 20 marks, Section - C : Grammar : 15 marks, Section - D : Text-book : 45 marks.",
-"All questions are compulsory.",
-"Figures in the margin indicate full marks.",
-"Candidates are required to give their answers in their own words as far as practicable."
+"सभी प्रश्न अनिवार्य हैं।",
+"इस प्रश्नपत्र में 30 प्रश्न चार खण्डों A, B, C और D में विभाजित हैं। खण्ड A में दस प्रश्न प्रत्येक 1 अंक का, खण्ड B में पाँच प्रश्न प्रत्येक 2 अंकों का, खण्ड C में दस प्रश्न प्रत्येक 3 अंकों का तथा खण्ड D में पाँच प्रश्न प्रत्येक 6 अंकों का है।"
 ],
 "sections": [
 {
-"title": "Section - A : Reading (20 Marks)",
+"title": "Section - A (खण्ड - अ)",
 "questions": [
 {
 "n": "1",
-"text": "Read the passage given carefully and answer the questions that follow:",
-"marks": 8,
-"figures": [
-{
-"src": "10_2013_english-0.webp",
-"w": 509,
-"h": 231
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "What does success depend on?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "How can we keep good health?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "What are the things we should avoid?",
-"marks": 2
-},
-{
-"n": "d",
-"text": "Complete the following:\n(i) Smoking harms the body and ................\n(ii) Remember that your character is a ................",
-"marks": 2
-}
-]
+"text": "अभाज्य गुणनखण्ड विधि द्वारा 96 और 404 का ल० स० ज्ञात कीजिए।"
 },
 {
 "n": "2",
-"text": "Read the following passage carefully and answer the questions that follow:",
-"marks": 12,
+"text": "किसी बहुपद p(x) के लिए y = p(x) का ग्राफ नीचे आकृति में दिया गया है। बहुपद p(x) के शून्यक की संख्या लिखिए।",
 "figures": [
 {
-"src": "10_2013_english-1.webp",
-"w": 534,
-"h": 327
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Which grade has the water of Yamuna received in terms of quality?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "How was the water of Yamuna some fifty years ago?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "Name some water plants which grew in its water.",
-"marks": 2
-},
-{
-"n": "d",
-"text": "What do you mean by Chironomids? Where are they found?",
-"marks": 2
-},
-{
-"n": "e",
-"text": "Complete the following:\n(i) These plants were the main source ................\n(ii) These water species and birds ................",
-"marks": 2
-},
-{
-"n": "f",
-"text": "Use the following words in your own sentences to make their meanings clear: (i) useless (ii) vanished",
-"marks": 2
+"src": "10_2012_mathematics-0.webp",
+"w": 378,
+"h": 235
 }
 ]
-}
-],
-"marks": 20
 },
 {
-"title": "Section - B : Writing (20 Marks)",
-"questions": [
-{
 "n": "3",
-"text": "Write a letter to your younger brother about a picnic you have enjoyed. (in about 100 words)",
-"marks": 8,
-"alt": {
-"text": "Write an application to your headmaster/headmistress of your school to grant you three days leave."
-}
+"text": "जाँच कीजिए कि निम्न समीकरण द्विघात है या नहीं: (x − 3)(2x + 1) = x(x + 5)"
 },
 {
 "n": "4",
-"text": "Write a paragraph on any one of the following topics in about 80 words:",
-"marks": 4,
-"parts": [
-{
-"n": "a",
-"text": "My best friend"
-},
-{
-"n": "b",
-"text": "The happiest day of your life"
-},
-{
-"n": "c",
-"text": "A rainy day"
-}
-]
+"text": "मान निकालिए: sin 23° − cos 67°"
 },
 {
 "n": "5",
-"text": "You visited a historical place. Describe your visit to this place in about 80 words.",
-"marks": 8
-}
-],
-"marks": 20
+"text": "समांतर श्रेणी −5, −1, 3, 7, ..... के लिए प्रथम पद तथा सार्व अंतर लिखिए।"
 },
-{
-"title": "Section - C : Grammar (15 Marks)",
-"questions": [
 {
 "n": "6",
-"text": "Fill in the blanks with the correct form of the non-finite verbs given in brackets: (to meet, lost, waiting, to stop)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "She found her ................ purse."
-},
-{
-"n": "b",
-"text": "The teacher asked the boys ................ talking."
-},
-{
-"n": "c",
-"text": "She kept me ................ for two hours."
-},
-{
-"n": "d",
-"text": "We went to Delhi ................ the minister."
-}
-]
+"text": "14 सेमी त्रिज्या वाले अर्धवृत्त का क्षेत्रफल निकालिए।"
 },
 {
 "n": "7",
-"text": "Fill in the blanks with suitable sentence connectors given in brackets: (until, as, than)",
-"marks": 3,
-"parts": [
+"text": "बताइए कि आकृति में दिए गये त्रिभुजों के युग्म समरूप हैं या नहीं। यदि हैं तो उस समरूपता कसौटी को लिखिए जिसका प्रयोग आपने उत्तर देने में किया है। साथ ही समरूप त्रिभुज के जोड़े को सांकेतिक रूप में व्यक्त कीजिए।",
+"figures": [
 {
-"n": "a",
-"text": "Plants breath ................ animals do."
-},
-{
-"n": "b",
-"text": "He loves me, more ................ you do."
-},
-{
-"n": "c",
-"text": "Don't get off the train ................ it stops."
+"src": "10_2012_mathematics-1.webp",
+"w": 538,
+"h": 168
 }
 ]
 },
 {
 "n": "8",
-"text": "Transform the following sentences as directed in the brackets:",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "The birds are too small to fly. (Remove 'too')"
-},
-{
-"n": "b",
-"text": "Who is not afraid of death? (Into Assertive)"
-},
-{
-"n": "c",
-"text": "He said to me, \"Please open the door.\" (Into Indirect speech)"
-}
-]
+"text": "7 सेमी त्रिज्या वाले एक वृत्त के बिन्दु P पर स्पर्श रेखा PQ केन्द्र O से जाने वाली एक रेखा से बिन्दु Q पर इस प्रकार मिलती है कि OQ = 13 सेमी। PQ की लंबाई लिखिए।"
 },
 {
 "n": "9",
-"text": "Fill in the blanks with suitable modals given below: (could, can, may, must)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "................ you write a letter?"
-},
-{
-"n": "b",
-"text": "Parents ................ look after their children."
-},
-{
-"n": "c",
-"text": "................ I help you?"
-},
-{
-"n": "d",
-"text": "I asked him if I ................ see him."
-}
-]
+"text": "मान लीजिए हम एक पासे को एक बार फेंकते हैं। 4 से बड़ी संख्या प्राप्त होने की प्रायिकता क्या है?"
 },
 {
 "n": "10",
-"text": "Fill in the blanks with the correct form of the verbs given in brackets:",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "My father ................ a new house. (buy)"
-},
-{
-"n": "b",
-"text": "The old lady ................ the Gita when the guests arrived. (read)"
-}
-]
-},
-{
-"n": "11",
-"text": "Fill in the blanks with who, how, when:",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "I know ................ to cook food."
-},
-{
-"n": "b",
-"text": "Tell me ................ the train will come."
-},
-{
-"n": "c",
-"text": "God helps those ................ help themselves."
-}
-]
-}
-],
-"marks": 15
-},
-{
-"title": "Section - D : Text-book, Prose (20 Marks)",
-"questions": [
-{
-"n": "12",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
+"text": "निम्न चित्र किस प्रकार का तोरण है?",
 "figures": [
 {
-"src": "10_2013_english-2.webp",
-"w": 540,
-"h": 224
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "When was tea first drunk in China?"
-},
-{
-"n": "b",
-"text": "When did tea come to Europe?"
-},
-{
-"n": "c",
-"text": "Who managed the Dhekiabari tea garden?"
-},
-{
-"n": "d",
-"text": "How were the tea-pluckers plucking tea leaves?"
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'newly grown'."
-}
-]
-},
-{
-"n": "13",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2013_english-3.webp",
-"w": 576,
-"h": 297
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Why did they stop short and gasp?"
-},
-{
-"n": "b",
-"text": "How did they react to the drawings?"
-},
-{
-"n": "c",
-"text": "Who won the contest meant for boys?"
-},
-{
-"n": "d",
-"text": "Who announced the winners of the contest?"
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'very grand'."
-}
-]
-},
-{
-"n": "14",
-"text": "How did Mandela's 'hunger for freedom' change his life?",
-"marks": 6,
-"alt": {
-"text": "Why does Anne want to keep a diary and what was the name given to her diary?"
-}
-},
-{
-"n": "15",
-"text": "When did Lencho have faith in? What did he do?",
-"marks": 4,
-"alt": {
-"text": "Where is Coorg? What is the main crop of Coorg?"
-}
-}
-],
-"marks": 20
-},
-{
-"title": "Poetry (10 Marks)",
-"questions": [
-{
-"n": "16",
-"text": "Read the extract given below and answer the questions that follow:",
-"marks": 4,
-"figures": [
-{
-"src": "10_2013_english-4.webp",
-"w": 394,
-"h": 83
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Name the poem from where this extract has been taken.",
-"marks": 1
-},
-{
-"n": "b",
-"text": "Who has written these lines?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "What has the boy lost?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "Where did the ball go?",
-"marks": 1
-}
-]
-},
-{
-"n": "17",
-"text": "Answer any two of the following questions in about 30-40 words each:",
-"marks": 6,
-"parts": [
-{
-"n": "a",
-"text": "Where did Belinda live? Who else lived with her?"
-},
-{
-"n": "b",
-"text": "What does the poet compare the branches of the trees to?"
-},
-{
-"n": "c",
-"text": "What does the girl yearn for? What does this poem tell you about Amanda?"
+"src": "10_2012_mathematics-2.webp",
+"w": 301,
+"h": 191
 }
 ]
 }
 ],
+"note": "प्रश्न संख्या 1 से 10 तक प्रत्येक 1 अंक का है।",
+"marksText": "1×10=10",
 "marks": 10
 },
 {
-"title": "Supplementary Reader (15 Marks)",
+"title": "Section - B (खण्ड - ब)",
 "questions": [
 {
-"n": "18",
-"text": "Give a character sketch of Horace Danby.",
-"marks": 8,
+"n": "11",
+"text": "विभाजन एल्गोरिथ्म का प्रयोग करके, बहुपद p(x) = x⁴ − 3x² + 4x + 5 को बहुपद g(x) = x² + 1 − x से भाग दीजिए तथा भागफल एवं शेषफल ज्ञात कीजिए।"
+},
+{
+"n": "12",
+"text": "मान निकालिए: (sin 30° + tan 45° − cosec 60°)/(sec 30° + cos 60° + cot 45°)"
+},
+{
+"n": "13",
+"text": "बिन्दुओं A(a, b) तथा B(−a, −b) के बीच की दूरी ज्ञात कीजिए।"
+},
+{
+"n": "14",
+"text": "मान लीजिए ΔABC ~ ΔDEF है और इनके क्षेत्रफल क्रमशः 64 सेमी² तथा 121 सेमी² हैं। यदि BC = 11.2 सेमी है, तो EF ज्ञात कीजिए।"
+},
+{
+"n": "15",
+"text": "एक पेटी में 90 डिस्क हैं, जिन पर 1 से 90 तक संख्याएँ अंकित हैं। यदि इस पेटी में से एक डिस्क यादृच्छया निकाली जाती है, तो उसकी प्रायिकता ज्ञात कीजिए कि इस डिस्क पर अंकित होगी (i) दो अंकों की एक संख्या (ii) 5 से विभाज्य एक संख्या।",
 "alt": {
-"text": "What was the cause of Matilda's ruin? How could she have avoided it?"
+"text": "144 बॉलपेनों के एक समूह में 20 बॉलपेन खराब हैं और शेष अच्छे हैं। आप वही पेन खरीदना चाहेंगे जो अच्छा हो, परंतु खराब पेन आप खरीदना नहीं चाहेंगे। दुकानदार इन पेनों में से यादृच्छया एक पेन निकालकर आपको देता है। इसकी क्या प्रायिकता है कि (i) आप वह पेन खरीदेंगे? (ii) आप वह पेन नहीं खरीदेंगे?"
 }
+}
+],
+"note": "प्रश्न संख्या 11 से 15 तक प्रत्येक 2 अंक का है।",
+"marksText": "2×5=10",
+"marks": 10
+},
+{
+"title": "Section - C (खण्ड - स)",
+"questions": [
+{
+"n": "16",
+"text": "यूक्लिड विभाजन प्रमेयिका का प्रयोग करके दर्शाइए कि किसी धनात्मक पूर्णांक का घन 9m, 9m + 1 या 9m + 8 के रूप का होता है।",
+"alt": {
+"text": "सिद्ध कीजिए कि 3 + 2√5 एक अपरिमेय संख्या है।"
+}
+},
+{
+"n": "17",
+"text": "हल करें: 2/x + 3/y = 13, 5/x − 4/y = −2"
+},
+{
+"n": "18",
+"text": "निम्न रैखिक समीकरणों के युग्म संगत हैं या नहीं, जाँच कीजिए। यदि संगत हैं तो ग्राफीय विधि से हल कीजिए:\n2x + y − 6 = 0\n4x − 2y − 4 = 0"
 },
 {
 "n": "19",
-"text": "Why was Mr. Herriot shocked at Tricki's appearance?",
-"marks": 4,
-"alt": {
-"text": "How did Ebright's mother encourage him?"
-}
+"text": "अंकगणितीय श्रेणी के प्रथम 22 पदों का योगफल ज्ञात कीजिए जिसका सार्व अंतर 7 तथा 22 वाँ पद 149 है।"
 },
 {
 "n": "20",
-"text": "Why is Bholi's father worried about her?",
-"marks": 3,
+"text": "सिद्ध कीजिए कि tan θ/(1 − cot θ) + cot θ/(1 − tan θ) = 1 + sec θ cosec θ"
+},
+{
+"n": "21",
+"text": "बिंदु A का निर्देशांक ज्ञात कीजिए जहाँ AB एक वृत्त का व्यास है जिसका केन्द्र (2, −3) है तथा B के निर्देशांक (1, 4) हैं।"
+},
+{
+"n": "22",
+"text": "यदि A(−5, 7), B(−4, −5), C(−1, −6) और D(4, 5) एक चतुर्भुज ABCD के शीर्ष हैं, तो इस चतुर्भुज का क्षेत्रफल ज्ञात कीजिए।"
+},
+{
+"n": "23",
+"text": "आधार 8 सेमी तथा ऊँचाई 4 सेमी के एक समद्विबाहु त्रिभुज की रचना कीजिए और एक अन्य त्रिभुज की रचना कीजिए जिसकी भुजाएँ इस समद्विबाहु त्रिभुज की संगत भुजाओं की 1½ गुनी हों।",
 "alt": {
-"text": "Why was Griffin wandering in the streets?"
+"text": "5 सेमी त्रिज्या वाले वृत्त पर ऐसी दो स्पर्श रेखाएँ खींचिए जो परस्पर 60° के कोण पर झुकी हों।"
+}
+},
+{
+"n": "24",
+"text": "सिद्ध कीजिए कि दो संकेन्द्रीय वृत्तों में बड़े वृत्त की जीवा जो छोटे वृत्त को स्पर्श करती है, स्पर्श बिन्दु पर सम-द्विभाजित होती है।"
+},
+{
+"n": "25",
+"text": "एक घड़ी की मिनट की सूई की लम्बाई 14 सेमी है। उसके द्वारा 5 मिनट में रचित क्षेत्रफल ज्ञात कीजिए। (π = 22/7 का प्रयोग कीजिये)",
+"alt": {
+"text": "आकृति में छायांकित क्षेत्र का क्षेत्रफल ज्ञात कीजिए, यदि ABCD भुजा 14 cm का एक वर्ग है तथा APD और BPC दो अर्द्धवृत्त हैं।",
+"figures": [
+{
+"src": "10_2012_mathematics-3.webp",
+"w": 232,
+"h": 208
+}
+]
 }
 }
 ],
-"marks": 15
+"note": "प्रश्न संख्या 16 से 25 तक प्रत्येक 3 अंक का है।",
+"marksText": "3×10=30",
+"marks": 30
+},
+{
+"title": "Section - D (खण्ड - द)",
+"questions": [
+{
+"n": "26",
+"text": "निम्न द्विघात समीकरण के मूल, यदि उनका अस्तित्व हो, तो द्विघाती सूत्र का उपयोग करके ज्ञात कीजिए: 2x² − 2√2 x + 1 = 0",
+"alt": {
+"text": "दो वर्गों के क्षेत्रफलों का योग 468 मी² है। यदि उनके परिमापों का अंतर 24 मी हो, तो दोनों वर्गों की भुजाएँ ज्ञात कीजिए।"
+}
+},
+{
+"n": "27",
+"text": "1.5 मी लंबा एक प्रेक्षक एक चिमनी से 28.5 मी की दूरी पर स्थित है। उसकी आँखों से चिमनी के शिखर का उन्नयन कोण 45° है। चिमनी की ऊँचाई ज्ञात कीजिए।",
+"alt": {
+"text": "आँधी आने से एक पेड़ टूट जाता है और टूटा हुआ भाग इस तरह मुड़ जाता है कि पेड़ का शिखर जमीन को छूने लगता है और इसके साथ 30° का कोण बनाता है। पेड़ के पाद-बिन्दु की दूरी, जहाँ पेड़ का शिखर जमीन को छूता है, 8 मी है। पेड़ की ऊँचाई ज्ञात कीजिए।"
+}
+},
+{
+"n": "28",
+"text": "सिद्ध कीजिए कि यदि किसी त्रिभुज की एक भुजा का वर्ग अन्य दो भुजाओं के वर्गों के योगफल के बराबर हो, तो पहली भुजा का सम्मुख कोण समकोण होता है।"
+},
+{
+"n": "29",
+"text": "एक शंकु के छिन्नक की तिर्यक ऊँचाई 4 सेमी है तथा इनके वृत्तीय सिरों के परिमाप (परिधियाँ) 18 सेमी और 6 सेमी हैं। इस छिन्नक का वक्र पृष्ठीय क्षेत्रफल ज्ञात कीजिए।"
+},
+{
+"n": "30",
+"text": "नीचे दिया हुआ बंटन एक कक्षा के 30 विद्यार्थियों के भार दर्शाता है। विद्यार्थियों का माध्यिका भार ज्ञात कीजिए।\nभार (किग्रा में) | विद्यार्थियों की संख्या\n40-45 | 2\n45-50 | 3\n50-55 | 8\n55-60 | 6\n60-65 | 6\n65-70 | 3\n70-75 | 2"
 }
 ],
-"time": "3 Hours",
-"maxMarks": 100,
-"lang": "en",
+"note": "प्रश्न संख्या 26 से 30 तक प्रत्येक 6 अंक का है।",
+"marksText": "6×5=30",
+"marks": 30
+}
+],
+"time": "3 घंटे",
+"maxMarks": 80,
+"lang": "hi",
 "meta": {
 "board": "JAC",
-"subject": "English",
+"subject": "Mathematics",
+"year": 2012
+}
+},
+"key": "10_2012_mathematics"
+},
+{
+"cls": "Class 10",
+"subject": "Mathematics",
+"year": 2013,
+"variant": "Main exam",
+"language": "Hindi",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2013/mathematics-paper-2013/454238",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"सभी प्रश्न अनिवार्य हैं।",
+"इस प्रश्नपत्र में 30 प्रश्न चार खण्डों A, B, C और D में विभाजित हैं। खण्ड A में दस प्रश्न प्रत्येक 1 अंक का, खण्ड B में पाँच प्रश्न प्रत्येक 2 अंकों का, खण्ड C में दस प्रश्न प्रत्येक 3 अंकों का तथा खण्ड D में पाँच प्रश्न प्रत्येक 6 अंकों का है।"
+],
+"sections": [
+{
+"title": "Section - A (खण्ड - अ)",
+"questions": [
+{
+"n": "1",
+"text": "बताइए कि 17/8 परिमेय संख्या के दशमलव सांत है या असांत आवर्ती है।"
+},
+{
+"n": "2",
+"text": "किसी बहुपद p(x) के लिए y = p(x) का ग्राफ नीचे आकृति में दिया गया है। बहुपद p(x) के शून्यक की संख्या लिखिए।",
+"figures": [
+{
+"src": "10_2013_mathematics-0.webp",
+"w": 202,
+"h": 178
+}
+]
+},
+{
+"n": "3",
+"text": "जाँच कीजिए कि द्विघात समीकरण है या नहीं: (x + 1)² = 2(x − 3)"
+},
+{
+"n": "4",
+"text": "मान निकालिए: sin 18° / cos 72°"
+},
+{
+"n": "5",
+"text": "A.P. 3, 1, −1, −3, ..... के लिए प्रथम पद तथा सार्व अंतर लिखिए।"
+},
+{
+"n": "6",
+"text": "यदि एक वृत्त का परिमाप और क्षेत्रफल संख्यात्मक रूप से बराबर है तो वृत्त की त्रिज्या ज्ञात कीजिए।"
+},
+{
+"n": "7",
+"text": "कोष्ठकों में दिए शब्दों में से सही शब्दों का प्रयोग करते हुए रिक्त स्थानों को भरिए: सभी वृत्त ............... होते हैं। (सर्वांगसम, समरूप)"
+},
+{
+"n": "8",
+"text": "एक वृत्त की कितनी स्पर्श रेखाएँ हो सकती हैं?"
+},
+{
+"n": "9",
+"text": "एक चित्त प्राप्त करने की प्रायिकता ज्ञात कीजिए जब एक सिक्के को एक बार उछाला जाता है।"
+},
+{
+"n": "10",
+"text": "वर्ग अंतराल एवं संचयी बारंबारता के बीच खींचे गये आलेख को क्या कहते हैं?"
+}
+],
+"note": "प्रश्न संख्या 1 से 10 तक प्रत्येक 1 अंक का है।",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B (खण्ड - ब)",
+"questions": [
+{
+"n": "11",
+"text": "एक द्विघात बहुपद ज्ञात कीजिए जिसके शून्यकों का योग तथा गुणनफल क्रमशः 0 और √5 हैं।"
+},
+{
+"n": "12",
+"text": "यदि sin A = 3/4, तो cos A का मान ज्ञात कीजिए।"
+},
+{
+"n": "13",
+"text": "बिन्दुओं A(2, 3) और B(4, 1) के बीच की दूरी ज्ञात कीजिए।"
+},
+{
+"n": "14",
+"text": "ABC एक समद्विबाहु त्रिभुज है जिसका कोण C समकोण है। सिद्ध कीजिए कि AB² = 2AC² है।"
+},
+{
+"n": "15",
+"text": "एक थैले में एक लाल गेंद, एक नीली गेंद और एक पीली गेंद हैं तथा सभी गेंदें एक ही साइज की हैं। निशा बिना थैले के अंदर झाँके, इसमें से एक गेंद निकालती है। इसकी प्रायिकता है कि वह गेंद (i) पीली होगी? (ii) नीली होगी?",
+"alt": {
+"text": "अच्छी प्रकार से फेंटी गई 52 पत्तों की एक गड्डी में से एक पत्ता निकाला जाता है। इसकी प्रायिकता परिकलित कीजिए कि यह पत्ता (i) एक इक्का होगा, (ii) एक इक्का नहीं होगा।"
+}
+}
+],
+"note": "प्रश्न संख्या 11 से 15 तक प्रत्येक 2 अंक का है।",
+"marksText": "2×5=10",
+"marks": 10
+},
+{
+"title": "Section - C (खण्ड - स)",
+"questions": [
+{
+"n": "16",
+"text": "यूक्लिड विभाजन एल्गोरिथ्म का प्रयोग करके 4052 और 12576 का H.C.F. ज्ञात कीजिए।",
+"alt": {
+"text": "सिद्ध कीजिए कि 5 − √3 एक अपरिमेय संख्या है।"
+}
+},
+{
+"n": "17",
+"text": "हल कीजिए: (3/2)x − (5/3)y = −2 ; x/3 + y/2 = 13/6"
+},
+{
+"n": "18",
+"text": "ग्राफीय विधि से हल कीजिए: x − 2y = 0, 3x + 4y = 20"
+},
+{
+"n": "19",
+"text": "एक A.P. में a = 5, d = 3 और aₙ = 50 दिया है, n और Sₙ ज्ञात कीजिए।"
+},
+{
+"n": "20",
+"text": "सिद्ध कीजिए कि (sec A + tan A)(1 − sin A) = cos A."
+},
+{
+"n": "21",
+"text": "उस बिन्दु के निर्देशांक ज्ञात कीजिए, जो बिन्दुओं A(−1, 7) और B(4, −3) को मिलाने वाले रेखाखंड को 2 : 3 के अनुपात में विभाजित करता है।"
+},
+{
+"n": "22",
+"text": "k का मान ज्ञात कीजिए, यदि बिंदुएँ A(2, 3), B(4, k) और C(6, −3) संरेखी हैं।"
+},
+{
+"n": "23",
+"text": "7.6 सेमी लम्बा एक रेखाखंड खींचिए और इसे 5 : 8 के अनुपात में विभाजित कीजिए।",
+"alt": {
+"text": "6 सेमी त्रिज्या का एक वृत्त खींचिए। केन्द्र से 10 सेमी दूर स्थित एक बिंदु से वृत्त पर स्पर्श रेखा युग्म की रचना कीजिए।"
+}
+},
+{
+"n": "24",
+"text": "सिद्ध कीजिए कि बाह्य बिंदु से वृत्त खींची गई स्पर्श रेखाओं की लम्बाइयाँ बराबर होती हैं।"
+},
+{
+"n": "25",
+"text": "6 सेमी त्रिज्या वाले एक वृत्त के एक त्रिज्याखंड का क्षेत्रफल ज्ञात कीजिए, जिसका कोण 60° है।",
+"alt": {
+"text": "आकृति में AB और CD केन्द्र O वाले एक वृत्त के दो परस्पर लम्ब व्यास हैं तथा OD छोटे वृत्त का व्यास है। यदि OA = 7 सेमी है, तो छायांकित भाग का क्षेत्रफल ज्ञात कीजिए।",
+"figures": [
+{
+"src": "10_2013_mathematics-1.webp",
+"w": 400,
+"h": 400
+}
+]
+}
+}
+],
+"note": "प्रश्न संख्या 16 से 25 तक प्रत्येक 3 अंक का है।",
+"marksText": "3×10=30",
+"marks": 30
+},
+{
+"title": "Section - D (खण्ड - द)",
+"questions": [
+{
+"n": "26",
+"text": "द्विघात समीकरण 3x² − 5x + 2 = 0 का विविक्तकर ज्ञात कीजिए और मूलों की प्रकृति लिखिए। यदि मूल वास्तविक हैं तो उन्हें द्विघात सूत्र का उपयोग करके ज्ञात कीजिए।",
+"alt": {
+"text": "दो क्रमागत धनात्मक पूर्णांक ज्ञात कीजिए जिनके वर्गों का योग 365 हो।"
+}
+},
+{
+"n": "27",
+"text": "एक मीनार के पाद-बिंदु से एक भवन के शिखर का उन्नयन कोण 30° है और भवन के पाद-बिंदु से मीनार के शिखर का उन्नयन कोण 60° है। यदि मीनार 50 मीटर ऊँची हो तो भवन की ऊँचाई ज्ञात करें।",
+"alt": {
+"text": "भूमि के एक बिंदु P से एक 10 मी ऊँचे भवन के शिखर का उन्नयन कोण 30° है। भवन के शिखर पर एक ध्वज को लहराया गया है और P से ध्वज के शिखर का उन्नयन कोण 45° है। ध्वजदंड की लम्बाई ज्ञात कीजिए। (√3 = 1.732 लीजिए)"
+}
+},
+{
+"n": "28",
+"text": "सिद्ध कीजिए कि दो समरूप त्रिभुजों के क्षेत्रफलों का अनुपात इनकी संगत भुजाओं के अनुपात के वर्ग के बराबर होता है।"
+},
+{
+"n": "29",
+"text": "एक शंकु के छिन्नक जो 45 सेमी ऊँचा है, के सिरों की त्रिज्याएँ 28 सेमी और 7 सेमी हैं। इसका आयतन एवं वक्र पृष्ठीय क्षेत्रफल ज्ञात कीजिए। (π = 22/7 लीजिए)"
+},
+{
+"n": "30",
+"text": "निम्न आँकड़ों से माध्यक ज्ञात कीजिए:\nवर्ग अंतराल | बारंबारता\n65-85 | 4\n85-105 | 5\n105-125 | 13\n125-145 | 20\n145-165 | 14\n165-185 | 8\n185-205 | 4"
+}
+],
+"note": "प्रश्न संख्या 26 से 30 तक प्रत्येक 6 अंक का है।",
+"marksText": "6×5=30",
+"marks": 30
+}
+],
+"time": "3 घंटे",
+"maxMarks": 80,
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
 "year": 2013
 }
 },
-"key": "10_2013_english"
+"key": "10_2013_mathematics"
 },
 {
 "cls": "Class 10",
-"subject": "English",
-"year": 2014,
+"subject": "Sanskrit",
+"year": 2013,
 "variant": "Main exam",
-"language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2014/english-paper-2014/454233",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"This paper consists of four Sections: Section - A : Reading : 20 marks, Section - B : Writing : 20 marks, Section - C : Grammar : 15 marks, Section - D : Text-book : 45 marks.",
-"All questions are compulsory.",
-"Figures in the margin indicate full marks.",
-"Candidates are required to give their answers in their own words as far as practicable."
-],
-"sections": [
-{
-"title": "Section - A : Reading (20 Marks)",
-"questions": [
-{
-"n": "1",
-"text": "Read the passage given carefully and answer the questions that follow:",
-"figures": [
-{
-"src": "10_2014_english-0.webp",
-"w": 563,
-"h": 256
-},
-{
-"src": "10_2014_english-1.webp",
-"w": 547,
-"h": 189
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Why did the grandmother say her morning prayer?"
-},
-{
-"n": "b",
-"text": "What did the author's breakfast consist of?"
-},
-{
-"n": "c",
-"text": "Why did the grandmother always accompany the author?"
-},
-{
-"n": "d",
-"text": "Complete the following:\n(i) I listened because I loved her voice but never ................\n(ii) My grandmother sat inside ................"
-}
-]
-},
-{
-"n": "2",
-"text": "Read the following passage carefully and answer the questions that follow:",
-"figures": [
-{
-"src": "10_2014_english-2.webp",
-"w": 526,
-"h": 371
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "What roles do Indian women play in life?"
-},
-{
-"n": "b",
-"text": "Give any two reasons behind working by a majority of women."
-},
-{
-"n": "c",
-"text": "Why do a majority of working women prefer to stay in joint families?"
-},
-{
-"n": "d",
-"text": "When do the working women do shopping?"
-},
-{
-"n": "e",
-"text": "Complete the following:\n(i) There are four categories of ................\n(ii) They prefer to leave the financial decision-making and ................"
-},
-{
-"n": "f",
-"text": "Make sentences: (i) heavy (ii) qualified"
-}
-]
-}
-],
-"marks": 20
-},
-{
-"title": "Section - B : Writing (20 Marks)",
-"questions": [
-{
-"n": "3",
-"text": "Write a letter to your younger brother for having neglected his health. (In about 100 words)",
-"alt": {
-"text": "Write a letter to the Area Manager, B.S.N.L. requesting him to get the serious fault of dead telephones of your area repaired."
-}
-},
-{
-"n": "4",
-"text": "Write a paragraph on any one of the following topics in about 80 words:",
-"parts": [
-{
-"n": "a",
-"text": "My hobby"
-},
-{
-"n": "b",
-"text": "Life without a television"
-},
-{
-"n": "c",
-"text": "Student's life"
-}
-]
-},
-{
-"n": "5",
-"text": "Write a paragraph reporting \"an accident that you have seen\" in not more than 80 words."
-}
-],
-"marks": 20
-},
-{
-"title": "Section - C : Grammar (15 Marks)",
-"questions": [
-{
-"n": "6",
-"text": "Fill in the blanks with the correct forms of the non-finite verbs given in brackets: (broken, developing, to meet, locked)",
-"parts": [
-{
-"n": "a",
-"text": "He has come ................ you."
-},
-{
-"n": "b",
-"text": "The ................ chair is of no use."
-},
-{
-"n": "c",
-"text": "I found the door ................"
-},
-{
-"n": "d",
-"text": "India is a ................ country."
-}
-]
-},
-{
-"n": "7",
-"text": "Fill in the blanks with suitable sentence connectors given in brackets: (while, than, until)",
-"parts": [
-{
-"n": "a",
-"text": "She is taller ................ me."
-},
-{
-"n": "b",
-"text": "Strike the iron ................ it is hot."
-},
-{
-"n": "c",
-"text": "Let us wait ................ the rain stops."
-}
-]
-},
-{
-"n": "8",
-"text": "Transform the following sentences as directed in the brackets:",
-"parts": [
-{
-"n": "a",
-"text": "The boy is too tired to play. (Remove 'too')"
-},
-{
-"n": "b",
-"text": "Taking a pen, she wrote a letter. (Into compound sentence)"
-},
-{
-"n": "c",
-"text": "Ram said, \"I am going to Patna.\" (Into Indirect speech)"
-}
-]
-},
-{
-"n": "9",
-"text": "Fill in the blanks with suitable modals given below: (could, can, may, must)",
-"parts": [
-{
-"n": "a",
-"text": "She ................ write five languages."
-},
-{
-"n": "b",
-"text": "Candidates ................ answer all the questions."
-},
-{
-"n": "c",
-"text": "He asked if he ................ come in."
-},
-{
-"n": "d",
-"text": "Labour hard so that you ................ pass."
-}
-]
-},
-{
-"n": "10",
-"text": "Fill in the blanks with the correct forms of the verb given in brackets:",
-"parts": [
-{
-"n": "a",
-"text": "The patient ................ before the doctor arrived. (die)"
-},
-{
-"n": "b",
-"text": "My mother ................ when I returned home. (sleep)"
-}
-]
-},
-{
-"n": "11",
-"text": "Fill in the blanks with why, who, how:",
-"parts": [
-{
-"n": "a",
-"text": "She does not know ................ to write a letter."
-},
-{
-"n": "b",
-"text": "I know the reason ................ you failed."
-},
-{
-"n": "c",
-"text": "I don't know ................ did it."
-}
-]
-}
-],
-"marks": 15
-},
-{
-"title": "Section - D : Text-book, Prose (20 Marks)",
-"questions": [
-{
-"n": "12",
-"text": "Read the following passage and answer the questions that follow:",
-"figures": [
-{
-"src": "10_2014_english-3.webp",
-"w": 522,
-"h": 236
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "How did Miss Mason behave after reading the letter?"
-},
-{
-"n": "b",
-"text": "What did Miss Mason feel about the hurting of anyone's feelings?"
-},
-{
-"n": "c",
-"text": "What did she call that happening which occurred 'in thoughtlessness'?"
-},
-{
-"n": "d",
-"text": "What advice did she give to the class?"
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'removed'."
-}
-]
-},
-{
-"n": "13",
-"text": "Read the following passage and answer the questions that follow:",
-"figures": [
-{
-"src": "10_2014_english-4.webp",
-"w": 543,
-"h": 232
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "How did the people in Goa look at the baker?"
-},
-{
-"n": "b",
-"text": "What aroused the narrator from sleep in the morning when he was a child?"
-},
-{
-"n": "c",
-"text": "What did the narrator long for?"
-},
-{
-"n": "d",
-"text": "What does the narrator mean by some 'Paskine or Bastine'?"
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'ringing or clinking sound'."
-}
-]
-},
-{
-"n": "14",
-"text": "Paper has more patience than people. Elucidate.",
-"alt": {
-"text": "How did the post office employees help Lencho?"
-}
-},
-{
-"n": "15",
-"text": "Where did the inauguration ceremony take place?",
-"alt": {
-"text": "Why does the conductor call Valli 'Madam'?"
-}
-}
-],
-"marks": 20
-},
-{
-"title": "Poetry (10 Marks)",
-"questions": [
-{
-"n": "16",
-"text": "Read the extract given below and answer the questions that follow:",
-"figures": [
-{
-"src": "10_2014_english-5.webp",
-"w": 422,
-"h": 86
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Name the poem from where this extract has been taken."
-},
-{
-"n": "b",
-"text": "Who has written these lines?"
-},
-{
-"n": "c",
-"text": "How does the poet describe the dragon's teeth?"
-},
-{
-"n": "d",
-"text": "What did he have on his toes?"
-}
-]
-},
-{
-"n": "17",
-"text": "Answer any two of the following questions in about 30-40 words each:",
-"parts": [
-{
-"n": "a",
-"text": "Why does the poet want to turn and live with animals?"
-},
-{
-"n": "b",
-"text": "What is the dust of snow? What does the poet say has changed his mood?"
-},
-{
-"n": "c",
-"text": "What do the people say about ending of the world? What is the poet's stand?"
-}
-]
-}
-],
-"marks": 10
-},
-{
-"title": "Supplementary Reader (15 Marks)",
-"questions": [
-{
-"n": "18",
-"text": "Give a character sketch of Matilda.",
-"alt": {
-"text": "Discuss the role of the teacher in moulding the personality of Bholi."
-}
-},
-{
-"n": "19",
-"text": "Why is the doctor tempted to keep Tricki on as a permanent guest?",
-"alt": {
-"text": "How would you assess Griffin as a scientist?"
-}
-},
-{
-"n": "20",
-"text": "Who was Fowler? Why did he enter Ausable's room?",
-"alt": {
-"text": "What work did the thief do for Anil?"
-}
-}
-],
-"marks": 15
-}
-],
-"time": "3 Hours",
-"maxMarks": 100,
-"lang": "en",
-"meta": {
-"board": "JAC",
-"subject": "English",
-"year": 2014
-}
-},
-"key": "10_2014_english"
-},
-{
-"cls": "Class 10",
-"subject": "Hindi A",
-"year": 2014,
-"variant": "Main exam",
-"language": "Hindi",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2014/hindi-paper-2014/454232",
+"language": "Sanskrit",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2013/%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A5%83%E0%A4%A4-paper-2013/454235",
 "c": {
 "v": 1,
 "by": "ai",
 "instructions": [],
 "sections": [
 {
-"title": "खण्ड - क",
+"title": "खण्ड - क : अपठित-अवबोधनम् (15 अंकाः)",
 "questions": [
 {
 "n": "1",
-"text": "नीचे दिये गये गद्यांश को ध्यानपूर्वक पढ़कर पूछे गए प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 12,
+"text": "अधोलिखितम् अनुच्छेदद्वयं पठित्वा तदाधारितान् प्रश्नान् यथानिर्देशम् उत्तरत। (निम्नलिखित दोनों अनुच्छेदों को पढ़कर उस पर आधारित प्रश्नों को निर्देश के अनुसार उत्तर दें।)",
+"parts": [
+{
+"n": "अ",
+"text": "प्रथम अनुच्छेदः\n(i) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) -\n(क) वने कः आसीत्?  (ख) खगाः कुत्र निवसन्ति स्म?\n(ii) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दीजिए) -\n(क) कस्य आदेशेन खगाः आकाशे उदपतन्?  (ख) कस्य सहायतया खगाः जालमुक्ताः अभवन्?\n(iii) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दीजिए) -\n(क) 'विशालः वटवृक्षः' अनयोः विशेष्यपदं किम्?\n(ख) सः वृक्षस्य अधः एकं जालं प्रसारयत् - अत्र वाक्ये सः इति सर्वनामपदं कस्मै प्रयुक्तम्?\n(ग) 'कानने' इति पदस्य एकः पर्यायः गद्यांशात् चित्वा लिखत।\n(घ) ............... जालमुक्ताः अभवन्। अत्र 'अभवन्' इति क्रियापदस्य कर्तृपदम् किम्?",
 "figures": [
 {
-"src": "10_2014_hindi-0.webp",
-"w": 559,
-"h": 765
-},
-{
-"src": "10_2014_hindi-1.webp",
-"w": 505,
-"h": 93
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "प्रस्तुत गद्यांश का एक उपयुक्त शीर्षक दीजिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "किसे सबसे बड़ी जिन्दगी बताया गया है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "उस जिन्दगी की सबसे बड़ी पहचान क्या है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "साहसी मनुष्य कौन होता है?",
-"marks": 1
-},
-{
-"n": "ङ",
-"text": "झुण्ड में कौन लोग रहते हैं?",
-"marks": 1
-},
-{
-"n": "च",
-"text": "अर्नाल्ड बेनेट ने क्या लिखा है?",
-"marks": 1
-},
-{
-"n": "छ",
-"text": "जिन्दगी को ठीक से जीना क्या है?",
-"marks": 1
-},
-{
-"n": "ज",
-"text": "भोजन का असली स्वाद किसे मिलता है?",
-"marks": 1
-},
-{
-"n": "झ",
-"text": "जीवन का भोग किस प्रकार करना चाहिए?",
-"marks": 1
-},
-{
-"n": "ञ",
-"text": "जिन्दगी का कोई मजा किसे नहीं मिलता है?",
-"marks": 1
-},
-{
-"n": "ट",
-"text": "'साहस' का पर्यायवाची शब्द लिखिए।",
-"marks": 1
-},
-{
-"n": "ठ",
-"text": "'सांसारिक' शब्द का प्रत्यय अलग कीजिए।",
-"marks": 1
+"src": "10_2013_sanskrit-0.webp",
+"w": 492,
+"h": 106
 }
 ]
 },
 {
-"n": "2",
-"text": "निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर उससे पूछे गये प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 8,
+"n": "आ",
+"text": "द्वितीयः अनुच्छेदः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) -\n(क) प्रदूषणनिवारणे के समर्थाः सन्ति?  (ख) अस्माभिः के आरोपणीयाः?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दें) -\n(क) वृक्षान् विना कस्य कल्पना व्यर्थास्ति?  (ख) कस्य आविष्कारात् प्रदूषणस्य प्रबलता जाता?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) -\n(क) वृक्षाः पर्यावरणे सन्तुलनं सम्पादयन्ति। अत्र 'सम्पादयन्ति' क्रियायाः कर्तृपदं किम्?\n(ख) 'सन्ति' इति क्रियायां का धातुः?\n(ग) 'विषमे काले' अनयोः पदयोः विशेषण पदं किम्?\n(घ) 'अग्नेः' इति पदे का विभक्तिः?\n(IV) अस्य अनुच्छेदस्य कृते समुचितं शीर्षकं लिखत। (इस अनुच्छेद के लिए एक शीर्षक लिखिए)",
 "figures": [
 {
-"src": "10_2014_hindi-2.webp",
-"w": 543,
-"h": 467
-},
-{
-"src": "10_2014_hindi-3.webp",
-"w": 510,
-"h": 405
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "प्रस्तुत गद्यांश का एक उपयुक्त शीर्षक दीजिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "पहले सब जगह सुलभ पानी अब दुर्लभ क्यों हो गया है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "आज जल एक बहुमूल्य संसाधन क्यों बन गया है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "नगरों में पेयजल की व्यवस्था किस प्रकार की जाती है?",
-"marks": 1
-},
-{
-"n": "ङ",
-"text": "नगरों की झुग्गी-झोपड़ी बस्तियों में बीमारी का क्या कारण है?",
-"marks": 1
-},
-{
-"n": "च",
-"text": "ग्रामीण क्षेत्रों में पेयजल का अभाव क्यों है?",
-"marks": 1
-},
-{
-"n": "छ",
-"text": "'उपयोग' का विलोम शब्द लिखिए।",
-"marks": 1
-},
-{
-"n": "ज",
-"text": "'जनसंख्या' कौन समास है?",
-"marks": 1
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - ख",
-"questions": [
-{
-"n": "3",
-"text": "दिए गए संकेत बिन्दुओं के आधार पर निम्नलिखित में से किसी एक विषय पर लगभग 200 शब्दों में निबंध लिखें:",
-"marks": 10,
-"parts": [
-{
-"n": "क",
-"text": "भारतीय किसान: (संकेत बिन्दु - भारत गाँवों का देश, परिश्रमी जीवन, कठिन संघर्ष, अनेकानेक समस्याएँ, समाधान का उपाय, उपसंहार)"
-},
-{
-"n": "ख",
-"text": "विज्ञान - वरदान या अभिशाप: (संकेत बिन्दु - 'विज्ञान' का अर्थ, विज्ञान के दो रूप - वरदान के रूप में, अभिशाप के रूप में, उपसंहार)"
-},
-{
-"n": "ग",
-"text": "अच्छा स्वास्थ्य महा वरदान: (संकेत बिन्दु - 'स्वास्थ्य' का अर्थ, अच्छा स्वास्थ्य क्या है? स्वास्थ्य का महत्व, स्वास्थ्य वरदान के रूप में, उपसंहार)"
-}
-]
-},
-{
-"n": "4",
-"text": "झारखण्ड के किसी ऐतिहासिक स्थान का वर्णन करते हुए अपने मित्र को एक पत्र लिखिए।",
-"marks": 5,
-"alt": {
-"text": "मलेरिया से बचाव हेतु अपने जिले के स्वास्थ्य अधिकारी को एक पत्र लिखिए।"
-}
-}
-]
-},
-{
-"title": "खण्ड - ग",
-"questions": [
-{
-"n": "5",
-"text": "वाक्य में प्रयुक्त क्रिया के भेदों (अकर्मक-सकर्मक) को लिखिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "हमलोग नहा रहे हैं।"
-},
-{
-"n": "ख",
-"text": "खिलाड़ी पुरस्कार पाता है।"
-},
-{
-"n": "ग",
-"text": "लड़कों ने क्रिकेट खेला।"
-}
-]
-},
-{
-"n": "6",
-"text": "रिक्त स्थानों की पूर्ति अव्यय पदों से कीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "चीखो मत, ............... बोलो।"
-},
-{
-"n": "ख",
-"text": "अनुराग ............... सत्य बोलता है।"
-},
-{
-"n": "ग",
-"text": "हमें अपनी सभ्यता ............... संस्कृति पर गर्व है।"
-}
-]
-},
-{
-"n": "7",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "संयुक्त वाक्य का एक उदाहरण दीजिए।"
-},
-{
-"n": "ख",
-"text": "यह वही शहर है, जहाँ मेरा भाई रहता है। (सरल वाक्य में बदलें)"
-},
-{
-"n": "ग",
-"text": "जो सदा सत्य बोलता है, उसी की जीत होती है। (आश्रित उपवाक्य को अलग कीजिए)"
-}
-]
-},
-{
-"n": "8",
-"text": "निर्देशानुसार वाच्य परिवर्तन कीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "सिपाही ने चोर को पकड़ा। (कर्मवाच्य में बदलें)"
-},
-{
-"n": "ख",
-"text": "छत पर कैसे सोओगे? (भाववाच्य में बदलें)"
-},
-{
-"n": "ग",
-"text": "आपको सूचित किया जाता है। (यह वाक्य किस वाच्य में है?)"
-}
-]
-},
-{
-"n": "9",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "'देशभक्त' का समास विग्रह करें।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "'कृष्णार्जुन' कौन समास है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "'उत्तर' के दो भिन्न अर्थ लिखें।",
-"marks": 1
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - घ",
-"questions": [
-{
-"n": "10",
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"figures": [
-{
-"src": "10_2014_hindi-4.webp",
-"w": 377,
-"h": 90
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।"
-},
-{
-"n": "ख",
-"text": "'छोटे से जीवन' और 'बड़ी कथाएँ' का क्या आशय है?"
-},
-{
-"n": "ग",
-"text": "कवि ने किस प्रकार अपनी विनम्रता प्रकट की है?"
-},
-{
-"n": "घ",
-"text": "'मौन व्यथा' का अर्थ लिखिए।"
-}
-],
-"alt": {
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2014_hindi-5.webp",
-"w": 498,
-"h": 90
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।"
-},
-{
-"n": "ख",
-"text": "आपके विचार से माँ ने ऐसा क्यों कहा कि लड़की होना पर लड़की जैसी मत दिखाई देना?"
-},
-{
-"n": "ग",
-"text": "वस्त्र और आभूषण को स्त्री जीवन का बन्धन क्यों कहा गया है?"
-},
-{
-"n": "घ",
-"text": "माँ ने अपनी कन्या को अपने चेहरे पर रीझने के लिए क्यों मना किया?"
-}
-]
-}
-},
-{
-"n": "11",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 9,
-"parts": [
-{
-"n": "क",
-"text": "परशुराम के क्रोध करने पर लक्ष्मण ने धनुष के टूट जाने के लिए कौन-कौन से तर्क दिए?"
-},
-{
-"n": "ख",
-"text": "कवि देव ने 'श्री ब्रजदूलह' किसके लिए प्रयुक्त किया है और उन्हें संसार रूपी मन्दिर का दीपक क्यों कहा है?"
-},
-{
-"n": "ग",
-"text": "'अट नहीं रही है' कविता में कवि ने प्रकृति की व्यापकता का वर्णन किन रूपों में किया है?"
-},
-{
-"n": "घ",
-"text": "बच्चे की मुसकान और एक बड़े व्यक्ति की मुसकान में क्या अन्तर है?"
-}
-]
-},
-{
-"n": "12",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "\"साहस और शक्ति के साथ विनम्रता हो तो बेहतर है।\" इस कथन पर अपने विचार लिखिए।"
-},
-{
-"n": "ख",
-"text": "सफलता के चरम शिखर पर पहुँचने के दौरान यदि व्यक्ति लड़खड़ाते हैं तब उसे सहयोगी किस तरह संभालते हैं?"
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "'छाया मत छूना' कविता का संदेश क्या है?"
-},
-{
-"n": "ख",
-"text": "'उत्साह' कविता का शीर्षक उत्साह क्यों रखा गया है?"
-}
-]
-}
-},
-{
-"n": "13",
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"figures": [
-{
-"src": "10_2014_hindi-6.webp",
-"w": 522,
-"h": 260
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "पाठ और लेखक का नाम लिखिए।"
-},
-{
-"n": "ख",
-"text": "'परिमल' के दिन से लेखक का क्या आशय है?"
-},
-{
-"n": "ग",
-"text": "फादर परिमल के सदस्यों के साथ कैसा संबंध रखते थे?"
-},
-{
-"n": "घ",
-"text": "लेखक ने फादर को देवदारु की छाया सा क्यों कहा है?"
-}
-],
-"alt": {
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2014_hindi-7.webp",
-"w": 501,
-"h": 245
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "पाठ तथा लेखिका का नाम लिखिए।"
-},
-{
-"n": "ख",
-"text": "कौन से दो रास्ते टकराव के कारण बनते हैं?"
-},
-{
-"n": "ग",
-"text": "लेखिका के पिताजी का अंतर्विरोध क्या था?"
-},
-{
-"n": "घ",
-"text": "लेखिका ने स्वतंत्रता-आंदोलन में किस प्रकार योगदान किया?"
-}
-]
-}
-},
-{
-"n": "14",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 9,
-"parts": [
-{
-"n": "क",
-"text": "सेनानी न होते हुए भी चश्मेवाले को लोग कैप्टन क्यों कहते थे?"
-},
-{
-"n": "ख",
-"text": "बालगोबिन भगत की दिनचर्या लोगों के अचरज का कारण क्यों थी?"
-},
-{
-"n": "ग",
-"text": "बिस्मिल्ला खाँ को शहनाई की मंगलध्वनि का नायक क्यों कहा गया है?"
-},
-{
-"n": "घ",
-"text": "आग की खोज एक बहुत बड़ी खोज क्यों मानी जाती है? इस खोज के पीछे रही प्रेरणा के मुख्य स्रोत क्या रहे होंगे?"
-}
-]
-},
-{
-"n": "15",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "पठित पाठ के आधार पर बताइए कि बालगोबिन भगत की कबीर पर श्रद्धा किन-किन रूपों में प्रकट हुई है।"
-},
-{
-"n": "ख",
-"text": "आपके विचार से फादर बुल्के ने भारत आने का मन क्यों बनाया होगा?"
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "'नेताजी का चश्मा' पाठ का क्या संदेश है?"
-},
-{
-"n": "ख",
-"text": "\"बिस्मिल्ला खाँ मिली-जुली संस्कृति के प्रतीक थे।\" सिद्ध करें।"
-}
-]
-}
-},
-{
-"n": "16",
-"text": "'और देखते ही देखते नयी दिल्ली का काया पलट होने लगा' - नयी दिल्ली के काया पलट के लिए क्या-क्या प्रयत्न किए गए होंगे?",
-"marks": 4,
-"alt": {
-"text": "जितेन नार्गे की गाइड की भूमिका के बारे में विचार करते हुए लिखिए कि एक कुशल गाइड में क्या-क्या गुण होते हैं।"
-}
-},
-{
-"n": "17",
-"text": "निम्नलिखित प्रश्नों में से किन्हीं तीन के उत्तर दीजिए:",
-"marks": 6,
-"parts": [
-{
-"n": "क",
-"text": "आपके विचार से भोलानाथ अपने साथियों को देखकर सिसकना क्यों भूल जाता है?"
-},
-{
-"n": "ख",
-"text": "अखबारों ने जिन्दा नाक लगने की खबर को किस तरह से प्रस्तुत किया?"
-},
-{
-"n": "ग",
-"text": "गंतोक को 'मेहनतकश बादशाहों का शहर' क्यों कहा गया है?"
-},
-{
-"n": "घ",
-"text": "'एही ठैयाँ झुलनी हेरानी हो रामा!' का प्रतीकार्थ समझाइए।"
-}
-]
-}
-]
-}
-],
-"time": "3 घंटे",
-"maxMarks": 100,
-"lang": "hi",
-"meta": {
-"board": "JAC",
-"subject": "Hindi A",
-"year": 2014
-}
-},
-"key": "10_2014_hindi"
-},
-{
-"cls": "Class 10",
-"subject": "English",
-"year": 2015,
-"variant": "Main exam",
-"language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2015/english-paper-2015/454229",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"This paper consists of four Sections: Section - A : Reading : 20 marks, Section - B : Writing : 20 marks, Section - C : Grammar : 15 marks, Section - D : Text-book : 45 marks.",
-"All questions are compulsory.",
-"Figures in the margin indicate full marks.",
-"Candidates are required to give their answers in their own words as far as practicable."
-],
-"sections": [
-{
-"title": "Section - A : Reading (20 Marks)",
-"questions": [
-{
-"n": "1",
-"text": "Read the passage given below carefully and answer the questions that follow:",
-"marks": 8,
-"figures": [
-{
-"src": "10_2015_english-0.webp",
-"w": 531,
-"h": 282
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Which grade has the water of Yamuna received in terms of quality?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "How was the water of Yamuna some fifty years ago?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "Name some water plants which grew in its water.",
-"marks": 2
-},
-{
-"n": "d",
-"text": "Complete the following:\n(i) The water of the river Yamuna in Delhi ................ .\n(ii) A number of waterbirds could be seen ................ .",
-"marks": 2
-}
-]
-},
-{
-"n": "2",
-"text": "Read the following passage carefully and answer the questions that follow:",
-"marks": 12,
-"figures": [
-{
-"src": "10_2015_english-1.webp",
-"w": 571,
-"h": 317
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "When and where was Jambheshwarji born?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "Who were his parents?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "In whose company did he spend most of his time?",
-"marks": 2
-},
-{
-"n": "d",
-"text": "Who was his Guru?",
-"marks": 2
-},
-{
-"n": "e",
-"text": "Complete the following:\n(i) As a child he was known as ................ .\n(ii) He laid down twenty-nine ................ .",
-"marks": 2
-},
-{
-"n": "f",
-"text": "Make sentences with the following words: (i) worship (ii) sacrifice",
-"marks": 2
-}
-]
-}
-],
-"marks": 20
-},
-{
-"title": "Section - B : Writing (20 Marks)",
-"questions": [
-{
-"n": "3",
-"text": "Write a letter to your uncle thanking him for a nice birthday gift. (In about 100 words)",
-"marks": 8,
-"alt": {
-"text": "Write a letter to the Editor of Prabhat Khabar, Ranchi, about the frequent breakdown of electricity in your area. (In about 100 words)"
-}
-},
-{
-"n": "4",
-"text": "Write a paragraph on any one of the following topics in about 60 words:",
-"marks": 4,
-"parts": [
-{
-"n": "a",
-"text": "An ideal teacher"
-},
-{
-"n": "b",
-"text": "Season you like most"
-},
-{
-"n": "c",
-"text": "Scene at a railway station"
-}
-]
-},
-{
-"n": "5",
-"text": "Recently you celebrated Republic Day in your school. Write a paragraph reporting the same in not more than 80 words.",
-"marks": 8
-}
-],
-"marks": 20
-},
-{
-"title": "Section - C : Grammar (15 Marks)",
-"questions": [
-{
-"n": "6",
-"text": "Fill in the blanks with the correct form of the non-finite verbs given in brackets: (smoking, broken, to hear, waiting)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "We wanted ................ her song."
-},
-{
-"n": "b",
-"text": "................ is injurious to health."
-},
-{
-"n": "c",
-"text": "A ................ chair is of no use."
-},
-{
-"n": "d",
-"text": "She is tired of ................ ."
-}
-]
-},
-{
-"n": "7",
-"text": "Fill in the blanks with suitable sentence connectors given in brackets: (until, as, while)",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "................ you sow, so shall you reap."
-},
-{
-"n": "b",
-"text": "He fell asleep ................ doing his home-work."
-},
-{
-"n": "c",
-"text": "We will have to wait ................ the train passes."
-}
-]
-},
-{
-"n": "8",
-"text": "Transform the following sentences as directed in the brackets:",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "She is too weak to walk. (Remove 'too')"
-},
-{
-"n": "b",
-"text": "Man is mortal. (Into Negative)"
-},
-{
-"n": "c",
-"text": "He said to me, \"Open the door.\" (Into Indirect speech)"
-}
-]
-},
-{
-"n": "9",
-"text": "Fill in the blanks with suitable modals given in brackets: (can, may, must, could)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "You ................ obey your parents."
-},
-{
-"n": "b",
-"text": "I ................ buy a car, if I had money."
-},
-{
-"n": "c",
-"text": "................ I ask a question?"
-},
-{
-"n": "d",
-"text": "We ................ speak English fluently."
-}
-]
-},
-{
-"n": "10",
-"text": "Fill in the blanks with the correct form of the verbs given in brackets:",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "He ................ to Mumbai yesterday. (go)"
-},
-{
-"n": "b",
-"text": "The train ................ before I reached the station. (leave)"
-}
-]
-},
-{
-"n": "11",
-"text": "Fill in the blanks with \"where, what, who\":",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "Please tell me ................ took my pen."
-},
-{
-"n": "b",
-"text": "You may go ................ you like."
-},
-{
-"n": "c",
-"text": "Do ................ you like."
-}
-]
-}
-],
-"marks": 15
-},
-{
-"title": "Section - D : Text-Book, (a) Prose (20 Marks)",
-"questions": [
-{
-"n": "12",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2015_english-2.webp",
-"w": 511,
-"h": 143
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Who is 'me' here in the first line?",
-"marks": 1
-},
-{
-"n": "b",
-"text": "What indicates that the weather was fine at that time?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "Which two things made the pilot happy?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "What was the pilot dreaming of?",
-"marks": 1
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'without any company'.",
-"marks": 1
-}
-]
-},
-{
-"n": "13",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2015_english-3.webp",
+"src": "10_2013_sanskrit-1.webp",
 "w": 537,
-"h": 249
+"h": 184
 }
-],
-"parts": [
-{
-"n": "a",
-"text": "Who was alone on his ledge?",
-"marks": 1
-},
-{
-"n": "b",
-"text": "Who had flown away the day before?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "Why was he afraid to fly?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "How did his brothers and sister fly away?",
-"marks": 1
-},
-{
-"n": "e",
-"text": "Find a phrase from the passage which means \"to gather up\".",
-"marks": 1
+]
+}
+]
 }
 ]
 },
 {
-"n": "14",
-"text": "What was Valli's strongest desire? What did she do to fulfil it?",
-"marks": 6,
-"alt": {
-"text": "What is the legend of tea as given in the chapter?"
-}
-},
-{
-"n": "15",
-"text": "How did Mijbil spend most of his time?",
-"marks": 4,
-"alt": {
-"text": "Who did Maddie think would win the drawing contest and why?"
-}
-}
-],
-"marks": 20
-},
-{
-"title": "(b) Poetry (10 Marks)",
+"title": "खण्ड - ख : रचनात्मकं-कार्यम् (20 अंकाः)",
 "questions": [
-{
-"n": "16",
-"text": "Read the extract given below and answer the questions that follow:",
-"marks": 4,
-"figures": [
-{
-"src": "10_2015_english-4.webp",
-"w": 412,
-"h": 27
-},
-{
-"src": "10_2015_english-5.webp",
-"w": 315,
-"h": 37
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Name the poem from where these lines have been taken.",
-"marks": 1
-},
-{
-"n": "b",
-"text": "Who has written these lines?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "What is the poet turning from?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "Why does the poet want to turn and live with animals?",
-"marks": 1
-}
-]
-},
-{
-"n": "17",
-"text": "Answer any two of the following questions in about 30-40 words each:",
-"marks": 6,
-"parts": [
-{
-"n": "a",
-"text": "How does the tiger terrify the villagers?"
-},
-{
-"n": "b",
-"text": "Where did Belinda live? Who else lived with her?"
-},
-{
-"n": "c",
-"text": "What three things tell us that the fog is like a cat?"
-}
-]
-}
-],
-"marks": 10
-},
-{
-"title": "(c) Supplementary Reader (15 Marks)",
-"questions": [
-{
-"n": "18",
-"text": "Give a character sketch of Horace Danby.",
-"marks": 8,
-"alt": {
-"text": "What were the reasons which caused a great suffering to Matilda?"
-}
-},
-{
-"n": "19",
-"text": "Why do Bholi's parents accept Bishamber's marriage proposal?",
-"marks": 4,
-"alt": {
-"text": "How did Ausable get rid of Max?"
-}
-},
-{
-"n": "20",
-"text": "Who was Griffin? What type of a man was he?",
-"marks": 3,
-"alt": {
-"text": "Why was Mr. Herriot shocked at Tricki's appearance?"
-}
-}
-],
-"marks": 15
-}
-],
-"time": "3 Hours",
-"maxMarks": 100,
-"lang": "en",
-"meta": {
-"board": "JAC",
-"subject": "English",
-"year": 2015
-}
-},
-"key": "10_2015_english"
-},
-{
-"cls": "Class 10",
-"subject": "Hindi A",
-"year": 2015,
-"variant": "Main exam",
-"language": "Hindi",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2015/hindi-paper-2015/454228",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [],
-"sections": [
-{
-"title": "खण्ड - क",
-"questions": [
-{
-"n": "1",
-"text": "नीचे दिये गये गद्यांश को ध्यानपूर्वक पढ़कर पूछे गए प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 12,
-"figures": [
-{
-"src": "10_2015_hindi-0.webp",
-"w": 577,
-"h": 840
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "प्रस्तुत गद्यांश का एक उपयुक्त शीर्षक दीजिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "शास्त्री जी की सबसे बड़ी विशेषता क्या थी?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "शास्त्री जी के व्यक्तित्व को आकर्षक बनाने वाले गुण कौन-से थे?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "किन गुणों के कारण शास्त्री जी का जीवन गाँधी जी के करीब था?",
-"marks": 1
-},
-{
-"n": "ङ",
-"text": "'विनम्र ही पृथ्वी के वारिस होंगे' का क्या आशय है?",
-"marks": 1
-},
-{
-"n": "च",
-"text": "शास्त्री जी ने स्वतंत्रता आंदोलन में भाग लेने की शुरूआत कब से की?",
-"marks": 1
-},
-{
-"n": "छ",
-"text": "शास्त्री जी 1942 ई० में किस सिलसिले में जेल गए?",
-"marks": 1
-},
-{
-"n": "ज",
-"text": "बारह वर्षों के दौरान वे कितनी बार जेल गए?",
-"marks": 1
-},
-{
-"n": "झ",
-"text": "उन्हें दूसरी जेल यात्रा कब और किस सिलसिले में करनी पड़ी?",
-"marks": 1
-},
-{
-"n": "ञ",
-"text": "शास्त्री जी दूसरी ओर किस कार्य में लगे रहे?",
-"marks": 1
-},
-{
-"n": "ट",
-"text": "'अछूतोद्धार' कौन समास है?",
-"marks": 1
-},
-{
-"n": "ठ",
-"text": "शास्त्री जी का पूरा नाम क्या था? लिखें।",
-"marks": 1
-}
-]
-},
 {
 "n": "2",
-"text": "निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर उससे पूछे गये प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 8,
+"text": "पत्रलेखनम् - भवान् प्रत्यूषः अस्ति। पितरं प्रति लिखितेऽस्मिन् पत्रे मञ्जूषापदसहायतया रिक्तस्थानानि पूरयित्वा उत्तराणि लिखत - (आप प्रत्यूष हैं। पिता के प्रति लिखे इस पत्र में रिक्त स्थानों की पूर्ति मञ्जूषा में दिये गये पदों की सहायता से पूरा कर उत्तर लिखें।)\nमञ्जूषा - सदैव, सर्वेभ्यः, वंशपदः, कुशलं, भोजनस्य, व्यवस्थां, कुशलिनः, भोजनं, विद्यालयछात्रावासतः, छात्रावासे।",
 "figures": [
 {
-"src": "10_2015_hindi-1.webp",
-"w": 542,
-"h": 563
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "उपर्युक्त गद्यांश का एक उपयुक्त शीर्षक दीजिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "मनुष्य कब दयाहीन हो जाता है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "आज के युग की दशा कैसी है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "आज मनुष्य किसकी चिन्ता करता है?",
-"marks": 1
-},
-{
-"n": "ङ",
-"text": "आजकल कैसे लोग बेरोजगारी के शिकार हैं?",
-"marks": 1
-},
-{
-"n": "च",
-"text": "बेरोजगारी की समस्या का मुख्य कारण क्या है?",
-"marks": 1
-},
-{
-"n": "छ",
-"text": "दरिद्रता कैसे आती है?",
-"marks": 1
-},
-{
-"n": "ज",
-"text": "'साक्षर' और 'सदाचार' का विलोम शब्द लिखें।",
-"marks": 1
-}
-]
+"src": "10_2013_sanskrit-2.webp",
+"w": 512,
+"h": 272
 }
 ]
 },
-{
-"title": "खण्ड - ख",
-"questions": [
 {
 "n": "3",
-"text": "दिए गए संकेत बिन्दुओं के आधार पर निम्नलिखित में से किसी एक विषय पर लगभग 200 शब्दों में निबंध लिखें:",
-"marks": 10,
-"parts": [
-{
-"n": "क",
-"text": "मेरे जीवन का लक्ष्य: (संकेत बिन्दु - भूमिका, लक्ष्य-निर्धारण क्यों, आदर्श मानव के गुण, लक्ष्य प्राप्ति के लिए प्रयास, उपसंहार)"
-},
-{
-"n": "ख",
-"text": "पर्यावरण प्रदूषण: (संकेत बिन्दु - प्रदूषण का अर्थ, पर्यावरण पर प्रदूषण का प्रभाव, प्रदूषण के प्रकार, प्रदूषण दूर करने के उपाय, उपसंहार)"
-},
-{
-"n": "ग",
-"text": "हमारा राज्य झारखण्ड: (संकेत बिन्दु - परिचय, इतिहास, सीमा, निवासी, साधन तथा उपसंहार)"
-}
-]
+"text": "संवाद लेखनम् - अधोलिखितं संवादं मञ्जूषायां प्रदत्तपंक्ति सहायतया पूरयित्वा पुनः लिखत - (निम्नलिखित संवाद को मंजूषा में प्रदत्त पंक्तियों की सहायता से पूरा कर पुनः लिखें)\nमञ्जूषा: * आम्! किञ्चित् किञ्चित् तु जानाम्येव। * पितः! पश्यतु चन्द्रः एकतः क्षीयमाणः दृश्यते। * पितः! चन्द्रं पश्यामि। * तर्हि वद कथं चन्द्रग्रहणं भवति? * पितः! किं न ज्ञातम् अद्य चन्द्रग्रहणम् अस्ति।\nपिता - पुत्र! अधुना त्वम् आकाशे किं पश्यसि?\nपुत्रः - ............... ।\nपिता - पुत्र! त्वं चन्द्रं कथं पश्यसि?\nपुत्रः - ............... ।\nपिता - पुत्र! मया तु विस्मृतम् एव।\nपुत्रः - ............... ।\nपिता - शोभनम्, किं त्वं जानासि कथं चन्द्रग्रहणं भवति?\nपुत्रः - ............... ।\nपिता - ............... ।\nपुत्रः - यदा चन्द्रसूर्ययोः मध्ये पृथ्वी आगच्छति चन्द्रग्रहणं भवति।"
 },
 {
 "n": "4",
-"text": "समय का सदुपयोग का महत्त्व बतलाते हुए अपने छोटे भाई को एक पत्र लिखिए।",
-"marks": 5,
-"alt": {
-"text": "अपने मुहल्ले की सड़कों एवं नालियों की समुचित सफाई हेतु नगरपालिका अध्यक्ष को एक अनुरोध पत्र लिखिए।"
+"text": "चित्रवर्णनम् - मञ्जूषायां प्रदत्तशब्दानां सहायतया अधोदत्तस्य चित्रस्य वर्णनं संस्कृते पञ्चवाक्येषु कुरुत - (मञ्जूषा में दिये गये शब्दों की सहायता से नीचे दिए चित्र का वर्णन पाँच संस्कृत वाक्यों में करें।)\nमञ्जूषा - रेलयानम्, भारम्, गन्तव्यं, श्रमिकस्य हस्ते, रेलवेस्थानकस्य, दृश्यन्ते, यात्रिणः, वृक्षाः।",
+"figures": [
+{
+"src": "10_2013_sanskrit-3.webp",
+"w": 516,
+"h": 239
 }
+]
 }
 ]
 },
 {
-"title": "खण्ड - ग",
+"title": "खण्ड - ग : अनुप्रयुक्त-व्याकरणम् (30 अंकाः)",
 "questions": [
 {
 "n": "5",
-"text": "वाक्य में प्रयुक्त क्रिया पदों को छाँट कर लिखिए:",
-"marks": 3,
+"text": "अधोलिखितेषु वाक्येषु रेखांकितपदेषु संधिविच्छेदं संधिं वा विधाय प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वाक्यों में रेखांकित पदों में संधि-विच्छेद या संधि करके दिये गये स्थान में उत्तर लिखिए)",
 "parts": [
 {
 "n": "क",
-"text": "उसने चित्र बनाया है।",
-"marks": 1
+"text": "प्रकृतिः + एव शरणम् शुचिपर्यावरणम्। (रेखांकित पद: प्रकृतिः + एव)"
 },
 {
 "n": "ख",
-"text": "बच्चों को गाय का दूध दिया जाता है।",
-"marks": 1
+"text": "रमेशः अधुना विद्यालयं गच्छति। (रेखांकित पद: रमेशः)"
 },
 {
 "n": "ग",
-"text": "मैं तुम्हारा नाम जानता हूँ।",
-"marks": 1
+"text": "मह्यम् एतत् + न रोचते। (रेखांकित पद: एतत् + न)"
 }
 ]
 },
 {
 "n": "6",
-"text": "रिक्त स्थानों की पूर्ति अव्यय पदों से कीजिए:",
-"marks": 3,
+"text": "अधोलिखितेषु रेखांकित पदेषु समासं विग्रहं वा कृत्वा प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित रेखांकित पदों में समास या विग्रह करके प्रदत्त स्थान में उत्तर लिखिए)",
 "parts": [
 {
 "n": "क",
-"text": "पता नहीं वह ............... चला गया।",
-"marks": 1
+"text": "मुनयः उपवने वसन्ति। (रेखांकित पद: उपवने)"
 },
 {
 "n": "ख",
-"text": "बालक चाँद की ............... देख रहा है।",
-"marks": 1
+"text": "माता च पिता च वन्दनीयौ स्तः। (रेखांकित पद: माता च पिता च)"
 },
 {
 "n": "ग",
-"text": "अनुराग ............... सत्य बोलता है।",
-"marks": 1
+"text": "शीतलम् सलिलम् आनय। (रेखांकित पद: शीतलम् सलिलम्)"
+},
+{
+"n": "घ",
+"text": "ईश्वरः त्रयाणां भुवनानां समाहारं पश्यति। (रेखांकित पद: त्रयाणां भुवनानां समाहारं)"
 }
 ]
 },
 {
 "n": "7",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
+"text": "अधोलिखितानि वाक्यानि कोष्ठकेषु प्रदत्तानां प्रकृति प्रत्ययानाम् उचितशब्द रूपैः पूरयत - (निम्नलिखित वाक्यों को कोष्ठक में दिये गये प्रकृति-प्रत्ययों के उचित रूप से पूरा करें)",
 "parts": [
 {
 "n": "क",
-"text": "मिश्र वाक्य का एक उदाहरण दीजिए।",
-"marks": 1
+"text": "पर्यावरण संरक्षणम् अस्माकं (नीति + ठक्) ............... कर्त्तव्यः अस्ति।"
 },
 {
 "n": "ख",
-"text": "जो व्यक्ति परिश्रम करता है, उसे सफलता मिलती है। (सरल वाक्य में बदलें)",
-"marks": 1
+"text": "कर्मशीलः नरः एव (योग + इन) ............... कथ्यते।"
 },
 {
 "n": "ग",
-"text": "उसने कहा कि मैं कल दिल्ली जाऊँगा। (आश्रित उपवाक्य को अलग कीजिए)",
-"marks": 1
+"text": "(धन + मतुप्) ............... नः दानेन शोभते।"
+},
+{
+"n": "घ",
+"text": "(कम्प + शानच्) ............... वृक्षेभ्यः पत्राणि पतन्ति।"
+},
+{
+"n": "ङ",
+"text": "एषा (नर + ङीप्) ............... विदुषी अस्ति।"
 }
 ]
 },
 {
 "n": "8",
-"text": "निर्देशानुसार वाच्य परिवर्तन कीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "सुरेश से पत्र लिखा जाता है। (कर्तृवाच्य में बदलें)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "सरकार ने घोषणा की। (कर्मवाच्य में बदलें)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "रोगी उठ नहीं सकता। (भाववाच्य में बदलें)",
-"marks": 1
-}
-]
+"text": "तालिकादत्त पदानि संयोज्य संस्कृते पञ्च सार्थकवाक्यानि रचयत - (तालिका में दिये गये पदों को जोड़कर संस्कृत में पाँच सार्थक वाक्यों की रचना करें।)\nयूयं/यूयम् | सम्प्रति | मा | चलत\nयूयं/यूयम् | उच्चैः | व्यायामं | गच्छत\nयूयं/यूयम् | शनैः शनैः | बहिः | तिष्ठत\nयूयं/यूयम् | अपि | क्रीडाक्षेत्रं | कुरुत\nयूयं/यूयम् | कक्षायाः | मा | वदत"
 },
 {
 "n": "9",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "'यथासंभव' का समास विग्रह करें।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "'लम्बोदर' कौन समास है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "'काल' के दो भिन्न अर्थ लिखें।",
-"marks": 1
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - घ",
-"questions": [
-{
-"n": "10",
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"figures": [
-{
-"src": "10_2015_hindi-2.webp",
-"w": 341,
-"h": 152
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "यहाँ कवि किसे और क्या घेरने को कह रहे हैं?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "किसके उर में विद्युत छवि है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "इस पद्यांश में किन शब्दों की पुनरुक्ति हुई है?",
-"marks": 1
-}
-],
-"alt": {
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2015_hindi-3.webp",
-"w": 373,
-"h": 195
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "कवि के अनुसार फसल क्या है?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "'नदियों के पानी के जादू' का क्या तात्पर्य है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "'हवा की थिरकन' का क्या आशय है?",
-"marks": 1
-}
-]
-}
-},
-{
-"n": "11",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 9,
-"parts": [
-{
-"n": "क",
-"text": "गोपियों ने किन-किन उदाहरणों के माध्यम से उद्धव को उलाहने दिए हैं?"
-},
-{
-"n": "ख",
-"text": "चाँदनी रात की सुन्दरता को कवि देव ने किन-किन रूपों में देखा है?"
-},
-{
-"n": "ग",
-"text": "'छाया मत छूना' कविता में व्यक्त दुःख के कारणों को स्पष्ट कीजिए।"
-},
-{
-"n": "घ",
-"text": "'कन्यादान' कविता में माँ ने बेटी को क्या-क्या सीख दी है? लिखें।"
-}
-]
-},
-{
-"n": "12",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "गोपियों ने अपने वाक्चातुर्य के आधार पर ज्ञानी उद्धव को परास्त कर दिया, उनके वाक्चातुर्य की विशेषताएँ लिखिए।",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "स्मृति को 'पाथेय' बनाने से कवि का क्या आशय है?",
-"marks": 2
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "पठित कविताओं के आधार पर कवि देव की काव्यगत विशेषताएँ बताइए।",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "कवि की आँख फागुन की सुन्दरता से क्यों नहीं हट रही है?",
-"marks": 2
-}
-]
-}
-},
-{
-"n": "13",
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"figures": [
-{
-"src": "10_2015_hindi-4.webp",
-"w": 568,
-"h": 186
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "पाठ और लेखक का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "छोटे कस्बे में सार्वजनिक निर्माण में प्रायः कौन-सी समस्याएँ आती हैं?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "मूर्ति बनवाने का काम किसको सौंप दिया गया होगा?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "'पटक देने' का क्या अर्थ रहा होगा?",
-"marks": 1
-}
-],
-"alt": {
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2015_hindi-5.webp",
-"w": 564,
-"h": 148
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "पाठ तथा लेखक का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "नवाब साहब ने खीरे का रसास्वादन किस प्रकार किया?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "'दीर्घ निश्वास लेना' मुहावरे का क्या अर्थ है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "'सतृष्ण आँखों से' का क्या अर्थ है?",
-"marks": 1
-}
-]
-}
-},
-{
-"n": "14",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 9,
-"parts": [
-{
-"n": "क",
-"text": "पठित पाठ के आधार पर बालगोबिन भगत के मधुर गायन की विशेषताएँ लिखिए।"
-},
-{
-"n": "ख",
-"text": "पाठ में आए उन प्रसंगों का उल्लेख कीजिए जिनसे फादर बुल्के का हिन्दी प्रेम प्रकट होता है।"
-},
-{
-"n": "ग",
-"text": "वह कौन-सी घटना थी जिसके बारे में सुनने पर लेखिका को न अपनी आँखों पर विश्वास हो पाया और न अपने कानों पर?"
-},
-{
-"n": "घ",
-"text": "काशी में हो रहे कौन-से परिवर्तन बिस्मिल्ला खाँ को व्यथित करते थे?"
-}
-]
-},
-{
-"n": "15",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "लेखक ने फादर बुल्के को 'मानवीय करुणा की दिव्य चमक' क्यों कहा है?",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "शहनाई की दुनिया में डुमराँव को क्यों याद किया जाता है?",
-"marks": 2
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "तब की शिक्षा प्रणाली और अब की शिक्षा प्रणाली में क्या अन्तर है? स्पष्ट करें।",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "वास्तविक अर्थों में 'संस्कृत व्यक्ति' किसे कहा जा सकता है?",
-"marks": 2
-}
-]
-}
-},
-{
-"n": "16",
-"text": "प्रस्तुत यात्रा वृत्तांत में लेखिका ने हिमालय के जिन-जिन रूपों का चित्र खींचा है, उन्हें अपने शब्दों में लिखिए।",
-"marks": 4,
-"alt": {
-"text": "भारत के स्वाधीनता आंदोलन में दुलारी और टुन्नू ने अपना योगदान किस प्रकार दिया? लिखिए।"
-}
-},
-{
-"n": "17",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"parts": [
-{
-"n": "क",
-"text": "भोलानाथ और उसके साथियों के खेल और खेलने की सामग्री आपके खेल और खेलने की सामग्री में किस प्रकार भिन्न है?"
-},
-{
-"n": "ख",
-"text": "सरकारी तंत्र में जॉर्ज पंचम की नाक लगाने को लेकर जो चिन्ता या बदहवासी दिखाई देती है वह उनकी किस मानसिकता को दर्शाती है?"
-},
-{
-"n": "ग",
-"text": "कभी श्वेत तो कभी रंगीन पताकाओं का फहराना किन अलग-अलग अवसरों की ओर संकेत करता है?"
-},
-{
-"n": "घ",
-"text": "लेखक के अनुसार प्रत्यक्ष अनुभव की अपेक्षा अनुभूति उनके लेखन में कहीं अधिक मदद करती है, क्यों?"
-}
-]
-}
-]
-}
-],
-"time": "3 घंटे",
-"maxMarks": 100,
-"lang": "hi",
-"meta": {
-"board": "JAC",
-"subject": "Hindi A",
-"year": 2015
-}
-},
-"key": "10_2015_hindi"
-},
-{
-"cls": "Class 10",
-"subject": "Sanskrit",
-"year": 2015,
-"variant": "Main exam",
-"language": "Sanskrit",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2015/%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A5%83%E0%A4%A4-paper-2015/454227",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [],
-"sections": [
-{
-"title": "खण्ड - क : अपठितांश अवबोधनम् (15 अंकाः)",
-"questions": [
-{
-"n": "1",
-"text": "अधोलिखितम् अनुच्छेदद्वयं पठित्वा तदाधारितान् प्रश्नान् यथानिर्देशम् उत्तरत - (निम्नलिखित दोनों अनुच्छेदों को पढ़कर उस पर आधारित प्रश्नों का निर्देश के अनुसार उत्तर दें)",
-"marks": 15,
-"parts": [
-{
-"n": "अ",
-"text": "प्रथमः अनुच्छेदः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×½=1\n(क) बोपदेवः कीदृशः छात्रः आसीत्?  (ख) के तस्य उपहासं कुर्वन्ति स्म?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दीजिए) - 2×1=2\n(क) काः घटानि पूरयन्ति स्म?  (ख) किं निश्चयं कृत्वा बोपदेवः प्रतिनिवृतः?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दीजिए) - 4×½=2\n(क) 'पठितुम्' इत्यर्थे कः पर्यायः गद्यांशे प्रयुक्तः?\n(ख) 'मन्दमतिः छात्रः' अनयोः पदयोः किं विशेष्यपदम्?\n(ग) 'घटेन' इति पदे का विभक्तिः प्रयुक्ता?\n(घ) 'भ्रमन्' इति पदे कः प्रत्ययः?",
-"marks": 5,
-"figures": [
-{
-"src": "10_2015_sanskrit-0.webp",
-"w": 523,
-"h": 192
-}
-]
-},
-{
-"n": "आ",
-"text": "द्वितीयः अनुच्छेदः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×1=2\n(क) गुरुः कान् आहूय उपादिशत्?  (ख) कीदृशः जनाः सर्वत्र पूज्यन्ते?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दें) - 2×2=4\n(क) वृद्धोपसेविनः जनाः किं किं प्राप्नुवन्ति?  (ख) भगवच्चरणेषु अस्माभिः किं निवेदनं करणीयम्?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) - 4×½=2\n(क) 'लभते' इति पदे कः लकारः?\n(ख) 'अस्माभिः' इति पदे कः मूलः शब्दः प्रयुक्तः?\n(ग) 'सत्यमेव' इति पदस्य संधि-विच्छेदं कुरुत।\n(घ) 'परिश्रमिणः जनाः नूनं लक्ष्यम् आप्नुवन्ति' इत्यस्मिन् वाक्ये किम् अव्ययपदम्?\n(IV) अस्य अनुच्छेदस्य कृते समुचितं शीर्षकं लिखत - 2 (इस अनुच्छेद के लिए एक समुचित शीर्षक लिखिए)",
-"marks": 10,
-"figures": [
-{
-"src": "10_2015_sanskrit-1.webp",
-"w": 575,
-"h": 236
-}
-]
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - ख : रचनात्मकं कार्यम् (20 अंकाः)",
-"questions": [
-{
-"n": "2",
-"text": "पत्रलेखनम् - अध्ययनोपेक्षावशात् कनिष्ठभ्रातरं प्रति लिखितमिदं पत्रं मञ्जूषातः शब्दान् चित्वा रिक्तस्थानानि पूरयत - (अध्ययन की उपेक्षा करने वाले छोटे भाई के पास लिखे गए पत्र को मञ्जूषा से शब्दों को चुनकर पूरा करें)\nमञ्जूषा - त्वया, सफलः, विश्रामः, अंकाः, त्वम्, विषयेषु, मनोजः, आशास्महे, कालम्, सप्रेम।\nहजारीबागतः\nतिथिः 9 फरवरी, 2015\nप्रिय देवाशीषः\n(i) ............... आशीर्वादाः।\nअत्र कुशलं तत्रास्तु। पितृपादस्य पत्रम् अद्यैव प्राप्तम्। परीक्षायां त्वया ये (ii) ............... प्राप्ताः तत् अधीत्य मनसि दुःखं जातम्। तव अंकाः सर्वेषु अपि (iii) ............... न्यूनाः सन्ति इति चिन्तनीयम्। मन्ये (iv) ............... नियमेन प्रवर्तसे। कालं च व्यर्थम् अतिवाहयसि। (v) ............... सर्वं कार्यं समयेन कर्तव्यम्। पठनस्य समये पठनं खेलनस्य समये खेलनं विश्रामस्य समये (vi) ............... कर्तव्यः। व्यर्थकार्येषु (vii) ............... न यापनीयम्। तदा उच्च अंकान् प्राप्य (viii) ............... सफल भविष्यसि। (ix) ............... त्वं नूनमेव प्रथमश्रेण्यां उत्तीर्णो भविष्यसि।\nभवताग्रजः (x) ...............",
-"marks": 5
-},
-{
-"n": "3",
-"text": "संवाद लेखनम् - अधोलिखितं संवादं मञ्जूषायां प्रदत्तपंक्तिसहायतया पूरयित्वा पुनः लिखत - (निम्नलिखित संवाद को मञ्जूषा में प्रदत्त पंक्तियों की सहायता से पूरा कर पुनः लिखें)\nमञ्जूषा: (i) सः मम अनुजः अस्ति। (ii) सः सप्तम वर्गे पठति। (iii) मम भ्रातुः जन्म-दिवसः। (iv) सः केन्द्रीय विद्यालये पठति। (v) मम भ्रातुः नाम अनुरागः अस्ति।\nश्वेता - ह्यः त्वं विद्यालयं कथं न आगता?\nसरिता - (I) ...............\nश्वेता - सः कस्मिन् वर्गे पठति?\nसरिता - (II) ...............\nश्वेता - सः तव अग्रजः अनुजः वा?\nसरिता - (III) ...............\nश्वेता - तव भ्रातुः किं नाम अस्ति?\nसरिता - (IV) ...............\nश्वेता - सः कस्मिन् विद्यालये पठति?\nसरिता - (V) ............... ।",
-"marks": 5
-},
-{
-"n": "4",
-"text": "चित्रवर्णनम् - मञ्जूषायां प्रदत्तशब्दसहायतया अधो अंकितस्य चित्रस्य वर्णनं संस्कृते पञ्चवाक्येषु कुरुत - (मञ्जूषा में दिये गये शब्दों की सहायता से नीचे दिये गये चित्र का वर्णन पाँच संस्कृत वाक्यों में करें)\nमञ्जूषा - बालकः, बालिका, चिमटा, क्रीडनके, मेलकम्, जनाः, वार्तालापं, प्रमोदन्ते, झुल्लिकाः, संकेतयानि, कुटीरम्, मुस्लिमसम्प्रदायः।",
-"marks": 10,
-"figures": [
-{
-"src": "10_2015_sanskrit-2.webp",
-"w": 436,
-"h": 337
-}
-],
-"alt": {
-"text": "(केवलं प्रज्ञाचक्षुर्भ्यः - केवल नेत्रहीन छात्रों के लिए) 'देशभक्तिः' इति विषयमधिकृत्य मञ्जूषापदसहायतया पंच वाक्यात्मकम् अनुच्छेदमेकं संस्कृते लिखत - ('देशभक्तिः' इस विषय को लेकर मञ्जूषा के पदों की सहायता से पाँच वाक्यों में संस्कृत में एक अनुच्छेद लिखें)\nमञ्जूषा - जननी, जन्मभूमिः, नागरिकानां, राष्ट्रभावनां, स्वर्गात्, राष्ट्रसंरक्षणम्, कर्तव्यम्, देशप्रेमः, सेवा, महती, गरीयसी, पुनीतम्।"
-}
-}
-]
-},
-{
-"title": "खण्ड - ग : अनुप्रयुक्त व्याकरणम् (30 अंकाः)",
-"questions": [
-{
-"n": "5",
-"text": "अधोलिखितेषु वाक्येषु रेखांकितपदेषु संधिविच्छेदं संधिं वा विधाय प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वाक्यों में रेखांकित पदों में संधि विच्छेद अथवा संधि करके दिये गये स्थान में उत्तर लिखिए)",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "द्वौ + एव राजसभायां गतवन्तौ। (रेखांकित पद: द्वौ + एव)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "कोऽर्थः मूर्खपुत्रेण? (रेखांकित पद: कोऽर्थः)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "सत् + शास्त्रेण जनानां कल्याणं सम्भवम्। (रेखांकित पद: सत् + शास्त्रेण)",
-"marks": 1
-}
-]
-},
-{
-"n": "6",
-"text": "अधोलिखितेषु वाक्येषु रेखांकितपदेषु समासं विग्रहं वा कृत्वा प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वाक्यों में रेखांकित पदों का समास या विग्रह करके प्रदत्त स्थान में उत्तर लिखिए)",
-"marks": 4,
-"parts": [
-{
-"n": "क",
-"text": "सरसि राजा चासौ हंसः तरति। (रेखांकित पद: राजा चासौ हंसः)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "कदापि असत्यं न वक्तव्यम्। (रेखांकित पद: असत्यं)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "दुष्यन्तः अनुमृगम् तपोवने धावति। (रेखांकित पद: अनुमृगम्)",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "गंगायाः तटे पाटलिपुत्रनामधेयं नगरम्। (रेखांकित पद: गंगायाः तटे)",
-"marks": 1
-}
-]
-},
-{
-"n": "7",
-"text": "अधोलिखितम् अनुच्छेदं कोष्ठकेषु प्रदत्तानां प्रकृति-प्रत्ययानाम् संयोज्य पूरयत - (अधोलिखित अनुच्छेद को कोष्ठकों में दिये गये प्रकृति-प्रत्ययों को जोड़कर पूरा करें)\nअस्माभिः विद्यालयं समयेन (I) ............... (गम् + तव्यत्)। ये छात्राः मार्गे (II) ............... (क्रीड् + शतृ) समयं नाशयन्ति, (III) ............... (गुण + इन्) जनाः तेषां (IV) ............... (मूर्खः + तल्) दृष्ट्वा उपहसन्ति। (V) ............... (आचार्य + टाप्) तेभ्यः क्रुध्यति।",
-"marks": 5
-},
-{
-"n": "8",
-"text": "तालिकादत्त पदानि संयोज्य संस्कृते पञ्च सार्थकवाक्यानि रचयत - (तालिका में दिये गये पदों को जोड़कर संस्कृत में पाँच सार्थक वाक्यों की रचना करें)\nश्यामः | अधुना | कालं | भ्रमति\nश्यामः | कदा | पाटलिपुत्रात् | गमिष्यति\nश्यामः | वृथा | पुस्तकालयं | खादति\nश्यामः | ह्यः | उद्याने | न यापयति\nश्यामः | श्वः | ओदनं | आगच्छत्",
-"marks": 5
-},
-{
-"n": "9",
-"text": "अधोलिखिते वार्तालापे रिक्तस्थानानि वाच्यानुसारं पूरयित्वा प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वार्तालाप में रिक्त स्थानों को वाच्यानुसार पूरा कर प्रदत्त स्थान में उत्तर लिखें)\nगीतिका - रंजने! त्वं किं लिखसि?\nरंजना - अहं तु पर्यावरणविषये लेखं लिखामि।\nगीतिका - त्वया सुन्दरः लेखः (i) ............... ।\nरंजना - धन्यवाद! सम्प्रति (ii) ............... कुत्र गम्यते?\nगीतिका - विद्यालयम्। किं त्वया न (iii) ............... यत् अद्य तत्र वनोत्सवः अस्ति।\nरंजना - आम्! ज्ञातम्, मया अपि सः वनोत्सवः अवश्यमेव द्रष्टव्यः।",
-"marks": 3
+"text": "अधोलिखित वार्तालापे रिक्तस्थानानि वाच्यानुसारं पूरयित्वा प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वार्तालाप में रिक्त स्थानों को वाच्यानुसार पूरा कर प्रदत्त स्थान में उत्तर लिखें)\nमाता - पुत्रि! (i) ............... अधुना किं करोषि?\nपुत्री - मातः! सोहनेन अधुना रोटिका (ii) ............... ।\nमाता - पुत्रि! त्वम् अधुना किं खादिष्यसि?\nपुत्री - मातः! (iii) ............... तु केवलं दुग्धं पिबामि।"
 },
 {
 "n": "10",
-"text": "अधोलिखितेषु वाक्येषु रिक्तस्थानानां पूर्तिः अङ्कानां स्थाने संस्कृतपदेषु समयलेखनं कुरुत - (निम्नलिखित वाक्यों में रिक्त स्थानों की पूर्ति अंकों के स्थान पर संस्कृत पदों में समय लेखन करें)",
-"marks": 4,
+"text": "अधोलिखितेषु रिक्तस्थानानां पूर्तिं अङ्कानां स्थाने संस्कृतपदेषु समयलेखनपूर्वकं कुरुत - (निम्नलिखित वाक्यों में रिक्त स्थानों की पूर्ति अंकों के स्थान पर संस्कृत पदों में समय लेखन पूर्वक करें)",
 "parts": [
 {
 "n": "क",
-"text": "पूर्वाह्ने ............... (11.00) वादने मुख्यातिथेः आगमनम्।",
-"marks": 1
+"text": "मम ग्रामाय एकं बसयानं प्रातः (8.30) ............... वादने प्रचलति।"
 },
 {
 "n": "ख",
-"text": "अपराह्ने ............... (12.15) वादने सांस्कृतिक कार्यक्रमम्।",
-"marks": 1
+"text": "तत् यानं अपराह्ने (1.00) ............... वादने ग्रामं प्रचलति।"
 },
 {
 "n": "ग",
-"text": "अपराह्ने ............... (2.45) वादने प्राचार्यस्य सन्देशः।",
-"marks": 1
+"text": "सायं (4.15) ............... वादने ग्रामात् प्रत्यागच्छति।"
 },
 {
 "n": "घ",
-"text": "अपराह्ने ............... (3.30) वादने राष्ट्रगानान्तरम् अवकाशः।",
-"marks": 1
+"text": "रात्रौ (9.45) ............... वादने पुनः स्वस्थानं प्राप्नोति।"
 }
 ]
 },
 {
 "n": "11",
-"text": "अधोलिखित वाक्येषु अङ्कानां स्थाने संख्यावाचक विशेषणपदानि प्रयुज्य उत्तराणि लिखत - (निम्नलिखित वाक्यों में अङ्कों के स्थान पर संख्यावाचक विशेषण पदों का प्रयोग कर उत्तर लिखें)",
-"marks": 2,
-"parts": [
-{
-"n": "क",
-"text": "श्रीरामस्य ............... (2) पुत्रौ आस्ताम्।"
-},
-{
-"n": "ख",
-"text": "पृथिव्यां ............... (3) रत्नानि सन्ति।"
-},
-{
-"n": "ग",
-"text": "क्रीडाक्षेत्रे ............... (15) छात्राः क्रीडन्ति।"
-},
-{
-"n": "घ",
-"text": "वाटिकायां ............... (10) पादपाः विलसन्ति।"
-}
-]
+"text": "अधोलिखित वाक्येषु अङ्कानां स्थले संख्यावाचक विशेषणपदानि प्रयुज्य उत्तराणि लिखत - (निम्नलिखित वाक्यों में अंकों के स्थान पर संख्यावाचक विशेषण पदों का प्रयोग कर उत्तर लिखें।)\nतत्र एकम् उद्यानम् अस्ति। उद्याने ......... 5 ......... बालकाः क्रीडन्तः सन्ति। तत्रैव ......... 3 ......... बालिकाः रज्ज्वा क्रीडमानाः सन्ति। ......... 2 ......... महिले आसन्दिकायाम् उपविष्टौ स्तः। उद्यानं परितः प्रायशः ......... 19 ......... वृक्षाः सन्ति।"
 },
 {
 "n": "12",
-"text": "अधोलिखितानां वाक्यानां रेखांकितपदानां संशोध्य पुनः लिखत - (निम्नलिखित वाक्यों के रेखांकित पदों को शुद्ध करके पुनः लिखें)",
-"marks": 4,
+"text": "अधोलिखितवाक्यानां रेखांकित पदानि संशोध्य पुनः लिखत - (निम्नलिखित वाक्यों के रेखांकित पदों को शुद्ध करके पुनः लिखें)",
 "parts": [
 {
 "n": "क",
-"text": "अयं बालिका पुष्पाणि त्रोटयति। (रेखांकित पद: अयं)",
-"marks": 1
+"text": "अयं पुस्तकं मम नास्ति। (रेखांकित पद: अयं)"
 },
 {
 "n": "ख",
-"text": "मम चत्वारि मित्राः सन्ति। (रेखांकित पद: मित्राः)",
-"marks": 1
+"text": "त्वं अधुना कुत्र गच्छति। (रेखांकित पद: गच्छति)"
 },
 {
 "n": "ग",
-"text": "तस्य मिष्टान्नम् अतीव रोचते। (रेखांकित पद: तस्य)",
-"marks": 1
+"text": "ममोद्याने बहव पुष्पाणि सन्ति। (रेखांकित पद: बहव)"
 },
 {
 "n": "घ",
-"text": "हिमालयेन गंगा निस्सरति। (रेखांकित पद: हिमालयेन)",
-"marks": 1
+"text": "अहं तु त्वं सह चलामि। (रेखांकित पद: त्वं)"
 }
 ]
 }
 ]
 },
 {
-"title": "खण्ड - घ : पठित अवबोधनम् (35 अंकाः)",
+"title": "खण्ड - घ : पठित-अवबोधनम् (35 अंकाः)",
 "questions": [
 {
 "n": "13",
-"text": "अधोलिखितं गद्यांशं, श्लोकं, नाट्यांशं च अधीत्य तदाधारितानाम् प्रश्नानाम् उत्तराणि यथानिर्देशम् उत्तरत - (निम्नलिखित गद्यांश, श्लोक और नाट्यांश को पढ़कर उस पर आधारित प्रश्नों के उत्तर निर्देशानुसार दें)",
-"marks": 15,
+"text": "अधोलिखितं गद्यांशं पद्यांशं नाट्यांशं च पठित्वा तदाधारित प्रदत्त प्रश्नानाम् उत्तराणि निर्धारिते स्थाने यथानिर्देशम् लिखत -",
 "parts": [
 {
 "n": "अ",
-"text": "गद्यांशः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×½=1\n(क) राजपुत्रस्य किं नाम आसीत्?  (ख) गहनकानने सा बुद्धिमती कम् अपश्यत्?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दीजिए) - 2×1=2\n(क) बुद्धिमती कुत्र गच्छति स्म?  (ख) व्याघ्रः किं विचार्य पलायितः?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दीजिए) - 4×½=2\n(क) 'चपेटया' इति पदे का विभक्तिः?\n(ख) 'मत्वा' इत्यस्मिन् पदे कः प्रत्ययः प्रयुक्तः?\n(ग) 'वसति स्म' क्रियापदस्य कर्तृपदं किम्?\n(घ) 'पितुर्गृहम्' इति पदस्य संधि-विच्छेदं कुरुत।",
-"marks": 5,
+"text": "गद्यांशः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) -\n(क) तैलमामलकं कन्या कस्मै अयच्छत्?  (ख) भोजनाय कीदृशम् ओदनं तस्मै अयच्छत्?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दीजिए) -\nकन्या धात्रीमुखेन अतिथिं कस्मै प्रेरितवती?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दीजिए) -\n(क) 'प्रेरितवती' इति क्रियापदस्य कर्तृपदं किम्?\n(ख) 'कर्तित्वा' इति पदस्य किं पर्यायम् अत्र गद्यांशे प्रयुक्तम्?\n(ग) 'सा कन्या' अनयोः विशेषणपदं किम्?\n(घ) घृतसहितोदनं व्यञ्जनं च तस्मै दत्तवती। अत्र गद्यांशे तस्मै इति सर्वनाम पदं कस्मै प्रयुक्तम्?",
 "figures": [
 {
-"src": "10_2015_sanskrit-3.webp",
-"w": 510,
-"h": 138
+"src": "10_2013_sanskrit-4.webp",
+"w": 596,
+"h": 65
+},
+{
+"src": "10_2013_sanskrit-5.webp",
+"w": 452,
+"h": 59
 }
 ]
 },
 {
 "n": "आ",
-"text": "श्लोकः\nरात्रौ जानुर्दिवा भानुः कृशानुः सन्ध्ययोर्द्वयोः।\nइत्थं शीतं मया नीतं जानुभानुकृशानुभिः॥\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×1=2\n(क) रात्रौ केन शीतं नीतम्?  (ख) भानुः कदा शीतम् अपहरति?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर लिखें) - 1\nकैः प्रकारैः शीतं नीतम्?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) - 4×½=2\n(क) 'मया' इति पदे कः मूलशब्दः?\n(ख) 'नीतिः' इत्यस्मिन् पदे कः प्रत्ययः प्रयुक्तः?\n(ग) 'पावकः' इत्यर्थे किं पदं श्लोके प्रयुक्तम्?\n(घ) 'कृशानुभिः' इति पदे का विभक्तिः?",
-"marks": 5
+"text": "पद्यांशः\nव्यायामो हि सदा पथ्यो बलिनां स्निग्धभोजिनाम्।\nस च शीते वसन्ते च तेषां पथ्यतमः स्मृतः॥\n(I) एकपदेन उत्तरत (एक पद में उत्तर लिखें) -\n(क) स्निग्धभोजिनां कृते कः पथ्यः भवति?  (ख) स्निग्धभोजिनः शीते किम् कुर्युः?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर लिखें) -\nबलिनां शीते वसन्ते च कः पथ्यतमः?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) -\n(क) 'व्यायामः' इति कर्तृपदस्य अत्र क्रियापदं किम्? पद्यांशात् चित्वा लिखत।\n(ख) 'स्मृतः' इति पदे कः प्रत्ययः? लिखत।\n(ग) 'तेषाम्' इति पदे का विभक्तिः?\n(घ) 'ग्रीष्मे' इति पदस्य विपर्ययः श्लोकात् चित्वा लिखत।"
 },
 {
 "n": "इ",
-"text": "नाट्यांशः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दें) - 2×1=2\n(क) तृणानाम् केन सह विरोधः भवति?  (ख) कः अमात्यराक्षसस्य गृहजनं रक्षति?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दें) - 1\nभीताः राजपुरुषाः कुत्र व्रजन्ति?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) - 4×½=2\n(क) 'आसीत्' इत्यस्मिन् पदे कः लकारः?\n(ख) 'अलम् आशंकया' इत्यत्र किम् अव्ययपदम्?\n(ग) 'प्रच्छादनम्' इति पदे कः उपसर्गः प्रयुक्तः?\n(घ) 'अद्यापि' इति पदस्य संधि-विच्छेदं कुरुत।",
-"marks": 5,
+"text": "नाट्यांशः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दें) -\n(क) मणिकारश्रेष्ठिनः किं नाम आसीत्?  (ख) किं शङ्कनीयः भवति?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दें) -\nचन्दनदासेन सह कः प्रविशति?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) -\n(क) 'श्रेष्ठी' इति पदे कः प्रत्ययः?\n(ख) 'अखण्डिता मे वाणिज्या।' अत्र विशेषण पदं किम्?\n(ग) 'स्वागत' इति पदस्य संधि-विच्छेदं लिखत।\n(घ) 'उपाध्याय' इति सम्बोधनपदं कस्मै प्रयुक्तम्?",
 "figures": [
 {
-"src": "10_2015_sanskrit-4.webp",
-"w": 462,
-"h": 267
-},
-{
-"src": "10_2015_sanskrit-5.webp",
-"w": 369,
-"h": 47
+"src": "10_2013_sanskrit-6.webp",
+"w": 488,
+"h": 199
 }
 ]
 }
@@ -3722,1564 +680,95 @@
 },
 {
 "n": "14",
-"text": "अधोलिखितयोः कथनयोः भावम् उपयुक्तपदैः पूरयत - (निम्नलिखित कथनों के भाव उपयुक्त पदों से पूरा करें)",
-"marks": 6,
+"text": "अधोलिखितयोः कथनयोः भावम् उपयुक्तपदैः पूरयत -",
 "parts": [
 {
 "n": "क",
-"text": "करणीयं बहिरन्तर्जगति तु बहुशुद्धीकरणम्।\nअस्य अभिप्रायः अस्ति यत् वायुमंडलं (i) ............... च दूषितं कुत्सितवस्तुमिश्रितं भोज्यं (ii) ............... सर्वत्र दृश्यते, अतः अस्माभिः अन्तःकरणं बाह्यं जगत् च (iii) ............... अनिवार्यमस्ति।",
-"marks": 3
+"text": "अन्योऽपि बुद्धिमानल्लोके मुच्यते महतो भयात्।\nअस्य भावः अस्ति यत् यथा राजसिंहस्य भार्या (i) ............... व्याघ्रस्य भयात् विमुक्ता (ii) ............... अन्यः बुद्धिमान् जनः अपि महतो भयात् मुक्तः (iii) ............... ।"
 },
 {
 "n": "ख",
-"text": "आलस्यं हि मनुष्याणां शरीरस्थो महान् रिपुः।\nअस्य भावः अस्ति यत् यः (i) ............... उद्यमः कदापि न करोति सः जीवने सदा (ii) ............... भवति, अतः अस्माभिः (iii) ............... न करणीयम् इति।",
-"marks": 3
+"text": "आलस्यं हि मनुष्याणां शरीरस्थो महान् रिपुः।\nअस्य भावः अस्ति यत् आलस्यं (i) ............... महान् शत्रुः (ii) ............... । अतः कदापि (iii) ............... न कर्तव्यम्।"
 }
 ]
 },
 {
 "n": "15",
-"text": "अधोलिखितयोः श्लोकयोः अन्वयं पूरयित्वा उत्तराणि लिखत - (निम्नलिखित दोनों श्लोकों के अन्वय पूरा कर उत्तर लिखिए)",
-"marks": 3,
+"text": "अधोलिखित श्लोकद्वयस्य अन्वयं पूरयित्वा उत्तराणि लिखत -",
 "parts": [
 {
 "n": "क",
-"text": "सम्पत्तौ च विपत्तौ च महतामेकरूपता।\nउदये सविता रक्तो रक्तश्चास्तमये तथा॥\nअन्वयः - सम्पत्तौ च विपत्तौ च (i) ............... एकरूपता (भवति) (यथा) (ii) ............... उदये रक्तः (भवति), तथा अस्तमये च (iii) ............... (भवति)।"
+"text": "अमन्त्रमक्षरं नास्ति, नास्ति मूलमनौषधम्।\nअयोग्यः पुरुषः नास्ति योजकस्तत्र दुर्लभः॥\nअन्वयः - अमन्त्रम् अक्षरं नास्ति। (i) ............... मूलम् नास्ति। (ii) ............... पुरुषः नास्ति। (iii) ............... योजकः दुर्लभः (अस्ति)।"
 },
 {
 "n": "ख",
-"text": "वयोबलशरीराणि देशकालाशनानि च।\nसमीक्ष्य कुर्याद् व्यायाममन्यथा रोगमाप्नुयात्॥\nअन्वयः - वय, बल, शरीराणि (i) ............... च समीक्ष्य (ii) ............... कुर्यात् अन्यथा (iii) ............... आप्नुयात्।"
+"text": "दुष्कराण्यपि कर्माणि मतिवैभवशालिनः।\nनीतिं युक्तिं समालम्ब्य लीलयैव प्रकुर्वते॥\nअन्वयः - (i) ............... नीतिं युक्तिं (ii) ............... दुष्कराणि अपि कर्माणि (iii) ............... एव प्रकुर्वते।"
 }
 ]
 },
 {
 "n": "16",
-"text": "रेखांकितपदानि आधृत्य प्रश्न-निर्माणं कुरुत - (रेखांकित पदों के आधार पर प्रश्न निर्माण करें)",
-"marks": 4,
+"text": "रेखांकितपदानि आधृत्य प्रश्ननिर्माणं कुरुत -",
 "parts": [
 {
 "n": "i",
-"text": "आत्महितैषिभिः सर्वदा व्यायामः कर्तव्यः। (रेखांकित पद: आत्महितैषिभिः)"
-},
-{
-"n": "ii",
-"text": "तृणानाम् अग्निना सह विरोधः भवति। (रेखांकित पद: तृणानाम्)"
-},
-{
-"n": "iii",
-"text": "सा कन्या अतिथिं स्नानाय प्रेरितवती। (रेखांकित पद: अतिथिं)"
-},
-{
-"n": "iv",
-"text": "राजा जिज्ञासायाः समाधानाय मुनेः समीपम् अगच्छत्। (रेखांकित पद: जिज्ञासायाः)"
-}
-]
-},
-{
-"n": "17",
-"text": "अधोलिखितानि वाक्यानि कथाक्रमानुसारं पुनः लिखत - (निम्नलिखित वाक्यों को कथाक्रम के अनुसार पुनः लिखें)",
-"marks": 4,
-"parts": [
-{
-"n": "i",
-"text": "सद्व्यवहारेण पुरुषस्य कोपो गलितः।"
-},
-{
-"n": "ii",
-"text": "मुनिः यथासाध्यं तस्योपचारे प्रवृतः।"
-},
-{
-"n": "iii",
-"text": "तत्र श्रमक्लान्तः पुरुषः आगतः।"
-},
-{
-"n": "iv",
-"text": "कतिपयैरेव दिवसैरागन्तुको स्वस्थो जातः।"
-},
-{
-"n": "v",
-"text": "राजा मुनेरुत्तरपद्धतया प्रमुदितः भूत्वा स्वनगरं गतः।"
-},
-{
-"n": "vi",
-"text": "कश्चित् राजा जिज्ञासायाः समाधानाय मुनेः पार्श्वमुपागच्छत्।"
-},
-{
-"n": "vii",
-"text": "मुनिः न किमप्यवोचत् प्रत्युत् स्वकीयानि कार्याणि यथापूर्वमाचरत्।"
-},
-{
-"n": "viii",
-"text": "राजा निराशो भूत्वा प्रत्यावर्तनस्य विचारं चकार।"
-}
-]
-},
-{
-"n": "18",
-"text": "प्रसंगानुसारं रेखांकितपदानां शुद्धम् अर्थं विचित्य लिखत - (प्रसंगानुसार रेखांकित पदों का शुद्ध अर्थ चुनकर लिखें।)",
-"marks": 3,
-"parts": [
-{
-"n": "i",
-"text": "दुर्वहम् अत्र जीवितं जातम्। (रेखांकित पद: दुर्वहम्)\n(क) सुलभम्  (ख) सुखदम्  (ग) दुष्करम्"
-},
-{
-"n": "ii",
-"text": "पिपासितो वा म्रियते याचते वा पुरन्दरम्। (रेखांकित पद: पुरन्दरम्)\n(क) कृष्णम्  (ख) इन्द्रम्  (ग) वरुणम्"
-},
-{
-"n": "iii",
-"text": "सा गहन कानने एकं व्याघ्रम् अपश्यत्। (रेखांकित पद: कानने)\n(क) वने  (ख) पर्वते  (ग) कन्दरायाम्"
-}
-]
-}
-]
-}
-],
-"time": "3 घण्टे",
-"maxMarks": 100,
-"lang": "hi",
-"meta": {
-"board": "JAC",
-"subject": "Sanskrit",
-"year": 2015
-}
-},
-"key": "10_2015_sanskrit"
-},
-{
-"cls": "Class 10",
-"subject": "English",
-"year": 2016,
-"variant": "Main exam",
-"language": "English",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2016/english-paper-2016/454225",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"This paper consists of four Sections: Section - A : Reading : 20 marks, Section - B : Writing : 20 marks, Section - C : Grammar : 15 marks, Section - D : Text-book : 45 marks.",
-"All questions are compulsory.",
-"Figures in the margin indicate full marks.",
-"Candidates are required to give their answers in their own words as far as practicable."
-],
-"sections": [
-{
-"title": "Section - A : Reading (20 Marks)",
-"questions": [
-{
-"n": "1",
-"text": "Read the passage given below carefully and answer the questions that follow:",
-"marks": 8,
-"figures": [
-{
-"src": "10_2016_english-0.webp",
-"w": 497,
-"h": 306
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "What does success depend on?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "How can we keep good health?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "What are the things we should avoid?",
-"marks": 2
-},
-{
-"n": "d",
-"text": "Complete the following:\n(i) Smoking harms the body and ................\n(ii) It is the deadly enemy of health ................",
-"marks": 2
-}
-]
-},
-{
-"n": "2",
-"text": "Read the following passage carefully and answer the questions that follow:",
-"marks": 12,
-"figures": [
-{
-"src": "10_2016_english-1.webp",
-"w": 532,
-"h": 461
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Which two methods have been suggested for conservation of water?",
-"marks": 2
-},
-{
-"n": "b",
-"text": "What efforts have been made for the collection of water?",
-"marks": 2
-},
-{
-"n": "c",
-"text": "Mention two advantages of rain water harvesting.",
-"marks": 2
-},
-{
-"n": "d",
-"text": "What purpose can the water collected from the method of waste water harvesting be used for?",
-"marks": 2
-},
-{
-"n": "e",
-"text": "Complete the following:\n(i) Wells have also been dug to ................\n(ii) Water from kitchens and bathrooms ................",
-"marks": 2
-},
-{
-"n": "f",
-"text": "Make sentences with the following words: (i) Population (ii) Popular",
-"marks": 2
-}
-]
-}
-],
-"marks": 20
-},
-{
-"title": "Section - B : Writing (20 Marks)",
-"questions": [
-{
-"n": "3",
-"text": "Write a letter to your uncle about a picnic you have enjoyed. (In about 100 words)",
-"marks": 8,
-"alt": {
-"text": "Write a letter to the Municipal Commissioner complaining about the dirt and filth lying around your colony. (In about 100 words)"
-}
-},
-{
-"n": "4",
-"text": "Write a paragraph on any one of the following topics in about 60 words:",
-"marks": 4,
-"parts": [
-{
-"n": "a",
-"text": "Discipline"
-},
-{
-"n": "b",
-"text": "My hobby"
-},
-{
-"n": "c",
-"text": "The happiest day of your life"
-}
-]
-},
-{
-"n": "5",
-"text": "Write a paragraph reporting \"an accident that you have seen\" in not more than 80 words.",
-"marks": 8
-}
-],
-"marks": 20
-},
-{
-"title": "Section - C : Grammar (15 Marks)",
-"questions": [
-{
-"n": "6",
-"text": "Fill in the blanks with the correct form of the non-finite verbs given in brackets: (smiling, answer, to learn, lost)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "You needn't ................ all the questions."
-},
-{
-"n": "b",
-"text": "She found her ................ purse."
-},
-{
-"n": "c",
-"text": "The baby has a ................ face."
-},
-{
-"n": "d",
-"text": "English is easy ................"
-}
-]
-},
-{
-"n": "7",
-"text": "Fill in the blanks with suitable sentence connectors given in brackets: (until, as, while)",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "Leave the table ................ it is."
-},
-{
-"n": "b",
-"text": "Make hay ................ the sun shines."
-},
-{
-"n": "c",
-"text": "Let us wait ................ the train passes."
-}
-]
-},
-{
-"n": "8",
-"text": "Transform the following sentences as directed in the brackets:",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "The girl is too small to speak. (Remove 'too')"
-},
-{
-"n": "b",
-"text": "Everybody knows Gandhiji. (Into Interrogative)"
-},
-{
-"n": "c",
-"text": "Ram said to me, \"Are you happy?\" (Into Indirect speech)"
-}
-]
-},
-{
-"n": "9",
-"text": "Fill in the blanks with suitable modals given in brackets: (must, can, could, may)",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "................ God bless you."
-},
-{
-"n": "b",
-"text": "She ................ swim."
-},
-{
-"n": "c",
-"text": "We ................ pay our taxes."
-},
-{
-"n": "d",
-"text": "I ................ run faster when I was a boy."
-}
-]
-},
-{
-"n": "10",
-"text": "Fill in the blanks with the correct form of verbs given in brackets:",
-"marks": 2,
-"parts": [
-{
-"n": "a",
-"text": "Babur ................ the Mughal Empire. (found)"
-},
-{
-"n": "b",
-"text": "She ................ when the lights went off. (read)"
-}
-]
-},
-{
-"n": "11",
-"text": "Fill in the blanks with \"where, what, who\":",
-"marks": 3,
-"parts": [
-{
-"n": "a",
-"text": "I know ................ will teach you."
-},
-{
-"n": "b",
-"text": "I don't remember ................ I saw him last."
-},
-{
-"n": "c",
-"text": "She doesn't know ................ to cook."
-}
-]
-}
-],
-"marks": 15
-},
-{
-"title": "Section - D : Text-Book, (a) Prose (20 Marks)",
-"questions": [
-{
-"n": "12",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2016_english-2.webp",
-"w": 493,
-"h": 304
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "What did the otter do to a rubber ball?",
-"marks": 1
-},
-{
-"n": "b",
-"text": "How did he throw the ball?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "What is the real play of an otter?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "What did he do to the marbles?",
-"marks": 1
-},
-{
-"n": "e",
-"text": "Find a word from the passage which means 'hobby'.",
-"marks": 1
-}
-]
-},
-{
-"n": "13",
-"text": "Read the following passage and answer the questions that follow:",
-"marks": 5,
-"figures": [
-{
-"src": "10_2016_english-3.webp",
-"w": 513,
-"h": 291
-},
-{
-"src": "10_2016_english-4.webp",
-"w": 430,
-"h": 66
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "What was Valli's tiny wish?",
-"marks": 1
-},
-{
-"n": "b",
-"text": "What did Valli do when her wish had become an 'over-whelming desire'?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "What would excite Valli's wish?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "When would Valli be jealous? What would she say?",
-"marks": 1
-},
-{
-"n": "e",
-"text": "Find a word from the passage which is opposite in meaning to 'quickly'.",
-"marks": 1
-}
-]
-},
-{
-"n": "14",
-"text": "How is bread an important part of Goan life?",
-"marks": 6,
-"alt": {
-"text": "Why does the postmaster send money to Lencho?"
-}
-},
-{
-"n": "15",
-"text": "Who won the drawing contest? What had the winner drawn?",
-"marks": 4,
-"alt": {
-"text": "Why was the young seagull afraid to fly?"
-}
-}
-],
-"marks": 20
-},
-{
-"title": "(b) Poetry (10 Marks)",
-"questions": [
-{
-"n": "16",
-"text": "Read the extract given below and answer the questions that follow:",
-"marks": 4,
-"figures": [
-{
-"src": "10_2016_english-5.webp",
-"w": 195,
-"h": 140
-}
-],
-"parts": [
-{
-"n": "a",
-"text": "Name the poem from where these lines have been taken.",
-"marks": 1
-},
-{
-"n": "b",
-"text": "Who has written these lines?",
-"marks": 1
-},
-{
-"n": "c",
-"text": "Who is 'it' in the third line here?",
-"marks": 1
-},
-{
-"n": "d",
-"text": "Where does the fog look and how?",
-"marks": 1
-}
-]
-},
-{
-"n": "17",
-"text": "Answer any two of the following questions in about 30-40 words each:",
-"marks": 6,
-"parts": [
-{
-"n": "a",
-"text": "What happened when the dust of snow fell on the poet?"
-},
-{
-"n": "b",
-"text": "Where has the boy lost his ball? What is the effect of the loss on his mind?"
-},
-{
-"n": "c",
-"text": "Why does the poet want to turn and live with animals?"
-}
-]
-}
-],
-"marks": 10
-},
-{
-"title": "(c) Supplementary Reader (15 Marks)",
-"questions": [
-{
-"n": "18",
-"text": "Give a character sketch of Bholi.",
-"marks": 8,
-"alt": {
-"text": "How will you assess Griffin as a scientist?"
-}
-},
-{
-"n": "19",
-"text": "Why was Matilda unhappy?",
-"marks": 4,
-"alt": {
-"text": "What work did the thief do for Anil?"
-}
-},
-{
-"n": "20",
-"text": "How did Max enter Ausable's room? Why did he do so?",
-"marks": 3,
-"alt": {
-"text": "How did Ebright's mother encourage him?"
-}
-}
-],
-"marks": 15
-}
-],
-"time": "3 Hours",
-"maxMarks": 100,
-"lang": "en",
-"meta": {
-"board": "JAC",
-"subject": "English",
-"year": 2016
-}
-},
-"key": "10_2016_english"
-},
-{
-"cls": "Class 10",
-"subject": "Hindi A",
-"year": 2016,
-"variant": "Main exam",
-"language": "Hindi",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2016/hindi-paper-2016/454224",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"परीक्षार्थी यथासंभव अपनी ही भाषा-शैली में उत्तर दें।",
-"इस प्रश्न-पत्र के चार खण्ड हैं यथा क, ख, ग एवं घ। चारों खण्डों से सभी प्रश्न अनिवार्य हैं।",
-"प्रत्येक प्रश्न के अंक उसके सामने उपांत में अंकित हैं।",
-"प्रश्नों के उत्तर प्रश्नों के साथ दिए गए निर्देश के आलोक में ही लिखें।",
-"1 अंक के प्रश्नों का उत्तर एक शब्द या एक वाक्य में, 2 अंक के प्रश्नों का उत्तर लगभग 40 शब्दों में, 3 अंक के प्रश्नों का उत्तर लगभग 60 शब्दों में, 4 अंक के प्रश्नों का उत्तर लगभग 80 शब्दों में, 5 अंक के प्रश्नों का उत्तर लगभग 100 शब्दों में एवं 10 अंक के प्रश्नों का उत्तर लगभग 200 शब्दों में लिखें।"
-],
-"sections": [
-{
-"title": "खण्ड - क",
-"questions": [
-{
-"n": "1",
-"text": "नीचे दिये गये गद्यांश को ध्यानपूर्वक पढ़कर पूछे गए प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 12,
-"figures": [
-{
-"src": "10_2016_hindi-0.webp",
-"w": 543,
-"h": 875
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "इस गद्यांश का एक उपयुक्त शीर्षक दीजिए।"
-},
-{
-"n": "ख",
-"text": "भारतवासियों को किस पर बड़ा गर्व था?"
-},
-{
-"n": "ग",
-"text": "बहुत काल तक यह देश क्या कहलाता रहा?"
-},
-{
-"n": "घ",
-"text": "आज भी तीर्थ यात्रा किस प्रकार संपन्न की जाती है?"
-},
-{
-"n": "ङ",
-"text": "पाँच नक्षत्र वाले होटल से क्या तात्पर्य है?"
-},
-{
-"n": "च",
-"text": "'शावर बाथ' का क्या अर्थ है?"
-},
-{
-"n": "छ",
-"text": "अपने देहाती ढंग से प्राप्त करके भारतवासी क्या जानते थे?"
-},
-{
-"n": "ज",
-"text": "ट्रैक्टर के आविष्कार के प्रेरक कौन थे?"
-},
-{
-"n": "झ",
-"text": "ट्रैक्टर के आने के पूर्व अपनी विशाल धरती को किनकी सहायता से जोतते थे?"
-},
-{
-"n": "ञ",
-"text": "'देश' के पर्यायवाची शब्द लिखिये।"
-},
-{
-"n": "ट",
-"text": "'भारतवासी' कौन समास है?"
-},
-{
-"n": "ठ",
-"text": "'अत्युक्ति' का क्या अर्थ है?"
-}
-]
-},
-{
-"n": "2",
-"text": "निम्नलिखित गद्यांश को ध्यानपूर्वक पढ़कर उससे संबंधित प्रश्नों के उत्तर संक्षेप में दीजिए:",
-"marks": 8,
-"figures": [
-{
-"src": "10_2016_hindi-1.webp",
-"w": 549,
-"h": 713
-},
-{
-"src": "10_2016_hindi-2.webp",
-"w": 517,
-"h": 44
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "उपर्युक्त गद्यांश के लिए उपयुक्त शीर्षक लिखिए।"
-},
-{
-"n": "ख",
-"text": "'दीनबंधु' का क्या अर्थ है?"
-},
-{
-"n": "ग",
-"text": "आस्तिक व्यक्ति का पहला धर्म क्या है?"
-},
-{
-"n": "घ",
-"text": "दीन-बंधु की ओट में हम क्या कर रहे हैं?"
-},
-{
-"n": "ङ",
-"text": "हमने क्या सुन रखा है?"
-},
-{
-"n": "च",
-"text": "धनी लोग ईश्वर के बारे में क्या सोचते हैं?"
-},
-{
-"n": "छ",
-"text": "ईश्वर के दर्शन कहाँ हो सकते हैं?"
-},
-{
-"n": "ज",
-"text": "इस गद्यांश से दो व्यक्तिवाचक संज्ञाएँ छाँटकर लिखिए।"
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - ख",
-"questions": [
-{
-"n": "3",
-"text": "दिए गए संकेत बिन्दुओं के आधार पर निम्नलिखित में से किसी एक विषय पर लगभग 200 शब्दों में निबंध लिखें:",
-"marks": 10,
-"parts": [
-{
-"n": "क",
-"text": "बिरसा मुण्डा: (संकेत बिन्दु - परिचय, बचपन एवं शिक्षा, कार्य एवं उपदेश, अंग्रेजों का विरोध, उपसंहार)"
-},
-{
-"n": "ख",
-"text": "राष्ट्रीय एकता: (संकेत बिन्दु - भूमिका, एकता से लाभ, अनेकता के कारक, राष्ट्रीय एकता का महत्व, उपसंहार)"
-},
-{
-"n": "ग",
-"text": "वन-संरक्षण: (संकेत बिन्दु - भूमिका, वृक्ष प्रकृति का सुन्दर उपहार, वृक्षों से लाभ, वनों का संरक्षण आवश्यक है, उपसंहार)"
-}
-]
-},
-{
-"n": "4",
-"text": "झारखण्ड के किसी ऐतिहासिक स्थल का वर्णन करते हुए अपने मित्र को एक पत्र लिखिए।",
-"marks": 5,
-"alt": {
-"text": "विगत कुछ दिनों से आपके क्षेत्र में अपराध बढ़ गये हैं। उनके नियंत्रण हेतु थाना प्रभारी को एक पत्र लिखिए।"
-}
-}
-]
-},
-{
-"title": "खण्ड - ग",
-"questions": [
-{
-"n": "5",
-"text": "वाक्य में प्रयुक्त क्रिया पदों को छाँट कर लिखिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "गाड़ी दौड़ रही है।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "तुम कविता पढ़ रहे हो।",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "बच्चा गाय का दूध पीता है।",
-"marks": 1
-}
-]
-},
-{
-"n": "6",
-"text": "रिक्त स्थानों की पूर्ति अव्यय पदों से कीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "मैं उसके विचार से ............... सहमत हूँ।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "............... बोलो, कोई सुन लेगा।",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "वह ............... आलोचना ही करता है।",
-"marks": 1
-}
-]
-},
-{
-"n": "7",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "रचना की दृष्टि से वाक्य के भेदों के नाम लिखिए।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "मेरे स्टेशन पहुँचने के पहले ही गाड़ी छूट चुकी थी। (मिश्र वाक्य में बदलें)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "हमारा उद्देश्य रहता है कि हम आत्मनिर्भर हों। (आश्रित उपवाक्य को अलग कीजिए)",
-"marks": 1
-}
-]
-},
-{
-"n": "8",
-"text": "निर्देशानुसार वाच्य परिवर्तन कीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "मुझसे खेला नहीं जाता। (कर्तृवाच्य में बदलें)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "कलाकार मूर्ति बनाता है। (कर्मवाच्य में बदलें)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "गर्मी में कैसे सोओगे। (भाववाच्य में बदलें)",
-"marks": 1
-}
-]
-},
-{
-"n": "9",
-"text": "निर्देशानुसार उत्तर दीजिए:",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "'देशभक्त' का समास विग्रह करें।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "'प्रतिदिन' कौन समास है?",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "'अंबर' के दो भिन्न अर्थ लिखें।",
-"marks": 1
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - घ",
-"questions": [
-{
-"n": "10",
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"figures": [
-{
-"src": "10_2016_hindi-3.webp",
-"w": 456,
-"h": 111
-},
-{
-"src": "10_2016_hindi-4.webp",
-"w": 390,
-"h": 48
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "इस पद्यांश में कवि किस सुख की बातें कह रहे हैं?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "स्मृति को 'पाथेय' बनाने से कवि का क्या आशय है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "'कंथा' का यहाँ क्या अर्थ है?",
-"marks": 1
-}
-],
-"alt": {
-"text": "निम्नलिखित काव्यांश को पढ़कर पूछे गये प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2016_hindi-5.webp",
-"w": 319,
-"h": 210
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "कवि तथा कविता का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "आपके विचार से माँ ने ऐसा क्यों कहा कि लड़की होना पर लड़की जैसी मत दिखाई देना?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "वस्त्र और आभूषण को स्त्री जीवन का बन्धन क्यों कहा गया है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "माँ ने अपनी कन्या को अपने चेहरे पर रीझने के लिए क्यों मना किया?",
-"marks": 1
-}
-]
-}
-},
-{
-"n": "11",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 9,
-"parts": [
-{
-"n": "क",
-"text": "पठित पदों के आधार पर गोपियों का योग-साधना के प्रति दृष्टिकोण स्पष्ट करें।"
-},
-{
-"n": "ख",
-"text": "कवि देव ने 'श्रीब्रजदूलह' किसके लिए प्रयुक्त किया है और उन्हें संसार रूपी मंदिर का दीपक क्यों कहा है?"
-},
-{
-"n": "ग",
-"text": "बच्चे की दंतुरित मुसकान का कवि के मन पर क्या प्रभाव पड़ता है?"
-},
-{
-"n": "घ",
-"text": "संगतकार किन-किन रूपों में मुख्य गायक-गायिकाओं का सहयोग करते हैं?"
-}
-]
-},
-{
-"n": "12",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "संकलित पदों को ध्यान में रखते हुए सूरदास के भ्रमरगीत की मुख्य विशेषताएँ लिखिए।",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "'फसल' कविता के आधार पर फसल के आवश्यक तत्त्व कौन-कौन से हैं?",
-"marks": 2
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "'उत्साह' कविता का संदेश क्या है?",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "कवि ने कठिन यथार्थ के पूजन की बात क्यों कही है?",
-"marks": 2
-}
-]
-}
-},
-{
-"n": "13",
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"figures": [
-{
-"src": "10_2016_hindi-6.webp",
-"w": 543,
-"h": 232
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "पाठ तथा लेखक का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "फ़ादर बुल्के के व्यक्तित्व को अपने शब्दों में लिखिए।",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "ज़हरबाद किस रोग को कहा जाता है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "'आस्था' का अर्थ लिखिए।",
-"marks": 1
-}
-],
-"alt": {
-"text": "निम्नलिखित गद्यांश को पढ़कर संबंधित प्रश्नों के उत्तर दीजिए:",
-"figures": [
-{
-"src": "10_2016_hindi-7.webp",
-"w": 522,
-"h": 186
-}
-],
-"parts": [
-{
-"n": "क",
-"text": "पाठ और लेखक का नाम लिखिए।",
-"marks": 2
-},
-{
-"n": "ख",
-"text": "मानव संस्कृति में कौन-सी चीज स्थायी है और क्यों?",
-"marks": 2
-},
-{
-"n": "ग",
-"text": "'क्षण-क्षण परिवर्तन' द्वारा लेखक ने क्या कहना चाहा है?",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "'प्रज्ञा' और 'मैत्री' का अर्थ लिखिए।",
-"marks": 1
-}
-]
-}
-},
-{
-"n": "14",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 9,
-"parts": [
-{
-"n": "क",
-"text": "सेनानी न होते हुए भी चश्मेवाले को लोग कैप्टन क्यों कहते थे?"
-},
-{
-"n": "ख",
-"text": "बिना विचार, घटना और पात्रों के भी क्या कहानी लिखी जा सकती है? यशपाल के इस विचार से आप कहाँ तक सहमत हैं?"
-},
-{
-"n": "ग",
-"text": "लेखिका की अपने पिता से वैचारिक टकराहट को अपने शब्दों में लिखिए।"
-},
-{
-"n": "घ",
-"text": "बिस्मिल्ला खाँ को शहनाई की मंगल-ध्वनि का नायक क्यों कहा गया है?"
-}
-]
-},
-{
-"n": "15",
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"marks": 5,
-"parts": [
-{
-"n": "क",
-"text": "'एक कहानी यह भी' पाठ का क्या संदेश है?",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "बालगोबिन भगत की दिनचर्या लोगों के अचरज का कारण क्यों थी?",
-"marks": 2
-}
-],
-"alt": {
-"text": "निम्नलिखित प्रश्नों के उत्तर दीजिए:",
-"parts": [
-{
-"n": "क",
-"text": "खेतीबारी से जुड़े गृहस्थ बालगोबिन भगत अपनी किन चारित्रिक विशेषताओं के कारण साधु कहलाते थे?",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "सुषिर-वाद्यों से क्या अभिप्राय है?",
-"marks": 2
-}
-]
-}
-},
-{
-"n": "16",
-"text": "नाक मान-सम्मान व प्रतिष्ठा का द्योतक है। यह बात पूरी व्यंग्य रचना में किस तरह उभरकर आई है? लिखिए।",
-"marks": 4,
-"alt": {
-"text": "सैलानियों को प्रकृति की अलौकिक छटा का अनुभव करवाने में किन-किन लोगों का योगदान होता है? उल्लेख करें।"
-}
-},
-{
-"n": "17",
-"text": "निम्नलिखित में से किन्हीं तीन प्रश्नों के उत्तर दीजिए:",
-"marks": 6,
-"parts": [
-{
-"n": "क",
-"text": "आपके विचार से भोलानाथ अपने साथियों को देखकर सिसकना क्यों भूल जाता है?"
-},
-{
-"n": "ख",
-"text": "अखबारों में जिन्दा नाक लगने की खबर को किस तरह से प्रस्तुत किया?"
-},
-{
-"n": "ग",
-"text": "'कटाओ' पर किसी भी दुकान का न होना उसके लिए वरदान है। इस कथन के पक्ष में अपनी राय व्यक्त कीजिए।"
-},
-{
-"n": "घ",
-"text": "'एही ठैयाँ झुलनी हेरानी हो रामा।' का प्रतीकार्थ समझाइए।"
-}
-]
-}
-]
-}
-],
-"time": "3 घंटे",
-"maxMarks": 100,
-"lang": "hi",
-"meta": {
-"board": "JAC",
-"subject": "Hindi A",
-"year": 2016
-}
-},
-"key": "10_2016_hindi"
-},
-{
-"cls": "Class 10",
-"subject": "Sanskrit",
-"year": 2016,
-"variant": "Main exam",
-"language": "Sanskrit",
-"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2016/%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A5%83%E0%A4%A4-paper-2016/454223",
-"c": {
-"v": 1,
-"by": "ai",
-"instructions": [
-"अस्मिन् प्रश्नपत्रे चत्वारः खण्डाः सन्ति। (इस प्रश्न-पत्र में चार खण्ड हैं।)",
-"सर्वेषां प्रश्नानाम् उत्तराणि उत्तरपुस्तिकायां निर्धारिते स्थाने क्रमेण एव लेखनीयानि। (सभी प्रश्नों के उत्तर उत्तर-पुस्तिका में निर्धारित स्थान पर क्रम से ही लिखना है।)",
-"सर्वेषां प्रश्नानाम् उत्तराणि यथानिर्देशं संस्कृतेन लेखनीयानि। (सभी प्रश्नों के उत्तर निर्देशानुसार केवल संस्कृत में लिखने होंगे।)"
-],
-"sections": [
-{
-"title": "खण्ड - क : अपठितांश अवबोधनम् (15 अंकाः)",
-"questions": [
-{
-"n": "1",
-"text": "अधोलिखितम् अनुच्छेदद्वयं पठित्वा तदाधारितान् प्रश्नान् यथानिर्देशम् उत्तरत - (निम्नलिखित दोनों अनुच्छेदों को पढ़कर उस पर आधारित प्रश्नों का निर्देश के अनुसार उत्तर दें)",
-"marks": 15,
-"parts": [
-{
-"n": "अ",
-"text": "प्रथमः अनुच्छेदः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×½=1\n(क) मूषकः कान् कर्तितुम् आरभत्?  (ख) व्याघ्रस्य जाले बद्धं सिंहं दृष्ट्वा मूषकः कथं जातः?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दीजिए) - 2×1=2\n(क) सिंहः विहस्य किम् अवदत्?  (ख) मूषकेन सुप्तं सिंहं दृष्ट्वा किम् अकरोत्?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दीजिए) - 4×½=2\n(क) 'क्रुद्धः सिंहः' अनयोः पदयोः किं विशेषणपदम्?\n(ख) 'सबलः' पदस्य विलोमपदं गद्यांशात् चित्वा लिखत।\n(ग) 'अत्रैव' इति पदस्य संधि-विच्छेदं कुरुत।\n(घ) 'वसन्' इत्यस्मिन् पदे कः प्रत्ययः प्रयुक्तः?",
-"marks": 5,
-"figures": [
-{
-"src": "10_2016_sanskrit-0.webp",
-"w": 474,
-"h": 167
-}
-]
-},
-{
-"n": "आ",
-"text": "द्वितीयः अनुच्छेदः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×1=2\n(क) मानसूनविज्ञानस्य अद्भुतं वर्णनम् कुत्रास्ति?  (ख) सर्वेषां जीवानां कष्टं के अपहरन्ति?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दें) - 2×2=4\n(क) मेघानां जलं केभ्यः जीवनं प्रयच्छति?  (ख) बलाकाः आकाशे कथं उड्डीयन्ते?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) - 4×½=2\n(क) 'वर्धते' इति पदे कः लकारः?\n(ख) 'गुञ्जन्ति' क्रियापदस्य कर्तृपदं किम्?\n(ग) 'कालिदासः' इत्यस्य पदस्य समास विग्रहं कुरुत।\n(घ) 'प्रयच्छति' इति पदे कः उपसर्गः प्रयुक्तः?\n(IV) अस्य गद्यांशस्य कृते समुचितं शीर्षकं लिखत - 2 (इस गद्यांश के लिए एक समुचित शीर्षक लिखिए)",
-"marks": 10,
-"figures": [
-{
-"src": "10_2016_sanskrit-1.webp",
-"w": 526,
-"h": 285
-}
-]
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - ख : रचनात्मकं कार्यम् (20 अंकाः)",
-"questions": [
-{
-"n": "2",
-"text": "पत्रलेखनम् - दीपमालाविषये मित्रं प्रति लिखिते अस्मिन् पत्रे रिक्तस्थानानि मञ्जूषायाः उचितैः पदैः पूरयित्वा लिखत - ('दीपावली' विषय पर मित्र के पास लिखे गए पत्र में रिक्त स्थानों को मंजूषा के उचित पदों से पूरा करके लिखें)",
-"marks": 5,
-"figures": [
-{
-"src": "10_2016_sanskrit-2.webp",
-"w": 459,
-"h": 447
-}
-]
-},
-{
-"n": "3",
-"text": "संवाद लेखनम् - अधोलिखितं संवादं मञ्जूषायां प्रदत्तपंक्तिसहायतया पूरयित्वा पुनः लिखत - (निम्नलिखित संवाद को मञ्जूषा में प्रदत्त पंक्तियों की सहायता से पूरा कर पुनः लिखें)\nमञ्जूषा: (i) त्वं स्वस्थाने उपविश। (ii) अद्य मार्गः अवरुद्धः आसीत्। (iii) त्वं कुतः आगच्छसि? (iv) केन यानेन चालकः कारयानेन सह स्पर्धमानः आसीत्। (v) किं मोटरद्विचक्रिकायान चालकः शिरसि शिरोत्राणं धृतवान् आसीत्?\nवर्गाध्यापकः - मनोज! (I) ...............?\nमनोजः - गृहात् श्रीमन्।\nवर्गाध्यापकः - विलम्बं कुत्र जातः?\nमनोजः - श्रीमन्! (II) ............... ।\nवर्गाध्यापकः - मनोज! अद्य मार्गः कथम् अवरुद्धः आसीत्?\nमनोजः - श्रीमन्! कारयानेन सह स्पर्धमानः एकः यानचालकः दुर्घटनाग्रस्तः जातः।\nवर्गाध्यापकः - मनोज! (III) ...............?\nमनोजः - श्रीमन्! एकेन मोटरद्विचक्रिकायानेन चालकः कारयानेन सह स्पर्धमानः आसीत्।\nवर्गाध्यापकः - मनोज! (IV) ...............?\nमनोजः - न, न श्रीमन्! तेनैव सः दुर्घटनायां मृतो जातः।\nवर्गाध्यापकः - मनोज! (V) ............... । सर्वे प्रयत्नशीलाः भवन्तु यत् कोऽपि शिरोत्राणं विना मोटरद्विचक्रिकायानं नैव चालयेत्।",
-"marks": 5
-},
-{
-"n": "4",
-"text": "चित्रवर्णनम् - मञ्जूषायां प्रदत्तशब्दसहायतया अधो अंकितस्य चित्रस्य वर्णनं संस्कृते पञ्चवाक्येषु कुरुत - (मञ्जूषा में दिये गये शब्दों की सहायता से नीचे दिये गये चित्र का वर्णन पाँच संस्कृत वाक्यों में करें)\nमञ्जूषा - क्षालयन्ति, नदी, मलिनं, पीत्वा, तिस्रः, विषाक्तानि, प्रदूषिता, विलीयन्ते, जलम्, अवकरम्, वस्त्राणि, क्षिपति, पुरुषः।",
-"marks": 10,
-"figures": [
-{
-"src": "10_2016_sanskrit-3.webp",
-"w": 457,
-"h": 266
-}
-],
-"alt": {
-"text": "(केवलं प्रज्ञाचक्षुर्भ्यः - केवल नेत्रहीन छात्रों के लिए) 'जन्तुशाला' इति विषयमधिकृत्य मञ्जूषापदसहायतया पंचवाक्यात्मकं संस्कृते अनुच्छेदमेकं लिखत - ('जन्तुशाला' इस विषय को लेकर मञ्जूषा के पदों की सहायता से पाँच वाक्यों में संस्कृत में एक अनुच्छेद लिखें)\nमञ्जूषा - जन्तवः, व्याघ्रादयः, दर्शनाय, जनसम्मर्दः, दृष्ट्वा, शिशवः, आह्लादयन्ति, सर्वेभ्यः, अवकाशे, रोचते, अतीव, गच्छन्ति।"
-}
-}
-]
-},
-{
-"title": "खण्ड - ग : अनुप्रयुक्त व्याकरणम् (30 अंकाः)",
-"questions": [
-{
-"n": "5",
-"text": "अधोलिखितेषु वाक्येषु रेखांकितपदानां संधिविच्छेदं संधिं वा विधाय प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वाक्यों में रेखांकित पदों में संधि विच्छेद अथवा संधि करके दिये गये स्थान में उत्तर लिखिए)",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "विशालौ पर्वतौ + इव। (रेखांकित पद: पर्वतौ + इव)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "सः सदा स्वच्छं वस्त्रं धारयति। (रेखांकित पद: स्वच्छं)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "तत्र एकः सरः + वरः अस्ति। (रेखांकित पद: सरः + वरः)",
-"marks": 1
-}
-]
-},
-{
-"n": "6",
-"text": "अधोलिखितेषु वाक्येषु रेखांकितपदानां समासं विग्रहं वा कृत्वा प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वाक्यों में रेखांकित पदों का समास-विग्रह या समास करके प्रदत्त स्थान में उत्तर लिखिए)",
-"marks": 4,
-"parts": [
-{
-"n": "क",
-"text": "विद्यालये महोत्सवः आयोज्यते। (रेखांकित पद: महोत्सवः)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "ग्रामस्य समीपं नदी प्रवहति। (रेखांकित पद: ग्रामस्य समीपं)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "रामलक्ष्मणौ भ्रातरौ आस्ताम्। (रेखांकित पद: रामलक्ष्मणौ)",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "पीतम् अम्बरं यस्य सः समाराध्यः। (रेखांकित पद: पीतम् अम्बरं यस्य सः)",
-"marks": 1
-}
-]
-},
-{
-"n": "7",
-"text": "अधोलिखितम् अनुच्छेदं कोष्ठकेषु प्रदत्तानां प्रकृति-प्रत्ययान् संयोज्य पूरयत - (अधोलिखित अनुच्छेद को कोष्ठकों में दिये गये प्रकृति-प्रत्ययों को जोड़कर पूरा करें)\nप्रातःकाले उद्यानस्य शोभा खलु (दृश् + अनीयर्)। शीघ्रं-शीघ्रं (चल् + शतृ) जनाः हर्षिताः भवन्ति। ते वायोः (शीतल + तल्) अनुभवन्ति। (पक्ष् + इन्) मधुरं गायन्ति। बालकाः (बालक + टाप्) च कन्दुकेन क्रीडन्ति।",
-"marks": 5
-},
-{
-"n": "8",
-"text": "तालिकादत्तपदानि संयोज्य संस्कृते पञ्च सार्थकवाक्यानि रचयत - (तालिका में दिये गये पदों को जोड़कर संस्कृत में पाँच सार्थक वाक्यों की रचना करें)\nअहम् | वृथा | तरणताले | खादामि\nअहम् | श्वः | उपवने | अगच्छम्\nअहम् | ह्यः | छविगृहम् | न यापयामि\nअहम् | यदा-कदा | प्रातराशम् | तरिष्यामि\nअहम् | अधुना | कालम् | भ्रमामि",
-"marks": 5
-},
-{
-"n": "9",
-"text": "अधोलिखिते वार्तालापे रिक्तस्थानानि वाच्यानुसारं पूरयित्वा प्रदत्तस्थाने उत्तराणि लिखत - (निम्नलिखित वार्तालाप में रिक्त स्थानों को वाच्यानुसार पूरा कर प्रदत्त स्थान में उत्तर लिखें)\nमालविका - अलके! पश्य एतत् चित्रम्।\nअलका - मालविके! मया चित्रं (i) ............... ।\nमालविका - अस्मिन् चित्रे बालकः किं करोति?\nअलका - मालविके! चित्रे (ii) ............... पुस्तकं पठ्यते।\nमालविका - तत्र बालिका किं रचयति?\nअलका - बालिकया (iii) ............... रच्यते।",
-"marks": 3
-},
-{
-"n": "10",
-"text": "अधोलिखितेषु वाक्येषु रिक्तस्थानानां पूर्तिः अङ्कानां स्थाने संस्कृतपदेषु समयलेखनं कुरुत - (निम्नलिखित वाक्यों में रिक्त स्थानों की पूर्ति अंकों के स्थान पर संस्कृत पदों में समय लेखन करें)",
-"marks": 4,
-"parts": [
-{
-"n": "क",
-"text": "गरीब रथ एक्सप्रेस ............... (7.00) वादने गच्छति।",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "कालका मेल एक्सप्रेस ............... (9.30) वादने प्रस्थानं करोति।",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "राजधानी एक्सप्रेस अपराह्ने ............... (3.45) वादने गच्छति।",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "स्वर्ण जयन्ती एक्सप्रेस सायं ............... (5.15) प्रस्थानं करोति।",
-"marks": 1
-}
-]
-},
-{
-"n": "11",
-"text": "अधोलिखितेषु वाक्येषु अङ्कानां स्थाने संख्यावाचक विशेषणपदानि प्रयुज्य उत्तराणि लिखत - (निम्नलिखित वाक्यों में अङ्कों के स्थान पर संख्यावाचक विशेषण पदों का प्रयोग कर उत्तर लिखें)",
-"marks": 2,
-"parts": [
-{
-"n": "क",
-"text": "............... (3) नार्यः तत्र किं कुर्वन्ति?"
-},
-{
-"n": "ख",
-"text": "रामायणे ............... (7) काण्डानि सन्ति।"
-},
-{
-"n": "ग",
-"text": "एकस्मिन् संवत्सरे ............... (12) मासाः भवन्ति।"
-},
-{
-"n": "घ",
-"text": "क्रीडाक्षेत्रे ............... (20) बालकाः क्रीडन्ति।"
-}
-]
-},
-{
-"n": "12",
-"text": "अधोलिखितानां वाक्यानां रेखांकितपदानां संशोध्य पुनः लिखत - (निम्नलिखित वाक्यों के रेखांकित पदों को शुद्ध करके पुनः लिखें)",
-"marks": 4,
-"parts": [
-{
-"n": "क",
-"text": "विद्वान् सर्वत्रं पूज्यन्ते। (रेखांकित पद: पूज्यन्ते)",
-"marks": 1
-},
-{
-"n": "ख",
-"text": "तस्य माता ओदनं पचसि। (रेखांकित पद: पचसि)",
-"marks": 1
-},
-{
-"n": "ग",
-"text": "अहं श्वः चलचित्रम् अपश्यम्। (रेखांकित पद: श्वः)",
-"marks": 1
-},
-{
-"n": "घ",
-"text": "धनस्य विना जीवनं व्यर्थं भवति। (रेखांकित पद: धनस्य)",
-"marks": 1
-}
-]
-}
-]
-},
-{
-"title": "खण्ड - घ : पठित अवबोधनम् (35 अंकाः)",
-"questions": [
-{
-"n": "13",
-"text": "अधोलिखितं गद्यांशं, श्लोकं, नाट्यांशं च अधीत्य तदाधारितानाम् प्रश्नानाम् उत्तराणि यथानिर्देशम् उत्तरत - (निम्नलिखित गद्यांश, श्लोक और नाट्यांश को पढ़कर उस पर आधारित प्रश्नों के उत्तर निर्देशानुसार दें)",
-"marks": 15,
-"parts": [
-{
-"n": "अ",
-"text": "गद्यांशः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×½=1\n(क) आरक्षी कीदृशः आसीत्?  (ख) कः अतीव कृशकायः आसीत्?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दीजिए) - 2×1=2\n(क) उभौ पटाच्छादितं देहं स्कन्धेन वहन्तौ कुत्र प्रस्थितौ?  (ख) तस्य क्रन्दनं निशम्य आरक्षी किम् उवाच?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दीजिए) - 4×½=2\n(क) 'अतीव' इति पदस्य संधि-विच्छेदं कृत्वा लिखत।\n(ख) 'कठिनम्' इत्यर्थे गद्यांशे किं समानार्थकपदं प्रयुक्तम्?\n(ग) 'इदानीं निजकृत्यस्य फलं भुङ्क्ष्व।' अत्र अव्ययपदं किम्?\n(घ) 'क्रन्दति स्म' इत्यस्मिन् पदे कः लकारः प्रयुक्तः?",
-"marks": 5,
-"figures": [
-{
-"src": "10_2016_sanskrit-4.webp",
-"w": 579,
-"h": 181
-}
-]
-},
-{
-"n": "आ",
-"text": "श्लोकः\nगुणी गुणं वेत्ति न वेत्ति निर्गुणो,\nबली बलं वेत्ति न वेत्ति निर्बलः।\nपिको वसन्तस्य गुणं न वायसः,\nकरी च सिंहस्य बलं न मूषकः॥\n(I) एकपदेन उत्तरत (एक पद में उत्तर दीजिए) - 2×1=2\n(क) वायसः कस्य गुणं न वेत्ति?  (ख) सिंहस्य बलं कः न वेत्ति?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर लिखें) - 1\nवसन्तस्य महत्त्वं कः जानाति?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) - 4×½=2\n(क) 'गुणी' इत्यस्मिन् पदे कः प्रत्ययः?\n(ख) 'काकः' इत्यर्थे कः पर्यायः श्लोके प्रयुक्तः?\n(ग) 'निर्बलः' इति पदे कः उपसर्गः?\n(घ) 'वेत्ति' इति पदे कः धातुः?",
-"marks": 5
-},
-{
-"n": "इ",
-"text": "नाट्यांशः\n(I) एकपदेन उत्तरत (एक पद में उत्तर दें) - 2×1=2\n(क) कुमारयोः रामस्य च किं समरूपः आसीत्?  (ख) मुनिनियोगः केन सम्माननीयः कथितः?\n(II) पूर्णवाक्येन उत्तरत (पूर्ण वाक्य में उत्तर दें) - 1\nकेषां कुटुम्बवृत्तान्तः समरूपः आसीत्?\n(III) यथानिर्देशम् उत्तरत (निर्देशानुसार उत्तर दें) - 4×½=2\n(क) 'पृच्छामि' इति पदस्य किं कर्तृपदम्?\n(ख) 'भगवान्' इति पदे प्रकृति-प्रत्ययौ वियुज्य लिखत।\n(ग) 'नाम्ना' इति पदे का विभक्ति प्रयुक्ता?\n(घ) 'भवान्' इत्यस्मिन् पदे कः मूलशब्दः अस्ति?",
-"marks": 5,
-"figures": [
-{
-"src": "10_2016_sanskrit-5.webp",
-"w": 443,
-"h": 295
-}
-]
-}
-]
-},
-{
-"n": "14",
-"text": "अधोलिखितयोः कथनयोः भावम् उपयुक्तपदैः पूरयत - (निम्नलिखित कथनों के भाव उपयुक्त पदों से पूरा करें)",
-"marks": 6,
-"parts": [
-{
-"n": "क",
-"text": "भवति शिशुजनो वयोऽनुरोधात् गुणमहत्तामपि लालनीय एव।\nअस्य भावः अस्ति यत् (i) ............... महागुणयुक्तानां (ii) ............... कृतेऽपि (iii) ............... लालनीयाः भवन्ति।",
-"marks": 3
-},
-{
-"n": "ख",
-"text": "सेवितव्यः महावृक्षः फलच्छायासमन्वितः।\nयदि दैवात् फलं नास्ति छाया केन निवार्यते॥\nअस्य भावः अस्ति यत् फलच्छायायुक्त महान् (i) ............... एव रोपणीयः। यदि दैवात् फलं (ii) ............... तथापि (iii) ............... कोऽपि निवारयितुं न शक्नोति।",
-"marks": 3
-}
-]
-},
-{
-"n": "15",
-"text": "अधोलिखितयोः श्लोकयोः अन्वयं पूरयित्वा उत्तराणि लिखत - (निम्नलिखित श्लोकों के अन्वय पूरा कर उत्तर लिखिए)",
-"marks": 3,
-"parts": [
-{
-"n": "क",
-"text": "आलस्यं हि मनुष्याणां शरीरस्थो महान् रिपुः।\nनास्त्युद्यमसमो बन्धुः कृत्वा यं नावसीदति॥\nअन्वयः - मनुष्याणां (i) ............... रिपुः आलस्यम् (अस्ति) (ii) ............... बन्धुः नास्ति, यं कृत्वा (नरः) न (iii) ............... ।"
-},
-{
-"n": "ख",
-"text": "एक एव खगो मानी वने वसति चातकः।\nपिपासितो वा म्रियते याचते वा पुरन्दरम्॥\nअन्वयः - एक एव (i) ............... खगः चातकः वने (ii) ............... पिपासितो वा म्रियते (iii) ............... याचते वा।"
-}
-]
-},
-{
-"n": "16",
-"text": "रेखांकितपदानि आधृत्य प्रश्न-निर्माणं कुरुत - (रेखांकित पदों के आधार पर प्रश्न निर्माण करें)",
-"marks": 4,
-"parts": [
-{
-"n": "i",
-"text": "प्रकृत्याः सन्निधौ वास्तविकं सुखं विद्यते। (रेखांकित पद: प्रकृत्याः)"
-},
-{
-"n": "ii",
-"text": "त्वं मानुषात् विभेषि। (रेखांकित पद: मानुषात्)"
-},
-{
-"n": "iii",
 "text": "राजा मुनिं प्रश्नत्रयमपृच्छत्। (रेखांकित पद: मुनिं)"
 },
 {
+"n": "ii",
+"text": "राजा शस्त्राहतस्य सहायताम् अकरोत्। (रेखांकित पद: शस्त्राहतस्य)"
+},
+{
+"n": "iii",
+"text": "राजा जिज्ञासायाः समाधानाय मुनेः पार्श्वम् अगच्छत्। (रेखांकित पद: समाधानाय)"
+},
+{
 "n": "iv",
-"text": "शिविना विना इदं दुष्करं कार्यं कः कुर्यात्? (रेखांकित पद: शिविना)"
+"text": "मुनिः राजानम् उवाच। (रेखांकित पद: मुनिः)"
 }
 ]
 },
 {
 "n": "17",
-"text": "अधोलिखितानि वाक्यानि कथाक्रमानुसारं पुनः लिखत - (निम्नलिखित वाक्यों को कथाक्रम के अनुसार पुनः लिखें)",
-"marks": 4,
+"text": "अधोलिखितवाक्यानि घटनाक्रमानुसारं पुनः लिखत -",
 "parts": [
 {
 "n": "i",
-"text": "भुक्ते च तस्मिन् तया तस्य शयन व्यवस्थापि कृता।"
+"text": "सा गहनकानने एकं व्याघ्रं ददर्श।"
 },
 {
 "n": "ii",
-"text": "शक्तिकुमारः तां विधिवदुपयम्य नीतवान्।"
+"text": "तत्र राजसिंहः नाम राजपुत्रः वसति स्म।"
 },
 {
 "n": "iii",
-"text": "स्नानशुद्धायातिथये तैलमामलकं प्रायच्छत्।"
+"text": "व्याघ्रमारी इति मत्वा व्याघ्रः तत्रतः पलायितः।"
 },
 {
 "n": "iv",
-"text": "अस्ति द्रविडेषु काञ्ची नाम नगरी।"
+"text": "अस्ति देउलाख्यो ग्रामः।"
 },
 {
 "n": "v",
-"text": "शक्नोषि किमनेन शालिप्रस्थेन गुणवदन्नम् अस्मान् भोजयितुम्।"
+"text": "सा व्याघ्रमागच्छन्तं दृष्ट्वा पुत्रौ चपेटया अताडयत्।"
 },
 {
 "n": "vi",
-"text": "ततस्तया वृद्धदासी साभिप्रायमालोकिता।"
+"text": "तस्य भार्या बुद्धिमती आसीत्।"
 },
 {
 "n": "vii",
-"text": "पेयोपहारपूर्वं भोजनं घृतसहितौदनं व्यञ्जनं च तस्मै प्रदत्तवती।"
+"text": "अयम् एकः तावत् विभज्य भुज्यताम्।"
 },
 {
 "n": "viii",
-"text": "तत्कथं नु गुणवद् विन्देयं कलत्रम्।"
+"text": "कथमेकैकशो व्याघ्रभक्षणाय कलहं कुरुथः?"
 }
 ]
 },
 {
 "n": "18",
-"text": "प्रसंगानुसारं रेखांकितपदानां शुद्धम् अर्थं विचित्य लिखत - (प्रसंगानुसार रेखांकित पदों का शुद्ध अर्थ चुनकर लिखें।)",
-"marks": 3,
-"parts": [
-{
-"n": "i",
-"text": "विमुक्ता सा भयाद् व्याघ्रस्य भामिनी। (रेखांकित पद: भामिनी)\n(क) दामिनी  (ख) भगिनी  (ग) कामिनी"
-},
-{
-"n": "ii",
-"text": "गुर्जरराज्यं पर्याकुलं जातम्। (रेखांकित पद: पर्याकुलं)\n(क) व्याकुलम्  (ख) सम्पन्नम्  (ग) विपन्नम्"
-},
-{
-"n": "iii",
-"text": "अम्भोदाः बहवो हि सन्ति गगने। (रेखांकित पद: अम्भोदाः)\n(क) पादपाः  (ख) मेघाः  (ग) तारकाः"
-}
-]
+"text": "अधोलिखितानां शब्दानां विलोमपदैः सह मेलनं कुरुत -\n(i) प्रयच्छ | गुणयुक्तम्\n(ii) निशा | जलम्\n(iii) भृत्यः | आगतः\n(iv) दोषोपेतम् | स्वामी\n(v) कृशानु | गृहाण\n(vi) निर्गतः | दिवा"
 }
 ]
 }
@@ -5290,9 +779,1048 @@
 "meta": {
 "board": "JAC",
 "subject": "Sanskrit",
+"year": 2013
+}
+},
+"key": "10_2013_sanskrit"
+},
+{
+"cls": "Class 10",
+"subject": "Mathematics",
+"year": 2014,
+"variant": "Main exam",
+"language": "Hindi",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2014/mathematics-paper-2014/454234",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"सभी प्रश्न अनिवार्य हैं।",
+"इस प्रश्नपत्र में 30 प्रश्न चार खण्डों A, B, C और D में विभाजित हैं। खण्ड A में दस प्रश्न प्रत्येक 1 अंक का, खण्ड B में पाँच प्रश्न प्रत्येक 2 अंकों का, खण्ड C में दस प्रश्न प्रत्येक 3 अंकों का तथा खण्ड D में पाँच प्रश्न प्रत्येक 6 अंकों का है।"
+],
+"sections": [
+{
+"title": "Section - A (खण्ड - अ)",
+"questions": [
+{
+"n": "1",
+"text": "140 को अभाज्य गुणनखंडों के गुणनफल के रूप में लिखिए।"
+},
+{
+"n": "2",
+"text": "किसी बहुपद P(x) के लिए y = P(x) का ग्राफ नीचे आकृति में दिया गया है। P(x) के शून्यकों की संख्या लिखें।",
+"figures": [
+{
+"src": "10_2014_mathematics-0.webp",
+"w": 408,
+"h": 290
+}
+]
+},
+{
+"n": "3",
+"text": "जाँच कीजिए कि निम्न द्विघात समीकरण है या नहीं: x(2x + 3) = x² + 1"
+},
+{
+"n": "4",
+"text": "मान निकालिए: tan 65° − cot 25°"
+},
+{
+"n": "5",
+"text": "A.P. 4, 10, 16, 22, ..... के लिए प्रथम पद तथा सार्व अंतर लिखिए।"
+},
+{
+"n": "6",
+"text": "r त्रिज्या वाले वृत्त का परिमाप लिखिए।"
+},
+{
+"n": "7",
+"text": "आकृति में यदि DE ∥ BC है, x निकालिए।",
+"figures": [
+{
+"src": "10_2014_mathematics-1.webp",
+"w": 340,
+"h": 212
+}
+]
+},
+{
+"n": "8",
+"text": "वृत्त को दो बिन्दुओं पर प्रतिच्छेद करने वाली रेखा को कैसी रेखा कहते हैं?"
+},
+{
+"n": "9",
+"text": "एक पासा को एक बार फेंका जाता है। 3 से कम की संख्या पाने की प्रायिकता ज्ञात कीजिए।"
+},
+{
+"n": "10",
+"text": "वर्ग अंतराल की निम्न सीमाओं एवं संचयी बारंबारता के बीच खींचे गये आलेख को किस प्रकार का तोरण कहते हैं?"
+}
+],
+"note": "प्रश्न संख्या 1 से 10 तक प्रत्येक 1 अंक का है।",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B (खण्ड - ब)",
+"questions": [
+{
+"n": "11",
+"text": "बहुपद P(x) = x⁴ − 5x + 6 को बहुपद g(x) = 2 − x² से भाग दीजिए तथा भागफल एवं शेषफल लिखिए।"
+},
+{
+"n": "12",
+"text": "मान निकालिए: sin 60°.cos 30° + sin 30°.cos 60°"
+},
+{
+"n": "13",
+"text": "y-अक्ष पर वह बिंदु ज्ञात कीजिए जो (6, 5) और (−4, 3) से समदूरस्थ है।"
+},
+{
+"n": "14",
+"text": "ABC एक समद्विबाहु त्रिभुज है जिसमें AC = BC है। यदि AB² = 2AC² तो सिद्ध कीजिए कि ABC एक समकोण त्रिभुज है।"
+},
+{
+"n": "15",
+"text": "एक थैले में 3 लाल और 5 काली गेंदें हैं। खुशबू बिना थैले के अंदर झाँके, इसमें से एक गेंद निकालती है। इसकी क्या प्रायिकता है कि यह गेंद (a) लाल हो? (b) लाल नहीं हो?",
+"alt": {
+"text": "20 बल्बों के एक समूह में 4 बल्ब खराब हैं। इस समूह में से एक बल्ब यादृच्छया निकाला जाता है। इसकी क्या प्रायिकता है कि (a) यह बल्ब खराब होगा? (b) यह बल्ब खराब नहीं होगा?"
+}
+}
+],
+"note": "प्रश्न संख्या 11 से 15 तक प्रत्येक 2 अंक का है।",
+"marksText": "2×5=10",
+"marks": 10
+},
+{
+"title": "Section - C (खण्ड - स)",
+"questions": [
+{
+"n": "16",
+"text": "दर्शाइए कि एक धनात्मक विषम पूर्णांक 4q + 1 या 4q + 3 के रूप का होता है, जहाँ q एक पूर्णांक है।",
+"alt": {
+"text": "सिद्ध कीजिए कि 6 + √2 एक अपरिमेय संख्या है।"
+}
+},
+{
+"n": "17",
+"text": "हल करें:\n2/x + 3/y = 13\n5/x − 4/y = −2"
+},
+{
+"n": "18",
+"text": "ग्राफीय विधि से हल कीजिए: x + y = 10, y − x = 4"
+},
+{
+"n": "19",
+"text": "यदि किसी समांतर श्रेणी का n वाँ पद 3 + 4n है, तो प्रथम पद, सार्व अंतर एवं प्रथम 15 पदों का योग ज्ञात कीजिए।"
+},
+{
+"n": "20",
+"text": "सिद्ध कीजिए: (1 − cos θ)/(1 + cos θ) = (cosec θ − cot θ)²"
+},
+{
+"n": "21",
+"text": "बिंदुओं (5, −6) और (−1, −4) को जोड़ने वाले रेखाखंड को y-अक्ष किस अनुपात में विभाजित करती है?"
+},
+{
+"n": "22",
+"text": "उस त्रिभुज का क्षेत्रफल ज्ञात कीजिए जिसके शीर्ष हैं: (1, −1), (−4, 6) और (−3, −5)."
+},
+{
+"n": "23",
+"text": "4 सेमी, 5 सेमी और 6 सेमी भुजाओं वाले एक त्रिभुज की रचना कीजिए और फिर इसके समरूप एक अन्य त्रिभुज की रचना कीजिए, जिसकी भुजाएँ दिए हुए त्रिभुज की संगत भुजाओं की 2/3 गुनी हों।",
+"alt": {
+"text": "5 सेमी त्रिज्या के एक वृत्त पर ऐसी दो स्पर्श रेखाएँ खींचिए जो परस्पर 60° के कोण पर झुकी हों।"
+}
+},
+{
+"n": "24",
+"text": "सिद्ध कीजिए कि किसी वृत्त के किसी व्यास के सिरों पर खींची गई स्पर्श रेखाएँ समांतर होती हैं।"
+},
+{
+"n": "25",
+"text": "त्रिज्या 21 सेमी वाले वृत्त का एक चाप केन्द्र पर 60° का कोण अंतरित करता है। ज्ञात कीजिए (a) चाप की लम्बाई (b) चाप द्वारा बनाए गए त्रिज्यखंड का क्षेत्रफल।",
+"alt": {
+"text": "आकृति में छायांकित भाग का क्षेत्रफल ज्ञात कीजिए यदि ABCD भुजा 14 सेमी का एक वर्ग है तथा APD और BPC दो अर्धवृत्त हैं।",
+"figures": [
+{
+"src": "10_2014_mathematics-2.webp",
+"w": 232,
+"h": 208
+}
+]
+}
+}
+],
+"note": "प्रश्न संख्या 16 से 25 तक प्रत्येक 3 अंक का है।",
+"marksText": "3×10=30",
+"marks": 30
+},
+{
+"title": "Section - D (खण्ड - द)",
+"questions": [
+{
+"n": "26",
+"text": "द्विघात समीकरण 3x² − 2x + 1/3 = 0 का (a) विविक्तकर (b) मूलों की प्रकृति तथा (c) द्विघाती सूत्र का उपयोग कर मूल ज्ञात कीजिए।",
+"alt": {
+"text": "3 वर्ष पूर्व खुशबू की आयु का व्युत्क्रम और अब से 5 वर्ष पश्चात आयु के व्युत्क्रम का योग 1/3 है। उसकी वर्तमान आयु ज्ञात कीजिए।"
+}
+},
+{
+"n": "27",
+"text": "7 मी ऊँचे भवन के शिखर से एक केबल टॉवर के शिखर का उन्नयन कोण 60° है और इसके पाद का अवनमन कोण 45° है। टॉवर की ऊँचाई ज्ञात कीजिए।",
+"alt": {
+"text": "एक नदी के पुल के एक बिंदु से नदी के सम्मुख किनारों के अवनमन कोण क्रमशः 30° और 45° हैं। यदि पुल किनारों से 3 मी. की ऊँचाई पर हो, तो नदी की चौड़ाई ज्ञात कीजिए।"
+}
+},
+{
+"n": "28",
+"text": "सिद्ध कीजिए कि यदि किसी त्रिभुज की एक भुजा का वर्ग अन्य दो भुजाओं के वर्गों के योग के बराबर हो, तो पहली भुजा का सम्मुख कोण समकोण होता है।"
+},
+{
+"n": "29",
+"text": "एक तुर्की टोपी शंकु के एक छिन्नक के आकार की है। यदि इसके खुले सिरे की त्रिज्या 10 सेमी. है, ऊपरी सिरे की त्रिज्या 4 सेमी. है और टोपी की तिर्यक ऊँचाई 15 सेमी. है, तो इसके बनाने में प्रयुक्त पदार्थ का क्षेत्रफल ज्ञात कीजिए।"
+},
+{
+"n": "30",
+"text": "निम्न आँकड़ों से माध्यक ज्ञात कीजिए:\nवर्ग-अंतराल | बारंबारता\n0-10 | 5\n10-20 | 10\n20-30 | 18\n30-40 | 30\n40-50 | 20\n50-60 | 12\n60-70 | 5"
+}
+],
+"note": "प्रश्न संख्या 26 से 30 तक प्रत्येक 6 अंक का है।",
+"marksText": "6×5=30",
+"marks": 30
+}
+],
+"time": "3 घंटे",
+"maxMarks": 80,
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
+"year": 2014
+}
+},
+"key": "10_2014_mathematics"
+},
+{
+"cls": "Class 10",
+"subject": "Sanskrit",
+"year": 2014,
+"variant": "Main exam",
+"language": "Sanskrit",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2014/%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A5%83%E0%A4%A4-paper-2014/454231",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [],
+"sections": [
+{
+"title": "खण्ड - क : अपठितम्-अवबोधनम् (15 अंकाः)",
+"questions": [
+{
+"n": "1",
+"text": "अधोलिखित अनुच्छेदद्वयं पठित्वा तदाधारितान् प्रश्नान् यथानिर्देशम् उत्तरत -",
+"marks": 15,
+"parts": [
+{
+"n": "अ",
+"text": "प्रथमः अनुच्छेदः\n(i) एकपदेन उत्तरत - 2×½=1\n(क) कः वृक्षस्य छायायां विश्रामं अकरोत्?  (ख) वृक्षे के आसन्?\n(ii) पूर्णवाक्येन उत्तरत - 2×1=2\n(क) वृक्षाः कथं धन्याः सन्ति?  (ख) मधुराणि आम्राणि कुतः अपतन्?\n(iii) निर्देशानुसारम् उत्तरत - 4×½=2\n(क) 'अखादत्' इति क्रियायाः कर्तृपदं किम्?\n(ख) 'आसन्' इति क्रियायां कः लकारः?\n(ग) 'गच्छन्' इति पदस्य प्रकृति-प्रत्ययौ लिखत।\n(घ) गद्यांशस्य अन्तिमे वाक्ये 'ये' इति सर्वनामपदं कस्मै प्रयुक्तम्?",
+"marks": 5,
+"figures": [
+{
+"src": "10_2014_sanskrit-0.webp",
+"w": 552,
+"h": 166
+}
+]
+},
+{
+"n": "आ",
+"text": "द्वितीयः अनुच्छेदः\n(i) एकपदेन उत्तरत - 4×½=2\n(क) किं परिसमाप्य कौत्सः गुरुम् उपागच्छत्?  (ख) कौत्सस्य श्रद्धा कीदृशी आसीत्?\n(ii) पूर्णवाक्येन उत्तरत - 2×2=4\n(क) कौत्सस्य वचनं श्रुत्वा गुरुणा किं कथितम्?  (ख) गुरोः वचनं श्रुत्वा कौत्सस्य मनसि का चिन्ता जाता?\n(iii) निर्देशानुसारम् उत्तरत - 4×½=2\n(क) 'कथितम्' इति क्रियापदस्य किं कर्तृपदम्?\n(ख) 'समीपस्य' अर्थे गद्यांशे कः शब्दः अत्र प्रयुक्तः?\n(ग) 'नाहम्' शब्दस्य संधि-विच्छेदं कृत्वा लिखत।\n(घ) 'आग्रहम्' इति पदे उपसर्गं पृथक् कुरुत।\n(iv) अस्य गद्यांशस्य उपयुक्तं शीर्षकं लिखत - 2",
+"marks": 10,
+"figures": [
+{
+"src": "10_2014_sanskrit-1.webp",
+"w": 564,
+"h": 255
+},
+{
+"src": "10_2014_sanskrit-2.webp",
+"w": 480,
+"h": 64
+}
+]
+}
+]
+}
+]
+},
+{
+"title": "खण्ड - ख : रचनात्मकं-कार्यम् (20 अंकाः)",
+"questions": [
+{
+"n": "2",
+"text": "पत्रलेखनम् - पर्यावरणस्य रक्षणाय भवान् किं कर्तुम् इच्छति? अस्मिन् विषये लिखितं पत्रं मञ्जूषायां प्रदत्तैः शब्दैः पूरयत।\nमञ्जूषा - जटिलाः, युवासंघः, सफलताम्, अलकापुरी, सोमेशः, सादरं, आशासे, दूषितं, अपेक्षितः, वृक्षारोपणम्।",
+"marks": 5,
+"figures": [
+{
+"src": "10_2014_sanskrit-3.webp",
+"w": 529,
+"h": 402
+}
+]
+},
+{
+"n": "3",
+"text": "निम्नलिखितसंवादे सङ्केतमाधृत्य रिक्तस्थानानि पूरयन्तु -\nमञ्जूषा: भोजने किं स्वीकुर्याम? * अत्रैव मम उदरे। * महती वेदना वर्तते। * ह्यः एकस्मिन् विवाहभोजं गत्वा बहूनि मिष्टान्नानि खादितवान्। * औषधिं प्रयच्छतु, कदापि अतिभोजनं न करिष्ये।\nवैद्यः - कथय वत्स! किं कष्टम् अस्ति?\nरुग्णः - भो वैद्यमहोदयः! (I) ...............\nवैद्यः - कुत्र वर्तते वेदना?\nरुग्णः - (आमाशयं स्पृशन्) (II) ...............\nवैद्यः - ह्यः किं किं भक्षितम् आसीत्?\nरुग्णः - (III) ...............\nवैद्यः - पश्यतु क्षुधानुसारम् एव भक्षणीयम्। अतिभोजनं सर्वथा रोगजनकम् एव।\nरुग्णः - (IV) ............... ।\nवैद्यः - एताः चतस्रः गोलिकाः स्वीकरोतु। उष्णजलेन एका-एका गोलिका प्रातः सायं सेवनीया।\nरुग्णः - (V) ............... ।\nवैद्यः - न किमपि। केवलं दुग्धम्। उष्णजलमेव पातव्यम्। महर्षिः चरकः कथयति - जीर्णे न अश्नीयात्।\nरुग्णः - यथा आदिशसि तथा करिष्ये।",
+"marks": 5
+},
+{
+"n": "4",
+"text": "चित्रवर्णनम् - प्रदत्त शब्दानां सहायतया अधोलिखितस्य चित्रस्य वर्णनं संस्कृते पंच वाक्येषु कुरुत।\nमञ्जूषा - वृक्षारोपणस्य, बालकस्य, बालिकया, पादपाः, जलभाजनम्, हरितिमा, प्रसन्नः, शोभनम्, रोचते।",
+"marks": 10,
+"figures": [
+{
+"src": "10_2014_sanskrit-4.webp",
+"w": 282,
+"h": 178
+}
+],
+"alt": {
+"text": "(केवलं प्रज्ञाचक्षुर्भ्यः - केवल नेत्रहीन छात्रों के लिए) 'सदाचारः' इति विषयमधिकृत्य मञ्जूषापदसहायतया पंच-वाक्यात्मकम् अनुच्छेदमेकं संस्कृते लिखत - ('सदाचार' इस विषय को लेकर मञ्जूषा के पदों की सहायता से पाँच वाक्यों में संस्कृत में एक अनुच्छेद लिखें)\nमञ्जूषा - अनुकरणीयम्, सत्यभाषणम्, समयपालनम्, जनाः, उन्नतिम्, मानवजीवनस्य, धर्मः, चिरंजीवी, ख्यातिम्, साफल्यम्।"
+}
+}
+]
+},
+{
+"title": "खण्ड - ग : अनुप्रयुक्त-व्याकरणम् (30 अंकाः)",
+"questions": [
+{
+"n": "5",
+"text": "अधोलिखितेषु रेखांकितपदेषु संधिं संधिच्छेदं वा विधाय प्रदत्तस्थाने उत्तराणि लिखत -",
+"marks": 3,
+"parts": [
+{
+"n": "i",
+"text": "उभावपि छात्रौ मेधाविनौ स्तः। (रेखांकित पद: उभावपि)"
+},
+{
+"n": "ii",
+"text": "अहङ्कारः विनाशाय भवति। (रेखांकित पद: अहङ्कारः)"
+},
+{
+"n": "iii",
+"text": "विद्याऽलंकृतो अपि दुः + जनः परिहर्तव्यः। (रेखांकित पद: दुः + जनः)"
+}
+]
+},
+{
+"n": "6",
+"text": "अधोलिखितरेखांकितपदेषु समासं विग्रहं वा कृत्वा प्रदत्तस्थाने उत्तराणि लिखत -",
+"marks": 4,
+"parts": [
+{
+"n": "i",
+"text": "त्रयाणां भुवनानां समाहारः अति विस्तृतम्। (रेखांकित पद: त्रयाणां भुवनानां समाहारः)"
+},
+{
+"n": "ii",
+"text": "रामः सहर्षम् वनम् अगच्छत्। (रेखांकित पद: सहर्षम्)"
+},
+{
+"n": "iii",
+"text": "लवकुशौ यमलौ भ्रातरौ आस्ताम्। (रेखांकित पद: लवकुशौ)"
+},
+{
+"n": "iv",
+"text": "शिवः नीलं कण्ठं यस्य सः अपि कथ्यते। (रेखांकित पद: नीलं कण्ठं यस्य सः)"
+}
+]
+},
+{
+"n": "7",
+"text": "अधोलिखितम् अनुच्छेदं कोष्ठकेषु प्रदत्तानां प्रकृति-प्रत्ययान् संयोज्य पूरयत -\nप्रातःकाले उद्यानस्य शोभा खलु (I) ............... (दृश + अनीयर्)। शीघ्रं शीघ्रं (II) ............... (चल् + शतृ) जनाः प्रसन्नाः भवन्ति। ते वायोः (III) ............... (शीतल + तल्) अनुभवन्ति। (IV) ............... (पक्ष + इन्) मधुरस्वरेण गायन्ति। बालकाः (V) ............... (बालक + टाप्) च कन्दुकेन क्रीडन्ति।",
+"marks": 5
+},
+{
+"n": "8",
+"text": "तालिका पदानि संयोज्य संस्कृते पञ्च सार्थकवाक्यानि रचयत -\nत्वम् | अधुना | विद्यालयम् | अगच्छः\nत्वम् | ह्यः | क्रीडाक्षेत्रे | पश्यसि\nत्वम् | श्वः | चित्रम् | गमिष्यसि\nत्वम् | यदा-कदा | पत्रम् | लिखसि\nत्वम् | किञ्चित् | पाटलिपुत्रं | क्रीडिष्यसि",
+"marks": 5
+},
+{
+"n": "9",
+"text": "अधोलिखित वार्तालापे रिक्त स्थानानि वाच्यानुसारं पूरयित्वा प्रदत्तस्थाने उत्तराणि लिखत -\nआचार्यः - कमलेश, गत्वा पश्य किं उद्याने छात्राः क्रीडन्ति?\nकमलेशः - आम् आचार्य! उद्याने (i) ............... क्रीड्यते।\nआचार्यः - किं कोऽपि तत्र चित्रमपि रचयति?\nकमलेशः - आम्, तत्र कैश्चित् चित्रमपि (ii) ............... ।\nआचार्यः - शोभनम्! किं ते तत्र पुष्पाणि तु न त्रोटयन्ति?\nकमलेशः - न, नहि श्रीमन् तैः (iii) ............... न त्रोट्यन्ते।",
+"marks": 3
+},
+{
+"n": "10",
+"text": "अधोलिखितेषु वाक्येषु रिक्त स्थानानि अङ्कानां स्थाने संस्कृत पदेषु समयं लिखत - (निम्नलिखित वाक्यों में रिक्त स्थानों में अंकों के स्थान पर संस्कृत पदों में समय लिखें)",
+"marks": 4,
+"parts": [
+{
+"n": "क",
+"text": "छात्राः प्रातः (i) ............... 4.30 वादने उत्तिष्ठन्ति।"
+},
+{
+"n": "ख",
+"text": "छात्राः अध्यापकाः च (ii) ............... 9.45 वादने विद्यालयं गच्छन्ति।"
+},
+{
+"n": "ग",
+"text": "(iii) ............... (5.15 P.M) कृषकाः गृहं प्रत्यागच्छन्ति।"
+},
+{
+"n": "घ",
+"text": "जनाः रात्रौ (iv) ............... (10.00) स्वपन्ति।"
+}
+]
+},
+{
+"n": "11",
+"text": "अधोलिखितवाक्येषु अङ्कानां स्थाने संख्यावाचक विशेषणैः रिक्त स्थानानि पूरयत -",
+"marks": 2,
+"parts": [
+{
+"n": "क",
+"text": "अश्वस्य ............... (4) पादाः भवन्ति।"
+},
+{
+"n": "ख",
+"text": "संवत्सरे ............... (6) ऋतवः क्रमेण आगच्छन्ति।"
+},
+{
+"n": "ग",
+"text": "कक्षायां ............... (30) छात्राः मनसा पठन्ति।"
+},
+{
+"n": "घ",
+"text": "वृक्षात् ............... (3) फलानि अपतन्।"
+}
+]
+},
+{
+"n": "12",
+"text": "अधोलिखितानां वाक्यानां रेखांकितपदानां संशोध्य पुनः लिखत - (निम्नलिखित वाक्यों के रेखांकित पदों को शुद्ध करके पुनः लिखें)",
+"marks": 4,
+"parts": [
+{
+"n": "i",
+"text": "राजा भिक्षुकम् अन्नं ददाति। (रेखांकित पद: भिक्षुकम्)"
+},
+{
+"n": "ii",
+"text": "अयं कन्या चित्रं रचयति। (रेखांकित पद: अयं)"
+},
+{
+"n": "iii",
+"text": "वृक्षात् पत्रं पतन्ति। (रेखांकित पद: पत्रं)"
+},
+{
+"n": "iv",
+"text": "सम्प्रति वयं संस्कृतं पठन्ति। (रेखांकित पद: वयं)"
+}
+]
+}
+]
+},
+{
+"title": "खण्ड - घ : पठित-अवबोधनम् (35 अंकाः)",
+"questions": [
+{
+"n": "13",
+"text": "अधोलिखितं गद्यांशं, पद्यांशं नाट्यांशं च पठित्वा प्रदत्तप्रश्नानाम् उत्तराणि निर्धारिते स्थाने लिखत -",
+"marks": 15,
+"parts": [
+{
+"n": "क",
+"text": "गद्यांशः\n(I) एकपदेन उत्तरत - 2×½=1\n(i) केषां पर्वतानां विस्फोटैरपि भूकम्पो जायते?  (ii) धूमभस्मावृतं किं जायते?\n(II) पूर्णवाक्येन उत्तरत - 2×1=2\n(i) पार्श्वस्थ ग्रामाः नगराणि वा कुत्र समाविशन्ति?  (ii) खनिजमृत्तिकादिकं कः क्वथयति?\n(III) निर्देशानुसारम् उत्तरत - 4×½=2\n(i) 'क्षणेनैव' इति पदस्य संधि-विच्छेदं कुरुत।\n(ii) 'पृथिव्याः' इति पदे का विभक्तिः प्रयुक्ता?\n(iii) 'आकाशम्' इति पदस्य समानार्थकपदं चित्वा लिखत।\n(iv) 'उपेत्य' इति पदे कः प्रत्ययः?",
+"marks": 5,
+"figures": [
+{
+"src": "10_2014_sanskrit-5.webp",
+"w": 569,
+"h": 170
+}
+]
+},
+{
+"n": "ख",
+"text": "श्लोकः\nविचित्रे खलु संसारे नास्ति किञ्चिन्निरर्थकम्।\nअश्वश्चेद् धावने वीरः भारस्य वाहने खरः॥\n(I) एकपदेन उत्तरत - 2×½=1\n(i) संसारोऽयं कीदृशः अस्ति?  (ii) कुत्र किञ्चित् निरर्थकम् मन्यते?\n(II) पूर्णवाक्येन उत्तरत - 2×1=2\nखरः कस्मिन् कार्ये वीरः अस्ति?\n(III) निर्देशानुसारम् उत्तरत - 4×½=2\n(i) 'घोटकः' इत्यर्थे कः शब्दः पद्यांशे प्रयुक्तः?\n(ii) 'विचित्रे संसारे' अनयोः पदयोः किं विशेष्यपदम्?\n(iii) 'नास्ति' इति पदस्य संधि-विच्छेदं कुरुत।\n(iv) 'अश्वः चेत् धावने वीरः' अत्र किम् अव्ययपदम्?",
+"marks": 5
+},
+{
+"n": "ग",
+"text": "नाट्यांशः\n(I) एकपदेन उत्तरत - 2×½=1\n(i) का निरनुक्रोश इति सम्बोधयति?  (ii) कः बालकयोः मातुः नाम प्रष्टुमिच्छति?\n(II) पूर्णवाक्येन उत्तरत - 2×1=2\nकिं दृष्ट्वा लवकुशयोः अम्बा अधिक्षिपति?\n(III) निर्देशानुसारम् उत्तरत - 4×½=2\n(i) 'जानाम्यहम्' इति पदस्य संधि-विच्छेदं कुरुत।\n(ii) 'पृच्छामि' इति पदे कः मूल धातुः?\n(iii) 'विचिन्त्य' इति पदे कः प्रत्ययः प्रयुक्तः?\n(iv) 'दारकौ' इति पदस्य समानार्थकशब्दं चित्वा लिखत।",
+"marks": 5,
+"figures": [
+{
+"src": "10_2014_sanskrit-6.webp",
+"w": 501,
+"h": 291
+}
+]
+}
+]
+},
+{
+"n": "14",
+"text": "अधोलिखितयोः कथनयोः भावम् उपयुक्तपदैः पूरयत -",
+"marks": 6,
+"parts": [
+{
+"n": "क",
+"text": "एक एव खगो मानी वने वसति चातकः।\nपिपासितो वा म्रियते याचते वा पुरन्दरम्॥\nभावः अस्ति यत् चातकः अतीव (i) ............... पक्षी अस्ति। सः सदैव (ii) ............... वसति। सः पिपासितः म्रियते वा (iii) ............... एव याचते।"
+},
+{
+"n": "ख",
+"text": "प्राणेभ्योऽपि प्रियः सुहृद्।\nअस्य अभिप्रायः अस्ति यत् - (i) ............... कृते (ii) ............... प्राणेभ्यः अपि (iii) ............... भवति।"
+}
+]
+},
+{
+"n": "15",
+"text": "अधोलिखितश्लोकद्वयस्य अन्वयौ पूरयित्वा उत्तराणि लिखत -",
+"marks": 3,
+"parts": [
+{
+"n": "क",
+"text": "श्रमक्लमपिपासोष्ण शीतादीनां सहिष्णुता।\nआरोग्यं चापि परमं व्यायामादुपजायते॥\nअन्वयः - श्रम-क्लम (i) ............... उष्ण शीतादीनां (ii) ............... आरोग्यं च अपि (iii) ............... उपजायते।"
+},
+{
+"n": "ख",
+"text": "एकेन राजहंसेन या शोभा सरसो भवेत्।\nन सा बकसहस्रेण परितस्तीरवासिना॥\nअन्वयः - सरसः या (i) ............... एकेन राजहंसेन भवेत् सा (ii) ............... तीरवासिना (iii) ............... न।"
+}
+]
+},
+{
+"n": "16",
+"text": "रेखांकित पदानि आधृत्य प्रश्ननिर्माणं कुरुत -",
+"marks": 4,
+"parts": [
+{
+"n": "क",
+"text": "एतादृशी भयावहघटना गढ़वालक्षेत्रे घटिता। (रेखांकित पद: एतादृशी)"
+},
+{
+"n": "ख",
+"text": "मालाकारः तोयैः तरोः पुष्टिः करोति। (रेखांकित पद: तरोः)"
+},
+{
+"n": "ग",
+"text": "भृंगाः रसालमुकुलानि समाश्रयन्ते। (रेखांकित पद: रसालमुकुलानि)"
+},
+{
+"n": "घ",
+"text": "अम्भोदाः वृष्टिभिः वसुधां आर्द्रयन्ति। (रेखांकित पद: वसुधां)"
+}
+]
+},
+{
+"n": "17",
+"text": "अधोलिखितानि वाक्यानि घटनाक्रमेण संयोजयत -",
+"marks": 4,
+"parts": [
+{
+"n": "क",
+"text": "पेयोपहारपूर्वं भोजनं घृतसहितौदनं व्यञ्जनं च तस्मै प्रदत्तवती।"
+},
+{
+"n": "ख",
+"text": "एकदा स कावेरीतीरपत्तने विगलितसमृद्धिं विरलभूषणां कुमारीमपश्यत्।"
+},
+{
+"n": "ग",
+"text": "एवं कन्यागुणसम्पदा समाकृष्टः शक्तिकुमारस्तां विधिवदुपयम्य नीतवान्।"
+},
+{
+"n": "घ",
+"text": "अस्ति द्रविडेषु काञ्ची नाम नगरी।"
+},
+{
+"n": "ङ",
+"text": "भुक्ते तु तस्मिन् तया अस्य शयन व्यवस्थापि कृता।"
+},
+{
+"n": "च",
+"text": "तस्यामनेककोटिसारः श्रेष्ठिपुत्रः शक्तिकुमारो नामासीत्।"
+},
+{
+"n": "छ",
+"text": "अथ सा कन्या धात्रीमुखेनातिथिं स्नानाय प्रेरितवती।"
+},
+{
+"n": "ज",
+"text": "अस्ति ते कौशलं शालिप्रस्थेनानेन सम्पन्नाहारम् अस्मान् भोजयितुम्।"
+}
+]
+},
+{
+"n": "18",
+"text": "अधोलिखितानां शब्दानां विलोमपदैः सह मेलनं कुरुत -\nशब्दाः | विलोमपदानि\n(i) निर्गतः | तदानीम्\n(ii) शीतम् | सम्पन्नम्\n(iii) आलस्यम् | प्रविष्टः\n(iv) विपन्नम् | विनाश्य\n(v) सम्प्रति | उष्णम्\n(vi) निर्माय | उद्यमः",
+"marks": 3
+}
+]
+}
+],
+"time": "3 घण्टे",
+"maxMarks": 100,
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Sanskrit",
+"year": 2014
+}
+},
+"key": "10_2014_sanskrit"
+},
+{
+"cls": "Class 10",
+"subject": "Mathematics",
+"year": 2015,
+"variant": "Main exam",
+"language": "Hindi",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2015/mathematics-paper-2015/454230",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"सभी प्रश्न अनिवार्य हैं।",
+"इस प्रश्नपत्र में 30 प्रश्न चार खण्डों A, B, C और D में विभाजित हैं। खण्ड A में दस प्रश्न प्रत्येक 1 अंक का, खण्ड B में पाँच प्रश्न प्रत्येक 2 अंकों का, खण्ड C में दस प्रश्न प्रत्येक 3 अंकों का तथा खण्ड D में पाँच प्रश्न प्रत्येक 6 अंकों का है।"
+],
+"sections": [
+{
+"title": "Section - A (खण्ड - अ)",
+"questions": [
+{
+"n": "1",
+"text": "बताइए कि 35/50 परिमेय संख्या के दशमलव प्रसार सांत है या असांत आवर्ती है।"
+},
+{
+"n": "2",
+"text": "दिए गए ग्राफ y = p(x) से बहुपद p(x) के शून्यकों की संख्या लिखिए।",
+"figures": [
+{
+"src": "10_2015_mathematics-0.webp",
+"w": 405,
+"h": 243
+}
+]
+},
+{
+"n": "3",
+"text": "जाँच कीजिए कि x + 1/x = 3 एक द्विघात समीकरण है या नहीं।"
+},
+{
+"n": "4",
+"text": "मान निकालिए: sin 47° / cos 43°"
+},
+{
+"n": "5",
+"text": "अंकगणितीय श्रेणी 1, −1, −3, −5, ..... के लिए प्रथम पद तथा सार्व अंतर लिखिए।"
+},
+{
+"n": "6",
+"text": "यदि एक अर्धवृत्त का परिमाप 36 सेमी. है, तो उसका व्यास ज्ञात कीजिए।"
+},
+{
+"n": "7",
+"text": "आकृति में DE ∥ BC है। यदि AD/DB = 3/5 और AC = 4.8 सेमी. तो AE ज्ञात कीजिए।",
+"figures": [
+{
+"src": "10_2015_mathematics-1.webp",
+"w": 255,
+"h": 219
+}
+]
+},
+{
+"n": "8",
+"text": "किसी वृत्त की अधिकतम कितनी समांतर स्पर्श रेखाएँ हो सकती हैं?"
+},
+{
+"n": "9",
+"text": "घटना \"E\" की प्रायिकता और घटना \"E नहीं\" की प्रायिकता का योग क्या होगा?"
+},
+{
+"n": "10",
+"text": "रिक्त स्थान पूर्ण कीजिए: संचयी बारम्बारता वक्र को ............... भी कहते हैं।"
+}
+],
+"note": "प्रश्न संख्या 1 से 10 तक प्रत्येक 1 अंक का है।",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B (खण्ड - ब)",
+"questions": [
+{
+"n": "11",
+"text": "एक द्विघात बहुपद लिखिए जिसके शून्यकों का योग −3 और गुणनफल 2 है।"
+},
+{
+"n": "12",
+"text": "यदि tan A = 3/4, तो cos A एवं cosec A का मान ज्ञात कीजिए।"
+},
+{
+"n": "13",
+"text": "यदि P(x, y) की दूरी बिन्दु A(3, 6) और B(−3, 4) से समान हैं तो सिद्ध कीजिए कि 3x + y = 5."
+},
+{
+"n": "14",
+"text": "यदि दो समरूप त्रिभुजों के क्षेत्रफल बराबर हों तो सिद्ध कीजिए कि वे त्रिभुज सर्वांगसम होते हैं।"
+},
+{
+"n": "15",
+"text": "पीहू दो भिन्न-भिन्न सिक्कों को एक साथ उछालती है। इसकी क्या प्रायिकता है कि वह कम से कम एक चित प्राप्त करेगी?",
+"alt": {
+"text": "दो पासों को एक साथ फेंकने पर दोनों पर आने वाले अंकों का अंतर 1 आने की प्रायिकता निकालिए।"
+}
+}
+],
+"note": "प्रश्न संख्या 11 से 15 तक प्रत्येक 2 अंक का है।",
+"marksText": "2×5=10",
+"marks": 10
+},
+{
+"title": "Section - C (खण्ड - स)",
+"questions": [
+{
+"n": "16",
+"text": "यूक्लिड विभाजन एल्गोरिथ्म का प्रयोग करके 420 और 272 का HCF ज्ञात कीजिए।",
+"alt": {
+"text": "सिद्ध कीजिए कि 7√5 एक अपरिमेय संख्या है।"
+}
+},
+{
+"n": "17",
+"text": "हल कीजिए:\n3x/2 − 5y/3 = −2\nx/3 + y/2 = 13/6"
+},
+{
+"n": "18",
+"text": "ग्राफीय विधि से हल कीजिए: 2x − y = 2, 4x − y = 4."
+},
+{
+"n": "19",
+"text": "किसी अंकगणितीय श्रेणी के प्रथम और अंतिम पद क्रमशः 17 और 350 हैं। यदि सार्व अंतर 9 है तो इसमें कितने पद हैं और इनका योग क्या है?"
+},
+{
+"n": "20",
+"text": "सिद्ध कीजिए कि √[(1 + sin A)/(1 − sin A)] = sec A + tan A."
+},
+{
+"n": "21",
+"text": "उस बिन्दु के निर्देशांक ज्ञात कीजिए जो बिन्दुओं (4, −3) और (8, 5) को जोड़ने वाले रेखाखंड को आंतरिक रूप में 3 : 1 के अनुपात में विभाजित करता है।"
+},
+{
+"n": "22",
+"text": "k का मान ज्ञात कीजिए ताकि निम्न तीनों बिन्दु संरेखी हों: (7, −2), (5, 1), (3, k)"
+},
+{
+"n": "23",
+"text": "4.2 सेमी. लम्बा एक रेखाखण्ड खींचिए और उसे 5 : 3 के अनुपात में अन्तःविभाजित कीजिए।",
+"alt": {
+"text": "6 सेमी. त्रिज्या का एक वृत्त खींचिए। इसके केन्द्र से 10 सेमी. की दूरी पर एक बिन्दु P अंकित कीजिए। इस बिन्दु से वृत्त की स्पर्श रेखा युग्म खींचिए।"
+}
+},
+{
+"n": "24",
+"text": "सिद्ध कीजिए कि बाह्य बिन्दु से वृत्त पर खींची गई स्पर्श रेखाओं की लम्बाइयाँ बराबर होती हैं।"
+},
+{
+"n": "25",
+"text": "6 सेमी. त्रिज्या वाले एक वृत्त के एक त्रिज्यखंड का क्षेत्रफल ज्ञात कीजिए जिसका कोण 60° है।",
+"alt": {
+"text": "AB और CD केन्द्र O तथा त्रिज्याओं 21 सेमी. और 7 सेमी. वाले दो संकेन्द्रीय वृत्तों के क्रमशः दो चाप हैं। यदि ∠AOB = 30° है तो छायांकित भाग का क्षेत्रफल ज्ञात कीजिए।",
+"figures": [
+{
+"src": "10_2015_mathematics-2.webp",
+"w": 331,
+"h": 422
+}
+]
+}
+}
+],
+"note": "प्रश्न संख्या 16 से 25 तक प्रत्येक 3 अंक का है।",
+"marksText": "3×10=30",
+"marks": 30
+},
+{
+"title": "Section - D (खण्ड - द)",
+"questions": [
+{
+"n": "26",
+"text": "द्विघात समीकरण 3x² − 5x + 2 = 0 के (a) विविक्तकर, (b) मूलों की प्रकृति तथा (c) मूल, द्विघाती सूत्र का उपयोग कर ज्ञात कीजिए।",
+"alt": {
+"text": "ऐसी दो संख्याएँ ज्ञात कीजिए जिनका योग 27 हो और गुणनफल 182 हो।"
+}
+},
+{
+"n": "27",
+"text": "भूमि के एक बिन्दु से एक 20 मी. ऊँचे भवन के शिखर पर लगी एक संचार मीनार के तल और शिखर के उन्नयन कोण क्रमशः 45° और 60° हैं। मीनार की ऊँचाई ज्ञात कीजिए।",
+"alt": {
+"text": "एक समतल जमीन पर खड़ी मीनार की छाया उस स्थिति में 40 मी. अधिक लंबी हो जाती है जबकि सूर्य का उन्नतांश 60° से घटकर 30° हो जाता है।",
+"parts": [
+{
+"n": "a",
+"text": "प्रश्नों को निरूपित करने के लिए एक सरल आरेख (चित्र) बनाइए।"
+},
+{
+"n": "b",
+"text": "सरल आरेख में बने कोण त्रिभुज का नाम लिखिए।"
+},
+{
+"n": "c",
+"text": "मीनार की ऊँचाई ज्ञात कीजिए।"
+}
+]
+}
+},
+{
+"n": "28",
+"text": "सिद्ध कीजिए कि एक समकोण त्रिभुज में कर्ण का वर्ग शेष दो भुजाओं के वर्गों के योग के बराबर होता है।"
+},
+{
+"n": "29",
+"text": "धातु की चादर से बना और ऊपर से खुला एक बर्तन शंकु के एक छिन्नक के आकार का है जिसकी ऊँचाई 45 सेमी. है तथा निचले और ऊपरी सिरों की त्रिज्याएँ क्रमशः 7 सेमी. और 28 सेमी. हैं। 40 रु. प्रति लीटर की दर से, इस बर्तन को पूरा भर सकने वाले दूध का मूल्य ज्ञात कीजिए। (π = 22/7 और 1000 सेमी.³ = 1 लीटर)"
+},
+{
+"n": "30",
+"text": "निम्न आँकड़ों से माध्यक ज्ञात कीजिए:\nवर्ग-अंतराल | बारंबारता\n40-45 | 2\n45-50 | 3\n50-55 | 8\n55-60 | 6\n60-65 | 6\n65-70 | 3\n70-75 | 2"
+}
+],
+"note": "प्रश्न संख्या 26 से 30 तक प्रत्येक 6 अंक का है।",
+"marksText": "6×5=30",
+"marks": 30
+}
+],
+"time": "3 घंटे",
+"maxMarks": 80,
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
+"year": 2015
+}
+},
+"key": "10_2015_mathematics"
+},
+{
+"cls": "Class 10",
+"subject": "Mathematics",
+"year": 2016,
+"variant": "Main exam",
+"language": "Hindi",
+"url": "https://www.selfstudys.com/books/jharkhand/state-books/class-10th/2016/mathematics-paper-2016/454226",
+"c": {
+"v": 1,
+"by": "ai",
+"instructions": [
+"सभी प्रश्न अनिवार्य हैं।",
+"इस प्रश्नपत्र में 30 प्रश्न चार खण्डों A, B, C और D में विभाजित हैं। खण्ड A में दस प्रश्न प्रत्येक 1 अंक का, खण्ड B में पाँच प्रश्न प्रत्येक 2 अंकों का, खण्ड C में दस प्रश्न प्रत्येक 3 अंकों का तथा खण्ड D में पाँच प्रश्न प्रत्येक 6 अंकों का है।"
+],
+"sections": [
+{
+"title": "Section - A (खण्ड - अ)",
+"questions": [
+{
+"n": "1",
+"text": "अभाज्य गुणनखण्ड विधि द्वारा 96 और 404 का ल०स० ज्ञात कीजिए।"
+},
+{
+"n": "2",
+"text": "किसी बहुपद p(x) के लिए y = p(x) का ग्राफ नीचे आकृति में दिया गया है। बहुपद p(x) के शून्यकों की संख्या लिखिए।",
+"figures": [
+{
+"src": "10_2016_mathematics-0.webp",
+"w": 325,
+"h": 210
+}
+]
+},
+{
+"n": "3",
+"text": "जाँच कीजिए कि निम्न समीकरण द्विघात है या नहीं: x(x + 1) + 8 = (x + 2)(x − 2)"
+},
+{
+"n": "4",
+"text": "मान निकालिए: cos 48° − sin 42°"
+},
+{
+"n": "5",
+"text": "समान्तर श्रेणी 1/3, 5/3, 9/3, 13/3, ..... के लिए प्रथम पद तथा सार्व अंतर लिखिए।"
+},
+{
+"n": "6",
+"text": "रिक्त स्थानों की पूर्ति कीजिए (Fill in the blanks): भुजाओं की समान संख्या वाले दो बहुभुज समरूप होते हैं यदि उनकी संगत भुजाएँ ............... हों।"
+},
+{
+"n": "7",
+"text": "यदि TP तथा TQ केन्द्र O वाले किसी वृत्त पर दो स्पर्श रेखाएँ इस प्रकार हैं कि ∠POQ = 110° तो ∠PTQ का मान लिखिए।",
+"figures": [
+{
+"src": "10_2016_mathematics-1.webp",
+"w": 345,
+"h": 292
+}
+]
+},
+{
+"n": "8",
+"text": "रिक्त स्थानों की पूर्ति कीजिए: वृत्त तथा उसकी स्पर्शरेखा के उभयनिष्ठ बिन्दु को ............... कहते हैं।"
+},
+{
+"n": "9",
+"text": "मान लीजिए हम एक पासे को एक बार फेंकते हैं। 4 से बड़ी संख्या प्राप्त होने की प्रायिकता क्या है?"
+},
+{
+"n": "10",
+"text": "वर्ग अंतराल एवं संचयी बारम्बारता के बीच खींचे गये आलेख को क्या कहते हैं?"
+}
+],
+"note": "प्रश्न संख्या 1 से 10 तक प्रत्येक 1 अंक का है।",
+"marksText": "1×10=10",
+"marks": 10
+},
+{
+"title": "Section - B (खण्ड - ब)",
+"questions": [
+{
+"n": "11",
+"text": "विभाजन एल्गोरिथ्म का प्रयोग करके निम्न बहुपद p(x) को बहुपद g(x) से भाग देने पर भागफल एवं शेषफल ज्ञात कीजिए।\np(x) = x³ − 3x² + 5x − 3, g(x) = x² − 2"
+},
+{
+"n": "12",
+"text": "मान निकालिए: 2 tan²45° + cos²30° − sin²60°"
+},
+{
+"n": "13",
+"text": "y-अक्ष पर वह बिन्दु ज्ञात कीजिए जो (6, 5) और (−4, 3) से समदूरस्थ है।"
+},
+{
+"n": "14",
+"text": "मान लीजिए ΔABC ~ ΔDEF है और उनके क्षेत्रफल क्रमशः 64 सेमी² तथा 121 सेमी² हैं। यदि BC = 11.2 सेमी है तो EF ज्ञात कीजिए।"
+},
+{
+"n": "15",
+"text": "20 बल्बों के एक समूह में 4 बल्ब खराब हैं। इस समूह में से एक बल्ब यादृच्छया निकाला जाता है। इसकी क्या प्रायिकता है कि (i) यह बल्ब खराब हो? (ii) यह बल्ब खराब नहीं होगा?",
+"alt": {
+"text": "दो पासों को एक साथ फेंकने पर दोनों पर आने वाले अंकों का अंतर 1 आने की प्रायिकता निकालिए।"
+}
+}
+],
+"note": "प्रश्न संख्या 11 से 15 तक प्रत्येक 2 अंक का है।",
+"marksText": "2×5=10",
+"marks": 10
+},
+{
+"title": "Section - C (खण्ड - स)",
+"questions": [
+{
+"n": "16",
+"text": "किसी परेड में 616 सदस्यों वाली एक सेना की टुकड़ी को 32 सदस्यों वाले एक आर्मी बैंड के पीछे मार्च करना है। दोनों समूहों को समान संख्या वाले स्तम्भों में मार्च करना है। इन स्तम्भों की अधिकतम संख्या क्या है?",
+"alt": {
+"text": "सिद्ध कीजिए कि √5 एक अपरिमेय संख्या है।"
+}
+},
+{
+"n": "17",
+"text": "हल करें: 2/x + 3/y = 13; 5/x − 4/y = −2"
+},
+{
+"n": "18",
+"text": "ग्राफीय विधि से हल कीजिए: x + y = 10; y − x = 4"
+},
+{
+"n": "19",
+"text": "उस A.P. के प्रथम 51 पदों का योग ज्ञात कीजिए, जिसके दूसरे और तीसरे पद क्रमशः 14 और 18 हैं।"
+},
+{
+"n": "20",
+"text": "सिद्ध कीजिए कि tan θ/(1 − cot θ) + cot θ/(1 − tan θ) = 1 + sec θ cosec θ"
+},
+{
+"n": "21",
+"text": "यदि A और B क्रमशः (−2, −2) और (2, −4) हैं तो बिन्दु P के निर्देशांक ज्ञात कीजिए ताकि AP = (3/7) AB हो और P रेखाखंड AB पर स्थित हो।"
+},
+{
+"n": "22",
+"text": "बिन्दुओं P(−1.5, 3), Q(6, −2) और R(−3, 4) से बनने वाले त्रिभुज का क्षेत्रफल ज्ञात कीजिए।"
+},
+{
+"n": "23",
+"text": "आधार 8 सेमी. तथा ऊँचाई 4 सेमी. के समद्विबाहु त्रिभुज की रचना कीजिए और फिर एक अन्य त्रिभुज की रचना कीजिए जिसकी भुजाएँ इस समद्विबाहु त्रिभुज की संगत भुजाओं का 1½ गुनी हों।",
+"alt": {
+"text": "5 सेमी. की त्रिज्या वाले एक वृत्त की दो स्पर्श रेखाएँ खींचिए जो परस्पर 60° के कोण पर झुकी हों।"
+}
+},
+{
+"n": "24",
+"text": "सिद्ध कीजिए कि किसी वृत्त के परिगत समान्तर चतुर्भुज समचतुर्भुज होता है।"
+},
+{
+"n": "25",
+"text": "किसी कार के प्रत्येक पहिए का व्यास 80 सेमी. है। यदि यह कार 66 किमी. प्रति घंटे की चाल से चल रही है तो 10 मिनट में प्रत्येक पहिया कितने चक्कर लगाती है? (π = 22/7)",
+"alt": {
+"text": "आकृति में छायांकित भाग का क्षेत्रफल ज्ञात करें, जहाँ भुजा 12 cm वाले एक समबाहु त्रिभुज OAB के शीर्ष O को केन्द्र मानकर 6 सेमी. त्रिज्या वाला एक वृत्तीय चाप खींचा गया है।",
+"figures": [
+{
+"src": "10_2016_mathematics-2.webp",
+"w": 178,
+"h": 186
+}
+]
+}
+}
+],
+"note": "प्रश्न संख्या 16 से 25 तक प्रत्येक 3 अंक का है।",
+"marksText": "3×10=30",
+"marks": 30
+},
+{
+"title": "Section - D (खण्ड - द)",
+"questions": [
+{
+"n": "26",
+"text": "निम्न द्विघात समीकरण के मूलों का अस्तित्व हो, तो द्विघात सूत्र का प्रयोग द्वारा उनके मूल ज्ञात करें: 4x² + 4√3 x + 3 = 0",
+"alt": {
+"text": "एक खिलौना 3.5 सेमी. त्रिज्या वाले एक शंकु के आकार का है, जो उसी त्रिज्या वाले एक अर्द्धगोले पर अध्यारोपित है। इस खिलौने की संपूर्ण ऊँचाई 15.5 सेमी. है। इस खिलौने का संपूर्ण पृष्ठीय क्षेत्रफल ज्ञात कीजिए।"
+}
+},
+{
+"n": "27",
+"text": "एक नदी के पुल के एक बिन्दु से नदी के सम्मुख किनारों के अवनमन कोण क्रमशः 30° और 45° हैं। यदि पुल किनारे से 3 m की ऊँचाई पर हो, तो नदी की चौड़ाई ज्ञात कीजिए।",
+"alt": {
+"text": "मीनार के आधार से एक सरल रेखा में 4 मी. और 9 मी. की दूरी पर स्थित दो बिन्दुओं से मीनार के शिखर के उन्नयन कोण पूरक कोण हैं। सिद्ध कीजिए कि मीनार की ऊँचाई 6 मी. है।"
+}
+},
+{
+"n": "28",
+"text": "सिद्ध कीजिए कि किसी त्रिभुज की एक भुजा का वर्ग अन्य दो भुजाओं के वर्गों के योग के बराबर हो, तो पहली भुजा का सम्मुख कोण समकोण होता है।"
+},
+{
+"n": "29",
+"text": "पानी पीने वाला एक गिलास 14 सेमी. ऊँचाई वाले एक शंकु के छिन्नक के आकार का है। दोनों वृत्ताकार सिरों के व्यास 4 सेमी. और 2 सेमी. हैं। इस गिलास की धारिता ज्ञात कीजिए। (π = 22/7 लीजिए)"
+},
+{
+"n": "30",
+"text": "निम्न आँकड़ों के लिए बहुलक ज्ञात कीजिए:\nमासिक खपत (इकाईयों में) | उपभोक्ताओं की संख्या\n65-85 | 4\n85-105 | 5\n105-125 | 13\n125-145 | 20\n145-165 | 14\n165-185 | 8\n185-205 | 4"
+}
+],
+"note": "प्रश्न संख्या 26 से 30 तक प्रत्येक 6 अंक का है।",
+"marksText": "6×5=30",
+"marks": 30
+}
+],
+"time": "3 घंटे",
+"maxMarks": 80,
+"lang": "hi",
+"meta": {
+"board": "JAC",
+"subject": "Mathematics",
 "year": 2016
 }
 },
-"key": "10_2016_sanskrit"
+"key": "10_2016_mathematics"
 }
 ]
