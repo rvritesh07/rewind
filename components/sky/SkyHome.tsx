@@ -4,6 +4,7 @@ import BlogCards from "@/components/blog/Cards";
 import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
+import Scene from "@/components/Scene";
 import Link from "@/components/Link";
 import LbPodium from "@/components/LbPodium";
 import { getFacetsPacked, popularSubjects, searchedThisWeek, searchPapers } from "@/lib/data";
@@ -179,17 +180,13 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
 
       <section className="rw-sec" aria-labelledby="comm-h"><div className="wrap">
         <div className="rw-sec-head">
-          <h2 id="comm-h">{hi ? <>यहाँ का हर पेपर किसी स्टूडेंट ने शेयर किया है। <span>अगले बैच के लिए अपना जोड़ें।</span></> : <>Every paper here was shared by a student. <span>Add yours for next year&apos;s batch.</span></>}</h2>
+          <h2 id="comm-h">{hi ? <>पिछले साल का पेपर पास में है? <span>अगले बैच के काम आएगा।</span></> : <>Still have last year&apos;s paper? <span>Next year&apos;s batch needs it.</span></>}</h2>
         </div>
         <div className="rw-grid-2">
           <article className="rw-card rw-pane">
-            <h3>{hi ? "पिछले साल का पेपर अपलोड करें" : <>Upload last year&apos;s paper</>}</h3>
-            <p>{hi ? "फ़ोटो या PDF, किसी भी फ़ोन से। हम उसे सही बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Photos or a PDF from any phone. We file it under the right board, subject and year, with your name on it."}</p>
-            <ol className="rw-ui rw-steps" aria-label={hi ? "अपलोड कैसे होता है" : "How uploading works"}>
-              <li className="done"><span className="n">1</span>{hi ? "हर पेज की फ़ोटो लें, या PDF चुनें" : "Take photos of each page, or pick the PDF"}</li>
-              <li><span className="n">2</span>{hi ? "हम एक-दो दिन में जाँचकर रख देते हैं" : "We check it and file it in a day or two"}</li>
-              <li><span className="n">3</span>{hi ? "पेपर लाइव होता है, आपके नाम से" : "It goes live, credited to you"}</li>
-            </ol>
+            <span className="rw-pane-art"><Scene d="snap" size={180} later /></span>
+            <h3>{hi ? "फ़ोटो लें, बाकी हम करेंगे" : "Take photos. We do the rest."}</h3>
+            <p>{hi ? "फ़ोटो या PDF, किसी भी फ़ोन से। हम एक-दो दिन में जाँचकर सही बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Photos or a PDF from any phone. We check it in a day or two and file it under the right board, subject and year, with your name on it."}</p>
             <div className="rw-actions"><Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="rw-btn line">{hi ? "Rewind शेयर करें" : "Share Rewind"}</ShareButton></div>
           </article>
           <article className="rw-card rw-pane">

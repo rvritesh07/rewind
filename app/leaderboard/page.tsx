@@ -1,4 +1,6 @@
 import Doodle from "@/components/Doodle";
+import Hero, { Tiles } from "@/components/Hero";
+import Scene from "@/components/Scene";
 import Link from "@/components/Link";
 import BadgeIcon from "@/components/BadgeIcon";
 import MyStanding from "@/components/MyStanding";
@@ -9,34 +11,29 @@ import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderbo
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 
 export const dynamic = "force-dynamic";
-export const metadata = { alternates: { canonical: "/leaderboard" }, title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Weekly, monthly and all time." };
+export const metadata = { alternates: { canonical: "/leaderboard" }, title: "Leaderboard — students who share papers", description: "Students who shared previous year papers on Rewind, ranked by approved uploads. Monthly and all time." };
 
 export default async function LeaderboardPage(props: { searchParams: Promise<{ p?: string }> }) {
   const searchParams = await props.searchParams;
   const lang = await getLang();const hi = lang === "hi";
-  // With no tab chosen, open on this week — unless nobody has shared yet this week; then all time, so the first thing a
+  // With no tab chosen, open on this month, unless nobody has shared yet this month; then all time, so the first thing a
   // visitor sees is real people who shared, not an empty board.
   let period: Period = asPeriod(searchParams.p);
   const [firstRows, sum] = await Promise.all([getLeaderboard(period, 50), getLbSummary()]);let rows = firstRows;
   if (!searchParams.p && !rows.length && sum.students > 0) { period = "all"; rows = await getLeaderboard("all", 50); }
-  const label = { week: hi ? "इस हफ़्ते" : "This week", month: hi ? "इस महीने" : "This month", all: hi ? "अब तक" : "All time" };
-  // whole days left before Monday 00:00 in India, when the weekly board starts again (0 on Sunday: "tonight")
-  const reset = 6 - ((new Date(Date.now() + 5.5 * 3600_000).getUTCDay() + 6) % 7);
+  const label = { week: "", month: hi ? "इस महीने" : "This month", all: hi ? "अब तक" : "All time" };
+  // whole days left in this month in India: the board starts again on the 1st (0 on the last day: "tonight")
+  const now = new Date(Date.now() + 5.5 * 3600_000), left = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate() - now.getUTCDate();
   const papers = (n: number) => (hi ? `${n} पेपर` : `${n} paper${n === 1 ? "" : "s"}`);
 
   return (
     <main className="wrap rw-page lb">
-      <header className="rw-ph">
-        <div><h1>{hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"}</h1>
-          <p>{hi ? "हर अप्रूव्ड पेपर = एक पॉइंट। हफ़्ते की रैंकिंग हर सोमवार नई शुरू होती है।" : "Every approved paper is one point. The weekly board starts fresh every Monday."}</p></div>
+      <Hero title={hi ? "पेपर हीरो लीडरबोर्ड" : "Paper Hero leaderboard"} art={<Doodle d="crown" size={210} />}
+        lead={hi ? "हर अप्रूव्ड पेपर एक पॉइंट है। बोर्ड हर महीने की 1 तारीख को नया शुरू होता है।" : "Every approved paper is one point. The board starts fresh on the 1st of every month."}>
         <Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>
-      </header>
-      <div className="rw-card lbx-stats">
-        <div><b>{sum.students}</b><span>{hi ? "स्टूडेंट्स शेयर कर रहे" : sum.students === 1 ? "student sharing" : "students sharing"}</span></div>
-        <div><b>{sum.papers}</b><span>{hi ? "पेपर शेयर हुए" : "papers shared"}</span></div>
-        <div><b>{sum.week_papers}</b><span>{hi ? "इस हफ़्ते" : "this week"}</span></div>
-        <div className="lbx-reset"><b>{reset === 0 ? (hi ? "आज रात" : "Tonight") : hi ? `${reset} दिन` : `${reset} day${reset === 1 ? "" : "s"}`}</b><span>{hi ? "हफ़्ते की रैंकिंग नई होने तक" : "until the weekly board resets"}</span></div>
-      </div>
+        <span className="hx-pill">{left === 0 ? (hi ? "नया बोर्ड आज रात से" : "New board tonight") : hi ? `नया बोर्ड ${left} दिन में` : `New board in ${left} day${left === 1 ? "" : "s"}`}</span>
+        {sum.students >= 10 && <span className="hx-pill">{hi ? `${sum.students} स्टूडेंट्स ने ${sum.papers} पेपर शेयर किए` : `${sum.students} students shared ${sum.papers} papers`}</span>}
+      </Hero>
       <div className="rw-split">
         <div>
           <nav className="rw-chips" aria-label={hi ? "समय" : "Period"}>
@@ -64,10 +61,11 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
         </div>
         <aside className="rw-aside">
           <MyStanding lang={lang} period={period} signedIn={!!(await cookies()).get("rw_me")?.value} />
-          <div className="rw-card rw-aside-card">
-            <h3>{hi ? "कैसे चढ़ें" : "How to climb"}</h3>
-            <ol><li>{hi ? "पिछले साल के पेपर की फ़ोटो या PDF अपलोड करें।" : "Upload photos or a PDF of a past paper."}</li><li>{hi ? "हम जाँचकर सही जगह रखते हैं।" : "We check it and file it in the right place."}</li><li>{hi ? "अप्रूव होते ही आपकी रैंक बढ़ती है।" : "Once approved, your rank goes up."}</li></ol>
-          </div>
+          <Tiles row label={hi ? "कैसे चढ़ें" : "How to climb"} items={[
+            { art: <Doodle d="plane" size={80} />, t: hi ? "पेपर अपलोड करें" : "Upload a paper", s: hi ? "फ़ोटो या PDF, कोई भी पिछला साल।" : "Photos or a PDF, any past year." },
+            { art: <Scene d="cabinet" size={80} later />, t: hi ? "हम जाँचते हैं" : "We check it", s: hi ? "और सही जगह रखते हैं।" : "And file it in the right place." },
+            { art: <Scene d="juniors" size={80} later />, t: hi ? "आपकी रैंक बढ़ती है" : "Your rank goes up", s: hi ? "और जूनियर्स उसे मुफ़्त पढ़ते हैं।" : "And juniors read it for free." },
+          ]} />
         </aside>
       </div>
       <section className="rw-group">

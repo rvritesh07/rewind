@@ -7,12 +7,12 @@ import { PaperThumb, SaveButton } from "./ClientBits";
 /** One paper as a card: the real top of page 1, then the title, where it's from, and the year beside a save button. The whole
  *  card opens the paper (downloading lives on the paper's own page).
  *  known: what the page already says (e.g. the university you filtered by), so each card doesn't repeat it; on a
- *  subject's own list the title is the exam (December exam, Main exam) instead of the subject again. */
+ *  subject's own list the title is the year, the one thing that differs. */
 export default function PaperCard({ p, i = 0, lang, known = {} }: { p: Paper; i?: number; lang: Lang; known?: { body?: boolean; program?: boolean; subject?: boolean } }) {
   const session = /^main exam$/i.test(p.variant) ? "" : p.variant.replace(/^Main exam\s*·\s*/i, "");
-  const meta = [known.body ? "" : p.body_short || bodyLabel(lang, p), known.program ? "" : loc(lang, p.program, p.program_hi), known.subject ? "" : session, p.langs ? (lang === "hi" ? `${p.langs.length} भाषाएँ` : `${p.langs.length} languages`) : langTag(lang, p.language), p.memory_based ? DICT[lang].mem : ""]
+  const meta = [known.body ? "" : p.body_short || bodyLabel(lang, p), known.program ? "" : loc(lang, p.program, p.program_hi), session, p.langs ? (lang === "hi" ? `${p.langs.length} भाषाएँ` : `${p.langs.length} languages`) : langTag(lang, p.language), p.memory_based ? DICT[lang].mem : ""]
     .filter(Boolean).filter((x, k, a) => a.indexOf(x) === k).join(" · ");
-  const title = known.subject ? p.variant || (lang === "hi" ? "मुख्य परीक्षा" : "Main exam") : loc(lang, p.subject, p.subject_hi);
+  const title = known.subject ? String(p.year) : loc(lang, p.subject, p.subject_hi);
   // the top of the paper itself (board, exam, subject), so students see what they'll open; typed-out papers and files
   // that can't be drawn get the same header set in type
   const head = (
@@ -25,12 +25,12 @@ export default function PaperCard({ p, i = 0, lang, known = {} }: { p: Paper; i?
   const href = `/paper/${p.id}`;
   // prefetch off: a list would otherwise build every paper page in advance (each one reads the database)
   return (
-    <article className="pcard" style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
+    <article className={`pcard${known.subject ? " by-year" : ""}`} style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
       <span className="pc-thumb" aria-hidden="true">{p.file_path ? <PaperThumb id={p.id} wide first={i < 4} fallback={head} /> : head}</span>
       <div className="pc-body">
         <div className="pc-line"><Link className="pc-t" href={href} prefetch={false} aria-label={`${loc(lang, p.subject, p.subject_hi)} ${p.year}${session ? `, ${session}` : ""}`}>{title}</Link></div>
         {meta && <div className="pc-sub">{meta}</div>}
-        <div className="pc-act"><span className="pc-y">{p.year}</span><SaveButton id={p.id} lang={lang} /></div>
+        <div className="pc-act"><span className="pc-y">{known.subject ? "" : p.year}</span><SaveButton id={p.id} lang={lang} /></div>
       </div>
     </article>
   );

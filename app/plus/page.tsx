@@ -1,5 +1,5 @@
 import Link from "@/components/Link";
-import Doodle from "@/components/Doodle";
+import Scene from "@/components/Scene";
 import { ADS_ON, FREE } from "@/lib/passRule";
 import PlusPlans from "./PlusPlans";
 import "./plus.css";
@@ -27,13 +27,13 @@ export default function Plus() {
   return (
     <main className="wrap rw-page px">
       <header className="px-hero">
-        <Doodle d="maker" size={300} />
+        <Scene d="maker" size={300} />
         <div><h1>Help keep Rewind free</h1><p>One student builds and runs it. Your support pays the bills.</p></div>
       </header>
       <PlusPlans />
       <section className="px-sec" aria-labelledby="px-pays">
         <h2 id="px-pays">What your support does</h2>
-        <ul className="px-pays">{PAYS.map((p) => <li key={p.d}><Doodle d={p.d} size={128} /><div><b>{p.t}</b><small>{p.s}</small></div></li>)}</ul>
+        <ul className="px-pays">{PAYS.map((p) => <li key={p.d}><Scene d={p.d} size={128} /><div><b>{p.t}</b><small>{p.s}</small></div></li>)}</ul>
       </section>
       <section className="px-sec" aria-labelledby="px-gets">
         <h2 id="px-gets">And a thank-you: Rewind Plus</h2>

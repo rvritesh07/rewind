@@ -8,7 +8,7 @@ import GoogleSignIn from "../GoogleSignIn";
 import { SITE_KEY, Turnstile } from "../Turnstile";
 import "./auth.css";
 import Dither from "../sky/Dither";
-import { LogoMark } from "../Logo";
+import Scene from "../Scene";
 import { setStepBack } from "../ClientBits";
 import { toast } from "../StatusBox";
 import { sfx } from "@/lib/sound";
@@ -284,9 +284,9 @@ export default function SignInFlow({ sb, lang = "en", google = true, redirect = 
   return (
     <div className={`si ${admin ? "si-admin" : ""}`}>
       {/* the brand side, in the hero's yellow: what an account gives you */}
-      {!admin && <aside className="si-side">
+      {!admin && <aside className={`si-side${step === "start" ? "" : " past"}`}>
         <Dither base={0.05} bloom={0.5} bx={0.9} by={1.05} sx={0.7} sy={0.45} />
-        <LogoMark size={44} />
+        <Scene d="door" size={220} />
         <h2>{t.sideT}</h2>
         <ul>{t.side.map((x) => <li key={x}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{x}</li>)}</ul>
       </aside>}

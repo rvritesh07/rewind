@@ -3,6 +3,7 @@ import { fetchAll } from "./admin/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { say as toast } from "./StatusBox"; // a local `say` below reports page-prep progress
 import { ensureHuman } from "./Turnstile";
+import Scene from "@/components/Scene";
 import Link from "@/components/Link";
 import type { AuthSession as Session } from "@/lib/authClient";
 import { client } from "@/lib/authClient";
@@ -261,7 +262,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
   const guess = session === undefined ? (signedIn ?? admin) : !!session;
   if (session === null || (session === undefined && !guess)) return ( // shaped like the upload box it stands in for
     <div className="up-card up-signin">
-      <span className="up-ico" aria-hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></span>
+      <Scene d="door" size={120} later />
       <b>Sign in to upload</b>
       <span className="up-muted">Your name goes on every paper you share.</span>
       <Link className="btn btn-primary" href="/account?mode=signin&next=/upload">Sign in</Link>

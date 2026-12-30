@@ -910,7 +910,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 .rq-form textarea { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 1rem; resize: vertical; font: inherit }
 .rq-done { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-style: solid; border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: var(--ok-soft) }
 .rq-done .rq-ic { background: var(--ok); color: #fff } .rq-done p { font-size: .88rem; color: var(--ink-2) }
-@media (max-width: 640px) { .rq-grid { grid-template-columns: 1fr } }
+.rq-grid > * { min-width: 0 }
 
 .acct2 { display: grid; gap: 16px }
 .ac-sec { padding: 20px 22px }

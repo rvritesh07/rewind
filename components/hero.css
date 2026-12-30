@@ -1,0 +1,30 @@
+/* The yellow opening of a page, and the grey tiles with drawings under it (components/Hero.tsx). Same look as Rewind Plus. */
+.hx { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; margin: 8px 0 28px; padding: 0 56px 0 48px; border-radius: 28px; overflow: hidden; color: #16181D; background: radial-gradient(rgb(255 255 255 / .55) 1px, transparent 1.4px) 0 0 / 14px 14px #FFD43B }
+.hx-t { padding: 40px 0 }
+html[data-ui="sky"] .hx h1 { margin: 0; max-width: 14em; font: 600 clamp(29px, 4.4vw, 50px)/1.06 var(--f-body); letter-spacing: -.04em; color: inherit; text-wrap: balance }
+html[data-ui="sky"] .hx .hx-t p { margin: 10px 0 0; max-width: 34em; font-size: 17px; line-height: 1.45; color: #3A3115 }
+.hx > .dd { grid-column: 2; grid-row: 1; width: 210px; height: 210px; --ink: #16181D; --surface: #fff; --dd-y: #FFEFA8 }
+.hx-more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: -20px; padding-bottom: 32px }
+.hx-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 16px; border-radius: 99px; background: rgb(255 255 255 / .6); color: #16181D; font: 500 14.5px/1.3 var(--f-body); text-decoration: none }
+html[data-ui="sky"] a.hx-pill { color: #16181D; text-decoration: none } a.hx-pill svg { flex: none }
+@media (hover: hover) { a.hx-pill:hover { background: #fff } }
+html[data-theme="dark"] .hx { background: radial-gradient(rgb(255 255 255 / .07) 1px, transparent 1.4px) 0 0 / 14px 14px var(--surface); color: var(--ink) } html[data-ui="sky"][data-theme="dark"] .hx .hx-t p { color: var(--ink-2) }
+html[data-theme="dark"] .hx > .dd { --ink: #F2F1EC; --surface: #24262B; --dd-y: #D9A600 } html[data-ui="sky"][data-theme="dark"] .hx .hx-pill { background: var(--surface-2); color: var(--ink) }
+
+.tls { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(210px, 31%), 1fr)); gap: 14px }
+.tl { height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 18px 22px; border-radius: 22px; background: var(--surface-2); color: var(--ink); text-align: center; text-decoration: none; transition: background .15s, transform .15s }
+.tl .dd { flex: none; width: 124px; height: 124px; margin: 0 } html[data-ui="sky"] main .tl.go { text-decoration: none; font-weight: 400 } .tls-t { min-width: 0 }
+.tl b { display: block; font: 600 17px/1.3 var(--f-body); letter-spacing: -.015em; color: var(--ink) } .tl small { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty }
+@media (hover: hover) { .tl.go:hover { transform: translateY(-3px); background: var(--sun-tint) } }
+/* in a side column, and on phones: the drawing on the left, the words beside it */
+.tls.row { grid-template-columns: minmax(0, 1fr); gap: 10px } .tls.row .tl { flex-direction: row; gap: 14px; padding: 10px 16px 10px 12px; text-align: left } .tls.row .dd { width: 80px; height: 80px } .tls.row b { font-size: 15.5px } .tls.row small { margin-top: 2px; font-size: 14px }
+
+@media (max-width: 640px) {
+  .hx { margin: 4px 0 20px; padding: 0 12px 0 20px; column-gap: 6px; border-radius: 22px }
+  .hx-t { padding: 22px 0 } .hx > .dd { width: 118px; height: 118px }
+  html[data-ui="sky"] .hx .hx-t p { margin-top: 7px; font-size: 15px }
+  .hx-more { margin-top: -8px; padding: 0 8px 20px 0 } .hx-more .rw-btn { flex: 1 }
+  .tls { grid-template-columns: minmax(0, 1fr); gap: 10px } .tl { flex-direction: row; gap: 14px; padding: 10px 16px 10px 12px; text-align: left }
+  .tl .dd { width: 84px; height: 84px } .tl b { font-size: 16px } .tl small { margin-top: 2px; font-size: 14px }
+}
+.hx-hold { min-height: 210px } @media (max-width: 640px) { .hx-hold { min-height: 134px } }

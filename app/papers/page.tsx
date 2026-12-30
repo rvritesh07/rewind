@@ -147,7 +147,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
     return <div className="rw-grid-3">{rows.map(({ id, rs, n }) => {
       const x = rs[0]; const progs = group(rs, (r) => r.program_id).map(([, g]) => loc(l.lang, g[0].program, g[0].program_hi));
       const full = bodyLabel(l.lang, x), short = x.body_short || full;
-      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} mark={<BodyMark short={x.body_short} full={x.body} />} title={short} text={full !== short ? full : progs.slice(0, 3).join(", ")} foot={`${nP(n)} · ${years(rs)}`} />;
+      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} mark={<BodyMark short={x.body_short} full={x.body} />} title={short} text={full !== short ? full : progs.filter((p) => p !== short).slice(0, 3).join(", ") || nP(n)} foot={`${nP(n)} · ${years(rs)}`} />;
     })}</div>;
   };
   const kindWord = (cid?: string) => { const k = CAT_KEY(cid || "", catOf(cid || "")?.name || ""); return k === "university" ? (hi ? "यूनिवर्सिटी" : "university") : k === "school" ? (hi ? "बोर्ड" : "board") : (hi ? "परीक्षा" : "exam"); };

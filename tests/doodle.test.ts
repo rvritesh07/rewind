@@ -5,9 +5,10 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { ink } from "../lib/doodle";
 import * as doodles from "../lib/doodles";
+import * as scenes from "../lib/scenes";
 
-const css = readFileSync("components/doodle.css", "utf8");
-for (const [name, d] of Object.entries(doodles)) test(`${name}: same lines every time, light, and it moves`, () => {
+const css = readFileSync("components/doodle.css", "utf8") + readFileSync("components/scene.css", "utf8");
+for (const [name, d] of Object.entries({ ...doodles, ...scenes })) test(`${name}: same lines every time, light, and it moves`, () => {
   const s = ink(d);
   assert.equal(ink([...d]), s);
   assert.doesNotMatch(s, /NaN|undefined|Infinity/);

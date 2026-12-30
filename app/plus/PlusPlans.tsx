@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
-import Doodle from "@/components/Doodle";
+import Scene from "@/components/Scene";
 import { track } from "@/lib/track";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
 
@@ -104,7 +104,7 @@ export default function PlusPlans() {
     <div className="px-buy">
       {plus && (
         <div className="px-status" role="status">
-          <Doodle d="thanks" size={92} />
+          <Scene d="thanks" size={92} />
           <div><b>Thank you for keeping Rewind free</b><small>{plus.plan === "exam" ? "Exam pass" : "Monthly"} · until {day(plus.until)}</small></div>
         </div>
       )}
@@ -113,7 +113,7 @@ export default function PlusPlans() {
         return (
           <button key={p.id} type="button" role="radio" aria-checked={on} className={`plan${on ? " on" : ""}${have ? " mine" : ""}`} onClick={() => setPick(p.id)}>
             <span className="plan-tick" aria-hidden="true">{on && Check}</span>
-            <Doodle d={CHAI[p.id][0]} size={104} />
+            <Scene d={CHAI[p.id][0]} size={104} />
             <b className="plan-name">{p.name}{have ? <span className="plan-tag on">Yours</span> : p.best && <span className="plan-tag">Exam season</span>}</b>
             <span className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></span>
             <small className="plan-chai">{CHAI[p.id][1]}</small>
