@@ -1,3 +1,4 @@
+import Pic from "@/components/Pic";
 import { livePosts } from "@/lib/blog";
 import BlogCards from "@/components/blog/Cards";
 import { SITE_SHARE } from "@/lib/share";
@@ -77,7 +78,7 @@ async function Sources({ hi }: { hi: boolean }) {
   const top = [...by.values()].filter((b) => b.logo).sort((a, b) => b.n - a.n).slice(0, 6);
   return (
     <Link className="rw-sources" href="/papers" aria-label={hi ? `सभी ${by.size} बोर्ड, यूनिवर्सिटी और परीक्षा संस्थाएँ देखें` : `See all ${by.size} boards, universities and exam bodies`}>
-      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><img src={b.logo} alt="" width={32} height={32} /></span>)}</span>}
+      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><Pic src={b.logo} width={32} height={32} lost={b.name[0]} /></span>)}</span>}
       <span className="rw-src-l">{hi ? <><b>{by.size} बोर्ड, यूनिवर्सिटी और परीक्षाओं</b> के पेपर</> : <>Papers from <b>{by.size} boards, universities and exam bodies</b></>}</span>
       <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards & exams`}</b></span>
     </Link>);

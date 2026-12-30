@@ -8,6 +8,8 @@ const PAGES = `${V}-pages`, STATIC = "rw-static", SKY = `${V}-sky`;
 const FILES = `${V}-files`, SAVED_FILES = `${V}-saved-files`;
 // papers' card pictures: the last 300 shown (~6–12 MB), so cards scrolled back to, reopened or seen offline show at once
 const THUMBS = `${V}-thumbs`;
+// the articles' pictures and the boards' logos: the last 80 seen, shown again when there's no internet
+const PICS = `${V}-pics`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=9",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp", "/sky/meadow-day-m.webp", "/sky/meadow-sunset-m.webp", "/sky/meadow-night-m.webp"];
@@ -68,6 +70,10 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url); if (url.origin !== location.origin) return;
   if (url.pathname === "/api/file" && !req.headers.has("range")) { e.respondWith(paperFile(e, url)); return; }
   if (url.pathname.startsWith("/api/thumb/")) { e.respondWith(cardPicture(e, req)); return; }
+  if (/^\/(blog\/[^/]+\.\w+|pic\/.+|logos\/.+)$/.test(url.pathname)) {
+    e.respondWith(caches.open(PICS).then((c) => fetch(req).then((r) => { if (r.ok) e.waitUntil(c.put(req, r.clone()).then(() => trim(PICS, 80)).catch(() => {})); return r; }, async () => (await c.match(req)) || Response.error())));
+    return;
+  }
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
   // the PDF reader's worker: fresh when online (it must match the reader's version), the kept copy offline
   if (url.pathname === "/pdf.worker.v4.min.js") {

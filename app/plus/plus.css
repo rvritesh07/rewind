@@ -1,49 +1,54 @@
-/* Rewind Plus: the headline and what you get as three chips, both plans side by side (tap to pick) and one button,
-   centred; what's included in full, as cards across the page, and the fine print follow below. */
-.px { padding-top: 40px; padding-bottom: 104px }
-.px > :not(.px-perks):not(.px-fine) { max-width: 760px; margin-inline: auto }
-.px-hero { margin-bottom: 24px; text-align: center }
-.px-hero h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.08; letter-spacing: -.025em }
-.px-why { margin: 12px auto 0; max-width: 46ch; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: balance }
-.px-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
-.px-chips li { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font: 600 13px var(--f-body); color: var(--ink) }
-.px-chips svg { width: 14px; height: 14px; color: var(--ink) }
+/* Rewind Plus: a yellow opening with the one who builds Rewind, the two amounts as cups of chai (tap to pick) and one
+   button; then what the money does, and Free next to Plus. Drawings: lib/doodles.ts. */
+.px { padding-top: 16px; padding-bottom: 104px } .px > * { max-width: 1000px; margin-inline: auto }
+.px-hero { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 24px; padding: 0 56px 72px 64px; border-radius: 28px; overflow: hidden; color: #16181D;
+  background: radial-gradient(rgb(255 255 255 / .55) 1px, transparent 1.4px) 0 0 / 14px 14px #FFD43B }
+.px-hero .dd { order: 1; margin: -10px 0 -14px; --ink: #16181D; --surface: #fff; --dd-y: #FFEFA8 }
+html[data-ui="sky"] .px-hero h1 { margin: 0; max-width: 9em; font: 600 clamp(36px, 5.4vw, 60px)/1.02 var(--f-body); letter-spacing: -.042em; color: inherit; text-wrap: balance }
+.px-hero p { margin: 14px 0 0; max-width: 30ch; font-size: 17px; line-height: 1.45; color: #3A3115 }
+html[data-theme="dark"] .px-hero { background: radial-gradient(rgb(255 255 255 / .07) 1px, transparent 1.4px) 0 0 / 14px 14px var(--surface); color: var(--ink) } html[data-theme="dark"] .px-hero p { color: var(--ink-2) }
+html[data-theme="dark"] .px-hero .dd { --ink: #F2F1EC; --surface: #24262B; --dd-y: #D9A600 }
 
-.px-status { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; border: 1.5px solid var(--ink); background: var(--surface) }
-.px-status .plus-chip { margin: 0 }
-.px-status b { display: block; font-size: 15px } .px-status small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px }
-
-.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
-.plans.n1 { grid-template-columns: minmax(0, 280px); justify-content: center }
-.plan { position: relative; display: grid; justify-items: start; gap: 4px; padding: 14px 14px 16px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--surface);
-  text-align: left; color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, box-shadow .15s, transform .12s }
-.plan:active { transform: scale(.98) }
-.plan.on { border-color: var(--ink); background: var(--surface) }
-.plan-tick { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); color: #fff }
-.plan.on .plan-tick { border-color: var(--ink); background: var(--ink); color: var(--bg) }
-.plan-tick svg { width: 14px; height: 14px }
-.plan-tag { font: 600 11.5px var(--f-body); background: color-mix(in srgb, #FFD43B 40%, var(--surface)); color: #6B4E00; padding: 3px 9px; border-radius: 99px }
-.plan-tag.on { background: var(--ink); color: var(--bg) }
-.plan-tag.ghost { background: var(--surface-2); color: var(--ink-2) }
-.plan-name { margin-top: 6px; font-size: 15px; font-weight: 600 }
-.plan-price { display: flex; align-items: baseline; gap: 3px; flex-wrap: wrap }
-.plan-price strong { font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1 }
-.plan-price span { font-size: 13px; color: var(--ink-3) }
-.plan-go { margin-top: 14px; width: 100%; height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; border: 0; background: var(--ink); color: var(--surface); font: 600 16px var(--f-body); text-decoration: none; cursor: pointer; transition: transform .12s ease }
-.plan-go:active:not(:disabled) { transform: scale(.98) }
-.plan-go:disabled { opacity: .55; cursor: default }
-.plan-go[aria-busy="true"] { opacity: .8 }
+/* the amounts, over the hero's edge */
+.px-buy { position: relative; z-index: 1; max-width: 640px; margin: -60px auto 0; padding: 0 16px }
+.px-status { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; padding: 10px 20px 10px 12px; border-radius: 20px; border: 2px solid var(--ink); background: var(--surface) }
+.px-status .dd { flex: none; margin: 0 } .px-status b { display: block; font: 600 17px/1.3 var(--f-body); letter-spacing: -.015em } .px-status small { display: block; margin-top: 3px; font-size: 14px; color: var(--ink-2) }
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .plans.n1 { grid-template-columns: minmax(0, 320px); justify-content: center }
+.plan { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 14px 12px 16px; border: 2px solid var(--line-2); border-radius: 22px; background: var(--surface); text-align: center; color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, box-shadow .15s, transform .15s }
+.plan .dd { margin: 0 auto 4px } .plan:not(.on) .dd * { animation-play-state: paused }
+.plan.on { border-color: var(--ink); box-shadow: 0 6px 0 var(--ink); transform: translateY(-4px) }
+@media (hover: hover) { .plan:not(.on):hover { border-color: var(--ink-3) } }
+.plan-tick { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line-2) }
+.plan.on .plan-tick { border-color: var(--ink); background: var(--ink); color: var(--bg) } .plan-tick svg { width: 14px; height: 14px }
+.plan-tag { position: absolute; top: 13px; left: 12px; font: 600 12px/1 var(--f-body); background: #FFD43B; color: #16181D; padding: 5px 9px; border-radius: 99px } .plan-tag.on { background: var(--ink); color: var(--bg) }
+.plan-name { font: 600 15px/1.3 var(--f-body) }
+.plan-price { display: flex; align-items: baseline; justify-content: center; gap: 3px } .plan-price strong { font: 700 38px/1.1 var(--f-body); letter-spacing: -.035em } .plan-price span { font-size: 14px; color: var(--ink-3) }
+.plan-chai { margin-top: 4px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); text-wrap: balance }
+.plan-go { margin-top: 20px; width: 100%; height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 16px; border: 0; background: var(--ink); color: var(--surface); font: 600 17px var(--f-body); text-decoration: none; cursor: pointer; transition: transform .12s ease }
+.plan-go:active:not(:disabled) { transform: scale(.98) } .plan-go:disabled { opacity: .55; cursor: default } .plan-go[aria-busy="true"] { opacity: .8 }
 .plan-go.cur { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: default }
-.plan-note { margin: 8px 0 0; text-align: center; font-size: 13px; color: var(--ink-3) }
+.plan-note { margin: 10px 0 0; text-align: center; font-size: 13.5px; color: var(--ink-3) }
 .px-msg { margin: 14px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); font-size: 14px; color: var(--ink-2) }
 
-.px-perks { margin-top: 56px }
-.px-perks h2 { margin: 0 0 16px; font-size: 24px; font-weight: 600; letter-spacing: -.015em; color: var(--ink) }
-.px-perks ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px }
-.px-perks li { padding: 20px; gap: 6px }
-.px-perks b { display: block; font-size: 16px; font-weight: 600 } .px-perks small { display: block; font-size: 15px; color: var(--ink-2); line-height: 1.5 }
-.px-ok { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--sun-tint); color: var(--ink) }
-.px-fine { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.6 }
+.px-sec { margin-top: 64px } html[data-ui="sky"] .px-sec h2 { margin: 0 0 20px; font: 600 28px/1.15 var(--f-body); letter-spacing: -.03em; color: var(--ink); text-align: center; text-wrap: balance }
+.px-pays { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }
+.px-pays li { padding: 20px 18px 22px; border-radius: 22px; background: var(--surface-2); text-align: center } .px-pays .dd { margin-bottom: 10px }
+.px-pays b { display: block; font: 600 18px/1.3 var(--f-body); letter-spacing: -.015em } .px-pays small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--ink-2); text-wrap: balance }
+.px-table { width: 100%; max-width: 640px; margin: 0 auto; border-collapse: separate; border-spacing: 0; font-size: 16px; color: var(--ink) }
+.px-table th, .px-table td { height: 56px; padding: 0 14px; text-align: center; border-bottom: 1px solid var(--line) } .px-table th[scope="row"] { padding-left: 4px; text-align: left; font-weight: 500 } .px-table thead th { font: 600 14px var(--f-body); color: var(--ink-3) } .px-table .plus-chip { margin: 0 }
+.px-table td { color: var(--ink-2); white-space: nowrap } .px-table tr > :last-child { width: 30%; background: var(--sun-tint); color: var(--ink); font-weight: 600 } .px-table thead tr > :last-child { border-radius: 16px 16px 0 0 } .px-table tbody tr:last-child > * { border-bottom: 0 } .px-table tbody tr:last-child > :last-child { border-radius: 0 0 16px 16px }
+.px-tick { vertical-align: middle }
+.px-fine { margin: 40px auto 0; max-width: 640px; text-align: center; font-size: 13px; color: var(--ink-3); line-height: 1.6 }
+
+@media (max-width: 760px) {
+  .px-hero { grid-template-columns: 1fr; justify-items: center; padding: 0 16px 74px; border-radius: 26px; text-align: center }
+  .px-hero .dd { order: 0; width: 144px; height: 144px; margin: -14px 0 -8px } html[data-ui="sky"] .px-hero h1 { font-size: 34px } .px-hero p { margin: 8px auto 0; font-size: 15.5px; line-height: 1.4; text-wrap: balance }
+  .px-buy { padding: 0 8px } .plans { gap: 10px } .plan { padding: 26px 8px 14px } .plan .dd { width: 84px; height: 84px; margin-bottom: 2px } .plan-price strong { font-size: 32px } .plan-chai { margin-top: 2px } .plan-go { margin-top: 18px; height: 54px }
+  .plan-tag { left: 10px; padding: 5px 7px; font-size: 11px } .plan-tick { right: 10px; width: 22px; height: 22px } .plan-chai { font-size: 13px }
+  .px-sec { margin-top: 52px } html[data-ui="sky"] .px-sec h2 { font-size: 25px }
+  .px-pays { grid-template-columns: 1fr; gap: 10px } .px-pays li { display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 12px; text-align: left } .px-pays .dd { flex: none; width: 96px; height: 96px; margin: 0 }
+  .px-table { font-size: 15px } .px-table th, .px-table td { padding: 0 8px }
+}
 
 /* after the UPI app: "Checking your payment…", then "Payment failed" with Try again (a card over the page) */
 .px-check { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgb(14 20 36 / .45); animation: pxc-in .18s ease both }
@@ -58,4 +63,5 @@
 .px-check-x { height: 42px; border: 0; background: none; font: 600 14.5px var(--f-body); color: var(--ink-2); cursor: pointer }
 @keyframes pxc-spin { to { transform: rotate(360deg) } }
 @keyframes pxc-in { from { opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .px-spin { animation-duration: 2.4s } .px-check { animation: none } }
+@media (prefers-reduced-motion: reduce) { .px-spin { animation-duration: 2.4s } .px-check { animation: none } .plan { transition: none } }
+@media (max-width: 760px) and (max-height: 720px) { .px-hero .dd { width: 112px; height: 112px; margin: -10px 0 -4px } .px-hero { padding-bottom: 68px } }

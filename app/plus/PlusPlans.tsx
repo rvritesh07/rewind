@@ -7,12 +7,15 @@
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
+import Doodle from "@/components/Doodle";
 import { track } from "@/lib/track";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
 
 type Rzp = { open: () => void; close: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => Rzp } }
 
+// what each amount is, in chai
+const CHAI = { month: ["cup", "A chai for the server"], exam: ["kettle", "Chai till exams end"] } as const;
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const LATE = "We couldn't confirm the payment yet. If money was taken, Plus switches on within a few minutes.";
 let script: Promise<void> | null = null;
@@ -98,11 +101,11 @@ export default function PlusPlans() {
   const sel = plans.find((p) => p.id === pick) || plans[0];
   const mine = plus?.plan === sel.id;
   return (
-    <>
+    <div className="px-buy">
       {plus && (
         <div className="px-status" role="status">
-          <span className="plus-chip">Plus</span>
-          <div><b>{plus.plan === "exam" ? "Exam pass" : "Monthly"} is active</b><small>Until {day(plus.until)}</small></div>
+          <Doodle d="thanks" size={92} />
+          <div><b>Thank you for keeping Rewind free</b><small>{plus.plan === "exam" ? "Exam pass" : "Monthly"} · until {day(plus.until)}</small></div>
         </div>
       )}
       <div className={`plans n${plans.length}`} role="radiogroup" aria-label="Choose a plan">{plans.map((p) => {
@@ -110,9 +113,10 @@ export default function PlusPlans() {
         return (
           <button key={p.id} type="button" role="radio" aria-checked={on} className={`plan${on ? " on" : ""}${have ? " mine" : ""}`} onClick={() => setPick(p.id)}>
             <span className="plan-tick" aria-hidden="true">{on && Check}</span>
-            {have ? <span className="plan-tag on">Your plan</span> : p.best ? <span className="plan-tag">Exam season</span> : <span className="plan-tag ghost">Try it</span>}
-            <b className="plan-name">{p.name}</b>
+            <Doodle d={CHAI[p.id][0]} size={104} />
+            <b className="plan-name">{p.name}{have ? <span className="plan-tag on">Yours</span> : p.best && <span className="plan-tag">Exam season</span>}</b>
             <span className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></span>
+            <small className="plan-chai">{CHAI[p.id][1]}</small>
           </button>);
       })}</div>
       {mine
@@ -120,7 +124,7 @@ export default function PlusPlans() {
         : <button type="button" className="plan-go" disabled={!open || !!busy} aria-busy={busy === sel.id} onClick={() => buy(sel.id)}>
             {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Support with ₹${sel.price}`}
           </button>}
-      <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note}</p>
+      <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note} UPI, card or netbanking.</p>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
       {check && <div className="px-check" role="dialog" aria-modal="true" aria-labelledby="pxc-h" onKeyDown={(e) => { if (e.key === "Escape" && check.state === "failed") setCheck(null); }}>
         <div className="px-check-card">
@@ -139,7 +143,6 @@ export default function PlusPlans() {
           </>}
         </div>
       </div>}
-
-    </>
+    </div>
   );
 }
