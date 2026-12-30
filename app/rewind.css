@@ -313,6 +313,8 @@ html[data-ui="sky"] .pk-q { margin: 0; font: 600 18px var(--f-body); letter-spac
 .rw-request { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 28px; border-radius: 16px; background: var(--surface-2) }
 .rw-request p { margin: 0; color: var(--ink-2) }
 .rw-request p b { color: var(--ink); font-weight: 600 }
+/* the home page's ask for support: the hero's yellow, the same in dark */
+.rw-request.sup { margin-top: 0; background: #FFD43B } .rw-request.sup p { color: #3A3115 } .rw-request.sup b { display: block; margin-bottom: 2px; font-size: 18px; color: #16181D } .rw-request.sup .rw-btn { background: #16181D; color: #fff }
 .rw-sec .rq { margin-top: 16px }
 
 /* recently viewed: search chips, then the papers with their first page */

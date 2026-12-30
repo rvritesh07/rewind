@@ -15,6 +15,7 @@ import { Suspense } from "react";
 import type { Lang } from "@/lib/i18n";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
+import { PLANS, PLUS_ON } from "@/lib/site";
 import RequestPaper from "@/components/RequestPaper";
 import SkySearch from "./SkySearch";
 import StepPicker from "./StepPicker";
@@ -204,6 +205,12 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
           <Link className="rw-link" href="/blog">{hi ? "सभी लेख देखें" : "See all articles"}</Link>
         </div>
         <BlogCards list={posts} />
+      </div></section>}
+
+      {PLUS_ON && <section className="rw-sec"><div className="wrap">
+        <div className="rw-request sup"><p><b>{hi ? "Rewind मुफ़्त है। इसे मुफ़्त रखने में मदद करें।" : "Rewind is free. Help keep it that way."}</b>{" "}
+          {hi ? "एक स्टूडेंट इसे अकेले बनाता और चलाता है। आपका सपोर्ट सर्वर का खर्च उठाने में मदद करता है।" : "One student builds and runs it. Your support helps pay for the servers."}</p>
+          <Link className="rw-btn ink" href="/plus">{hi ? `₹${PLANS[0].price} से सपोर्ट करें` : `Support from ₹${PLANS[0].price}`}</Link></div>
       </div></section>}
     </>
   );

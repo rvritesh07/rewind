@@ -71,8 +71,8 @@ export default function PlusCheer() {
           <svg className="pc-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#16181D" stroke="#fff" strokeWidth="2" /><path className="pc-tick" d="M7.5 12.3l3 3 6-6.6" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
         <span className="plus-chip pc-chip">Plus</span>
-        <h2 id="pc-h">You&apos;re on Plus!</h2>
-        <p>No ads and no daily limits until <b>{day(plus.until)}</b>.</p>
+        <h2 id="pc-h">Thank you for supporting Rewind!</h2>
+        <p>You&apos;re helping keep it free for everyone. As our thank-you, no daily limits until <b>{day(plus.until)}</b>.</p>
         <a className="pc-go" href="/" onClick={close}>Start studying</a>
         <button type="button" className="pc-x" onClick={close}>Close</button>
       </div>

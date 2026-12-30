@@ -92,6 +92,8 @@ export default function PlusPlans() {
   // you don't have yet
   const [pick, setPick] = useState<PlanId>("exam");
   useEffect(() => { if (plus?.plan === "exam") setPick("exam"); }, [plus?.plan]);
+  // a button that said ₹29 opens with ₹29 picked
+  useEffect(() => { if (new URLSearchParams(location.search).get("plan") === "month") setPick("month"); }, []);
   const sel = plans.find((p) => p.id === pick) || plans[0];
   const mine = plus?.plan === sel.id;
   return (
@@ -115,7 +117,7 @@ export default function PlusPlans() {
       {mine
         ? <button type="button" className="plan-go cur" aria-disabled="true" onClick={() => setMsg(`Your ${sel.name} plan is already active until ${day(plus!.until)}.`)}>{Check}Current plan</button>
         : <button type="button" className="plan-go" disabled={!open || !!busy} aria-busy={busy === sel.id} onClick={() => buy(sel.id)}>
-            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Get ${sel.name} · ₹${sel.price}`}
+            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Support with ₹${sel.price}`}
           </button>}
       <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note}</p>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
