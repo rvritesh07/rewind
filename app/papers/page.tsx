@@ -18,7 +18,7 @@ import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, fullAndShort, loc, paperTitle, parseFilters as parse, shortOf } from "@/lib/util";
 import { SITE } from "@/lib/site";
-import Anim from "@/components/Anim";
+import Doodle from "@/components/Doodle";
 import type { Facet } from "@/lib/types";
 import type { Filters } from "@/lib/types";
 import { listPaths, type ListPaths } from "@/lib/listPath";
@@ -211,7 +211,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
           </nav>}
         </>
       ) : <>
-        <div className="rw-empty"><Anim name="search" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
+        <div className="rw-empty"><Doodle d="seek" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
           {/* others are waiting for this one too: asking again adds to their count instead of starting a new request */}
           {f.q ? await (async () => { const n = await wantedFor(f.q!); return n > 0
             ? <p className="rw-asked">{hi ? `${n} और स्टूडेंट्स ने भी यही माँगा है।` : `${n} other student${n === 1 ? " has" : "s have"} asked for this too.`}</p>

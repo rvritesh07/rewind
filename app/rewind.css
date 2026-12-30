@@ -923,17 +923,9 @@ html[data-ui="sky"] .info .gd-meta a:hover { border-color: var(--ink); backgroun
 .info .gd-more .btn { height: 46px; padding: 0 20px; border-radius: 12px; background: var(--ink); color: var(--bg); border: 0 }
 html[data-ui="sky"] .info .gd-preview { border-radius: 12px; background: color-mix(in srgb, #FFD43B 40%, var(--surface)); color: #3A3115 }
 
-/* empty-state animations (components/Anim.tsx): centred above the words; in the dark look the ink lines turn light and
-   the paper takes the card colour (Lottie writes its colours as attributes, which CSS can override) */
-.rw-anim { display: block; margin: 0 auto 8px; pointer-events: none }
-.rw-anim svg { display: block }
-html[data-theme="dark"] .rw-anim [stroke="rgb(22,24,29)"] { stroke: var(--ink) }
-html[data-theme="dark"] .rw-anim [fill="rgb(22,24,29)"] { fill: var(--ink) }
-html[data-theme="dark"] .rw-anim :is([fill="rgb(255,255,255)"], [fill="rgb(240,240,240)"]) { fill: var(--surface-2) }
-.rw-empty .rw-anim { margin-top: -24px }
 .pf-none, .qs-none { display: grid; justify-items: center; text-align: center; padding-bottom: 12px }
-.rw-state .rw-anim { margin-bottom: 18px }
-.out-card .rw-anim { margin-bottom: 6px }
+.rw-state .dd { margin-bottom: 18px }
+.out-card .dd { margin-bottom: 6px }
 
 /* a phone's Search / Upload tab while offline (components/ClientBits.tsx OfflineTab): fills the page between the header and the tab bar */
 .bn-off { position: fixed; z-index: 44; inset: 0 0 0 0; padding: 80px 28px calc(110px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--bg); animation: bn-off-in .2s ease-out }

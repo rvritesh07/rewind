@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { SITE_KEY, Turnstile, sendHumanToken } from "./Turnstile";
 import type { Lang } from "@/lib/i18n";
-import Anim from "./Anim";
+import Doodle from "./Doodle";
 
 export default function VerifyBox({ lang, next }: { lang: Lang; next: string }) {
   const hi = lang === "hi"; const [state, setState] = useState<"wait" | "ok" | "bad">("wait"); const [k, setK] = useState(0);
@@ -14,7 +14,7 @@ export default function VerifyBox({ lang, next }: { lang: Lang; next: string }) 
   return (
     <main className="wrap rw-state vf">
       <div className="vf-card">
-        <Anim name="check" size={170} />
+        <Doodle d="robot" size={170} />
         <h1>{hi ? "एक छोटी-सी जाँच" : "One quick check"}</h1>
         <p>{hi ? "बस देख रहे हैं कि आप स्टूडेंट हैं, रोबोट नहीं।" : "Just making sure you're a student, not a robot."}</p>
         {SITE_KEY ? <Turnstile action="verify" onToken={done} resetKey={k} /> : <a className="rw-btn ink" href={next}>{hi ? "आगे बढ़ें" : "Continue"}</a>}

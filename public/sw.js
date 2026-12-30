@@ -11,7 +11,7 @@ const THUMBS = `${V}-thumbs`;
 // the home page scene (sky, grass, the reading student): kept on the device after the first visit so it opens instantly
 const SKY_FILES = ["/sky/meadow.js?v=9",
   "/sky/sky-day.avif", "/sky/sky-sunset.avif", "/sky/sky-night.avif", "/sky/meadow-day.webp", "/sky/meadow-sunset.webp", "/sky/meadow-night.webp", "/sky/meadow-day-m.webp", "/sky/meadow-sunset-m.webp", "/sky/meadow-night-m.webp"];
-// (phones fetch these again whenever this file changes: last, 30 Dec 2026, the offline page with its plug and socket)
+// (phones fetch these again whenever this file changes: last, 30 Dec 2026, the offline page with its doodle)
 const SHELL = ["/", "/saved", "/offline.html", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {

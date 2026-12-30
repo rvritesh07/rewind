@@ -4,7 +4,7 @@
 // next visit for someone suspended while signed in. Ends when the time is up, "Check again" finds it lifted, or the
 // student goes on without an account (like any visitor who hasn't signed in).
 import { useEffect, useState } from "react";
-import Anim from "./Anim";
+import Doodle from "@/components/Doodle";
 import { leaveSuspension, recheckSuspension, suspension } from "@/lib/authClient";
 import { SITE } from "@/lib/site";
 
@@ -31,7 +31,7 @@ export default function Suspended() {
   return (
     <div className="susp" role="alertdialog" aria-modal="true" aria-labelledby="susp-h" aria-describedby="susp-p">
       <div className="susp-in">
-        <Anim name="locked" size={150} />
+        <Doodle d="lock" />
         <h1 id="susp-h">{hi ? "आपका खाता निलंबित है" : "Your account is suspended"}</h1>
         <p id="susp-p">{forever
           ? (hi ? "इस खाते से Rewind अभी इस्तेमाल नहीं किया जा सकता।" : "You can't use Rewind with this account right now.")

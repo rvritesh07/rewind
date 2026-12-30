@@ -5,7 +5,7 @@
 // Everything runs on the phone from one cached file per subject (/api/qindex): no database reads.
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/Link";
-import Anim from "@/components/Anim";
+import Doodle from "@/components/Doodle";
 import type { Shard } from "@/lib/questions";
 import { DIM, isInstruction, unpackVectors } from "@/lib/questions";
 import { pickRepeats } from "@/lib/repeatPick";
@@ -66,7 +66,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
       </form>
       {hits ? (
         hits.length ? <ul className="qs-list">{hits.map((h) => <li key={h.i}><Link href={href(h.i)} prefetch={false}><span>{shard.q[h.i][3]}</span><small>{meta(h.i)}</small></Link></li>)}</ul>
-          : <p className="qs-none"><Anim name="search" size={110} />{hi ? "कोई प्रश्न नहीं मिला" : "No questions found"}</p>
+          : <p className="qs-none"><Doodle d="seek" size={130} />{hi ? "कोई प्रश्न नहीं मिला" : "No questions found"}</p>
       ) : repeats.length > 0 && (
         <>
           <h3>{hi ? "एक से ज़्यादा बार पूछे गए" : "Asked more than once"}</h3>

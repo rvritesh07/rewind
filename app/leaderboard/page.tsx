@@ -1,3 +1,4 @@
+import Doodle from "@/components/Doodle";
 import Link from "@/components/Link";
 import BadgeIcon from "@/components/BadgeIcon";
 import MyStanding from "@/components/MyStanding";
@@ -43,6 +44,7 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
           </nav>
           {rows.length === 0 ? (
             <div className="rw-card rw-blank">
+              <Doodle d="crown" size={150} />
               <b>{hi ? `${label[period]} अभी बोर्ड खाली है` : `The board is empty ${period === "all" ? "so far" : label[period].toLowerCase()}`}</b>
               <span>{hi ? "पहला पेपर अपलोड करें और नंबर 1 बनें।" : "Upload the first paper and you're number 1."}</span>
               <Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link>

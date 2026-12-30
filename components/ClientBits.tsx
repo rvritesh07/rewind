@@ -6,7 +6,7 @@ import { say, hush, pickSay } from "./StatusBox";
 import { buzz } from "@/lib/sound";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "@/components/Link";
-import Anim from "./Anim";
+import Doodle from "./Doodle";
 import { DICT, type Lang } from "@/lib/i18n";
 import { pushSearch } from "@/lib/recent";
 import { IBook, IHome, ISearch, IUpload } from "./Icons";
@@ -80,7 +80,7 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   const [warm, setWarm] = useState(false);
   useEffect(() => {
     const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: object) => number }).requestIdleCallback;
-    const warmUp = () => { setWarm(true); if (getComputedStyle(document.querySelector(".bnav")!).display !== "none") void import("@/lib/anims").then((A) => Promise.all([import("lottie-web/build/player/lottie_light"), A.ANIMS.search(), A.ANIMS.paper()])).catch(() => {}); };
+    const warmUp = () => setWarm(true);
     const later = () => (ric ? ric(warmUp, { timeout: 4000 }) : setTimeout(warmUp, 2500));
     if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
     return () => removeEventListener("load", later);
@@ -109,18 +109,16 @@ export function BottomNav({ lang }: { lang: Lang; shareUrl?: string }) {
   );
 }
 
-// what Search or Upload shows on a phone that's offline: the tab's own animation, one line on why, and the way to the
+// what Search or Upload shows on a phone that's offline: the tab's own doodle and the way to the
 // papers that do open (saved ones); it leaves by itself once the internet is back
 function OfflineTab({ tab, lang, close }: { tab: "/papers" | "/upload"; lang: Lang; close: () => void }) {
   const hi = lang === "hi"; const up = tab === "/upload";
   return (
     <section className="bn-off" role="dialog" aria-modal="true" aria-labelledby="bn-off-h">
       <button type="button" className="bn-off-x" onClick={close} aria-label={hi ? "बंद करें" : "Close"}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
-      <Anim name={up ? "paper" : "search"} size={150} />
+      <Doodle d={up ? "plane" : "signal"} />
       <h2 id="bn-off-h">{hi ? "आप ऑफ़लाइन हैं" : "You're offline"}</h2>
-      <p>{up ? (hi ? "पेपर अपलोड करने के लिए इंटरनेट चाहिए। इंटरनेट लौटते ही अपलोड अपने आप खुल जाएगा।" : "Uploading a paper needs the internet. Upload opens by itself as soon as you're back online.")
-        : (hi ? "पेपर खोजने के लिए इंटरनेट चाहिए। इंटरनेट लौटते ही सर्च अपने आप खुल जाएगी।" : "Searching needs the internet. Search opens by itself as soon as you're back online.")}</p>
-      <p className="bn-off-s">{hi ? "तब तक, आपके सेव किए पेपर बिना इंटरनेट के खुलते हैं।" : "Meanwhile, your saved papers open without internet."}</p>
+      <p className="bn-off-s">{hi ? "इंटरनेट लौटते ही यह अपने आप खुल जाएगा।" : "This opens by itself when you're back."}</p>
       <a className="rw-btn ink" href="/saved">{hi ? "सेव किए पेपर खोलें" : "Open saved papers"}</a>
     </section>);
 }
