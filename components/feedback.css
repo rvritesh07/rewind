@@ -1,4 +1,4 @@
-/* one-tap feedback cards (PaperFeedback, AskNps): a small card that rises from the bottom, out of the way */
+/* one-tap feedback cards (PaperFeedback, AskRating): a small card that rises from the bottom, out of the way */
 .fbk { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60; width: min(380px, calc(100vw - 24px)); transform: translateX(-50%);
   padding: 16px 18px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: 0 18px 50px rgba(16, 24, 48, .18); animation: fbk-in .32s cubic-bezier(.2, .9, .3, 1.2) }
 @media (max-width: 760px) { .fbk { bottom: calc(78px + env(safe-area-inset-bottom)) } } /* above the phone tab bar */
@@ -11,9 +11,13 @@
 .fbk-row button:hover, .fbk-row button[aria-pressed="true"] { border-color: var(--ink); background: var(--surface-2) }
 .fbk-row.thumbs button { font-size: 1.25rem }
 .fbk-row.chips button { flex: 1 1 calc(50% - 4px); height: 40px; font-size: .88rem }
-.fbk-nps { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px }
-.fbk-nps button { height: 38px; padding: 0; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer }
-.fbk-nps button:hover, .fbk-nps button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface) }
+.fbk-stars { display: flex; justify-content: space-between; gap: 4px }
+.fbk-stars button { flex: 1; height: 52px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; transition: transform .12s }
+.fbk-stars button:active { transform: scale(.9) }
+@media (hover: hover) { .fbk-stars button:hover { background: var(--surface-2) } }
+.fbk-stars.sm { justify-content: start; margin: -6px 0 10px -6px } .fbk-stars.sm button { flex: none; width: 36px; height: 36px }
+.star { fill: var(--surface-2); stroke: var(--line-2) } .star.on { fill: #FFD43B; stroke: #E0AE00 }
+.fbk-show { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0 0; font-size: .84rem; line-height: 1.45; color: var(--ink-2); cursor: pointer } .fbk-show input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink) }
 .fbk-ends { display: flex; justify-content: space-between; margin: 6px 2px 0; color: var(--ink-3); font-size: .76rem }
 .fbk textarea { width: 100%; min-height: 72px; margin: 10px 0 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; resize: vertical }
 .fbk textarea:focus { outline: 0; border-color: var(--ink) }

@@ -34,6 +34,7 @@ export default function Privacy() {
       </Section>
       <Section title="Improving Rewind">
         <p>We use Microsoft Clarity to see how pages are used (where people tap and scroll) so we can fix what&apos;s confusing. Text you type is hidden from it, and it never gets your name or email. Microsoft&apos;s <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">privacy statement</a> applies.</p>
+        <p>When you rate Rewind or a paper, we keep your answer, linked to your account if you&apos;re signed in. Your words and first name show on the home page only if you tick the box that says so. Email us to take them down, or delete your account and they go with it.</p>
       </Section>
       <Section title="Revi, our study helper">
         <p>To answer a question, Revi sends that paper&apos;s text — or pictures of its pages when the paper is a scan — to Google&apos;s Gemini, and to Cloudflare&apos;s AI when Gemini is busy. A question you ask by speaking is sent to Cloudflare&apos;s speech service to be turned into text, and the recording is not kept. Your name, email and account never go with any of it.</p>

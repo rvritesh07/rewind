@@ -16,6 +16,8 @@ import type { Lang } from "@/lib/i18n";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
 import { PLANS, PLUS_ON } from "@/lib/site";
+import { getProof } from "@/lib/feedback";
+import { RateButton, Star } from "@/components/AskRating";
 import RequestPaper from "@/components/RequestPaper";
 import SkySearch from "./SkySearch";
 import StepPicker from "./StepPicker";
@@ -207,6 +209,8 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
         <BlogCards list={posts} />
       </div></section>}
 
+      <Suspense fallback={null}><Proof hi={hi} /></Suspense>
+
       {PLUS_ON && <section className="rw-sec"><div className="wrap">
         <div className="rw-request sup"><p><b>{hi ? "Rewind मुफ़्त है। इसे मुफ़्त रखने में मदद करें।" : "Rewind is free. Help keep it that way."}</b>{" "}
           {hi ? "एक स्टूडेंट इसे अकेले बनाता और चलाता है। आपका सपोर्ट सर्वर का खर्च उठाने में मदद करता है।" : "One student builds and runs it. Your support helps pay for the servers."}</p>
@@ -214,4 +218,26 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
       </div></section>}
     </>
   );
+}
+
+// what students say: how often a download was the right paper, the average of every rating (once ten have rated), and
+// the words the owner picked from students who agreed to share them. Nothing shows until there's something real to show.
+async function Proof({ hi }: { hi: boolean }) {
+  const p = await getProof().catch((e) => { console.error("proof", (e as Error).message); return null; });
+  if (!p || p.papers < 50) return null;
+  const rated = p.ratings >= 10;
+  return (
+    <section className="rw-sec" aria-labelledby="proof-h"><div className="wrap">
+      <div className="rw-sec-head">
+        <h2 id="proof-h">{hi ? <>स्टूडेंट्स क्या कहते हैं। <span>सीधे उनके अपने फ़ीडबैक से।</span></> : <>What students say. <span>Straight from their own feedback.</span></>}</h2>
+        <RateButton hi={hi} />
+      </div>
+      <div className="pf-grid">
+        <div className="rw-card pf-num"><b>{Math.round(p.right * 100)}%</b><p>{hi ? "ने कहा कि सही पेपर मिला" : "said they got the right paper"}</p><small>{hi ? `${p.papers.toLocaleString("en-IN")} डाउनलोड पर पूछने के बाद` : `Asked after ${p.papers.toLocaleString("en-IN")} downloads`}</small></div>
+        {rated && <div className="rw-card pf-num"><b>{p.stars.toFixed(1)}<Star on size={34} /></b><p>{hi ? "औसत रेटिंग" : "average rating"}</p><small>{hi ? `सभी ${p.ratings.toLocaleString("en-IN")} रेटिंग से` : `From all ${p.ratings.toLocaleString("en-IN")} ratings`}</small></div>}
+        {p.words.map((w) => <figure key={w.id} className="rw-card pf-say">
+          <span className="pf-stars" role="img" aria-label={hi ? `5 में से ${w.score} स्टार` : `${w.score} out of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} on={i <= w.score} size={18} />)}</span>
+          <blockquote>{w.note}</blockquote><figcaption>{w.name === "A student" && hi ? "एक स्टूडेंट" : w.name}</figcaption></figure>)}
+      </div>
+    </div></section>);
 }

@@ -17,7 +17,7 @@ import Footer from "@/components/Footer";
 import { BottomNav } from "@/components/ClientBits";
 import StatusBox from "@/components/StatusBox";
 import ErrorReport from "@/components/ErrorReport";
-import AskNps from "@/components/AskNps";
+import AskRating from "@/components/AskRating";
 import RouteVeil from "@/components/RouteVeil";
 import Outage from "@/components/Outage";
 import AppShell from "@/components/AppShell";
@@ -75,7 +75,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* Google AdSense: no ads until Google approves the site (app/privacy says it loads). Last, because it adds to the
                 page, and doing that while React starts up made React draw the whole page again */}
             <Script src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4079381539032606" crossOrigin="anonymous" strategy="lazyOnload" />
-            <AppShell /><Clarity /><ErrorReport /><AskNps lang={lang} /><Suspense fallback={null}><RouteVeil /></Suspense><HumanGate /><StatusBox /><Outage />
+            <AppShell /><Clarity /><ErrorReport /><AskRating lang={lang} /><Suspense fallback={null}><RouteVeil /></Suspense><HumanGate /><StatusBox /><Outage />
         </>
       </body>
     </html>

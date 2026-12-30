@@ -1,11 +1,12 @@
 "use client";
 // After a download: "Was this the right paper?" 👍 / 👎. A 👎 asks what was wrong in one more tap (wrong paper, blurry,
-// pages missing, other + a line of text). A 👍 is the moment Rewind just helped: at most once a week the thank-you asks
-// for support (never someone on Plus). Once per paper per device; it stays away for a week after it's closed.
+// pages missing, other + a line of text). A 👍 is the moment Rewind just helped: the first one
+// asks for stars (AskRating), later ones at most once a week for support (never someone on Plus). Once per paper per device; it stays away for a week after it's closed.
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/i18n";
 import { authHeader } from "./feedbackSend";
 import { sfx } from "@/lib/sound";
+import { mayAskRating } from "./AskRating";
 import { plusHere } from "@/lib/plusClient";
 import { PLANS, PLUS_ON } from "@/lib/site";
 import Link from "./Link";
@@ -42,6 +43,7 @@ export default function PaperFeedback({ paper, lang }: { paper: string; lang: La
       {X}
       {step === "ask" && <><h3>{t.q}</h3><div className="fbk-row thumbs">
         <button type="button" aria-label="Yes" onClick={() => { send(1); sfx("ok"); setMsg(t.thanks);
+          if (mayAskRating()) { setStep(""); dispatchEvent(new Event("rw:rate")); return; }
           if (!PLUS_ON || plusHere() || Number(get("rw_ask_off") || 0) > Date.now()) return setStep("done");
           put("rw_ask_off", String(Date.now() + 7 * 86400_000)); setStep("support"); }}>👍</button>
         <button type="button" aria-label="No" onClick={() => setStep("why")}>👎</button></div></>}

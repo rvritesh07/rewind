@@ -39,18 +39,18 @@ export function InboxHub({ role }: { role: string }) {
   useEffect(() => {
     const count = async () => {
       const sb = client; const tok = (await sb.auth.getSession())?.data.session?.access_token || "";
-      const [a, b, c, d] = await Promise.all([
+      const [a, b, c, d, e] = await Promise.all([
         capCount(db.from("crawl_items").select("id").eq("status", "review")),
         capCount(db.from("crawl_items").select("id").eq("status", "split")),
         capCount(db.from("crawl_items").select("id").eq("status", "error")),
-        fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${tok}` }, cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
+        ...["requests", "feedback"].map((x) => fetch(`/api/${x}?open=1`, { headers: { authorization: `Bearer ${tok}` }, cache: "no-store" }).then((r) => r.json()).catch(() => ({})) as Promise<{ count?: number }>),
       ]);
-      setN({ check: a, split: b, failed: c, requests: (d as { count?: number }).count || 0 });
+      setN({ check: a, split: b, failed: c, requests: d.count || 0, feedback: e.count || 0 });
     };
     count(); addEventListener("rw:inbox", count); return () => removeEventListener("rw:inbox", count);
   }, []);
   const full = role === "owner" || role === "admin";
-  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["dupes", "Duplicates"], ["requests", "Requests", n.requests], ["feedback", "Feedback"], ["failed", "Failed", n.failed], ["history", "History"]] as const)
+  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["dupes", "Duplicates"], ["requests", "Requests", n.requests], ["feedback", "Feedback", n.feedback], ["failed", "Failed", n.failed], ["history", "History"]] as const)
     .filter(([k]) => full || (k !== "split" && k !== "feedback" && k !== "dupes"));
   return (
     <div style={{ display: "grid", gap: 14 }}>

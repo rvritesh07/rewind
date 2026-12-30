@@ -313,6 +313,13 @@ html[data-ui="sky"] .pk-q { margin: 0; font: 600 18px var(--f-body); letter-spac
 .rw-request { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 28px; border-radius: 16px; background: var(--surface-2) }
 .rw-request p { margin: 0; color: var(--ink-2) }
 .rw-request p b { color: var(--ink); font-weight: 600 }
+/* what students say (home page): the numbers and their words, as equal cards */
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px }
+.pf-grid .rw-card { margin: 0; padding: 24px; gap: 4px }
+.pf-num b { display: flex; align-items: center; gap: 8px; font: 650 44px/1.1 var(--f-body); letter-spacing: -.035em; font-variant-numeric: tabular-nums } .pf-num p { margin: 6px 0 0; font-size: 17px; font-weight: 500 } .pf-num small { color: var(--ink-3); font-size: 14px }
+.pf-stars { display: inline-flex; gap: 2px } .pf-say blockquote { flex: 1; margin: 8px 0 12px; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden } .pf-say figcaption { font-size: 14px; font-weight: 600; color: var(--ink-2) }
+/* phones: the two numbers side by side, and three students' words */
+@media (max-width: 640px) { .pf-grid { grid-template-columns: 1fr 1fr; gap: 12px } .pf-grid .rw-card { padding: 18px } .pf-say, .pf-num:only-child { grid-column: 1 / -1 } .pf-say:nth-of-type(n+4) { display: none } .pf-num:not(:only-child) b { font-size: 34px } .pf-num p { font-size: 15.5px } }
 /* the home page's ask for support: the hero's yellow, the same in dark */
 .rw-request.sup { margin-top: 0; background: #FFD43B } .rw-request.sup p { color: #3A3115 } .rw-request.sup b { display: block; margin-bottom: 2px; font-size: 18px; color: #16181D } .rw-request.sup .rw-btn { background: #16181D; color: #fff }
 .rw-sec .rq { margin-top: 16px }

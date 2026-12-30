@@ -1,0 +1,11 @@
+/* the Feedback tab: the numbers on top, then one card per thing a student told us */
+.fb { display: grid; gap: 14px }
+.fb-top { display: grid; grid-template-columns: auto minmax(180px, 1fr) auto; gap: 20px 40px; align-items: center }
+.fb-big { display: block; font: 650 34px/1.1 var(--f-body); letter-spacing: -.03em; font-variant-numeric: tabular-nums } .fb small { color: var(--ink-3); font-size: 13px }
+.fb-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px } .fb-bars li { display: grid; grid-template-columns: 10px 1fr 28px; gap: 10px; align-items: center; font: 500 12.5px var(--f-body); color: var(--ink-3); font-variant-numeric: tabular-nums }
+.fb-bars i { height: 7px; border-radius: 9px; background: var(--surface-2); overflow: hidden } .fb-bars u { display: block; height: 100%; border-radius: 9px; background: #FFD43B }
+.fb-item { display: grid; gap: 10px; justify-items: start } .fb-item.done { opacity: .6 } .fb-item p { margin: 0; line-height: 1.5; overflow-wrap: anywhere }
+.fb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; width: 100% } .fb-stars { display: inline-flex; gap: 1px }
+.fb-why { padding: 3px 10px; border-radius: 99px; background: var(--surface-2); font: 500 13px var(--f-body); color: var(--ink-2) }
+.fb-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+@media (max-width: 760px) { .fb-top { grid-template-columns: 1fr 1fr } .fb-bars { grid-column: 1 / -1; grid-row: 2 } }
