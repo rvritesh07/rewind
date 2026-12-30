@@ -2,7 +2,7 @@
 // button, the facts as plain hairline rows, and a quiet footer with unsubscribe. Minimal on purpose: say what happened,
 // show what matters, one thing to do. Tables and inline styles, so Gmail, Outlook and phone apps all show it the same.
 // No server-only import, so it can be previewed and tested on its own.
-import { SITE } from "./site";
+import { PLANS, SITE } from "./site";
 import { WEEKLY, type Poster, type Weekly } from "./voice";
 
 const C = { page: "#F7F6F2", card: "#FFFFFF", line: "#E5E2DA", ink: "#16181D", ink2: "#4A4D56", ink3: "#6D7079", sun: "#FFD43B", tint: "#FFF5D1", sunInk: "#3A3115" };
@@ -160,7 +160,7 @@ export const plusEnding = (o: { name?: string | null; plan: string; until: numbe
   status: `Plus ends ${short(o.until)}`, title: ["Three days left.", "Make them count."],
   lines: [hey(o.name, `Your ${o.plan} pass ends on ${day(o.until)}. After that, Revi and downloads go back to the daily limit. Reading stays free, always.`)],
   rows: [["Plan", o.plan], ["Ends on", day(o.until)]],
-  cta: { label: "Add 3 months for ₹89", url: url("/plus") },
+  cta: { label: `Add 3 months for ₹${PLANS[1].price}`, url: url("/plus") },
   note: "Nothing renews automatically. If you do nothing, your pass simply ends.",
   why: "You're getting this because your Rewind Plus is ending soon.",
 });
