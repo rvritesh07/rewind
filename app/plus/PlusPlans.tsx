@@ -64,7 +64,7 @@ export default function PlusPlans() {
   const buy = async (plan: PlanId) => {
     if (busy) return; setMsg(""); setCheck(null);
     const me = await signedIn();
-    if (!me) { location.href = `/account?mode=signin&next=${encodeURIComponent(location.pathname + location.search)}`; return; }
+    if (!me) { const q = new URLSearchParams(location.search); q.set("plan", plan); location.href = `/account?mode=signin&next=${encodeURIComponent(`${location.pathname}?${q}`)}`; return; } // back with the same amount picked
     setBusy(plan);
     try {
       const [r] = await Promise.all([fetch("/api/plus", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${me.token}` }, body: JSON.stringify({ plan }) }), loadCheckout()]);
