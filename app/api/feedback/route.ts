@@ -30,7 +30,7 @@ export async function GET(req: Request) {
   if (new URL(req.url).searchParams.has("open")) return NextResponse.json({ count: (await withFeedback(() => d1All<{ n: number }>(`SELECT COUNT(*) n FROM feedback WHERE ${TODO} AND done IS NULL`)))[0]?.n || 0 });
   const cols = "f.id, f.kind, f.paper_id, f.score, f.reason, f.note, f.at, f.pub, f.done, u.full_name name, u.email";
   const [counts, todo, words] = await Promise.all([feedbackCounts(),
-    withFeedback(() => d1All(`SELECT ${cols}, c.subject, c.year, c.body FROM (SELECT * FROM feedback WHERE ${TODO} ORDER BY done IS NOT NULL, at DESC LIMIT 100) f LEFT JOIN users u ON u.id = f.user_id LEFT JOIN paper_catalog c ON c.id = f.paper_id ORDER BY f.done IS NOT NULL, f.at DESC`)),
+    withFeedback(() => d1All(`SELECT ${cols}, sb.name subject, p.year, COALESCE(b.short_name, b.name) body FROM (SELECT * FROM feedback WHERE ${TODO} ORDER BY done IS NOT NULL, at DESC LIMIT 100) f LEFT JOIN users u ON u.id = f.user_id LEFT JOIN papers p ON p.id = f.paper_id LEFT JOIN subjects sb ON sb.id = p.subject_id LEFT JOIN programs g ON g.id = sb.program_id LEFT JOIN bodies b ON b.id = g.body_id ORDER BY f.done IS NOT NULL, f.at DESC`)),
     withFeedback(() => d1All(`SELECT ${cols} FROM feedback f LEFT JOIN users u ON u.id = f.user_id WHERE f.kind = 'star' AND f.score > 3 AND (f.note IS NOT NULL OR f.reason IS NOT NULL) ORDER BY f.at DESC LIMIT 100`))]);
   return NextResponse.json({ counts, todo, words }, { headers: { "cache-control": "no-store" } });
 }

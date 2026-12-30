@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/i18n";
 import "./reward.css";
 import "./ads.css";
 import { adDemo } from "@/lib/adDemo";
+import { track } from "@/lib/track";
 
 const T = {
   en: { revi: (n: number) => `${n} free papers used today`, dl: (n: number) => `${n} free downloads used today`, ad: "Watch a short ad", wait: "Loading ad…",
@@ -26,6 +27,7 @@ export default function RewardGate({ kind, paper, of, lang, icon, auth, onOpen }
   const t = T[lang === "hi" ? "hi" : "en"]; const [busy, setBusy] = useState(false); const [msg, setMsg] = useState("");
   // No ad unit yet (the site is not approved to show ads): offering "watch a short ad" would be a button that can
   // play nothing, so the card shows the wait and Plus instead. Set after mount, so the demo can still turn it on.
+  useEffect(() => track("limit"), []);
   const [canAd, setCanAd] = useState(ADS_ON);
   useEffect(() => { if (!ADS_ON && adDemo()) setCanAd(true); }, []);
   const watch = async () => {

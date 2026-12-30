@@ -1562,7 +1562,7 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .nf-note.ok { background: var(--ok-soft); color: var(--ok) } .nf-note.bad { background: var(--danger-soft); color: var(--danger) }
 .nf-acts { display: flex; gap: 8px; flex-wrap: wrap } .nf-acts .btn { flex: 1 1 200px; justify-content: center }
 .nf-prev { position: sticky; top: 90px; display: grid; gap: 8px }
-.nf-phone { background: linear-gradient(180deg, #1b2233, #2b3448); border-radius: 22px; padding: 22px 12px 60px }
+.nf-phone { background: linear-gradient(180deg, #16181D, #2A2D34); border-radius: 22px; padding: 22px 12px 60px }
 .nf-card { display: flex; gap: 12px; background: #f3f5fa; color: #1c2333; border-radius: 18px; padding: 12px 14px }
 .nf-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center }
 .nf-card > div { min-width: 0 }
@@ -1575,7 +1575,7 @@ html[data-ui="sky"] .acct2.ac-in::before { display: none }
 .nf-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px }
 .nf-row-main { display: grid; gap: 2px; min-width: 0 } .nf-row-main > span:not(.hint) { color: var(--ink-2); font-size: .9rem }
 .nf-stats { display: flex; gap: 14px; flex: none } .nf-stats span { display: grid; text-align: center; font-size: .75rem; color: var(--ink-3) } .nf-stats b { font-size: 1.05rem; color: var(--ink) }
-@media (max-width: 760px) { .nf-grid { grid-template-columns: 1fr } .nf-prev { position: static; order: -1 } .nf-row { flex-wrap: wrap } }
+@media (max-width: 760px) { .nf-grid { grid-template-columns: 1fr } .nf-prev { position: static } .nf-row { flex-wrap: wrap } }
 
 .ac-gsi { display: flex; justify-content: center; min-height: 44px }
 

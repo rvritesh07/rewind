@@ -34,6 +34,7 @@ export default function Privacy() {
       </Section>
       <Section title="Improving Rewind">
         <p>We use Microsoft Clarity to see how pages are used (where people tap and scroll) so we can fix what&apos;s confusing. Text you type is hidden from it, and it never gets your name or email. Microsoft&apos;s <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">privacy statement</a> applies.</p>
+        <p>We also count visits ourselves: how many people opened a page that day, which kind of site or app they came from, and phone or computer. These are only daily totals. We don&apos;t keep who visited.</p>
         <p>When you rate Rewind or a paper, we keep your answer, linked to your account if you&apos;re signed in. Your words and first name show on the home page only if you tick the box that says so. Email us to take them down, or delete your account and they go with it.</p>
       </Section>
       <Section title="Revi, our study helper">

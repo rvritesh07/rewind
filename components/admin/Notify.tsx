@@ -102,48 +102,6 @@ export default function Notify() {
 
   return (
     <div className="panel nf">
-      {mine !== "on" && mine !== "unknown" && (
-        <p className="nf-note bad" style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-          <span>{mine === "off" ? "This device doesn't get notifications yet, so tests can't reach it." : mine === "blocked" ? "Notifications are blocked for Rewind on this device — allow them in the browser's site settings to get tests." : "This browser can't receive notifications (on iPhone, add Rewind to the Home Screen first)."}</span>
-          {mine === "off" && <button className="btn btn-sm" onClick={async () => setMine((await askAndSubscribe(token).catch(() => false)) ? "on" : Notification.permission === "denied" ? "blocked" : "off")}>Turn on for this device</button>}
-        </p>
-      )}
-      {/* Rewind's own daily notification: send it to yourself, see who it reaches, or send one more */}
-      <p className={`nf-note${dig ? (dig.ok ? " ok" : " bad") : ""}`} style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
-        <span>{dig ? dig.text : "Rewind's own daily notification, at 5:30 pm. Emails have their own tab."}</span>
-        <button className="btn btn-sm" disabled={busy === "digest"} onClick={async () => {
-          setBusy("digest"); setDig(null);
-          try {
-            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ test: true }) });
-            const j = await r.json() as { phones?: number; push?: { reached?: number }; error?: string };
-            if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
-            setDig({ ok: !!j.push?.reached, text: j.push?.reached ? "Sent to your phone." : j.phones ? "It couldn't be delivered to this account's phones." : "This account has no device signed up. Open this page on your phone and use “Turn on for this device”." });
-          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
-          finally { setBusy(""); }
-        }}>{busy === "digest" ? "Sending…" : "Send today's to me"}</button>
-        <button className="btn btn-sm" disabled={busy === "dry"} title="Counts who today's notification would reach. Sends nothing." onClick={async () => {
-          setBusy("dry"); setDig(null);
-          try {
-            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ dryRun: true }) });
-            const j = await r.json() as { wouldGetNotified?: number; last?: { at: string; ok: boolean; result: string } | null; error?: string };
-            if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
-            const last = !j.last ? "It has never run on its own yet." : `Last automatic run ${new Date(j.last.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}: ${j.last.ok ? "worked" : "failed"} (${j.last.result}).`;
-            setDig({ ok: !!j.last?.ok, text: `Still to get one today: ${j.wouldGetNotified ?? 0} (students with notifications on who had none in the last 20 hours). ${last}` });
-          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
-          finally { setBusy(""); }
-        }}>{busy === "dry" ? "Checking…" : "Who would get today's?"}</button>
-        <button className="btn btn-sm" disabled={busy === "all"} onClick={async () => {
-          if (!window.confirm("Send one fun notification to everyone with notifications on, right now? This can't be undone.")) return;
-          setBusy("all"); setDig(null);
-          try {
-            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ all: true }) });
-            const j = await r.json() as { push?: { students: number; reached: number; failed: Record<string, number> }; error?: string };
-            const p = j.push; const bad = Object.entries(p?.failed || {}).map(([k, n]) => `${n} × ${k}`).join(", ");
-            setDig(p ? { ok: p.reached > 0, text: `Reached ${p.reached} of ${p.students} student${p.students === 1 ? "" : "s"}.${bad ? ` Phones that refused it: ${bad}.` : ""}` } : { ok: false, text: j.error || `Failed (${r.status})` });
-          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
-          finally { setBusy(""); }
-        }}>{busy === "all" ? "Sending…" : "Send one to everyone now"}</button>
-      </p>
       <div className="nf-grid">
         <div className="nf-form">
           <div className="field"><label>Who gets it</label>
@@ -214,6 +172,50 @@ export default function Notify() {
         </div>
       </div>
 
+      <details className="nf-daily"><summary>Rewind&apos;s own daily notification, and tests on this device</summary>
+      {mine !== "on" && mine !== "unknown" && (
+        <p className="nf-note bad" style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <span>{mine === "off" ? "This device doesn't get notifications yet, so tests can't reach it." : mine === "blocked" ? "Notifications are blocked for Rewind on this device — allow them in the browser's site settings to get tests." : "This browser can't receive notifications (on iPhone, add Rewind to the Home Screen first)."}</span>
+          {mine === "off" && <button className="btn btn-sm" onClick={async () => setMine((await askAndSubscribe(token).catch(() => false)) ? "on" : Notification.permission === "denied" ? "blocked" : "off")}>Turn on for this device</button>}
+        </p>
+      )}
+      {/* Rewind's own daily notification: send it to yourself, see who it reaches, or send one more */}
+      <p className={`nf-note${dig ? (dig.ok ? " ok" : " bad") : ""}`} style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <span>{dig ? dig.text : "Rewind's own daily notification, at 5:30 pm. Emails have their own tab."}</span>
+        <button className="btn btn-sm" disabled={busy === "digest"} onClick={async () => {
+          setBusy("digest"); setDig(null);
+          try {
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ test: true }) });
+            const j = await r.json() as { phones?: number; push?: { reached?: number }; error?: string };
+            if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
+            setDig({ ok: !!j.push?.reached, text: j.push?.reached ? "Sent to your phone." : j.phones ? "It couldn't be delivered to this account's phones." : "This account has no device signed up. Open this page on your phone and use “Turn on for this device”." });
+          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
+          finally { setBusy(""); }
+        }}>{busy === "digest" ? "Sending…" : "Send today's to me"}</button>
+        <button className="btn btn-sm" disabled={busy === "dry"} title="Counts who today's notification would reach. Sends nothing." onClick={async () => {
+          setBusy("dry"); setDig(null);
+          try {
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ dryRun: true }) });
+            const j = await r.json() as { wouldGetNotified?: number; last?: { at: string; ok: boolean; result: string } | null; error?: string };
+            if (!r.ok) { setDig({ ok: false, text: j.error || `Failed (${r.status})` }); return; }
+            const last = !j.last ? "It has never run on its own yet." : `Last automatic run ${new Date(j.last.at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}: ${j.last.ok ? "worked" : "failed"} (${j.last.result}).`;
+            setDig({ ok: !!j.last?.ok, text: `Still to get one today: ${j.wouldGetNotified ?? 0} (students with notifications on who had none in the last 20 hours). ${last}` });
+          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
+          finally { setBusy(""); }
+        }}>{busy === "dry" ? "Checking…" : "Who would get today's?"}</button>
+        <button className="btn btn-sm" disabled={busy === "all"} onClick={async () => {
+          if (!window.confirm("Send one fun notification to everyone with notifications on, right now? This can't be undone.")) return;
+          setBusy("all"); setDig(null);
+          try {
+            const r = await fetch("/api/push/digest", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ all: true }) });
+            const j = await r.json() as { push?: { students: number; reached: number; failed: Record<string, number> }; error?: string };
+            const p = j.push; const bad = Object.entries(p?.failed || {}).map(([k, n]) => `${n} × ${k}`).join(", ");
+            setDig(p ? { ok: p.reached > 0, text: `Reached ${p.reached} of ${p.students} student${p.students === 1 ? "" : "s"}.${bad ? ` Phones that refused it: ${bad}.` : ""}` } : { ok: false, text: j.error || `Failed (${r.status})` });
+          } catch (e) { setDig({ ok: false, text: (e as Error).message }); }
+          finally { setBusy(""); }
+        }}>{busy === "all" ? "Sending…" : "Send one to everyone now"}</button>
+      </p>
+      </details>
       <h3 className="nf-hist-h">Sent &amp; scheduled</h3>
       {!hist ? <p className="hint">Loading…</p> : !hist.length ? <p className="hint">Nothing sent yet.</p> : (
         <div className="nf-hist">{hist.map((a) => (

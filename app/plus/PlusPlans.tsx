@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
+import { track } from "@/lib/track";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
 
 type Rzp = { open: () => void; close: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
@@ -83,7 +84,7 @@ export default function PlusPlans() {
       });
       rzp.on("payment.failed", (e) => failed(plan, e.error?.description));
       live.current = { order: o.order, token: me.token, uid: me.uid, plan, rzp, done: false, polling: false, shown: false };
-      rzp.open();
+      rzp.open(); track("checkout");
     } catch (e) { setMsg((e as Error).message === "checkout" ? "Checkout didn't load. Check your connection and try again." : (e as Error).message); setBusy(null); }
   };
 
@@ -93,7 +94,7 @@ export default function PlusPlans() {
   const [pick, setPick] = useState<PlanId>("exam");
   useEffect(() => { if (plus?.plan === "exam") setPick("exam"); }, [plus?.plan]);
   // a button that said ₹29 opens with ₹29 picked
-  useEffect(() => { if (new URLSearchParams(location.search).get("plan") === "month") setPick("month"); }, []);
+  useEffect(() => { track("plus"); if (new URLSearchParams(location.search).get("plan") === "month") setPick("month"); }, []);
   const sel = plans.find((p) => p.id === pick) || plans[0];
   const mine = plus?.plan === sel.id;
   return (

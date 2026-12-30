@@ -9,6 +9,7 @@ import { sfx } from "@/lib/sound";
 import { mayAskRating } from "./AskRating";
 import { plusHere } from "@/lib/plusClient";
 import { PLANS, PLUS_ON } from "@/lib/site";
+import { track } from "@/lib/track";
 import Link from "./Link";
 import "./feedback.css";
 
@@ -45,7 +46,7 @@ export default function PaperFeedback({ paper, lang }: { paper: string; lang: La
         <button type="button" aria-label="Yes" onClick={() => { send(1); sfx("ok"); setMsg(t.thanks);
           if (mayAskRating()) { setStep(""); dispatchEvent(new Event("rw:rate")); return; }
           if (!PLUS_ON || plusHere() || Number(get("rw_ask_off") || 0) > Date.now()) return setStep("done");
-          put("rw_ask_off", String(Date.now() + 7 * 86400_000)); setStep("support"); }}>👍</button>
+          put("rw_ask_off", String(Date.now() + 7 * 86400_000)); setStep("support"); track("ask"); }}>👍</button>
         <button type="button" aria-label="No" onClick={() => setStep("why")}>👎</button></div></>}
       {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(-1, reason || "other", note); sfx("ok"); setMsg(t.fix); setStep("done"); }}>
         <h3>{t.what}</h3>
@@ -54,7 +55,7 @@ export default function PaperFeedback({ paper, lang }: { paper: string; lang: La
         <button className="fbk-send" type="submit">{t.send}</button>
       </form>}
       {step === "support" && <><h3>{t.glad}</h3><p className="fbk-ask">{t.ask}</p>
-        <Link className="fbk-send" href="/plus?plan=month">{t.give}</Link>
+        <Link className="fbk-send" href="/plus?plan=month" onClick={() => track("askyes")}>{t.give}</Link>
         <button type="button" className="fbk-later" onClick={close}>{t.later}</button></>}
       {step === "done" && <p className="fbk-done" role="status">{msg}</p>}
     </div>

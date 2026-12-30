@@ -8,6 +8,7 @@ import type { Lang } from "@/lib/i18n";
 import RewardGate from "./RewardGate";
 import { adDemo, demoGateOnce } from "@/lib/adDemo";
 import { authHeader } from "./feedbackSend";
+import { track } from "@/lib/track";
 import { say, toast } from "./StatusBox";
 
 const Dl = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>;
@@ -38,7 +39,7 @@ export default function DownloadGate({ paper, file, lang }: { paper: string; fil
     const u = new URL(location.href);
     if (u.searchParams.get("gate") === "dl") { u.searchParams.delete("gate"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); say("Preparing download…", "डाउनलोड तैयार हो रहा है…", { ms: 1800 }); void start(); }
     const show = () => { setWhy("limit"); setOpen(true); }; addEventListener("rw:dl-gate", show);
-    const ask = () => { setWhy("signin"); setOpen(true); }; addEventListener("rw:dl-signin", ask);
+    const ask = () => { setWhy("signin"); setOpen(true); track("signin"); }; addEventListener("rw:dl-signin", ask);
     const tap = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.<HTMLAnchorElement>(`a[href="/api/download/${paper}"]`);
       if (!a || e.metaKey || e.ctrlKey || e.button) return; e.preventDefault();

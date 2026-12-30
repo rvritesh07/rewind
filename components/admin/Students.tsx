@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { authHeader } from "../feedbackSend";
-import "./students.css";
+import { Tile, nf } from "./charts"; import "./stats.css"; import "./students.css";
 
 type Row = { id: string; email: string; full_name: string | null; created_at: string; last_sign_in_at: string | null; confirmed: number;
   plan: string | null; until: string | null; test: number | null; banned: string | null; pays: number; paid: number; uploads: number };
@@ -32,7 +32,7 @@ async function api(path: string, init?: RequestInit) {
 }
 
 export default function Students() {
-  const [q, setQ] = useState(""); const [f, setF] = useState<string>("all"); const [page, setPage] = useState(0);
+  const [q, setQ] = useState(() => new URLSearchParams(location.search).get("q") || ""); const [f, setF] = useState<string>("all"); const [page, setPage] = useState(0);
   const [data, setData] = useState<{ rows: Row[]; total: number; totals: Totals } | null>(null); const [err, setErr] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -43,12 +43,8 @@ export default function Students() {
   const t = data?.totals; const pages = data ? Math.max(1, Math.ceil(data.total / 50)) : 1;
   return (
     <div className="st-root">
-      <div className="st-cards">
-        <div><b>{t ? t.users.toLocaleString("en-IN") : "—"}</b><span>Accounts</span></div>
-        <div><b>{t ? (t.new7 || 0).toLocaleString("en-IN") : "—"}</b><span>New this week</span></div>
-        <div><b>{t ? (t.active30 || 0).toLocaleString("en-IN") : "—"}</b><span>Active · 30 days</span></div>
-        <div><b>{t ? t.plus.toLocaleString("en-IN") : "—"}</b><span>On Plus now</span></div>
-        <div><b>{t ? rupees(t.revenue) : "—"}</b><span>Paid in total</span></div>
+      <div className="tls tls-5">
+        {([["Accounts", t && nf(t.users)], ["New this week", t && nf(t.new7 || 0)], ["Active in 30 days", t && nf(t.active30 || 0)], ["On Plus now", t && nf(t.plus)], ["Paid in total", t && rupees(t.revenue)]] as const).map(([l, v]) => <Tile key={l} label={l} value={v || "–"} />)}
       </div>
       <div className="st-bar">
         <input type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="Search by name or email" aria-label="Search students" />
@@ -66,7 +62,7 @@ export default function Students() {
                   <td>{r.full_name || <span className="st-dim">—</span>}</td>
                   <td className="st-mail">{r.email}{!r.confirmed && <span className="st-tag">unverified</span>}{r.banned && <span className="st-tag st-ban">suspended</span>}</td>
                   <td>{day(r.created_at)}</td><td>{ago(r.last_sign_in_at)}</td>
-                  <td>{plusNow(r) ? <span className="st-plus">{r.plan || "Plus"} · till {day(r.until)}</span> : r.until ? <span className="st-dim">Ended {day(r.until)}</span> : <span className="st-dim">—</span>}</td>
+                  <td>{plusNow(r) ? <span className="st-plus">{r.plan || "Plus"} · till {day(r.until)}</span> : r.until ? <span className="st-dim">Ended {day(r.until)}</span> : null}</td>
                   <td className="n">{r.pays || ""}</td><td className="n">{r.paid ? rupees(r.paid) : ""}</td><td className="n">{r.uploads || ""}</td>
                 </tr>))}
           </tbody>

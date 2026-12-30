@@ -236,7 +236,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       if (d.status === "published") patch(job.key, { ...fin, state: "published", msg: `Published · ${d.questions} questions${note}` });
       else if (d.status === "duplicate") patch(job.key, { ...fin, state: "duplicate", msg: "Already on the site" });
       else if (!admin && d.ask && d.itemId) patch(job.key, { ...fin, state: "review", msg: "Almost done", ask: { itemId: String(d.itemId), ...(d.ask as Omit<Ask, "itemId">) } });
-      else patch(job.key, { ...fin, state: "review", msg: admin ? `Inbox — ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Received — we’ll file it after a quick check" });
+      else patch(job.key, { ...fin, state: "review", msg: admin ? `To check: ${d.reason}${note}` : d.busy ? "Saved — our reader is busy right now, we’ll finish this soon" : "Received — we’ll file it after a quick check" });
     } catch (e) {
       if (stopped.current.has(job.key)) patch(job.key, { state: "cancelled", msg: "Cancelled", detail: "" });
       else { sfx("wrong"); patch(job.key, { state: "error", msg: (e as Error).message || "Something went wrong", detail: "" }); }
@@ -342,7 +342,7 @@ export default function SmartUpload({ admin = false, signedIn, initial }: { admi
       {admin && sum.all > 1 && (
         <div className="up-sum">
           <div className="up-sum-top"><b>{sum.done} of {sum.all} done</b>
-            <span className="up-tags">{sum.published > 0 && <i className="ok">{sum.published} published</i>}{sum.review > 0 && <i className="rv">{sum.review} {admin ? "in Inbox" : "in review"}</i>}{sum.duplicate > 0 && <i>{sum.duplicate} already here</i>}{sum.error > 0 && <i className="er">{sum.error} failed</i>}{sum.cancelled > 0 && <i>{sum.cancelled} cancelled</i>}</span></div>
+            <span className="up-tags">{sum.published > 0 && <i className="ok">{sum.published} published</i>}{sum.review > 0 && <i className="rv">{sum.review} {admin ? "to check" : "in review"}</i>}{sum.duplicate > 0 && <i>{sum.duplicate} already here</i>}{sum.error > 0 && <i className="er">{sum.error} failed</i>}{sum.cancelled > 0 && <i>{sum.cancelled} cancelled</i>}</span></div>
           <div className={`up-bar${busy ? " busy" : " done"}`}><i style={{ width: `${Math.round(100 * (sum.done + jobs.filter((j) => j.state === "busy").reduce((a, j) => a + j.pct / 100, 0)) / sum.all)}%` }} /></div>
           <div className="up-sum-acts">
             {busy && <button className="up-link danger" onClick={() => { const left = jobs.filter((j) => j.state === "wait" || j.state === "busy"); if (left.length > 5 && !window.confirm(`Cancel the ${left.length} papers that haven’t finished? Papers already published stay.`)) return; cancel(left.map((j) => j.key)); }}>Cancel all remaining</button>}
@@ -386,7 +386,7 @@ function Row({ j, admin, onPlace, onRemove, onRetry, onCancel }: { j: Job; admin
   const done = j.state === "published" || j.state === "duplicate" || j.state === "review";
   const ci = STEPS.findIndex((s) => s[0] === j.step);
   const pct = Math.round(done ? 100 : j.pct);
-  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "Inbox" : j.ask ? "One step left" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
+  const badge = { wait: ["Waiting", ""], busy: [`${pct}%`, "on"], published: ["Published", "ok"], duplicate: ["Already here", ""], review: [admin ? "To check" : j.ask ? "One step left" : "In review", "rv"], error: ["Failed", "er"], cancelled: ["Cancelled", ""] }[j.state];
   return (
     <li className={`up-row s-${j.state}`}>
       <div className="up-row-top">
