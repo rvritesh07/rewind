@@ -897,7 +897,7 @@ html[data-theme="dark"] .ac-pg .ac-st.on { color: #FFD43B; background: color-mix
 /* ---- one message and a way forward: not found, errors, offline, unsubscribe, the bot check ---- */
 html[data-ui="sky"] .rw-state { max-width: 640px; min-height: calc(100svh - 300px); display: grid; align-content: center; justify-items: center; gap: 0; padding-block: 72px 96px; text-align: center }
 html[data-ui="sky"] .rw-state h1 { margin: 0; font: 600 clamp(30px, 4vw, 44px)/1.1 var(--f-body); letter-spacing: -.03em; color: var(--ink) }
-.rw-state > p, .rw-state .vf-card > p { margin: 14px 0 0; max-width: 34em; font-size: 17px; line-height: 1.55; color: var(--ink-2) }
+.rw-state > p, .rw-state .vf-card > p { margin: 14px 0 0; max-width: 34em; font-size: 17px; line-height: 1.55; color: var(--ink-2); text-wrap: balance }
 .rw-state-acts, .rw-state form { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
 html[data-ui="sky"] .rw-state.unsub button { height: 46px; padding: 0 22px; border-radius: 12px; box-shadow: none }
 html[data-ui="sky"] .rw-state.unsub button.line { background: var(--surface); color: var(--ink); border: 1px solid var(--line-2) }
@@ -959,7 +959,8 @@ html[data-ui="sky"] .bn-off h2 { margin: 4px 0 0; font: 600 22px var(--f-body); 
 .ic.bm .bm-mono[data-n="5"] { font-size: 9px }
 .ic.bm .bm-mono[data-n="6"] { font-size: 7.5px }
 .ic.bm:has(.bm-mono) { background: var(--sun-tint) ; border-color: transparent }
-html[data-theme="dark"] .ic.bm:has(.bm-logo) { background: #fff }
+.bm-logo.skl { border-radius: 8px } .ic.bm:has(.bm-logo.skl) { background: var(--surface) }
+html[data-theme="dark"] .ic.bm:has(.bm-logo:not(.skl)) { background: #fff }
 
 /* a suspended account (components/Suspended.tsx): nothing of the site shows, only this screen */
 html.rw-suspended, html.rw-suspended body { overflow: hidden }

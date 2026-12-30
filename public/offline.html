@@ -1,16 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F6F4EE"><title>Offline · Rewind</title>
 <!-- Shown by the service worker (public/sw.js) for a page this phone hasn't kept, when it's offline or Rewind's server
-     doesn't answer. Served at the address that was asked for, so it says what needs the internet (search, upload) and
-     keeps the app's tabs, so the student can still move to Home and Saved. Back online, it opens the page by itself. -->
+     doesn't answer. Served at the address that was asked for. It keeps the
+     app's tabs, so the student can still move to Home and Saved. Back online, it opens the page by itself. -->
 <style>
-:root{--bg:#F6F4EE;--surface:#fff;--ink:#141B34;--ink-2:#545C73;--ink-3:#8A90A2;--line:#E4E1D8;--sun:#FFD43B;--pill:#FFE9A0;--pen:#D9452F}
+:root{--bg:#F6F4EE;--surface:#fff;--ink:#16181D;--ink-2:#4A4D55;--ink-3:#85888F;--line:#E4E1D8;--sun:#FFD43B;--pill:#FFE9A0;--pen:#D9452F}
 html.dark{--bg:#111214;--surface:#1A1C20;--ink:#F2F1EC;--ink-2:#C4C6CC;--ink-3:#8E919A;--line:#2C2F36;--pill:rgba(255,212,59,.18);--pen:#FF7A64}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{min-height:100dvh;display:grid;place-items:center;padding:24px 24px calc(120px + env(safe-area-inset-bottom,0px));text-align:center}
-.c{max-width:340px}.i{width:56px;height:56px;border-radius:16px;background:var(--sun);color:#141B34;display:grid;place-items:center;margin:0 auto 18px}
+.c{max-width:340px}.a{display:block;margin:0 auto 22px;overflow:visible}
+/* a plug and its socket that keep trying to meet */
+.l,.r{animation:l 2.8s cubic-bezier(.5,0,.3,1) infinite}.r{animation-name:r}.z{opacity:0;animation:z 2.8s infinite}
+@keyframes l{0%,12%,100%{transform:none}42%,54%{transform:translateX(15px)}60%{transform:translateX(-7px)}}
+@keyframes r{0%,12%,100%{transform:none}42%,54%{transform:translateX(-15px)}60%{transform:translateX(7px)}}
+@keyframes z{0%,40%,60%,100%{opacity:0}44%,54%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.a *{animation:none}}
+
 h1{font-size:1.35rem;margin:0 0 8px;letter-spacing:-.01em}p{margin:0;color:var(--ink-2);line-height:1.5;font-size:.95rem}
 .b{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:12px 20px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:.92rem}
-.w{margin-top:14px;font-size:.8rem;color:var(--ink-3)}
 nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:70px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 30px -12px rgba(14,26,58,.25)}
 nav a{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px;text-decoration:none;font-size:12px;font-weight:500;color:var(--ink-3);-webkit-tap-highlight-color:transparent}
 nav a.on{color:var(--ink)}nav a.on::before{content:"";position:absolute;z-index:-1;top:4px;left:50%;width:56px;height:30px;margin-left:-28px;border-radius:999px;background:var(--pill)}
@@ -20,11 +26,14 @@ nav svg{width:22px;height:30px;padding:4px 0}
 <script>try{var c=document.cookie.match(/(?:^|; )look=(day|sunset|night)/);if(c&&c[1]==="night")document.documentElement.className="dark"}catch(e){}</script>
 </head><body>
 <main><div class="c">
-  <div class="i" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/><path d="M3 3l18 18"/></svg></div>
+  <svg class="a" viewBox="0 0 220 120" width="220" height="120" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="l"><path d="M4 84c18 0 14-24 34-24h14"/><path d="M52 40h22a14 14 0 0 1 14 14v12a14 14 0 0 1-14 14H52z" fill="var(--sun)"/><path d="M88 52h12M88 68h12"/></g>
+    <g class="r"><path d="M216 36c-18 0-14 24-34 24h-14"/><path d="M168 40h-22a14 14 0 0 0-14 14v12a14 14 0 0 0 14 14h22z" fill="var(--surface)"/></g>
+    <path class="z" d="M110 22v-14M96 27l-8-10M124 27l8-10M110 98v14M96 93l-8 10M124 93l8 10" stroke="var(--sun)"/>
+  </svg>
   <h1 id="h">You're offline</h1>
-  <p id="p">Your saved papers still open without internet.</p>
+  <p id="p">Your saved papers still open.</p>
   <a class="b" href="/saved">Open saved papers</a>
-  <p class="w" id="w" aria-live="polite">This page opens by itself when you're back online.</p>
 </div></main>
 <nav aria-label="App">
   <a href="/" data-p="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
@@ -35,16 +44,14 @@ nav svg{width:22px;height:30px;padding:4px 0}
 <script>
 (function(){
   var p=location.pathname,hi=/(?:^|; )lang=hi/.test(document.cookie),$=function(i){return document.getElementById(i)};
-  var T=hi?{off:"आप ऑफ़लाइन हैं",s:"सर्च के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।",u:"अपलोड के लिए इंटरनेट चाहिए। सेव किए पेपर बिना इंटरनेट के खुलते हैं।",g:"सेव किए पेपर बिना इंटरनेट के खुलते हैं।",b:"सेव किए पेपर खोलें",w:"इंटरनेट आते ही यह पेज अपने-आप खुल जाएगा।",down:"हम थोड़ी देर में लौटेंगे",dp:"सर्वर अभी जवाब नहीं दे रहा। सेव किए पेपर अब भी खुलते हैं।",t:["होम","खोजें","सेव","अपलोड"]}
-    :{off:"You're offline",s:"Search needs the internet. Your saved papers still open without it.",u:"Uploading needs the internet. Your saved papers still open without it.",g:"Your saved papers still open without internet.",b:"Open saved papers",w:"This page opens by itself when you're back online.",down:"We'll be right back",dp:"Rewind's server isn't answering just now. Your saved papers still open.",t:["Home","Search","Saved","Upload"]};
+  var T=hi?{off:"आप ऑफ़लाइन हैं",down:"हम थोड़ी देर में लौटेंगे",g:"सेव किए पेपर अब भी खुलते हैं।",b:"सेव किए पेपर खोलें",t:["होम","खोजें","सेव","अपलोड"]}
+    :{off:"You're offline",down:"We'll be right back",g:"Your saved papers still open.",b:"Open saved papers",t:["Home","Search","Saved","Upload"]};
   if(hi)document.documentElement.lang="hi";
   var tabs=document.querySelectorAll("nav a");
   for(var i=0;i<tabs.length;i++){var a=tabs[i],k=a.getAttribute("data-p");a.lastChild.textContent=T.t[i];
     if(k==="/"?p==="/":p.indexOf(k)===0){a.className="on";a.setAttribute("aria-current","page")}}
-  document.querySelector(".b").textContent=T.b;$("w").textContent=T.w;
-  function show(){var on=navigator.onLine;
-    $("h").textContent=on?T.down:T.off;
-    $("p").textContent=on?T.dp:p.indexOf("/papers")===0||p.indexOf("/pyq")===0?T.s:p.indexOf("/upload")===0?T.u:T.g;}
+  document.querySelector(".b").textContent=T.b;$("p").textContent=T.g;
+  function show(){$("h").textContent=navigator.onLine?T.down:T.off}
   show();
   // back online (or the server answers again): open the page that was asked for
   function retry(){fetch("/api/status",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)location.reload()}).catch(function(){})}

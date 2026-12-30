@@ -1,7 +1,7 @@
 /* Rewind's blog: the list, an article, and the strip on the home page (tokens from rewind.css) */
 .bl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 32px 24px }
 .bl-cards a { display: grid; gap: 6px; align-content: start; color: var(--ink); text-decoration: none }
-.bl-cards img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 8px; background: var(--surface-2) }
+.bl-cards img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 8px }
 .bl-cards b { font: 600 19px/1.3 var(--f-body); letter-spacing: -.01em; text-wrap: balance }
 .bl-cards a:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px }
 .bl-cards a:focus-visible { outline: 3px solid var(--sun); outline-offset: 4px; border-radius: 16px }

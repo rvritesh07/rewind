@@ -214,7 +214,7 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
       {PLUS_ON && <section className="rw-sec"><div className="wrap">
         <div className="rw-request sup"><p><b>{hi ? "Rewind मुफ़्त है। इसे मुफ़्त रखने में मदद करें।" : "Rewind is free. Help keep it that way."}</b>{" "}
           {hi ? "एक स्टूडेंट इसे अकेले बनाता और चलाता है। आपका सपोर्ट सर्वर का खर्च उठाने में मदद करता है।" : "One student builds and runs it. Your support helps pay for the servers."}</p>
-          <Link className="rw-btn ink" href="/plus">{hi ? `₹${PLANS[0].price} से सपोर्ट करें` : `Support from ₹${PLANS[0].price}`}</Link></div>
+          <Link className="rw-btn ink" href="/plus?plan=month">{hi ? `₹${PLANS[0].price} से सपोर्ट करें` : `Support from ₹${PLANS[0].price}`}</Link></div>
       </div></section>}
     </>
   );

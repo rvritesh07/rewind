@@ -6,6 +6,7 @@
 .fb-bars i { height: 7px; border-radius: 9px; background: var(--surface-2); overflow: hidden } .fb-bars u { display: block; height: 100%; border-radius: 9px; background: #FFD43B }
 .fb-item { display: grid; gap: 10px; justify-items: start } .fb-item.done { opacity: .6 } .fb-item p { margin: 0; line-height: 1.5; overflow-wrap: anywhere }
 .fb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; width: 100% } .fb-stars { display: inline-flex; gap: 1px }
+.fb-whys { display: flex; flex-wrap: wrap; gap: 6px }
 .fb-why { padding: 3px 10px; border-radius: 99px; background: var(--surface-2); font: 500 13px var(--f-body); color: var(--ink-2) }
 .fb-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 @media (max-width: 760px) { .fb-top { grid-template-columns: 1fr 1fr } .fb-bars { grid-column: 1 / -1; grid-row: 2 } }

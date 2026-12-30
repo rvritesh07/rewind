@@ -14,6 +14,11 @@ test("a reason must fit the rating: praise on 4 and 5, a problem on 3 and below"
   assert.equal(cleanFeedback({ kind: "star", k, score: 2, reason: "fast" })?.reason, null);
   assert.equal(cleanFeedback({ kind: "star", k, score: 2, reason: "toString" })?.reason, null);
 });
+test("several reasons can be picked; each is kept once, and only the ones that exist", () => {
+  assert.equal(cleanFeedback({ kind: "star", k, score: 5, reason: ["free", "fast", "fast", "hard", "x,y", 7] })?.reason, "fast,free");
+  assert.equal(cleanFeedback({ kind: "star", k, score: 5, reason: [] })?.reason, null);
+  assert.equal(cleanFeedback({ kind: "paper", paper: k, score: -1, reason: ["missing", "blurry"] })?.reason, "blurry,missing");
+});
 test("words are only ever shareable when the student said so, and never published by the browser", () => {
   assert.equal(cleanFeedback({ kind: "star", k, score: 5, note: "Nice" })?.pub, null);
   assert.equal(cleanFeedback({ kind: "star", k, score: 5, note: "Nice", show: 2 })?.pub, null);

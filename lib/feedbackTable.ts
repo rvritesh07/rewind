@@ -14,8 +14,9 @@ export type Clean = { kind: "paper" | "star"; paper: string | null; score: numbe
 /** What a browser sent, checked. null = not feedback. */
 export function cleanFeedback(b: { kind?: unknown; paper?: unknown; score?: unknown; reason?: unknown; note?: unknown; k?: unknown; show?: unknown }): Clean | null {
   const score = b.score, note = (typeof b.note === "string" ? b.note.trim().slice(0, 600) : "") || null;
-  const one = (o: object) => (typeof b.reason === "string" && Object.hasOwn(o, b.reason) ? b.reason : null);
-  if (b.kind === "paper" && UUID.test(String(b.paper)) && (score === 1 || score === -1)) return { kind: "paper", paper: String(b.paper), score, reason: score < 0 ? one(PAPER_WHY) : null, note, k: null, pub: null };
-  if (b.kind === "star" && UUID.test(String(b.k)) && typeof score === "number" && [1, 2, 3, 4, 5].includes(score)) return { kind: "star", paper: null, score, reason: one(score > 3 ? STAR_GOOD : STAR_BAD), note, k: String(b.k), pub: note && b.show === true ? 1 : null };
+  // every reason picked, in the list's own order: "fast,free"
+  const some = (o: object) => { const r = Array.isArray(b.reason) ? b.reason : [b.reason]; return Object.keys(o).filter((k) => r.includes(k)).join() || null; };
+  if (b.kind === "paper" && UUID.test(String(b.paper)) && (score === 1 || score === -1)) return { kind: "paper", paper: String(b.paper), score, reason: score < 0 ? some(PAPER_WHY) : null, note, k: null, pub: null };
+  if (b.kind === "star" && UUID.test(String(b.k)) && typeof score === "number" && [1, 2, 3, 4, 5].includes(score)) return { kind: "star", paper: null, score, reason: some(score > 3 ? STAR_GOOD : STAR_BAD), note, k: String(b.k), pub: note && b.show === true ? 1 : null };
   return null;
 }

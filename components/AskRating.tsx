@@ -3,6 +3,7 @@
 // far, or whenever someone taps "Rate Rewind" (home page). The first tap is saved on its own; then one more tap says why.
 // A low rating that couldn't find its paper is offered the request form. Closing it unrated asks again in 30 days.
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Lang } from "@/lib/i18n";
 import { sfx } from "@/lib/sound";
 import { STAR_BAD, STAR_GOOD } from "@/lib/feedbackTable";
@@ -17,6 +18,8 @@ const T = {
     send: "भेजें", thanks: "धन्यवाद। हम हर जवाब पढ़ते हैं।", ask: "जो पेपर चाहिए वह बताइए, हम उसे ढूँढेंगे।", req: "पेपर माँगें", close: "बंद करें",
     why: { fast: "पेपर जल्दी मिला", clear: "साफ़ पेपर", easy: "इस्तेमाल आसान", free: "मुफ़्त है", nopaper: "पेपर नहीं मिला", unclear: "पेपर साफ़ नहीं", hard: "इस्तेमाल मुश्किल", limit: "रोज़ की लिमिट" } as Record<string, string> },
 };
+/** Picks it, or unpicks it. */
+export const toggle = (l: string[], k: string) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]);
 const get = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 /** Not rated yet, and not closed in the last 30 days. */
@@ -26,13 +29,13 @@ export const Star = ({ on, size = 22 }: { on: boolean; size?: number }) => <svg 
 export default function AskRating({ lang }: { lang: Lang }) {
   const t = T[lang === "hi" ? "hi" : "en"];
   const [step, setStep] = useState<"" | "stars" | "why" | "done">(""); const [score, setScore] = useState(0);
-  const [reason, setReason] = useState(""); const [note, setNote] = useState(""); const [show, setShow] = useState(false);
-  const key = useRef("");
+  const [reasons, setReasons] = useState<string[]>([]); const [note, setNote] = useState(""); const [show, setShow] = useState(false);
+  const key = useRef(""); const path = usePathname();
   useEffect(() => {
-    const open = () => { key.current = crypto.randomUUID(); setScore(0); setReason(""); setNote(""); setShow(false); setStep("stars"); };
+    const open = () => { key.current = crypto.randomUUID(); setScore(0); setReasons([]); setNote(""); setShow(false); setStep("stars"); };
     addEventListener("rw:rate", open);
     let id = 0;
-    if (!/^\/(admin|account|plus)/.test(location.pathname) && mayAskRating()) {
+    if (mayAskRating()) {
       let visits = Number(get("rw_visits") || 0);
       try { if (!sessionStorage.getItem("rw_seen")) { sessionStorage.setItem("rw_seen", "1"); visits++; put("rw_visits", String(visits)); } } catch { visits = 0; }
       if (visits >= 3) id = window.setTimeout(() => { if (!document.querySelector(".fbk") && mayAskRating()) open(); }, 20_000); // never over another card
@@ -44,9 +47,9 @@ export default function AskRating({ lang }: { lang: Lang }) {
     const body = JSON.stringify({ kind: "star", k: key.current, score: s, ...more });
     void authHeader().then((h) => fetch("/api/feedback", { method: "POST", keepalive: true, headers: { "content-type": "application/json", ...h }, body })).catch(() => {});
   };
-  const request = reason === "nopaper" && score < 4;
+  const request = reasons.includes("nopaper") && score < 4;
   useEffect(() => { if (step !== "done" || request) return; const id = setTimeout(() => setStep(""), 2600); return () => clearTimeout(id); }, [step, request]);
-  if (!step) return null;
+  if (!step || /^\/(admin|account|plus)/.test(path)) return null; // never over paying: it waits for the next page
   const why = Object.keys(score > 3 ? STAR_GOOD : STAR_BAD);
   return (
     <div className="fbk" role="dialog" aria-label={t.q}>
@@ -55,11 +58,11 @@ export default function AskRating({ lang }: { lang: Lang }) {
       {(step === "stars" || step === "why") && <>
         <h3>{step === "stars" ? t.q : score > 3 ? t.good : t.bad}</h3>
         <div className={`fbk-stars${step === "why" ? " sm" : ""}`}>{[1, 2, 3, 4, 5].map((i) => <button key={i} type="button" aria-label={t.stars(i)} aria-pressed={score === i}
-          onClick={() => { if ((i > 3) !== (score > 3)) setReason(""); setScore(i); setStep("why"); send(i); sfx("ok"); }}><Star on={i <= score} size={step === "stars" ? 34 : 24} /></button>)}</div>
+          onClick={() => { if ((i > 3) !== (score > 3)) setReasons([]); setScore(i); setStep("why"); send(i); sfx("ok"); }}><Star on={i <= score} size={step === "stars" ? 34 : 24} /></button>)}</div>
         {step === "stars" && <div className="fbk-ends"><span>{t.lo}</span><span>{t.hi}</span></div>}
       </>}
-      {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(score, { reason, note, show: show && score > 3 }); sfx("ok"); setStep("done"); }}>
-        <div className="fbk-row chips">{why.map((k) => <button key={k} type="button" aria-pressed={reason === k} onClick={() => setReason(reason === k ? "" : k)}>{t.why[k]}</button>)}</div>
+      {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(score, { reason: reasons, note, show: show && score > 3 }); sfx("ok"); setStep("done"); }}>
+        <div className="fbk-row chips">{why.map((k) => <button key={k} type="button" aria-pressed={reasons.includes(k)} onClick={() => setReasons(toggle(reasons, k))}>{t.why[k]}</button>)}</div>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder={t.note} aria-label={t.note} />
         {score > 3 && note.trim() && <label className="fbk-show"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />{t.show}</label>}
         <button className="fbk-send" type="submit">{t.send}</button>

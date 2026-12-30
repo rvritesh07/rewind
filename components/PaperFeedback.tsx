@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/i18n";
 import { authHeader } from "./feedbackSend";
 import { sfx } from "@/lib/sound";
-import { mayAskRating } from "./AskRating";
+import { mayAskRating, toggle } from "./AskRating";
 import { plusHere } from "@/lib/plusClient";
 import { PLANS, PLUS_ON } from "@/lib/site";
 import { track } from "@/lib/track";
@@ -22,7 +22,7 @@ const put = (k: string, v: string) => { try { localStorage.setItem(k, v); } catc
 
 export default function PaperFeedback({ paper, lang }: { paper: string; lang: Lang }) {
   const t = T[lang === "hi" ? "hi" : "en"];
-  const [step, setStep] = useState<"" | "ask" | "why" | "support" | "done">(""); const [reason, setReason] = useState(""); const [note, setNote] = useState(""); const [msg, setMsg] = useState("");
+  const [step, setStep] = useState<"" | "ask" | "why" | "support" | "done">(""); const [reasons, setReasons] = useState<string[]>([]); const [note, setNote] = useState(""); const [msg, setMsg] = useState("");
   useEffect(() => {
     if (get(`rw_fb:${paper}`) || Number(get("rw_fb_off") || 0) > Date.now()) return;
     let timer = 0;
@@ -31,7 +31,7 @@ export default function PaperFeedback({ paper, lang }: { paper: string; lang: La
     document.addEventListener("click", tap); addEventListener("rw:downloaded", later);
     return () => { clearTimeout(timer); document.removeEventListener("click", tap); removeEventListener("rw:downloaded", later); };
   }, [paper]);
-  const send = (score: number, r?: string, n?: string) => {
+  const send = (score: number, r?: string[], n?: string) => {
     put(`rw_fb:${paper}`, String(score));
     void authHeader().then((h) => fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json", ...h }, body: JSON.stringify({ kind: "paper", paper, score, reason: r, note: n }) })).catch(() => {});
   };
@@ -48,9 +48,9 @@ export default function PaperFeedback({ paper, lang }: { paper: string; lang: La
           if (!PLUS_ON || plusHere() || Number(get("rw_ask_off") || 0) > Date.now()) return setStep("done");
           put("rw_ask_off", String(Date.now() + 7 * 86400_000)); setStep("support"); track("ask"); }}>👍</button>
         <button type="button" aria-label="No" onClick={() => setStep("why")}>👎</button></div></>}
-      {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(-1, reason || "other", note); sfx("ok"); setMsg(t.fix); setStep("done"); }}>
+      {step === "why" && <form onSubmit={(e) => { e.preventDefault(); send(-1, reasons.length ? reasons : ["other"], note); sfx("ok"); setMsg(t.fix); setStep("done"); }}>
         <h3>{t.what}</h3>
-        <div className="fbk-row chips">{(["wrong", "blurry", "missing", "other"] as const).map((k) => <button key={k} type="button" aria-pressed={reason === k} onClick={() => setReason(k)}>{t[k]}</button>)}</div>
+        <div className="fbk-row chips">{(["wrong", "blurry", "missing", "other"] as const).map((k) => <button key={k} type="button" aria-pressed={reasons.includes(k)} onClick={() => setReasons(toggle(reasons, k))}>{t[k]}</button>)}</div>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={600} placeholder={t.note} aria-label={t.note} />
         <button className="fbk-send" type="submit">{t.send}</button>
       </form>}

@@ -51,7 +51,7 @@ export default function Feedback() {
       {tab !== "crashes" ? (!list.length ? <div className="panel"><p className="hint">{tab === "todo" ? "Nothing to fix. Low ratings and paper problems come here." : "None yet. New ratings of 4 and 5 stars come here."}</p></div> : list.map((f) => (
         <div key={f.id} className={`panel fb-item${f.done ? " done" : ""}`}>
           <div className="fb-head">{f.kind === "star" ? <Stars n={f.score} /> : <b>{[f.body, f.subject, f.year].filter(Boolean).join(" · ") || "A paper"}</b>}<small>{f.name || "Not signed in"} · {when(f.at)}</small></div>
-          {f.reason && <span className="fb-why">{WHY[f.reason] || f.reason}</span>}
+          {f.reason && <span className="fb-whys">{f.reason.split(",").map((r) => <span key={r} className="fb-why">{WHY[r] || r}</span>)}</span>}
           {f.note && <p>{f.note}</p>}
           <div className="fb-acts">
             {f.paper_id && <a className="btn btn-sm" href={`/paper/${f.paper_id}`} target="_blank" rel="noopener">Open the paper</a>}
