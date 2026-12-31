@@ -1,13 +1,16 @@
 import "server-only";
 import { d1All, d1One, d1Run } from "@/lib/d1";
-import { OPT, mailOn, sendEmail } from "@/lib/mail";
+import { OPT, mailOn, mailUser, once, sendEmail } from "@/lib/mail";
 import { BANS } from "@/lib/bans";
-import { weekly } from "@/lib/emailTemplates";
-import { EMPTY, markSent, pick, runDay, type MailState } from "@/lib/mailFeed";
+import { heroMonth, weekly } from "@/lib/emailTemplates";
+import { EMAIL_DAYS, EMPTY, dated, markSent, pick, runDay, type MailState } from "@/lib/mailFeed";
+import { plusFailures, plusReminders } from "@/lib/plus";
+import { lastMonth } from "@/lib/people";
 import { dailyPush } from "@/lib/pushServer";
 
-// What Rewind sends on its own: one notification a day to everyone who has them on (lib/pushServer), and one email a
-// week to everyone with an account, whether or not they have notifications on. Wording and posters: lib/voice; which email, and
+// What Rewind sends on its own: one notification a day to everyone who has them on (lib/pushServer), and two emails a
+// week (Sunday and Wednesday) to everyone with an account, whether or not they have notifications on; one with a day of its
+// own (New Year) goes that morning. Also the reminders that depend on the date: Plus, failed payments, last month's uploaders. Wording and posters: lib/voice; which email, and
 // what the admin deleted or made: lib/mailFeed, kept as one row of d1_meta.
 
 // shortcut: everyone in one go. Cloudflare allows 1,000 emails a day (since 24 Dec 2026) and sign-in codes share them, so ask
@@ -32,7 +35,7 @@ export async function weeklyEmail(o: { id?: string; only?: string } = {}): Promi
   if (!mailOn()) return { error: "Email isn't set up." };
   const { only } = o, s = await mailState(), w = pick(s, today(), o.id);
   if (!w) return o.id ? { error: "That email was deleted." } : { sent: 0 }; // every email deleted: nothing goes out
-  const began = runDay(s, w.id, today());
+  const began = w.on || runDay(s, w.id, today()); // a dated one is always the same run, so sent early by hand it isn't repeated on the day
   const all = only ? await d1All<To>("SELECT id, email, full_name FROM users WHERE id = ?", [only]) : await weekTo(began);
   let sent = 0, done = 0, full = false; const outcomes: Record<string, number> = {};
   for (let i = 0; i < all.length && !full; i += 5) await Promise.all(all.slice(i, i + 5).map(async (u) => {
@@ -42,17 +45,30 @@ export async function weeklyEmail(o: { id?: string; only?: string } = {}): Promi
     // a dead address is recorded too, so it isn't tried again this week; a failure isn't, so the next run retries it
     if (!r.startsWith("failed")) { done++; if (!only) await d1Run("INSERT OR IGNORE INTO announcement_log (announcement_id, user_id) VALUES (?, ?)", [`weekly-${began}`, u.id]); }
   }));
-  if (!only && sent) await saveMails(markSent(await mailState(), w.id, today())); // read again: the feed may have changed meanwhile
+  if (!only && sent && !w.on) await saveMails(markSent(await mailState(), w.id, today())); // read again: the feed may have changed meanwhile
   const failed = Object.keys(outcomes).find((k) => k.startsWith("failed"));
   return { sent, left: only ? 0 : all.length - done, outcomes, error: all.length && !sent && failed ? failed : undefined };
 }
 
-/** One timer call a day: the notification always, the email on `emailDay` (0 = Sunday, IST), and on the days after it
- *  whoever the day's limit left out. */
-export async function runDigest(emailDay = 0) {
-  const ist = new Date(Date.now() + 5.5 * 3600_000); // the timer runs in UTC; students read it in IST
-  const push = await dailyPush().catch((e) => ({ error: (e as Error).message }));
+/** One timer call a day (5.30pm in India): the notification and the reminders always, the email on its days, and on the
+ *  days after one, whoever the day's limit left out. */
+export async function runDigest() {
+  const ist = new Date(Date.now() + 5.5 * 3600_000), day = EMAIL_DAYS.includes(ist.getUTCDay()); // the timer runs in UTC; students read it in IST
+  const err = (e: unknown) => ({ error: (e as Error).message });
+  const push = await dailyPush().catch(err);
+  const plus = await plusReminders().catch(err), failed = await plusFailures().catch(err), heroes = ist.getUTCDate() === 2 ? await monthHeroes().catch(err) : undefined;
   const s = await mailState().catch(() => EMPTY), going = s.run && runDay(s, s.run.id, today()) === s.run.day && !s.gone.includes(s.run.id) ? s.run.id : null;
-  const email = ist.getUTCDay() === emailDay || going ? await weeklyEmail(ist.getUTCDay() === emailDay ? {} : { id: going! }).catch((e) => ({ error: (e as Error).message })) : { skipped: "not the email day" };
-  return { push, email };
+  const email = day || going ? await weeklyEmail(day ? {} : { id: going! }).catch(err) : { skipped: "not an email day" };
+  return { push, plus, failed, heroes, email };
+}
+/** The morning call (8.30am in India): the email with today's date on it, if there is one. */
+export async function runOccasion() {
+  const day = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10), w = dated(await mailState(), day)[0];
+  return { push: { students: 0 }, email: w?.on === day ? await weeklyEmail({ id: w.id }) : { skipped: "nothing dated today" } };
+}
+/** On the 2nd: a thank you to everyone whose papers went live last month, once each. */
+async function monthHeroes() {
+  const { key, name: month, rows } = await lastMonth(); let n = 0;
+  for (const r of rows) if (await once(`hero-${key}`, r.uid)) { await mailUser(r.uid, (name) => heroMonth({ name, month, papers: r.papers, helped: r.helped, rank: r.rank })); n++; }
+  return n;
 }

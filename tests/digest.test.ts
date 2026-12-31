@@ -4,7 +4,7 @@ import { daily } from "../workers/data/src/daily";
 import { DAILY, WEEKLY } from "../lib/voice";
 import { IDEAS } from "../components/admin/mailIdeas";
 import { STYLES } from "../components/admin/posterDraw";
-import { allMails, cleanMail, EMPTY, keep, markSent, pick, queue, runDay, sundays } from "../lib/mailFeed";
+import { allMails, dated, cleanMail, EMPTY, keep, markSent, pick, queue, runDay, sendDays } from "../lib/mailFeed";
 import { existsSync } from "node:fs";
 import { renderEmail, renderText, weekly } from "../lib/emailTemplates";
 
@@ -14,14 +14,15 @@ test("every ready-made email has its picture, a link, an unsubscribe and a text 
     const e = weekly(w, { name }), html = renderEmail(e, "https://x.test", "https://x.test/u"), text = renderText(e, "https://x.test/u");
     assert.equal(e.kind, "update"); // "essential" would keep mailing people who opted out
     if (w.poster) assert.ok(existsSync(new URL(`../public${w.poster.src}`, import.meta.url)), w.id);
-    for (const t of [html, text]) { assert.ok(t.includes("https://x.test/u") && t.includes("/papers")); assert.ok(!/undefined|\bnull\b/.test(t)); assert.equal(t.includes("Ritesh,"), !!name); }
+    for (const t of [html, text]) { assert.ok(t.includes("https://x.test/u") && t.includes(w.path)); assert.ok(!/undefined|\bnull\b/.test(t)); assert.equal(t.includes("Ritesh,"), !!name); }
   }
 });
 test("the feed: each email once before any repeats, a new one first, a pinned one before that, a deleted one never", () => {
+  const FEED = WEEKLY.filter((w) => !w.on);
   let s = EMPTY; const seen: string[] = [];
-  for (let i = 0; i < WEEKLY.length; i++) { const w = pick(s, `2027-01-${10 + i}`)!; seen.push(w.id); s = markSent(s, w.id, `2027-01-${10 + i}`); }
-  assert.deepEqual(seen, WEEKLY.map((w) => w.id)); assert.equal(pick(s, "2027-02-01")!.id, WEEKLY[0].id);
-  const mine = { ...WEEKLY[0], id: "m-1", made: true };
+  for (let i = 0; i < FEED.length; i++) { const w = pick(s, `2027-01-${10 + i}`)!; seen.push(w.id); s = markSent(s, w.id, `2027-01-${10 + i}`); }
+  assert.deepEqual(seen, FEED.map((w) => w.id)); assert.equal(pick(s, "2027-02-01")!.id, FEED[0].id);
+  const mine = { ...FEED[0], id: "m-1", made: true };
   assert.equal(pick({ ...s, made: [mine] }, "2027-02-01")!.id, "m-1");
   assert.equal(pick({ ...s, made: [mine], next: "hot" }, "2027-02-01")!.id, "hot");
   assert.equal(markSent({ ...s, next: "hot" }, "hot", "2027-02-01").next, undefined);
@@ -29,10 +30,16 @@ test("the feed: each email once before any repeats, a new one first, a pinned on
   assert.equal(pick({ ...EMPTY, gone: WEEKLY.map((w) => w.id) }, "2027-02-01"), undefined);
   assert.equal(pick(markSent(EMPTY, "lost", "2027-02-07"), "2027-02-07")!.id, "lost"); // a second run that day carries on with the same one
 });
-test("the feed's dates are Sundays in India, and Sunday evening moves to the next", () => {
-  assert.deepEqual(sundays(2, new Date("2026-12-22T13:00:00Z")), ["2026-12-27", "2027-01-03"]);
-  assert.equal(sundays(1, new Date("2026-12-27T11:59:00Z"))[0], "2026-12-27");
-  assert.equal(sundays(1, new Date("2026-12-27T12:00:00Z"))[0], "2027-01-03");
+test("the feed's dates are Sundays and Wednesdays in India, and that evening moves to the next", () => {
+  assert.deepEqual(sendDays(3, new Date("2026-12-31T16:00:00Z")), ["2027-01-03", "2027-01-06", "2027-01-10"]);
+  assert.equal(sendDays(1, new Date("2026-12-27T11:59:00Z"))[0], "2026-12-27");
+  assert.equal(sendDays(1, new Date("2026-12-27T12:00:00Z"))[0], "2026-12-30");
+});
+test("an email with its own day never waits in the queue, is found on that day, and is gone after it or when deleted", () => {
+  const ny = WEEKLY.find((w) => w.on === "2027-01-01")!;
+  assert.ok(!queue(EMPTY).some((w) => w.on)); assert.equal(dated(EMPTY, "2027-01-01")[0].id, ny.id); assert.equal(pick(EMPTY, "2027-01-01", ny.id)!.id, ny.id);
+  assert.equal(dated(EMPTY, "2027-01-02").length, 0); assert.equal(dated({ ...EMPTY, gone: [ny.id] }, "2027-01-01").length, 0);
+  const m = cleanMail({ subject: "New", line: "One", cta: "Go", path: "/", head: "A\nB" }, ny.id, ny) as typeof ny; assert.deepEqual([m.on, m.poster!.head, m.poster!.list], [ny.on, "A\nB", ny.poster!.list]);
 });
 test("an admin's own email is checked: only our pictures, plain colours and links to Rewind", () => {
   const ok = { subject: "Hi", line: "One line", cta: "Go", path: "/upload", pic: "r2/notify/0a1b2c3d-0000-4000-8000-000000000000.jpg", bg: "#FFFFFF", ink: "#111111", btn: "#111111", btnInk: "#FFFFFF" };
@@ -44,7 +51,7 @@ test("an admin's own email is checked: only our pictures, plain colours and link
 test("editing keeps an email's place, its poster when that didn't change, and takes over a ready-made one", () => {
   const old = WEEKLY[1], b = { subject: "New subject", line: "One\nTwo", cta: "Go", path: "/" };
   const m = cleanMail(b, old.id, old) as typeof old; assert.deepEqual([m.id, m.poster, m.lines], [old.id, old.poster, ["One", "Two"]]);
-  let s = keep(EMPTY, m); assert.equal(allMails(s).length, WEEKLY.length); assert.equal(allMails(s)[1].subject, "New subject"); assert.equal(pick(s, "2027-01-03")!.id, WEEKLY[0].id);
+  let s = keep(EMPTY, m); assert.equal(allMails(s).length, WEEKLY.length); assert.equal(allMails(s)[1].subject, "New subject"); assert.equal(pick(s, "2027-01-03")!.id, old.id);
   s = keep(s, { ...m, subject: "Again" }); assert.equal(s.made.length, 1); assert.equal(allMails(s)[1].subject, "Again");
   assert.equal(typeof cleanMail(b, "m-1"), "string"); // a new one can't come without a picture
 });
@@ -72,6 +79,11 @@ test("the daily run goes once, and not before 5.30pm in India", async () => {
   await daily(f.db, call, at(11, 55)); assert.equal(n, 0);
   await daily(f.db, call, at(12)); await daily(f.db, call, at(12, 5)); assert.equal(n, 1);
   assert.equal(f.last().ok, true);
+});
+test("the morning run has its own hour and its own record", async () => {
+  const f = fake(); let n = 0; const call = async () => { n++; return reply({ push: { students: 0 }, email: { sent: 540 } })(); };
+  for (const h of [2, 3, 4, 12]) await daily(f.db, call, at(h), async () => {}, true);
+  assert.equal(n, 1); assert.equal(f.last().ok, true);
 });
 test("a blocked or failed run is tried again, tells Ritesh once, and stops at six", async () => {
   for (const call of [reply("<html>Just a moment</html>", 403), reply({ push: { error: "x" } }), reply({ push: { students: 9, reached: 0 } })]) {

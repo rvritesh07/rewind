@@ -3,9 +3,9 @@ import { d1All, d1Batch } from "./d1";
 import { macOf } from "./auth";
 import { PLANS, type PlanId } from "./site";
 import { same } from "./plusSign";
-import { plusEnd } from "./plusRule";
-import { mailUser } from "./mail";
-import { plusEnded, plusEnding, plusOn, plusRefund } from "./emailTemplates";
+import { plusEnd, plusMail, type PlusRow } from "./plusRule";
+import { mailUser, once } from "./mail";
+import { plusBack, plusEnded, plusEnding, plusFailed, plusLastDay, plusMore, plusOn, plusRefund } from "./emailTemplates";
 export { hmacHex, same } from "./plusSign";
 
 // Rewind Plus: a one-time payment through Razorpay switches off the daily limits until a date. Every payment is kept
@@ -80,7 +80,10 @@ export async function grantPlus(p: { uid: string; plan: PlanId; payId: string; o
   const [ins] = await withPlus(() => d1Batch([{ sql: "INSERT INTO plus_pay (pay_id, order_id, user_id, plan, amount, test) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING pay_id", params: [p.payId, p.orderId, p.uid, p.plan, p.amount, mode()] }]));
   const until = await recompute(p.uid);
   // the receipt, once per payment (the browser and the webhook both report it; only the first one inserts)
-  if (ins.length) await mailUser(p.uid, (name) => plusOn({ name, plan: planOf(p.plan)!.name, amount: Math.round(p.amount / 100), until, payId: p.payId }));
+  if (ins.length) {
+    const before = await d1All("SELECT 1 FROM plus_pay WHERE user_id = ? AND test = ? AND pay_id <> ? LIMIT 1", [p.uid, mode(), p.payId]).catch(() => []);
+    await mailUser(p.uid, (name) => (before.length ? plusMore : plusOn)({ name, plan: planOf(p.plan)!.name, amount: Math.round(p.amount / 100), until, payId: p.payId }));
+  }
   return until;
 }
 
@@ -125,12 +128,34 @@ export async function plusFromCookie(req: Request, uid: string): Promise<boolean
   try { return same(m[3], await macOf(`plus:${m[1]}.${m[2]}`)); } catch { return false; }
 }
 
-/** Once a day (GitHub Actions → /api/cron/plus-mail): "3 days left" and "your Plus has ended", once each per end date. */
+/** Once a day (lib/digest runDigest): 3 days left, the last day, ended, and one hello a week later (lib/plusRule). An
+ *  email that couldn't go out isn't marked, so the next run tries it again. */
 export async function plusReminders() {
-  const now = Date.now(), iso = (ms: number) => new Date(ms).toISOString();
-  const soon = await withPlus(() => d1All<{ user_id: string; until: string; plan: string | null }>("SELECT user_id, until, plan FROM plus WHERE COALESCE(test, 1) = ? AND until > ? AND until <= ? AND COALESCE(warned, '') <> until", [mode(), iso(now + 2 * 86400_000), iso(now + 3 * 86400_000)]));
-  for (const p of soon) { await mailUser(p.user_id, (name) => plusEnding({ name, plan: planOf(p.plan)?.name || "Plus", until: Date.parse(p.until) })); await d1Batch([{ sql: "UPDATE plus SET warned = until WHERE user_id = ?", params: [p.user_id] }]); }
-  const over = await withPlus(() => d1All<{ user_id: string; until: string }>("SELECT user_id, until FROM plus WHERE COALESCE(test, 1) = ? AND until <= ? AND until > ? AND COALESCE(ended_mail, '') <> until", [mode(), iso(now), iso(now - 2 * 86400_000)]));
-  for (const p of over) { await mailUser(p.user_id, (name) => plusEnded({ name })); await d1Batch([{ sql: "UPDATE plus SET ended_mail = until WHERE user_id = ?", params: [p.user_id] }]); }
-  return { ending: soon.length, ended: over.length };
+  const now = Date.now(), iso = (d: number) => new Date(now + d * 86400_000).toISOString(), out: Record<string, number> = {};
+  const rows = await withPlus(() => d1All<PlusRow & { user_id: string; plan: string | null }>("SELECT user_id, until, plan, warned, ended_mail FROM plus WHERE COALESCE(test, 1) = ? AND until > ? AND until <= ?", [mode(), iso(-10), iso(3)]));
+  for (const p of rows) {
+    const due = plusMail(p, now), until = Date.parse(p.until); if (!due) continue;
+    const r = await mailUser(p.user_id, (name) => due === "ending" ? plusEnding({ name, plan: planOf(p.plan)?.name || "Plus", until, left: Math.ceil((until - now) / 86400_000) }) : due === "last" ? plusLastDay({ name, until }) : due === "ended" ? plusEnded({ name }) : plusBack({ name }));
+    if (r.startsWith("failed") || r === "mail-not-set-up") { out[r] = (out[r] || 0) + 1; continue; }
+    out[due] = (out[due] || 0) + 1;
+    await d1Batch([{ sql: `UPDATE plus SET ${due === "ending" || due === "last" ? "warned" : "ended_mail"} = ? WHERE user_id = ?`, params: [due === "last" || due === "back" ? `${p.until}|${due}` : p.until, p.user_id] }]);
+  }
+  return out;
+}
+
+/** Once a day: whoever tried to pay in the last day or so and didn't get through (Razorpay calls such an order
+ *  "attempted"), once per order, unless they have Plus by now. Asked for daily, not sent the moment it fails: most
+ *  people try again within a minute. */
+export async function plusFailures() {
+  if (!rzpReady() || rzpTest()) return 0;
+  const now = Math.floor(Date.now() / 1000);
+  const { items } = await rzp<{ items: { id: string; status: string; amount: number; notes?: { user?: string; plan?: string } }[] }>(`/orders?from=${now - 26 * 3600}&to=${now - 1800}&count=100`);
+  const byUser = new Map(items.filter((o) => o.status === "attempted" && o.notes?.user && planOf(o.notes.plan)).map((o) => [o.notes!.user!, o]));
+  let n = 0;
+  for (const [uid, o] of byUser) {
+    if (await isPlus(uid)) continue;
+    if (!(await once(`payfail-${o.id}`, uid))) continue;
+    await mailUser(uid, (name) => plusFailed({ name, plan: planOf(o.notes!.plan)!.name, amount: Math.round(o.amount / 100) })); n++;
+  }
+  return n;
 }

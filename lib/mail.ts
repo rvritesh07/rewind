@@ -48,7 +48,7 @@ export async function optedOut(email: string) {
 }
 
 // Returns what happened, so a caller that cares (the weekly digest's test run) can say why nothing arrived.
-// bulk (the weekly email): never falls back to Brevo, whose small daily allowance is kept for sign-in codes.
+// bulk (the two weekly emails, festivals): comes from marketing@, and never falls back to Brevo, whose small daily allowance is kept for sign-in codes.
 export async function sendEmail(to: string, e: Email, bulk = false): Promise<"sent" | "opted-out" | "suppressed"> {
   if (!mailOn()) throw new Error("Email isn't set up.");
   if (e.kind === "update" && (await optedOut(to))) return "opted-out"; // they asked not to get these
@@ -61,7 +61,7 @@ export async function sendEmail(to: string, e: Email, bulk = false): Promise<"se
   if (e.code) headers["OTP-Token"] = `"${e.code.value}"; origin="${SITE.url.replace(/\/$/, "")}"`;
   const cf = cfMail();
   if (cf) {
-    try { await cf.send({ to, from: { email: process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return "sent"; }
+    try { await cf.send({ to, from: { email: bulk ? SITE.marketing : process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return "sent"; }
     catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "E_RECIPIENT_SUPPRESSED") return "suppressed"; // this address bounced or marked us as spam: don't push it through another door
@@ -96,3 +96,6 @@ export async function sendCode(to: string, kind: "signup" | "magic" | "recovery"
   if (!mailOn()) throw new Error("Email sign-in isn't available right now — please continue with Google.");
   await sendEmail(to, codeEmail({ kind, code, hi: lang === "hi" }));
 }
+
+/** True the first time this student is about to get `what` (kept in the send log), false after that. */
+export const once = async (what: string, uid: string) => (await d1All("INSERT INTO announcement_log (announcement_id, user_id) SELECT ?, id FROM users WHERE id = ? ON CONFLICT DO NOTHING RETURNING user_id", [what, uid])).length > 0;

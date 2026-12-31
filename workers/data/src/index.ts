@@ -152,8 +152,8 @@ export default {
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
     // the site check, every 10 minutes (src/sitecheck.ts)
     if (env.SYNC_KEY && new Date().getUTCMinutes() % 10 < 5) ctx.waitUntil(siteCheck(raw, env.SYNC_KEY).catch((e) => console.error("site check", (e as Error).message)));
-    // Rewind's own daily notification, and Sunday's email (src/daily.ts)
-    if (env.SYNC_KEY) ctx.waitUntil(daily(env.DB, () => env.SITE.fetch(`${env.SITE_URL}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY! } })).catch((e) => console.error("daily", (e as Error).message)));
+    // Rewind's own daily notification and emails, and the morning's dated email (src/daily.ts)
+    if (env.SYNC_KEY) for (const morning of [false, true]) ctx.waitUntil(daily(env.DB, () => env.SITE.fetch(`${env.SITE_URL}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY!, "content-type": "application/json" }, body: JSON.stringify({ occasion: morning }) }), undefined, undefined, morning).catch((e) => console.error("daily", (e as Error).message)));
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     // Instagram posts whose time has come (src/social.ts)
     ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));

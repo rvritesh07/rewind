@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { checkPassword, claimsOf, pwMark, verify, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, useLink, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
 import { mailOn, mailUser, sendCode } from "@/lib/mail";
-import { welcome } from "@/lib/emailTemplates";
+import { passwordChanged, welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
 import { ipOf, turnstileOn, verifyTurnstile } from "@/lib/human";
 import { publicError } from "@/lib/publicError";
@@ -131,7 +131,7 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
       case "update": { // new password (after a reset link) or a new display name
         const c = await claimsOf(req); if (!c) return fail("Please sign in again.", 401);
         if (await tooMany([`up:u:${c.sub}`], 10)) return fail(SLOW, 429);
-        if (b.password !== undefined) { if (String(b.password).length < 8) return fail("Password should be at least 8 characters"); await d1Run("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(String(b.password)), c.sub]); }
+        if (b.password !== undefined) { if (String(b.password).length < 8) return fail("Password should be at least 8 characters"); await d1Run("UPDATE users SET password_hash = ? WHERE id = ?", [await hashPassword(String(b.password)), c.sub]); const id = c.sub; after(() => mailUser(id, (name) => passwordChanged({ name, at: Date.now() }))); }
         if (b.name !== undefined) await d1Run("UPDATE users SET full_name = ? WHERE id = ?", [String(b.name).trim().slice(0, 80) || null, c.sub]);
         const u = await findById(c.sub); return u ? ok(u) : fail("Please sign in again.", 401);
       }

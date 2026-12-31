@@ -8,6 +8,9 @@ export const SITE = {
   email: "hello@rewindpyq.com",
   support: "support@rewindpyq.com",
   removals: "removals@rewindpyq.com",
+  // what the two weekly emails and the festival ones come from (lib/digest); a reply goes to support@
+  marketing: "marketing@rewindpyq.com",
+  instagram: "https://www.instagram.com/rewindpyq",
   // who runs Rewind (shown on Contact)
   owner: "Ritesh Kumar",
 };

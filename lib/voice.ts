@@ -35,11 +35,32 @@ export const DAILY: { title: string; body: string }[] = [
  *  one line and one button. Each has its own look, so two weeks never feel like the same template; no poster is a plain
  *  message instead. `made`: written by an admin, so the student's name isn't put in front of its line. `alt` carries the joke for inboxes that hide pictures. Nothing here may depend on a student's courses
  *  or on what was uploaded: it has to be true for everyone. */
-export type Poster = { src: string; bg: string; ink: string; btn: string; btnInk: string; alt: string };
+// head: the joke as real words under a drawing (lines split by a newline); list: a small ticked list under it, its heading first
+export type Poster = { src: string; bg: string; ink: string; btn: string; btnInk: string; alt: string; head?: string; list?: string[] };
 /** The words and style a poster was drawn from, kept so it can be edited (components/admin/posterDraw). */
 export type Draw = { style: string; big: string; small: string };
-export type Weekly = { id: string; made?: boolean; draw?: Draw; subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
+/** on: goes out by itself that morning (YYYY-MM-DD), to everyone, instead of waiting in the queue. */
+export type Weekly = { id: string; on?: string; made?: boolean; draw?: Draw; subject: string; preheader: string; lines: string[]; cta: string; path: string; poster: Poster | null };
+const INK = "#16181D", drawn = (art: string, bg: string, head: string, alt: string, list?: string[]): Poster => ({ src: `/email/d/${art}.gif`, bg, ink: INK, btn: INK, btnInk: "#FFFFFF", alt, head, ...(list ? { list } : {}) });
 export const WEEKLY: Weekly[] = [
+  { id: "newyear-2027", on: "2027-01-01", subject: "Naya saal, purane papers 🎉", preheader: "Everyone's selling you a new you today. We just have old papers.", lines: ["happy New Year! May your pen never stop, may your guesses be right, and may the one chapter you skipped stay out of the paper.", "Everyone will hand you a long list today. Ours fits on a sticky note."], cta: "Open the first paper of 2027", path: "/papers",
+    poster: drawn("w-party", "#FFC93C", "Naya saal.\nPurane papers.", "2027! A question paper in a party hat, blowing a party horn.", ["Resolutions for 2027", "Open one old paper", "That's it. That's the list."]) },
+  { id: "network", subject: "Network gaya? Papers nahi gaye 📶", preheader: "Save one, and it opens without internet.", lines: ["save a paper once and it opens on the train, in the hostel basement, and in that one corner of the classroom."], cta: "Save one for later", path: "/papers",
+    poster: drawn("w-signal", "#BFE0FA", "Network gaya?\nPapers nahi gaye.", "Someone chasing the internet signal with a butterfly net.") },
+  { id: "revi", subject: "Question 5 is being rude 🤖", preheader: "Revi speaks its language.", lines: ["open any paper and ask Revi. It explains one step at a time, and it has never once sighed at anyone."], cta: "Ask Revi", path: "/papers",
+    poster: drawn("w-robot", "#C9EBD3", "Samajh nahi aaya?\nRobot se poochh lo.", "A robot lifts its box off: there's a student inside.") },
+  { id: "ghost", subject: "Boo. It's question 12 👻", preheader: "Every batch skips it. It keeps coming back.", lines: ["every batch skips it, and every few years it floats back into the exam hall. Best to meet it in daylight."], cta: "Meet the ghosts", path: "/papers",
+    poster: drawn("w-ghost", "#F6C9B8", "The ghost of\nquestion 12.", "The ghost of an exam page, floating.") },
+  { id: "drawer", subject: "Check your bottom drawer", preheader: "There's an old question paper in it. We both know.", lines: ["that old question paper under your files? Some junior is searching for it right now. One photo and it's theirs."], cta: "Send it flying", path: "/upload",
+    poster: drawn("w-plane", "#FFE07A", "Your old paper is\nsomeone's miracle.", "A paper plane pulling at its string, ready to fly.") },
+  { id: "dog", subject: "The dog ate the homework 🐶", preheader: "He left the question papers. Good boy.", lines: ["he left the question papers, though. All 30,000 of them. Good boy."], cta: "Pet the dog, open a paper", path: "/papers",
+    poster: drawn("w-dog", "#F7D9A8", "Homework? Gone.\nPapers? All here.", "A very pleased dog, chewing a page.") },
+  { id: "eleven", subject: "11:47 pm, exam tomorrow", preheader: "Breathe. One paper, then sleep.", lines: ["if that's ever you: breathe. One old paper, just read the questions, then sleep. Sleep is also syllabus."], cta: "Just one, then bed", path: "/papers",
+    poster: drawn("w-night", "#B9D3EE", "Breathe.\nOne paper, then sleep.", "A student at a desk at midnight, books on both sides.") },
+  { id: "aim", subject: "Don't study everything 🎯", preheader: "Study what they actually ask.", lines: ["the syllabus is the whole wall. Old papers show you where the bullseye is."], cta: "Take aim", path: "/papers",
+    poster: drawn("w-target", "#FFB59E", "Don't study everything.\nStudy what they ask.", "An arrow in the middle of a target.") },
+  { id: "ask", subject: "Can't find your paper? Tell us 🧲", preheader: "We go looking, and write back either way.", lines: ["tell us the board, subject and year. We go looking, and we write back either way."], cta: "Ask for a paper", path: "/request",
+    poster: drawn("w-magnet", "#CDEBC2", "Missing a paper?\nWe'll pull it out.", "A magnet pulling question papers in.") },
   { id: "kal", subject: "\"Kal se pakka\" 🤞", preheader: "We checked your calendar. It's all kal.", lines: ["we checked the calendar. Kal is fully booked. Aaj is free."], cta: "Aaj wala paper kholo", path: "/papers",
     poster: { src: "/email/w/kal.jpg", bg: "#FFF9EC", ink: "#16181D", btn: "#16181D", btnInk: "#FFFFFF", alt: "“Kal se pakka.” A calendar where every day says kal, except one: aaj." } },
   { id: "film", subject: "It came in 2019. It's coming back 🎬", preheader: "Question 7. In exam halls soon.", lines: ["don't meet it for the first time in the exam hall."], cta: "Watch the trailer", path: "/papers",

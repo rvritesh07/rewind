@@ -38,3 +38,12 @@
 @media (max-width: 640px) { .em-box { width: 100vw; height: 100dvh; border-radius: 0 } .em-grid { gap: 3px; border-radius: 14px } }
 @media (min-width: 900px) { .em-box:has(.em-make.form) { width: min(1000px, 94vw) } .em-make.form { display: grid; grid-template: auto 1fr / 1fr 1fr } .em-make.form .em-top { grid-column: 1 / -1 } .em-make.form .em-frame { height: 100% } .em-form { border-top: 0; border-left: 1px solid var(--line) } }
 @media (prefers-reduced-motion: reduce) { .em-box[open] { animation: none } .em-tile img { transition: none } }
+
+/* a drawn email: its doodle, with the headline in words under it */
+.em-drawn { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 4% }
+.em-drawn img, .em-tile .em-drawn img { position: static; height: auto; object-fit: contain }
+.em-drawn b { padding: 0 8% 12%; font: 800 clamp(13px, 2.4vw, 22px)/1.1 var(--f-body); letter-spacing: -.03em; white-space: pre-line; text-align: center }
+.em > .em-grid > .em-tile:first-child .em-drawn b { font-size: clamp(22px, 5vw, 44px) }
+.em-dated { display: grid; gap: 8px; margin: 0 0 14px }
+.em-dated > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-2); font: 500 13.5px/1.45 var(--f-body); text-align: left; cursor: pointer }
+.em-dated .em-tile { flex: none; width: 74px; border-radius: 10px } .em-dated .em-drawn b { display: none } .em-dated b:not(.em-drawn b) { display: block; color: var(--ink); font-size: 15px }

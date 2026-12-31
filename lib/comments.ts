@@ -2,6 +2,8 @@ import "server-only";
 import { d1All, d1Batch, d1One, d1Run, syncKey, uuid } from "./d1";
 import { dataFetch } from "./dataFetch";
 import { shownName, type Comment } from "./commentRule";
+import { mailUser } from "./mail";
+import { commentReply } from "./emailTemplates";
 
 // Comments under Rewind's articles. status: on (everyone sees it), held (only its writer and the admin, until it's checked),
 // gone (removed; its text is wiped). One level of replies.
@@ -19,13 +21,26 @@ export async function commentsOf(slug: string, me?: string | null): Promise<Comm
 }
 export async function addComment(c: { slug: string; uid: string; parent: string | null; body: string; on: boolean }) {
   await d1Batch([{ sql: COMMENTS_TABLE }, { sql: INDEX }]);
-  let parent: string | null = null;
-  if (c.parent) { const p = await d1One<{ id: string; parent: string | null }>("SELECT id, parent FROM post_comments WHERE id = ? AND slug = ? AND status = 'on'", [c.parent, c.slug]); if (!p) return false; parent = p.parent || p.id; } // a reply to a reply joins the same thread
-  await d1Run("INSERT INTO post_comments (id, slug, user_id, parent, body, status) VALUES (?, ?, ?, ?, ?, ?)", [uuid(), c.slug, c.uid, parent, c.body, c.on ? "on" : "held"]); return true;
+  let parent: string | null = null, to = ""; const id = uuid();
+  if (c.parent) { const p = await d1One<{ id: string; parent: string | null; user_id: string }>("SELECT id, parent, user_id FROM post_comments WHERE id = ? AND slug = ? AND status = 'on'", [c.parent, c.slug]); if (!p) return false; parent = p.parent || p.id; to = p.user_id; } // a reply to a reply joins the same thread
+  await d1Run("INSERT INTO post_comments (id, slug, user_id, parent, body, status) VALUES (?, ?, ?, ?, ?, ?)", [id, c.slug, c.uid, parent, c.body, c.on ? "on" : "held"]);
+  if (to && c.on) await mailReply(id, to); return true;
 }
 /** Takes a comment (and the replies under it) down. `uid`: only if it's theirs. */
 export const dropComment = (id: string, uid?: string) => d1Run(`UPDATE post_comments SET status = 'gone', body = '' WHERE (id = ?1 OR parent = ?1)${uid ? " AND EXISTS (SELECT 1 FROM post_comments WHERE id = ?1 AND user_id = ?2)" : ""}`, uid ? [id, uid] : [id]);
-export const passComment = (id: string) => d1Run("UPDATE post_comments SET status = 'on' WHERE id = ? AND status = 'held'", [id]);
+/** Lets a held comment through; if it's a reply, whoever began that thread hears about it now. */
+export async function passComment(id: string) {
+  const r = await d1One<{ parent: string | null }>("UPDATE post_comments SET status = 'on' WHERE id = ? AND status = 'held' RETURNING parent", [id]);
+  if (r?.parent) await mailReply(id);
+}
+/** "Someone wrote back", to `to` (or the person who began the thread). Never for a reply to yourself. */
+async function mailReply(id: string, to?: string) {
+  try {
+    const r = await d1One<Row>(`${SELECT} WHERE c.id = ? AND c.status = 'on'`, [id]); if (!r) return;
+    const uid = to || (await d1One<{ user_id: string }>("SELECT user_id FROM post_comments WHERE id = ? AND status = 'on'", [r.parent]))?.user_id;
+    if (uid && uid !== r.user_id) await mailUser(uid, (name) => commentReply({ name, who: show(r).name, body: r.body, post: r.title, slug: r.slug }));
+  } catch (e) { console.error("reply mail", (e as Error).message); }
+}
 /** For Admin → Blog: the ones waiting first, then the latest. */
 export async function adminComments() {
   await d1Batch([{ sql: COMMENTS_TABLE }, { sql: INDEX }]);

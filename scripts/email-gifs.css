@@ -1,0 +1,20 @@
+/* How the emails' own drawings move (lib/mailScenes.ts; only used while making the GIFs). */
+.dd-party .n1 .k, .dd-party .n2 .k, .dd-party .n3 .k, .dd-party .n4 .k { stroke: var(--dd-y); stroke-width: 17; paint-order: stroke; filter: drop-shadow(0 0 0 #16181D) }
+.dd-party .n1, .dd-party .n2, .dd-party .n3, .dd-party .n4 { filter: drop-shadow(3px 0 0 #16181D) drop-shadow(-3px 0 0 #16181D) drop-shadow(0 3px 0 #16181D) drop-shadow(0 -3px 0 #16181D); animation: pa-num 2.88s steps(6) infinite }
+.dd-party .n2 { animation-delay: -.72s } .dd-party .n3 { animation-delay: -1.44s } .dd-party .n4 { animation-delay: -2.16s }
+@keyframes pa-num { 0%, 40%, 100% { transform: none } 12% { transform: translateY(-13px) rotate(-2deg) } 24% { transform: translateY(3px) } }
+.dd-party .n1 { transform-origin: 118px 126px } .dd-party .n2 { transform-origin: 186px 126px } .dd-party .n3 { transform-origin: 406px 126px } .dd-party .n4 { transform-origin: 482px 126px }
+.dd-party .man { transform-origin: 300px 280px; animation: pa-man 1.44s steps(4) infinite } @keyframes pa-man { 0%, 100% { transform: rotate(-2.5deg) } 25% { transform: translateY(-7px) } 50% { transform: rotate(2.5deg) } 75% { transform: translateY(-7px) } }
+.dd-party .hat { transform-origin: 300px 136px; animation: pa-hat 1.44s steps(4) infinite } @keyframes pa-hat { 0%, 100% { transform: rotate(4deg) } 50% { transform: rotate(-4deg) } }
+.dd-party .roll { transform-origin: 304px 190px; animation: pa-roll 1.44s steps(4) infinite } @keyframes pa-roll { 0%, 100% { transform: scaleX(.35) } 30%, 62% { transform: none } }
+.dd-party .armL { transform-origin: 256px 184px; animation: pa-arm .72s steps(3) infinite alternate } @keyframes pa-arm { from { transform: rotate(-14deg) } to { transform: rotate(16deg) } }
+.dd-party .c1, .dd-party .c2 { animation: pa-fall 5.76s linear infinite } .dd-party .c2 { animation-delay: -2.88s } .dd-party .blink { transform-origin: 300px 170px; animation: dd-blink 2.88s step-end infinite }
+@keyframes pa-fall { from { transform: translateY(-130px) } to { transform: translateY(330px) } }
+.dd-tear .d3 { transform-origin: 54px 176px; animation: te-d3 4.8s steps(4) infinite } .dd-tear .d2 { transform-origin: 54px 176px; animation: te-d2 4.8s steps(4) infinite } .dd-tear .blink { transform-origin: 100px 50px; animation: dd-blink 2.4s step-end infinite }
+@keyframes te-d3 { 0%, 24% { transform: none; opacity: 1 } 34% { transform: translate(20px, 14px) rotate(14deg); opacity: 1 } 44% { transform: translate(64px, 70px) rotate(46deg); opacity: 1 } 46%, 94% { transform: translate(64px, 70px); opacity: 0 } 96%, 100% { transform: none; opacity: 1 } }
+@keyframes te-d2 { 0%, 56% { transform: none; opacity: 1 } 66% { transform: translate(-14px, 14px) rotate(-10deg); opacity: 1 } 76% { transform: translate(-44px, 74px) rotate(-34deg); opacity: 1 } 78%, 94% { transform: translate(-44px, 74px); opacity: 0 } 96%, 100% { transform: none; opacity: 1 } }
+.dd-coin { overflow: hidden } .dd-coin .road { animation: seek-road 1.92s steps(12) infinite } .dd-coin .bob { transform-origin: 100px 140px; animation: co-bob .48s steps(3) infinite alternate } @keyframes co-bob { from { transform: rotate(3deg) } to { transform: translateY(-7px) rotate(7deg) } }
+.dd-coin .legA, .dd-coin .legB { transform-origin: 100px 138px; animation: co-leg .48s steps(3) infinite alternate } .dd-coin .legB { animation-direction: alternate-reverse } @keyframes co-leg { from { transform: rotate(34deg) } to { transform: rotate(-34deg) } }
+.dd-coin .armA { transform-origin: 52px 100px; animation: pa-arm .48s steps(3) infinite alternate } .dd-coin .armB { transform-origin: 150px 96px; animation: pa-arm .48s steps(3) infinite alternate-reverse } .dd-coin .wind { animation: fly-gust .96s steps(4) infinite }
+.dd-card .shake { transform-origin: 100px 180px; animation: ca-shake 2.88s steps(3) infinite } .dd-card .ouch { animation: pen-ouch 2.88s step-end infinite }
+@keyframes ca-shake { 0%, 30%, 70%, 100% { transform: none } 36% { transform: rotate(-7deg) } 42% { transform: rotate(6deg) } 48% { transform: rotate(-5deg) } 54% { transform: rotate(4deg) } 60% { transform: rotate(-2deg) } }
