@@ -14,6 +14,8 @@ const headTag = (e: Email, css = "") => `<!doctype html><html lang="en"><head><m
 ${FONT}${css ? `\n<style>${css}</style>` : ""}</head>`;
 const preview = (e: Email) => `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(e.preheader)}${"&#847;&zwnj;&nbsp;".repeat(30)}</div>`;
 
+/** Our icon and name, on top of every email. `ink`: the page's own text colour, for the ones on a coloured page (there the yellow icon gets an ink edge, or it would melt into a yellow one). */
+const logo = (base: string, ink?: string) => `<a href="${SITE.url}" style="text-decoration:none"><img src="${base}/icons/icon-192.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:9px;border:${ink === C.ink ? `2px solid ${ink}` : 0}"> <span style="vertical-align:middle;font:800 19px ${SANS};color:${ink || C.ink};letter-spacing:-.6px">rewind<span style="color:${ink ? "inherit" : "#F2685B"}">.</span></span></a>`;
 // a small yellow circle with an ink tick (a plain character, so every inbox shows it)
 const dot = (t: string, on = true, size = 20) => `<span style="display:inline-block;width:${size}px;height:${size}px;border-radius:50%;background:${on ? C.sun : "#ECE9E1"};color:${on ? C.ink : C.ink3};font:700 ${Math.round(size * .58)}px/${size}px ${SANS};text-align:center">${t}</span>`;
 export type Row = [label: string, value: string];
@@ -78,7 +80,8 @@ function renderPoster(e: Email, base: string, unsub: string): string {
 ${preview(e)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${p.bg}" style="background:${p.bg}"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td${p.head ? ` style="padding:18px 0 0"` : ""}><a href="${to}" style="text-decoration:none"><img src="${esc(base + p.src)}" width="600" alt="${esc(p.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:700 24px/1.4 ${SANS};color:${p.ink}"></a></td></tr>${words}
+<tr><td align="center" style="padding:24px 16px ${p.head ? 6 : 18}px">${logo(base, p.ink)}</td></tr>
+<tr><td><a href="${to}" style="text-decoration:none"><img src="${esc(base + p.src)}" width="600" alt="${esc(p.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;font:700 24px/1.4 ${SANS};color:${p.ink}"></a></td></tr>${words}
 <tr><td align="center" style="padding:${p.head ? 18 : 26}px 28px 0;font:${p.head ? "500 17.5px/1.55" : "600 20px/1.45"} ${SANS};color:${p.ink}">${e.lines.map(esc).join(p.head ? "<br><br>" : "<br>")}</td></tr>${list}
 <tr><td align="center" style="padding:26px 28px 40px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="${p.btn}" style="background:${p.btn};border-radius:99px"><a href="${to}" style="display:inline-block;padding:17px 30px;text-align:center;font:700 17px ${SANS};color:${p.btnInk};text-decoration:none">${esc(e.cta!.label)}</a></td></tr></table></td></tr>
 <tr><td align="center" style="padding:0 28px 30px;font:12.5px/1.8 ${SANS};color:${p.ink}">${esc(e.why)}<br><a href="${SITE.url}" ${a}>${esc(SITE.name || "Rewind")}</a> &nbsp;·&nbsp; <a href="${SITE.instagram}" ${a}>Instagram</a> &nbsp;·&nbsp; <a href="${SITE.url}/contact" ${a}>Help</a> &nbsp;·&nbsp; <a href="${esc(unsub)}" ${a}>Unsubscribe</a></td></tr>
@@ -120,7 +123,7 @@ ${Array.from({ length: 7 }, (_, i) => { const t = e.week!.until - (6 - i) * DAY,
 ${preview(e)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.page}" style="background:${C.page}"><tr><td class="pg" align="center" style="padding:26px 12px 36px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td align="center" style="padding:0 4px 16px"><a href="${SITE.url}" style="text-decoration:none"><img src="${base}/icons/icon-192.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:9px;border:0"> <span style="vertical-align:middle;font:800 19px ${SANS};color:${C.ink};letter-spacing:-.6px">rewind<span style="color:#F2685B">.</span></span></a></td></tr>
+<tr><td align="center" style="padding:0 4px 16px">${logo(base)}</td></tr>
 ${art}
 <tr><td class="px" style="padding:36px 40px 40px;background:${C.card};border-radius:${art ? "0 0 26px 26px" : "26px"};text-align:left">
 ${status}<h1 class="h1" style="margin:0;font:800 36px/1.14 ${SANS};color:${C.ink};letter-spacing:-1.4px">${esc(t1)}${t2 ? ` <span style="background:${C.mark};border-radius:7px;padding:0 7px;-webkit-box-decoration-break:clone;box-decoration-break:clone">${esc(t2)}</span>` : ""}</h1>
