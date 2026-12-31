@@ -9,7 +9,10 @@
 .fbk-row { display: flex; gap: 8px; flex-wrap: wrap }
 .fbk-row button { flex: 1 1 0; min-width: 0; height: 44px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer; transition: border-color .15s, background .15s }
 .fbk-row button:hover, .fbk-row button[aria-pressed="true"] { border-color: var(--ink); background: var(--surface-2) }
-.fbk-row.thumbs button { font-size: 1.25rem }
+.fbk-got + .fbk-row > * { flex: 1 1 auto; padding: 0 10px }
+.fbk-row a { height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--ink); color: var(--surface); font-weight: 600; font-size: .92rem; text-decoration: none }
+.fbk-got { display: flex; align-items: center; gap: 12px; margin: -4px 20px 12px -6px } .fbk-got .dd { flex: none; margin: 0 } .fbk-got h3 { margin: 0 } .fbk-got p { margin: 4px 0 0; font-size: .9rem; line-height: 1.4; color: var(--ink-2) }
+.fbk-right { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .92rem; font-weight: 600 } .fbk-right span { flex: 1 } .fbk-right button { flex: none; width: 48px; height: 40px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 1.1rem; cursor: pointer } .fbk-right button:hover { border-color: var(--ink) }
 .fbk-row.chips button { flex: none; height: auto; min-height: 42px; padding: 8px 15px; font-size: .9rem; line-height: 1.25 }
 .fbk-row.chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface) }
 .fbk-stars { display: flex; justify-content: space-between; gap: 4px }

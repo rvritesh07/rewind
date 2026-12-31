@@ -9,7 +9,8 @@ import RewardGate from "./RewardGate";
 import { adDemo, demoGateOnce } from "@/lib/adDemo";
 import { authHeader } from "./feedbackSend";
 import { track } from "@/lib/track";
-import { say, toast } from "./StatusBox";
+import { hush, say, toast } from "./StatusBox";
+import { ensureHuman } from "./Turnstile";
 
 const Dl = <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>;
 const X = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>;
@@ -30,14 +31,19 @@ export async function mayDownload(paper: string): Promise<string | null> {
 
 export default function DownloadGate({ paper, file, lang }: { paper: string; file: boolean; lang: Lang }) {
   const [open, setOpen] = useState(false); const [why, setWhy] = useState<"limit" | "signin">("limit"); const box = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
   const start = async () => {
+    if (busy.current) return; busy.current = true;
+    say("Preparing download…", "डाउनलोड तैयार हो रहा है…");
     const t = await mayDownload(paper);
-    if (t) location.href = `/api/download/${paper}?t=${t}`;
-    else if (t === "") toast({ text: lang === "hi" ? "डाउनलोड शुरू नहीं हो पाया। फिर से कोशिश करें।" : "Couldn't start the download. Please try again.", kind: "warn" });
+    // the "not a robot" pass first, here: without it the link leaves for /verify, and the student is left there
+    if (t) { await ensureHuman(); location.href = `/api/download/${paper}?t=${t}`; dispatchEvent(new Event("rw:downloaded")); }
+    hush(); busy.current = false;
+    if (t === "") toast({ text: lang === "hi" ? "डाउनलोड शुरू नहीं हो पाया। फिर से कोशिश करें।" : "Couldn't start the download. Please try again.", kind: "warn" });
   };
   useEffect(() => {
     const u = new URL(location.href);
-    if (u.searchParams.get("gate") === "dl") { u.searchParams.delete("gate"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); say("Preparing download…", "डाउनलोड तैयार हो रहा है…", { ms: 1800 }); void start(); }
+    if (u.searchParams.get("gate") === "dl") { u.searchParams.delete("gate"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); void start(); }
     const show = () => { setWhy("limit"); setOpen(true); }; addEventListener("rw:dl-gate", show);
     const ask = () => { setWhy("signin"); setOpen(true); track("signin"); }; addEventListener("rw:dl-signin", ask);
     const tap = (e: MouseEvent) => {

@@ -6,6 +6,7 @@
 html[data-theme="dark"] .dd .y { fill: #D9A600 } /* light lines have to show on it */
 .dd .k, .dd .d { stroke: var(--ink); stroke-width: 4 } .dd .t { stroke: var(--ink); stroke-width: 2.6 }
 .dd .b1, .dd .b2, .dd-robot .armUp { visibility: hidden }
+.dd.still * { animation: none !important }
 @media (prefers-reduced-motion: no-preference) {
   .dd .b0, .dd .b1, .dd .b2 { animation: dd-take .48s step-end infinite } .dd .b1 { animation-delay: -.32s } .dd .b2 { animation-delay: -.16s }
   @keyframes dd-take { 0% { visibility: visible } 33.4%, 100% { visibility: hidden } }

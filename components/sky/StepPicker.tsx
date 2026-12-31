@@ -83,7 +83,7 @@ export default function StepPicker({ cats, lang, ex }: { cats: Category[]; lang:
           const k = CAT_KEY(c.id, c.name), soon = !ex[c.id];
           return (
             <button key={c.id} type="button" className="rw-card pk-tile" disabled={soon} onClick={() => pick("category", c.id)}>
-              <Scene d={ART[k]} size={104} later />
+              <Scene d={ART[k]} size={104} later still />
               <span className="pk-tt">{loc(lang, c.name, c.name_hi)}</span>
               <span className="pk-tp">{BLURB[k][hi ? 1 : 0]}</span>
               <span className="foot-row"><span>{soon ? (hi ? "जल्द आ रहा है" : "Coming soon") : ex[c.id]}</span>{!soon && ARROW}</span>

@@ -107,7 +107,7 @@ export default async function PaperPage(
   return (
     <main className="wrap rw-paper">
       <DownloadGate paper={p.id} file={!!url} lang={lang} />
-      <PaperFeedback paper={p.id} lang={lang} />
+      <PaperFeedback key={p.id} paper={p.id} lang={lang} share={share} next={older || newer ? { id: same(older || newer), year: (older || newer).year } : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([ld, crumbs]) }} />
       <div className="rw-phead"><div><h1>{loc(lang, p.subject, p.subject_hi)}</h1><p>{[shortOf(p) || bodyLabel(lang, p), loc(lang, p.program, p.program_hi), p.variant, p.year, p.language].filter((x, k, a) => x && a.indexOf(x) === k).join(" · ")}</p>
         {uploader && <p className="rw-upby">{lang === "hi" ? `${uploader} ने शेयर किया` : `Shared by ${uploader}`}</p>}</div>
