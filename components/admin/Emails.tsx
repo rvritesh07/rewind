@@ -11,7 +11,7 @@ import { IDEAS } from "./mailIdeas";
 import { putPicture } from "./shared";
 import "./emails.css";
 
-type Item = Weekly & { day: string; last: string | null; to: number };
+type Item = Weekly & { day: string; when?: string; last: string | null; to: number };
 type Feed = { list: Item[]; dated: Item[]; gone: Weekly[] };
 type Sent = { sent?: number; left?: number; outcomes?: Record<string, number>; error?: string };
 const date = (d: string, long = false) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: long ? "long" : undefined, day: "numeric", month: "short", timeZone: "UTC" });
@@ -19,6 +19,8 @@ const PLUS = <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke=
 const CROSS = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
 
 /** What the email looks like small: its poster, or its first bubbles when it is a plain message. */
+/** Its day, or why it hasn't one yet: its season, or it has been sent and rests. */
+const whenOf = (m: Item, long = false) => (m.day ? date(m.day, long) : m.when || (m.last ? `Sent ${date(m.last)}` : "Later"));
 const time = (m: Weekly) => (m.on ? "8:30 am" : "5:30 pm");
 const Thumb = ({ w }: { w: Weekly }) => w.poster?.head ? <span className="em-drawn" style={{ background: w.poster.bg, color: w.poster.ink }}><img src={w.poster.src} alt="" loading="lazy" /><b>{w.poster.head}</b></span> : w.poster ? <img src={w.poster.src} alt="" loading="lazy" style={{ background: w.poster.bg }} />
   : <span className="em-chat" aria-hidden="true">{w.lines.slice(0, 3).map((l, i) => <i key={i}>{l}</i>)}</span>;
@@ -64,8 +66,8 @@ export default function Emails() {
       {!feed ? <div className="em-grid" aria-busy="true">{Array.from({ length: 9 }, (_, k) => <span key={k} className="em-tile skl" />)}</div> : (
         <div className="em-grid">
           {queue.map((m, k) => (
-            <button key={m.id} type="button" className="em-tile" style={{ order: k ? k + 1 : 0 }} onClick={() => show(m.id)} aria-label={`${m.subject}, goes out ${date(m.day, true)}`}>
-              <Thumb w={m} /><span className="em-when">{k ? date(m.day) : `${date(m.day, true)}, 5:30 pm`}</span>
+            <button key={m.id} type="button" className="em-tile" style={{ order: k ? k + 1 : 0 }} onClick={() => show(m.id)} aria-label={`${m.subject}, ${whenOf(m, true)}`}>
+              <Thumb w={m} /><span className="em-when">{k ? whenOf(m) : `${date(m.day, true)}, 5:30 pm`}</span>
             </button>))}
           <button type="button" className="em-tile em-new" style={{ order: 1 }} onClick={() => show("new")}>{PLUS}<b>New email</b></button>
         </div>)}
@@ -78,7 +80,7 @@ export default function Emails() {
         {cur && edit && <Make key={cur.id} old={cur} used={[]} token={token} close={() => setEdit(false)} save={async (mail) => { setFeed(await call({ action: "edit", id: cur.id, mail })); setEdit(false); setNote({ ok: true, text: "Saved." }); }} />}
         {cur && !edit && <>
           <header className="em-top"><button type="button" className="em-x" aria-label="Close" disabled={busy === "send"} onClick={() => setOpen(null)}>{CROSS}</button>
-            <div><b>{cur.subject}</b><span>{date(cur.day, true)}, {time(cur)}{cur.last ? ` · last sent ${date(cur.last)}` : ""}</span></div>
+            <div><b>{cur.subject}</b><span>{whenOf(cur, true)}{cur.day ? `, ${time(cur)}` : ""}{cur.day && cur.when ? ` · ${cur.when}` : ""}{cur.auto ? " · written by Rewind" : ""}{cur.day && cur.last ? ` · last sent ${date(cur.last)}` : ""}</span></div>
             <button type="button" className="em-x" aria-label="Previous email" disabled={i < 1 || !!busy} onClick={() => show(list[i - 1].id)}>‹</button><button type="button" className="em-x" aria-label="Next email" disabled={i >= list.length - 1 || !!busy} onClick={() => show(list[i + 1].id)}>›</button></header>
           <Preview w={cur} />
           <footer className="em-acts">

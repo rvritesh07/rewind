@@ -18,3 +18,34 @@
 .dd-coin .armA { transform-origin: 52px 100px; animation: pa-arm .48s steps(3) infinite alternate } .dd-coin .armB { transform-origin: 150px 96px; animation: pa-arm .48s steps(3) infinite alternate-reverse } .dd-coin .wind { animation: fly-gust .96s steps(4) infinite }
 .dd-card .shake { transform-origin: 100px 180px; animation: ca-shake 2.88s steps(3) infinite } .dd-card .ouch { animation: pen-ouch 2.88s step-end infinite }
 @keyframes ca-shake { 0%, 30%, 70%, 100% { transform: none } 36% { transform: rotate(-7deg) } 42% { transform: rotate(6deg) } 48% { transform: rotate(-5deg) } 54% { transform: rotate(4deg) } 60% { transform: rotate(-2deg) } }
+
+/* lib/situations.ts: a few ways of moving, shared (each turns around its own middle or foot) */
+.sway, .rock, .hop, .bob, .float, .jit, .shiver, .squash, .breathe, .pop, .blink2, .wave, .step, .flick, .swing, .spinslow, .spinw, .drip, .squirt, .peek, .lift, .toss, .bat, .climb { transform-box: fill-box }
+[class*="dd-s-"] .blink { transform-box: fill-box; transform-origin: 50% 50%; animation: dd-blink 2.88s step-end infinite }
+.sway { transform-origin: 0% 100%; animation: s-sway 1.92s steps(6) infinite alternate } @keyframes s-sway { from { transform: rotate(-5deg) } to { transform: rotate(6deg) } }
+.rock { transform-origin: 50% 100%; animation: s-rock 1.44s steps(5) infinite alternate } @keyframes s-rock { from { transform: rotate(-3.5deg) } to { transform: rotate(3.5deg) } }
+.hop { animation: s-hop .96s steps(3) infinite } @keyframes s-hop { 0%, 100% { transform: none } 50% { transform: translateY(-11px) } }
+.bob { animation: s-bob .96s steps(3) infinite alternate } @keyframes s-bob { to { transform: translateY(-6px) } }
+.float { animation: s-float 2.88s steps(9) infinite } @keyframes s-float { 0% { transform: translateY(12px); opacity: 0 } 25%, 70% { opacity: 1 } 100% { transform: translateY(-16px); opacity: 0 } }
+.jit, .shiver { animation: s-jit .48s steps(3) infinite } @keyframes s-jit { 0%, 100% { transform: translate(0, 0) } 33% { transform: translate(-2px, 1px) } 66% { transform: translate(2px, -2px) } }
+.squash { transform-origin: 50% 100%; animation: s-sq .96s steps(3) infinite alternate } @keyframes s-sq { to { transform: scale(1.03, .96) } }
+.breathe { transform-origin: 50% 100%; animation: s-br 1.44s steps(4) infinite alternate } @keyframes s-br { to { transform: scale(1.015, 1.045) } }
+.pop { transform-origin: 50% 50%; animation: s-pop 1.44s steps(3) infinite } @keyframes s-pop { 0%, 100% { transform: scale(.2); opacity: 0 } 22%, 70% { transform: none; opacity: 1 } }
+.wave { transform-origin: 0% 100%; animation: s-wave .96s steps(3) infinite alternate } @keyframes s-wave { from { transform: rotate(-12deg) } to { transform: rotate(12deg) } }
+.step { animation: s-step .96s steps(3) infinite } @keyframes s-step { 0%, 50%, 100% { transform: none } 25% { transform: translateY(-7px) } }
+.flick { transform-origin: 50% 100%; animation: s-flick .96s steps(3) infinite alternate } @keyframes s-flick { from { transform: scale(1, .92) rotate(-4deg) } to { transform: scale(.94, 1.07) rotate(4deg) } }
+.swing { transform-origin: 50% 0%; animation: s-swing 1.92s steps(6) infinite alternate } @keyframes s-swing { from { transform: rotate(-9deg) } to { transform: rotate(9deg) } }
+.spin { transform-origin: 100px 98px; animation: s-spin 2.88s steps(18) infinite } .spinslow { transform-origin: 50% 50%; animation: s-spin 5.76s steps(36) infinite } .spinw { transform-origin: 50% 50%; animation: s-spin 1.44s steps(9) infinite reverse } @keyframes s-spin { to { transform: rotate(360deg) } }
+.dd-s-auto .spinw { animation-direction: normal }
+.drip { animation: s-drip 1.44s steps(4) infinite } @keyframes s-drip { 0% { transform: translateY(-8px); opacity: 0 } 25%, 70% { opacity: 1 } 100% { transform: translateY(12px); opacity: 0 } }
+.squirt { transform-origin: 0% 60%; animation: s-squirt 1.44s steps(4) infinite } @keyframes s-squirt { 0%, 100% { transform: scale(.1); opacity: 0 } 25%, 75% { transform: none; opacity: 1 } }
+.peek { animation: s-peek 2.88s steps(4) infinite } @keyframes s-peek { 0%, 40%, 100% { transform: none } 55%, 85% { transform: translateY(16px) } }
+.lift { animation: s-lift 1.92s steps(5) infinite alternate } @keyframes s-lift { from { transform: translateY(14px) } to { transform: translateY(-6px) } }
+.toss { transform-origin: 50% 50%; animation: s-toss 1.92s steps(6) infinite alternate } @keyframes s-toss { from { transform: translateY(24px) rotate(-6deg) } to { transform: translateY(-14px) rotate(12deg) } }
+.bat { transform-origin: 90% 10%; animation: s-bat 1.92s steps(4) infinite } @keyframes s-bat { 0%, 45%, 100% { transform: none } 60% { transform: rotate(56deg) } 80% { transform: rotate(20deg) } }
+.ball { animation: s-ball 1.92s steps(8) infinite } @keyframes s-ball { 0% { transform: translate(-30px, -34px) } 52% { transform: translate(26px, 46px) } 54% { transform: translate(26px, 40px) } 100% { transform: translate(-60px, -110px) } }
+.climb { animation: s-climb 2.88s steps(6) infinite } @keyframes s-climb { 0%, 15% { transform: translate(-12px, 18px) } 80%, 100% { transform: translate(10px, -14px) } }
+.fall { animation: s-fall 2.88s linear infinite } @keyframes s-fall { from { transform: translateY(-10px) } to { transform: translateY(210px) } }
+.track { animation: s-track .96s steps(6) infinite } @keyframes s-track { from { transform: none } to { transform: translateX(30px) } }
+.dd-s-rain, .dd-s-santa, .dd-s-train, .dd-s-auto { overflow: hidden }
+.x2 { animation-delay: -.48s !important } .x3 { animation-delay: -.96s !important }

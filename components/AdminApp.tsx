@@ -27,7 +27,7 @@ import "./admin/admin.css";
 const GROUPS = [
   { name: "Home", tabs: [["home", "Home", ""], ["stats", "Analytics", "Who comes, what they take, and what they do next."]] },
   { name: "Students", tabs: [["students", "Students & Plus", "Every account, whether it's on Plus, and what it paid."], ["requests", "Requests", "Papers students asked for."], ["feedback", "Feedback", "Ratings, problems to fix and kind words."]] },
-  { name: "Reach", tabs: [["blog", "Blog", "Articles go live by themselves on their day."], ["notify", "Notifications", "A short message to students' phones."], ["emails", "Emails", "One email to every account, Sundays and Wednesdays at 5:30 pm."]] },
+  { name: "Reach", tabs: [["blog", "Blog", "Articles go live by themselves on their day."], ["notify", "Notifications", "A short message to students' phones."], ["emails", "Emails", "One email to every account, Sundays and Wednesdays at 5:30 pm. New ones write themselves."]] },
   { name: "Papers", tabs: [["upload", "Add papers", "One place for every upload. Rewind works out the rest."], ["inbox", "Papers to check", "Sent in by students, or found by Auto-fetch and not certain."], ["manage", "Manage papers", "Find any paper to fix its details, hide it or delete it."], ["sources", "Auto-fetch", "Official websites Rewind checks every day."], ["catalog", "Catalog", "Boards, universities and exams, with their courses and subjects."]] },
   { name: "Team", tabs: [["team", "Team", "Who else can work here, and what everyone did."]] },
 ] as const;

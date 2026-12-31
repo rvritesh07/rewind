@@ -48,6 +48,14 @@ export async function chatty(env: AiEnv, msgs: Msg[], temperature: number): Prom
   return parse(await Promise.race([run, new Promise<string>((r) => setTimeout(() => r(""), 25_000))]).catch(() => ""));
 }
 
+/** Writing the marketing emails (the website's lib/mailWriter): the same model, with time and room to think. */
+export async function write(env: AiEnv, a: { system?: string; user?: string; temperature?: number }) {
+  if (!env.AI) throw new Error("no AI binding");
+  const msgs: Msg[] = [{ role: "system", content: String(a.system || "").slice(0, 12_000) }, { role: "user", content: String(a.user || "").slice(0, 16_000) }];
+  const data = parse(cfText(await env.AI.run("@cf/deepseek-ai/deepseek-v4.1-flash-1214", { messages: msgs, max_tokens: 9000, temperature: Math.min(1, Math.max(0, Number(a.temperature) || 0)), response_format: { type: "json_object" } })));
+  if (!data) throw new Error("no usable answer"); return { data };
+}
+
 /** Ask the models in order until one gives usable JSON. */
 // Background jobs (the crawler naming the papers in a combined PDF) ask a simple question many times a day: they use the
 // smaller model with little reasoning, and Cloudflare's paid model only up to a daily count (BG_DAILY), so the jobs can

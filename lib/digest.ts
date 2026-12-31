@@ -7,10 +7,13 @@ import { EMAIL_DAYS, EMPTY, dated, markSent, pick, runDay, type MailState } from
 import { plusFailures, plusRefunds, plusReminders } from "@/lib/plus";
 import { lastMonth } from "@/lib/people";
 import { dailyPush } from "@/lib/pushServer";
+import { writeAhead } from "@/lib/mailWriter";
+import { tellOwner } from "@/lib/tellOwner";
 
 // What Rewind sends on its own: one notification a day to everyone who has them on (lib/pushServer), and two emails a
 // week (Sunday and Wednesday) to everyone with an account, whether or not they have notifications on; one with a day of its
-// own (New Year) goes that morning. Also the reminders that depend on the date: Plus, failed payments, last month's uploaders. Wording and posters: lib/voice; which email, and
+// own (New Year) goes that morning. New ones write themselves (lib/mailWriter).
+// Also the reminders that depend on the date: Plus, failed payments, last month's uploaders. Wording and posters: lib/voice; which email, and
 // what the admin deleted or made: lib/mailFeed, kept as one row of d1_meta.
 
 // shortcut: everyone in one go. Cloudflare allows 1,000 emails a day (since 24 Dec 2026) and sign-in codes share them, so ask
@@ -59,7 +62,8 @@ export async function runDigest() {
   const plus = await plusReminders().catch(err), failed = await plusFailures().catch(err), refunds = await plusRefunds().catch(err), heroes = ist.getUTCDate() === 2 ? await monthHeroes().catch(err) : undefined;
   const s = await mailState().catch(() => EMPTY), going = s.run && runDay(s, s.run.id, today()) === s.run.day && !s.gone.includes(s.run.id) ? s.run.id : null;
   const email = day || going ? await weeklyEmail(day ? {} : { id: going! }).catch(err) : { skipped: "not an email day" };
-  return { push, plus, failed, refunds, heroes, email };
+  const wrote = await writeAhead(mailState, saveMails, tellOwner).catch(err);
+  return { push, plus, failed, refunds, heroes, email, wrote };
 }
 /** The morning call (8.30am in India): the email with today's date on it, if there is one. */
 export async function runOccasion() {

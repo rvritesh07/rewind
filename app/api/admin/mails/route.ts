@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { isAdminRole, who } from "@/lib/whoServer";
 import { logStaff } from "@/lib/roles";
 import { mailState, saveMails, weekTo, weeklyEmail } from "@/lib/digest";
-import { allMails, dated, cleanMail, keep, MAX_MADE, queue, runDay, sendDays } from "@/lib/mailFeed";
+import { allMails, dated, cleanMail, keep, MAX_MADE, plan, runDay, sendDays } from "@/lib/mailFeed";
+import { momentOf } from "@/lib/moments";
 import { uuid } from "@/lib/d1";
 
 // Admin → Emails: the feed of marketing emails (lib/mailFeed) in the order they go out, and what can be done with one.
@@ -11,10 +12,12 @@ export const maxDuration = 300;
 const bad = (m: string, s = 400) => NextResponse.json({ error: m }, { status: s });
 
 async function feed() {
-  const s = await mailState(), q = queue(s), days = sendDays(q.length), day = new Date().toISOString().slice(0, 10);
+  const s = await mailState(), days = sendDays(12), next = plan(s, days), day = new Date().toISOString().slice(0, 10);
+  // the next six weeks with their dates, then the rest: the ones whose time hasn't come, and the ones already sent
+  const q = [...next, ...allMails(s).filter((w) => !w.on && !s.gone.includes(w.id) && !next.includes(w)).sort((a, b) => (s.sent[a.id] || "").localeCompare(s.sent[b.id] || ""))];
   const fresh = (await weekTo()).length, run = s.run && runDay(s, s.run.id, day) === s.run.day ? (await weekTo(s.run.day)).length : fresh; // the one going out now only has the people it missed
   const own = await Promise.all(dated(s, day).map(async (w) => ({ ...w, day: w.on!, last: null, to: (await weekTo(w.on)).length }))); // festivals, each on its own day
-  return NextResponse.json({ dated: own, list: q.map((w, i) => ({ ...w, day: days[i], last: s.sent[w.id] || null, to: w.id === s.run?.id ? run : fresh })), gone: allMails(s).filter((w) => s.gone.includes(w.id)) }, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ dated: own, list: q.map((w, i) => ({ ...w, day: i < next.length ? days[i] : "", last: s.sent[w.id] || null, when: w.season ? momentOf(w.season)?.name : undefined, to: w.id === s.run?.id ? run : fresh })), gone: allMails(s).filter((w) => s.gone.includes(w.id)) }, { headers: { "cache-control": "no-store" } });
 }
 export async function GET(req: Request) { return isAdminRole(await who(req, true)) ? feed() : bad("Admins only.", 403); }
 
@@ -24,7 +27,7 @@ export async function POST(req: Request) {
   try {
     const s = await mailState();
     if (b.action === "new") {
-      if (s.made.length >= MAX_MADE) return bad(`That's ${MAX_MADE} of your own emails, the most this keeps.`);
+      if (s.made.filter((x) => !x.auto).length >= MAX_MADE) return bad(`That's ${MAX_MADE} of your own emails, the most this keeps.`);
       const m = cleanMail(b.mail || {}, `m-${uuid()}`); if (typeof m === "string") return bad(m);
       await saveMails(keep(s, m)); await logStaff(w!.uid, "made email", m.subject, m.id); return feed();
     }

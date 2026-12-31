@@ -7,10 +7,11 @@ import { ink, type Doodle } from "../lib/doodle";
 import * as doodles from "../lib/doodles";
 import * as scenes from "../lib/scenes";
 import * as mail from "../lib/mailScenes";
+import * as situations from "../lib/situations";
 import { ART } from "../lib/emailArt";
 const { chromium } = createRequire(__filename)(process.env.PLAYWRIGHT || "playwright");
 
-const all = { ...doodles, ...scenes, ...mail } as Record<string, Doodle>;
+const all = { ...doodles, ...scenes, ...mail, ...Object.fromEntries(Object.entries(situations).map(([k, d]) => [`s-${k}`, d])) } as Record<string, Doodle>;
 const css = ["components/doodle.css", "components/scene.css", "scripts/email-gifs.css"].map((f) => readFileSync(f, "utf8")).join("\n");
 const STEP = 160, SCALE = 1.5; // one frame per shake of the pen; 900 pixels wide for a 600-wide email
 // small things in the empty sides, different for each email: papers, stars, squiggles
