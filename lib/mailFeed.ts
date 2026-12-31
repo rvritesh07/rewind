@@ -33,7 +33,7 @@ export function plan(s: MailState, on: string[]): Weekly[] {
       || (fest && !past.slice(0, 2).some((x) => x.season === fest.id) ? ok.find((x) => x.season === fest.id) : undefined)
       || ok.find((x) => x.made && !x.auto && !s.sent[x.id] && !WEEKLY.some((y) => y.id === x.id))
       || (isSeason(past[0]) ? undefined : other.find(isSeason)) || other.find((x) => !x.season) || other[0] || ok[0]
-      || [...(fits.length ? fits : left)].sort((x, y) => (s.sent[x.id] || "").localeCompare(s.sent[y.id] || ""))[0];
+      || [...fits].sort((x, y) => (s.sent[x.id] || "").localeCompare(s.sent[y.id] || ""))[0];
     if (!w) break; out.push(w);
   }
   return out;
