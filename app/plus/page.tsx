@@ -28,7 +28,7 @@ export default function Plus() {
     <main className="wrap rw-page px">
       <header className="px-hero">
         <Scene d="maker" size={300} />
-        <div><h1>Help keep Rewind free</h1><p>One student builds and runs it. Your support pays the bills.</p></div>
+        <div><h1>Help keep Rewind free</h1><p>Ritesh builds and runs it alone. Your support pays the bills.</p></div>
       </header>
       <PlusPlans />
       <section className="px-sec" aria-labelledby="px-pays">

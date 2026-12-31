@@ -4,7 +4,7 @@ import { OPT, mailOn, mailUser, once, sendEmail } from "@/lib/mail";
 import { BANS } from "@/lib/bans";
 import { heroMonth, weekly } from "@/lib/emailTemplates";
 import { EMAIL_DAYS, EMPTY, dated, markSent, pick, runDay, type MailState } from "@/lib/mailFeed";
-import { plusFailures, plusReminders } from "@/lib/plus";
+import { plusFailures, plusRefunds, plusReminders } from "@/lib/plus";
 import { lastMonth } from "@/lib/people";
 import { dailyPush } from "@/lib/pushServer";
 
@@ -56,10 +56,10 @@ export async function runDigest() {
   const ist = new Date(Date.now() + 5.5 * 3600_000), day = EMAIL_DAYS.includes(ist.getUTCDay()); // the timer runs in UTC; students read it in IST
   const err = (e: unknown) => ({ error: (e as Error).message });
   const push = await dailyPush().catch(err);
-  const plus = await plusReminders().catch(err), failed = await plusFailures().catch(err), heroes = ist.getUTCDate() === 2 ? await monthHeroes().catch(err) : undefined;
+  const plus = await plusReminders().catch(err), failed = await plusFailures().catch(err), refunds = await plusRefunds().catch(err), heroes = ist.getUTCDate() === 2 ? await monthHeroes().catch(err) : undefined;
   const s = await mailState().catch(() => EMPTY), going = s.run && runDay(s, s.run.id, today()) === s.run.day && !s.gone.includes(s.run.id) ? s.run.id : null;
   const email = day || going ? await weeklyEmail(day ? {} : { id: going! }).catch(err) : { skipped: "not an email day" };
-  return { push, plus, failed, heroes, email };
+  return { push, plus, failed, refunds, heroes, email };
 }
 /** The morning call (8.30am in India): the email with today's date on it, if there is one. */
 export async function runOccasion() {

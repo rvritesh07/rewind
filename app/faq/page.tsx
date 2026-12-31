@@ -44,7 +44,7 @@ const EN: Group[] = [
     ["How do I delete my account?", <>Go to <Link href="/account">your account</Link> and choose “Delete account”. Papers you shared stay, without your name.</>],
   ] },
   { t: "About Rewind", d: "maker", qa: [
-    ["Is Rewind an official board or university site?", "No. Rewind is independent and built by one student. For exam dates, admit cards and results, check your board or university's own website."],
+    ["Is Rewind an official board or university site?", "No. Rewind is independent and built by Ritesh, a student. For exam dates, admit cards and results, check your board or university's own website."],
     ["You have a paper that belongs to me", <>Send us a <Link href="/removal">removal request</Link>. We check it and take the paper down if it's yours.</>],
   ] },
 ];
@@ -79,7 +79,7 @@ const HI: Group[] = [
     ["अकाउंट कैसे डिलीट करें?", <><Link href="/account">अपने अकाउंट</Link> में जाकर “अकाउंट डिलीट करें” चुनें। आपके शेयर किए पेपर बिना नाम के रहेंगे।</>],
   ] },
   { t: "Rewind के बारे में", d: "maker", qa: [
-    ["क्या Rewind किसी बोर्ड या यूनिवर्सिटी की ऑफ़िशियल साइट है?", "नहीं। Rewind स्वतंत्र है और इसे एक स्टूडेंट ने बनाया है। परीक्षा की तारीख, एडमिट कार्ड और रिज़ल्ट के लिए अपने बोर्ड या यूनिवर्सिटी की वेबसाइट देखें।"],
+    ["क्या Rewind किसी बोर्ड या यूनिवर्सिटी की ऑफ़िशियल साइट है?", "नहीं। Rewind स्वतंत्र है और इसे एक स्टूडेंट, रितेश ने बनाया है। परीक्षा की तारीख, एडमिट कार्ड और रिज़ल्ट के लिए अपने बोर्ड या यूनिवर्सिटी की वेबसाइट देखें।"],
     ["यहाँ मेरा पेपर है, उसे हटवाना है", <><Link href="/removal">हटाने का अनुरोध</Link> भेजें। हम जाँच करेंगे और पेपर आपका हुआ तो हटा देंगे।</>],
   ] },
 ];

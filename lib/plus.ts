@@ -143,6 +143,13 @@ export async function plusReminders() {
   return out;
 }
 
+/** Once a day: refunds of the last two days that Razorpay's own message didn't bring us. revoke() acts once per payment. */
+export async function plusRefunds() {
+  if (!rzpReady() || rzpTest()) return 0;
+  const now = Math.floor(Date.now() / 1000), { items } = await rzp<{ items: { payment_id: string }[] }>(`/refunds?from=${now - 50 * 3600}&to=${now}&count=100`);
+  let n = 0; for (const r of items) if (await revoke(r.payment_id, "refund")) n++;
+  return n;
+}
 /** Once a day: whoever tried to pay in the last day or so and didn't get through (Razorpay calls such an order
  *  "attempted"), once per order, unless they have Plus by now. Asked for daily, not sent the moment it fails: most
  *  people try again within a minute. */

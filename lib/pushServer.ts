@@ -37,13 +37,17 @@ export function weekStart() {
   return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() - d) - 5.5 * 3600_000).toISOString();
 }
 
+/** This week's place on the leaderboard (uploads only, from the D1 copy of papers). */
+const weekRank = async (uid: string) => (await d1One<{ r: number }>(`WITH per AS (SELECT uploaded_by uid, COUNT(*) c, COALESCE(SUM(downloads), 0) d FROM papers WHERE published AND origin = 'upload' AND uploaded_by IS NOT NULL AND datetime(created_at) >= datetime(?) GROUP BY 1),
+    rk AS (SELECT uid, RANK() OVER (ORDER BY c DESC, d DESC) r FROM per) SELECT r FROM rk WHERE uid = ?`, [weekStart(), uid]).catch(() => null))?.r ?? null;
+
 /** A phone notification for a student (if they allowed them), and an in-app pop-up unless popup is false. */
 export async function addNotice(n: { user_id: string; kind: string; paper_id?: string | null; title?: string | null; detail?: string | null }, popup = true) {
   const id = uuid();
   await d1Run("INSERT INTO upload_notices (id, user_id, kind, paper_id, title, detail, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [id, n.user_id, n.kind, n.paper_id || null, n.title || null, n.detail || null, popup ? null : new Date().toISOString()]);
   await sendNotice(id).catch((e) => console.error("push notice", (e as Error).message));
   // and an email saying the same
-  if (n.kind === "published") await mailUser(n.user_id, (name) => paperLive({ name, title: n.title || "Your paper", detail: n.detail, paperId: n.paper_id }));
+  if (n.kind === "published") { const rank = await weekRank(n.user_id); await mailUser(n.user_id, (name) => paperLive({ name, title: n.title || "Your paper", detail: n.detail, paperId: n.paper_id, rank })); }
   else if (n.kind === "rejected") await mailUser(n.user_id, (name) => uploadDeclined({ name, title: n.title || "Your upload", reason: n.detail }));
   else if (n.kind === "duplicate") { if (await once(`dup-${now().slice(0, 10)}`, n.user_id).catch(() => false)) await mailUser(n.user_id, (name) => uploadDuplicate({ name, title: n.title || "Your paper", paperId: n.paper_id })); } // one a day, however many they sent
   else if (n.kind === "improved") await mailUser(n.user_id, (name) => uploadImproved({ name, title: n.title || "Your paper", paperId: n.paper_id }));
@@ -70,10 +74,7 @@ export async function sendNotice(id: string) {
   const subs = await d1All<{ endpoint: string; p256dh: string; auth: string }>("SELECT endpoint, p256dh, auth FROM push_subs WHERE user_id = ?", [n.user_id]);
   if (!subs.length) return { sent: 0 };
   const k = await pushKeys();
-  // this week's place on the leaderboard (uploads only, from the D1 copy of papers)
-  const rk = n.kind === "published" ? await d1One<{ r: number }>(`WITH per AS (SELECT uploaded_by uid, COUNT(*) c, COALESCE(SUM(downloads), 0) d FROM papers WHERE published AND origin = 'upload' AND uploaded_by IS NOT NULL AND datetime(created_at) >= datetime(?) GROUP BY 1),
-    rk AS (SELECT uid, RANK() OVER (ORDER BY c DESC, d DESC) r FROM per) SELECT r FROM rk WHERE uid = ?`, [weekStart(), n.user_id]).catch(() => null) : null;
-  const pl: Payload = { ...n, rank_week: rk?.r ?? null }; const m = message(pl);
+  const pl: Payload = { ...n, rank_week: n.kind === "published" ? await weekRank(n.user_id) : null }; const m = message(pl);
   webpush.setVapidDetails(`${k.site_url}/about`, k.public_key, k.private_key);
   const data = JSON.stringify({ ...m, tag: `notice-${id}`, paper: pl.paper_id });
   let sent = 0;

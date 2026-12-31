@@ -49,7 +49,7 @@ export async function optedOut(email: string) {
 
 // Returns what happened, so a caller that cares (the weekly digest's test run) can say why nothing arrived.
 // bulk (the two weekly emails, festivals): comes from marketing@, and never falls back to Brevo, whose small daily allowance is kept for sign-in codes.
-export async function sendEmail(to: string, e: Email, bulk = false): Promise<"sent" | "opted-out" | "suppressed"> {
+export async function sendEmail(to: string, e: Email, bulk = false, replyTo: string = SITE.support): Promise<"sent" | "opted-out" | "suppressed"> {
   if (!mailOn()) throw new Error("Email isn't set up.");
   if (e.kind === "update" && (await optedOut(to))) return "opted-out"; // they asked not to get these
   const u = await unsubLinks(to), name = SITE.name || "Rewind";
@@ -61,7 +61,7 @@ export async function sendEmail(to: string, e: Email, bulk = false): Promise<"se
   if (e.code) headers["OTP-Token"] = `"${e.code.value}"; origin="${SITE.url.replace(/\/$/, "")}"`;
   const cf = cfMail();
   if (cf) {
-    try { await cf.send({ to, from: { email: bulk ? SITE.marketing : process.env.MAIL_FROM!, name }, replyTo: { email: SITE.support, name }, subject: e.subject, html, text, headers }); return "sent"; }
+    try { await cf.send({ to, from: { email: bulk ? SITE.marketing : process.env.MAIL_FROM!, name }, replyTo: { email: replyTo, name }, subject: e.subject, html, text, headers }); return "sent"; }
     catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "E_RECIPIENT_SUPPRESSED") return "suppressed"; // this address bounced or marked us as spam: don't push it through another door
@@ -72,7 +72,7 @@ export async function sendEmail(to: string, e: Email, bulk = false): Promise<"se
   }
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST", headers: { "api-key": process.env.BREVO_API_KEY!, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { name, email: process.env.MAIL_FROM }, replyTo: { email: SITE.support, name },
+    body: JSON.stringify({ sender: { name, email: process.env.MAIL_FROM }, replyTo: { email: replyTo, name },
       to: [{ email: to }], subject: e.subject, htmlContent: html, textContent: text, headers }),
     signal: AbortSignal.timeout(15000),
   });

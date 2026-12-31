@@ -160,7 +160,7 @@ export const plusOn = (o: { name?: string | null; plan: string; amount: number; 
   kind: "essential", art: "hug",
   subject: `You're on Plus. No limits till ${short(o.until)}.`, preheader: `Receipt inside: ₹${o.amount}, ${o.plan}. And a thank you.`,
   status: `Payment received, ₹${o.amount}`, done: true, title: ["Limits gone.", "Ads gone too."],
-  lines: [hey(o.name, `Thank you, really. Rewind is run by one student, and your ₹${o.amount} helps keep the servers on.`), `Your ${pass(o.plan)} is on until ${day(o.until)}.`],
+  lines: [hey(o.name, `Thank you, really. I'm Ritesh, who built Rewind, and your ₹${o.amount} helps keep the servers on.`), `Your ${pass(o.plan)} is on until ${day(o.until)}.`],
   rowsHead: ["Receipt", day(Date.now())], rows: [["Plan", o.plan], ["Paid", `₹${o.amount}`], ["Valid till", day(o.until)], ["Payment ID", o.payId]],
   perks: { title: "What just opened up", items: PLUS_PERKS },
   cta: { label: "Open your next paper", url: url("/papers") },
@@ -334,7 +334,7 @@ export const welcome = (o: { name?: string | null }): Email => ({
   perks: { title: "Yours from today", items: [["Every paper, free to read", "No paywall, today or later."], ["Revi explains any question", "Step by step, in plain words."],
     ["Download for offline", "PDFs you can open without internet."], ["Ask for a missing paper", "We look for it and email you either way."]] },
   cta: { label: "Find your first paper", url: url("/papers") },
-  sign: "From the student who built Rewind",
+  sign: "Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
 export const passwordChanged = (o: { name?: string | null; at: number }): Email => ({
@@ -419,13 +419,22 @@ export const codeEmail = (o: { kind: "signup" | "magic" | "recovery" | "admin"; 
     code: { value: o.code, label: L.label, expires: L.expires }, note: L.note, why: k.why,
   };
 };
+/** What a student wrote on the Contact page, to our own inbox; a reply goes straight to them. */
+export const contactNote = (o: { name?: string | null; body: string }): Email => ({
+  kind: "essential", art: "letter", quote: o.body,
+  subject: `${o.name || "A student"}: ${o.body.replace(/\s+/g, " ").slice(0, 60)}`, preheader: "Reply to this email and it goes to them.",
+  status: "From the Contact page", title: ["A message from", first(o.name) || "a student."],
+  lines: ["Reply to this email and it goes straight to them."],
+  why: "Written on rewindpyq.com/contact by someone signed in.",
+});
+/** To the student, right after. */
 export const supportReply = (): Email => ({
   kind: "essential", art: "letter",
   subject: "We've got your message", preheader: "A real person will reply within 2 working days.",
   status: "Message received", done: true, title: ["Your letter landed.", "A real person will reply."],
-  lines: ["We read every email and reply within 2 working days.", "If it's about a paper, its link helps us move faster. Just reply to this email with it."],
+  lines: ["We read every message and reply within 2 working days.", "If it's about a paper, its link helps us move faster. Just reply to this email with it."],
   sign: "Team Rewind",
-  why: "This is an automatic reply to your email to Rewind.",
+  why: "This is an automatic reply to your message to Rewind.",
 });
 
 /** Every email with sample details, for previews and tests. */
@@ -441,6 +450,6 @@ export const SAMPLES: Record<string, Email> = {
   "hero-month": heroMonth({ name: N, month: "December", papers: 14, helped: 212, rank: 1 }),
   "request-received": requestReceived({ name: N, title: "Computer Graphics 2025, SKMU BCA" }), "request-found": requestFound({ name: N, title: "SKMU BCA Computer Graphics 2025", paperId: "x" }), "request-not-found": requestNotFound({ name: N, title: "Sanskrit Ba 2026 · SKMU · Semester 1", reason: "The university hasn't released this one yet." }),
   "comment-reply": commentReply({ name: N, who: "Priya S.", body: "Same here! I solved 2019 to 2023 for Maths and three questions came back almost word for word.", post: "How to use old papers", slug: "x" }),
-  "team-invite": teamInvite({ role: "reviewer" }), support: supportReply(),
+  "team-invite": teamInvite({ role: "reviewer" }), support: supportReply(), "contact-note": contactNote({ name: N, body: "The 2023 Physics paper opens as a blank page on my phone. Can you check?" }),
   ...Object.fromEntries(WEEKLY.map((w) => [`weekly-${w.id}`, weekly(w, { name: N })])),
 };

@@ -2,6 +2,7 @@ import Doodle from "@/components/Doodle";
 import { Tiles } from "@/components/Hero";
 import Scene from "@/components/Scene";
 import { InfoPage, Mail, Rows, Section } from "@/components/Info";
+import WriteUs from "@/components/WriteUs";
 import { SITE } from "@/lib/site";
 
 export const metadata = { alternates: { canonical: "/contact" }, title: "Contact", description: "Reach the Rewind team." };
@@ -21,7 +22,7 @@ export default function Contact() {
         ]} />
       </Section>
       <Section title="Anything else">
-        <div className="info-actions"><a className="main" href={`mailto:${SITE.email}`}>Email us</a></div>
+        <WriteUs />
         <p style={{ marginTop: 10 }}><Mail to={SITE.email} /> · We read every message.</p>
       </Section>
       <Section title="Business details">
