@@ -1,6 +1,4 @@
 .up { display: grid; gap: 12px }
-.up-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px }
-.up-signin { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
 .up-muted { color: var(--ink-3); font-size: .88rem }
 
 .up-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 34px 16px; border: 2px dashed color-mix(in srgb, var(--brand) 30%, var(--line)); border-radius: 20px; background: var(--surface); text-align: center; cursor: pointer; transition: border-color .2s, background .2s, transform .2s }
@@ -69,82 +67,26 @@
 .up-x { border: 0; background: none; color: var(--ink-3); cursor: pointer; width: 28px; height: 28px; border-radius: 8px }
 @media (hover: hover) {
 .up-x:hover { background: var(--surface-2); color: var(--ink) } }
-.up-foot { text-align: center }
 @media (prefers-reduced-motion: reduce) { .up-bar i { transition: none } .up-bar.busy i::after { animation: none } .up-drop.over { transform: none } }
-
-
-.up-ask { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface, #fff) }
-.up-ask-ico { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--brand-soft); color: var(--brand); margin-bottom: 2px }
-.up-ask b { font-size: 1rem } .up-ask p { margin: 0 0 6px; color: var(--ink-2); font-size: .9rem }
-.up-ask .btn { width: 100%; max-width: 320px; height: 44px; justify-content: center }
-.up-ask-on { color: var(--ok); font-weight: 600 }
 
 .up-scan { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; font-size: .98rem; cursor: pointer }
 @media (hover: hover) {
 .up-scan:hover { border-color: var(--brand); color: var(--brand) } }
 /* "Where does it belong?" on an upload the AI read well but couldn't place (components/PlaceForm) */
 .up-place { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line) }
-.up-place > b { font-size: .95rem }
 .up-place .af select { width: 100%; height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 1rem; color: var(--ink) }
 .up-place-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px }
 .up-place .btn { height: 46px; width: 100% }
 .up-place-err { margin: 0; font-size: .85rem; color: #B42318 }
-/* the student's "received" note: one slim line, not a big card */
-.up-thanks { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 0; border-radius: 14px; background: #ECFDF3; border: 1px solid #ABEFC6 }
-.up-thanks > span { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #12B76A; color: #fff }
-.up-thanks > div { display: grid; gap: 1px; min-width: 0 }
-.up-thanks b { font-size: .92rem; color: var(--ink) } .up-thanks small { font-size: .8rem; color: var(--ink-2) }
-:root[data-theme="dark"] .up-thanks { background: #0F2A1E; border-color: #1E5B3D }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .up-thanks { background: #0F2A1E; border-color: #1E5B3D } }
 /* phones: the same centred box, just shorter (less padding, a smaller icon), so the list below stays in view */
 @media (max-width: 640px) {
-  .up .up-drop, .upx .up-drop { padding: 18px 16px; gap: 2px }
-  .up .up-drop .up-ico, .upx .up-drop .up-ico { width: 44px; height: 44px; border-radius: 14px }
+  .up .up-drop { padding: 18px 16px; gap: 2px }
+  .up .up-drop .up-ico { width: 44px; height: 44px; border-radius: 14px }
   .up .up-drop .up-ico svg { width: 22px; height: 22px }
-  .up .up-drop b, .upx .up-drop b { margin-top: 8px; font-size: 1.02rem }
+  .up .up-drop b { margin-top: 8px; font-size: 1.02rem }
   .up .up-drop .up-muted { font-size: .86rem }
 }
 
 /* the camera scanner is for phones and tablets */
 @media (hover: hover) and (pointer: fine) { .up-scan { display: none } }
 .up-start { justify-self: start; min-height: 44px }
-
-/* the student's "About this paper" form above the drop area: where it's from and the year are required */
-/* the upload page's card is the only box: the form and its field groups sit flat inside it */
-.up-form { margin: 0; padding: 0; display: grid; gap: 14px; border: 0; background: none; min-width: 0 }
-.up-form .up-row { padding: 0; border: 0; border-radius: 0; background: none; gap: 14px }
-.up-form legend { float: left; width: 100%; margin: 0 0 2px; padding: 0; font: 600 16px var(--f-body); color: var(--ink) }
-.up-form .up-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) } /* both rows on one 3-column grid, so their edges line up */
-.up-form .up-f.grow { grid-column: span 2 }
-.up-f { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; font-size: 13.5px; font-weight: 500; color: var(--ink-2) }
-.up-f > span i { font-style: normal; color: #C2410C }
-.up-f > span small { font-weight: 400; color: var(--ink-3) }
-/* the Type and Year boxes are native selects and the one below is a button: without this they carry two different
-   arrows at two different insets. Same height, same border, same arrow, same 12px in from the edge. */
-.up-form :is(select, input) { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 400 15px var(--f-body); width: 100%; min-width: 0 }
-.up-form select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer; text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A96B3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px }
-.up-cb-cat { display: block; margin-top: 1px; font-style: normal; font-size: 12px; color: var(--ink-3) }
-.up-cb { position: relative }
-.up-cb-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 400 15px var(--f-body); text-align: left; cursor: pointer }
-.up-cb-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.up-cb-btn.ph > span { color: var(--ink-3) } .up-cb-btn svg { flex: none; color: var(--ink-3) }
-.up-cb-btn[aria-expanded="true"], .up-cb-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px }
-.up-cb-btn:disabled { cursor: progress }
-.up-cb-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 18px 40px -12px rgba(22, 24, 29, .28) }
-.up-form .up-cb-pop input { height: 40px; margin-bottom: 6px }
-.up-cb-list { display: grid; max-height: 280px; overflow: auto; overscroll-behavior: contain }
-.up-cb-list button { all: unset; box-sizing: border-box; padding: 9px 10px; border-radius: 8px; font-size: 14.5px; color: var(--ink); cursor: pointer; overflow-wrap: anywhere }
-.up-cb-list button:hover, .up-cb-list button:focus-visible { background: var(--surface-2) }
-.up-cb-list button.on { background: var(--surface-2); font-weight: 600 }
-.up-cb-list .up-cb-other { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--ink-2) }
-.up-cb-none { margin: 6px 10px; font-size: 14px; color: var(--ink-3) }
-.up-form :is(input, select):focus-visible { outline: 2px solid var(--ink); outline-offset: 1px }
-.up-go { display: grid; justify-items: start; gap: 6px }
-.up-go small { color: var(--ink-3); font-size: 13px }
-.up-start:disabled { opacity: .5; cursor: not-allowed }
-@media (max-width: 640px) {
-  .up-form .up-row { grid-template-columns: minmax(0, 1fr) } .up-form .up-f.grow { grid-column: auto }
-  .up-form :is(input, select) { font-size: 16px } /* no zoom-in on iPhone */
-}

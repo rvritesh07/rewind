@@ -691,39 +691,6 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 }
 @media (max-width: 980px) { .deck.still { display: none } }
 
-/* upload page (app/upload/page.tsx): the box first; "what happens next" and the Paper Hero row beside it, below on phones */
-.upx { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "head head" "box side"; gap: 24px 32px; align-items: start; padding-top: 32px; padding-bottom: 72px }
-.upx-head { grid-area: head; max-width: 620px }
-.upx-head h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em }
-.upx-head p { margin-top: 10px; color: var(--ink-2); line-height: 1.5 }
-.upx-box, .upx-side { min-width: 0 } .upx-box { grid-area: box } .upx-side { grid-area: side; display: grid; gap: 12px }
-.upx .up-drop { padding: 44px 20px; border-radius: 20px }
-.upx .up-ico { width: 56px; height: 56px; border-radius: 16px; background: var(--sun); color: #16181D }
-.upx .up-drop.over .up-ico { background: var(--brand); color: #fff }
-@media (hover: hover) { .upx .up-drop:hover .up-ico { background: var(--brand); color: #fff } }
-.upx .up-signin { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 36px 20px; border-radius: 20px }
-.upx .up-signin .up-ico { background: var(--surface-2); color: var(--ink) }
-.upx .up-signin b { margin-top: 8px; font-size: 1.05rem }
-.upx .up-signin .btn { margin-top: 14px; width: 100%; max-width: 260px; height: 46px; justify-content: center }
-.upx-how { padding: 16px 14px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface) }
-.upx-how ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative }
-.upx-how ol::before { content: ""; position: absolute; top: 21px; left: 16.7%; right: 16.7%; border-top: 1.5px dashed var(--line) } /* the path between the steps */
-.upx-how li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center }
-.upx-step-ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink); box-shadow: 0 0 0 4px var(--surface) }
-.upx-how b { font-size: .82rem; font-weight: 600; line-height: 1.25 }
-.upx-how p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; font-size: .82rem; color: var(--ink-3) }
-.upx-hero { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .15s }
-@media (hover: hover) { .upx-hero:hover { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)) } }
-.upx-hero-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--sun) 28%, var(--surface)); color: var(--ink) }
-.upx-hero-txt { flex: 1; min-width: 0; display: grid; gap: 2px }
-.upx-hero-txt b { font-size: .92rem; font-weight: 600; line-height: 1.3 } .upx-hero-txt small { font-size: .8rem; color: var(--ink-3) }
-.upx-hero-go { flex: none; color: var(--ink-3) }
-@media (max-width: 860px) {
-  .upx { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "box" "side"; gap: 18px; padding-top: 18px; padding-bottom: 48px }
-  .upx-head h1 { font-size: 1.75rem } .upx-head p { margin-top: 6px; font-size: .95rem }
-  .upx .up-signin { padding: 26px 18px }
-}
-
 /* ===== v7: header menu (account, saved, upload, language, appearance) ===== */
 .um { position: relative }
 .um-btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 5px 0 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); cursor: pointer; transition: box-shadow .15s, border-color .15s }

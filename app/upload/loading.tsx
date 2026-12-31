@@ -1,7 +1,6 @@
 import { Bar, Page, HeroHold } from "@/components/Skeleton";
-// shaped like the upload page: the yellow opening, the form card, and the two side cards (below it on narrow screens)
+import "@/components/studentUpload.css";
+// shaped like the upload page: the yellow panel, and the two cards under it
 export default function Loading() {
-  return <Page><HeroHold />
-    <div className="upz"><Bar h={430} r={20} /><div className="upz-side"><Bar h={200} r={20} /><Bar h={150} r={20} /></div></div>
-  </Page>;
+  return <Page><HeroHold /><div className="su-below"><Bar h={260} r={20} /><Bar h={260} r={20} /></div></Page>;
 }
