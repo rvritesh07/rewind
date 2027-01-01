@@ -1,4 +1,4 @@
-import Pic from "@/components/Pic";
+aimport Pic from "@/components/Pic";
 import { livePosts } from "@/lib/blog";
 import BlogCards from "@/components/blog/Cards";
 import { SITE_SHARE } from "@/lib/share";
@@ -211,7 +211,7 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
 
       {PLUS_ON && <section className="rw-sec"><div className="wrap">
         <div className="rw-request sup"><p><b>{hi ? "Rewind मुफ़्त है। इसे मुफ़्त रखने में मदद करें।" : "Rewind is free. Help keep it that way."}</b>{" "}
-          {hi ? "रितेश इसे अकेले बनाते और चलाते हैं। आपका सपोर्ट सर्वर का खर्च उठाने में मदद करता है।" : "Ritesh builds and runs it alone. Your support helps pay for the servers."}</p>
+          {hi ? "एक स्टूडेंट इसे अकेले बनाते और चलाते हैं। आपका सपोर्ट सर्वर का खर्च उठाने में मदद करता है।" : "A student builds and runs it alone. Your support helps pay for the servers."}</p>
           <Link className="rw-btn ink" href="/plus?plan=month">{hi ? `₹${PLANS[0].price} से सपोर्ट करें` : `Support from ₹${PLANS[0].price}`}</Link></div>
       </div></section>}
     </>
