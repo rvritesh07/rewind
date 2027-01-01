@@ -18,7 +18,7 @@ export const bare = (text: string): string => { const f = (p: Piece): string => 
 const Lines = ({ lines }: { lines: string[] }) => <>{lines.map((x, k) => <Fragment key={k}>{k > 0 && <br />}<Inline text={x} /></Fragment>)}</>;
 function draw(b: Block, k: number): ReactNode {
   const m = media(b);
-  if (m?.t === "pic") return <figure key={k}><img src={pictureUrl(m.src)} alt={m.alt} loading="lazy" />{m.caption && <figcaption>{m.caption}</figcaption>}</figure>;
+  if (m?.t === "pic") return <figure key={k}><a href={pictureUrl(m.src)} target="_blank" rel="noopener"><img src={pictureUrl(m.src)} alt={m.alt} loading="lazy" /></a>{m.caption && <figcaption>{m.caption}</figcaption>}</figure>;
   if (m) return <div key={k} className="bl-video"><iframe src={`https://www.youtube-nocookie.com/embed/${m.id}`} title="YouTube video" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowFullScreen /></div>;
   switch (b.t) {
     case "h": { const H = (b.level || 2) > 2 ? "h3" : "h2"; return <H key={k} id={slug(bare(b.text))}><Inline text={b.text} /></H>; }
