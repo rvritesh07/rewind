@@ -16,7 +16,7 @@ export async function streamAnswer(system: string, user: string, onText: (t: str
   // request being told so before trying anything that could answer. The alias is second because it always resolves.
   for (const model of [...new Set([process.env.GEMINI_ANSWER_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest"].filter(Boolean) as string[])]) {
     const left = deadline - Date.now(); if (left < 8000) break;
-    const ctl = new AbortController(); let t = setTimeout(() => ctl.abort(), Math.min(left, o.long ? 70_000 : o.work ? 35_000 : 14_000)); // until the first words: with a shorter list there is room to wait a little longer before giving up
+    const ctl = new AbortController(); let t = setTimeout(() => ctl.abort(), Math.min(left, o.long ? 70_000 : o.work || o.images?.length ? 35_000 : 14_000)); // until the first words: with a shorter list there is room to wait a little longer before giving up
     const writing = () => { clearTimeout(t); t = setTimeout(() => ctl.abort(), deadline - Date.now()); };
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, { method: "POST", signal: ctl.signal, cache: "no-store",

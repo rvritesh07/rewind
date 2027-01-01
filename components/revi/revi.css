@@ -50,20 +50,7 @@ html .rv-wrap .rv-head h2 { margin: 0; font: 650 1.02rem var(--f-body); letter-s
 
 .rv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 20px; border-bottom: 1px solid var(--line) }
 /* Export: a quiet button; its menu lists the formats like a download menu (icon, name, file type) */
-.rv-exp { position: relative; flex: none }
-.rv-exp-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 .84rem var(--f-body); cursor: pointer }
-.rv-exp-btn[aria-expanded="true"] { background: var(--surface-2) }
-.rv-exp-menu { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; width: 232px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
-  box-shadow: 0 14px 36px -12px rgba(10, 20, 50, .3), 0 2px 6px rgba(10, 20, 50, .06); display: grid; gap: 2px; animation: rv-exp-in .16s ease-out; transform-origin: top right }
 @keyframes rv-exp-in { from { opacity: 0; transform: translateY(-4px) scale(.98) } }
-.rv-exp-menu button { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border: 0; border-radius: 7px; background: none; color: var(--ink); font: 500 .88rem var(--f-body); text-align: left; cursor: pointer }
-.rv-exp-menu button:hover, .rv-exp-menu button:focus-visible { background: var(--surface-2); outline: 0 }
-.rv-exp-ico { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink) }
-.rv-exp-menu button:hover .rv-exp-ico { background: var(--surface) }
-.rv-exp-x { font: 500 .74rem var(--f-mono, ui-monospace, monospace); color: var(--ink-3) }
-@media (prefers-reduced-motion: reduce) { .rv-exp-menu { animation: none } }
-.rv-count { flex: 1; min-width: 0; display: grid; gap: 6px } .rv-count b { font-size: .8rem; font-weight: 600; color: var(--ink-2) }
-.rv-track { display: block; height: 3px; border-radius: 99px; background: var(--surface-2); overflow: hidden } .rv-track i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .4s }
 .rv-link { border: 0; background: none; padding: 6px 2px; font: 600 .86rem var(--f-body); color: var(--ink); cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line) }
 @media (hover: hover) { .rv-link:hover { text-decoration-color: currentColor } }
 
@@ -87,10 +74,6 @@ html .rv-wrap .rv-head h2 { margin: 0; font: 650 1.02rem var(--f-body); letter-s
 .rv-opts { margin: 8px 0 0; padding-left: 22px; font-size: .92rem; color: var(--ink-2); line-height: 1.55 }
 .rv-qfoot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px } .rv-qfoot:empty { display: none }
 .rv-meta { font-size: .78rem; color: var(--ink-3) } .rv-meta + .rv-meta::before { content: "· " }
-.rv-ask { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 9px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--surface); color: var(--ink); font: 600 .84rem var(--f-body); cursor: pointer; transition: border-color .15s, background .15s }
-@media (hover: hover) { .rv-ask:hover { border-color: var(--ink-3) } } .rv-ask:disabled { cursor: progress; color: var(--ink-2) }
-.rv-ask.has { padding: 0 13px; color: var(--ink-2) }
 .rv-err { margin: 10px 0 0; font-size: .82rem; color: var(--pen, #C0392B) } .rv-err .rv-link { font-size: .82rem; color: var(--ink) }
 
 /* the answer: a quiet panel under its question */
@@ -115,15 +98,12 @@ html .rv-wrap .rv-head h2 { margin: 0; font: 650 1.02rem var(--f-body); letter-s
 html .rv-wrap .rv-hello h3 { margin: 8px 0 0; font: 650 1.4rem/1.2 var(--f-body); letter-spacing: -.015em; color: var(--ink) }
 .rv-hello p { margin: 0; max-width: 34ch; color: var(--ink-2); line-height: 1.55 }
 .rv-pick { display: grid; gap: 10px; width: min(330px, 100%); margin-top: 12px }
-.rv-tips { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
-.rv-tips li { font-size: .76rem; color: var(--ink-2); padding: 4px 10px; border-radius: 999px; background: var(--surface-2) }
 .rv-read b { font-size: 1.02rem; margin-top: 8px } .rv-read small { color: var(--ink-3); max-width: 34ch; line-height: 1.5 }
 .rv-tapebar { width: min(240px, 100%); height: 3px; border-radius: 99px; background: var(--surface-2); overflow: hidden }
 .rv-tapebar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .5s }
 .rv-tapebar i.loop { width: 35%; animation: rvloop 1.4s ease-in-out infinite }
 @keyframes rvloop { 0% { margin-left: -35% } 100% { margin-left: 100% } }
 .rv-note { color: var(--ink-2); line-height: 1.5 } .rv-note .rv-btn { margin-top: 4px }
-.rv-again { display: flex; margin: 18px auto 0 }
 
 @media (max-width: 640px) {
   .rv-wrap { align-items: flex-end }
@@ -198,10 +178,7 @@ a.rv-btn { text-decoration: none }
 
 /* ---- start screen (before any paper): a short hello over the chat box ---- */
 .rv-start { gap: 0; padding: 34px 0 16px; width: min(340px, 100%); margin: 0 auto; grid-template-columns: minmax(0, 1fr); overflow: hidden } /* a narrow column with room on both sides; it holds still — there is nothing here to scroll */
-.rv-ease { display: grid } .rv-ease > svg { grid-area: 1 / 1 }
-.rv-ease > svg:last-child { animation: rvsettle 2.6s cubic-bezier(.5, 0, .7, 1) .3s forwards }
 @keyframes rvsettle { to { opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .rv-ease > svg:last-child { animation: none } }
 html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-body); letter-spacing: -.01em }
 .rv-start p { margin: 6px 0 22px; font-size: .9rem; line-height: 1.5; color: var(--ink-2) }
 /* the whole panel sits on the app's off-white page colour; answers are white cards on it */
@@ -220,10 +197,8 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 @media (min-width: 641px) {
   .rv-wrap { padding: 12px }
   .rv-sheet { width: min(1000px, 100%); height: 100%; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px -30px rgba(22, 24, 29, .45) }
-  .rv-sheet:not(.with-side) { width: min(600px, 100%) }
   .rv-bar, .rv-main, .rv-foot, .rv-cmp { padding-inline: max(24px, calc((100% - 700px) / 2)) }
   .rv-head { padding: 12px 14px 12px 20px } /* close sits at the very right edge, as everywhere else */
-  .rv-exp-menu { right: 0 }
 }
 
 /* while Revi reads: one short line at a time, rising in, with a light passing over it */
@@ -239,9 +214,6 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 .rv-col { flex: 1; min-height: 0; display: flex; flex-direction: column }
 .rv-main[hidden] { display: none }
 .rv-side { display: none }
-.rv-side-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 10px }
-.rv-side-h b { font-size: .78rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3) }
-.rv-new { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 .8rem var(--f-body); cursor: pointer }
 .rv-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
 .rv-hist li { position: relative; display: flex; align-items: center; border-radius: 10px }
 .rv-hist li.on { background: var(--surface) }
@@ -254,58 +226,19 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 .rv-hist-none { margin: 8px 4px; font-size: .84rem; color: var(--ink-3); line-height: 1.45 }
 .rv-hist-view { padding-top: 16px }
 /* the Recent pill (phones and tablets): sits where the title was */
-.rv-hpill { display: none; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 11px; margin-right: auto; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); color: var(--ink); font: 600 .9rem var(--f-body); cursor: pointer; box-shadow: 0 1px 2px rgba(10,20,50,.05) }
-.rv-hpill em { font-style: normal; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 1px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface-2); color: var(--ink-2); font-size: .72rem; font-weight: 650 }
-.rv-hpill.on { background: var(--surface-2) }
-@media (max-width: 980px) { .rv-title.has-pill { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) } .rv-hpill { display: inline-flex } }
 @media (min-width: 981px) {
-  .rv-sheet.with-side { display: grid; grid-template-columns: var(--rv-side-w, 272px) minmax(0, 1fr); transition: grid-template-columns .32s cubic-bezier(.16,1,.3,1) }
-  .rv-sheet.with-side.folded { grid-template-columns: 64px minmax(0, 1fr) }
   .rv-side { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; padding: 10px 12px 16px; border-right: 1px solid var(--line); background: var(--surface-2) }
-  .rv-side-top { display: flex; align-items: center; gap: 8px; min-height: 40px }
-  .rv-side-top .rv-new { margin-left: auto; white-space: nowrap }
-  .rv-side-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; transition: opacity .2s, visibility 0s }
-  .rv-side-cap { padding: 10px 10px 4px; font-size: .74rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3) }
-  .rv-fold-n { display: none }
   /* folded: a slim rail, the open-list button on top, then New and the count of recent papers */
-  .folded .rv-side { padding-inline: 12px; border-right-color: transparent; background: var(--bg) }
-  .folded .rv-side-top { flex-direction: column; align-items: center; gap: 6px }
-  .folded .rv-side-top .rv-new { margin: 0; width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 10px }
-  .folded .rv-side-top .rv-new span { display: none }
-  .folded .rv-fold-n { display: grid; position: relative }
-  .rv-fold-n em { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--ink); color: var(--bg); font: normal 650 .62rem/16px var(--f-body); text-align: center }
-  .folded .rv-side-list { opacity: 0; visibility: hidden; transition: opacity .12s, visibility 0s .12s }
 }
 /* the list's edge (computers): an invisible strip on the border; hovering it draws a line down the whole edge and the
    pointer turns into the sideways arrow, like a desktop app's sidebar. A click or short drag folds / opens the list. */
-.rv-edge { display: none }
-@media (min-width: 981px) {
-  .rv-edge { display: block; position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--rv-side-w, 272px); width: 10px; margin-left: -5px; padding: 0; border: 0; background: none; cursor: col-resize; touch-action: none;
-    transition: left .32s cubic-bezier(.16,1,.3,1) }
-  .rv-edge::after { content: ""; position: absolute; top: 0; bottom: 0; left: 4px; width: 2px; border-radius: 2px; background: var(--ink-3); opacity: 0; transition: opacity .15s }
-  .rv-edge:hover::after, .rv-edge:focus-visible::after { opacity: .55 }
-  .rv-edge:active::after { opacity: .9 }
-  .rv-edge:focus-visible { outline: none }
-  .folded .rv-edge { left: 64px }
-  /* while the edge is dragged the list follows the pointer at once, and the line stays shown */
-  .rv-sheet.resizing, .rv-sheet.resizing .rv-edge { transition: none }
-  .rv-sheet.resizing { cursor: col-resize; user-select: none }
-  .rv-sheet.resizing .rv-edge::after { opacity: .9 }
-}
-@media (min-width: 981px) and (prefers-reduced-motion: reduce) { .rv-sheet.with-side, .rv-edge { transition: none } }
 
 /* ---- as in the design: the mark, name and line in the header; section chips and a message box at the foot ---- */
-.rv-head > .rv-title { display: flex; align-items: center; gap: 12px }
-.rv-tt { display: grid; min-width: 0; line-height: 1.2 }
 .rv-cmp { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 20px 4px; background: var(--bg) }
 /* ways into a first question: smaller than the paper chips below them, so six fit without crowding the hello */
 .rv-starts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 18px; max-width: 420px }
 .rv-starts button { height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: 500 .78rem var(--f-body); cursor: pointer; transition: border-color .15s, color .15s }
 @media (hover: hover) { .rv-starts button:hover { border-color: var(--ink-3); color: var(--ink) } }
-.rv-sugg { display: flex; flex-wrap: wrap; gap: 6px }
-.rv-sugg button { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 500 .84rem var(--f-body); cursor: pointer; transition: border-color .15s }
-@media (hover: hover) { .rv-sugg button:hover { border-color: var(--ink-3) } }
 .rv-miss { margin: 0; font-size: .84rem; color: var(--ink-2) }
 .rv-box { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; min-height: 54px; padding: 7px 7px 7px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); transition: border-color .15s, box-shadow .2s }
 .rv-box:focus-within { border-color: var(--ink-3); box-shadow: 0 10px 28px -14px rgba(22, 24, 29, .32) }
@@ -325,27 +258,8 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
    how many questions it found, and the box waits for it */
 /* The attached paper, over the box: page one as a small square, the way an attachment looks everywhere else. The
    box stays usable the whole time — a question asked while it reads waits its turn instead of being refused. */
-.rv-att { order: -1; flex-basis: 100%; position: relative; display: flex; align-items: center; gap: 11px; margin: 0 0 9px; padding: 0 4px 0 0 }
-.rv-att-pic { position: relative; flex: none; width: 62px; height: 62px; border-radius: 11px; overflow: hidden; border: 1px solid var(--line); background: var(--surface) }
-.rv-att-pic img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block }
-.rv-att-doc { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3) }
-.rv-att-doc svg { width: 22px; height: 22px }
-.rv-att-tag { position: absolute; top: 4px; left: 4px; padding: 1px 4px; border-radius: 4px; background: rgba(255, 255, 255, .92); font: 700 8.5px var(--f-body); letter-spacing: .05em; font-style: normal; color: var(--ink) }
 /* the spinner sits over the middle of the page itself, so it is plainly this paper being worked on */
-.rv-att-wait { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--surface) 64%, transparent) }
-.rv-att-wait i { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 18%, transparent); border-top-color: var(--ink); animation: rvSpin .75s linear infinite }
 @keyframes rvSpin { to { transform: rotate(360deg) } }
-.rv-att-x { position: absolute; top: -6px; left: 50px; width: 21px; height: 21px; display: grid; place-items: center; padding: 0; border: 2px solid var(--surface); border-radius: 50%; background: var(--ink); color: var(--bg); cursor: pointer }
-.rv-att-t { flex: 1; min-width: 0; display: grid }
-.rv-att b { font: 600 .86rem var(--f-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.rv-att small { font: 400 .78rem var(--f-body); color: var(--ink-3) }
-.rv-att.reading small { color: var(--ink-2) }
-.rv-att.err .rv-att-pic { border-color: var(--pen) } .rv-att.err small { color: var(--pen) }
-@media (prefers-reduced-motion: reduce) { .rv-att-wait i { animation-duration: 2.4s } }
-@media (prefers-reduced-motion: reduce) { .rv-att.reading { animation: none } }
-.rv-att.err { border-color: #E5484D }
-.rv-att.err small { color: #C62A2F }
-.rv-att.ready small { color: var(--ok, #138A4B) }
 
 /* the text area: one line to start, more as the student types (scrolls after 6 lines); a long hint ends in "…" */
 .rv-field { position: relative; flex: 1; min-width: 0; display: flex }
@@ -361,7 +275,7 @@ html .rv-wrap .rv-start h3 { margin: 16px 0 0; font: 650 1.15rem/1.3 var(--f-bod
 .rv-send { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--ink); color: var(--bg); cursor: pointer; transition: opacity .15s }
 .rv-send:disabled { opacity: .3; cursor: default }
 .rv-cmp + .rv-foot { border-top: 0 }
-@media (max-width: 640px) { .rv-cmp { padding: 10px 16px 2px } .rv-box textarea, .rv-ph { font-size: 16px } .rv-box { min-height: 50px; padding-block: 5px } .rv-sugg button { height: 30px; padding: 0 11px; font-size: .78rem } }
+@media (max-width: 640px) { .rv-cmp { padding: 10px 16px 2px } .rv-box textarea, .rv-ph { font-size: 16px } .rv-box { min-height: 50px; padding-block: 5px } }
 /* the + at the box's left (before any paper): add a paper or scan one, in a small menu that opens upwards */
 .rv-box:has(.rv-add) { padding-left: 7px }
 .rv-add { position: relative; display: grid }
@@ -400,15 +314,14 @@ html .rv-wrap .rv-box textarea:focus, html .rv-wrap .rv-box textarea:focus-visib
 .rv-fab-tag { background: var(--ink); color: var(--bg); border: 0; font-weight: 600 }
 .rv-head .rv-x { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface) }
 @media (hover: hover) { .rv-head .rv-x:hover { border-color: var(--ink-3); background: var(--surface) } }
-.rv-sec, .rv-lbl, .rv-tip b, .rv-side-h b, .rv-side-cap { text-transform: none; letter-spacing: -.005em; font: 600 .82rem var(--f-body); color: var(--ink-2) }
+.rv-sec, .rv-lbl, .rv-tip b { text-transform: none; letter-spacing: -.005em; font: 600 .82rem var(--f-body); color: var(--ink-2) }
 .rv-sec { margin-top: 26px; font-size: .9rem; color: var(--ink) }
 .rv-n { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 7px; border-radius: 7px; background: var(--sun, #FFD43B); color: #16181D; font: 600 .74rem var(--f-body) }
 .rv-ans { border-radius: 16px; border-color: var(--line) }
-.rv-track i, .rv-tapebar i { background: var(--ink) }
+.rv-tapebar i { background: var(--ink) }
 .rv-btn { border-radius: 12px; font-weight: 600 }
 .rv-hist li.on, .rv-hist-go:hover { background: var(--surface) }
 .rv-side { background: var(--bg) }
-.rv-sugg b { flex-basis: 100%; font: 600 .8rem var(--f-body); color: var(--ink-2) }
 /* popular papers: a fixed-height box (so the hello above never moves) that scrolls inside, the chips fading in at the
    bottom edge and out at the top; a long one-line paper title must not widen the panel past the screen */
 
@@ -423,7 +336,6 @@ html .rv-wrap .rv-box textarea:focus, html .rv-wrap .rv-box textarea:focus-visib
 .rv-about button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer } .rv-about svg { width: 15px; height: 15px }
 .rv-about .rv-n, .rv-you .rv-n { margin: 0 } .rv-you .rv-n { margin-right: 8px }
 /* answers hidden: try it first */
-.rv-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px }
 .rv-acts { flex-wrap: wrap } .rv-acts button.k { color: var(--ink) }
 .rv-next { display: flex; flex-wrap: wrap; gap: 6px }
 .rv-next button, .rv-starts a { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: 500 .8rem var(--f-body); cursor: pointer; text-decoration: none }
@@ -431,8 +343,42 @@ html .rv-wrap .rv-box textarea:focus, html .rv-wrap .rv-box textarea:focus-visib
 @media (hover: hover) { .rv-next button:hover, .rv-starts a:hover { border-color: var(--ink-3); color: var(--ink) } }
 .rv-ans .md a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sun, #FFD43B); text-decoration-thickness: 2px }
 /* sections: one row that slides, not a wall of long names over the box */
-.rv-sugg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .rv-sugg::-webkit-scrollbar { display: none } .rv-sugg button { flex: none; max-width: 240px }
 /* signed out: what an answer looks like */
 .rv-sample { width: min(460px, 100%); margin-top: 18px; text-align: left } .rv-sample p { max-width: none } .rv-sample .rv-n { margin-bottom: 8px }
-@media (max-width: 640px) { .rv-tabs { padding-inline: 16px } .rv-bar { gap: 8px 14px } .rv-count { flex-basis: 100% } .rv-bar > .rv-link { margin-right: auto } }
+@media (max-width: 640px) { .rv-tabs { padding-inline: 16px } .rv-bar { gap: 8px 14px } .rv-bar > .rv-link { margin-right: auto } }
 .rv-tabs:has(+ .rv-main) { padding-bottom: 10px; border-bottom: 1px solid var(--line) }
+
+/* ---- light: one slim header, plain text on the page, no boxes inside boxes ---- */
+.rv-head { gap: 4px; padding: 8px 10px; border-bottom: 0 }
+html .rv-wrap .rv-head h2 { flex: 1; min-width: 0; margin: 0 4px; font: 600 .95rem/1.3 var(--f-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rv-head .rv-x { width: 40px; height: 40px; border: 0; background: none }
+@media (hover: hover) { .rv-head .rv-x:hover { background: var(--surface-2) } }
+.rv-more { position: relative; display: grid }
+.rv-menu { position: absolute; z-index: 5; top: calc(100% + 4px); right: 0; width: 230px; max-height: 60vh; overflow-y: auto; padding: 6px; display: grid; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: 0 14px 36px -12px rgba(10, 20, 50, .3) }
+.rv-menu button { padding: 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: 500 .9rem var(--f-body); text-align: left; cursor: pointer }
+.rv-menu button:focus-visible { background: var(--surface-2); outline: 0 } @media (hover: hover) { .rv-menu button:hover { background: var(--surface-2) } }
+.rv-menu b, .rv-menu small { padding: 8px 10px 2px; font: 500 .76rem var(--f-body); color: var(--ink-3) } .rv-menu small { padding-bottom: 8px }
+.rv-tabs { align-items: center; gap: 20px; padding: 0 20px; border-bottom: 1px solid var(--line) }
+.rv-tabs button { height: 38px; padding: 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; color: var(--ink-3) }
+.rv-tabs button[aria-selected="true"] { border: 0; border-bottom: 2px solid var(--ink); background: none; color: var(--ink) }
+.rv-tabs:has(+ .rv-main) { padding-bottom: 0 }
+.rv-run { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font: 500 .8rem var(--f-body); color: var(--ink-3) } .rv-run button { width: 32px; display: grid; place-items: center; color: var(--ink) }
+.rv-qrow { display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: 20px 0 }
+.rv-num { font: 600 .92rem/1.6 var(--f-body); color: var(--ink-3); overflow-wrap: anywhere }
+.rv-q + .rv-q .rv-qrow { border-top: 0 } .rv-qt { font-weight: 550 } .rv-qfoot { margin-top: 4px } .rv-qfoot[hidden] { display: none }
+.rv-ans, .rv-sample .rv-ans { margin-top: 12px; padding: 0 0 0 14px; border: 0; border-left: 2px solid var(--sun, #FFD43B); border-radius: 0; background: none }
+.rv-chat { gap: 26px; padding-top: 20px } .rv-chat > li { gap: 14px } .rv-chat .rv-ans { padding: 0; border: 0 }
+.rv-acts { align-items: center; gap: 2px } .rv-acts button { height: 34px; font-weight: 500; font-size: .82rem; color: var(--ink-2) } .rv-acts .i { width: 34px; padding: 0; display: grid; place-items: center; color: var(--ink-3) }
+.rv-foot { padding: 6px 16px calc(8px + env(safe-area-inset-bottom, 0px)); border: 0; font-size: .72rem }
+.rv-start { width: min(420px, 100%); padding-top: 14vh; gap: 12px } html .rv-wrap .rv-start h3 { margin: 0; text-wrap: balance }
+.rv-starts { margin: 4px 0 0 } .rv-starts button, .rv-starts a { height: 36px; padding: 0 14px; font-size: .86rem; color: var(--ink) }
+.rv-read { padding-top: 16vh } .rv-note { padding-top: 14vh }
+.rv-cmp { gap: 8px; padding-top: 8px } .rv-plus { border: 0 } .rv-plus svg { width: 22px; height: 22px }
+/* a file added to the message */
+.rv-file { order: -1; flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 2px 0 4px } .rv-file img, .rv-file > svg { width: 40px; height: 40px; flex: none; border-radius: 9px; border: 1px solid var(--line); object-fit: cover; object-position: top } .rv-file > svg { padding: 9px; color: var(--ink-2) }
+.rv-file b { flex: 1; min-width: 0; font: 500 .86rem var(--f-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rv-file button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer } .rv-file button svg { width: 16px; height: 16px }
+.rv-sample .rv-n { display: none }
+@media (min-width: 641px) { .rv-sheet, .rv-sheet:not(.with-side) { width: min(660px, 100%) } .rv-head { padding: 12px 14px } .rv-tabs, .rv-main, .rv-foot, .rv-cmp { padding-inline: 24px } }
+@media (max-width: 640px) { .rv-head { padding: 16px 8px 6px } .rv-qrow { grid-template-columns: 28px minmax(0, 1fr) } .rv-tabs { padding-inline: 16px } .rv-ans { padding: 0 0 0 12px } }
+.rv-head h2:first-child { padding-left: 10px }

@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   const files = form.getAll("file").filter((f): f is File => typeof f === "object" && "arrayBuffer" in f).slice(0, 10);
   if (!files.length) return fail("Please choose photos or a PDF of the question paper.");
   const total = files.reduce((a, f) => a + f.size, 0);
-  if (total > 4_200_000) return fail("These files are too big. Try fewer pages, or photos instead of a large PDF.");
+  if (total > 13_000_000) return fail("These files are too big. Try fewer pages, or photos instead of a large PDF.");
   const isPdf = (f: File) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
   if (files.some(isPdf) && files.length > 1) return fail("Please upload one PDF, or up to 10 photos.");
   if (!files.every((f) => isPdf(f) || /^image\//.test(f.type))) return fail("Only photos (JPG, PNG) or a PDF, please.");
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
       const over = await limitOf(req, "read", uid); if (over) return fail(LIMITED[over], 429);
       return reading(async (found) => {
         const qs = streamEnabled() ? await readByEye(id, bytes.map((b, i) => ({ mime: isPdf(files[i]) ? "application/pdf" : files[i].type, data: b64(b) })), found) : null;
+        if (!qs && total > 4_200_000) throw new Error("too big for the other reader"); // the container's limit
         return qs ? { questions: qs } : readUpload(id, bytes, isPdf(files[0]));
       }, async (x) => body(x));
     }

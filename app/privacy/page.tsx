@@ -38,7 +38,7 @@ export default function Privacy() {
         <p>When you rate Rewind or a paper, we keep your answer, linked to your account if you&apos;re signed in. Your words and first name show on the home page only if you tick the box that says so. Email us to take them down, or delete your account and they go with it.</p>
       </Section>
       <Section title="Revi, our study helper">
-        <p>To answer a question, Revi sends that paper&apos;s text — or pictures of its pages when the paper is a scan — to Google&apos;s Gemini, and to Cloudflare&apos;s AI when Gemini is busy. A question you ask by speaking is sent to Cloudflare&apos;s speech service to be turned into text, and the recording is not kept. Your name, email and account never go with any of it.</p>
+        <p>To answer a question, Revi sends that paper, or the photos or PDF you add, to Google&apos;s Gemini, and to Cloudflare&apos;s AI when Gemini is busy. A question you ask by speaking is sent to Cloudflare&apos;s speech service to be turned into text, and the recording is not kept. Your name, email and account never go with any of it.</p>
       </Section>
       <Section title="Paying for Rewind Plus">
         <p>Payments are handled by <a href="https://razorpay.com/privacy/" target="_blank" rel="noopener noreferrer">Razorpay</a>. Your card, UPI or bank details go straight to them and never reach Rewind. We keep only the payment&apos;s reference number and what it bought, which we need for receipts and refunds.</p>
