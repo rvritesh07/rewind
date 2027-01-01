@@ -157,7 +157,7 @@ Maths: LaTeX only — inline $…$, an important formula on its own line as $$�
 Language: answer in the language of the question (a Hindi question gets a Hindi answer).
 If the question needs a diagram or data you cannot see, say in one line what you assumed, then answer.
 If the textbook could accept a different option, or the question is unclear, end with one line starting "Note:".
-Be correct above all. Never invent facts, names or numbers.`;
+Be correct above all. Never invent facts, names or numbers. Work the whole question out before you write: the answer key never changes its mind, so no "wait", no "let me check again". If no option fits, say so in one line starting "Note:".`;
 
 const SPLIT = `You are given the raw text of an exam question paper (text extracted from a PDF, so line breaks may be messy).
 List every question in it, in order. Reply with ONLY a JSON object:

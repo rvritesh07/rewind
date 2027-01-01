@@ -411,3 +411,28 @@ html .rv-wrap .rv-box textarea:focus, html .rv-wrap .rv-box textarea:focus-visib
 .rv-sugg b { flex-basis: 100%; font: 600 .8rem var(--f-body); color: var(--ink-2) }
 /* popular papers: a fixed-height box (so the hello above never moves) that scrolls inside, the chips fading in at the
    bottom edge and out at the top; a long one-line paper title must not widen the panel past the screen */
+
+/* ---- a paper's answers and the chat about it: two tabs in one place ---- */
+.rv-tabs { display: flex; gap: 4px; padding: 10px 20px 0 }
+.rv-tabs button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--ink-2); font: 600 .84rem var(--f-body); cursor: pointer }
+.rv-tabs button[aria-selected="true"] { border-color: var(--line); background: var(--surface); color: var(--ink) }
+.rv-tabs em { font-style: normal; font-size: .74rem; color: var(--ink-3) }
+@media (min-width: 641px) { .rv-tabs { padding-inline: max(24px, calc((100% - 700px) / 2)) } }
+/* the question a message is about, over the box */
+.rv-about { order: -1; flex-basis: 100%; display: flex; align-items: center; gap: 8px; padding: 2px 0 } .rv-about b { flex: 1; min-width: 0; font: 600 .82rem var(--f-body); color: var(--ink-2) }
+.rv-about button { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer } .rv-about svg { width: 15px; height: 15px }
+.rv-about .rv-n, .rv-you .rv-n { margin: 0 } .rv-you .rv-n { margin-right: 8px }
+/* answers hidden: try it first */
+.rv-try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px }
+.rv-acts { flex-wrap: wrap } .rv-acts button.k { color: var(--ink) }
+.rv-next { display: flex; flex-wrap: wrap; gap: 6px }
+.rv-next button, .rv-starts a { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: 500 .8rem var(--f-body); cursor: pointer; text-decoration: none }
+.rv-starts a { height: 28px; padding: 0 11px; font-size: .78rem }
+@media (hover: hover) { .rv-next button:hover, .rv-starts a:hover { border-color: var(--ink-3); color: var(--ink) } }
+.rv-ans .md a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sun, #FFD43B); text-decoration-thickness: 2px }
+/* sections: one row that slides, not a wall of long names over the box */
+.rv-sugg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none } .rv-sugg::-webkit-scrollbar { display: none } .rv-sugg button { flex: none; max-width: 240px }
+/* signed out: what an answer looks like */
+.rv-sample { width: min(460px, 100%); margin-top: 18px; text-align: left } .rv-sample p { max-width: none } .rv-sample .rv-n { margin-bottom: 8px }
+@media (max-width: 640px) { .rv-tabs { padding-inline: 16px } .rv-bar { gap: 8px 14px } .rv-count { flex-basis: 100% } .rv-bar > .rv-link { margin-right: auto } }
+.rv-tabs:has(+ .rv-main) { padding-bottom: 10px; border-bottom: 1px solid var(--line) }

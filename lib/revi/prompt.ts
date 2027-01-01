@@ -24,15 +24,15 @@ Maths: LaTeX only — inline $…$, an important formula on its own line as $$�
 Language: answer in the language of the question (a Hindi question gets a Hindi answer).
 If the question needs a diagram or data you cannot see, say in one line what you assumed, then answer.
 If the textbook could accept a different option, or the question is unclear, end with one line starting "Note:".
-Be correct above all. Never invent facts, names or numbers.`;
+Be correct above all. Never invent facts, names or numbers. Work the whole question out before you write: the answer key never changes its mind, so no "wait", no "let me check again". If no option fits, say so in one line starting "Note:".`;
 
 export type SolveQ = { n: string; text: string; marks?: number; options?: string[]; figure?: boolean };
 /** The question as the model sees it. */
-export const solveInput = (q: SolveQ, paper?: { subject?: string; level?: string }) => [
+export const solveInput = (q: SolveQ, paper?: { subject?: string; level?: string }, seen = false) => [
   paper?.subject || paper?.level ? `Paper: ${[paper.subject, paper.level].filter(Boolean).join(", ")}` : "",
   `Question ${q.n}${q.marks ? ` (${q.marks} mark${q.marks === 1 ? "" : "s"})` : ""}:`, q.text,
   q.options?.length ? `Options:\n${q.options.map((o, i) => `(${String.fromCharCode(97 + i)}) ${o}`).join("\n")}` : "",
-  q.figure ? "(This question has a diagram in the paper that you cannot see.)" : "",
+  q.figure ? (seen ? "(This question's diagram is attached. Read its labels and values from it.)" : "(This question has a diagram in the paper that you cannot see.)") : "",
 ].filter(Boolean).join("\n");
 
 // Revi's chat (app/api/ai/chat): any study question, not tied to a paper. Warm and human, but a study helper only —
@@ -78,9 +78,18 @@ How to answer
   TD, graph LR, mindmap, sequenceDiagram, erDiagram). Keep labels short and in plain text, no LaTeX or quotes inside
   them. One diagram at most, and only when it genuinely helps — never for something a sentence already says.
 - Answer in the student's language (Hindi gets Hindi).
-- If they want a paper, say they can search Rewind for it and suggest the words to search.
+- If they want a paper, give a link that searches Rewind for it: [JAC Class 10 Science](/papers?q=jac+class+10+science).
+- Which questions or topics repeat, or are likely to come: you haven't counted, so never claim it. Say so in one line and
+  link [Repeated questions](/guides), which Rewind made from the real papers.
 - Be correct above all. Never invent facts, names, numbers or exam dates. If you're not sure, say so in one line.
 - End when the answer ends. No "hope this helps", no asking if they want more unless there is a real next step.`;
 export const chatInput = (q: string, history: { q: string; a: string }[], paper = "") =>
   (paper ? `The student has this paper open. Its questions:\n${paper}\n\n` : "") +
   (history.length ? `Earlier in this chat:\n${history.map((h) => `Student: ${h.q}\nRevi: ${h.a}`).join("\n\n")}\n\nThe student now asks:\n` : "") + q;
+
+/** A question whose answer has to be worked out (a numerical, a proof, a sum), not recalled: the model thinks longer
+ *  about these before it writes. Quick thinking is what made it argue with itself half way through an answer key. */
+export const needsWorking = (q: { text: string; options?: string[] }) =>
+  /\b(calculate|compute|evaluate|solve|prove|derive|integrate|differentiate|simplify|find (?:the|all|[a-z]\b)|value of|how (?:many|much))\b|[=√∫∑π²³]|\d\s*[+×÷^*/]\s*\d|\$|ज्ञात|हल कीजिए|सिद्ध|गणना|मान\b/i.test([q.text, ...(q.options || [])].join("\n"));
+/** An answer that doubts itself in the middle ("Wait, …", "let me re-read"): shown, but never saved for the next student. */
+export const secondThoughts = (md: string) => /(?:^|[\s(*;—-])wait[,.:…]|\blet(?:'s| me| us) (?:re-?|check|verify|see if)|\bre-?verify|\bhmm\b/i.test(md);

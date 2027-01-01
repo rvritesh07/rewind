@@ -8,6 +8,7 @@ import { firstPagePreview } from "@/lib/readPaper";
 import dynamic from "next/dynamic";
 import type { Lang } from "@/lib/i18n";
 import { exportKey, optText, ownLabels, qText } from "./revi/exportKey";
+import { findQ } from "./revi/findQ";
 import ReviMark from "./revi/ReviMark";
 import { useSheetDrag } from "./sheetDrag";
 import { client } from "@/lib/authClient";
@@ -31,6 +32,10 @@ const T = {
     fabPaper: "Ask Revi about this paper", fabAny: "Ask Revi — the answer key for any paper", who: "The answer key for any paper",
     nudge: "Stuck on a question? Ask me.", nudgeX: "Dismiss",
     pause: "Stop", cont: "Continue", back: "Answers", recent: "Recent", hideRecent: "Hide recent", showRecent: "Show recent", newP: "New paper", noRecent: "Papers you use Revi on show up here.", del: "Remove", ofN: (a: number, b: number) => `${a} of ${b} answered`, nQs: (n: number) => `Chat · ${n} question${n === 1 ? "" : "s"}`, stopped: "Stopped. Pick up where Revi left off whenever you like.", stopRead: "Stop", goOn: "Continue reading", answered: (a: number, b: number) => `${a} of ${b} answered`, answering: (a: number, b: number) => `Answering… ${a} of ${b}`, allDone: (n: number) => `All ${n} answered`, export: "Export", fmt: { pdf: "PDF document", word: "Word document", text: "Plain text" }, yours: "Your paper", left: (n: number) => `${n} free left today`, unlocked: "Unlocked",
+    simple: "Explain simply", more: "Ask about it", mine: "Check my answer", answers: "Answers", chatTab: "Chat", hideAll: "Hide answers", showAll: "Show answers",
+    morePh: (n: string) => `Ask anything about Q${n}`, minePh: (n: string) => `Type or say your answer to Q${n}`, drop: "Not about this question",
+    saySimple: (n: string) => `Explain Q${n} simply`, next: [["Simpler", "Explain that again in simpler words"], ["An example", "Give me one example"], ["Test me", "Ask me one question to check I understood"]] as [string, string][],
+    sampleQ: "State Ohm\u2019s law. A 6 V battery drives 2 A through a wire. Find its resistance.", sampleA: "**Ohm\u2019s law:** at a constant temperature, the current in a conductor is proportional to the voltage across it, so $V = IR$.\n\n$$R = \\frac{V}{I} = \\frac{6}{2}$$\n\n**R = 3 Ω**",
     ask: "Ask Revi", busy: "Working it out…", writing: "Writing…", hide: "Hide answer", again: "Show answer",
     ans: "Answer", how: "How to get there", cut: "The answer stopped early. Tap Ask Revi to try again.", tip: "Remember", copy: "Copy", copied: "Copied", report: "Wrong answer?", reported: "Thanks — flagged for a recheck",
     foot: "Revi can make mistakes. Check important answers with your book or teacher.",
@@ -41,7 +46,7 @@ const T = {
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
-    add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "Which questions repeat most in "], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
+    add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "/guides"], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
     pages: "pages", attReading: "Reading your paper…", attReady: (n: number) => (n ? `Read · ${n} question${n === 1 ? "" : "s"}` : "Couldn\u2019t read the questions — ask anyway, or try clearer photos"), attWait: "Reading your paper — one moment", attDrop: "Remove this paper",
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? `Free for ${FREE.revi} new papers a day.` : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
@@ -50,6 +55,10 @@ const T = {
     fabPaper: "इस पेपर के बारे में Revi से पूछें", fabAny: "Revi से पूछें — किसी भी पेपर की उत्तर कुंजी", who: "किसी भी पेपर की उत्तर कुंजी",
     nudge: "किसी प्रश्न पर अटके हैं? मुझसे पूछें।", nudgeX: "हटाएँ",
     pause: "रोकें", cont: "जारी रखें", back: "उत्तर", recent: "हाल के", hideRecent: "हाल के छिपाएँ", showRecent: "हाल के दिखाएँ", newP: "नया पेपर", noRecent: "जिन पेपरों पर आप Revi चलाएँगे, वे यहाँ दिखेंगे।", del: "हटाएँ", ofN: (a: number, b: number) => `${b} में से ${a} हल`, nQs: (n: number) => `चैट · ${n} सवाल`, stopped: "रोक दिया। जब चाहें, वहीं से आगे बढ़ें।", stopRead: "रोकें", goOn: "पढ़ना जारी रखें", answered: (a: number, b: number) => `${b} में से ${a} हल`, answering: (a: number, b: number) => `हल कर रहे हैं… ${b} में से ${a}`, allDone: (n: number) => `सभी ${n} हल`, export: "एक्सपोर्ट", fmt: { pdf: "PDF फ़ाइल", word: "Word फ़ाइल", text: "सादा टेक्स्ट" }, yours: "आपका पेपर", left: (n: number) => `आज ${n} फ़्री बाकी`, unlocked: "अनलॉक",
+    simple: "आसान भाषा में", more: "इसके बारे में पूछें", mine: "मेरा उत्तर जाँचें", answers: "उत्तर", chatTab: "चैट", hideAll: "उत्तर छिपाएँ", showAll: "उत्तर दिखाएँ",
+    morePh: (n: string) => `Q${n} के बारे में कुछ भी पूछें`, minePh: (n: string) => `Q${n} का अपना उत्तर लिखें या बोलें`, drop: "इस सवाल के बारे में नहीं",
+    saySimple: (n: string) => `Q${n} आसान भाषा में समझाएँ`, next: [["और आसान", "इसे और आसान शब्दों में समझाएँ"], ["एक उदाहरण", "एक उदाहरण दें"], ["मुझे परखें", "मुझसे एक सवाल पूछें ताकि पता चले मैं समझा या नहीं"]] as [string, string][],
+    sampleQ: "ओम का नियम लिखिए। 6 V की बैटरी एक तार में 2 A धारा भेजती है। तार का प्रतिरोध ज्ञात कीजिए।", sampleA: "**ओम का नियम:** ताप स्थिर रहे तो चालक में धारा उसके सिरों के वोल्टेज के समानुपाती होती है, यानी $V = IR$.\n\n$$R = \\frac{V}{I} = \\frac{6}{2}$$\n\n**R = 3 Ω**",
     ask: "Revi से पूछें", busy: "सोच रहा है…", writing: "लिख रहा है…", hide: "उत्तर छिपाएँ", again: "उत्तर देखें",
     ans: "उत्तर", how: "कैसे हल करें", cut: "उत्तर बीच में रुक गया। फिर से Revi से पूछें।", tip: "याद रखें", copy: "कॉपी", copied: "कॉपी हुआ", report: "उत्तर गलत है?", reported: "धन्यवाद — दोबारा जाँचेंगे",
     foot: "Revi से गलती हो सकती है। ज़रूरी उत्तर किताब या टीचर से मिलाएँ।",
@@ -60,7 +69,7 @@ const T = {
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
-    add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "इनमें कौन से सवाल बार-बार आते हैं: "], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
+    add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "/guides"], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     pages: "पेज", attReading: "आपका पेपर पढ़ रहे हैं…", attReady: (n: number) => (n ? `पढ़ लिया · ${n} सवाल` : "सवाल पढ़ नहीं पाए — फिर भी पूछें, या साफ़ फ़ोटो डालें"), attWait: "पेपर पढ़ा जा रहा है — एक पल", attDrop: "यह पेपर हटाएँ",
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? `रोज़ ${FREE.revi} नए पेपर मुफ़्त।` : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
@@ -159,7 +168,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const ctl = useRef<AbortController>(new AbortController());
   const api = useCallback(async (url: string, init: RequestInit = {}) => {
     const tok = (await client.auth.getSession())?.data.session?.access_token;
-    return fetch(url, { ...init, signal: ctl.current.signal, headers: { ...(init.headers || {}), ...(tok ? { authorization: `Bearer ${tok}` } : {}) } });
+    return fetch(url, { ...init, signal: init.signal || ctl.current.signal, headers: { ...(init.headers || {}), ...(tok ? { authorization: `Bearer ${tok}` } : {}) } });
   }, []);
 
   // a one-time hello next to the button on paper pages (once per browser)
@@ -215,7 +224,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     } catch { if (!ctl.current.signal.aborted) setAtt((a) => ({ name, st: "err", err: t.retry, thumb: a?.thumb, pdf: a?.pdf })); }
     finally { openGate(); } // whatever happened, a waiting question must stop waiting
   };
-  const reset = () => { setChat([]); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); setAtt(null); started.current = ""; };
+  const reset = () => { setChat([]); setView("key"); setFocus(null); chatId.current = ""; setLocked(null); setPass(null); setPick(null); setQs(null); setUp(""); setSt({}); setState("idle"); setErr(""); setAtt(null); started.current = ""; };
   // a big PDF finishes through poll(), not the first response: the chip turns from "Reading" to its question count here
   useEffect(() => { if (att?.st === "reading" && qs) { setAtt((a) => (a ? { ...a, st: "ready", n: qs.length } : a)); openGate(); } }, [qs]); // eslint-disable-line react-hooks/exhaustive-deps
   const target = paperId ? { paper: paperId } : { upload: up };
@@ -387,19 +396,19 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const openItem = (h: H) => {
     setShowHist(false);
     if (h.kind === "chat") { // a saved conversation: no paper, just put the questions and answers back
+      const load = () => api(`/api/revi/chat?id=${h.id}`).then((r) => (r.ok ? r.json() : null))
+        .then((j: { turns?: { q: string; a: string }[] } | null) => setChat(j?.turns || [])).catch(() => {});
+      setFocus(null); chatId.current = h.id; setChat([]); setView("chat");
+      if (cur && cur === pagePaper) { void load(); return; } // on a paper's own page the paper stays open beside the chat
       if (cur && qs) memo.current.set(cur, { qs, st: settle(st) });
       halt(); started.current = ""; setErr(""); setProg(null); setLocked(null); setPass(null);
       setPick(null); setUp(""); setUpName(""); setQs(null); setSt({}); setState("idle");
-      chatId.current = h.id; setChat([]);
-      void api(`/api/revi/chat?id=${h.id}`).then((r) => (r.ok ? r.json() : null))
-        .then((j: { turns?: { q: string; a: string }[] } | null) => setChat(j?.turns || []))
-        .catch(() => {});
-      return;
+      void load(); return;
     }
-    if (h.id === cur) return;
+    setView("key"); if (h.id === cur) return;
     if (cur && qs) memo.current.set(cur, { qs, st: settle(st) });
     halt(); started.current = ""; setErr(""); setProg(null); setLocked(null); setPass(null);
-    chatId.current = ""; setChat([]); // leaving the chat behind: the next question starts a new one
+    chatId.current = ""; setChat([]); setFocus(null); // leaving the chat behind: the next question starts a new one
     setPick(h.id === pagePaper ? null : { kind: h.kind, id: h.id, title: h.title });
     setUp(h.kind === "upload" ? h.id : ""); setUpName(h.kind === "upload" ? h.title : "");
     const m = memo.current.get(h.id);
@@ -432,6 +441,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       md: a.md ?? `${a.answer || ""}${a.steps?.length ? `\n\n${a.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}` : ""}${a.tip ? `\n\n> ${a.tip}` : ""}` }; }) });
   closeRef.current = close;
   const secs = [...new Set((qs || []).map((q) => q.section).filter((x): x is string => !!x))].slice(0, 8);
+  const short = (x: string) => { const s = x.split(/\s*[/(:]/)[0].trim() || x; return secs.filter((y) => y.startsWith(s)).length > 1 ? x : s; };
   const go = (q: Q, answer = true) => {
     const el = mainRef.current?.querySelector(`[data-key="${CSS.escape(q.key)}"]`) as HTMLElement | null; if (!el) return;
     el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -440,36 +450,53 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     const s = st[q.key]; if (!s?.a && !s?.busy && !s?.live) void solve(q);
   };
   // Revi's chat (no paper open): any study question, streamed from app/api/ai/chat; off-topic gets a polite "studies only"
-  type C = { q: string; a: string; live?: boolean; err?: string; file?: string; thumb?: string }; // err: shown under the answer (cut short, failed); file: the paper attached when this was asked
+  type C = { q: string; a: string; live?: boolean; err?: string; file?: string; thumb?: string; copied?: boolean; tag?: string }; // err: shown under the answer (cut short, failed); file: the paper attached when this was asked
   const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
   // Chats are saved like papers are: the id is made when the first question is asked, so an unused Revi saves nothing.
-  const chatId = useRef("");
+  const lastQ = useRef<Q | undefined>(undefined); const chatId = useRef(""); const chatCtl = useRef(new AbortController());
+  // a paper's answers and the chat about it, one at a time in the same place
+  const [view, setView] = useState<"key" | "chat">("key");
+  // the question the next message is about ("Ask about it"), or the one the student is answering ("Check my answer")
+  const [focus, setFocus] = useState<{ q: Q; mode: "ask" | "mine" } | null>(null);
+  // answers hidden, to try each question first; the ones opened since
+  const [hidden, setHidden] = useState(false); const [peek, setPeek] = useState<Record<string, boolean>>({});
+  useEffect(() => { try { setHidden(localStorage.getItem("rv-hide") === "1"); } catch { /* storage off: shown */ } }, []);
+  // the chat is showing: on its own before any paper (or with one attached), or as the other side of a paper's answers
+  const talk = !!chat.length && (view === "chat" || (!paperId && state === "idle" && (qs === null || !!att)));
+  const flipHidden = () => { setPeek({}); setHidden((x) => { try { localStorage.setItem("rv-hide", x ? "0" : "1"); } catch { /* fine */ } return !x; }); };
   const last = (v: Partial<C>) => setChat((c) => c.map((x, i) => (i === c.length - 1 ? { ...x, ...v } : x)));
   // With a paper open the chat is about that paper, so its questions go along as context: "explain question 12" then
   // means the paper's question 12. Trimmed, because this rides on every message.
   const qsRef = useRef<typeof qs>(null); qsRef.current = qs;
-  const paperCtx = () => {
+  // The question it's about goes whole, with the answer Revi gave; the others only as a line each.
+  const paperCtx = (about?: Q, before?: Q) => {
     const list = qsRef.current;
     // read, but nothing came out of it (a scan the reader could not parse): Revi is still told there is a paper, so
     // it says it could not read this one instead of asking the student to type their questions out
     if (!list?.length) return attRef.current && attRef.current.st !== "err"
       ? `The student has attached "${attRef.current.name}". Its questions could not be read, so you cannot see them. Say so plainly and suggest clearer photos or a text PDF. Do not ask them to type the questions out.`
       : undefined;
-    void qs;
-    let left = 4000;
+    const on = about || before; const a = on && st[on.key]?.a; const num = (x: Q) => x.n.replace(/^Q\.?\s*/i, "");
+    const whole = on ? `${about ? "The student is asking about" : "The chat was last about"} question ${num(on)}${on.marks ? ` (${on.marks} marks)` : ""}:\n${on.text.slice(0, 1500)}${on.options?.length ? `\n${on.options.join(" | ").slice(0, 400)}` : ""}${a ? `\nThe answer key says: ${(a.md ?? a.answer ?? "").slice(0, 1100)}` : ""}\n\nThe whole paper:\n` : "";
+    let left = 4200 - whole.length;
     const lines = list.map((x) => `${x.n}. ${x.text.replace(/\s+/g, " ").slice(0, 140)}`).filter((l) => (left -= l.length + 1) > 0);
-    return `${curTitle()}\n${lines.join("\n")}`; // only ever called from the browser, so document.title is there
+    return `${curTitle()}\n${whole}${lines.join("\n")}`; // only ever called from the browser, so document.title is there
   };
-  const ask = async (q: string, file?: string) => {
+  // about: the question it's about; say: what is sent, when that is more than what the student sees in the chat
+  const ask = async (q: string, file?: string, about?: Q, say = q) => {
+    if (qsRef.current?.length) setView("chat");
+    // the question named in the message ("Q3"); one that names none may be following up on the last one
+    const now = about || (/\bq(?:uestion)?\.?\s*\d/i.test(q) && qsRef.current ? findQ(qsRef.current, q) : undefined); const before = chat.length ? lastQ.current : undefined; lastQ.current = now || before;
+    const sig = (chatCtl.current = new AbortController()).signal; let md = "";
     const history = chat.filter((c) => c.a && !c.err).slice(-4).map(({ q, a }) => ({ q, a }));
-    setChat((c) => [...c, { q, a: "", live: true, file, thumb: attRef.current?.thumb || undefined }]);
+    setChat((c) => [...c, { q, a: "", live: true, file, thumb: attRef.current?.thumb || undefined, tag: about && !q.includes(`Q${qn(about)}`) ? `Q${qn(about)}` : undefined }]);
     if (gate.current) await gate.current.p; // asked while the paper was still being read: it is on screen, just waiting
     if (attRef.current?.st === "err") { last({ live: false, err: attRef.current.err || t.retry }); return; }
     try {
-      const r = await api("/api/ai/chat", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q, history, paper: paperCtx() }) });
+      const r = await api("/api/ai/chat", { method: "POST", signal: sig, headers: { "content-type": "application/json" }, body: JSON.stringify({ q: say, history, paper: paperCtx(now, before) }) });
       if (r.status === 401) { setMe(false); last({ live: false }); return; }
       if (!r.ok) { last({ live: false, err: r.status === 429 ? t.chatLimit : t.retry }); return; }
-      const rd = r.body!.getReader(); const dec = new TextDecoder(); let md = "", at = 0;
+      const rd = r.body!.getReader(); const dec = new TextDecoder(); let at = 0;
       for (;;) {
         const { value, done } = await rd.read(); if (done) break;
         md += dec.decode(value, { stream: true });
@@ -478,7 +505,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
       const broke = md.includes(ERR_MARK); md = md.replace(ERR_MARK, "").trim();
       last({ live: false, a: md, err: !md ? t.retry : broke ? t.cut : "" });
       if (md) saveChat([...chat.filter((c) => c.a && !c.err).map(({ q, a }) => ({ q, a })), { q, a: md }]);
-    } catch { last({ live: false, err: t.retry }); }
+    } catch { // stopped by the student: what was written so far stays
+      if (!sig.aborted) last({ live: false, err: t.retry }); else if (md.trim()) last({ live: false, a: md.replace(ERR_MARK, "") }); else setChat((c) => c.slice(0, -1));
+    }
   };
   /** The whole conversation, kept so it can be reopened from Recent on any device. Best effort: a chat that can't be
    *  saved still shows on screen. */
@@ -491,7 +520,14 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     void api("/api/revi/history", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "chat", id, title, total: turns.length, answered: turns.length }) }).catch(() => {});
     setHist((h) => [{ id, kind: "chat" as const, title, total: turns.length, answered: turns.length, updated_at: new Date().toISOString() }, ...(h || []).filter((x) => x.id !== id)]);
   };
-  useEffect(() => { const m = mainRef.current; if (chat.length && m) m.scrollTo({ top: m.scrollHeight, behavior: "smooth" }); }, [chat.length]);
+  // a new question goes to the bottom; while its answer is written the view follows, unless the student has scrolled up
+  useEffect(() => { const m = mainRef.current; if (chat.length && talk && m) m.scrollTo({ top: m.scrollHeight, behavior: "smooth" }); }, [chat.length, view]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const m = mainRef.current; if (talk && m && m.scrollHeight - m.scrollTop - m.clientHeight < 180) m.scrollTop = m.scrollHeight; }, [chat]); // eslint-disable-line react-hooks/exhaustive-deps
+  const qn = (q: Q) => q.n.replace(/^Q\.?\s*/i, "");
+  const inLang = lang === "hi" ? "Hindi" : "English";
+  const simply = (q: Q) => { if (!chatLive) void ask(t.saySimple(qn(q)), undefined, q, `Explain question ${qn(q)} and its answer in the simplest words, in ${inLang}, as if I am learning it for the first time. Keep it short.`); };
+  const point = (q: Q, mode: "ask" | "mine") => { setFocus({ q, mode }); msgIn.current?.focus(); };
+  const copyChat = async (i: number, a: string) => { const mark = (copied: boolean) => setChat((c) => c.map((x, k) => (k === i ? { ...x, copied } : x))); try { await navigator.clipboard.writeText(a); mark(true); setTimeout(() => mark(false), 1600); } catch { /* ignore */ } };
   // typed or spoken: always a chat message. (It used to search the open paper for a matching question and refuse
   // anything it couldn't match, which stopped students simply asking about the paper.)
   const submit = (text: string) => {
@@ -500,7 +536,8 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     // box is clear again; Revi still has it as context, it is just no longer sitting over the box
     const file = att && att.st !== "err" && !att.docked ? att.name : undefined;
     if (file) setAtt((a) => (a ? { ...a, docked: true } : a));
-    buzz(8); setMsg(""); void ask(s, file);
+    const f = focus; buzz(8); setMsg(""); setFocus(null);
+    void ask(s, file, f?.q, f?.mode === "mine" ? `Mark my answer to question ${qn(f.q)} like a fair examiner${f.q.marks ? `, out of ${f.q.marks}` : ""}. Start with the marks in bold. Then what I got right, what is missing or wrong, and how to get full marks. Short points, in ${inLang}.\n\nMy answer:\n${s.slice(0, 2400)}` : s);
   };
   const msgRef = useRef(msg); msgRef.current = msg;
   const send = (e: React.FormEvent) => { e.preventDefault(); if (recRef.current) { micCue(false); recRef.current.stop(); return; } if (!rec) submit(msg); };
@@ -628,9 +665,13 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>
 
             {showHist && <div className="rv-main rv-hist-view"><div className="rv-side-h"><b>{t.recent}</b>{!pagePaper && <button type="button" className="rv-new" onClick={() => { halt(); reset(); setShowHist(false); }}>{Plus}{t.newP}</button>}</div>{hist === null ? null : recent}</div>}
-            {!showHist && me && state === "idle" && qs && qs.length > 0 && !att && <div className="rv-bar">
+            {!showHist && me && !!qs?.length && !att && !!chat.length && <div className="rv-tabs" role="tablist" aria-label="Revi">
+              {(["key", "chat"] as const).map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}>{v === "key" ? t.answers : t.chatTab}<em>{v === "key" ? qs.length : chat.length}</em></button>)}
+            </div>}
+            {!showHist && me && state === "idle" && qs && qs.length > 0 && !att && !talk && <div className="rv-bar">
               <div className="rv-count"><b>{running ? t.answering(done, qs.length) : done === qs.length ? t.allDone(qs.length) : t.answered(done, qs.length)}</b><span className="rv-track"><i style={{ width: `${(done / qs.length) * 100}%` }} /></span></div>
               {pass?.via && <span className={`rg-pill${pass.via === "free" ? "" : " ok"}`}>{pass.via === "free" ? t.left(Math.max(0, pass.of - pass.n)) : t.unlocked}</span>}
+              <button type="button" className="rv-link" aria-pressed={hidden} onClick={flipHidden}>{hidden ? t.showAll : t.hideAll}</button>
               {running ? <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.pause}</button>
                 : done < qs.length ? <button type="button" className="rv-link" onClick={all}>{t.cont}</button>
                 : <div className="rv-exp">
@@ -647,23 +688,24 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
             </div>}
 
             <div className="rv-main" ref={mainRef} hidden={showHist}>
-              {me === false && <div className="rv-hello">
+              {me === false && <div className="rv-hello rv-door">
                 <ReviMark size={84} tile={false} />
                 <h3>{t.signT}</h3><p>{t.signS}</p>
                 <div className="rv-pick">
                   <a className="rv-btn big" href={`/account?mode=signin&next=${encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/")}`}>{t.signIn}</a>
                   <a className="rv-btn big ghost" href={`/account?mode=signup&next=${encodeURIComponent(typeof location !== "undefined" ? location.pathname : "/")}`}>{t.signUp}</a>
                 </div>
+                <div className="rv-sample"><span className="rv-n">Q1</span><p className="rv-qt">{t.sampleQ}</p><div className="rv-ans"><Md text={t.sampleA} /></div></div>
               </div>}
               {me !== false && <>
-              {state === "loading" && <div className="rv-read">
+              {state === "loading" && !talk && <div className="rv-read">
                 <ReviMark size={84} mode="think" tile={false} />
                 <b>{paperId ? t.readingPaper : t.readingYours}</b>
                 <div className="rv-tapebar" aria-hidden="true"><i style={{ width: prog?.total ? `${Math.max(6, pct)}%` : undefined }} className={prog?.total ? "" : "loop"} /></div>
                 <Musing hi={lang === "hi"} />
                 <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.stopRead}</button>
               </div>}
-              {state === "stopped" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.stopped}<button type="button" className="rv-btn ghost" onClick={goOn}>{paperId || up ? t.goOn : t.retry}</button></div>}
+              {state === "stopped" && !talk && <div className="rv-note"><ReviMark size={72} tile={false} />{t.stopped}<button type="button" className="rv-btn ghost" onClick={goOn}>{paperId || up ? t.goOn : t.retry}</button></div>}
 
               {/* before any paper: a hello, then the chat; papers are added with the + in the box */}
               {!paperId && me && state === "idle" && qs === null && !chat.length && <div className={`rv-hello rv-start${att ? " away" : ""}`} aria-hidden={att ? true : undefined}>
@@ -675,25 +717,28 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 {/* a popular paper opens here in the chat, the same way a Recent one does — the student stays in Revi */}
                 {/* a few ways in, each leaving a sentence for the student to finish */}
                 <div className="rv-starts">{t.starts.map(([label, seed]) => (
-                  <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
+                  seed[0] === "/" ? <a key={label} href={seed}>{label}</a>
+                  : <button key={label} type="button" onClick={() => { setMsg(seed); msgIn.current?.focus(); }}>{label}</button>))}</div>
               </div>}
-              {!paperId && me && state === "idle" && (qs === null || !!att) && !!chat.length && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
+              {me && talk && <ol className="rv-chat">{chat.map((c, i) => <li key={i}>
                 {c.file && <span className="rv-filed">{c.thumb ? <img src={c.thumb} alt="" /> : Doc}<b>{c.file}</b></span>}
-                <p className="rv-you">{c.q}</p>
+                <p className="rv-you">{c.tag && <span className="rv-n">{c.tag}</span>}{c.q}</p>
                 <div className={`rv-ans${c.live ? " live" : ""}`} aria-live={c.live ? "polite" : undefined}>
                   {c.a ? <Md text={c.a} /> : c.live && <p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p>}
                   {c.err && <p className="rv-err">{c.err}</p>}
+                  {c.a && !c.live && <div className="rv-acts"><button type="button" onClick={() => void copyChat(i, c.a)}>{c.copied ? t.copied : t.copy}</button></div>}
                 </div>
+                {i === chat.length - 1 && c.a.length > 120 && !c.live && !c.err && <div className="rv-next">{t.next.map(([label, say]) => <button key={label} type="button" onClick={() => void ask(say)}>{label}</button>)}</div>}
               </li>)}</ol>}
 
               {locked && paperId && state === "idle" && <div className="rv-gatebox"><RewardGate kind="revi" paper={paperId} of={locked.of} lang={lang} icon={<ReviMark size={44} />}
                 auth={async (): Promise<Record<string, string>> => { const k = (await client.auth.getSession())?.data.session?.access_token; return k ? { authorization: `Bearer ${k}` } : {}; }}
                 onOpen={() => { setLocked(null); setQs(null); started.current = ""; void load(); }} /></div>}
-              {state === "scan" && <div className="rv-note"><ReviMark size={72} tile={false} />{t.scan}</div>}
-              {state === "error" && <div className="rv-note"><ReviMark size={72} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
+              {state === "scan" && !talk && <div className="rv-note"><ReviMark size={72} tile={false} />{t.scan}</div>}
+              {state === "error" && !talk && <div className="rv-note"><ReviMark size={72} tile={false} />{err || t.retry}<button type="button" className="rv-btn ghost" onClick={paperId ? load : reset}>{t.retry}</button></div>}
               {state === "idle" && qs && !qs.length && !att && <div className="rv-note"><ReviMark size={72} tile={false} />{t.none}</div>}
 
-              {state === "idle" && qs && qs.length > 0 && !att && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; return (
+              {state === "idle" && qs && qs.length > 0 && !att && !talk && <ol className="rv-sheetlist">{qs.map((q, i) => { const s = st[q.key] || {}; const head = i === 0 || qs[i - 1].section !== q.section; const shut = hidden && !peek[q.key]; return (
                 <li key={q.key} className="rv-q" data-key={q.key}>
                   {head && q.section && <h3 className="rv-sec">{q.section}</h3>}
                   <div className="rv-qrow">
@@ -704,8 +749,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                       <div className="rv-qfoot">
                         {q.marks ? <span className="rv-meta">{t.marks(q.marks)}</span> : null}{q.figure && <span className="rv-meta">{t.fig}</span>}
                       </div>
-                      {s.busy && <div className="rv-ans"><span className="rv-lbl">{t.ans}</span><p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p></div>}
-                      {s.a && <div className={`rv-ans${s.live ? " live" : ""}`} aria-live={s.live ? "polite" : undefined}>
+                      {shut && <div className="rv-try">
+                        <button type="button" className="rv-btn ghost" onClick={() => point(q, "mine")}>{t.mine}</button>
+                        <button type="button" className="rv-link" onClick={() => setPeek((p) => ({ ...p, [q.key]: true }))}>{t.again}</button></div>}
+                      {s.busy && !shut && <div className="rv-ans"><span className="rv-lbl">{t.ans}</span><p className="rv-mdwait" aria-label={t.busy}><i /><i /><i /></p></div>}
+                      {s.a && !shut && <div className={`rv-ans${s.live ? " live" : ""}`} aria-live={s.live ? "polite" : undefined}>
                         <span className="rv-lbl">{t.ans}</span>
                         {s.a.md !== undefined ? <Md text={s.a.md} /> : <>
                           <Md text={s.a.answer || ""} reveal={s.fresh} />
@@ -713,6 +761,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                           {s.a.tip && <aside className="rv-tip"><b>{t.tip}</b><Md text={s.a.tip.replace(/^\s*(remember|tip|note|याद रखें)\s*[:\-–—]\s*/i, "")} /></aside>}
                         </>}
                         {!s.live && <div className="rv-acts">
+                          <button type="button" className="k" onClick={() => simply(q)}>{t.simple}</button>
+                          <button type="button" className="k" onClick={() => point(q, "ask")}>{t.more}</button>
+                          <button type="button" className="k" onClick={() => point(q, "mine")}>{t.mine}</button>
                           <button type="button" onClick={() => copy(q, s.a!)}>{s.copied ? t.copied : t.copy}</button>
                           <button type="button" disabled={s.reported} onClick={() => report(q)}>{s.reported ? t.reported : t.report}</button>
                         </div>}
@@ -722,13 +773,15 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                   </div>
                 </li>); })}</ol>}
 
-              {!paperId && state === "idle" && qs && !att && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
+              {!paperId && state === "idle" && qs && !att && !talk && <button type="button" className="rv-btn ghost rv-again" onClick={reset}>{t.another}</button>}
               </>}
             </div>
             {!showHist && me && state === "idle" && (qs?.length || (!paperId && !up && qs === null)) ? <div className="rv-cmp">
-              {!!qs?.length && !msg && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{x}</button>)}</nav>}
+              {!!qs?.length && !msg && !focus && !talk && secs.length > 1 && <nav className="rv-sugg" aria-label={t.secs}>{secs.map((x) => <button key={x} type="button" onClick={() => go(qs.find((q) => q.section === x)!, false)}>{short(x)}</button>)}</nav>}
               {note && <p className="rv-miss" role="status">{note}</p>}
               <form className={`rv-box${rec === "on" ? " rec" : ""}`} onSubmit={send}>
+                {focus && <span className="rv-about"><span className="rv-n">Q{qn(focus.q)}</span><b>{focus.mode === "mine" ? t.mine : t.more}</b>
+                  <button type="button" aria-label={t.drop} title={t.drop} onClick={() => setFocus(null)}>{X}</button></span>}
                 {att && !att.docked && <span className={`rv-att ${att.st}`}>
                   <span className="rv-att-pic">
                     {att.thumb ? <img src={att.thumb} alt="" /> : <span className="rv-att-doc">{Doc}</span>}
@@ -755,10 +808,11 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
                     aria-label={qs?.length ? t.paperPh : t.findPh} enterKeyHint="send" />
                   {/* the hint, drawn over the empty box so a long one ends in "…" (a textarea's own placeholder can't) */}
-                  {!msg && <span className={`rv-ph${rec === "busy" ? " soft" : ""}`} aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : qs?.length ? t.paperPh : t.findPh}</span>}
+                  {!msg && <span className={`rv-ph${rec === "busy" ? " soft" : ""}`} aria-hidden="true">{rec === "on" ? t.listening : rec === "busy" ? t.hearing : focus ? (focus.mode === "mine" ? t.minePh : t.morePh)(qn(focus.q)) : qs?.length ? t.paperPh : t.findPh}</span>}
                 </span>
                 {canMic && <button type="button" className={`rv-mic${rec === "on" ? " on" : ""}`} aria-pressed={rec === "on"} aria-busy={rec === "busy"} disabled={rec === "busy"} aria-label={rec === "on" ? t.micStop : rec === "busy" ? t.hearing : t.mic} title={rec === "on" ? t.micStop : t.mic} onClick={() => void mic()}>{Mic}</button>}
-                <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || chatLive || rec === "busy"}>{Send}</button>
+                {chatLive ? <button type="button" className="rv-send" aria-label={t.pause} title={t.pause} onClick={() => chatCtl.current.abort()}>{Stop}</button>
+                  : <button type="submit" className="rv-send" aria-label={t.send} disabled={!msg.trim() || rec === "busy"}>{Send}</button>}
               </form>
             </div> : null}
             <footer className="rv-foot">{t.foot}</footer>
