@@ -14,10 +14,11 @@ export const metadata = { alternates: { canonical: "/upload" }, title: "Upload a
 // happens to an upload, with this month's Paper Hero.
 export default async function UploadPage() {
   const lang = await getLang(); const hi = lang === "hi"; const lead = (await getLeaderboard("month", 3))[0];
+  // still: the yellow panel above is already moving
   const steps: Tile[] = [
-    { art: <Doodle d="plane" size={80} />, t: hi ? "आप अपलोड करें" : "You upload", s: hi ? "फ़ोटो या PDF, एक पेपर के सारे पेज" : "Photos or a PDF, all pages of one paper" },
-    { art: <Scene d="cabinet" size={80} later />, t: hi ? "हम फ़ाइल करें" : "We file it", s: hi ? "सही बोर्ड, विषय और साल में" : "Under the right board, subject and year" },
-    { art: <Scene d="juniors" size={80} later />, t: hi ? "जूनियर्स पढ़ें" : "Juniors read", s: hi ? "मुफ़्त, आपके नाम के साथ" : "Free to read, with your name on it" },
+    { art: <Doodle d="plane" size={80} still />, t: hi ? "आप अपलोड करें" : "You upload", s: hi ? "फ़ोटो या PDF, एक पेपर के सारे पेज" : "Photos or a PDF, all pages of one paper" },
+    { art: <Scene d="cabinet" size={80} later still />, t: hi ? "हम फ़ाइल करें" : "We file it", s: hi ? "सही बोर्ड, विषय और साल में" : "Under the right board, subject and year" },
+    { art: <Scene d="juniors" size={80} later still />, t: hi ? "जूनियर्स पढ़ें" : "Juniors read", s: hi ? "मुफ़्त, आपके नाम के साथ" : "Free to read, with your name on it" },
   ];
   return (
     <main className="wrap rw-page">

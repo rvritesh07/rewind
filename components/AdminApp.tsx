@@ -2,6 +2,7 @@
 import { db } from "@/lib/db/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AuthSession as Session } from "@/lib/authClient";
+import { bye } from "./RouteVeil";
 import { client } from "@/lib/authClient";
 import { Sources } from "./admin/Crawler";
 import { AddPapers, CatalogHub, InboxHub } from "./admin/Hubs";
@@ -129,7 +130,7 @@ export default function AdminApp() {
   const current = ALL.find(([k]) => k === tab)!;
   const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter(([k]) => allowed(role ?? null, k)) })).filter((g) => g.tabs.length);
   const need = home?.need, waiting = (k: Tab) => (k === "inbox" ? need?.uploads : k === "requests" ? need?.requests : k === "feedback" ? need?.feedback : k === "blog" ? need?.held : 0) || 0; // what a person is waiting for
-  const out = () => { try { localStorage.removeItem("rw_team"); } catch { /* fine */ } void fetch("/api/admin/pass", { method: "DELETE" }); void sb.auth.signOut(); };
+  const out = () => { try { localStorage.removeItem("rw_team"); } catch { /* fine */ } void fetch("/api/admin/pass", { method: "DELETE" }); bye(); };
   const here = groups.find((g) => g.tabs.some(([k]) => k === tab)), bar = groups.filter((g) => g.name !== "Team");
   // a plain number, not a red badge: how many things wait in that section
   const badge = (k: Tab) => { const n = waiting(k); return n > 0 ? <span className="an-n" aria-label={`${n} waiting`}>{n > 999 ? "999+" : n.toLocaleString("en-IN")}</span> : null; };

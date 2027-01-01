@@ -1,6 +1,6 @@
 "use client";
 // The upload page as a student meets it: the pages first (scan, photos or a PDF), then two quick questions, then done. The
-// yellow panel is all of it: a hungry bag while it's empty, the pages once there are some, and what happened after. What
+// yellow panel is all of it: a copier while it's empty, the pages once there are some, and what happened after. What
 // is sent and read is SmartUpload's work.
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
@@ -103,7 +103,7 @@ export default function StudentUpload({ lang, signedIn, bodies, listErr, reload,
         {files}
         {view === "door" && <>{head(t.title, t.signinLead)}<Scene d="door" size={210} /><div className="su-acts"><Link className="su-b main" href="/account?mode=signin&next=/upload">{t.signin}</Link></div></>}
         {view === "empty" && <>
-          {head(over ? t.drop : t.title, t.lead)}<Doodle d="bag" size={210} />
+          {head(over ? t.drop : t.title, t.lead)}<Scene d="copier" size={210} />
           <div className="su-acts">
             <button type="button" className="su-b main su-cam" onClick={() => setScanning(true)}>{I.cam}{t.scan}</button>
             <button type="button" className="su-b su-pick" onClick={pick}>{I.up}<span className="s">{t.pick}</span><span className="l">{t.pickBig}</span></button>

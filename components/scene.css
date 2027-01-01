@@ -41,6 +41,16 @@
   @keyframes snap-pose { 0%, 100% { transform: none } 12% { transform: rotate(-5deg) } 24% { transform: rotate(5deg) } 38% { transform: translateY(-12px) } 56% { transform: translateY(-12px) rotate(3deg) } 64% { transform: none } }
   @keyframes snap-flash { 0%, 100% { opacity: 0 } 42% { opacity: 1 } 54% { opacity: 0 } } @keyframes snap-cam { 0%, 40%, 56%, 100% { transform: none } 46% { transform: rotate(3deg) translateY(3px) } }
 
+  /* one paper in, copies out */
+  .dd-copier .in { animation: cop-in 4.4s steps(4) infinite } .dd-copier .hum { transform-origin: 100px 184px; animation: cop-hum 4.4s steps(2) infinite } .dd-copier .glow { animation: cop-glow 4.4s steps(6) infinite } .dd-copier .blink { transform-origin: 100px 112px; animation: dd-blink 3.1s step-end infinite }
+  .dd-copier .glow .y { fill: #FFB200 } .dd-copier .c1, .dd-copier .c2 { transform-origin: 100px 150px; animation: cop-c1 4.4s steps(4) infinite } .dd-copier .c2 { animation-name: cop-c2 } .dd-copier .yay { animation: cop-yay 4.4s step-end infinite }
+  @keyframes cop-in { 0% { transform: translate(6px, -14px) rotate(6deg); opacity: 0 } 6% { transform: translate(4px, -6px) rotate(4deg); opacity: 1 } 16% { transform: none } 32% { transform: translateY(74px); opacity: 1 } 33%, 100% { transform: translateY(74px); opacity: 0 } }
+  @keyframes cop-hum { 0%, 30%, 88%, 100% { transform: none } 33% { transform: scale(1.03, .95) } 38%, 46% { transform: rotate(-1.2deg) } 42%, 50% { transform: rotate(1.2deg) } 54%, 68% { transform: scale(1.02, .97) } 60%, 76% { transform: none } }
+  @keyframes cop-glow { 0%, 33% { transform: none; opacity: 0 } 34% { transform: none; opacity: 1 } 50% { transform: translateX(90px); opacity: 1 } 51%, 100% { transform: translateX(90px); opacity: 0 } }
+  @keyframes cop-c1 { 0%, 50% { transform: scaleY(0); opacity: 1 } 58% { transform: none } 62% { transform: translateY(2px) } 76% { transform: translate(-58px, -48px) rotate(-26deg) scale(.8); opacity: 1 } 86%, 100% { transform: translate(-96px, -96px) rotate(-44deg) scale(.6); opacity: 0 } }
+  @keyframes cop-c2 { 0%, 64% { transform: scaleY(0); opacity: 1 } 72% { transform: none } 76% { transform: translateY(2px) } 88% { transform: translate(58px, -48px) rotate(26deg) scale(.8); opacity: 1 } 97%, 100% { transform: translate(96px, -96px) rotate(44deg) scale(.6); opacity: 0 } }
+  @keyframes cop-yay { 0%, 100% { opacity: 0 } 74% { opacity: 1 } 92% { opacity: 0 } }
+
   /* filed in the right drawer */
   .dd-cabinet .pull { animation: cab-pull 3.6s steps(4) infinite } .dd-cabinet .sheet { animation: cab-sheet 3.6s steps(4) infinite } .dd-cabinet .done { animation: cab-done 3.6s step-end infinite }
   @keyframes cab-pull { 0%, 10% { transform: none } 22%, 56% { transform: translate(-20px, 12px) } 66%, 100% { transform: none } }

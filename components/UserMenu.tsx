@@ -8,6 +8,7 @@ import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
 import type { AuthUser as User } from "@/lib/authClient";
 import { client } from "@/lib/authClient";
+import { bye } from "./RouteVeil";
 import { startSync } from "@/lib/savedSync";
 import type { Lang } from "@/lib/i18n";
 import { donateOn, PLUS_ON } from "@/lib/site";
@@ -96,7 +97,7 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", down); };
   }, [open]);
 
-  const signOut = async () => { await client.auth.signOut(); setOpen(false); };
+  const signOut = () => { bye(); setOpen(false); };
   const name = (user?.user_metadata?.full_name as string | undefined) || user?.email?.split("@")[0] || "";
   const initial = (name || "?").trim()[0]?.toUpperCase() || "?";
   const avatar = user?.user_metadata?.avatar_url as string | undefined;

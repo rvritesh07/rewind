@@ -5,6 +5,6 @@ import { ink } from "@/lib/doodle";
 import * as doodles from "@/lib/doodles";
 import "./doodle.css";
 
-export default function Doodle({ d, size = 160 }: { d: keyof typeof doodles; size?: number }) {
-  return <svg className={`dd dd-${d}`} viewBox="0 0 200 200" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ink(doodles[d]) }} />;
+export default function Doodle({ d, size = 160, still = false }: { d: keyof typeof doodles; size?: number; still?: boolean }) {
+  return <svg className={`dd dd-${d}${still ? " still" : ""}`} viewBox="0 0 200 200" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ink(doodles[d]) }} />;
 }
