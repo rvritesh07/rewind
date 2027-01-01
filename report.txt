@@ -1,0 +1,25 @@
+commit: d05461d
+read step: 401 (401 = there)
+groq key: set
+--- log
+
+ ⛅️ wrangler 4.164.0
+────────────────────
+Total Upload: 131.04 KiB / gzip: 41.16 KiB
+Your Worker has access to the following bindings:
+Binding                                          Resource                  
+env.DB (rewind-db)                               D1 Database               
+env.PAPERS (rewind-papers)                       R2 Bucket                 
+env.PAPERS_BACKUP (rewind-papers-backup)         R2 Bucket                 
+env.SITE (rewind-site)                           Worker                    
+env.AI                                           AI                        
+env.SITE_URL ("https://rewindpyq.com")           Environment Variable      
+
+Uploaded rewind-data (2.34 sec)
+Deployed rewind-data triggers (0.53 sec)
+  https://rewind-data.rkritesh2580.workers.dev
+  schedule: */5 * * * *
+  schedule: * * * * *
+Current Version ID: 33d96efb-6965-4f7c-9734-04d6635d6d40
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
