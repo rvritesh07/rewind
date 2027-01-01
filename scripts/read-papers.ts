@@ -5,7 +5,7 @@
 // The markdown goes through the same rules reader as uploads (lib/rebuild/parse). Every result is kept in paper_text
 // (the text, its score, which reader); a paper page shows it only when it scores like an auto-published upload
 // (≥ 70, 3+ questions, readable) and the paper has no typed-out version yet.
-//   list <dir> <n>                 pick the next papers and download their PDFs into <dir>
+//   list <dir> <n> [i/k]           pick the next papers and download their PDFs into <dir>; i/k: machine i of k takes its own share
 //   save <engine> <outDir> <dir> [ids]  read the readers' markdown for the papers in <dir>/list.json (or only the ids
 //                                  in the file given) and save it; writes <dir>/retry.txt with the ones still not good
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -19,14 +19,17 @@ import { readFile } from "./siteFiles";
 const GOOD = 70;
 type Item = { id: string; file_path: string };
 
-async function list(dir: string, n: number) {
+async function list(dir: string, n: number, share = "0/1") {
   mkdirSync(join(dir, "in"), { recursive: true });
   // the readers' results are saved to D1: past the jobs' share of today's reads or writes, read nothing (next run)
   const stop = await d1JobStop();
   if (stop) { writeFileSync(join(dir, "list.json"), "[]"); console.log(`Not today: ${stop}`); return; }
-  // most-opened first; each paper is tried once by the first reader (a row in paper_text marks it tried)
+  // papers whose subject has another year first (only those can show a question that came back), then the most opened;
+  // each paper is tried once by the first reader (a row in paper_text marks it tried)
+  const [i, k] = share.split("/").map(Number);
   const rows = await d1All<Item>(`SELECT p.id, p.file_path FROM papers p LEFT JOIN paper_text t ON t.id = p.id
-    WHERE p.published AND p.content IS NULL AND p.file_path IS NOT NULL AND t.id IS NULL ORDER BY p.downloads DESC LIMIT ?`, [n]);
+    WHERE p.published AND p.content IS NULL AND p.file_path IS NOT NULL AND t.id IS NULL AND p.rowid % ? = ?
+    ORDER BY EXISTS (SELECT 1 FROM papers o WHERE o.subject_id = p.subject_id AND o.year <> p.year AND o.published) DESC, p.downloads DESC LIMIT ?`, [k, i, n]);
   const got: Item[] = [];
   for (const r of rows) {
     try { writeFileSync(join(dir, "in", `${r.id}.pdf`), await readFile(null, r.file_path)); got.push(r); }
@@ -74,5 +77,5 @@ async function save(engine: "marker" | "mineru" | "surya", out: string, dir: str
 }
 
 const [cmd, a, b, c, d] = process.argv.slice(2);
-(cmd === "list" ? list(a, Number(b) || 40) : cmd === "save" ? save(a as "marker", b, c, d) : Promise.reject(new Error("usage: list <dir> <n> | save <engine> <outDir> <dir>")))
+(cmd === "list" ? list(a, Number(b) || 40, c) : cmd === "save" ? save(a as "marker", b, c, d) : Promise.reject(new Error("usage: list <dir> <n> [i/k] | save <engine> <outDir> <dir>")))
   .catch((e) => { console.error(e); process.exit(1); });

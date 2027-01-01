@@ -8,7 +8,9 @@ import { flatten, packVectors, unpackVectors, DIM, type Again, type Shard } from
 import { comeBack, units, vocab, type Unit } from "../lib/repeats";
 import type { PaperContent } from "../lib/rebuild/types";
 import { mdLines } from "../lib/rebuild/markdown";
+import { looseQuestions } from "../lib/rebuild/loose";
 import { parsePaper } from "../lib/rebuild/parse";
+import { pageMarks } from "../lib/rebuild/textLayer";
 import { judge, onlyQuestions, type Verdicts } from "./repeatJudge";
 import { presign, sitePost } from "./siteFiles";
 
@@ -35,14 +37,17 @@ async function main() {
     for (const r of page) bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), r]);
     if (page.length < 100) break; after = page[page.length - 1].rid;
   }
-  // papers only read by Marker (paper_text) that aren't shown typed out yet but gave enough questions: searchable too.
+  // papers read (paper_text) but not shown typed out: searchable too, when questions can be told apart in their text.
   // Their questions link to the paper itself (its page shows the PDF, so there's no question to jump to).
   after = 0;
   for (;;) {
     const page = await d1All<{ rid: number; id: string; subject_id: string; year: number; variant: string; text: string }>(`SELECT t.rowid AS rid, p.id, p.subject_id, p.year, p.variant, t.text
-      FROM paper_text t JOIN papers p ON p.id = t.id WHERE t.rowid > ? AND p.published AND p.content IS NULL AND t.score >= 40 AND t.questions >= 5 AND t.text IS NOT NULL ORDER BY t.rowid LIMIT 50`, [after]);
+      FROM paper_text t JOIN papers p ON p.id = t.id WHERE t.rowid > ? AND p.published AND p.content IS NULL AND t.text IS NOT NULL ORDER BY t.rowid LIMIT 50`, [after]);
     for (const r of page) {
-      const { lines, pages } = mdLines(r.text); const c = parsePaper(lines, pages); c.untyped = true;
+      const { lines, pages } = mdLines(pageMarks(r.text)); const c = parsePaper(lines, pages); c.untyped = true;
+      // the rules reader found next to nothing: cut it the looser way (lib/rebuild/loose)
+      if (c.quality!.questions < 5 || c.quality!.score < 40) { const s = looseQuestions(lines); if (flatten({ ...c, sections: s }).length > flatten(c).length) c.sections = s; }
+      if (flatten(c).length < 2) continue;
       bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), { ...r, content: JSON.stringify(c) }]);
     }
     if (page.length < 50) break; after = page[page.length - 1].rid;
@@ -95,7 +100,7 @@ async function main() {
     } else if (manifest[subject] && !DRY) await writeJSON(`r2/qindex/${subject}.json`, { v: 1, subject, built: new Date().toISOString(), papers: [], q: [], e: "", rep: [], again: [] } satisfies Shard); // nothing left that is a question: the old file goes
     if (!waiting) manifest[subject] = hash(rs); // some lines not read yet: the next run does this subject again
   };
-  const queue = [...todo];
+  const queue = [...todo].sort(([a], [b]) => found.get(b)!.back.length - found.get(a)!.back.length); // the ones with something to show first
   await Promise.all(Array.from({ length: 6 }, async () => { for (let s = queue.shift(); s; s = queue.shift()) { if (Date.now() > deadline) { queue.length = 0; console.log("time's up; the rest next run"); break; } await one(s).catch(() => one(s!)).catch((e) => console.log(`${s![0]}: ${e} (next run)`)); } }));
   console.log(`${again} questions came back in another year, in ${withAgain} subjects`);
   if (DRY) { for (const l of show) console.log(l); return; }

@@ -24,9 +24,10 @@ export function cleanQuestion(n: string, text: string) {
   const word = (w: string) => /^[("'‘“]?(\p{Script=Latin}[\p{Script=Latin}'’-]*|[\u0900-\u0963\u0966-\u097F]+|\d+[.)]?)[.,;:?!)'’”]*$/u.test(w) && !/\d\p{L}|\p{L}\d/u.test(w);
   return t.filter(word).length / t.length >= 0.85;
 }
+/** Cloudflare's "Page N" headings → page breaks; its wrapper headings aren't the paper's text. */
+export const pageMarks = (md: string) => md.split("\n").map((l) => { const pg = l.match(/^#{1,6}\s*Page\s+(\d+)\s*$/i); return pg ? `{${Number(pg[1]) - 1}}${"-".repeat(48)}` : /^#{1,6}\s*(Contents|Metadata)\s*$/i.test(l) || /^#\s+\S+\.pdf\s*$/i.test(l) ? "" : l; }).join("\n");
 export function judgeTextLayer(md: string): { use: "retype" | "below" | "text" | null; c: PaperContent | null } {
-  // Cloudflare's "Page N" headings → page breaks; its wrapper headings aren't the paper's text
-  const m = md.split("\n").map((l) => { const pg = l.match(/^#{1,6}\s*Page\s+(\d+)\s*$/i); return pg ? `{${Number(pg[1]) - 1}}${"-".repeat(48)}` : /^#{1,6}\s*(Contents|Metadata)\s*$/i.test(l) || /^#\s+\S+\.pdf\s*$/i.test(l) ? "" : l; }).join("\n");
+  const m = pageMarks(md);
   const body = m.replace(/\{\d+\}-{10,}/g, "");
   if (!readable(body)) return { use: null, c: null };
   const { lines, pages } = mdLines(m); const c = parsePaper(lines, pages); c.by = "rules"; c.reader = "cloudflare";
