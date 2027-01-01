@@ -12,7 +12,9 @@ export type Vocab = { n: number; df: Map<string, number> };
 const LEAD = /\b(answer|attempt|choose|select|tick|fill\s+in|short\s+notes?|state\s+(whether|true)|true\s+(or|\/)\s+false|write\s+notes?|do\s+as\s+directed|multiple\s+choice|very\s+short|any\s+(one|two|three|four|five|six|seven|eight|ten)|each\s+of\s+the\s+following|define\s+the\s+following|explain\s+the\s+following|differentiate|distinguish)\b|उत्तर\s*(दीजिए|दें|लिख)|सही\s+(विकल्प|उत्तर)|रिक्त\s+स्थान|टिप्पणी|किन्हीं|निम्नलिखित\s+(में\s+से\s+किन्हीं|प्रश्नों|वाक्यों)/i;
 const flat = (s: string) => s.replace(/\(?\s*(answer\s+in|in)\s+(about\s+|maximum\s+|not\s+more\s+than\s+)?\d+(\s*(-|–|to)\s*\d+)?\s+words\s*(each)?\s*\)?|\(\s*उत्तर[^()]{0,40}शब्दों\s+में[^()]{0,12}\)/gi, " ").replace(/\s+/g, " ").trim();
 // the marks at the end ("2 + 3 = 5", "[5]", "(2)") and the options when the reader left them in the question
-const tidy = (s: string) => flat(s).replace(/\s*[([]\s*(a|A|1|i|क)\s*[)\]]\s.*[([]\s*(b|B|2|ii|ख)\s*[)\]]\s.*$/, "")
+// the next section's heading run into the last question before it ("…their properties.Section–B (Short Answer Type Questions) 4×8=32")
+const NEXT = /(?<=[.?।]\s*)\(?\s*(section|part|group|खण्ड|खंड)\s*[-–—]?\s*[‘'"]?[a-hक-घ]\b.*$/i;
+const tidy = (s: string) => flat(s).replace(NEXT, "").replace(/\s*[([]\s*(a|A|1|i|क)\s*[)\]]\s.*[([]\s*(b|B|2|ii|ख)\s*[)\]]\s.*$/, "")
   .replace(/^\s*(q\.?\s*)?\d{1,3}\s*[.)]\s+/i, "").replace(/[\s([]*\d{1,2}(\s*[+×x=]\s*\d{1,2})*\s*(marks?|अंक)?[\s)\]]*$/i, (m, _a, _b, at: number, all: string) => (/[a-zऀ-ॿ:?।.]\s*$/i.test(all.slice(0, at)) && /[+×=[(]|marks?|अंक|^\s+\d$/.test(m) ? "" : m)).trim();
 
 /** The questions of a paper one by one: parts of an "answer the following" stand alone, and the "OR" question counts too. */
@@ -54,7 +56,7 @@ const SHELL = /\bquestions?\s*(numbers?|nos?\.?)\s*\d+|\b(any\s+sort\s+of\s+mist
 export function readable(text: string, v: Vocab): string {
   const t = text.trim(); if (t.length < 12 || FORM.test(t) || SHELL.test(t) || isInstruction(t) || !ASKS.test(t)) return "";
   // half a question ("saplings along the boundary…"), or sums that lost their signs ("Prove that ADE ABC", "\\frac")
-  if (/^[a-z]/.test(t) || /\\[a-z]|[\^_{}]|\$|\b[A-Z]{2,4}\s+[A-Z]{3,4}\b(?!\s+[a-z]+ly)/.test(t)) return "";
+  if (/^[a-z]/.test(t) || /\\[a-z]|[\^_{}]|\$|\b[A-Z]{2,4}\s+[A-Z]{3,4}\b(?!\s+[a-z]+ly)|=\s*(है|तो|then\b|[,.;:?]|$)/.test(t)) return ""; // the last: "sin θ = है", its value lost
   if (/irrational|अपरिमेय/i.test(t) && /\d/.test(t) && !t.includes("√")) return ""; // "Prove that 5 is irrational": the root sign was lost
   if ((t.match(/[\p{L}\p{M}]/gu) || []).length < t.replace(/\s/g, "").length * 0.6) return "";
   const main = DEV.test(t) ? /[^\p{Script=Devanagari}\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]/u : /[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]/u;

@@ -37,7 +37,7 @@ export default function QuestionSearch({ subject, name, lang }: { subject: strin
   const db = useRef<Promise<DB> | null>(null);
   useEffect(() => {
     let live = true;
-    fetch(`/api/qindex/${subject}?v=2`).then((r) => (r.ok ? r.json() : null)).then((s: Shard | null) => { if (live && s?.q?.length) setShard(s); }).catch(() => {});
+    fetch(`/api/qindex/${subject}?v=3`).then((r) => (r.ok ? r.json() : null)).then((s: Shard | null) => { if (live && s?.q?.length) setShard(s); }).catch(() => {});
     return () => { live = false; };
   }, [subject]);
   useEffect(() => {

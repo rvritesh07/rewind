@@ -26,6 +26,10 @@ const INSTRUCTION = new RegExp([
   String.raw`^(this\s+)?sections?\s+[a-z0-9]+(\s+(to|and)\s+[a-z0-9]+)?\s+(is|are|contains|carries|consists)\b`,
   // answer-key scraps ("19 ( A ) Section 2 BIOLOGY 2.1 ( C"): never shown, the site posts questions, not answers
   String.raw`^\d+\s*\(\s*[a-d]\s*\)|section\s*\d+\s*(biology|chemistry|mathematics|physics)\s*\d|\banswer\s*:?\s*\(\s*[a-d]\s*\)`,
+  // headings that say how many to answer ("Section - B there are 5 Long Answer Type Questions. Answer any 4…"), however badly scanned
+  String.raw`\b(long|short|objective)\s*-?\s*answers?\s*-?\s*t[yv][pn]e\s+quest`, String.raw`\b(for|of)\s+which\s+\d+\s+marks\s+are\b`, String.raw`\belectron\S*\s+(appliances?|machines?)\b`,
+  String.raw`\bcompulsory\s+to\s+answer\b`, String.raw`\bin\s+their\s+own\s+words\s+as\s+far\b`, String.raw`\bdiagrams?\s+wherever\b`, String.raw`\bprinted\s+in\s+(english|hindi)\b`, String.raw`\bmultiple\s+choice\s+questions?\s*\(`,
+  "(दीर्घ|वीर्घ|लघु)[-\\s]*उत्तरीय\\s*(\\(|प्र)", "अंक\\s+निर्धारित", "इलेक्ट्रॉनिक\\s+(उपकरण|मशीन)", "प्रत्येक\\s+प्रश्न\\s+का\\s+उत्तर", "(परीक्षण|प्रश्न|प्र्न)[-\\s]*पुस्तिका", "प्रश्नांश", "शब्दों\\s+में\\s+(दीजिए|देना)\\b",
   "सभी\\s+प्रश्न\\s+अनिवार्य", "परीक्षार्थी", "निरीक्षक", "उत्तर[-\\s]?पुस्तिका",
 ].join("|"), "i");
 export const isInstruction = (text: string) => INSTRUCTION.test(text);
