@@ -145,7 +145,7 @@ a.rv-btn { text-decoration: none }
 .md-math .katex-display { margin: 0 }
 .md .katex { font-size: 1.06em } .md-im .katex { white-space: nowrap }
 /* a long piece of inline maths scrolls on its own instead of pushing the answer off the screen */
-.md-im { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; -webkit-overflow-scrolling: touch }
+.md-im { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; scrollbar-width: none }
 /* a diagram Revi drew, and the waiting space it leaves while the drawing library loads */
 .md-dia { margin: .5em 0 1em; padding: 12px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: center }
 .md-dia svg { max-width: 100%; height: auto }

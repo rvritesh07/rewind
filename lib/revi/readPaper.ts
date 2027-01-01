@@ -19,7 +19,7 @@ Reply with one JSON object per line and nothing else:
 - "options" only for multiple choice, without their letters. "marks" only if printed. "section" is the heading it stands under, only if there is one.
 - "figure": true only when the question needs a diagram, graph, map or table printed beside it.
 - If the paper prints each question twice (Hindi and English), list it once, in English; Hindi only when there is no English.
-- Leave out instructions, headers, page numbers and answers. If this isn't a question paper, reply with nothing.`;
+- Leave out instructions, headers, page numbers and answers. If there are no questions in it at all, reply with just {"none":true}.`;
 
 /** One line of the reply → a question; anything else (a fence, half a line) → null. */
 export function readLine(line: string, i: number): Q | null {
