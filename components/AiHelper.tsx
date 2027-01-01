@@ -46,7 +46,7 @@ const T = {
     scan: "This paper has no file I can read.", none: "I couldn't find any questions here. Clearer photos usually help.", retry: "Try again",
     fig: "has a diagram", close: "Close", marks: (n: number) => `${n} mark${n === 1 ? "" : "s"}`,
     hello: "What are you studying?", helloS: "Ask any question from your subjects. Or tap + to add a question paper, and Revi writes the whole answer key.",
-    add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "/guides"], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], chatLimit: "That's all the questions for today. Come back tomorrow.",
+    add: "Add a paper", starts: [["Explain", "Explain "], ["Solve a numerical", "Solve this numerical: "], ["Repeated questions", "/guides"], ["Revision notes", "Make short revision notes on "], ["Practice questions", "Give me 5 practice questions on "], ["Plan my revision", "Plan my revision for "]] as [string, string][], soon: "That's a lot at once. Wait 10 minutes, then ask again.", foundN: (n: number) => `Found ${n} question${n === 1 ? "" : "s"}`, chatLimit: "That's all the questions for today. Come back tomorrow.",
     cam: "Scan with camera", pick: "Upload a paper", tips: ["Photos or PDF", "up to 10 pages"],
     pages: "pages", attReading: "Reading your paper…", attReady: (n: number) => (n ? `Read · ${n} question${n === 1 ? "" : "s"}` : "Couldn\u2019t read the questions — ask anyway, or try clearer photos"), attWait: "Reading your paper — one moment", attDrop: "Remove this paper",
     another: "Try another paper", signT: "Sign in to use Revi", signS: REWARDS ? `Free for ${FREE.revi} new papers a day.` : "Revi is free for every Rewind student. Sign in once and it works on any paper.", signIn: "Sign in", signUp: "Create a free account", tooBig: "That PDF is too big — try photos of the pages instead.",
@@ -69,7 +69,7 @@ const T = {
     scan: "इस पेपर में पढ़ने लायक फ़ाइल नहीं है।", none: "मुझे यहाँ कोई प्रश्न नहीं मिला। साफ़ फ़ोटो से मदद मिलती है।", retry: "फिर कोशिश करें",
     fig: "चित्र वाला", close: "बंद करें", marks: (n: number) => `${n} अंक`,
     hello: "आज क्या पढ़ रहे हैं?", helloS: "अपने विषयों से कोई भी सवाल पूछें। या + दबाकर प्रश्न पत्र जोड़ें, Revi पूरी उत्तर कुंजी लिखेगा।",
-    add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "/guides"], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
+    add: "पेपर जोड़ें", starts: [["समझाएँ", "समझाएँ: "], ["न्यूमेरिकल हल करें", "यह न्यूमेरिकल हल करें: "], ["बार-बार आने वाले सवाल", "/guides"], ["रिवीज़न नोट्स", "छोटे रिवीज़न नोट्स बनाएँ: "], ["प्रैक्टिस सवाल", "5 प्रैक्टिस सवाल दें: "], ["रिवीज़न प्लान", "रिवीज़न प्लान बनाएँ: "]] as [string, string][], soon: "एक साथ बहुत सारे सवाल हो गए। 10 मिनट रुककर फिर पूछें।", foundN: (n: number) => `${n} सवाल मिले`, chatLimit: "आज के सवाल पूरे हुए। कल फिर आएँ।",
     cam: "कैमरे से स्कैन करें", pick: "पेपर अपलोड करें", tips: ["फ़ोटो या PDF", "10 पेज तक"],
     pages: "पेज", attReading: "आपका पेपर पढ़ रहे हैं…", attReady: (n: number) => (n ? `पढ़ लिया · ${n} सवाल` : "सवाल पढ़ नहीं पाए — फिर भी पूछें, या साफ़ फ़ोटो डालें"), attWait: "पेपर पढ़ा जा रहा है — एक पल", attDrop: "यह पेपर हटाएँ",
     another: "दूसरा पेपर", signT: "Revi इस्तेमाल करने के लिए साइन इन करें", signS: REWARDS ? `रोज़ ${FREE.revi} नए पेपर मुफ़्त।` : "Revi हर Rewind स्टूडेंट के लिए मुफ़्त है। एक बार साइन इन करें, हर पेपर पर काम करता है।", signIn: "साइन इन", signUp: "मुफ़्त अकाउंट बनाएँ", tooBig: "PDF बहुत बड़ी है — पेजों की फ़ोटो डालें।",
@@ -118,6 +118,18 @@ function Musing({ hi }: { hi: boolean }) {
   }), [all]);
   useEffect(() => { next(); const id = setInterval(next, 1800); return () => clearInterval(id); }, [next]);
   return <span className="rv-muse" aria-live="polite"><span key={word}>{word}…</span></span>;
+}
+
+/** A reply that is plain JSON, or a paper being read: {"found": n} lines while it reads and the result on the last. */
+async function reply(r: Response, found: (n: number) => void) {
+  if (!(r.headers.get("content-type") || "").includes("ndjson")) return r.json();
+  const rd = r.body!.getReader(); const dec = new TextDecoder(); let buf = "", last: Record<string, unknown> | null = null;
+  for (;;) {
+    const { value, done } = await rd.read(); buf += done ? "\n" : dec.decode(value, { stream: true });
+    let i: number; while ((i = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!l) continue; const j = JSON.parse(l); if (typeof j.found === "number") found(j.found); else last = j; }
+    if (done) break;
+  }
+  if (!last) throw new Error("cut off"); return last as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
 type H = { id: string; kind: "paper" | "upload" | "chat"; title: string; total: number; answered: number; updated_at: string };
@@ -185,10 +197,10 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   const poll = useCallback(async (url: string) => {
     for (let i = 0; i < 80; i++) {
       if (ctl.current.signal.aborted) return;
-      const r = await api(url); const j = await r.json();
+      const r = await api(url); const j = await reply(r, (n) => setProg({ done: n, total: 0 }));
       if (r.status === 401) { setMe(false); setAtt(null); setState("idle"); return; }
       // reading a big paper finishes here, so a failure has to reach the chip the student is looking at
-      if (!r.ok) { setAtt((a) => (a ? { ...a, st: "err", err: j.error || t.retry } : a)); if (!attRef.current) { setErr(j.error || ""); setState("error"); } return; }
+      if (!r.ok || j.error) { setAtt((a) => (a ? { ...a, st: "err", err: j.error || t.retry } : a)); if (!attRef.current) { setErr(j.error || ""); setState("error"); } return; }
       if (j.scan) { setState("scan"); return; }
       if (j.locked) { setLocked(j.locked); setState("idle"); return; } // today's free papers are used: the choice shows
       if (j.pass) setPass(j.pass);
@@ -215,9 +227,9 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     try {
       const fd = new FormData();
       if (pdf) fd.append("file", pdf, pdf.name); else for (const [i, f] of fs.entries()) fd.append("file", await shrink(f), `page-${i + 1}.jpg`);
-      const r = await api("/api/ai/upload", { method: "POST", body: fd }); const j = await r.json();
+      const r = await api("/api/ai/upload", { method: "POST", body: fd }); const j = await reply(r, (n) => setProg({ done: n, total: 0 }));
       if (r.status === 401) { setMe(false); setState("idle"); return; }
-      if (!r.ok) { setErr(j.error || ""); setState("error"); return; }
+      if (!r.ok || j.error) { setAtt((a) => ({ name, st: "err", err: j.error || t.retry, thumb: a?.thumb, pdf: a?.pdf })); return; }
       setUp(j.id); setSt({}); setUpName(pdf ? pdf.name.replace(/\.pdf$/i, "") : `${t.yours} · ${new Date().toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}`);
       if (j.pending) { setProg({ done: j.done || 0, total: j.total || 0 }); await poll(`/api/ai?upload=${j.id}`); return; }
       setQs(j.questions || []); setAtt({ name, st: "ready", n: (j.questions || []).length }); setState("idle");
@@ -495,7 +507,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
     try {
       const r = await api("/api/ai/chat", { method: "POST", signal: sig, headers: { "content-type": "application/json" }, body: JSON.stringify({ q: say, history, paper: paperCtx(now, before) }) });
       if (r.status === 401) { setMe(false); last({ live: false }); return; }
-      if (!r.ok) { last({ live: false, err: r.status === 429 ? t.chatLimit : t.retry }); return; }
+      if (!r.ok) { last({ live: false, err: r.status === 429 ? ((await r.json().catch(() => ({}))).error === "soon" ? t.soon : t.chatLimit) : t.retry }); return; }
       const rd = r.body!.getReader(); const dec = new TextDecoder(); let at = 0;
       for (;;) {
         const { value, done } = await rd.read(); if (done) break;
@@ -702,7 +714,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
                 <ReviMark size={84} mode="think" tile={false} />
                 <b>{paperId ? t.readingPaper : t.readingYours}</b>
                 <div className="rv-tapebar" aria-hidden="true"><i style={{ width: prog?.total ? `${Math.max(6, pct)}%` : undefined }} className={prog?.total ? "" : "loop"} /></div>
-                <Musing hi={lang === "hi"} />
+                {prog && !prog.total && prog.done > 0 ? <span className="rv-muse" aria-live="polite">{t.foundN(prog.done)}</span> : <Musing hi={lang === "hi"} />}
                 <button type="button" className="rv-stop" onClick={halt}>{Stop}{t.stopRead}</button>
               </div>}
               {state === "stopped" && !talk && <div className="rv-note"><ReviMark size={72} tile={false} />{t.stopped}<button type="button" className="rv-btn ghost" onClick={goOn}>{paperId || up ? t.goOn : t.retry}</button></div>}

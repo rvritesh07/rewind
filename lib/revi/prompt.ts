@@ -32,7 +32,7 @@ export const solveInput = (q: SolveQ, paper?: { subject?: string; level?: string
   paper?.subject || paper?.level ? `Paper: ${[paper.subject, paper.level].filter(Boolean).join(", ")}` : "",
   `Question ${q.n}${q.marks ? ` (${q.marks} mark${q.marks === 1 ? "" : "s"})` : ""}:`, q.text,
   q.options?.length ? `Options:\n${q.options.map((o, i) => `(${String.fromCharCode(97 + i)}) ${o}`).join("\n")}` : "",
-  q.figure ? (seen ? "(This question's diagram is attached. Read its labels and values from it.)" : "(This question has a diagram in the paper that you cannot see.)") : "",
+  q.figure ? (seen ? "(This question's diagram, or the whole paper with it, is attached. Find it by the question number and read its labels and values.)" : "(This question has a diagram in the paper that you cannot see.)") : "",
 ].filter(Boolean).join("\n");
 
 // Revi's chat (app/api/ai/chat): any study question, not tied to a paper. Warm and human, but a study helper only —

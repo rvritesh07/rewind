@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { allowNew, userOf } from "@/lib/aiServer";
+import { limitOf, userOf } from "@/lib/aiServer";
 import { STUDY_CHAT, chatInput, needsWorking } from "@/lib/revi/prompt";
 import { streamAnswer, streamEnabled } from "@/lib/revi/stream";
 
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   // the paper open in Revi, so "explain question 12" means that paper's question 12
   const paper = typeof b.paper === "string" ? b.paper.slice(0, 4500) : "";
   if (!streamEnabled()) return fail("off", 503);
-  if (!(await allowNew(req, "answer", uid))) return fail("limit", 429);
+  const over = await limitOf(req, "answer", uid); if (over) return fail(over, 429);
   const enc = new TextEncoder(); let gone = false;
   const stream = new ReadableStream({
     cancel() { gone = true; },

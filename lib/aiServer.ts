@@ -35,15 +35,17 @@ const RULES = {
   answer: { user: [[600, 40], [86400, 200]], ip: [[86400, 3000]] },
   read: { user: [[600, 10], [86400, 40]], ip: [[86400, 600]] },
 } as const;
-/** true = allowed. Fails open if the counter is down. */
-export async function allowNew(req: Request, kind: "answer" | "read", uid: string) {
+/** "" = allowed; "soon" = wait for the 10 minutes to pass; "day" = done for today. Fails open if the counter is down. */
+export async function limitOf(req: Request, kind: "answer" | "read", uid: string): Promise<"" | "soon" | "day"> {
   const ip = ipOf(req);
   try {
-    for (const [win, max] of RULES[kind].user) if (!(await rateHit([`ai:${kind}:u:${uid}`], win, max))) return false;
-    for (const [win, max] of RULES[kind].ip) if (!(await rateHit([`ai:${kind}:ip:${ip}`], win, max))) return false;
+    for (const [win, max] of RULES[kind].user) if (!(await rateHit([`ai:${kind}:u:${uid}`], win, max))) return win < 86400 ? "soon" : "day";
+    for (const [win, max] of RULES[kind].ip) if (!(await rateHit([`ai:${kind}:ip:${ip}`], win, max))) return "day";
   } catch { /* fail open */ }
-  return true;
+  return "";
 }
+/** What a student is told at a limit. */
+export const LIMITED = { soon: "That's a lot at once. Wait 10 minutes, then continue.", day: "That's all the new answers for today. Saved answers still open." };
 
 export async function storedPdf(path: string) {
   const url = isR2(path) ? await r2Signed(path, { expires: 300 }) : fileUrl(path);

@@ -1,14 +1,16 @@
 import { NextResponse } from "next/server";
 import { getPaper, getPaperContent } from "@/lib/data";
-import { allowNew, b64, readStored, svc, userOf, type Q, type Read } from "@/lib/aiServer";
+import { LIMITED, b64, limitOf, readStored, storedPdf, svc, userOf, type Q, type Read } from "@/lib/aiServer";
 import type { PaperContent, Part } from "@/lib/rebuild/types";
 import { after } from "next/server";
 import { SOLVE_MD, needsWorking, secondThoughts, solveInput } from "@/lib/revi/prompt";
 import { FIG_PREFIX, r2Get } from "@/lib/r2";
+import { readByEye } from "@/lib/revi/readPaper";
 import { streamAnswer, streamEnabled } from "@/lib/revi/stream";
 import { hasPass, usePass } from "@/lib/passes";
 import { isPlus } from "@/lib/plus";
 import { REWARDS } from "@/lib/passRule";
+import { reading } from "@/lib/revi/reading";
 
 // "Solve with AI". The browser only names a paper and a question; the question text always comes from our own copy
 // of the paper, so this can't be used as a free general-purpose chatbot. Saved answers are free and unlimited; making
@@ -44,7 +46,7 @@ async function diagrams(figs: string[] = []) {
   return got.filter((x): x is { mime: string; data: string } => !!x);
 }
 
-type Got = Read & { scan?: boolean; limited?: boolean; paper?: Awaited<ReturnType<typeof getPaper>> };
+type Got = Read & { scan?: boolean; limited?: "soon" | "day"; read?: string; paper?: Awaited<ReturnType<typeof getPaper>> };
 async function questionsOf(id: string, req: Request | null, uid = ""): Promise<Got> {
   const paper = await getPaper(id); if (!paper) return {};
   const content = await getPaperContent(id);
@@ -52,8 +54,8 @@ async function questionsOf(id: string, req: Request | null, uid = ""): Promise<G
   const r = await svc<Read>("questions", { paper_id: id }); // gives the list, or reads the next pieces of a paper being read
   if (!r.need_text || !req) return { ...r, paper };
   if (!paper.file_path) return { scan: true, paper };
-  if (!(await allowNew(req, "read", uid))) return { limited: true, paper };
-  return { ...(await readStored(id, paper.file_path)), paper };
+  const over = await limitOf(req, "read", uid); if (over) return { limited: over, paper };
+  return { read: paper.file_path, paper };
 }
 
 // the panel shows "try again" when a streamed answer ends with this
@@ -75,6 +77,10 @@ async function withAnswers(id: string, o: ReturnType<typeof out>) {
   const a = await svc<{ answers?: Record<string, unknown> }>("answers", { paper_id: id }).catch(() => ({ answers: undefined }));
   return a.answers ? { ...o, answers: a.answers } : o;
 }
+async function readPaper(id: string, path: string, found: (n: number) => void): Promise<Read> {
+  const qs = streamEnabled() ? await readByEye(id, [{ mime: "application/pdf", data: b64(await storedPdf(path)) }], found) : null;
+  return qs ? { questions: qs } : readStored(id, path);
+}
 // GET ?paper=… (a paper on Rewind) or ?upload=… (a student's own, see /api/ai/upload). While a paper is being read this
 // answers {pending, done, total}; the panel asks again until the questions are ready.
 export async function GET(req: Request) {
@@ -88,7 +94,8 @@ export async function GET(req: Request) {
     const r = await questionsOf(id, req, uid);
     if (!r.paper) return fail("Paper not found", 404);
     if (r.scan) return NextResponse.json({ scan: true });
-    if (r.limited) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
+    if (r.limited) return fail(LIMITED[r.limited], 429);
+    if (r.read) return reading((found) => readPaper(id, r.read!, found), async (x) => ({ ...(await withAnswers(id, out(x))), ...(pass ? { pass } : {}) }));
     return NextResponse.json({ ...(await withAnswers(id, out(r))), ...(pass ? { pass } : {}) }, { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai questions", (e as Error).message); return fail("Revi is busy right now. Please try again in a minute.", 503); }
 }
@@ -103,11 +110,11 @@ export async function POST(req: Request) {
     if (REWARDS && b.paper && !(await hasPass(`u:${uid}`, "revi", id)) && !(await isPlus(uid))) return NextResponse.json({ error: "locked", locked: true }, { status: 402 });
     // a student's own upload: its questions were read and saved by /api/ai/upload
     const r = b.upload ? { questions: (await svc<{ questions?: Q[] }>("questions", { paper_id: id })).questions, paper: null } : await questionsOf(id, null);
-    const q: (Q & { figs?: string[] }) | undefined = r.questions?.find((x) => x.key === qkey); if (!q || (!b.upload && !r.paper)) return fail("Question not found", 404);
+    const r0 = r; const q: (Q & { figs?: string[] }) | undefined = r.questions?.find((x) => x.key === qkey); if (!q || (!b.upload && !r.paper)) return fail("Question not found", 404);
     const ctx = { paper_id: id, q, subject: r.paper?.subject, level: r.paper ? [r.paper.body_short || r.paper.body, r.paper.program, r.paper.year].filter(Boolean).join(" ") : undefined };
     const saved = await svc<{ answer?: unknown; missing?: boolean }>("solve", ctx);
     if (saved.answer) return NextResponse.json(saved);
-    if (!(await allowNew(req, "answer", uid))) return fail("You've used today's Revi limit. Saved answers still open — try new ones tomorrow.", 429);
+    const over = await limitOf(req, "answer", uid); if (over) return fail(LIMITED[over], 429);
     if (!streamEnabled()) return made(ctx);
     // A new answer is streamed: plain text, piece by piece, as the AI writes it (the panel shows it live), then saved
     // so the next student gets it instantly. If the AI fails before writing anything, the Cloudflare models answer.
@@ -118,7 +125,9 @@ export async function POST(req: Request) {
         const put = (t: string) => { if (gone) return; try { c.enqueue(enc.encode(t)); } catch { gone = true; } };
         after((async () => {
           let md = "";
-          const images = await diagrams(q.figs);
+          let images: { mime: string; data: string }[] = await diagrams(q.figs);
+          // a diagram we have no cutting of: the model looks at the paper itself
+          if (q.figure && !images.length && r0.paper?.file_path && (r0.paper.file_size || 9e9) < 8_000_000) images = await storedPdf(r0.paper.file_path).then((b) => [{ mime: "application/pdf", data: b64(b) }]).catch(() => []);
           const r = await streamAnswer(SOLVE_MD, solveInput(q, { subject: ctx.subject, level: ctx.level }, images.length > 0), (t) => { md += t; put(t); }, 90_000, 0.3, { work: needsWorking(q), images });
           if ("model" in r && secondThoughts(md)) console.error("ai solve: second thoughts, not saved", id, qkey);
           else if ("model" in r) await svc("save", { paper_id: id, qkey, md, model: r.model }).catch((e) => console.error("ai save", (e as Error).message));

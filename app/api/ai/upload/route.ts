@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { allowNew, readUpload, svc, uploadId, userOf, type Read } from "@/lib/aiServer";
+import { LIMITED, b64, limitOf, readUpload, svc, uploadId, userOf, type Read } from "@/lib/aiServer";
+
+import { readByEye } from "@/lib/revi/readPaper";
+import { reading } from "@/lib/revi/reading";
+import { streamEnabled } from "@/lib/revi/stream";
 
 // A student's own question paper (photos or a PDF) for "Ask AI": read into questions, which the AI panel then answers.
 // Nothing is published or kept as a file — only the questions read from it (so the same paper isn't read twice).
@@ -21,12 +25,15 @@ export async function POST(req: Request) {
   try {
     const bytes = await Promise.all(files.map(async (f) => new Uint8Array(await f.arrayBuffer())));
     const id = uploadId(bytes);
-    let r = await svc<Read>("questions", { paper_id: id });
+    const r = await svc<Read>("questions", { paper_id: id });
+    const body = (r: Read) => r.questions ? { id, questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) } : { id, pending: true, done: r.done || 0, total: r.total || 0 };
     if (r.need_text) {
-      if (!(await allowNew(req, "read", uid))) return fail("You've asked Revi to read a lot of papers today. Please try again a little later.", 429);
-      r = await readUpload(id, bytes, isPdf(files[0]));
+      const over = await limitOf(req, "read", uid); if (over) return fail(LIMITED[over], 429);
+      return reading(async (found) => {
+        const qs = streamEnabled() ? await readByEye(id, bytes.map((b, i) => ({ mime: isPdf(files[i]) ? "application/pdf" : files[i].type, data: b64(b) })), found) : null;
+        return qs ? { questions: qs } : readUpload(id, bytes, isPdf(files[0]));
+      }, async (x) => body(x));
     }
-    const body = r.questions ? { id, questions: r.questions.map(({ key, n, text, marks, options, figure, section }) => ({ key, n, text, marks, options, figure, section })) } : { id, pending: true, done: r.done || 0, total: r.total || 0 };
-    return NextResponse.json(body, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json(body(r), { headers: { "cache-control": "no-store" } });
   } catch (e) { console.error("ai upload", (e as Error).message); return fail("Revi couldn't read this right now. Please try again in a minute.", 503); }
 }
