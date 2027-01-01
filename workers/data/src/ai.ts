@@ -179,13 +179,14 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
  *  time: each call reads the next pieces (kept in D1 meanwhile) and says how far it got; the website keeps asking
  *  until the list is ready. If a student leaves halfway, the next one carries on from there. */
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
+  const hit = await env.DB.prepare("SELECT questions, model FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string; model: string }>();
   if (hit) {
     const qs = JSON.parse(hit.questions) as Q[];
     // read before questions split across two pages were joined (some options missing), a page was lost (the list
     // starts at iv or 4), or several MCQ sub-questions were run together into one (options (i)…(iv) twice): read again (only with
     // the paper in hand: the site sends its text or pages). Its saved answers go too, as the question keys may move.
-    if (!cutOptions(qs) && !startsLate(qs) && !clustered(qs)) return { questions: qs };
+    // ":eye": read from its pages in one go by the site (lib/revi/readPaper), so none of this applies
+    if (hit.model.endsWith(":eye") || !cutOptions(qs) && !startsLate(qs) && !clustered(qs)) return { questions: qs };
     if (!(a.text || a.images?.length)) return { need_text: true }; // the site then sends the paper's text or pages
     await env.DB.batch([env.DB.prepare("DELETE FROM ai_questions WHERE paper_id = ?").bind(a.paper_id), env.DB.prepare("DELETE FROM ai_answers WHERE paper_id = ?").bind(a.paper_id)]);
   }

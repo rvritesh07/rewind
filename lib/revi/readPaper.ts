@@ -13,8 +13,9 @@ Reply with one JSON object per line and nothing else:
 - Copy the wording and every number, sign and symbol exactly as printed. Look at the page itself: minus signs, powers, roots and fractions matter most.
 - Write maths with ordinary characters: x², √2, π, −4, ≤, (1/cos θ), a/(b + c). No LaTeX.
 - A question made of short sub-questions, each with its own options, is listed as separate questions: n = "1(a)", "1(b)", …, each with only its own text and options.
-- Sub-parts of a long written question stay inside that question's text, each on a new line (\\n).
-- A question with an "OR" choice is one question: put both, with "OR" on its own line between them.
+- Every other question is ONE line, with its main number only ("21", "36"): its parts (a), (b), (i), (ii) stay in its text, each on a new line (\\n).
+- An "OR" choice stays in the same question, with "OR" on its own line between the two.
+- A passage, case study or data that a question depends on goes in full at the start of that question's text.
 - "options" only for multiple choice, without their letters. "marks" only if printed. "section" is the heading it stands under, only if there is one.
 - "figure": true only when the question needs a diagram, graph, map or table printed beside it.
 - If the paper prints each question twice (Hindi and English), list it once, in English; Hindi only when there is no English.
@@ -26,7 +27,7 @@ export function readLine(line: string, i: number): Q | null {
   const text = typeof r?.text === "string" ? r.text.trim() : ""; if (!text) return null;
   const options = Array.isArray(r.options) ? r.options.map((o) => String(o).trim()).filter(Boolean).slice(0, 8) : [];
   const section = typeof r.section === "string" ? r.section.trim().slice(0, 60) : "";
-  return { key: `t${i}`, n: String(r.n ?? i + 1).slice(0, 8), text: text.slice(0, 4000), ...(Number(r.marks) > 0 ? { marks: Number(r.marks) } : {}),
+  return { key: `t${i}`, n: String(r.n ?? i + 1).slice(0, 12), text: text.slice(0, 4000), ...(Number(r.marks) > 0 ? { marks: Number(r.marks) } : {}),
     ...(options.length > 1 ? { options } : {}), ...(r.figure === true ? { figure: true } : {}), ...(section ? { section } : {}) };
 }
 
