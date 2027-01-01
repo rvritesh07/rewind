@@ -375,7 +375,7 @@ html .rv-wrap .rv-head h2 { flex: 1; min-width: 0; margin: 0 4px; font: 600 .95r
 .rv-read { padding-top: 16vh } .rv-note { padding-top: 14vh }
 .rv-cmp { gap: 8px; padding-top: 8px } .rv-plus { border: 0 } .rv-plus svg { width: 22px; height: 22px }
 /* a file added to the message */
-.rv-file { order: -1; flex-basis: 100%; display: flex; align-items: center; gap: 10px; padding: 2px 0 4px } .rv-file img, .rv-file > svg { width: 40px; height: 40px; flex: none; border-radius: 9px; border: 1px solid var(--line); object-fit: cover; object-position: top } .rv-file > svg { padding: 9px; color: var(--ink-2) }
+.rv-file { order: -1; flex-basis: 100%; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 2px 0 4px } .rv-file img, .rv-file > svg { width: 40px; height: 40px; flex: none; border-radius: 9px; border: 1px solid var(--line); object-fit: cover; object-position: top } .rv-file > svg { padding: 9px; color: var(--ink-2) }
 .rv-file b { flex: 1; min-width: 0; font: 500 .86rem var(--f-body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .rv-file button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); cursor: pointer } .rv-file button svg { width: 16px; height: 16px }
 .rv-sample .rv-n { display: none }

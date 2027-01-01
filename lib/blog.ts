@@ -8,7 +8,7 @@ import type { Post, PostCard } from "./blogPost";
 export const POSTS_TABLE = "CREATE TABLE IF NOT EXISTS posts (slug TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', body TEXT NOT NULL DEFAULT '', image TEXT NOT NULL DEFAULT '', alt TEXT NOT NULL DEFAULT '', topic TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author TEXT NOT NULL DEFAULT '', author_id TEXT NOT NULL DEFAULT '', seo_title TEXT NOT NULL DEFAULT '', ai INTEGER NOT NULL DEFAULT 1, talk INTEGER NOT NULL DEFAULT 1, ready INTEGER NOT NULL DEFAULT 0, publish_at TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))";
 const DUE = "status = 'on' AND publish_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 
-export const livePosts = (limit = 100) => d1All<PostCard>(`SELECT slug, title, description, image, alt, topic, publish_at FROM posts WHERE ${DUE} ORDER BY publish_at DESC LIMIT ?`, [limit]);
+export const livePosts = (limit = 100) => d1All<PostCard & Pick<Post, "updated_at">>(`SELECT slug, title, description, image, alt, topic, publish_at, updated_at FROM posts WHERE ${DUE} ORDER BY publish_at DESC LIMIT ?`, [limit]);
 export const livePost = async (slug: string) => (/^[a-z0-9-]{3,90}$/.test(slug) ? d1One<Post>(`SELECT posts.*, (SELECT avatar_url FROM users WHERE id = posts.author_id) photo FROM posts WHERE slug = ? AND ${DUE}`, [slug]) : null);
 
 // post_work: changes to an article readers can already see (or that is on its way out), kept apart until they're put out.

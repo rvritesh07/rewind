@@ -9,8 +9,8 @@ import { sfx } from "@/lib/sound";
 import type { Lang } from "@/lib/i18n";
 
 type Pre = { body?: string; course?: string; semester?: string; subject?: string; year?: string };
-// band: the home page's grey strip (a line of text and a button) in place of the one-line button
-export default function RequestPaper({ lang, pre = {}, open: start = false, band = false }: { lang: Lang; pre?: Pre; open?: boolean; band?: boolean }) {
+// band: the grey strip (a line of text and a button) in place of the one-line button. doodle: with the little parachute (not on the home page, which has enough of them)
+export default function RequestPaper({ lang, pre = {}, open: start = false, band = false, doodle = false }: { lang: Lang; pre?: Pre; open?: boolean; band?: boolean; doodle?: boolean }) {
   const hi = lang === "hi";
   const [open, setOpen] = useState(start); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false); const [err, setErr] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ export default function RequestPaper({ lang, pre = {}, open: start = false, band
   };
   if (sent) return <div ref={box} className="rq rq-done" role="status"><span className="rq-ic">✓</span><div><b>{hi ? "रिक्वेस्ट मिल गई" : "Request received"}</b><p>{hi ? "हम ये पेपर ढूँढकर जल्द जोड़ेंगे।" : "We'll look for this paper and add it as soon as we can."}</p></div></div>;
   if (!open && band) return (
-    <div className="rw-request rq-band"><Scene d="chute" size={104} later /><p><b>{hi ? "आपका पेपर नहीं मिला?" : "Can't find your paper?"}</b> {hi ? "बताइए कौन-सा, हम उसे ढूँढकर जोड़ देंगे।" : "Tell us which one and we'll find it and add it."}</p>
+    <div className={`rw-request${doodle ? " rq-band" : ""}`}>{doodle && <Scene d="chute" size={104} later />}<p><b>{hi ? "आपका पेपर नहीं मिला?" : "Can't find your paper?"}</b> {hi ? "बताइए कौन-सा, हम उसे ढूँढकर जोड़ देंगे।" : "Tell us which one and we'll find it and add it."}</p>
       <button type="button" className="rw-btn line" onClick={() => setOpen(true)}>{hi ? "पेपर रिक्वेस्ट करें" : "Request a paper"}</button></div>);
   if (!open) return (
     <button type="button" className="rq rq-cta" onClick={() => setOpen(true)}>

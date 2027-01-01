@@ -221,7 +221,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
       {others.length > 0 && <section className="rw-group rw-others"><h2 className="rw-h-sm">{hi ? `${l.program} के दूसरे विषय` : `Other ${l.short || ""} ${l.program} subjects`.replace(/\s+/g, " ")}</h2>
         <div className="rw-chips">{others.map(([id, rs]) => <Link key={id} className="rw-chip" href={P.path({ body: l.bodyId, program: f.program, subject: id }) || href({ body: l.bodyId, program: f.program, subject: id })}>{loc(l.lang, rs[0].subject, rs[0].subject_hi)}</Link>)}</div></section>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
-      <div className="rw-list-req"><RequestPaper lang={l.lang} band={items.length > 0} open={!items.length} pre={{ ...(f.q && (!items.length || missed.length) ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
+      <div className="rw-list-req"><RequestPaper lang={l.lang} band={items.length > 0} doodle open={!items.length} pre={{ ...(f.q && (!items.length || missed.length) ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
     </main>
   );
 }
