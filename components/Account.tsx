@@ -36,10 +36,10 @@ const T = {
     send: "Send reset link", save: "Save new password", back: "← Back to sign in", link: "Email me a one-time sign-in link instead",
     checkT: "Check your inbox", checkS: (e: string) => `We sent a link to ${e}. Open it on this device to finish.`, resend: "Send it again", resent: "Sent again.",
     weak: "Weak", ok: "Okay", strong: "Strong",
-    acct: "Your account", savedN: "saved papers", sharedN: "papers shared", askedN: "papers asked for", hi: "Hi", member: (d: string) => `Member since ${d}`, view: "View saved papers", out: "Sign out", edit: "Edit name", saveName: "Save", cancel: "Cancel",
+    acct: "Your account", hi: "Hi", member: (d: string) => `Member since ${d}`, view: "View saved papers", out: "Sign out", edit: "Edit name", saveName: "Save", cancel: "Cancel",
     papers: (n: number) => `${n} saved`, done: "Password updated. You're signed in.",
     terms: "Free forever. We never share your email.",
-    ups: "Papers you shared", upsNone: "You haven't shared a paper yet.", upNow: "Upload a paper →", live: "Live", review: "In review",
+    upsNone: "You haven't shared a paper yet.", upNow: "Upload a paper →", live: "Live", review: "In review",
     recent: "Recently viewed", recentNone: "Papers you open will show up here.",
     danger: "Delete account", dangerS: "This removes your account and saved list for good. Papers you shared stay on Rewind, without your name.", typeDel: "Type DELETE to confirm", delBtn: "Delete my account", deleted: "Your account was deleted.",
     sureT: "Delete your account?", sureS: "This can't be undone. All the data linked to your account will be deleted.", sureYes: "Delete", keep: "Cancel",
@@ -60,10 +60,10 @@ const T = {
     send: "रीसेट लिंक भेजें", save: "नया पासवर्ड सेव करें", back: "← साइन इन पर वापस", link: "इसकी जगह एक बार का साइन-इन लिंक ईमेल करें",
     checkT: "इनबॉक्स देखें", checkS: (e: string) => `हमने ${e} पर लिंक भेजा है। इसी डिवाइस पर खोलें।`, resend: "फिर से भेजें", resent: "फिर से भेज दिया।",
     weak: "कमज़ोर", ok: "ठीक", strong: "मज़बूत",
-    acct: "आपका खाता", savedN: "सेव किए पेपर", sharedN: "शेयर किए पेपर", askedN: "माँगे गए पेपर", hi: "नमस्ते", member: (d: string) => `${d} से सदस्य`, view: "सेव किए पेपर देखें", out: "साइन आउट", edit: "नाम बदलें", saveName: "सेव", cancel: "रद्द करें",
+    acct: "आपका खाता", hi: "नमस्ते", member: (d: string) => `${d} से सदस्य`, view: "सेव किए पेपर देखें", out: "साइन आउट", edit: "नाम बदलें", saveName: "सेव", cancel: "रद्द करें",
     papers: (n: number) => `${n} सेव`, done: "पासवर्ड बदल गया। आप साइन इन हैं।",
     terms: "हमेशा मुफ़्त। आपका ईमेल किसी से शेयर नहीं होता।",
-    ups: "आपके शेयर किए पेपर", upsNone: "आपने अभी तक कोई पेपर शेयर नहीं किया।", upNow: "पेपर अपलोड करें →", live: "लाइव", review: "जाँच में",
+    upsNone: "आपने अभी तक कोई पेपर शेयर नहीं किया।", upNow: "पेपर अपलोड करें →", live: "लाइव", review: "जाँच में",
     recent: "हाल में देखे गए", recentNone: "आप जो पेपर खोलेंगे, वो यहाँ दिखेंगे।",
     danger: "अकाउंट डिलीट करें", dangerS: "इससे आपका अकाउंट और सेव लिस्ट हमेशा के लिए हट जाएगी। आपके शेयर किए पेपर बिना नाम के रहेंगे।", typeDel: "कन्फ़र्म करने के लिए DELETE लिखें", delBtn: "मेरा अकाउंट डिलीट करें", deleted: "आपका अकाउंट डिलीट हो गया।",
     sureT: "अपना अकाउंट डिलीट करें?", sureS: "यह वापस नहीं हो सकता। आपके अकाउंट से जुड़ा सारा डेटा डिलीट हो जाएगा।", sureYes: "डिलीट करें", keep: "रद्द करें",
@@ -76,6 +76,7 @@ const T = {
 
 const G = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>;
 
+const Go = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>;
 function strength(p: string) { let s = 0; if (p.length >= 8) s++; if (p.length >= 12) s++; if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++; if (/\d/.test(p)) s++; if (/[^A-Za-z0-9]/.test(p)) s++; return p ? Math.min(3, Math.max(1, Math.ceil(s / 1.7))) : 0; }
 
 export default function Account({ lang, google, mode: start, signedIn = false, me = null }: { lang: Lang; google: boolean; mode: "signup" | "signin"; signedIn?: boolean; me?: Me | null }) {
@@ -218,44 +219,28 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
   // form straight away
   if (user === undefined && (signedIn || !sb)) return <AccountSkeleton me={me} />;
 
+  const hi = lang === "hi";
   if (user && mode !== "reset" && mode !== "change") return (
-    <main className="wrap rw-page ac-pg">
-      {/* same shape as the menu's profile row: one bordered card, picture, name, email, with the numbers on hairlines below */}
-      <section className="ac-hero">
-        <div className="ac-top">
-          <span className={`ac-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
-          <div className="ac-id">
-            {editing ? (
-              <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
+    <main className="wrap rw-page me-pg">
+      <section className="me-top">
+        <span className={`me-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
+        {editing ? <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
                 <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
-            ) : (
-              <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button>{plus && <span className="plus-chip">Plus</span>}</h1>
-            )}
-            <p className="ac-mail">{user.email}</p>
-          </div>
-        </div>
-        <div className="rw-stats ac-stats">
-          <Link className="rw-card" href="/saved"><b>{saved.ready ? saved.ids.length : "–"}</b><span>{t.savedN}</span></Link>
-          <Link className="rw-card" href="/leaderboard"><b>{ups === null ? "–" : ups.length}</b><span>{t.sharedN}</span></Link>
-          <Link className="rw-card" href="/request"><b>{reqs.length}</b><span>{t.askedN}</span></Link>
-        </div>
+          : <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button>{plus && <span className="plus-chip">Plus</span>}</h1>}
+        <p>{user.email}</p>
       </section>
-      {since && <p className="ac-since">{t.member(since)}</p>}
       {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}
+      {PLUS_ON && plus === null && <PlusOffer lang={lang} />}
 
-      <div className="ac-cols"><div className="ac-main">
-      {/* folded by default so the page stays short; tap to open */}
-      <details className="ac-card ac-sec ac-fold">
-        <summary><h2>{t.ups}</h2>{ups === null ? <span className="ac-count sk" aria-hidden="true" /> : ups.length > 0 && <span className="ac-count">{ups.length}</span>}<i aria-hidden="true" /></summary>
-        {ups === null ? (upsErr ? <p className="hint">{lang === "hi" ? "आपके पेपर लोड नहीं हुए।" : "Your papers didn't load."} <button type="button" className="up-link" onClick={() => setUpsTry((n) => n + 1)}>{lang === "hi" ? "फिर कोशिश करें" : "Try again"}</button></p> : <p className="hint">…</p>) : !ups.length ? <p className="ac-empty">{t.upsNone} <Link href="/upload">{t.upNow}</Link></p> : (
+      {/* what the student saved, shared and asked for: the number, and the list opens under its own row */}
+      <section aria-labelledby="me-h1"><h2 id="me-h1">{hi ? "आपके पेपर" : "Your papers"}</h2><div className="me-group">
+        <Link className="me-row" href="/saved">{hi ? "सेव किए" : "Saved"}<em>{saved.ready ? saved.ids.length : ""}</em>{Go}</Link>
+        <details><summary className="me-row">{hi ? "आपने शेयर किए" : "Shared by you"}<em>{ups?.length}</em>{Go}</summary><div className="me-in">
+          {ups === null ? (upsErr ? <p className="hint">{lang === "hi" ? "आपके पेपर लोड नहीं हुए।" : "Your papers didn't load."} <button type="button" className="up-link" onClick={() => setUpsTry((n) => n + 1)}>{lang === "hi" ? "फिर कोशिश करें" : "Try again"}</button></p> : <p className="hint">…</p>) : !ups.length ? <p className="ac-empty">{t.upsNone} <Link href="/upload">{t.upNow}</Link></p> : (
           <ul className="ac-list">{ups.map((u) => <li key={u.id}>{u.published ? <Link href={`/paper/${u.id}`} prefetch={false}><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></Link> : <div><b>{u.subject} {u.year}</b><small>{u.body} · {u.variant}</small></div>}<span className={`ac-st ${u.published ? "on" : ""}`}>{u.published ? t.live : t.review}</span></li>)}</ul>
-        )}
-      </details>
-
-      {/* hidden when there's nothing asked for; an added paper opens from here, a declined one says why */}
-      {reqs.length > 0 && <details className="ac-card ac-sec ac-fold">
-        <summary><h2>{lang === "hi" ? "आपके अनुरोध" : "Papers you asked for"}</h2><span className="ac-count">{reqs.length}</span><i aria-hidden="true" /></summary>
-        <ul className="ac-list rq-list">{reqs.map((r) => {
+        )}</div></details>
+        {reqs.length > 0 && <details><summary className="me-row">{hi ? "आपने माँगे" : "Asked for"}<em>{reqs.length}</em>{Go}</summary><div className="me-in">
+          <ul className="ac-list rq-list">{reqs.map((r) => {
           const title = [r.subject, r.year].filter(Boolean).join(" "), sub = <small>{[r.body, r.course].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short" })}</small>;
           const open = r.status === "done" && r.paper_id;
           return <li key={r.id}>
@@ -264,32 +249,27 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
             <span className={`ac-st ${r.status === "done" ? "on" : r.status === "dismissed" ? "no" : ""}`}>{open ? (lang === "hi" ? "देखें" : "View") : r.status === "done" ? (lang === "hi" ? "जोड़ दिया" : "Added") : r.status === "dismissed" ? (lang === "hi" ? "नहीं मिला" : "Not found") : (lang === "hi" ? "ढूँढ रहे हैं" : "Looking")}</span>
             <button type="button" className="rq-x" aria-label={lang === "hi" ? `${title} हटाएँ` : `Remove ${title}`} onClick={() => clearReqs([r.id])}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
           </li>; })}</ul>
-        {reqs.length > 1 && <button type="button" className="rq-clear" onClick={() => clearReqs(reqs.map((r) => r.id))}>{lang === "hi" ? "सब हटाएँ" : "Clear all"}</button>}
-      </details>}
+          {reqs.length > 1 && <button type="button" className="rq-clear" onClick={() => clearReqs(reqs.map((r) => r.id))}>{lang === "hi" ? "सब हटाएँ" : "Clear all"}</button>}</div></details>}
+        <Link className="me-row" href="/leaderboard">{hi ? "लीडरबोर्ड" : "Leaderboard"}{Go}</Link>
+      </div></section>
 
-      {PLUS_ON && plus === null && <PlusOffer lang={lang} />}
+      <section aria-labelledby="me-h2"><h2 id="me-h2">{hi ? "सेटिंग्स" : "Settings"}</h2><div className="me-group"><Prefs lang={lang} /></div></section>
 
-      <details className="ac-card ac-sec ac-fold ac-danger">
-        <summary>{t.danger}<i aria-hidden="true" /></summary>
-        <p>{t.dangerS}</p>
+      <section aria-labelledby="me-h3"><h2 id="me-h3">Rewind</h2><div className="me-group">
+        <ShareButton data={SITE_SHARE} hi={hi} className="me-row">{hi ? "दोस्तों के साथ शेयर करें" : "Share with friends"}{Go}</ShareButton>
+        <Link className="me-row" href="/faq">{hi ? "मदद और सवाल-जवाब" : "Help & FAQs"}{Go}</Link>
+        {donateOn() && <Link className="me-row" href="/support">{hi ? "Rewind को सपोर्ट करें" : "Support Rewind"}{Go}</Link>}
+      </div></section>
+
+      <section aria-labelledby="me-h4"><h2 id="me-h4">{hi ? "अकाउंट" : "Account"}</h2><div className="me-group">
+        <button type="button" className="me-row" onClick={() => { setMsg(null); setMode("change"); scrollTo(0, 0); }}>{hi ? "पासवर्ड बदलें" : "Change password"}{Go}</button>
+        <button type="button" className="me-row" onClick={bye}>{t.out}</button>
+        <details><summary className="me-row me-del">{t.danger}</summary><div className="me-in">
+          <p>{t.dangerS}</p>
         <label className="af"><span>{t.typeDel}</span><input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" /></label>
-        <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={() => setSure(true)}>{t.delBtn}</button>
-      </details>
-      </div>
-      <aside className="ac-aside">
-        <section className="ac-card ac-set"><h2>{lang === "hi" ? "सेटिंग्स" : "Settings"}</h2><div className="ac-prefs"><Prefs lang={lang} /></div></section>
-        <nav className="ac-card ac-links" aria-label={lang === "hi" ? "और" : "More"}>
-          <Link href="/saved">{lang === "hi" ? "सेव किए पेपर" : "Saved papers"}<i aria-hidden="true" /></Link>
-          <Link href="/upload">{lang === "hi" ? "पेपर अपलोड करें" : "Upload a paper"}<i aria-hidden="true" /></Link>
-          <Link href="/leaderboard">{lang === "hi" ? "लीडरबोर्ड" : "Leaderboard"}<i aria-hidden="true" /></Link>
-          <Link href="/faq">{lang === "hi" ? "मदद और सवाल-जवाब" : "Help & FAQs"}<i aria-hidden="true" /></Link>
-          <button type="button" className="ac-link-btn" onClick={() => { setMsg(null); setMode("change"); scrollTo(0, 0); }}>{lang === "hi" ? "पासवर्ड बदलें" : "Change password"}<i aria-hidden="true" /></button>
-          <ShareButton data={SITE_SHARE} hi={lang === "hi"} className="ac-link-btn">{lang === "hi" ? "दोस्तों के साथ शेयर करें" : "Share Rewind with friends"}<i aria-hidden="true" /></ShareButton>
-          {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
-        </nav>
-        {/* sign out: in the side column, well away from "Delete account" */}
-        <button type="button" className="rw-btn line ac-out2" onClick={bye}>{t.out}</button>
-      </aside></div>
+        <button type="button" className="btn ac-del" disabled={busy || delText !== "DELETE"} onClick={() => setSure(true)}>{t.delBtn}</button></div></details>
+      </div></section>
+      {since && <p className="me-since">{t.member(since)}</p>}
       {sure && createPortal( // on the page itself, not inside the account column (which would hold it in place)
         <div className="acx-wrap" onClick={notSure}>
           <div className="acx" role="alertdialog" aria-modal="true" aria-labelledby="acx-h" aria-describedby="acx-p" onClick={(e) => e.stopPropagation()}>

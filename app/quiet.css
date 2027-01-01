@@ -478,7 +478,6 @@ html[data-ui="sky"] .big-search:focus-within, html[data-ui="sky"] main:not(.sky-
 .plus-offer-go { flex: none; color: var(--ink-3) }
 .plus-offer:active { transform: scale(.99) }
 @media (hover: hover) { .plus-offer:hover { background: color-mix(in srgb, #FFD43B 30%, var(--surface)) } }
-.ac-in .plus-offer { margin: 0 }
 
 /* account: "Papers you asked for" — a declined one says why in a small note; × removes a row, "Clear all" removes all */
 .rq-list li > a, .rq-list li > div { padding: 12px 2px }
@@ -486,12 +485,3 @@ html[data-ui="sky"] .big-search:focus-within, html[data-ui="sky"] main:not(.sky-
 .ac-st.no { background: var(--surface-2); color: var(--ink-2) }
 .rq-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); cursor: pointer }
 .rq-x:active { background: var(--surface-2) } @media (hover: hover) { .rq-x:hover { background: var(--surface-2); color: var(--ink) } }
-.ac-fold > .rq-clear { display: block; margin-top: -8px; padding: 6px 0; border: 0; background: none; font: 600 13.5px var(--f-body); color: var(--ink-2); cursor: pointer }
-/* account: "Settings & more" dropdown */
-.ac-prefs { display: grid; gap: 12px; padding-top: 2px }
-.ac-links { display: grid; border-top: 1px solid var(--line); padding-top: 4px }
-.ac-links > a, .ac-links > .ac-link-btn { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border: 0; background: none; font: 600 15px var(--f-body); color: var(--ink); text-decoration: none; text-align: left; cursor: pointer }
-.ac-links > * + * { border-top: 1px solid var(--line) !important }
-.ac-links i { flex: none; width: 18px; height: 18px; background: var(--ink-3); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat }
-.ac-info { display: flex; flex-wrap: wrap; gap: 2px 4px; padding-top: 10px; border-top: 1px solid var(--line) }
-.ac-info a { padding: 6px 8px 6px 0; font: 500 13px var(--f-body); color: var(--ink-2); text-decoration: none }
