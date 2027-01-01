@@ -10,5 +10,7 @@ export async function GET(_: Request, props: { params: Promise<{ subject: string
   if (!UUID.test(params.subject) || !r2On()) return miss();
   const r = await r2Get(`r2/qindex/${params.subject}.json`).catch(() => null);
   if (!r?.ok) return miss();
-  return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" } });
+  // a file from before every list was rebuilt (1 Jan 2027, headings taken out) is kept only until the rebuilt one is there
+  const old = Date.parse(r.headers.get("last-modified") || "") < Date.UTC(2027, 0, 1, 17);
+  return new Response(r.body, { headers: { "content-type": "application/json", "cache-control": old ? "public, max-age=600, s-maxage=600" : "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" } });
 }
