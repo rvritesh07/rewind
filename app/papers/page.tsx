@@ -11,14 +11,14 @@ import SkyFinder from "@/components/sky/SkyFinder";
 import { CAT_KEY, ICON } from "@/lib/catIcons";
 import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
-import { closestToSearch, getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
+import { getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
 import { requestFromSearch } from "@/lib/paperSearch";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
 import { bodyLabel, fullAndShort, loc, paperTitle, parseFilters as parse, shortOf } from "@/lib/util";
 import { SITE } from "@/lib/site";
-import Anim from "@/components/Anim";
+import Doodle from "@/components/Doodle";
 import type { Facet } from "@/lib/types";
 import type { Filters } from "@/lib/types";
 import { listPaths, type ListPaths } from "@/lib/listPath";
@@ -79,6 +79,7 @@ export async function generateMetadata(props: { searchParams: Promise<SP> }): Pr
 
 // a card that leads one step on: an icon on yellow, a name, a line under it, and a foot line with an arrow
 const ARROW = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
+const quoted = (ws: string[]) => ws.map((w) => `“${w}”`).join(", ");
 const DOC = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4";
 function Tile({ href, icon, mark, title, text, foot }: { href: string; icon: string; mark?: React.ReactNode; title: string; text?: string; foot?: string }) {
   return (
@@ -93,14 +94,13 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const searchParams = await props.searchParams;
   const f = parse(searchParams);
   const page = Math.max(1, Number(one(searchParams.page)) || 1);
+  const pasted = /\/paper\/([0-9a-f-]{36})/i.exec(f.q || ""); if (pasted) redirect(`/paper/${pasted[1]}`); // a paper's link pasted into the search box
   // the old address of a board / course / subject list moves for good to its readable one (search engines follow)
   const facets = unpackFacets(await getFacetsPacked()); const P = listPaths(facets);
   if (!one(searchParams._clean)) { const c = clean(P, withBody(facets, f), page); if (c) permanentRedirect(c); }
-  const [{ items, hasMore, total: found }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
+  const [{ items, hasMore, total: found, missed = [], fixed = [] }, l] = await Promise.all([searchPapers(f, page), labels(f)]);
   const t = DICT[l.lang];
   const notes = l.bodyId ? await getNotes(l.bodyId) : [];
-  // a search that found nothing: offer the closest lists instead of a dead end
-  const near = f.q && !items.length && page === 1 ? await closestToSearch(f.q) : [];
   const shownNotes = notes.filter((n) => !f.year || n.year === f.year);
   const hi = l.lang === "hi";
   // how many papers match (exact for finder picks, from the catalog; for a text search, what this page found)
@@ -147,7 +147,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
     return <div className="rw-grid-3">{rows.map(({ id, rs, n }) => {
       const x = rs[0]; const progs = group(rs, (r) => r.program_id).map(([, g]) => loc(l.lang, g[0].program, g[0].program_hi));
       const full = bodyLabel(l.lang, x), short = x.body_short || full;
-      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} mark={<BodyMark short={x.body_short} full={x.body} />} title={short} text={full !== short ? full : progs.slice(0, 3).join(", ")} foot={`${nP(n)} · ${years(rs)}`} />;
+      return <Tile key={id} href={P.path({ body: id }) || href({ body: id })} icon={icon} mark={<BodyMark short={x.body_short} full={x.body} />} title={short} text={full !== short ? full : progs.filter((p) => p !== short).slice(0, 3).join(", ") || nP(n)} foot={`${nP(n)} · ${years(rs)}`} />;
     })}</div>;
   };
   const kindWord = (cid?: string) => { const k = CAT_KEY(cid || "", catOf(cid || "")?.name || ""); return k === "university" ? (hi ? "यूनिवर्सिटी" : "university") : k === "school" ? (hi ? "बोर्ड" : "board") : (hi ? "परीक्षा" : "exam"); };
@@ -197,6 +197,9 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
       {items.length > 0 && view !== "papers" && <div className="rw-row-head"><h2>{hi ? "हाल ही में जोड़े गए" : "Recently added"}</h2>{countText && <span className="rw-muted">{countText}</span>}</div>}
       {items.length > 0 && view === "papers" && <div className="rw-filters">{chips.filter((c) => c.k === "q").map((c) => <Link key={c.k} className="rw-chip on" href={c.to}>{c.text}<span aria-hidden="true">✕</span></Link>)}
         {countText && !f.q && <span className="rw-muted">{countText}</span>}</div>}
+      {f.q && items.length > 0 && (missed.length > 0 || fixed.length > 0) && <div className="note" role="status">
+        {missed.length > 0 ? (hi ? `${quoted(missed)} के लिए अभी पेपर नहीं है। ये सबसे मिलते-जुलते पेपर हैं।` : `Nothing for ${quoted(missed)} yet. These are the closest papers we have.`)
+          : hi ? `${quoted(fixed.map((x) => x[1]))} के नतीजे (आपने ${quoted(fixed.map((x) => x[0]))} लिखा था)।` : `Showing results for ${quoted(fixed.map((x) => x[1]))}. You typed ${quoted(fixed.map((x) => x[0]))}.`}</div>}
       {items.length ? (
         <>
           <div className="pgrid">{items.map((p, i) => <Fragment key={p.id}><PaperCard p={p} i={i} lang={l.lang} known={{ body: !!f.body, program: !!f.program, subject: !!f.subject }} />
@@ -208,20 +211,17 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
           </nav>}
         </>
       ) : <>
-        <div className="rw-empty"><Anim name="search" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
+        <div className="rw-empty"><Doodle d="seek" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
           {/* others are waiting for this one too: asking again adds to their count instead of starting a new request */}
           {f.q ? await (async () => { const n = await wantedFor(f.q!); return n > 0
             ? <p className="rw-asked">{hi ? `${n} और स्टूडेंट्स ने भी यही माँगा है।` : `${n} other student${n === 1 ? " has" : "s have"} asked for this too.`}</p>
             : null; })() : null}
           {f.q && <Link className="rw-btn line" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div>
-        {near.length > 0 && <section className="rw-group"><h2 className="rw-h-sm">{hi ? "सबसे क़रीबी" : "Closest matches"}</h2><div className="rw-chips">
-          {near.map((g) => <Link key={g.id} className="rw-chip" href={href({ body: g.body_id, program: g.program_id, subject: g.subject_id }, 1, P)} prefetch={false}>{[g.body_short, loc(l.lang, g.subject, g.subject_hi)].filter(Boolean).join(" · ")}</Link>)}
-        </div></section>}
       </>}
       {others.length > 0 && <section className="rw-group rw-others"><h2 className="rw-h-sm">{hi ? `${l.program} के दूसरे विषय` : `Other ${l.short || ""} ${l.program} subjects`.replace(/\s+/g, " ")}</h2>
         <div className="rw-chips">{others.map(([id, rs]) => <Link key={id} className="rw-chip" href={P.path({ body: l.bodyId, program: f.program, subject: id }) || href({ body: l.bodyId, program: f.program, subject: id })}>{loc(l.lang, rs[0].subject, rs[0].subject_hi)}</Link>)}</div></section>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
-      <div className="rw-list-req"><RequestPaper lang={l.lang} band={items.length > 0} open={!items.length} pre={{ ...(f.q && !items.length ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
+      <div className="rw-list-req"><RequestPaper lang={l.lang} band={items.length > 0} doodle open={!items.length} pre={{ ...(f.q && (!items.length || missed.length) ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
     </main>
   );
 }

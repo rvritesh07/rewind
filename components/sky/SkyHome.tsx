@@ -1,11 +1,13 @@
+import Pic from "@/components/Pic";
 import { livePosts } from "@/lib/blog";
 import BlogCards from "@/components/blog/Cards";
 import { SITE_SHARE } from "@/lib/share";
 import ShareButton from "@/components/ShareButton";
 import { RecentStrip } from "@/components/RecentStrip";
+import Scene from "@/components/Scene";
 import Link from "@/components/Link";
 import LbPodium from "@/components/LbPodium";
-import { getFacetsPacked, popularSubjects, searchPapers } from "@/lib/data";
+import { getFacetsPacked, popularSubjects, searchedThisWeek, searchPapers } from "@/lib/data";
 import type { Filters, Paper } from "@/lib/types";
 import { classLabel, loc, seal } from "@/lib/util";
 import QuickChips, { ChipsAgain } from "./QuickChips";
@@ -15,6 +17,9 @@ import { Suspense } from "react";
 import type { Lang } from "@/lib/i18n";
 import { getLbSummary, getLeaderboard } from "@/lib/leaderboardServer";
 import { getCategories } from "@/lib/data";
+import { PLANS, PLUS_ON } from "@/lib/site";
+import { getProof } from "@/lib/feedback";
+import { RateButton, Star } from "@/components/AskRating";
 import RequestPaper from "@/components/RequestPaper";
 import SkySearch from "./SkySearch";
 import StepPicker from "./StepPicker";
@@ -26,7 +31,7 @@ import { unstable_cache } from "next/cache";
 import "./sky.css";
 import { listPaths } from "@/lib/listPath";
 
-// The home page: a yellow panel (the logo's colour) with the headline, search and quick links, the newest papers rising
+// The home page: a yellow panel (the logo's colour) with the headline, search and quick links, papers students are looking for rising
 // from its foot, then the step-by-step finder, recently viewed, and the upload and leaderboard panes. The headline and search need no data, so they are sent at once; the
 // count, sources, quick links and everything below stream in after (each with a placeholder of the same size). The
 // covers are kept for a day, so they are read before the page is sent: no empty card shapes, no second entrance.
@@ -74,42 +79,36 @@ async function Sources({ hi }: { hi: boolean }) {
   const top = [...by.values()].filter((b) => b.logo).sort((a, b) => b.n - a.n).slice(0, 6);
   return (
     <Link className="rw-sources" href="/papers" aria-label={hi ? `सभी ${by.size} बोर्ड, यूनिवर्सिटी और परीक्षा संस्थाएँ देखें` : `See all ${by.size} boards, universities and exam bodies`}>
-      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><img src={b.logo} alt="" width={32} height={32} /></span>)}</span>}
+      {top.length > 0 && <span className="rw-seals" aria-hidden="true">{top.map((b) => <span key={b.name} className="rw-seal" title={b.name}><Pic src={b.logo} width={32} height={32} lost={b.name[0]} /></span>)}</span>}
       <span className="rw-src-l">{hi ? <><b>{by.size} बोर्ड, यूनिवर्सिटी और परीक्षाओं</b> के पेपर</> : <>Papers from <b>{by.size} boards, universities and exam bodies</b></>}</span>
       <span className="rw-src-s"><b>{hi ? `${by.size} बोर्ड और परीक्षाएँ` : `${by.size} boards & exams`}</b></span>
     </Link>);
 }
 
-// A paper from each of the five subjects students actually open most (popularSubjects: downloads per subject), one
-// per university so the row isn't five papers from one place. Before anything has been downloaded, and to fill any
-// gap, it falls back to the universities with the most papers.
-// D1: popularSubjects is the same kept answer the chips below already ask for, and searchPapers is served from the
-// cached paper index, so Home still reads D1 for none of this however many students visit.
-const coverPapers = unstable_cache(async () => {
-  const [packed, pop] = await Promise.all([getFacetsPacked(), popularSubjects()]);
-  const facets = unpackFacets(packed);
-  const bodyOf = new Map(facets.map((f) => [f.subject_id, f.body_id]));
-  const seen = new Set<string>(); const want: Filters[] = [];
-  for (const { s } of pop) { // most-opened first
-    const body = bodyOf.get(s); if (!body || seen.has(body)) continue;
-    seen.add(body); want.push({ subject: s }); if (want.length === 5) break;
+// What students searched for this week (searchedThisWeek), then what they download most, then the biggest universities:
+// one paper per board, so the row isn't all from one place, and another paper of that subject every day. A subject with
+// no picture to show gives its place to the next one. Computers show as many of the seven as fit; tablets and phones three.
+// D1: a week of searches read once a day; everything else comes from answers the site already keeps.
+const COVERS = 7;
+const coverPapers = unstable_cache(async (day: number) => {
+  const [packed, asked, pop] = await Promise.all([getFacetsPacked(), searchedThisWeek(), popularSubjects()]);
+  const facets = unpackFacets(packed); const bodyOf = new Map(facets.map((f) => [f.subject_id, f.body_id])), n = new Map<string, number>();
+  for (const f of facets) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
+  const seen = new Set<string>(), out: Paper[] = [];
+  for (const f of [...[...asked, ...pop.map((p) => p.s)].map((subject): Filters => ({ subject })), ...[...n].sort((a, b) => b[1] - a[1]).map(([body]): Filters => ({ body }))]) {
+    const body = f.body || bodyOf.get(f.subject!); if (!body || seen.has(body)) continue;
+    const items = (await searchPapers(f, 1, 12).catch(() => ({ items: [] as Paper[] }))).items.filter((p) => p.file_path);
+    if (!items.length) continue;
+    seen.add(body); out.push(items[day % items.length]); if (out.length === COVERS) break;
   }
-  if (want.length < 5) { // a new site, or too few subjects downloaded yet: the biggest universities fill the row
-    const n = new Map<string, number>();
-    for (const f of facets) n.set(f.body_id, (n.get(f.body_id) || 0) + f.n);
-    for (const [body] of [...n].sort((a, b) => b[1] - a[1])) {
-      if (seen.has(body)) continue; seen.add(body); want.push({ body }); if (want.length === 5) break;
-    }
-  }
-  const lists = await Promise.all(want.map((f) => searchPapers(f, 1, 6).then((r) => r.items).catch(() => [] as Paper[])));
-  return lists.map((l) => l.find((p) => p.file_path)).filter((p): p is Paper => !!p);
-}, ["home-covers-v4"], { revalidate: 21600, tags: ["catalog"] });
+  return out;
+}, ["home-covers-v5"], { revalidate: 86400, tags: ["catalog"] });
 async function Covers({ lang }: { lang: Lang }) {
   const hi = lang === "hi";
-  const papers = await coverPapers().catch(() => []);
+  const papers = await coverPapers(Math.floor((Date.now() + 19800e3) / 86400e3)).catch(() => []); // the day in India
   if (!papers.length) return <div className="rw-covers" aria-hidden="true" />;
   return (
-    <nav className="rw-covers" aria-label={lang === "hi" ? "हाल ही में जोड़े गए पेपर" : "Recently added papers"}>
+    <nav className="rw-covers" aria-label={hi ? "स्टूडेंट्स जो पेपर ढूँढ रहे हैं" : "Papers students are looking for"}>
       {papers.map((p, i) => {
         const subject = loc(lang, p.subject, p.subject_hi);
         // a paper whose picture isn't drawn yet shows its header set in type
@@ -181,17 +180,13 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
 
       <section className="rw-sec" aria-labelledby="comm-h"><div className="wrap">
         <div className="rw-sec-head">
-          <h2 id="comm-h">{hi ? <>यहाँ का हर पेपर किसी स्टूडेंट ने शेयर किया है। <span>अगले बैच के लिए अपना जोड़ें।</span></> : <>Every paper here was shared by a student. <span>Add yours for next year&apos;s batch.</span></>}</h2>
+          <h2 id="comm-h">{hi ? <>पिछले साल का पेपर पास में है? <span>अगले बैच के काम आएगा।</span></> : <>Still have last year&apos;s paper? <span>Next year&apos;s batch needs it.</span></>}</h2>
         </div>
         <div className="rw-grid-2">
           <article className="rw-card rw-pane">
-            <h3>{hi ? "पिछले साल का पेपर अपलोड करें" : <>Upload last year&apos;s paper</>}</h3>
-            <p>{hi ? "फ़ोटो या PDF, किसी भी फ़ोन से। हम उसे सही बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Photos or a PDF from any phone. We file it under the right board, subject and year, with your name on it."}</p>
-            <ol className="rw-ui rw-steps" aria-label={hi ? "अपलोड कैसे होता है" : "How uploading works"}>
-              <li className="done"><span className="n">1</span>{hi ? "हर पेज की फ़ोटो लें, या PDF चुनें" : "Take photos of each page, or pick the PDF"}</li>
-              <li><span className="n">2</span>{hi ? "हम एक-दो दिन में जाँचकर रख देते हैं" : "We check it and file it in a day or two"}</li>
-              <li><span className="n">3</span>{hi ? "पेपर लाइव होता है, आपके नाम से" : "It goes live, credited to you"}</li>
-            </ol>
+            <span className="rw-pane-art"><Scene d="snap" size={180} later /></span>
+            <h3>{hi ? "फ़ोटो लें, बाकी हम करेंगे" : "Take photos. We do the rest."}</h3>
+            <p>{hi ? "फ़ोटो या PDF, किसी भी फ़ोन से। हम एक-दो दिन में जाँचकर सही बोर्ड, विषय और साल में रखते हैं, आपके नाम के साथ।" : "Photos or a PDF from any phone. We check it in a day or two and file it under the right board, subject and year, with your name on it."}</p>
             <div className="rw-actions"><Link className="rw-btn ink" href="/upload">{hi ? "पेपर अपलोड करें" : "Upload a paper"}</Link><ShareButton data={SITE_SHARE} hi={hi} className="rw-btn line">{hi ? "Rewind शेयर करें" : "Share Rewind"}</ShareButton></div>
           </article>
           <article className="rw-card rw-pane">
@@ -211,6 +206,36 @@ async function HomeLower({ lang, hi }: { lang: Lang; hi: boolean }) {
         </div>
         <BlogCards list={posts} />
       </div></section>}
+
+      <Suspense fallback={null}><Proof hi={hi} /></Suspense>
+
+      {PLUS_ON && <section className="rw-sec"><div className="wrap">
+        <div className="rw-request sup"><p><b>{hi ? "Rewind मुफ़्त है। इसे मुफ़्त रखने में मदद करें।" : "Rewind is free. Help keep it that way."}</b>{" "}
+          {hi ? "एक स्टूडेंट इसे अकेले बनाता और चलाता है। आपका सपोर्ट सर्वर का खर्च उठाने में मदद करता है।" : "A student builds and runs it alone. Your support helps pay for the servers."}</p>
+          <Link className="rw-btn ink" href="/plus?plan=month">{hi ? `₹${PLANS[0].price} से सपोर्ट करें` : `Support from ₹${PLANS[0].price}`}</Link></div>
+      </div></section>}
     </>
   );
+}
+
+// what students say: how often a download was the right paper, the average of every rating (once ten have rated), and
+// the words the owner picked from students who agreed to share them. Nothing shows until there's something real to show.
+async function Proof({ hi }: { hi: boolean }) {
+  const p = await getProof().catch((e) => { console.error("proof", (e as Error).message); return null; });
+  if (!p || p.papers < 50) return null;
+  const rated = p.ratings >= 10;
+  return (
+    <section className="rw-sec" aria-labelledby="proof-h"><div className="wrap">
+      <div className="rw-sec-head">
+        <h2 id="proof-h">{hi ? <>स्टूडेंट्स क्या कहते हैं। <span>सीधे उनके अपने फ़ीडबैक से।</span></> : <>What students say. <span>Straight from their own feedback.</span></>}</h2>
+        <RateButton hi={hi} />
+      </div>
+      <div className="pf-grid">
+        <div className="rw-card pf-num"><b>{Math.round(p.right * 100)}%</b><p>{hi ? "ने कहा कि सही पेपर मिला" : "said they got the right paper"}</p><small>{hi ? `${p.papers.toLocaleString("en-IN")} डाउनलोड पर पूछने के बाद` : `Asked after ${p.papers.toLocaleString("en-IN")} downloads`}</small></div>
+        {rated && <div className="rw-card pf-num"><b>{p.stars.toFixed(1)}<Star on size={34} /></b><p>{hi ? "औसत रेटिंग" : "average rating"}</p><small>{hi ? `सभी ${p.ratings.toLocaleString("en-IN")} रेटिंग से` : `From all ${p.ratings.toLocaleString("en-IN")} ratings`}</small></div>}
+        {p.words.map((w) => <figure key={w.id} className="rw-card pf-say">
+          <span className="pf-stars" role="img" aria-label={hi ? `5 में से ${w.score} स्टार` : `${w.score} out of 5 stars`}>{[1, 2, 3, 4, 5].map((i) => <Star key={i} on={i <= w.score} size={18} />)}</span>
+          <blockquote>{w.note}</blockquote><figcaption>{w.name === "A student" && hi ? "एक स्टूडेंट" : w.name}</figcaption></figure>)}
+      </div>
+    </div></section>);
 }

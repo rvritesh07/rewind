@@ -2,6 +2,7 @@ import "server-only";
 import { d1All, d1Batch, d1One } from "@/lib/d1";
 import { d1Client, type WriteEvent } from "@/lib/d1db";
 import { logStaff, roleOfId } from "@/lib/roles";
+import { teamInvite } from "@/lib/emailTemplates";
 import { allUsers, isAdminUser, leaderboard, leaderboardSummary, myUploadStats, myUploads, searchSummary, staffRoles, topContributors, uploaderFirstName } from "@/lib/people";
 
 // The tables Rewind keeps on Cloudflare D1, written there directly, with the activity log and notifications done here.
@@ -46,7 +47,10 @@ function afterWrite(actor: string | null) {
     if (e.table === "team") { // the team list (owner only): who was added, removed or given a new role
       if (e.act === "delete") for (const m of e.rows) await log(actor, "removed from team", String(m.email), null);
       else if (e.act === "update") { const old = new Map(e.before.map((r) => [r.email, r])); for (const m of e.rows) await log(actor, "changed role", `${m.email}: ${old.get(m.email)?.role} → ${m.role}`, null); }
-      else for (const m of e.rows) await log(actor, "added to team", `${m.email} as ${m.role}`, null);
+      else for (const m of e.rows) {
+        await log(actor, "added to team", `${m.email} as ${m.role}`, null);
+        const { sendEmail } = await import("@/lib/mail"); await sendEmail(String(m.email), teamInvite({ role: String(m.role) })).catch((x) => console.error("team mail", (x as Error).message));
+      }
     }
     if (e.table === "crawl_items" && e.act === "update") {
       const before = new Map(e.before.map((r) => [r.id, r]));

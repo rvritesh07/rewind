@@ -1,9 +1,6 @@
 /* Admin → Students & Plus: a calm spreadsheet in the site's colours */
 .st-root { display: grid; gap: 14px; min-width: 0 }
 .st-root > * { min-width: 0 } /* see admin.css: grid items keep min-width: auto and overflow the phone otherwise */
-.st-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
-.st-cards div { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface) }
-.st-cards b { font: 650 1.45rem var(--f-body, inherit); font-variant-numeric: tabular-nums; color: var(--ink) } .st-cards span { font-size: .8rem; color: var(--ink-3) }
 .st-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
 .st-bar input { flex: 1 1 240px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit }
 .st-seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line) }
@@ -12,7 +9,7 @@
 .st-seg button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(14,26,58,.14) }
 .st-table { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
 .st-table table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: .86rem; font-variant-numeric: tabular-nums }
-.st-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); text-align: left; font: 600 .74rem var(--f-body, inherit); letter-spacing: .03em; text-transform: uppercase; color: var(--ink-3); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap }
+.st-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); text-align: left; font: 500 12.5px var(--f-body, inherit); color: var(--ink-3); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap }
 .st-table td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; color: var(--ink) }
 .st-table tbody tr { cursor: pointer } .st-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, transparent) }
 .st-table tbody tr:hover td, .st-table tbody tr:focus-visible td { background: var(--brand-soft) } .st-table tbody tr:focus-visible { outline: none }
@@ -32,7 +29,7 @@
 @keyframes st-fade { from { opacity: 0 } }
 .st-drawer { position: relative; width: min(520px, 100%); height: 100%; overflow: auto; background: var(--surface); padding: 24px 22px 32px; box-shadow: -14px 0 40px -18px rgba(8,14,32,.45); animation: st-in .28s cubic-bezier(.32,.72,0,1) }
 @keyframes st-in { from { transform: translateX(40px); opacity: 0 } }
-.st-drawer h3 { margin: 0 32px 2px 0; font-size: 1.2rem } .st-drawer h4 { margin: 20px 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3) }
+.st-drawer h3 { margin: 0 32px 2px 0; font-size: 1.2rem } .st-drawer h4 { margin: 20px 0 8px; font-size: .85rem; color: var(--ink-3) }
 .st-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); cursor: pointer; font-size: 1rem }
 .st-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0 0; font-size: .9rem } .st-dl dt { color: var(--ink-3) } .st-dl dd { margin: 0 }
 .st-mini { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums } .st-mini th { text-align: left; color: var(--ink-3); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--line) } .st-mini td { padding: 6px 4px; border-bottom: 1px solid var(--line) }
@@ -49,5 +46,12 @@
 .st-modal small { font-weight: 400; color: var(--ink-3) }
 .st-code { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center }
 .st-m-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px }
-@media (max-width: 760px) { .st-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) } .st-cards div:last-child { grid-column: 1 / -1 } }
 @media (prefers-reduced-motion: reduce) { .st-wrap, .st-drawer { animation: none } }
+/* phones: a card per student instead of a sheet eight columns wide */
+@media (max-width: 760px) {
+  .st-table { max-height: none; overflow: hidden } .st-table table, .st-table tbody { display: block } .st-table thead { display: none }
+  .st-table tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line) } .st-table tbody tr:last-child { border-bottom: 0 }
+  .st-table td { padding: 0; border: 0; font-size: 13px; color: var(--ink-3) } .st-table tbody tr:nth-child(even) td { background: none } .st-table td:empty { display: none }
+  .st-table td:nth-child(-n+2) { flex: 1 1 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis } .st-table td:nth-child(1) { font-weight: 600; font-size: 15px; color: var(--ink) }
+  .st-table td:nth-child(3)::before { content: "Joined " } .st-table td:nth-child(4)::before { content: "Seen " } .st-table td:nth-child(6)::after { content: " payments" } .st-table td:nth-child(8)::after { content: " uploads" }
+}

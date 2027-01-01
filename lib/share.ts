@@ -7,7 +7,7 @@ export const SITE_SHARE: ShareData = {
   title: "Rewind", text: "Every PYQ paper, free on Rewind.", url: SITE.url,
   wa: `*Rewind* · every PYQ paper, free\n${SITE.url}`,
 };
-export const paperShare = (title: string, url: string): ShareData => ({
-  title: `${title} question paper`, text: `${title} question paper on Rewind.`, url,
-  wa: `*${title}* question paper\n${url}`,
-});
+export const paperShare = (title: string, url: string): ShareData => {
+  const link = `${url}?s=share`; // so Analytics can tell a shared link from someone typing the address
+  return { title: `${title} question paper`, text: `${title} question paper on Rewind.`, url: link, wa: `*${title}* question paper\n${link}` };
+};

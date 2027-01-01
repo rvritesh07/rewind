@@ -1,22 +1,22 @@
 import { NextResponse } from "next/server";
-import { runDigest } from "@/lib/digest";
+import { runDigest, runOccasion } from "@/lib/digest";
 import { dailyPush } from "@/lib/pushServer";
 import { d1One, isSyncKey } from "@/lib/d1";
 import { who } from "@/lib/whoServer";
 
-// Called once a day by the Cloudflare data service (its cron): the day's notification, and on Sundays the week's
-// email. The notification goes to everyone with notifications on; the email to every account.
+// Called once a day by the Cloudflare data service (its cron): the day's notification, the Plus reminders, and on Sundays and Wednesdays an
+// email; and once in the morning ({ occasion: true }) for an email with that day's date, like New Year. The notification goes to everyone with notifications on; the email to every account.
 // An admin can also run it by hand — { test: true } sends only to themselves, which is how you check the wording
 // before a real run reaches everyone.
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as { test?: boolean; dryRun?: boolean; all?: boolean };
+  const body = (await req.json().catch(() => ({}))) as { test?: boolean; dryRun?: boolean; all?: boolean; occasion?: boolean };
   const cron = await isSyncKey(req.headers.get("x-sync-key"));
   const w = cron ? null : await who(req, true);
   if (!cron && w?.role !== "owner" && w?.role !== "admin") return NextResponse.json({ error: "forbidden" }, { status: 403 });
   try {
-    if (cron) return NextResponse.json(await runDigest());
+    if (cron) return NextResponse.json(await (body.occasion ? runOccasion() : runDigest()));
     // by hand, the notification only (emails: app/api/admin/mails); "test" keeps it to the admin's own account
     const only = body.test ? w!.uid : undefined;
     // "who would get one today?" — counts only, sends nothing — and how the last automatic run went

@@ -8,6 +8,7 @@
 import { coreClient } from "../lib/coreDb";
 import { EXCLUDE } from "../lib/crawler/findSource";
 import { RTU_BTECH } from "./rtuBtech";
+import { BIHAR_CLASSES, BIHAR_LANGS, BIHAR_SUBJECTS } from "./biharBoard";
 import { JEE_LANGS, JEE_MAIN } from "./jeeMain";
 import { courseKey, isCourse } from "../lib/courses";
 
@@ -23,6 +24,8 @@ export type Def = {
   default_variant?: string; default_language?: string; min_year?: number;
   row_selector?: string; label_selector?: string; heading_selector?: string;
   auto_publish?: boolean; enabled?: boolean; mode?: "file" | "rebuild";
+  permission?: string;          // another website's owner said yes in writing: who, where, when (skips its robots.txt)
+  rewrite_from?: string; rewrite_to?: string; // a page per paper (x.html) whose PDF has a predictable address (x.pdf)
   adapter?: string; adapter_cfg?: Record<string, unknown>; // a site reader (lib/crawler/adapters.ts) and its settings
   exam_from_heading?: boolean;  // file each paper under the exam named in its heading (made when new) — commissions
   aliases?: string[];           // other names the body may already have in the catalogue (SQL "ilike" patterns)
@@ -42,6 +45,30 @@ const VIT_SESSIONS = [
 ];
 const VIT = { body: "Vellore Institute of Technology", aliases: ["Vellore Institute of Technology%", "VIT University%", "VIT, Vellore%"],
   create: { category_id: "universities", short_name: "VIT", state: "Tamil Nadu", website: "https://vit.ac.in" } };
+
+// UP Board (upboardonline.com): the site's names → the board's subjects. First match wins.
+const UP_SUBJECTS: Record<"10" | "12", [string, string][]> = {
+  "10": [["(prarambhik|elementary)-hindi|hindi-prarambhik", "Elementary Hindi"], ["hindi", "Hindi"], ["english", "English"], ["mathematics", "Mathematics"], ["social-science", "Social Science"], ["home-science", "Home Science"], ["science", "Science"],
+    ["sanskrit", "Sanskrit"], ["urdu", "Urdu"], ["arbi", "Arabic"], ["pali", "Pali"], ["chitrakala|drawing", "Drawing (Chitrakala)"], ["computer", "Computer"], ["vanijya", "Commerce (Vanijya)"], ["agriculture|krishi", "Agriculture"]],
+  "12": [["hindi-general", "General Hindi"], ["hindi", "Hindi"], ["english", "English"], ["maths?|mathematics", "Mathematics"], ["physics", "Physics"], ["chemistry", "Chemistry"], ["biology", "Biology"],
+    ["accountancy-330", "Logic (Tarkshastra)"], ["accountancy|bookkeeping-and-accountancy|bahikhata-avam-lekhashastra", "Accountancy"], ["business-studies|business-organization-and-correspondence|vyap[a-z]+-sang[a-z]+-avam-pa?tra-vya[a-z]+", "Business Studies"], ["adhikoshan-tatva", "Elements of Banking"],
+    ["agriculture-shasy-vigyan-p6", "Agriculture: Agronomy (Paper VI)"], ["agriculture-economics-p7", "Agriculture: Economics (Paper VII)"], ["agriculture-jantu-vigyan-p8", "Agriculture: Zoology (Paper VIII)"], ["agriculture-pashu-palan.*-p9", "Agriculture: Animal Husbandry (Paper IX)"], ["agriculture-rashayan-vigyan-p10", "Agriculture: Chemistry (Paper X)"],
+    ["civics|naa?grik-shastra", "Civics (Nagrik Shastra)"], ["history|itihas", "History"], ["geography", "Geography"], ["economics", "Economics"], ["sociology", "Sociology"], ["psychology", "Psychology"], ["shiksha-?shastra", "Education (Shiksha Shastra)"],
+    ["home-science", "Home Science"], ["computer", "Computer"], ["chitrakala-alekhan", "Drawing Design (Alekhan)"], ["chitrakala", "Drawing (Chitrakala)"], ["sanskrit", "Sanskrit"], ["urdu", "Urdu"]],
+};
+// "PHYSICS-1-372-IK-2015" → Paper I · Set 372 IK (read from the link's text, which is in capitals). Until 2018 Class 12 subjects
+// had two papers, told apart by their code even when the name leaves the number out.
+const UP_P1 = "(?:30[14]|309|322|328|330|332|334|341|343|355|362|364|37[246]|384|614)", UP_P2 = "(?:30[258]|310|323|329|333|335|342|344|357|363|365|37[357]|385|615)";
+// not a board original, or a second copy of one under another name (seen on their covers)
+const UP_NOT = "|class-12-(arts-8002|maths-8014|social-science-825|english-a-322|physics-p1|civics-323-c[vw]-2026|bahikhata|vyaparik-sanghtan)|822-av-v2|801-hc-2019|824-it-2019|824-bl-2018|335-gh-2014";
+const UP_SETS = [
+  { match: "home-science-302-gc-2019", variant: "Main exam · Set 328 GC" }, { match: "373-fa-2018", variant: "Main exam · Paper II · Set 373 FR" }, { match: "363-dx-2016", variant: "Main exam · Paper II · Set 363 XD" }, { match: "373-ik-2012", variant: "Main exam · Paper II · Set 373 II" }, { match: "-(\\d{3})-4-20\\d\\d(?!\\.pdf)", variant: "Main exam · Set $1 IV" }, // the site's slips: the cover says otherwise
+  { match: "class-10-english-b-614-([a-z]{2})-2018(?!\\.pdf)", variant: "Main exam · English B, Paper I · Set 614 $1" }, { match: "class-10-english-b-615-([a-z]{2})-2018(?!\\.pdf)", variant: "Main exam · English B, Paper II · Set 615 $1" },
+  { match: `class-12-.*-(${UP_P1})(?:-\\d)?-([a-z]{2,3})-201[0-8](?!\\.pdf)`, variant: "Main exam · Paper I · Set $1 $2" }, { match: `class-12-.*-${UP_P1}-201[0-8](?!\\.pdf)`, variant: "Main exam · Paper I" },
+  { match: `class-12-.*-(${UP_P2})(?:-\\d)?-([a-z]{2,3})-201[0-8](?!\\.pdf)`, variant: "Main exam · Paper II · Set $1 $2" }, { match: `class-12-.*-${UP_P2}-201[0-8](?!\\.pdf)`, variant: "Main exam · Paper II" },
+  { match: "-(\\d{3})-([a-z]{2,3})-20\\d\\d(?!\\.pdf)", variant: "Main exam · Set $1 $2" },
+  { match: "class-1[02]-english-", language: "English" }, { match: "class-1[02]-urdu-", language: "Urdu" }, { match: "class-1[02]-sanskrit-", language: "Sanskrit" }, { match: "-(hindi|hindi-general|prarambhik-hindi|hindi-prarambhik)-", language: "Hindi" },
+];
 
 export const SOURCES: Def[] = [
   {
@@ -495,6 +522,35 @@ export const SOURCES: Def[] = [
     variant_rules: [{ match: "\\| (Session \\d · [^|]+) \\| (20\\d\\d) \\|", variant: "$1", year: "$2" }, ...JEE_LANGS.map((x) => ({ match: `\\| ${x.replace(/\+/g, "\\+")}\\s*$`, language: x }))],
     auto_publish: true, enabled: true,
   },
+  // UP Board doesn't put its past papers online (only model papers). PYQ Online's UP Board site has scans of the printed papers,
+  // 2011 to now, named by the code printed on them ("hindi-801-fa-2026"). Every cover was read against its name (28 Dec 2026).
+  // Left out: model, half-yearly, pre-board and unit tests, and papers the site typed itself (they carry a date, "-141124-").
+  // Filed as scans: the owner allows it, and retyping Hindi and maths scans would run on paid AI.
+  ...([["Class 10", "10", ""], ["Class 12", "12", "up-board-class-12.html"]] as const).map(([cls, n, page]): Def => ({
+    body: "Uttar Pradesh Madhyamik Shiksha Parishad",
+    create: { category_id: "school-boards", short_name: "UP Board", name_hi: "उत्तर प्रदेश माध्यमिक शिक्षा परिषद", state: "Uttar Pradesh", website: "https://upmsp.edu.in" },
+    name: `UP Board ${cls} past papers (upboardonline.com) — scans of the printed papers`, url: `https://www.upboardonline.com/${page}`,
+    permission: "Owner permission via WhatsApp, 4 Nov 2026 (PYQ Online, who also run upboardonline.com; the message is noted on the jharkhandstudy.com sources): all their papers may be downloaded and used.",
+    rewrite_from: "(/papers/.+)\\.html$", rewrite_to: "$1.pdf",
+    link_pattern: `/papers/up-board-class-${n}-.+-20\\d\\d\\.pdf$`,
+    exclude_pattern: "-(model-paper|half-yearly|hy|pb|pre-board|qtr|quarterly|quaterly|ft|ut\\d|\\d{6,8}|answer|syllabus)-" + UP_NOT,
+    programs: [{ name: cls, level: "school", match: "." }], default_program: cls, subject_rules: UP_SUBJECTS[n].map(([match, subject]) => ({ match: `class-${n}-(${match})-`, subject, on: "url" as const })),
+    variant_rules: UP_SETS, adapter_cfg: { split: "never" }, default_language: "Hindi + English", min_year: 2011, auto_publish: true, enabled: false, // the site turns GitHub's servers away
+    // (HTTP 403, 28 Dec 2026), so its 1,055 papers were filed once from checked copies. New ones: admin → crawler, through a browser
+  })),
+  // Bihar Board only publishes model papers; PYQ Online's Bihar site has scans of the printed ones. Filed once (scripts/biharBoard.ts)
+  // after covering that site's address and advert on the pages, so this has no list to crawl: it would file them with the marks on.
+  {
+    body: "Bihar School Examination Board",
+    create: { category_id: "school-boards", short_name: "Bihar Board", name_hi: "बिहार विद्यालय परीक्षा समिति", state: "Bihar", website: "https://biharboardonline.com" },
+    name: "Bihar Board past papers (bsebstudy.com) — scans of the printed papers", url: "https://www.bsebstudy.com/",
+    permission: "Owner permission via WhatsApp, 4 Nov 2026 (PYQ Online, who also run bsebstudy.com; the message is noted on the jharkhandstudy.com sources): all their papers may be downloaded and used.",
+    adapter: "list", adapter_cfg: { split: "never" }, link_pattern: "/papers/.+\\.pdf$", min_year: 2015,
+    programs: BIHAR_CLASSES.map((name) => ({ name, level: name.startsWith("Class") ? "school" : "diploma", match: `${name.replace(/\./g, "\\.")} \\|` })),
+    subject_rules: BIHAR_SUBJECTS.map((subject) => ({ match: `\\| ${subject.replace(/[()]/g, "\\$&")} \\|`, subject })),
+    variant_rules: [{ match: "\\| ([^|]+ exam[^|]*) \\| (20\\d\\d) \\|", variant: "$1", year: "$2" }, ...BIHAR_LANGS.map((x) => ({ match: `\\| ${x.replace(/\+/g, "\\+")}\\s*$`, language: x }))],
+    default_language: "Hindi + English", auto_publish: true, enabled: false,
+  },
 ];
 
 // ---- save them
@@ -528,6 +584,7 @@ async function main() {
       auto_publish: d.auto_publish ?? false, auto_create_subjects: true, min_year: d.min_year ?? null, mode: d.mode || "file",
       row_selector: d.row_selector || null, label_selector: d.label_selector || null, heading_selector: d.heading_selector || null,
       enabled: d.enabled ?? false, last_status: "Try: new source", adapter: d.adapter || null,
+      ...(d.permission ? { ignore_robots: true, permission_note: d.permission } : {}), ...(d.rewrite_from ? { rewrite_from: d.rewrite_from, rewrite_to: d.rewrite_to || "" } : {}),
     };
     const have = await one(sb.from("crawl_sources").select("id,enabled").eq("url", d.url).eq("body_id", body.id).maybeSingle()) as { id: string; enabled: boolean } | null;
     if (have) {

@@ -1,17 +1,15 @@
 "use client";
 // Admin screens that bring several older sections under one roof:
-// - Inbox: papers to check, combined PDFs to split, students' requests, their feedback and crashes, failed items, and history
+// - Papers to check: what people sent in first, then what Auto-fetch found, combined PDFs to split, failed items, and history
 // - Add papers: one drop area; Rewind picks the upload mode from what was dropped (and you can change it)
 // - Catalog: boards & courses, categories, year notes, import
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db/client";
 import { capCount, capLabel } from "./shared";
-import { client } from "@/lib/authClient";
+import { useView } from "./view";
 import { Inbox } from "./Crawler";
 import ToSplit from "./ToSplit";
-import Requests from "./Requests";
 import AiDone from "./AiDone";
-import Feedback from "./Feedback";
 import Duplicates from "./Duplicates";
 import SmartUpload from "../SmartUpload";
 import CombinedUpload from "./CombinedUpload";
@@ -23,39 +21,25 @@ const Seg = <K extends string>({ list, value, set, label }: { list: readonly (re
     {list.map(([k, l, n]) => <button key={k} role="tab" aria-selected={value === k} onClick={() => set(k)}>{l}{n !== undefined && <em>{capLabel(n)}</em>}</button>)}
   </div>
 );
-// the view inside a hub lives in the address (?view=…), so refresh and links keep it
-const useView = <K extends string>(keys: readonly K[], first: K): [K, (k: K) => void] => {
-  const [v, setV] = useState<K>(first);
-  useEffect(() => { const q = new URLSearchParams(location.search).get("view") as K | null; if (q && keys.includes(q)) setV(q); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = (k: K) => { setV(k); const u = new URL(location.href); u.searchParams.set("view", k); history.replaceState(null, "", u); };
-  return [v, set];
-};
-
-const INBOX = ["check", "ai", "split", "dupes", "requests", "feedback", "failed", "history"] as const;
+const INBOX = ["uploads", "check", "ai", "split", "dupes", "failed", "history"] as const;
 type InboxView = (typeof INBOX)[number];
 export function InboxHub({ role }: { role: string }) {
-  const [view, setView] = useView<InboxView>(INBOX, "check");
+  const [view, setView] = useView<InboxView>(INBOX, "uploads");
   const [n, setN] = useState<Record<string, number>>({});
   useEffect(() => {
     const count = async () => {
-      const sb = client; const tok = (await sb.auth.getSession())?.data.session?.access_token || "";
-      const [a, b, c, d] = await Promise.all([
-        capCount(db.from("crawl_items").select("id").eq("status", "review")),
-        capCount(db.from("crawl_items").select("id").eq("status", "split")),
-        capCount(db.from("crawl_items").select("id").eq("status", "error")),
-        fetch("/api/requests?open=1", { headers: { authorization: `Bearer ${tok}` }, cache: "no-store" }).then((r) => r.json()).catch(() => ({})),
-      ]);
-      setN({ check: a, split: b, failed: c, requests: (d as { count?: number }).count || 0 });
+      const [check, split, failed] = await Promise.all((["review", "split", "error"] as const).map((x) => capCount(db.from("crawl_items").select("id").eq("status", x))));
+      setN({ check, split, failed });
     };
     count(); addEventListener("rw:inbox", count); return () => removeEventListener("rw:inbox", count);
   }, []);
   const full = role === "owner" || role === "admin";
-  const list = ([["check", "Papers to check", n.check], ["ai", "Done by AI"], ["split", "Combined PDFs", n.split], ["dupes", "Duplicates"], ["requests", "Requests", n.requests], ["feedback", "Feedback"], ["failed", "Failed", n.failed], ["history", "History"]] as const)
-    .filter(([k]) => full || (k !== "split" && k !== "feedback" && k !== "dupes"));
+  const list = ([["uploads", "Sent in"], ["check", "Found by Auto-fetch", n.check], ["split", "Combined PDFs", n.split], ["ai", "Done by AI"], ["dupes", "Duplicates"], ["failed", "Failed", n.failed], ["history", "History"]] as const)
+    .filter(([k]) => full || (k !== "split" && k !== "dupes"));
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      <Seg list={list} value={view} set={setView} label="Inbox" />
-      {view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "dupes" ? <Duplicates /> : view === "requests" ? <Requests /> : view === "feedback" ? <Feedback />
+      <Seg list={list} value={view} set={setView} label="Papers to check" />
+      {view === "uploads" ? <Inbox key="uploads" statuses={["review"]} start="__upload" /> : view === "check" ? <Inbox key="check" statuses={["review"]} /> : view === "ai" ? <AiDone /> : view === "split" ? <ToSplit /> : view === "dupes" ? <Duplicates />
         : view === "failed" ? <Inbox key="failed" statuses={["error"]} /> : <Inbox key="history" statuses={["published", "rejected", "skipped"]} />}
     </div>
   );
@@ -63,7 +47,7 @@ export function InboxHub({ role }: { role: string }) {
 
 type Mode = "smart" | "bulk" | "combined";
 const MODES: readonly (readonly [Mode, string, string])[] = [
-  ["smart", "Photos or a scan of one paper", "Read with AI and filed. You check it in the Inbox."],
+  ["smart", "Photos or a scan of one paper", "Read with AI and filed. You check it in Papers to check."],
   ["bulk", "Official PDFs, one paper each", "Pick the board once. They go live as they are."],
   ["combined", "One PDF with many papers", "Cut into single papers and filed one by one."],
 ];

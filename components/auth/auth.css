@@ -147,11 +147,18 @@ a.si-ghost { display: inline-flex; align-items: center; justify-content: center;
 .si-field input:focus { box-shadow: 0 10px 26px -16px rgba(22, 24, 29, .4) }
 .si-spin { border-color: color-mix(in srgb, var(--bg) 45%, transparent); border-top-color: var(--bg) }
 .si-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line) }
-.si-side { display: none }
+.si-side { --ink: #16181D; --surface: #fff } .si-side .dd { --dd-y: #FFEFA8 }
+/* phones: a short yellow opening with the door, on the first step only (the keyboard needs the room after that) */
+@media (max-width: 859px) {
+  .si-side.past, .si-side ul { display: none }
+  .si-side:not(.past) { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 16px 0; padding: 6px 14px 6px 20px; border-radius: 22px; background: #FFD43B; color: #16181D }
+  .si-side .rw-dither { color: rgba(255, 255, 255, .6) } .si-side .dd { order: 1; flex: none; width: 132px; height: 132px }
+  .si-side h2 { margin: 0; max-width: 8em; font: 600 25px/1.1 var(--f-body); letter-spacing: -.035em; color: #16181D }
+}
 @media (min-width: 860px) {
   .si-side { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; padding: 40px 40px 44px; background: #FFD43B; color: #16181D }
   .si-side .rw-dither { color: rgba(255, 255, 255, .6) }
-  .si-side > svg:first-of-type { position: absolute; top: 36px; left: 40px }
+  .si-side .dd { margin: 0 auto auto; width: 250px; height: 250px }
   .si-side h2 { margin: 0; max-width: 11em; font: 600 clamp(30px, 3vw, 40px)/1.06 var(--f-body); letter-spacing: -.04em; color: #16181D }
   .si-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px }
   .si-side li { display: flex; align-items: flex-start; gap: 10px; font-size: 15.5px; line-height: 1.4; color: #3A3115 }

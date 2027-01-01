@@ -1,19 +1,20 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import Link from "@/components/Link";
+import Hero from "@/components/Hero";
 import { SITE } from "@/lib/site";
 import { slug } from "@/lib/util";
 
 // The site's info pages (About, Help & FAQs, Contact, Privacy, Terms, Refunds, Shipping, Removal), in the prototype's page pattern:
-// a big title with a short line, "On this page" links when there are several sections, short cards instead of
+// a big title with a short line (on yellow with a drawing, when the page has one), "On this page" links when there are several sections, short cards instead of
 // long paragraphs, and a way to reach us at the end.
-export function InfoPage({ title, lead, updated, help = true, hi = false, children }: { title: string; lead: ReactNode; updated?: string; help?: boolean; hi?: boolean; children: ReactNode }) {
+export function InfoPage({ title, lead, art, updated, help = true, hi = false, children }: { title: string; lead: ReactNode; art?: ReactNode; updated?: string; help?: boolean; hi?: boolean; children: ReactNode }) {
   const toc = Children.toArray(children).flatMap((c) => (isValidElement<{ title?: string }>(c) && c.props.title ? [c.props.title] : []));
   return (
     <main className="wrap rw-page info">
-      <header className="rw-ph"><div><h1>{title}</h1><p>{lead}</p>{updated && <small className="info-up">Updated {updated}</small>}</div></header>
+      {art ? <Hero title={title} lead={lead} art={art} /> : <header className="rw-ph"><div><h1>{title}</h1><p>{lead}</p>{updated && <small className="info-up">Updated {updated}</small>}</div></header>}
       {toc.length >= 4 && (
         <nav className="rw-chips info-toc" aria-label="On this page">
-          {toc.map((t) => <a key={t} className="rw-chip" href={`#${slug(t)}`}>{t}</a>)}
+          {toc.map((t) => <a key={t} className="rw-chip" href={`#${at(t)}`}>{t}</a>)}
         </nav>
       )}
       {children}
@@ -25,8 +26,8 @@ export function InfoPage({ title, lead, updated, help = true, hi = false, childr
       )}
     </main>);
 }
-export function Section({ title, children }: { title?: string; children: ReactNode }) {
-  return <section className="info-sec" id={title ? slug(title) : undefined}>{title && <h2>{title}</h2>}{children}</section>;
+export function Section({ title, art, children }: { title?: string; art?: ReactNode; children: ReactNode }) {
+  return <section className="info-sec" id={title ? at(title) : undefined}>{title && <h2 className={art ? "with-art" : undefined}>{art}{title}</h2>}{children}</section>;
 }
 /** Cards in a grid: each a short bold line and one sentence, optionally a link that makes the whole card a button. */
 export function Cards({ items, steps }: { items: { t: string; d: ReactNode; href?: string }[]; steps?: boolean }) {
@@ -39,4 +40,5 @@ export function Cards({ items, steps }: { items: { t: string; d: ReactNode; href
 export function Rows({ items }: { items: [string, ReactNode][] }) {
   return <dl className="info-rows">{items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
+const at = (t: string) => slug(t) || t.replace(/\s+/g, "-"); // a Hindi heading keeps its own letters
 export const Mail = ({ to, children }: { to: string; children?: ReactNode }) => <a href={`mailto:${to}`}>{children || to}</a>;

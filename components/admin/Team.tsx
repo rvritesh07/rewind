@@ -12,8 +12,8 @@ type Log = { id: number; at: string; email: string | null; role: string | null; 
 
 export const ROLES: Record<Role, { name: string; can: string }> = {
   admin: { name: "Admin", can: "Everything except managing the team" },
-  uploader: { name: "Uploader", can: "Upload papers, Inbox and requests — can't delete or change site structure" },
-  reviewer: { name: "Reviewer", can: "Inbox and requests only — approve or reject papers" },
+  uploader: { name: "Uploader", can: "Upload papers, check them and answer requests; can't delete or change site structure" },
+  reviewer: { name: "Reviewer", can: "Check papers (approve or reject) and answer requests" },
   writer: { name: "Writer", can: "Blog only: write their own articles and send them to you. You put them out" },
 };
 const ROLE_NAME: Record<string, string> = { owner: "Owner", admin: "Admin", uploader: "Uploader", reviewer: "Reviewer", writer: "Writer" };

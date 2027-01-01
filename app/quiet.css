@@ -75,7 +75,8 @@ html[data-ui="sky"] .finder-host .fld .tx { flex-direction: row }
 html[data-ui="sky"] .finder-host .fld small, html[data-ui="sky"] .finder-host .fld b.ph { display: none }
 html[data-ui="sky"] .finder-host .fld:has(b.ph) small { display: inline; font: 500 14px var(--f-body); color: var(--ink); letter-spacing: 0 }
 html[data-ui="sky"] .finder-host .fld b { font: 500 14px var(--f-body); max-width: 180px }
-html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) { background: var(--ink); border-color: var(--ink) }
+html[data-ui="sky"] .finder-host .fld:not(.pf-sk):not(:has(b.ph)) { background: var(--ink); border-color: var(--ink) }
+html[data-ui="sky"] .finder-host .pf-sk.fld { background: linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--ink) 8%, transparent) 50%, transparent 62%) 0 0 / 300% 100% var(--surface-2); animation: pv-sh 1.4s linear infinite }
 html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) b { color: var(--surface) }
 html[data-ui="sky"] .finder-host .fld .chev { width: 16px; height: 16px; background: none !important; color: inherit }
 html[data-ui="sky"] .finder-host .fld:not(:has(b.ph)) .chev { color: var(--surface) }
@@ -421,11 +422,12 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 .info-help div { flex: 1; min-width: 0 } .info-help b { display: block; font-size: 15.5px } .info-help div span { display: block; font-size: 13.5px; color: var(--ink-2) }
 .info-help a { flex: none; height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 11px; background: var(--ink); color: var(--surface) !important; font: 600 14px var(--f-body); text-decoration: none }
 @media (max-width: 420px) { .info-help { flex-wrap: wrap } .info-help a { width: 100%; justify-content: center } }
-.info a:not(.info-card):not(.info-actions a):not(.info-toc a):not(.info-help a) { color: var(--ink); text-underline-offset: 3px }
+.info a:not(.info-card):not(.btn):not(.rw-btn):not(.info-actions a):not(.info-toc a):not(.info-help a) { color: var(--ink); text-underline-offset: 3px }
 
 /* page-shaped loading placeholders (components/Skeleton): theme colours, a soft shimmer, shown after a short pause so
    fast loads never flash them */
 .skl { display: block; background: linear-gradient(100deg, var(--surface-2) 30%, color-mix(in srgb, var(--surface-2) 40%, var(--surface)) 50%, var(--surface-2) 70%) 0 0 / 300% 100%; animation: pv-sh 1.4s linear infinite }
+img.skl { background: linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--ink) 8%, transparent) 50%, transparent 62%) 0 0 / 300% 100% var(--surface-2) }
 .skl-page { padding-block: 32px 72px; animation: rw-ld .2s .25s both }
 .skl-page.narrow > * { max-width: 720px }
 .skl-top { margin-bottom: 28px }
@@ -435,7 +437,7 @@ html[data-ui="sky"] .sky-sec:has(.sky-lbcard) { padding-bottom: clamp(36px, 5vw,
 .skl-rows > div { display: flex; align-items: center; gap: 12px; padding: 14px 18px }
 .skl-rows > div + div { border-top: 1px solid var(--line) }
 .skl-box { height: 280px; border: 1.5px dashed var(--line); border-radius: 20px; background: var(--surface) }
-@media (prefers-reduced-motion: reduce) { .skl { animation: none } .skl-page { animation: none } }
+@media (prefers-reduced-motion: reduce) { .skl, html[data-ui="sky"] .finder-host .pf-sk.fld { animation: none } .skl-page { animation: none } }
 
 /* save / unsave: the bookmark fills and the button turns yellow when saved; each tap gives a short pop */
 .sv-ic { display: inline-flex }

@@ -27,7 +27,7 @@ const VERIFY = "rewindpyq-ig-hook"; // not a secret: Meta echoes it back once wh
 const TABLE = "CREATE TABLE IF NOT EXISTS ig_inbox (id TEXT PRIMARY KEY, kind TEXT NOT NULL, sender TEXT NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', intent TEXT, reply TEXT, error TEXT, at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))";
 const PER_HOUR = 20, MENTIONS_HOUR = 2, MENTIONS_DAY = 30;
 const BURST = 12_000, HANDS_OFF = 30 * 60_000, DAY = 20 * 3600_000; // wait for the next line of a burst · stay out of a chat Ritesh is typing in · Instagram's window
-const VOICE = "[voice] ", PHOTO = "[photo]"; // how a voice note / photo is kept in ig_inbox until it's answered
+const VOICE = "[voice] ", PHOTO = "[photo]", STORY = "[story] "; // how a voice note / photo / story reply is kept in ig_inbox until it's answered
 
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 async function sig(key: string, what: string) {
@@ -82,7 +82,8 @@ export async function igRoute(req: Request, env: BotEnv, url: URL): Promise<Resp
         const att = ((msg.attachments as Row[]) || [])[0]; const url = String((att?.payload as Row | undefined)?.url || "");
         const text = typeof msg.text === "string" && msg.text.trim() ? msg.text.slice(0, 1000)
           : att?.type === "audio" && /^https:\/\//.test(url) ? `${VOICE}${url}`.slice(0, 1000) : att?.type === "image" ? PHOTO : "";
-        if (text) items.push({ id: String(msg.mid).slice(0, 200), kind: "dm", sender: from, text });
+        const story = String(((msg.reply_to as Row | undefined)?.story as Row | undefined)?.id || ""); // "A" means nothing without the story it answers
+        if (text) items.push({ id: String(msg.mid).slice(0, 200), kind: "dm", sender: from, text: /^\d+$/.test(story) && text === msg.text ? `${STORY}${story} ${text}` : text });
       }
       for (const c of ((e.changes as Row[]) || []).slice(0, 20)) {
         const v = c.value as Row | undefined; const from = String((v?.from as Row | undefined)?.id || "");
@@ -212,7 +213,9 @@ async function answerDm(env: BotEnv, items: Item[], set: Done) {
     else said.push(x ? "(a photo, which you can't see: ask what it says, if it matters)" : "(shared a post or sticker, which you can't see)");
   }
   const chat: Turn[] = thread.slice(0, lastOurs + 1).map((m) => ({ us: m.us, text: m.text || "(photo or voice note)" }));
-  const o = await think(say(env), await catalogue(env), chat, said); const all = said.join("\n");
+  const story = [...items].reverse().find((m) => m.text.startsWith(STORY))?.text.slice(STORY.length).split(" ")[0];
+  const asked = story ? await env.DB.prepare("SELECT caption FROM social_posts WHERE media_id = ?").bind(story).first<{ caption: string }>().catch(() => null) : null;
+  const o = await think(say(env), await catalogue(env), chat, said, asked ? { note: `they are answering your Instagram story, a fun question, no paper needed: ${asked.caption}` } : {}); const all = said.join("\n");
   if (!o) { await tell(env, "Instagram DM needs you", all); return set("needs you"); }
   if (o.spam) return set("ignored", { intent: "spam" });
   if (o.reply) await anyWay(env, (who) => `${who}/messages`, { recipient: JSON.stringify({ id: sender }), message: JSON.stringify({ text: o.reply }) }, "POST");

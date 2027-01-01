@@ -30,6 +30,8 @@ export function Inline({ text }: { text: string }) {
     if ((m = rest.match(/^\\\(([\s\S]+?)\\\)/)) || (m = rest.match(/^\$(?=\S)([^$\n]*?[^\s$\\])\$(?!\d)/)) || (m = rest.match(/^\$(\S)\$/))) { flush(); out.push(<Math_ key={k++} s={m[1]} />); i += m[0].length; continue; }
     if ((m = rest.match(/^\*\*(?=\S)([\s\S]+?)\*\*/)) || (m = rest.match(/^__(?=\S)([\s\S]+?)__/))) { flush(); out.push(<strong key={k++}><Inline text={m[1]} /></strong>); i += m[0].length; continue; }
     if ((m = rest.match(/^\*(?=[^\s*])([^*\n]+?)\*/)) || (/[\s(]$|^$/.test(s.slice(Math.max(0, i - 1), i)) && (m = rest.match(/^_(?=\S)([^_\n]+?)_(?![a-z0-9])/i)))) { flush(); out.push(<em key={k++}><Inline text={m[1]} /></em>); i += m[0].length; continue; }
+    // links only to Rewind's own pages ("/papers?q=…"): an answer can never send a student to another site
+    if ((m = rest.match(/^\[([^\]\n]+)\]\((\/(?!\/)[^\s)\\]*)\)/))) { flush(); out.push(<a key={k++} href={m[2]}><Inline text={m[1]} /></a>); i += m[0].length; continue; }
     if ((m = rest.match(/^`([^`\n]+)`/))) { flush(); out.push(<code key={k++}>{m[1]}</code>); i += m[0].length; continue; }
     buf += s[i]; i++;
   }

@@ -8,6 +8,9 @@ export const SITE = {
   email: "hello@rewindpyq.com",
   support: "support@rewindpyq.com",
   removals: "removals@rewindpyq.com",
+  // what the two weekly emails and the festival ones come from (lib/digest); a reply goes to support@
+  marketing: "marketing@rewindpyq.com",
+  instagram: "https://www.instagram.com/rewindpyq",
   // who runs Rewind (shown on Contact)
   owner: "Ritesh Kumar",
 };
@@ -15,7 +18,7 @@ export const SITE = {
 // Rewind Plus (shown on /plus; checkout comes later)
 export const PLANS = [
   { id: "month", name: "Monthly", price: 29, per: "/month", days: 30, note: "One payment for a month. Never renews.", best: false },
-  { id: "exam", name: "Exam pass", price: 89, per: "/3 months", days: 90, note: "One payment for 3 months. Never renews.", best: true },
+  { id: "exam", name: "Exam pass", price: 79, per: "/3 months", days: 90, note: "One payment for 3 months. Never renews.", best: true },
 ] as const;
 export type PlanId = (typeof PLANS)[number]["id"];
 /** Plus checkout: "on" once Razorpay is live (a GitHub variable). Until then only the team can try it, with test keys. */

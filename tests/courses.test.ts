@@ -32,3 +32,9 @@ test("SKMU's papers filed under no real course find it from their file's name or
   assert.equal(at({ subject: "Chemistry", year: 2022, variant: "Semester 3", course: "Sem-3", said: "Chem (302)", code: "Code-2 (b) Core-VI" }), "B.Sc. · Chemistry (CORE-6) · Semester 3");
   assert.equal(at({ subject: "KK", course: "Sem-V" }), null);
 });
+
+test("a school class keeps its number: Class 12 is never filed as Class 10", () => {
+  assert.notEqual(courseKey("Class 12"), courseKey("Class 10"));
+  assert.equal(courseKey("Class XII"), courseKey("Class 12")); assert.equal(courseKey("CLASS 10TH"), courseKey("Class 10"));
+  assert.notEqual(courseKey("Class IX"), courseKey("Class 10")); assert.equal(courseKey("B.A. Semester 2"), courseKey("BA"));
+});

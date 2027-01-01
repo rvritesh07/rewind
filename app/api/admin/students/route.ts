@@ -3,9 +3,10 @@ import { d1All, d1Batch, d1One, d1Run } from "@/lib/d1";
 import { emailCode, useCode, tooMany } from "@/lib/auth";
 import { personOf, roleOf, isFullRole } from "@/lib/roles";
 import { isAdminUser } from "@/lib/people";
-import { sendCode } from "@/lib/mail";
+import { mailUser, sendCode } from "@/lib/mail";
+import { accountBack, accountPaused } from "@/lib/emailTemplates";
 import { deleteAccount } from "@/lib/accounts";
-import { BANS, ban, unban, untilFor, LENGTHS, type Length } from "@/lib/bans";
+import { BANS, ban, FOREVER, unban, untilFor, LENGTHS, type Length } from "@/lib/bans";
 
 // Admin → Students: every account, its Plus status and payments. Owner and admins only; nothing is cached anywhere.
 //   GET ?q=&f=all|active|plus|paid&page=   the list (50 a page) and the totals
@@ -89,12 +90,13 @@ export async function POST(req: Request) {
     if (!UUID.test(String(b.id))) return NextResponse.json({ error: "bad id" }, { status: 400 });
     const t = await d1One<{ email: string }>("SELECT email FROM users WHERE id = ?", [b.id!]);
     if (!t) return NextResponse.json({ error: "This account no longer exists." }, { status: 404 });
-    if (b.action === "unsuspend") { await unban(b.id!); await audit(a, "unsuspend", b.id!, t.email, "lifted"); return NextResponse.json({ ok: true }, NO); }
+    if (b.action === "unsuspend") { await unban(b.id!); await audit(a, "unsuspend", b.id!, t.email, "lifted"); await mailUser(b.id!, (name) => accountBack({ name })); return NextResponse.json({ ok: true }, NO); }
     if (b.id === a.id || (await isAdminUser(b.id!))) { await audit(a, "suspend", b.id!, t.email, "refused: admin account"); return NextResponse.json({ error: "Team accounts can't be suspended. Remove their role first." }, { status: 403 }); }
     if (!(String(b.len) in LENGTHS)) return NextResponse.json({ error: "Pick how long." }, { status: 400 });
     const reason = String(b.reason || "").trim().slice(0, 300); if (!reason) return NextResponse.json({ error: "Write why, for the team's record." }, { status: 400 });
     const until = untilFor(b.len as Length);
     await ban(b.id!, until, reason, a.id); await audit(a, "suspend", b.id!, t.email, `until ${until}: ${reason}`);
+    await mailUser(b.id!, (name) => accountPaused({ name, until: until >= FOREVER ? null : Date.parse(until) })); // the reason stays with the team
     return NextResponse.json({ ok: true, until }, NO);
   }
   if (b?.action === "code") {

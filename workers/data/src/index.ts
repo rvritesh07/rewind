@@ -12,7 +12,7 @@ import { image as aiImage } from "./image";
 import { publishDue, socialRoute } from "./social";
 import { answerNew, igRoute, igSubscribe } from "./igbot";
 import { setNtfy } from "./ntfy";
-import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, type AiEnv } from "./ai";
+import { answers as aiAnswers, ensure as aiTables, head as aiHead, questions as aiQuestions, readPaper as aiRead, report as aiReport, save as aiSave, solve as aiSolve, write as aiWrite, type AiEnv } from "./ai";
 interface Env extends AiEnv, Omit<MirrorEnv, "DB"> { SYNC_KEY?: string; SITE_URL: string; SITE: { fetch: typeof fetch }; IG_ACCESS_TOKEN?: string; IG_BOT_TOKEN?: string; NTFY_TOPIC?: string }
 type Row = Record<string, unknown>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -152,8 +152,8 @@ export default {
     if (new Date().getUTCMinutes() < 5) ctx.waitUntil(sweep(env.DB).catch((e) => console.error("sweep", (e as Error).message)));
     // the site check, every 10 minutes (src/sitecheck.ts)
     if (env.SYNC_KEY && new Date().getUTCMinutes() % 10 < 5) ctx.waitUntil(siteCheck(raw, env.SYNC_KEY).catch((e) => console.error("site check", (e as Error).message)));
-    // Rewind's own daily notification, and Sunday's email (src/daily.ts)
-    if (env.SYNC_KEY) ctx.waitUntil(daily(env.DB, () => env.SITE.fetch(`${env.SITE_URL}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY! } })).catch((e) => console.error("daily", (e as Error).message)));
+    // Rewind's own daily notification and emails, and the morning's dated email (src/daily.ts)
+    if (env.SYNC_KEY) for (const morning of [false, true]) ctx.waitUntil(daily(env.DB, () => env.SITE.fetch(`${env.SITE_URL}/api/push/digest`, { method: "POST", headers: { "x-sync-key": env.SYNC_KEY!, "content-type": "application/json" }, body: JSON.stringify({ occasion: morning }) }), undefined, undefined, morning).catch((e) => console.error("daily", (e as Error).message)));
     ctx.waitUntil(mirror({ ...env, DB: raw }).catch((e) => console.error("r2 mirror", (e as Error).message)));
     // Instagram posts whose time has come (src/social.ts)
     ctx.waitUntil(publishDue({ ...env, DB: raw }).catch((e) => console.error("social", (e as Error).message)));
@@ -197,13 +197,14 @@ async function handle(req: Request, env: Env, url: URL, t: { tag: string }): Pro
       catch (e) { console.error("q failed", (e as Error).message); return json({ error: (e as Error).message }, 500); }
     }
     // "Solve with AI" — only the website calls these (same key as the mirror)
-    const ai = url.pathname.match(/^\/ai\/(questions|answers|solve|save|report|head|read|image)$/);
+    const ai = url.pathname.match(/^\/ai\/(questions|answers|solve|save|report|head|read|write|image)$/);
     if (ai && req.method === "POST") {
       if (!env.SYNC_KEY || req.headers.get("x-sync-key") !== env.SYNC_KEY) return json({ error: "unauthorized" }, 401);
       try {
         const a = (await req.json()) as Row & { paper_id: string };
         if (ai[1] === "head") return json(await aiHead(env, a as never));
         if (ai[1] === "read") return json(await aiRead(env, a as never));
+        if (ai[1] === "write") return json(await aiWrite(env, a as never));
         if (ai[1] === "image") return json(await aiImage(env, a as never));
         if (!UUID.test(String(a.paper_id))) return json({ error: "bad paper" }, 400);
         // the AI tables are made only if missing (see withTables)

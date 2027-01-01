@@ -38,7 +38,7 @@ export default function CombinedUpload({ initial }: { initial?: File[] } = {}) {
 
   return (
     <div className="panel" style={{ display: "grid", gap: 14 }}>
-      <p className="hint" style={{ margin: 0 }}>For one PDF (or a ZIP of PDFs, even ZIPs inside ZIPs) that holds <b>many papers</b> — for example every subject and semester of a course for one year. Each paper inside is found, cut out and filed on its own (course, semester, subject and year are read from its header). Anything unclear goes to the Inbox as a single paper, never as the whole file.</p>
+      <p className="hint" style={{ margin: 0 }}>For one PDF (or a ZIP of PDFs, even ZIPs inside ZIPs) that holds <b>many papers</b> — for example every subject and semester of a course for one year. Each paper inside is found, cut out and filed on its own (course, semester, subject and year are read from its header). Anything unclear goes to Papers to check as a single paper, never as the whole file.</p>
       <div className="field"><label htmlFor="cb-body">Board / university</label>
         <div className="select"><select id="cb-body" value={bodyId} onChange={(e) => setBodyId(e.target.value)}><option value="">Choose…</option>{bodies.map((b) => <option key={b.id} value={b.id}>{label(b)}</option>)}</select></div></div>
       <div className="field"><label htmlFor="cb-file">Combined PDF, or a ZIP of PDFs</label>
@@ -50,7 +50,7 @@ export default function CombinedUpload({ initial }: { initial?: File[] } = {}) {
         {res.checking && <span>{res.note} It is a long scan: the crawler keeps reading it on its next runs, then files each paper.</span>}
         {res.parts && <span><b>{res.parts.length} papers</b> found in the PDF.</span>}
         {res.zip !== undefined && <span><b>{res.zip} PDFs</b> found in the ZIP — each one checked for many papers inside.</span>}
-        {res.summary && <span>Published {res.summary.published} · Inbox {res.summary.review} · Already on the site / skipped {res.summary.skipped}{res.summary.errors ? ` · errors ${res.summary.errors}` : ""}{res.summary.remaining ? ` · ${res.summary.remaining} still waiting` : ""}</span>}
+        {res.summary && <span>Published {res.summary.published} · To check {res.summary.review} · Already on the site / skipped {res.summary.skipped}{res.summary.errors ? ` · errors ${res.summary.errors}` : ""}{res.summary.remaining ? ` · ${res.summary.remaining} still waiting` : ""}</span>}
         {res.summary && res.summary.remaining > 0 && <button className="btn btn-sm" disabled={!!busy} onClick={more}>File the rest now</button>}
         {res.parts && <details><summary>Papers found</summary><ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{res.parts.map((p) => <li key={p.from}>Pages {p.from}–{p.to}: {p.title || "(name read when filed)"}</li>)}</ul></details>}
       </div>}

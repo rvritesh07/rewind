@@ -7,11 +7,15 @@
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
+import Scene from "@/components/Scene";
+import { track } from "@/lib/track";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
 
 type Rzp = { open: () => void; close: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => Rzp } }
 
+// what each amount is, in chai
+const CHAI = { month: ["cup", "A chai for the server"], exam: ["kettle", "Chai till exams end"] } as const;
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const LATE = "We couldn't confirm the payment yet. If money was taken, Plus switches on within a few minutes.";
 let script: Promise<void> | null = null;
@@ -60,7 +64,7 @@ export default function PlusPlans() {
   const buy = async (plan: PlanId) => {
     if (busy) return; setMsg(""); setCheck(null);
     const me = await signedIn();
-    if (!me) { location.href = `/account?mode=signin&next=${encodeURIComponent(location.pathname + location.search)}`; return; }
+    if (!me) { const q = new URLSearchParams(location.search); q.set("plan", plan); location.href = `/account?mode=signin&next=${encodeURIComponent(`${location.pathname}?${q}`)}`; return; } // back with the same amount picked
     setBusy(plan);
     try {
       const [r] = await Promise.all([fetch("/api/plus", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${me.token}` }, body: JSON.stringify({ plan }) }), loadCheckout()]);
@@ -83,7 +87,7 @@ export default function PlusPlans() {
       });
       rzp.on("payment.failed", (e) => failed(plan, e.error?.description));
       live.current = { order: o.order, token: me.token, uid: me.uid, plan, rzp, done: false, polling: false, shown: false };
-      rzp.open();
+      rzp.open(); track("checkout");
     } catch (e) { setMsg((e as Error).message === "checkout" ? "Checkout didn't load. Check your connection and try again." : (e as Error).message); setBusy(null); }
   };
 
@@ -92,14 +96,16 @@ export default function PlusPlans() {
   // you don't have yet
   const [pick, setPick] = useState<PlanId>("exam");
   useEffect(() => { if (plus?.plan === "exam") setPick("exam"); }, [plus?.plan]);
+  // a button that said ₹29 opens with ₹29 picked
+  useEffect(() => { track("plus"); if (new URLSearchParams(location.search).get("plan") === "month") setPick("month"); }, []);
   const sel = plans.find((p) => p.id === pick) || plans[0];
   const mine = plus?.plan === sel.id;
   return (
-    <>
+    <div className="px-buy">
       {plus && (
         <div className="px-status" role="status">
-          <span className="plus-chip">Plus</span>
-          <div><b>{plus.plan === "exam" ? "Exam pass" : "Monthly"} is active</b><small>Until {day(plus.until)}</small></div>
+          <Scene d="thanks" size={92} />
+          <div><b>Thank you for keeping Rewind free</b><small>{plus.plan === "exam" ? "Exam pass" : "Monthly"} · until {day(plus.until)}</small></div>
         </div>
       )}
       <div className={`plans n${plans.length}`} role="radiogroup" aria-label="Choose a plan">{plans.map((p) => {
@@ -107,17 +113,18 @@ export default function PlusPlans() {
         return (
           <button key={p.id} type="button" role="radio" aria-checked={on} className={`plan${on ? " on" : ""}${have ? " mine" : ""}`} onClick={() => setPick(p.id)}>
             <span className="plan-tick" aria-hidden="true">{on && Check}</span>
-            {have ? <span className="plan-tag on">Your plan</span> : p.best ? <span className="plan-tag">Exam season</span> : <span className="plan-tag ghost">Try it</span>}
-            <b className="plan-name">{p.name}</b>
+            <Scene d={CHAI[p.id][0]} size={104} />
+            <b className="plan-name">{p.name}{have ? <span className="plan-tag on">Yours</span> : p.best && <span className="plan-tag">Exam season</span>}</b>
             <span className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></span>
+            <small className="plan-chai">{CHAI[p.id][1]}</small>
           </button>);
       })}</div>
       {mine
         ? <button type="button" className="plan-go cur" aria-disabled="true" onClick={() => setMsg(`Your ${sel.name} plan is already active until ${day(plus!.until)}.`)}>{Check}Current plan</button>
         : <button type="button" className="plan-go" disabled={!open || !!busy} aria-busy={busy === sel.id} onClick={() => buy(sel.id)}>
-            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Get ${sel.name} · ₹${sel.price}`}
+            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Support with ₹${sel.price}`}
           </button>}
-      <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note}</p>
+      <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note} UPI, card or netbanking.</p>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
       {check && <div className="px-check" role="dialog" aria-modal="true" aria-labelledby="pxc-h" onKeyDown={(e) => { if (e.key === "Escape" && check.state === "failed") setCheck(null); }}>
         <div className="px-check-card">
@@ -136,7 +143,6 @@ export default function PlusPlans() {
           </>}
         </div>
       </div>}
-
-    </>
+    </div>
   );
 }

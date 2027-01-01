@@ -407,7 +407,7 @@ type Row = { id: string; year: number; variant: string; language: string; publis
 const MPAGE = 50;
 export function Manager() {
   const sb = client; const [rows, setRows] = useState<Row[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
-  const [q, setQ] = useState(""); const [body, setBody] = useState(""); const [year, setYear] = useState(""); const [live, setLive] = useState(""); const [sort, setSort] = useState("new"); const [page, setPage] = useState(0);
+  const [q, setQ] = useState(() => new URLSearchParams(location.search).get("q") || ""); const [body, setBody] = useState(""); const [year, setYear] = useState(""); const [live, setLive] = useState(""); const [sort, setSort] = useState("new"); const [page, setPage] = useState(0);
   const [bodies, setBodies] = useState<Body[]>([]); const [open, setOpen] = useState<string | null>(null);
   const years = Array.from({ length: YEARS_BACK + 12 }, (_, i) => CURRENT_YEAR - i);
   useEffect(() => { fetchAll<Body>(sb, "bodies").then((b) => setBodies(b.filter((x) => x.active))); }, [sb]);
@@ -436,7 +436,7 @@ export function Manager() {
         <label className="search mgr-q"><span className="sr">Search</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search: cbse 12 physics 2023" /></label>
         <div className="select"><select aria-label="Board" value={body} onChange={(e) => setBody(e.target.value)}><option value="">All boards</option>{bodies.map((b) => <option key={b.id} value={b.id}>{label(b)}</option>)}</select></div>
         <div className="select"><select aria-label="Year" value={year} onChange={(e) => setYear(e.target.value)}><option value="">All years</option>{years.map((y) => <option key={y}>{y}</option>)}</select></div>
-        <div className="select"><select aria-label="Shown" value={live} onChange={(e) => setLive(e.target.value)}><option value="">Live and hidden</option><option value="live">Live only</option><option value="hidden">Hidden only</option></select></div>
+        <div className="select"><select aria-label="Shown" value={live} onChange={(e) => setLive(e.target.value)}><option value="">Live + hidden</option><option value="live">Live only</option><option value="hidden">Hidden only</option></select></div>
         <div className="select"><select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}><option value="new">Newest first</option><option value="year">By exam year</option><option value="az">Subject A–Z</option></select></div>
       </div>
       <Msg m={msg} />

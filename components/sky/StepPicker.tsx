@@ -10,7 +10,8 @@ import { useCatalog } from "@/lib/useCatalog";
 import type { Lang } from "@/lib/i18n";
 import { bodyLabel, loc } from "@/lib/util";
 import { count, isSem, natural, rank, type Opt } from "./SkyFinder";
-import { CAT_KEY, ICON } from "@/lib/catIcons";
+import Scene from "@/components/Scene";
+import { CAT_KEY } from "@/lib/catIcons";
 
 type Step = "body" | "program" | "session" | "subject";
 type Sel = { category?: string; body?: string; program?: string; session?: string };
@@ -21,7 +22,7 @@ const BLURB: Record<string, [string, string]> = {
   university: ["Semester and term-end papers", "सेमेस्टर और टर्म-एंड पेपर"],
   govt: ["Central and state recruitment", "केंद्र और राज्य भर्ती परीक्षाएँ"],
 };
-const Icon = ({ d, size = 20 }: { d: string; size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+const ART = { school: "school", entrance: "target", university: "uni", govt: "govt" } as const;
 const ARROW = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
 const years = (rows: Facet[]) => { const y = rows.map((f) => f.year); const a = Math.min(...y), b = Math.max(...y); return a === b ? String(a) : `${a}–${b}`; };
 
@@ -82,7 +83,7 @@ export default function StepPicker({ cats, lang, ex }: { cats: Category[]; lang:
           const k = CAT_KEY(c.id, c.name), soon = !ex[c.id];
           return (
             <button key={c.id} type="button" className="rw-card pk-tile" disabled={soon} onClick={() => pick("category", c.id)}>
-              <span className="ic"><Icon d={ICON[k]} size={22} /></span>
+              <Scene d={ART[k]} size={104} later still />
               <span className="pk-tt">{loc(lang, c.name, c.name_hi)}</span>
               <span className="pk-tp">{BLURB[k][hi ? 1 : 0]}</span>
               <span className="foot-row"><span>{soon ? (hi ? "जल्द आ रहा है" : "Coming soon") : ex[c.id]}</span>{!soon && ARROW}</span>

@@ -1,5 +1,5 @@
 "use client";
-import { veil } from "./RouteVeil";
+import { bye, veil } from "./RouteVeil";
 import { db } from "@/lib/db/client";
 import SignInFlow from "./auth/SignInFlow";
 // Sign up / sign in / forgot password / set a new password, and the signed-in profile.
@@ -288,7 +288,7 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
           {donateOn() && <Link href="/support">{lang === "hi" ? "Rewind को सपोर्ट करें" : "Support Rewind"}<i aria-hidden="true" /></Link>}
         </nav>
         {/* sign out: in the side column, well away from "Delete account" */}
-        <button type="button" className="rw-btn line ac-out2" onClick={() => sb.auth.signOut()}>{t.out}</button>
+        <button type="button" className="rw-btn line ac-out2" onClick={bye}>{t.out}</button>
       </aside></div>
       {sure && createPortal( // on the page itself, not inside the account column (which would hold it in place)
         <div className="acx-wrap" onClick={notSure}>

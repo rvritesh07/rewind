@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Scene from "@/components/Scene";
 import { unsubWho } from "@/lib/mail";
 import "./unsub.css";
 
@@ -12,6 +13,7 @@ export default async function Unsubscribe(props: { searchParams: Promise<Record<
   const q = `e=${encodeURIComponent(sp.e || "")}&t=${encodeURIComponent(sp.t || "")}`;
   return (
     <main className="wrap rw-state unsub">
+      <Scene d="mail" size={150} />
       {!email ? <><h1>This link has expired.</h1><p>Open the latest email from Rewind and use its unsubscribe link.</p></>
         : sp.err || sp.errb ? <><h1>That didn&apos;t go through.</h1><p>Nothing changed for <b>{email}</b>. Please try again in a moment.</p>
           <form method="post" action={`/api/unsubscribe?${q}${sp.errb ? "&undo=1" : ""}`}><button className="rw-btn ink">Try again</button></form></>

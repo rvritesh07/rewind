@@ -74,6 +74,13 @@ export async function leaderboardSummary() {
   const s = per.filter((p) => !staff.has(p.uid));
   return { students: s.length, papers: s.reduce((a, p) => a + p.papers, 0), week_papers: s.reduce((a, p) => a + (wk.get(p.uid) || 0), 0) };
 }
+/** Last month's board (India's months), for the thank-you emails: one read, on the 2nd. */
+export async function lastMonth() {
+  const ist = new Date(Date.now() + 5.5 * 3600_000), at = (m: number) => new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth() + m, 1) - 5.5 * 3600_000), from = at(-1), mid = new Date(from.getTime() + 15 * 86400_000);
+  const [per, staff] = await Promise.all([d1All<Per>(`SELECT uploaded_by uid, COUNT(*) papers, COALESCE(SUM(downloads), 0) helped, MIN(created_at) first_at, MAX(created_at) last_at FROM papers
+    WHERE published AND origin = 'upload' AND uploaded_by IS NOT NULL AND datetime(created_at) >= datetime(?) AND datetime(created_at) < datetime(?) GROUP BY uploaded_by`, [from.toISOString(), at(0).toISOString()]), staffRoles()]);
+  return { key: mid.toISOString().slice(0, 7), name: mid.toLocaleDateString("en-IN", { month: "long", timeZone: "UTC" }), rows: ranked(per.filter((p) => !staff.has(p.uid))) };
+}
 /** The signed-in student's own standing (the database's my_upload_stats). */
 export async function myUploadStats(uid: string) {
   const staff = await staffRoles(); const out: Record<string, number | null> = {};

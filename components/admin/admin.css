@@ -9,17 +9,17 @@ html[data-ui] .adm .admin-grid { display: grid; grid-template-columns: 236px min
 .adm-alone .panel { display: grid; gap: 12px; justify-items: start }
 
 /* ---- sidebar ---- */
-.adm-side { position: sticky; top: 68px; height: calc(100dvh - 68px); display: flex; flex-direction: column; gap: 18px; padding: 24px 16px 20px 0;
+.adm-side { position: sticky; top: 68px; height: calc(100dvh - 68px); display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 12px 0;
   border-right: 1px solid var(--line); overflow-y: auto; scrollbar-width: thin }
 .adm-me { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 10px }
 .adm-av { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font: 600 14px var(--f-body) }
 .adm-who { display: grid; min-width: 0; line-height: 1.25 }
 .adm-who b { font: 650 15px var(--f-body); color: var(--ink) }
 .adm-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--ink-3) }
-html[data-ui] .adm .admin-nav { position: static; display: grid; gap: 16px; flex: 1; align-content: start }
+html[data-ui] .adm .admin-nav { position: static; display: grid; gap: 10px; flex: 1; align-content: start }
 html[data-ui] .adm .an-group { display: grid; gap: 2px }
-html[data-ui] .adm .an-head { padding: 0 10px 4px; font: 500 12.5px var(--f-body); color: var(--ink-3); text-transform: none; letter-spacing: 0 }
-html[data-ui] .adm .admin-nav button { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 10px; border: 0; border-radius: 10px;
+html[data-ui] .adm .an-head { padding: 0 10px 2px; font: 500 12.5px var(--f-body); color: var(--ink-3); text-transform: none; letter-spacing: 0 }
+html[data-ui] .adm .admin-nav button { display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 10px; border: 0; border-radius: 10px;
   background: transparent; box-shadow: none; color: var(--ink-2); font: 500 14.5px var(--f-body); text-align: left; cursor: pointer; transition: background-color .15s var(--ease), color .15s var(--ease) }
 html[data-ui] .adm .admin-nav button svg { flex: none; color: var(--ink-3) }
 html[data-ui] .adm .admin-nav button > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -35,9 +35,12 @@ html[data-ui] .adm .admin-main { display: grid; grid-template-columns: minmax(0,
 /* a grid item still has min-width: auto, so one wide row (stat cards, a tab strip, a table) stretched the panel
    past the screen and the right-hand side was simply cut off on a phone. Nothing here needs to beat its track. */
 html[data-ui] .adm .admin-main > *, html[data-ui] .adm .admin-main > * > * { min-width: 0 }
-html[data-ui] .adm .admin-head { padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line) }
-html[data-ui] .adm .admin-head h1 { margin: 0; font: 650 clamp(1.5rem, 2.4vw, 1.9rem)/1.15 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
-html[data-ui] .adm .admin-head p { margin: 6px 0 0; max-width: 70ch; color: var(--ink-2); font-size: .95rem }
+html[data-ui] .adm .admin-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 0 0 2px; margin: 0; border: 0 }
+.admin-head.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+html[data-ui] .adm .admin-head h1 { margin: 0; font: 650 24px/1.2 var(--f-body); letter-spacing: -.02em; color: var(--ink) }
+html[data-ui] .adm .admin-head p { margin: 0; max-width: 70ch; color: var(--ink-3); font-size: 14.5px }
+.adm-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+@media (prefers-reduced-motion: no-preference) { .adm-page { animation: adm-in .18s ease-out } } @keyframes adm-in { from { opacity: 0; transform: translateY(4px) } }
 html[data-ui] .adm h2, html[data-ui] .adm h3 { font-family: var(--f-body); letter-spacing: -.01em }
 
 /* panels: flat white cards with a hairline */
@@ -101,16 +104,22 @@ html[data-ui] .adm .src-stats div { border-radius: 12px }
 html[data-ui] .adm .add-drop { border-width: 1.5px; border-radius: 14px; background: var(--surface) }
 html[data-ui] .adm .add-drop.over { background: var(--sun-tint) }
 
-/* phones and small tablets: no sidebar, one menu at the top that stays in reach */
-html[data-ui] .adm .admin-pick { display: none }
+/* phones and small tablets: no sidebar; the sections of this place in a row on top, the places in a bar at the bottom */
+.adm-top, .adm-bar { display: none }
 @media (max-width: 900px) {
-  html[data-ui] .wrap.adm { padding: 0 16px 48px }
+  html[data-ui] .wrap.adm { padding: 0 16px calc(96px + env(safe-area-inset-bottom)) }
   html[data-ui] .adm .admin-grid { grid-template-columns: minmax(0, 1fr) }
   .adm-side { display: none }
-  html[data-ui] .adm .admin-pick { display: block; position: sticky; top: 58px; z-index: 5; margin: 0 -16px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line) }
-  html[data-ui] .adm .admin-pick::after { right: 31px }
-  html[data-ui] .adm .admin-pick select { font-weight: 600; box-shadow: none }
-  html[data-ui] .adm .admin-main { padding-top: 18px }
+  .adm-top { position: sticky; top: 58px; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 8px 8px 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line) }
+  .adm-subs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none } .adm-subs::-webkit-scrollbar { display: none }
+  .adm-subs button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink-2); font: 500 14px var(--f-body); cursor: pointer }
+  .adm-subs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) } .adm-subs button[aria-selected="true"] .an-n { color: inherit }
+  .adm-top .jp-open { flex: none; width: 42px; height: 42px; justify-content: center; padding: 0; margin: 0; border-color: transparent; background: none } .adm-top .jp-open :is(span, kbd) { display: none }
+  .adm-bar { position: fixed; inset: auto 0 0; z-index: 45; display: flex; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line) }
+  .adm-bar button { position: relative; flex: 1; display: grid; justify-items: center; gap: 3px; padding: 6px 0; border: 0; background: none; color: var(--ink-3); font: 500 12px var(--f-body); cursor: pointer }
+  .adm-bar svg { width: 44px; height: 28px; padding: 4px 11px; border-radius: 99px } .adm-bar button[aria-current="page"] { color: var(--ink); font-weight: 600 } .adm-bar button[aria-current="page"] svg { background: #FFD43B; color: #16181D }
+  .adm-bar i { position: absolute; top: 5px; left: calc(50% + 12px); width: 9px; height: 9px; border-radius: 50%; background: #D9452F; border: 1.5px solid var(--surface) }
+  html[data-ui] .adm .admin-main { padding-top: 16px }
   html[data-ui] .adm .panel { padding: 16px; border-radius: 12px }
 }
 @media (max-width: 760px) { html[data-ui] .adm :is(.input, .select select, textarea.input) { font-size: 16px } } /* iPhones zoom in under 16px */
@@ -118,10 +127,28 @@ html[data-ui] .adm .admin-pick { display: none }
 
 /* Notifications: the search page's "nothing found" card shares the .nf name (app/quiet.css, 460px wide, centred); here
    the panel takes the section's width so the form and its phone preview sit side by side */
-html[data-ui] .adm .nf { max-width: 920px; margin: 0 }
+html[data-ui] .adm .nf { margin: 0 }
 /* the notification's picture: the picked one beside Remove, and in the preview under the message (as Android shows it) */
 html[data-ui] .adm .nf-add { justify-self: start; cursor: pointer }
 .nf-pick { display: flex; align-items: center; gap: 12px }
 .nf-pick img { width: 128px; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line) }
 .nf-card-pic { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; border-radius: 10px; margin-top: 8px }
 .nf-card:has(.nf-card-pic) > div { flex: 1 }
+html[data-ui] .adm .nf { max-width: none }
+.nf-daily { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px } .nf-daily summary { cursor: pointer; padding: 12px 0; font: 500 14px var(--f-body); color: var(--ink-2) } .nf-daily > p { margin: 0 0 14px }
+/* "Search or go to…" */
+.jp-open { flex: none; display: flex; align-items: center; gap: 9px; width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--ink-3); font: 400 14px var(--f-body); cursor: pointer }
+.jp-open span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden } .jp-open kbd { font: 500 11px var(--f-body); color: var(--ink-3) }
+.jp { width: min(560px, calc(100vw - 32px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .45); overflow: hidden } .jp::backdrop { background: rgb(14 16 20 / .45) }
+.jp input { width: 100%; height: 56px; padding: 0 18px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: 400 17px var(--f-body) } html[data-ui] .jp input:focus-visible { outline: 0 }
+.jp ul { list-style: none; margin: 0; padding: 8px; max-height: 52vh; overflow: auto } .jp li button { width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 500 15px var(--f-body); text-align: left; cursor: pointer } .jp li button.on { background: var(--surface-2) } .jp li.hint { padding: 12px }
+.adm .inbox-bar:has(> .inbox-tools:empty:only-child) { display: none }
+/* phones: a row of a wide table reads as a small card */
+@media (max-width: 760px) {
+  html[data-ui] .adm :is(.mgr-table, .src-table2), .adm :is(.mgr-table, .src-table2) tbody { display: block } .adm :is(.mgr-table, .src-table2) thead { display: none }
+  .adm :is(.mgr-table, .src-table2) tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 0; border-bottom: 1px solid var(--line) }
+  html[data-ui] .adm :is(.mgr-table, .src-table2) td { padding: 0; border: 0 } .adm :is(.mgr-table, .src-table2) td:first-child, .adm .mgr-edit td { flex: 1 1 100% }
+  .adm .mgr-table tr:not(.mgr-edit) td:last-child, .adm .src-table2 td:last-child { margin-left: auto }
+  .adm .src-table2 td:nth-child(3)::after { content: " published" } .adm .src-table2 td:nth-child(4)::after { content: " queued" }
+}
+@media (max-width: 900px) { .adm .act-note { bottom: calc(84px + env(safe-area-inset-bottom)) } }

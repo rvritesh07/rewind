@@ -14,7 +14,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx tsx --conditions=react-server scripts/add-posts.ts 2>&1 | tee /tmp/log.txt
-      - run: npx tsx --conditions=react-server scripts/try-comments.ts 2>&1 | tee -a /tmp/log.txt
       - name: Report to the posts-out branch
         if: always()
         run: |

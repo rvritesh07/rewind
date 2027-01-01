@@ -10,7 +10,7 @@ import { searchWords } from "./searchWords";
 import { unstable_cache } from "next/cache";
 import { packFacets, unpackFacets, type PackedFacets } from "./facetPack";
 import { allPages } from "./allPages";
-import { cachedIndex, closestLists, listPapers } from "./paperIndex";
+import { cachedIndex, listPapers, searchedSubjects } from "./paperIndex";
 import { oneSitting } from "./paperSearch";
 import { facetsFrom } from "./catalogFromIndex";
 import { d1One } from "./d1";
@@ -142,16 +142,6 @@ async function fromIndex(f: Filters, page: number, perPage: number) {
   } catch (e) { console.error("paper index → D1 search:", (e as Error).message); return null; }
 }
 
-/** A search found nothing: the closest lists to offer instead (empty if the cached list can't be had). */
-export async function closestToSearch(q: string) {
-  if (!DATA_API) return [];
-  try {
-    const stamp = await catalogStamp(); if (stamp === "none") return [];
-    const [packed, data] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp)]); if (!packed) return [];
-    return closestLists(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data, q);
-  } catch { return []; }
-}
-
 // "Recently added" (nothing picked or typed): the papers newest to Rewind first. The paper list behind the other
 // lists has no add date, so these come from D1 (an indexed read of one page), kept until the catalog changes.
 const recentPage = (stamp: string, page: number, perPage: number) => unstable_cache(
@@ -167,7 +157,8 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
         hasMore: rows.length > perPage, total: fast.total as number | undefined };
     } catch (e) { console.error("recently added:", (e as Error).message); } // the year-ordered list below still works
   }
-  if (fast) { if (f.q && page === 1) logSearch(f.q, Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined }; }
+  // close matches are logged as "found nothing": Admin → Searches is for the papers students asked for and we don't have
+  if (fast) { if (f.q && page === 1) logSearch(f.q, fast.missed.length ? 0 : Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined, missed: fast.missed, fixed: fast.fixed }; }
   const rows = await searchRows({
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,
@@ -215,11 +206,23 @@ export async function getUploader(id: string): Promise<string | null> {
 }
 export const getTopContributors = (n = 8) => topContributors(n).catch(() => []);
 
-/** The subjects students download most (the home page adds them up by class), for the quick links under the home search. One small grouped read,
- *  kept 6 hours (a few reads a day, not per visit); [] when it can't be had (the home page then uses paper counts). */
+/** The subjects students download most (the home page adds them up by class), for the quick links under the home search. One grouped read,
+ *  kept a day (it reads every paper, 30k rows, and hardly changes; so not again for each new paper); [] when it can't be had (the home page then uses paper counts). */
 const cachedPopular = unstable_cache(async () => d1All<{ s: string; d: number }>(
-  "SELECT subject_id s, SUM(downloads) d FROM papers WHERE published AND downloads > 0 GROUP BY 1 ORDER BY d DESC LIMIT 60"), ["popular-subjects-v1"], { revalidate: 21600, tags: ["catalog"] });
+  "SELECT subject_id s, SUM(downloads) d FROM papers WHERE published AND downloads > 0 GROUP BY 1 ORDER BY d DESC LIMIT 60"), ["popular-subjects-v1"], { revalidate: 86400 });
 export async function popularSubjects() { try { return await cachedPopular(); } catch { return []; } }
+
+// a week of searches, read once a day by its time index (not tied to the catalog: a new paper doesn't read it again)
+const weekOfSearches = unstable_cache(async () => d1All<{ q: string; n: number }>(
+  "SELECT q, COUNT(*) n FROM search_log WHERE created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days') GROUP BY q ORDER BY n DESC LIMIT 400"), ["week-of-searches-v1"], { revalidate: 86400 });
+/** The subjects students searched for this week, most asked first; [] when it can't be had. */
+export async function searchedThisWeek(): Promise<string[]> {
+  try {
+    const stamp = await catalogStamp(); if (stamp === "none") return [];
+    const [packed, data, week] = await Promise.all([getFacetsPacked(), cachedIndex(fromD1, stamp), weekOfSearches()]); if (!packed) return [];
+    return searchedSubjects(`${stamp}|${packed.rows.length}`, () => unpackFacets(packed), data.extra, week);
+  } catch { return []; }
+}
 
 /** Revi's quick suggestions, the same for everyone: the papers the most students used Revi on (two or more students
  *  each), then the most downloaded papers to fill up. Names come from the papers themselves, never from what a student

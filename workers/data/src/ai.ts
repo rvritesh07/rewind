@@ -48,6 +48,14 @@ export async function chatty(env: AiEnv, msgs: Msg[], temperature: number): Prom
   return parse(await Promise.race([run, new Promise<string>((r) => setTimeout(() => r(""), 25_000))]).catch(() => ""));
 }
 
+/** Writing the marketing emails (the website's lib/mailWriter): the same model, with time and room to think. */
+export async function write(env: AiEnv, a: { system?: string; user?: string; temperature?: number }) {
+  if (!env.AI) throw new Error("no AI binding");
+  const msgs: Msg[] = [{ role: "system", content: String(a.system || "").slice(0, 12_000) }, { role: "user", content: String(a.user || "").slice(0, 16_000) }];
+  const data = parse(cfText(await env.AI.run("@cf/deepseek-ai/deepseek-v4.1-flash-1214", { messages: msgs, max_tokens: 9000, temperature: Math.min(1, Math.max(0, Number(a.temperature) || 0)), response_format: { type: "json_object" } })));
+  if (!data) throw new Error("no usable answer"); return { data };
+}
+
 /** Ask the models in order until one gives usable JSON. */
 // Background jobs (the crawler naming the papers in a combined PDF) ask a simple question many times a day: they use the
 // smaller model with little reasoning, and Cloudflare's paid model only up to a daily count (BG_DAILY), so the jobs can
@@ -149,7 +157,7 @@ Maths: LaTeX only — inline $…$, an important formula on its own line as $$�
 Language: answer in the language of the question (a Hindi question gets a Hindi answer).
 If the question needs a diagram or data you cannot see, say in one line what you assumed, then answer.
 If the textbook could accept a different option, or the question is unclear, end with one line starting "Note:".
-Be correct above all. Never invent facts, names or numbers.`;
+Be correct above all. Never invent facts, names or numbers. Work the whole question out before you write: the answer key never changes its mind, so no "wait", no "let me check again". If no option fits, say so in one line starting "Note:".`;
 
 const SPLIT = `You are given the raw text of an exam question paper (text extracted from a PDF, so line breaks may be messy).
 List every question in it, in order. Reply with ONLY a JSON object:
@@ -171,13 +179,14 @@ export type Q = { key: string; n: string; text: string; marks?: number; options?
  *  time: each call reads the next pieces (kept in D1 meanwhile) and says how far it got; the website keeps asking
  *  until the list is ready. If a student leaves halfway, the next one carries on from there. */
 export async function questions(env: AiEnv, a: { paper_id: string; text?: string; images?: string[] }) {
-  const hit = await env.DB.prepare("SELECT questions FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string }>();
+  const hit = await env.DB.prepare("SELECT questions, model FROM ai_questions WHERE paper_id = ? AND model LIKE 'v3:%' AND questions != '[]'").bind(a.paper_id).first<{ questions: string; model: string }>();
   if (hit) {
     const qs = JSON.parse(hit.questions) as Q[];
     // read before questions split across two pages were joined (some options missing), a page was lost (the list
     // starts at iv or 4), or several MCQ sub-questions were run together into one (options (i)…(iv) twice): read again (only with
     // the paper in hand: the site sends its text or pages). Its saved answers go too, as the question keys may move.
-    if (!cutOptions(qs) && !startsLate(qs) && !clustered(qs)) return { questions: qs };
+    // ":eye": read from its pages in one go by the site (lib/revi/readPaper), so none of this applies
+    if (hit.model.endsWith(":eye") || !cutOptions(qs) && !startsLate(qs) && !clustered(qs)) return { questions: qs };
     if (!(a.text || a.images?.length)) return { need_text: true }; // the site then sends the paper's text or pages
     await env.DB.batch([env.DB.prepare("DELETE FROM ai_questions WHERE paper_id = ?").bind(a.paper_id), env.DB.prepare("DELETE FROM ai_answers WHERE paper_id = ?").bind(a.paper_id)]);
   }

@@ -6,7 +6,7 @@
 // handles that. The admin keeps the real pages.
 import { useCallback, useEffect, useState } from "react";
 import { readSaved } from "@/lib/savedSync";
-import Anim from "@/components/Anim";
+import Doodle from "@/components/Doodle";
 
 const reading = () => /^\/(saved$|paper\/)/.test(location.pathname); // pages the phone keeps a copy of
 
@@ -48,9 +48,9 @@ export default function Outage() {
   return (
     <div className="out" role="alert">
       <div className="out-card">
-        <Anim name="offline" size={120} />
+        <Doodle d="chai" size={150} />
         <h2>{hi ? "हम जल्द लौटेंगे" : "We'll be right back"}</h2>
-        <p>{hi ? "सर्वर भी छोटा स्टडी ब्रेक ले रहे हैं। बस थोड़ा रुकिए — हमारे लौटते ही पेज अपने आप खुल जाएगा।" : "Even servers need a study break. Hang tight — this page picks up the moment we're back."}</p>
+        <p>{hi ? "हमारा सर्वर चाय पर गया है। लौटते ही पेज अपने आप खुल जाएगा।" : "Our server is on a chai break. This page opens by itself when it's back."}</p>
         {saved && <a className="out-btn" href="/saved">{hi ? "सेव किए पेपर पढ़ें" : "Read your saved papers"}</a>}
         <button className={saved ? "out-btn out-btn-2" : "out-btn"} onClick={check} disabled={busy}>{busy ? (hi ? "देख रहे हैं…" : "Checking…") : (hi ? "फिर से कोशिश करें" : "Try again")}</button>
       </div>

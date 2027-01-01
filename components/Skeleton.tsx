@@ -1,3 +1,4 @@
+import "./hero.css";
 // Page-shaped placeholders shown while a page loads (each route's loading.tsx): the page's own outline instead of a
 // spinner, so the screen doesn't jump when the real page arrives. Colours follow the theme (light and dark).
 const B = ({ w, h = 14, r = 8, style }: { w?: number | string; h?: number; r?: number; style?: React.CSSProperties }) =>
@@ -21,3 +22,5 @@ export function Page({ children, narrow = false }: { children: React.ReactNode; 
   return <main className={`wrap skl-page${narrow ? " narrow" : ""}`} role="status" aria-busy="true" aria-label="Loading">{children}</main>;
 }
 export { B as Bar };
+/** The yellow opening (components/Hero), still empty. */
+export const HeroHold = () => <div className="hx hx-hold" />;

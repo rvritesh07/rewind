@@ -3,7 +3,7 @@
 // blurs a little and a small card in the middle says so; it goes once the new page has really drawn (not just its
 // grey placeholder). Everything else (a done message like "Saved to your list", a paper that went live, "Link copied")
 // is a toast: it drops in from the top like a phone's own notification, says it, and goes by itself (or swipe it up).
-// Anything can show one with toast() (or say(…, { ok: true })); taps on paper links, download links and search forms
+// Anything can show one with toast() (or say(…, { ok: true })); taps on paper links and search forms
 // show their busy message on their own.
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
@@ -48,7 +48,6 @@ export default function StatusBox() {
       const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null; if (!a || a.target === "_blank") return;
       const h = a.getAttribute("href") || "";
       if (h.startsWith("/paper/") && !location.pathname.startsWith(h.split(/[?#]/)[0])) say("Opening paper…", "पेपर खुल रहा है…", { nav: true });
-      else if (h.startsWith("/api/download/")) say("Preparing download…", "डाउनलोड तैयार हो रहा है…", { ms: 1800 });
     };
     const submit = (e: SubmitEvent) => { const f = e.target as HTMLFormElement; if (f.matches?.('form[role="search"]') && f.querySelector("input")?.value.trim()) say("Searching papers…", "पेपर खोज रहे हैं…", { nav: true }); };
     addEventListener("rw:status", on); addEventListener("rw:status-off", off);

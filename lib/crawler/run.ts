@@ -540,7 +540,8 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
     }
   }
   // a checked list: every shift has the same cover page, so a look-alike first page says nothing
-  if (print?.like && s.adapter === "list") print.like = undefined;
+  // (split "never": each file is one named paper, and the sets of one subject share their cover)
+  if (print?.like && (s.adapter === "list" || splitCfg(s) === "never")) print.like = undefined;
   if (print?.like) { g.confident = false; g.reason = [g.reason, `looks like a paper already on the site (/paper/${print.like.ref}) — same paper?`].filter(Boolean).join(", "); }
   const file_path = stored ? stored.path : await savePaperFile(sb, `auto/${slug(body)}/${g.year || "unknown"}/${slug(subjName || "paper")}-${rand()}.pdf`, bytes);
   const fileSize = stored ? stored.size : bytes.length;
@@ -558,7 +559,7 @@ export async function fileOne(sb: Db, it: Item, link: Link, s: Source, programs:
       if (error) throw new Error(error.message);
       subject_id = made.id; subjects.push(made as SubjectRow);
     }
-    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path, file_size: fileSize, source_url: it.url, source_id: s.id, published: true }).select("id").single();
+    const { data: paper, error } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path, file_size: fileSize, source_url: it.url, source_id: s.id, published: true, ...(s.ignore_robots ? { origin: "third_party", verified: false } : {}) }).select("id").single(); // ignore_robots: another website's copy, with its owner's permission — the page says so
     if (error) {
       await deletePaperFiles(sb, [file_path]);
       if (error.code === "23505") { sum.skipped++; await done({ status: "skipped", reason: "Already on the site", suggested: g }); return; }

@@ -6,7 +6,12 @@
 /* each chevron slides left and fades, then comes back from the right: a quiet "rewind" */
 @keyframes veil-rew { 0% { transform: translateX(6px); opacity: 0 } 35% { opacity: 1 } 70% { opacity: 1 } 100% { transform: translateX(-6px); opacity: 0 } }
 @keyframes veil-float { 50% { transform: translateY(-3px) } }
-@media (prefers-reduced-motion: reduce) { .veil-mark, .veil-mark .vc { animation: none } }
+/* signing out: the mark waves, then it's lights out */
+.veil.bye { align-content: center; gap: 18px } .veil.bye .veil-mark { transform-origin: 50% 90%; animation: veil-wave 1.8s ease-in-out both } .veil.bye .vc { animation: none }
+.veil.bye p { margin: 0; text-align: center; font: 400 16px/1.45 var(--f-body); color: var(--ink-2); animation: veil-hi .35s .1s ease-out both } .veil.bye b { display: block; font-weight: 600; font-size: 21px; letter-spacing: -.02em; color: var(--ink) }
+@keyframes veil-wave { 0% { transform: scale(.7) } 14% { transform: scale(1.06) } 26%, 50% { transform: rotate(-13deg) } 38%, 62% { transform: rotate(13deg) } 76%, 100% { transform: none } }
+@keyframes veil-hi { from { transform: translateY(8px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .veil .veil-mark, .veil-mark .vc, .veil.bye p { animation: none } }
 /* the first open of Home (a link, a refresh): there from the very first paint, gone as soon as the page is ready; without
    JavaScript it still leaves on its own */
 .veil.boot { z-index: 300; animation: veil-gone .3s ease 2.6s forwards }

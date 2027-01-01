@@ -92,7 +92,7 @@ function statusOf(s: Source, c?: Record<string, number>): { k: "ok" | "warn" | "
     const had = c?.published || 0; const w = why ? why[0].toUpperCase() + why.slice(1) : "Last run failed";
     return had ? { k: "warn", t: `${w} · ${had.toLocaleString("en-IN")} papers already here` } : { k: "bad", t: `${w} · never worked` };
   }
-  if (c?.review) return { k: "warn", t: `${c.review.toLocaleString("en-IN")} in Inbox` };
+  if (c?.review) return { k: "warn", t: `${c.review.toLocaleString("en-IN")} to check` };
   if (c?.error) return { k: "warn", t: `${c.error} failed` };
   if (!s.last_run_at) return { k: "warn", t: "Not run yet" };
   return { k: "ok", t: "Working" };
@@ -185,7 +185,7 @@ export function Sources() {
             ? <div className="select" style={{ flex: 1 }}><select value={r.program_id || ""} onChange={(e) => set({ program_rules: edit!.program_rules.map((x, k) => (k === i ? { ...x, program_id: e.target.value } : x)) })}><option value="">Class / course…</option>{programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
             : key === "variant_rules" ? <>
               <input className="input" value={r.variant || ""} placeholder="e.g. Compartment" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => (k === i ? { ...x, variant: e.target.value } : x)) })} />
-              <input className="input" style={{ maxWidth: 90 }} inputMode="numeric" value={r.year === undefined ? "" : String(r.year)} placeholder="Year" title="Year for papers this rule matches: a number, $1 (from the pattern), or 0 = not known (Inbox)" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => { if (k !== i) return x; const v = e.target.value.trim(); const { year: _y, ...rest } = x; return /^\d{1,4}$/.test(v) ? { ...rest, year: Number(v) } : /^\$\d/.test(v) || /^20\$\d$/.test(v) ? { ...rest, year: v } : rest; }) })} />
+              <input className="input" style={{ maxWidth: 90 }} inputMode="numeric" value={r.year === undefined ? "" : String(r.year)} placeholder="Year" title="Year for papers this rule matches: a number, $1 (from the pattern), or 0 = not known" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => { if (k !== i) return x; const v = e.target.value.trim(); const { year: _y, ...rest } = x; return /^\d{1,4}$/.test(v) ? { ...rest, year: Number(v) } : /^\$\d/.test(v) || /^20\$\d$/.test(v) ? { ...rest, year: v } : rest; }) })} />
               <input className="input" style={{ maxWidth: 120 }} value={r.language || ""} placeholder="Language" title="Language for papers this rule matches" onChange={(e) => set({ variant_rules: edit!.variant_rules.map((x, k) => { if (k !== i) return x; const { language: _l, ...rest } = x; return e.target.value ? { ...rest, language: e.target.value } : rest; }) })} />
             </>
             : <>
@@ -268,7 +268,7 @@ export function Sources() {
           {/* only for a site whose owner gave permission in writing: it is what lets this source past the site's robots.txt */}
           <label className="check"><input type="checkbox" checked={!!edit.ignore_robots} onChange={(e) => set({ ignore_robots: e.target.checked })} /> The owner gave permission (skip robots.txt)</label>
           {edit.ignore_robots && <div className="field full"><label>Who gave permission, and when</label><input className="input" value={edit.permission_note || ""} onChange={(e) => set({ permission_note: e.target.value || null })} placeholder="e.g. email from the site owner, 3 Nov 2026" /></div>}
-          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" disabled={busy || !edit.url || !edit.body_id} onClick={runTest}>Test (saves nothing)</button>{edit.id && <button className="btn" disabled={busy} onClick={runTry} title="Run these rules over the papers already waiting in the Inbox. Nothing is saved.">Try on the Inbox</button>}<button className="btn" onClick={() => { setEdit(null); setTested(null); setTried(null); }}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
+          <div className="full" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><button className="btn btn-primary" onClick={save} disabled={!edit.name || !edit.url || !edit.body_id}>Save source</button>{(!edit.name || !edit.url || !edit.body_id) && <span className="hint" style={{ alignSelf: "center" }}>Still needed: {[!edit.name && "name", !edit.url && "page link", !edit.body_id && "board / university (add it in Catalog first if it isn’t listed)"].filter(Boolean).join(", ")}</span>}<button className="btn" disabled={busy || !edit.url || !edit.body_id} onClick={runTest}>Test (saves nothing)</button>{edit.id && <button className="btn" disabled={busy} onClick={runTry} title="Run these rules over the papers already waiting. Nothing is saved.">Try on the waiting papers</button>}<button className="btn" onClick={() => { setEdit(null); setTested(null); setTried(null); }}>Cancel</button>{edit.id && <button className="btn btn-ghost btn-danger" onClick={() => del(edit.id!)}>Delete source</button>}</div>
           {tested && <div className="full table-wrap"><table className="table"><thead><tr><th>Paper</th><th>Class / course</th><th>Subject</th><th>Year</th><th>Session</th><th></th></tr></thead><tbody>
             {tested.links.slice(0, 400).map((l) => <tr key={l.url}><td><a href={l.url} target="_blank" rel="noopener">{l.link_text || l.url.split("/").pop()}</a><br /><span className="hint">{l.heading}</span></td><td>{l.program || "—"}</td><td>{l.subject || "—"}{l.subject && l.new_subject ? <span className="hint"> (new)</span> : null}</td><td>{l.year ?? "—"}</td><td>{l.variant}</td><td>{l.confident ? "✓ auto" : <span className="hint">Inbox: {l.reason}</span>}</td></tr>)}
           </tbody></table>{tested.links.length > 400 && <p className="hint">Showing 400 of {tested.links.length}.</p>}</div>}
@@ -276,7 +276,7 @@ export function Sources() {
             <div className="src-stats">
               <div><b>{tried.wouldFile.toLocaleString("en-IN")}</b>Would be filed</div>
               <div><b>{tried.wouldInventSubject.toLocaleString("en-IN")}</b>Would invent a subject</div>
-              <div><b>{tried.stillStuck.toLocaleString("en-IN")}</b>Would stay in the Inbox</div>
+              <div><b>{tried.stillStuck.toLocaleString("en-IN")}</b>Would still need checking</div>
               <div><b>{tried.checked.toLocaleString("en-IN")}</b>Looked at</div>
             </div>
             {tried.wouldInventSubject > 0 && <p className="hint" role="alert">A paper no rule matched keeps its whole link text as the subject, paper code and all. Filing these would add subjects like the ones below to the catalogue for good — write a rule that matches them first.</p>}
@@ -290,7 +290,7 @@ export function Sources() {
                 {tried.stillStuckExamples.map((x, i) => <tr key={`s${i}`}><td>{x.link}</td>
                   <td><span className="hint">stays: {x.why}</span></td></tr>)}
               </tbody></table></div>
-            <p className="hint">Nothing was saved. Save the source to keep these rules; the papers are then filed as the Inbox is re-checked.</p>
+            <p className="hint">Nothing was saved. Save the source to keep these rules; the papers are then filed when you press Re-check in Papers to check.</p>
           </div>}
         </div>
       )}
@@ -329,11 +329,12 @@ const tidySubject = (n: string) => {
   return m && /\b(B\.?\s?A|B\.?\s?Sc|B\.?\s?Com|GE|SEC|DSE|AEC|VAC|Hons|\(H\)|\(P\)|Prog)\b/i.test(m[2]) ? m[1].trim() : n;
 };
 
-export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
+/** start: the source to open on ("__upload" = sent in by people), kept to that one */
+export function Inbox({ statuses: only, start = "" }: { statuses?: string[]; start?: string } = {}) {
   const sb = client;
   const [status, setStatusS] = useState(only?.[0] || "review");
   const onlyKey = only?.join(",") || ""; // stable across renders (the array prop is new each time)
-  const [orig, setOrig] = useState<Record<string, Draft>>({}); const [hidden, setHidden] = useState<Set<string>>(new Set()); const [from, setFrom] = useState(""); const [page, setPage] = useState(0);
+  const [orig, setOrig] = useState<Record<string, Draft>>({}); const [hidden, setHidden] = useState<Set<string>>(new Set()); const [from, setFrom] = useState(start); const [page, setPage] = useState(0);
   const [items, setItems] = useState<Item[]>([]); const [total, setTotal] = useState(0); const [loading, setLoading] = useState(true); const [msg, setMsg] = useState<M>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [sources, setSources] = useState<{ id: string; name: string; body_id: string; default_language: string }[]>([]);
@@ -517,10 +518,10 @@ export function Inbox({ statuses: only }: { statuses?: string[] } = {}) {
           {STATUSES.filter(([k]) => !only || only.includes(k)).map(([k, l]) => <button key={k} role="tab" aria-selected={status === k} onClick={() => setStatus(k)}>{l}<em>{counts[k] === undefined ? "…" : capLabel(counts[k])}</em></button>)}
         </div>}
         <div className="inbox-tools">
-          <div className="select inbox-from"><select aria-label="From" value={from} onChange={(e) => setFrom(e.target.value)}>
+          {!start && <div className="select inbox-from"><select aria-label="From" value={from} onChange={(e) => setFrom(e.target.value)}>
             <option value="">From every source</option><option value="__upload">Uploads by students &amp; admins</option>
-            {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
-          {status === "review" && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort these papers again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
+            {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
+          {status === "review" && !start && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort these papers again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
           {status === "review" && ready > 1 && <button className="btn btn-sm btn-primary" disabled={!!bulk} onClick={approveAll} title="Publishes every paper on this page whose fields are all filled in">{bulk ? `Publishing ${bulk.done} of ${bulk.of}…` : `Publish all ${ready} ready`}</button>}
         </div>
       </div>

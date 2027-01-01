@@ -58,7 +58,7 @@ export default function ToSplit() {
   if (!rows) return <p className="hint">Loading…</p>;
   return (
     <div className="panel" style={{ display: "grid", gap: 12 }}>
-      <p className="hint" style={{ margin: 0 }}>Files from Auto-fetch that hold <b>many papers in one PDF</b>. Press <b>Split &amp; file</b>: each paper inside is cut out and filed on its own under that university / board (anything unclear goes to the Inbox). Only the question papers are kept — nothing else is added.</p>
+      <p className="hint" style={{ margin: 0 }}>Files from Auto-fetch that hold <b>many papers in one PDF</b>. Press <b>Split &amp; file</b>: each paper inside is cut out and filed on its own under that university / board (anything unclear goes to Papers to check). Only the question papers are kept — nothing else is added.</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <input className="input" style={{ flex: "1 1 200px" }} placeholder="Filter by name or source" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter" />
         <button className="btn btn-sm" onClick={load} disabled={!!busy}>Refresh</button>
@@ -81,7 +81,7 @@ export default function ToSplit() {
                 {out.single && <span>This PDF holds one paper — filed as usual.</span>}
                 {out.checking && <span>{out.note} Long scan: the daily crawler keeps reading it, then files each paper.</span>}
                 {out.parts && <span><b>{out.parts.length} papers</b> found.</span>}
-                {out.summary && <span>Published {out.summary.published} · Inbox {out.summary.review} · skipped {out.summary.skipped}{out.summary.errors ? ` · errors ${out.summary.errors}` : ""}{out.summary.remaining ? ` · ${out.summary.remaining} still waiting` : ""}</span>}
+                {out.summary && <span>Published {out.summary.published} · To check {out.summary.review} · skipped {out.summary.skipped}{out.summary.errors ? ` · errors ${out.summary.errors}` : ""}{out.summary.remaining ? ` · ${out.summary.remaining} still waiting` : ""}</span>}
                 {out.summary && out.summary.remaining > 0 && <button className="btn btn-sm" disabled={!!busy} onClick={() => more(r.id)}>{busy === r.id ? "Filing…" : "File the rest now"}</button>}
               </div>}
             </li>); })}

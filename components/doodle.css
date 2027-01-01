@@ -1,0 +1,96 @@
+/* The wobbling doodles (Doodle.tsx). Three takes of every drawing flip like a flick book; the parts move in small steps,
+   the way things drawn on paper do. Dark mode swaps ink and paper by itself. */
+.dd { display: block; margin: 0 auto 8px; overflow: visible; pointer-events: none }
+.dd path { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round }
+.dd .w { fill: var(--surface) } .dd .y { fill: var(--dd-y, #FFD43B) } .dd .i { fill: var(--ink) }
+html[data-theme="dark"] .dd .y { fill: #D9A600 } /* light lines have to show on it */
+.dd .k, .dd .d { stroke: var(--ink); stroke-width: 4 } .dd .t { stroke: var(--ink); stroke-width: 2.6 }
+.dd .b1, .dd .b2, .dd-robot .armUp { visibility: hidden }
+.dd.still * { animation: none !important }
+@media (prefers-reduced-motion: no-preference) {
+  .dd .b0, .dd .b1, .dd .b2 { animation: dd-take .48s step-end infinite } .dd .b1 { animation-delay: -.32s } .dd .b2 { animation-delay: -.16s }
+  @keyframes dd-take { 0% { visibility: visible } 33.4%, 100% { visibility: hidden } }
+
+  /* a hungry school bag: it spots a paper, snaps it up, chews */
+  .dd-bag .snack { animation: bag-snack 4s steps(4) infinite } .dd-bag .lid { transform-origin: 60px 92px; animation: bag-lid 4s steps(4) infinite } .dd-bag .belly { transform-origin: 100px 180px; animation: bag-belly 4s steps(4) infinite }
+  .dd-bag .look { animation: bag-look 4s steps(4) infinite } .dd-bag .yum { animation: bag-yum 4s step-end infinite }
+  @keyframes bag-snack { 0% { transform: translate(84px, -2px) rotate(14deg) } 10% { transform: translate(66px, 4px) rotate(8deg) } 20% { transform: translate(72px, -4px) rotate(14deg) } 36%, 42% { transform: translate(6px, 62px) rotate(0) } 43%, 100% { transform: translate(6px, 90px) } }
+  @keyframes bag-lid { 0%, 20% { transform: none } 28%, 37% { transform: translateY(-32px) rotate(-7deg) } 41%, 47% { transform: none } 51% { transform: translateY(-9px) } 55% { transform: none } 59% { transform: translateY(-9px) } 63% { transform: none } 67% { transform: translateY(-7px) } 71%, 100% { transform: none } }
+  @keyframes bag-belly { 0%, 41% { transform: none } 44% { transform: scale(1.05, .94) } 50% { transform: none } 72% { transform: none } 76% { transform: scale(1.06, 1.02) } 84%, 100% { transform: none } }
+  @keyframes bag-look { 0%, 22% { transform: translate(4px, -4px) } 40% { transform: translate(0, 4px) } 72%, 90% { transform: none } 100% { transform: translate(4px, -4px) } }
+  @keyframes bag-yum { 0%, 100% { opacity: 0 } 73% { opacity: 1 } 90% { opacity: 0 } }
+
+  /* a magnifying glass on legs, looking everywhere */
+  .dd-seek { overflow: hidden } .dd-seek .road { animation: seek-road 4.8s steps(40) infinite } .dd-seek .bob { animation: seek-bob .48s steps(2) infinite alternate }
+  .dd-seek .legA, .dd-seek .legB { transform-origin: 96px 146px; animation: seek-leg .96s steps(4) infinite alternate } .dd-seek .legB { animation-direction: alternate-reverse }
+  .dd-seek .eyes { animation: seek-look 4.8s steps(4) infinite } .dd-seek .armA { transform-origin: 88px 124px; animation: seek-arm .96s steps(4) infinite alternate } .dd-seek .armB { transform-origin: 104px 124px; animation: seek-arm .96s steps(4) infinite alternate-reverse }
+  .dd-seek .q1, .dd-seek .q2 { transform-origin: 164px 48px; animation: dd-pop 4.8s steps(4) infinite } .dd-seek .q2 { transform-origin: 30px 65px; animation-delay: -2.4s }
+  @keyframes seek-road { to { transform: translateX(-200px) } } @keyframes seek-bob { to { transform: translateY(-5px) } } @keyframes seek-leg { from { transform: rotate(20deg) } to { transform: rotate(-22deg) } } @keyframes seek-arm { from { transform: rotate(14deg) } to { transform: rotate(-16deg) } }
+  @keyframes seek-look { 0%, 100% { transform: translateX(11px) } 10%, 40% { transform: translateX(11px) } 50%, 90% { transform: translateX(-11px) } }
+  @keyframes dd-pop { 0%, 8% { transform: scale(0) } 14% { transform: scale(1.25) rotate(8deg) } 18%, 40% { transform: none } 46%, 100% { transform: scale(0) } }
+
+  /* the ghost of a page: floats, vanishes with a puff, jumps back out */
+  .dd-ghost .boo { transform-origin: 100px 100px; animation: ghost-boo 5s steps(4) infinite } .dd-ghost .puff { transform-origin: 100px 96px; animation: ghost-puff 5s step-end infinite } .dd-ghost .shade { transform-origin: 100px 187px; animation: ghost-shade 5s steps(4) infinite }
+  .dd-ghost .armL { transform-origin: 62px 100px; animation: ghost-arm .9s steps(4) infinite alternate } .dd-ghost .armR { transform-origin: 138px 100px; animation: ghost-arm .9s steps(4) infinite alternate-reverse }
+  @keyframes ghost-boo { 0% { transform: none; opacity: 1 } 14% { transform: translateY(-9px) rotate(-3deg) } 28% { transform: none } 42% { transform: translateY(-9px) rotate(3deg) } 52% { transform: none; opacity: 1 } 57% { transform: scale(.7); opacity: 0 } 76% { transform: scale(.5); opacity: 0 } 80% { transform: scale(1.14); opacity: 1 } 85%, 100% { transform: none; opacity: 1 } }
+  @keyframes ghost-puff { 0%, 100% { opacity: 0 } 56% { opacity: 1 } 65% { opacity: 0 } 79% { opacity: 1 } 86% { opacity: 0 } }
+  @keyframes ghost-shade { 0%, 28%, 52%, 82%, 100% { transform: none } 14%, 42% { transform: scaleX(.8) } 58%, 78% { transform: scaleX(0) } } @keyframes ghost-arm { from { transform: rotate(-12deg) } to { transform: rotate(14deg) } }
+
+  /* the dog that ate the homework */
+  .dd-dog .meal { animation: dog-meal 5s steps(4) infinite } .dd-dog .jaw { animation: dog-chew .5s steps(2) infinite alternate } .dd-dog .blink { transform-origin: 100px 66px; animation: dd-blink 3.2s step-end infinite }
+  .dd-dog .earL { transform-origin: 58px 46px; animation: dog-ear 1s steps(4) infinite alternate } .dd-dog .earR { transform-origin: 142px 46px; animation: dog-ear 1s steps(4) infinite alternate-reverse } .dd-dog .head { transform-origin: 100px 120px; animation: dog-head 5s steps(4) infinite } .dd-dog .crumbs { animation: dog-crumbs 1s steps(4) infinite }
+  @keyframes dog-meal { 0%, 12% { transform: none } 16%, 28% { transform: translateY(-14px) } 32%, 44% { transform: translateY(-30px) } 48%, 58% { transform: translateY(-46px) } 62%, 80% { transform: translateY(-72px) } 88% { transform: translateY(5px) } 91%, 100% { transform: none } }
+  @keyframes dog-chew { to { transform: translateY(5px) } } @keyframes dd-blink { 0%, 95% { transform: none } 90% { transform: scaleY(.12) } } @keyframes dog-ear { from { transform: rotate(-5deg) } to { transform: rotate(8deg) } }
+  @keyframes dog-head { 0%, 62%, 88%, 100% { transform: none } 68%, 82% { transform: rotate(-8deg) } } @keyframes dog-crumbs { from { transform: translateY(-6px); opacity: 1 } 80% { opacity: 1 } to { transform: translateY(16px); opacity: 0 } }
+
+  /* the pencil whose tip snaps mid-sentence */
+  .dd-pencil .d { stroke-dasharray: 1; animation: pen-line 5s linear infinite } .dd-pencil .pen { transform-origin: 124px 156px; animation: pen-write 5s steps(4) infinite } .dd-pencil .tip { transform-origin: 116px 158px; animation: pen-tip 5s steps(4) infinite } .dd-pencil .ouch { animation: pen-ouch 5s step-end infinite }
+  @keyframes pen-line { 0%, 3% { stroke-dashoffset: 1 } 40%, 93% { stroke-dashoffset: 0; opacity: 1 } 95%, 99% { opacity: 0; stroke-dashoffset: 0 } 100% { opacity: 0; stroke-dashoffset: 1 } }
+  @keyframes pen-write { 0%, 3% { transform: translateX(-90px) } 8% { transform: translate(-80px, -9px) } 13% { transform: translate(-68px, 0) } 18% { transform: translate(-55px, -9px) } 23% { transform: translate(-43px, 0) } 28% { transform: translate(-30px, -9px) } 33% { transform: translate(-18px, 0) } 40% { transform: none } 44% { transform: translate(8px, -16px) rotate(10deg) } 48% { transform: translate(8px, -12px) rotate(4deg) } 52% { transform: translate(8px, -14px) rotate(9deg) } 58%, 84% { transform: translate(8px, -12px) rotate(6deg) } 92% { transform: translate(-60px, -26px) } 100% { transform: translateX(-90px) } }
+  @keyframes pen-tip { 0%, 3% { transform: translateX(-90px) } 8% { transform: translate(-80px, -9px) } 13% { transform: translate(-68px, 0) } 18% { transform: translate(-55px, -9px) } 23% { transform: translate(-43px, 0) } 28% { transform: translate(-30px, -9px) } 33% { transform: translate(-18px, 0) } 40% { transform: none; opacity: 1 } 46% { transform: translate(-22px, -58px) rotate(-200deg) } 54% { transform: translate(-46px, -34px) rotate(-420deg) } 61%, 84% { transform: translate(-62px, 18px) rotate(-530deg); opacity: 1 } 88% { transform: translate(-62px, 18px) rotate(-530deg); opacity: 0 } 89% { transform: translate(-90px, -20px); opacity: 0 } 96% { opacity: 1 } 100% { transform: translateX(-90px) } }
+  @keyframes pen-ouch { 0%, 100% { opacity: 0 } 40% { opacity: 1 } 56% { opacity: 0 } }
+
+  /* chasing the signal with a net */
+  .dd-signal .hop { animation: sig-hop 3.2s steps(4) infinite } .dd-signal .net { transform-origin: 74px 116px; animation: sig-net 3.2s steps(4) infinite } .dd-signal .fly { animation: sig-fly 3.2s steps(4) infinite }
+  .dd-signal .wingL { transform-origin: 140px 104px; animation: sig-wing .32s steps(2) infinite alternate } .dd-signal .wingR { transform-origin: 164px 104px; animation: sig-wing .32s steps(2) infinite alternate-reverse }
+  .dd-signal .w1, .dd-signal .w2, .dd-signal .w3 { animation: sig-wave 1.6s step-end infinite } .dd-signal .w2 { animation-delay: .25s } .dd-signal .w3 { animation-delay: .5s }
+  @keyframes sig-hop { 0%, 30% { transform: none } 36% { transform: translateY(4px) } 46%, 52% { transform: translateY(-22px) } 60% { transform: translateY(3px) } 64%, 100% { transform: none } }
+  @keyframes sig-net { 0% { transform: rotate(-34deg) } 15% { transform: rotate(-26deg) } 34% { transform: rotate(-42deg) } 50% { transform: rotate(34deg) } 64% { transform: rotate(44deg) } 82%, 100% { transform: rotate(-34deg) } }
+  @keyframes sig-fly { 0%, 100% { transform: translate(6px, 34px) } 16% { transform: translate(0, 24px) } 32% { transform: translate(6px, 34px) } 46%, 58% { transform: translate(4px, -30px) rotate(-6deg) } 76% { transform: translate(-4px, 4px) } }
+  @keyframes sig-wing { from { transform: rotate(-14deg) } to { transform: rotate(16deg) } } @keyframes sig-wave { 0% { opacity: 0 } 20% { opacity: 1 } 85%, 100% { opacity: 0 } }
+
+  /* the server on its chai break */
+  .dd-chai .dip { animation: chai-dip 4.4s steps(4) infinite } .dd-chai .drops { animation: chai-drops 4.4s step-end infinite } .dd-chai .calm { transform-origin: 100px 128px; animation: chai-calm 2.2s steps(4) infinite alternate }
+  .dd-chai .st1, .dd-chai .st2, .dd-chai .st3 { animation: chai-steam 2.2s steps(4) infinite } .dd-chai .st2 { animation-delay: -.7s } .dd-chai .st3 { animation-delay: -1.4s }
+  @keyframes chai-dip { 0%, 12% { transform: none } 20% { transform: translate(-8px, 58px) } 27% { transform: translate(-6px, 40px) } 34%, 44% { transform: translate(-8px, 60px) } 56% { transform: translateY(-6px) rotate(4deg) } 64%, 100% { transform: none } }
+  @keyframes chai-drops { 0%, 100% { opacity: 0 } 18% { opacity: 1 } 26% { opacity: 0 } 33% { opacity: 1 } 41% { opacity: 0 } } @keyframes chai-calm { from { transform: rotate(-3deg) } to { transform: translateY(2px) rotate(4deg) } }
+  @keyframes chai-steam { 0% { transform: translateY(10px); opacity: 0 } 25%, 65% { opacity: 1 } 100% { transform: translateY(-12px); opacity: 0 } }
+
+  /* a padlock shaking its head */
+  .dd-lock .no { transform-origin: 100px 180px; animation: lock-no 3.6s steps(4) infinite } .dd-lock .bow { animation: lock-bow 3.6s steps(4) infinite } .dd-lock .huff { animation: lock-huff 3.6s step-end infinite }
+  @keyframes lock-no { 0%, 14% { transform: none } 19% { transform: rotate(-6deg) translateX(-6px) } 26% { transform: rotate(6deg) translateX(6px) } 33% { transform: rotate(-6deg) translateX(-6px) } 40% { transform: rotate(5deg) translateX(5px) } 46%, 100% { transform: none } }
+  @keyframes lock-bow { 0%, 56% { transform: none } 61% { transform: translateY(-11px) } 66%, 100% { transform: none } } @keyframes lock-huff { 0%, 100% { opacity: 0 } 63% { opacity: 1 } 80% { opacity: 0 } }
+
+  /* the robot lifts its box, and it's a student */
+  .dd-robot .box { transform-origin: 60px 140px; animation: bot-box 5s steps(4) infinite } .dd-robot .armUp { animation: bot-up 5s step-end infinite } .dd-robot .armDn { animation: bot-down 5s step-end infinite } .dd-robot .look { animation: bot-look 5s steps(4) infinite } .dd-robot .ok { transform-origin: 162px 164px; animation: bot-ok 5s steps(4) infinite }
+  @keyframes bot-box { 0%, 36% { transform: none } 40% { transform: translateY(3px) } 48%, 84% { transform: translateY(-48px) rotate(-9deg) } 90%, 100% { transform: none } }
+  @keyframes bot-up { 0%, 100% { visibility: hidden } 42% { visibility: visible } 88% { visibility: hidden } } @keyframes bot-down { 0%, 100% { visibility: visible } 42% { visibility: hidden } 88% { visibility: visible } }
+  @keyframes bot-look { 0%, 4% { transform: none } 10%, 18% { transform: translateX(-7px) } 24%, 32% { transform: translateX(5px) } 38%, 100% { transform: none } }
+  @keyframes bot-ok { 0%, 54% { transform: scale(0) } 60% { transform: scale(1.25) } 64%, 86% { transform: none } 90%, 100% { transform: scale(0) } }
+
+  /* a paper plane that can't leave yet */
+  .dd-plane .tug { transform-origin: 38px 154px; animation: fly-tug 3.2s steps(4) infinite } .dd-plane .gust { animation: fly-gust 1.6s steps(4) infinite } .dd-plane .dust { animation: fly-dust 3.2s steps(4) infinite }
+  @keyframes fly-tug { 0%, 100% { transform: rotate(9deg) } 14% { transform: rotate(-3deg) } 22% { transform: rotate(3deg) } 30% { transform: rotate(-5deg) } 38% { transform: rotate(2deg) } 48% { transform: rotate(-6deg) } 58%, 70% { transform: rotate(3deg) } 84% { transform: rotate(13deg) } }
+  @keyframes fly-gust { from { transform: translateX(26px); opacity: 0 } 30%, 70% { opacity: 1 } to { transform: translateX(-20px); opacity: 0 } } @keyframes fly-dust { 0%, 78% { transform: translate(14px, 4px); opacity: 0 } 84% { opacity: 1 } 100% { transform: translate(-6px, -8px); opacity: 0 } }
+
+  /* a crown looking for a head */
+  .dd-crown .hover { transform-origin: 100px 98px; animation: crown-drop 3s steps(4) infinite } .dd-crown .shine { animation: crown-shine 3s step-end infinite }
+  @keyframes crown-drop { 0%, 40% { transform: translateY(0) } 46% { transform: translateY(16px) scale(1.06, .9) } 56% { transform: translateY(-12px) rotate(-7deg) } 66% { transform: translateY(16px) scale(1.03, .95) } 74% { transform: translateY(2px) rotate(4deg) } 84%, 100% { transform: translateY(0) } }
+  @keyframes crown-shine { 0%, 100% { opacity: 0 } 46% { opacity: 1 } 60% { opacity: 0 } 78% { opacity: 1 } 94% { opacity: 0 } }
+
+  /* painting the picture that couldn't load */
+  .dd-paint .d { stroke-dasharray: 1; animation: paint-art 6s steps(40) infinite } .dd-paint .arm { transform-origin: 60px 112px; animation: paint-arm 6s steps(4) infinite } .dd-paint .man { animation: paint-man 6s steps(4) infinite }
+  @keyframes paint-art { 0%, 4% { stroke-dashoffset: 1; opacity: 1 } 56%, 90% { stroke-dashoffset: 0; opacity: 1 } 94% { stroke-dashoffset: 0; opacity: 0 } 95%, 100% { stroke-dashoffset: 1; opacity: 0 } }
+  @keyframes paint-arm { 0%, 4% { transform: none } 11% { transform: rotate(16deg) translateX(8px) } 18% { transform: rotate(-20deg) translateX(14px) } 25% { transform: rotate(14deg) translateX(18px) } 32% { transform: rotate(-22deg) translateX(10px) } 39% { transform: rotate(10deg) translateX(20px) } 46% { transform: rotate(-24deg) translateX(12px) } 54% { transform: rotate(6deg) translateX(14px) } 62%, 88% { transform: rotate(48deg) } 100% { transform: none } }
+  @keyframes paint-man { 0%, 58% { transform: none } 64%, 84% { transform: translateX(-10px) rotate(-3deg) } 92%, 100% { transform: none } }
+}

@@ -1,6 +1,7 @@
 "use client";
 // Cloudflare Turnstile. Most visitors never see it: it runs in the background and only shows a box when Cloudflare wants a tap.
 import { useEffect, useRef, useState } from "react";
+import { hush } from "./StatusBox";
 
 type TS = { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id?: string) => void; remove: (id: string) => void };
 declare global { interface Window { turnstile?: TS; __rwHumanWait?: Promise<boolean>; __rwHumanDone?: (ok: boolean) => void } }
@@ -70,7 +71,7 @@ export function HumanGate() {
   return (
     <div className={`hg ${visible ? "show" : ""}`} role="dialog" aria-label="Quick check">
       <p>Quick check that you&apos;re a student, not a bot</p>
-      <Turnstile appearance="interaction-only" action="human" onNeedTap={() => setVisible(true)} onToken={async (t) => {
+      <Turnstile appearance="interaction-only" action="human" onNeedTap={() => { hush(); setVisible(true); }} onToken={async (t) => {
         if (!t) return;
         const ok = await sendHumanToken(t);
         window.__rwHumanDone?.(ok); window.__rwHumanWait = undefined; setNeed(!ok); setVisible(!ok);
