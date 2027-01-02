@@ -4,7 +4,7 @@ import Scene from "@/components/Scene";
 import Link from "@/components/Link";
 import BadgeIcon from "@/components/BadgeIcon";
 import MyStanding from "@/components/MyStanding";
-import LbPodium, { LbAvatar, PlusMark } from "@/components/LbPodium";
+import LbPodium, { LbAvatar } from "@/components/LbPodium";
 import { cookies } from "next/headers";
 import { getLang } from "@/lib/lang";
 import { asPeriod, BADGES, badgeFor, PERIODS, type Period } from "@/lib/leaderboard";
@@ -52,7 +52,7 @@ export default async function LeaderboardPage(props: { searchParams: Promise<{ p
               {rows.length > 3 && <ol className="rw-card rw-lb-list" start={4}>
                 {rows.slice(3).map((r) => { const b = badgeFor(r.papers); return (
                   <li key={r.rank + r.name}><span className="rk">{r.rank}</span><LbAvatar r={r} sm />
-                    <span className="nm"><b>{r.name}{r.plus && <PlusMark />}</b>{b && <small>{hi ? b.hi : b.en}</small>}</span>
+                    <span className="nm"><b>{r.name}{r.plus && <span className="sr">, Plus</span>}</b>{b && <small>{hi ? b.hi : b.en}</small>}</span>
                     <span className="pts">{papers(r.papers)}</span></li>); })}
               </ol>}
             </>

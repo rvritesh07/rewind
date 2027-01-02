@@ -31,7 +31,7 @@ const ROWS: [string, React.ReactNode, React.ReactNode][] = [
   ["Downloads", `${FREE.dl} a day`, "Unlimited"],
   ["Papers with Revi", `${FREE.revi} a day`, "Unlimited"],
   ...(ADS_ON ? [["No ads", No, Yes] as [string, React.ReactNode, React.ReactNode]] : []),
-  ["Badge on your name", No, Yes],
+  ["Ring on your photo", No, Yes],
 ];
 
 export default function PlusPlans() {

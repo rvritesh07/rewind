@@ -226,7 +226,7 @@ export default function Account({ lang, google, mode: start, signedIn = false, m
         <span className={`me-av${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : (shownName[0] || "?").toUpperCase()}</span>
         {editing ? <div className="ac-edit"><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t.name} aria-label={t.name} autoFocus maxLength={60} />
                 <button className="btn btn-primary" disabled={busy} onClick={saveName}>{t.saveName}</button><button className="btn" onClick={() => setEditing(false)}>{t.cancel}</button></div>
-          : <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button>{plus && <span className="plus-chip">Plus</span>}</h1>}
+          : <h1><span className="ac-name">{shownName}</span><button className="ac-pen" aria-label={t.edit} title={t.edit} onClick={() => { setNewName(shownName); setEditing(true); }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z" /></svg></button>{plus && <span className="sr">, Plus</span>}</h1>}
         <p>{user.email}</p>
       </section>
       {msg && <p className={`ac-msg ${msg.kind}`} role="status">{msg.text}</p>}

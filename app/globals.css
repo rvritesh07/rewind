@@ -719,7 +719,7 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 }
 .um-me .um-av { grid-row: span 2 }
 .um-who { min-width: 0 } .um-who b { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; font-size: 1rem; text-transform: capitalize }
-.um-who b .um-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .um-who b .plus-chip { flex: none } /* a long name shortens; the Plus badge always shows */
+.um-who b .um-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .um-who small { display: block; font-size: .8rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .um-guest { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center }
 .um-guest b { font-size: 1.02rem } .um-guest p { font-size: .84rem; color: var(--ink-2); line-height: 1.4; margin-top: 2px }
@@ -1621,9 +1621,7 @@ body > main { flex: 1 0 auto; width: 100% }
 /* Rewind Plus mark, in Rewind's colours: the brand blue with a sun-yellow spark, like the logo */
 .plus-chip { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px 0 6px; margin-left: 8px; border-radius: 99px; vertical-align: 2px; background: linear-gradient(100deg, #1E4FD8, #4F8DFF); color: #fff; font: 700 11px/1 var(--f-body); letter-spacing: .03em; text-transform: none; flex: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .18) }
 .plus-chip::before { content: ""; width: 9px; height: 9px; background: #FFD43B; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%) }
-.plus-chip.sm { height: 17px; padding: 0 6px 0 5px; font-size: 10px; margin-left: 6px; vertical-align: 1px } .plus-chip.sm::before { width: 8px; height: 8px }
-.um-btn .plus-chip { margin: 0 2px 0 0 }
-.um-btn.plus .um-av, .um-pic.plus { border: 2px solid transparent !important; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box !important }
+.um-btn.plus .um-av, .um-pic.plus, .um-av.lg.plus { color: var(--ink) !important; border: 2px solid transparent !important; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box !important }
 
 /* the three switches (notifications, language, look): compact, each on one line beside its label, the same height */
 .um-seg { padding: 2px; border-radius: 10px }

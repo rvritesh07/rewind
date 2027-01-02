@@ -58,7 +58,7 @@ export async function plusOf(uid: string): Promise<{ until: number; plan: string
   seen.set(uid, { at: Date.now(), until, plan }); return { until, plan };
 }
 export const plusUntil = async (uid: string) => (await plusOf(uid)).until;
-/** Everyone on Plus right now (for the leaderboard's badge; the page is cached for 30 minutes). */
+/** Everyone on Plus right now (for the leaderboard's ring; the page is cached for 30 minutes). */
 export async function plusNow(): Promise<Set<string>> {
   try { return new Set((await d1All<{ user_id: string }>("SELECT user_id FROM plus WHERE until > ? AND COALESCE(test, 1) = ?", [new Date().toISOString(), mode()])).map((r) => r.user_id)); }
   catch { return new Set(); }

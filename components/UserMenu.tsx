@@ -116,7 +116,6 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
           (quiet.css places them); all three open the same menu */}
       <button ref={btn} type="button" className={`um-btn um-trig${shown.signed ? " in" : ""}${plus ? " plus" : ""}`} aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => (open ? glide() : setOpen(true))}>
         <Ic d={I.menu} />
-        {plus && <span className="plus-chip">Plus</span>}
         {av}
       </button>
       <button type="button" className="circ um-trig um-left" aria-haspopup="dialog" aria-expanded={open} aria-label={open ? t.close : t.menu} onClick={() => (open ? glide() : setOpen(true))}><Ic d={I.menu} /></button>
@@ -129,8 +128,8 @@ export default function UserMenu({ lang, me, cats = [] }: { lang: Lang; me?: { a
           <button type="button" className="rw-round" aria-label={t.close} onClick={glide}><Ic d={I.x} /></button></div>
         {user ? (
           <Link {...warm} href="/account" className="rw-dr-me">
-            <span className="um-av lg">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
-            <span><b>{name}{plus && <span className="plus-chip">Plus</span>}</b><small>{user.email}</small></span><Ic d={I.chev} />
+            <span className={`um-av lg${plus ? " plus" : ""}`}>{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initial}</span>
+            <span><b>{name}{plus && <span className="sr">, Plus</span>}</b><small>{user.email}</small></span><Ic d={I.chev} />
           </Link>
         ) : <>
           <p className="rw-dr-sub">{t.guest}</p>

@@ -786,7 +786,7 @@ html[data-ui="sky"] .info .gd-list i { position: absolute; top: 20px; right: 20p
 .me-av { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; background: var(--surface-2); color: var(--ink); font: 600 34px var(--f-body) } .me-av img { width: 100%; height: 100%; object-fit: cover }
 .me-av.plus { padding: 4px; border: 2px solid transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box } .me-av.plus img { border-radius: 50% }
 html[data-ui="sky"] .me-top h1 { display: flex; align-items: center; justify-content: center; gap: 2px; max-width: 100%; margin: 14px 0 0; padding-left: 30px; font: 600 26px/1.2 var(--f-body); letter-spacing: -.03em; color: var(--ink) }
-html[data-ui="sky"] .me-top h1:has(.plus-chip) { padding-left: 0 } .me-top .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .me-top .ac-pen { flex: none } .me-top .ac-pen:hover { background: var(--surface-2); color: var(--ink) }
+.me-top .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .me-top .ac-pen { flex: none } .me-top .ac-pen:hover { background: var(--surface-2); color: var(--ink) }
 .me-top p { margin: 4px 0 0; max-width: 100%; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere }
 .me-top .ac-edit { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 8px } .me-top .ac-edit input { flex: 1 1 180px; border: 1px solid var(--ink-3); border-radius: 12px; color: var(--ink) }
 .me-pg .plus-offer { margin-block: 0; padding: 14px 16px; border: 0; border-radius: 16px; background: #FFD43B; color: #16181D } .me-pg .plus-offer-ic { display: none } .me-pg .plus-offer-t b { font-size: 16px } .me-pg .plus-offer-t small { font-size: 14px; color: #5B4A00 } .me-pg .plus-offer-go { color: #16181D }
@@ -890,6 +890,9 @@ body:has(#content .si-page, #content .vf) > .footer { display: none }
 .lbx-pod .p1 { grid-column: 2 } .lbx-pod .p2 { grid-column: 1 } .lbx-pod .p3 { grid-column: 3 }
 .lbx-pod .lb-av { width: 60px; height: 60px; margin-bottom: 6px; font-size: 1.2rem }
 .lbx-pod .p1 .lb-av { width: 76px; height: 76px; font-size: 1.45rem; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #FFD43B }
+/* a student on Plus: the header's ring (globals.css .um-pic.plus) around the picture, in place of first place's gold one */
+.lb-ring { position: relative; flex: none; border-radius: 50% } .lb-ring::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) }
+.lb-ring .lb-av.lb-av.lb-av { margin: 0; box-shadow: 0 0 0 2.5px var(--surface) } .lb-ring:has(.sm)::before { inset: -4px } .lb-ring .lb-av.sm.sm.sm { box-shadow: 0 0 0 2px var(--surface) } .lbx-pod .lb-ring { margin-bottom: 6px }
 .lbx-crown { margin-bottom: -2px }
 .lbx-pod b { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-size: 15.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .lbx-pod small { font-size: 13px; color: var(--ink-3) }
