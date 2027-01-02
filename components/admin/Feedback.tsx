@@ -8,7 +8,7 @@ import { Star } from "../AskRating";
 import "./feedback.css";
 
 type F = { id: number; kind: "paper" | "star"; paper_id: string | null; score: number; reason: string | null; note: string | null; at: string; pub: number | null; done: number | null; name: string | null; email: string | null; subject?: string | null; year?: number | null; body?: string | null };
-type D = { counts: { kind: string; score: number; n: number }[]; todo: F[]; words: F[] };
+type D = { counts: { kind: string; score: number; n: number; said: number }[]; todo: F[]; words: F[] };
 type E = { message: string; path: string; n: number; last_at: string; ua: string };
 const WHY: Record<string, string> = { ...PAPER_WHY, ...STAR_GOOD, ...STAR_BAD };
 const when = (s: string) => new Date(s).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -34,6 +34,7 @@ export default function Feedback() {
   if (!d) return <div className="panel"><p className="hint">{msg || "Loading…"}</p></div>;
   const n = (kind: string, s: number) => d.counts.find((c) => c.kind === kind && c.score === s)?.n || 0;
   const by = [5, 4, 3, 2, 1].map((s) => [s, n("star", s)] as const), all = by.reduce((a, [, c]) => a + c, 0), up = n("paper", 1), down = n("paper", -1);
+  const lows = d.counts.filter((c) => c.kind === "star" && c.score < 4), low = lows.reduce((a, c) => a + c.n, 0), said = lows.reduce((a, c) => a + c.said, 0);
   const open = d.todo.filter((f) => !f.done), shown = d.words.filter((f) => f.pub === 2).length;
   const reply = (f: F) => f.email && <a className="btn btn-sm btn-ghost" href={`mailto:${f.email}?subject=${encodeURIComponent("Your feedback on Rewind")}`}>Reply</a>;
   const list = tab === "todo" ? d.todo : d.words;
@@ -47,6 +48,7 @@ export default function Feedback() {
       <div className="seg2" role="tablist" aria-label="Feedback">{([["todo", "To fix", open.length], ["words", "Kind words", d.words.length], ["crashes", "Crashes", errs?.length]] as const).map(([k, l, c]) =>
         <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}{c ? <em>{c}</em> : null}</button>)}</div>
       {msg && <p className="msg err" role="alert">{msg}</p>}
+      {tab === "todo" && low > 0 && <p className="hint" style={{ margin: 0 }}>{said} of {low} ratings of 1 to 3 stars said why.</p>}
       {tab === "words" && <p className="hint" style={{ margin: 0 }}>{shown ? `${shown} on the home page now (it shows the latest 6).` : "Pick the words to show on the home page."} Only students who agreed can be shown.</p>}
       {tab !== "crashes" ? (!list.length ? <div className="panel"><p className="hint">{tab === "todo" ? "Nothing to fix. Low ratings and paper problems come here." : "None yet. New ratings of 4 and 5 stars come here."}</p></div> : list.map((f) => (
         <div key={f.id} className={`panel fb-item${f.done ? " done" : ""}`}>

@@ -7,7 +7,7 @@ export const FEEDBACK_LATER = ["ALTER TABLE feedback ADD COLUMN k TEXT", "ALTER 
 
 export const PAPER_WHY = { wrong: "Wrong paper", blurry: "Blurry or unreadable", missing: "Pages missing", other: "Something else" } as const;
 export const STAR_GOOD = { fast: "Found my paper fast", clear: "Clear papers", easy: "Easy to use", free: "It's free" } as const;
-export const STAR_BAD = { nopaper: "Paper not found", unclear: "Papers unclear", hard: "Hard to use", limit: "Daily limit" } as const;
+export const STAR_BAD = { nopaper: "Paper not found", unclear: "Papers unclear", slow: "Slow or not loading", hard: "Hard to use", limit: "Daily limit", other: "Something else" } as const;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type Clean = { kind: "paper" | "star"; paper: string | null; score: number; reason: string | null; note: string | null; k: string | null; pub: 1 | null };

@@ -13,7 +13,7 @@ export async function withFeedback<T>(fn: () => Promise<T>): Promise<T> {
     return fn();
   }
 }
-export const feedbackCounts = () => withFeedback(() => d1All<{ kind: string; score: number; n: number }>("SELECT kind, score, COUNT(*) n FROM feedback WHERE kind IN ('paper', 'star') GROUP BY kind, score"));
+export const feedbackCounts = () => withFeedback(() => d1All<{ kind: string; score: number; n: number; said: number }>("SELECT kind, score, COUNT(*) n, SUM(reason IS NOT NULL OR note IS NOT NULL) said FROM feedback WHERE kind IN ('paper', 'star') GROUP BY kind, score"));
 
 export type Proof = { right: number; papers: number; stars: number; ratings: number; words: { id: number; score: number; note: string; name: string }[] };
 /** The home page's numbers and the words the owner chose, kept for 6 hours (a change in the admin shows at once). The

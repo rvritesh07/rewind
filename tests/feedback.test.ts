@@ -13,6 +13,7 @@ test("a reason must fit the rating: praise on 4 and 5, a problem on 3 and below"
   assert.equal(cleanFeedback({ kind: "star", k, score: 5, reason: "fast" })?.reason, "fast");
   assert.equal(cleanFeedback({ kind: "star", k, score: 2, reason: "fast" })?.reason, null);
   assert.equal(cleanFeedback({ kind: "star", k, score: 2, reason: "toString" })?.reason, null);
+  assert.equal(cleanFeedback({ kind: "star", k, score: 3, reason: ["other", "slow"] })?.reason, "slow,other");
 });
 test("several reasons can be picked; each is kept once, and only the ones that exist", () => {
   assert.equal(cleanFeedback({ kind: "star", k, score: 5, reason: ["free", "fast", "fast", "hard", "x,y", 7] })?.reason, "fast,free");

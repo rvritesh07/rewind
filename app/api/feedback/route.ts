@@ -15,8 +15,8 @@ export async function POST(req: Request) {
   if (!f) return NextResponse.json({ error: "bad" }, { status: 400 });
   if (await tooMany([`fb:ip:${ipOf(req)}`], 30)) return NextResponse.json({ error: "slow down" }, { status: 429 });
   const uid = (await claimsOf(req))?.sub || null;
-  // the bare first tap can land after the words on a slow phone: it never wipes them. Changed words need the owner's yes again.
-  await withFeedback(() => d1Run("INSERT INTO feedback (kind, paper_id, score, reason, note, user_id, at, k, pub) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (k) DO UPDATE SET score = excluded.score, reason = COALESCE(excluded.reason, reason), note = COALESCE(excluded.note, note), pub = CASE WHEN excluded.note IS NULL THEN pub ELSE excluded.pub END, done = NULL",
+  // the bare first tap can land after the words on a slow phone: it never wipes them (but a slip corrected from 1 to 5 stars drops the complaint). Changed words need the owner's yes again.
+  await withFeedback(() => d1Run("INSERT INTO feedback (kind, paper_id, score, reason, note, user_id, at, k, pub) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (k) DO UPDATE SET score = excluded.score, reason = CASE WHEN (score > 3) <> (excluded.score > 3) THEN excluded.reason ELSE COALESCE(excluded.reason, reason) END, note = COALESCE(excluded.note, note), pub = CASE WHEN excluded.note IS NULL THEN pub ELSE excluded.pub END, done = NULL",
     [f.kind, f.paper, f.score, f.reason, f.note, uid, new Date().toISOString(), f.k, f.pub]));
   return new NextResponse(null, { status: 204 });
 }
