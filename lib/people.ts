@@ -109,5 +109,5 @@ export async function uploaderFirstName(paperId: string) {
 }
 export async function searchSummary(days: number) {
   const d = Math.max(1, Math.min(days, 90));
-  return d1All(`SELECT q, COUNT(*) n, SUM(results = 0) zero, MAX(created_at) last_at FROM search_log WHERE datetime(created_at) > datetime('now', ?) GROUP BY q ORDER BY SUM(results = 0) DESC, COUNT(*) DESC LIMIT 200`, [`-${d} days`]);
+  return d1All(`SELECT q, COUNT(*) n, SUM(results = 0) zero, SUM(results < 0) near, MAX(created_at) last_at FROM search_log WHERE datetime(created_at) > datetime('now', ?) GROUP BY q ORDER BY SUM(results <= 0) DESC, COUNT(*) DESC LIMIT 200`, [`-${d} days`]);
 }

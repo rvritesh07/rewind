@@ -5,7 +5,8 @@
 //  - scrolling scrolls the page, and a tap on a page (or "Full screen") opens Rewind's own reader: the paper alone on a
 //    dark screen, pinch or double-tap to zoom, the page number as you go, Back to close — like a phone's PDF app.
 // Pages are drawn only when they come near the screen, so a 70-page paper doesn't freeze a cheap phone.
-// It still waits for the background human check before asking for the file. If anything fails, "Try again".
+// It opens at once; only when the server asks (403, many papers from one network) does the background human check run first.
+// If anything fails, "Try again".
 // Signed out, only the first page is clear (the top of a one-page paper): the rest are drawn small and blurred, so the
 // paper's shape shows but not its words, under a card to sign in free. Signing in shows every page.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,12 +35,8 @@ export default function PdfPages({ src, title, hi = false }: { src: string; titl
   useEffect(() => {
     let live = true; let d: Doc | null = null;
     (async () => {
-      await ensureHuman(); if (!live) return; setState("load");
-      const pdfjs = await loadPdfReader() as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
-      pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER;
-      const task = pdfjs.getDocument({ url: src, isEvalSupported: false, disableFontFace: false });
-      task.onProgress = (p) => { if (p.total) setPct(Math.min(99, Math.round((p.loaded / p.total) * 100))); };
-      d = await task.promise; if (!live) { d.destroy(); return; }
+      setState("load");
+      d = await loadDoc(src, (p) => { if (live) setPct(Math.min(99, p)); }); if (!live) { d.destroy(); return; }
       // show the pages as soon as the first one's shape is known (the others usually match), then correct any that differ
       const first = await d.getPage(1); const v = first.getViewport({ scale: 1 }); const r = v.height / v.width;
       if (!live) return; setSizes(Array(d.numPages).fill(r)); setDoc(d); setState("ok");
@@ -237,13 +234,15 @@ function ReaderPage({ doc, n, w, root }: { doc: Doc; n: number; w: number; root:
 }
 const pdfPage = (doc: Doc): PageFn => (n, w, root) => <ReaderPage doc={doc} n={n} w={w} root={root} />;
 
-/** Opens a PDF by its address (the same way the paper page does: after the background human check). */
-async function openPdf(src: string, onPct?: (p: number) => void): Promise<{ doc: Doc; sizes: number[] }> {
-  await ensureHuman();
+/** A PDF by its address. Refused (403): this browser still owes the human check, so that runs and it asks once more. */
+async function loadDoc(src: string, onPct?: (p: number) => void): Promise<Doc> {
   const pdfjs = await loadPdfReader() as unknown as { GlobalWorkerOptions: { workerSrc: string }; getDocument: (o: object) => { promise: Promise<Doc>; onProgress?: (p: { loaded: number; total: number }) => void } };
   pdfjs.GlobalWorkerOptions.workerSrc = PDF_WORKER;
-  const task = pdfjs.getDocument({ url: src, isEvalSupported: false }); task.onProgress = (p) => { if (p.total && onPct) onPct(Math.round((p.loaded / p.total) * 100)); };
-  const doc = await task.promise; const sizes: number[] = [];
+  const open = () => { const task = pdfjs.getDocument({ url: src, isEvalSupported: false }); task.onProgress = (p) => { if (p.total && onPct) onPct(Math.round((p.loaded / p.total) * 100)); }; return task.promise; };
+  try { return await open(); } catch (e) { if ((e as { status?: number }).status !== 403) throw e; await ensureHuman(); return open(); }
+}
+async function openPdf(src: string): Promise<{ doc: Doc; sizes: number[] }> {
+  const doc = await loadDoc(src), sizes: number[] = [];
   for (let i = 1; i <= doc.numPages; i++) { const v = (await doc.getPage(i)).getViewport({ scale: 1 }); sizes.push(v.height / v.width); }
   return { doc, sizes };
 }

@@ -18,6 +18,7 @@ const WORDS: Record<string, string> = {
   "prelims": "preliminary", "mains": "main", "pre": "pre|preliminary", "csat": "preliminary", "adv": "advanced", "ias": "upsc civil", "nda": "defence academy", "cds": "combined defence", "ese": "engineering services", "ifos": "indian forest",
   "10th": "10", "12th": "12", "x": "10", "xi": "11", "xii": "12", "matric": "10", "metric": "10", "inter": "12", "intermediate": "12",
   "bseb": "bihar", "deled": "d.el.ed", "dled": "d.el.ed", "dbms": "database management", "daa": "daa|design analysis algorithm", "oops": "object oriented", "evs": "environmental|environment", "farsi": "persian|farsi",
+  "borth": "board", "bord": "board", "boad": "board", "bourd": "board", "tire": "tre", "tyre": "tre", "tier": "tre", "fenal": "", "finel": "", "mejor": "major", "bhasa": "bhasha", "smku": "skmu",
   "pyq": "", "pyqs": "", "pyp": "", "paper": "", "papers": "", "class": "", "std": "", "of": "", "the": "", "for": "", "and": "",
 };
 

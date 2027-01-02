@@ -157,8 +157,8 @@ export async function searchPapers(f: Filters, page = 1, perPage = 24) {
         hasMore: rows.length > perPage, total: fast.total as number | undefined };
     } catch (e) { console.error("recently added:", (e as Error).message); } // the year-ordered list below still works
   }
-  // close matches are logged as "found nothing": Admin → Searches is for the papers students asked for and we don't have
-  if (fast) { if (f.q && page === 1) logSearch(f.q, fast.missed.length ? 0 : Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined, missed: fast.missed, fixed: fast.fixed }; }
+  // logged: how many were found, 0 for none, -1 when only the closest could be shown (a word, like the year, was missing)
+  if (fast) { if (f.q && page === 1) logSearch(f.q, fast.missed.length && fast.total ? -1 : Math.min(fast.total, perPage + 1)); return { items: fast.items, hasMore: fast.hasMore, total: fast.total as number | undefined, missed: fast.missed, fixed: fast.fixed }; }
   const rows = await searchRows({
     p_category: f.category || null,
     p_body: f.body && UUID.test(f.body) ? f.body : null,

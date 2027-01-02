@@ -7,7 +7,7 @@ export function insights(s: Pick<Stats, "days" | "limit" | "since" | "prev"> & R
   const rows = (k: string) => (Array.isArray(s[k]) ? (s[k] as Row[]) : []), out: Insight[] = [];
   const h = rows("hit")[0] || {}, hit = num(h.students), could = num(h.could);
   if (hit >= 5) out.push({ t: `${one(hit, "student")} used up all ${s.limit} free downloads in a day. ${num(h.paid) ? `${num(h.paid)} of them paid` : "None of them paid"}${could >= 5 ? `, and ${num(h.back)} of ${could} came back on another day` : ""}.`, to: "stats?view=money" });
-  const m = rows("missing")[0]; if (m && num(m.n) >= 3) out.push({ t: `“${m.k}” was searched ${num(m.n)} times and found nothing.`, to: "stats?view=searches" });
+  const m = rows("missing")[0]; if (m && num(m.n) >= 3) out.push({ t: `“${m.k}” was searched ${num(m.n)} times and we don't have it.`, to: "stats?view=searches" });
   const dl = rows("dl").filter((r) => String(r.d) >= s.since).reduce((a, r) => a + num(r.n), 0), c = rows("classes")[0];
   if (c && dl >= 20 && pct(num(c.n), dl) >= 20) out.push({ t: `${c.k} is ${pct(num(c.n), dl)}% of all downloads.`, to: "stats?view=papers" });
   const now = rows("signups").filter((r) => String(r.d) >= s.since).reduce((a, r) => a + num(r.n), 0), was = rows("signups").filter((r) => String(r.d) < s.since).reduce((a, r) => a + num(r.n), 0);

@@ -36,7 +36,7 @@ export default function SavedList({ lang, signedIn: hint = false }: { lang: Lang
   }, [key, ready, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <main className="wrap rw-page">
-      <header className="rw-ph">
+      <header className="rw-ph sv-ph">
         <div><h1>{t.savedTitle}</h1><p>{rows?.length ? `${t.count(rows.length)} ${lang === "hi" ? "सेव" : "saved"}` : lang === "hi" ? "जो पेपर आप सेव करते हैं, वे यहाँ रहते हैं।" : "Papers you save stay here."}</p></div>
         {!signedIn && <Link href="/account?mode=signin&next=/saved" className="rw-btn line">{t.syncLink}</Link>}
       </header>

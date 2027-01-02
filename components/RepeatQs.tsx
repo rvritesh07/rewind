@@ -10,7 +10,7 @@ export default function RepeatQs({ subject, paper, years, hi }: { subject: strin
   const [shard, setShard] = useState<Shard | null | undefined>(undefined); const [all, setAll] = useState(false);
   useEffect(() => {
     let live = true;
-    fetch(`/api/qindex/${subject}?v=2`).then((r) => (r.ok ? r.json() : null)).then((s: Shard | null) => { if (live) setShard(s?.q?.length ? s : null); }).catch(() => live && setShard(null));
+    fetch(`/api/qindex/${subject}?v=3`).then((r) => (r.ok ? r.json() : null)).then((s: Shard | null) => { if (live) setShard(s?.q?.length ? s : null); }).catch(() => live && setShard(null));
     return () => { live = false; };
   }, [subject]);
   if (shard === undefined) return null;

@@ -68,7 +68,7 @@ const compute = async (days: number) => {
     papers: { sql: `SELECT p.id, s.name || ' ' || p.year || ' · ' || COALESCE(b.short_name, b.name) || ' ' || g.name k, COUNT(*) n ${PAPER} GROUP BY p.id ORDER BY n DESC LIMIT 10`, params: [since] },
     years: { sql: `SELECT p.year k, COUNT(*) n ${PAPER} GROUP BY p.year ORDER BY p.year DESC LIMIT 10`, params: [since] },
     searches: { sql: `SELECT ${IST("created_at")} d, COUNT(*) n, SUM(results = 0) zero FROM search_log WHERE ${ASKED} GROUP BY 1`, params: [P] },
-    missing: { sql: `SELECT q k, COUNT(*) n FROM search_log WHERE ${ASKED} AND results = 0 GROUP BY q ORDER BY n DESC LIMIT 10`, params: [S] },
+    missing: { sql: `SELECT q k, COUNT(*) n FROM search_log WHERE ${ASKED} AND results <= 0 GROUP BY q ORDER BY n DESC LIMIT 10`, params: [S] },
     requests: { sql: `SELECT ${IST("created_at")} d, COUNT(*) n FROM paper_requests WHERE created_at >= ? GROUP BY 1`, params: [P] },
     asked: { sql: "SELECT subject || ' · ' || body || COALESCE(' ' || course, '') k, COUNT(*) n FROM paper_requests WHERE created_at >= ? GROUP BY lower(subject), lower(body), lower(course) ORDER BY n DESC LIMIT 8", params: [S] },
     saved: { sql: `SELECT ${IST("created_at")} d, COUNT(*) n FROM saved_papers WHERE created_at >= ? GROUP BY 1`, params: [P] },

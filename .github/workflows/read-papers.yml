@@ -1,24 +1,24 @@
 name: Read papers
 # Types out papers that only have a PDF (scripts/read-papers.ts) with Marker (fast mode, CPU: ~0.75 pages a second on
-# GitHub's machine, so ~120 papers in ~30 minutes of the free Actions minutes; most-opened first). Runs daily after the
-# crawler, or by hand from the Actions tab.
+# GitHub's machine), on ten machines at once, each with its own share of the papers, for up to 4.5 hours.
 # MinerU and Marker's Surya mode are second opinions for papers Marker read badly, but on GitHub's CPU machines they
 # are slow (MinerU: over 7 minutes a paper in the trial), so they run only when started by hand with "extra" ticked,
 # on a few papers. On a machine with a GPU they would be the better readers.
 on:
   workflow_dispatch:
     inputs:
-      papers: { description: "How many papers to try", default: "350" }
+      papers: { description: "How many papers to try on each machine", default: "1000" }
       extra: { description: "Also try MinerU and Surya on up to 3 papers Marker read badly (slow)", type: boolean, default: false }
-  # Four runs a day, each reading up to ~350. At 120 once a day the 19,000 papers without text would have taken
-  # five months; this clears them in a few weeks. It costs no more D1 per paper — one query picks the batch, the
-  # rest is the readers' own CPU — and the repository is public, so GitHub's minutes are free.
+  # Four runs a day; one machine for 30 minutes read ~200 papers a run, so 10,000 waiting would have taken weeks.
+  # It costs no more D1 per paper — one query picks a machine's papers, the rest is the readers' own CPU — and the
+  # repository is public, so GitHub's minutes are free. A machine with nothing to read stops after the query.
   schedule: [{ cron: "5 1,7,13,19 * * *" }]
 concurrency: { group: read-papers, cancel-in-progress: false }
 jobs:
   read:
     runs-on: ubuntu-latest
     timeout-minutes: 330
+    strategy: { fail-fast: false, matrix: { m: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
     env:
       DATA_SYNC_KEY: ${{ secrets.DATA_SYNC_KEY }}
       TS: node --conditions=react-server --import tsx scripts/read-papers.ts
@@ -32,12 +32,13 @@ jobs:
         with: { path: "~/.cache/datalab\n~/.cache/huggingface\n~/.cache/mineru", key: reader-models-v1 }
       - run: npm ci
       - name: Pick papers
-        run: $TS list work ${{ inputs.papers || '350' }}
+        run: $TS list work ${{ inputs.papers || '1000' }} ${{ matrix.m }}/10
       - name: Marker (fast)
+        if: hashFiles('work/in/*.pdf') != ''
         run: |
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q "marker-pdf==2.2.0"
-          timeout 1800 marker work/in --output_dir work/marker --mode fast --paginate_output --disable_image_extraction --skip_existing || echo "Marker stopped early"
+          timeout 16200 marker work/in --output_dir work/marker --mode fast --paginate_output --disable_image_extraction --skip_existing || echo "Marker stopped early"
           $TS save marker work/marker work
       - name: MinerU (papers Marker read badly)
         if: inputs.extra && hashFiles('work/retry.txt') != ''

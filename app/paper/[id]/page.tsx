@@ -67,7 +67,7 @@ export default async function PaperPage(
   const same = (r: (typeof related)[number]) => r.langs?.find((x) => x.language === p.language)?.id ?? r.id; // another year opens in the language being read
   const [content, aiText] = await Promise.all([p.has_content ? getPaperContent(p.id) : null, p.has_content ? null : paperQuestions(p.id)]);
   // the questions as text below the paper, for search engines and screen readers, whenever the paper itself shows as a
-  // PDF: the AI reader's list, or the typed-out version kept behind an original that's shown in front
+  // PDF: our readers' list, or the typed-out version kept behind an original that's shown in front
   const qtext = aiText || (content?.show === "original" ? content.sections.flatMap((x) => x.questions).filter((q) => q.text?.trim()).slice(0, 80).map((q) => ({ n: q.n || "", text: q.text.trim() })) : null);
   const url = p.file_path ? fileUrl(p.file_path) : null;
   // every other paper of this subject, newest first; when a year has more than one paper (MCQ booklet, written paper,
@@ -87,7 +87,7 @@ export default async function PaperPage(
   const ys = [p.year, ...related.map((r) => r.year)], span = Math.min(...ys) === Math.max(...ys) ? String(p.year) : `${Math.min(...ys)}–${Math.max(...ys)}`;
   const report = `mailto:${SITE.support}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
   const dlBtn = (cls: string) => url
-    ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
+    ? <button type="button" className={`btn dl ${cls}`} data-dl={p.id}><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></button>
     : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl /><span>{t.download}</span></>} auto={cls !== "sm" && (searchParams.dl === "1" || searchParams.print === "1")} />;
   // who the file comes from, said plainly
   const source = p.has_content && content?.show !== "original" ? null : p.origin === "third_party" ? (hi ? "दूसरी वेबसाइट की कॉपी (स्कैन)" : "Copy from another website (scan)") : p.origin === "upload" ? (hi ? "एक स्टूडेंट ने शेयर किया" : "Shared by a student") : (hi ? "आधिकारिक (बोर्ड / यूनिवर्सिटी की वेबसाइट से)" : "Official (from the board / university website)");
@@ -151,7 +151,7 @@ export default async function PaperPage(
           </dl>
           {years.length > 0 && <><h3 className="rw-side-h">{t.other}</h3><div className="rw-chips sm">{years.map((r) => <Link key={r.id} className="rw-chip" href={`/paper/${r.id}`} prefetch={false}>{r.label}</Link>)}</div></>}
           <div className="rw-slinks">
-            <Link href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
+            <Link href={`/removal#paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
             <a href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
           </div>
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}
@@ -169,6 +169,7 @@ export default async function PaperPage(
           ? `${loc(lang, p.subject, p.subject_hi)}${p.subject_code ? ` (${p.subject_code})` : ""} का यह पेपर ${p.language} में है${p.file_size ? `, ${fmtSize(p.file_size)} की PDF` : ""}${p.memory_based ? `, जिसे छात्रों ने परीक्षा के बाद याद से लिखा` : ""}। Rewind पर ${fullAndShort(p)} ${loc(lang, p.program, p.program_hi)} ${loc(lang, p.subject, p.subject_hi)} के ${nSubject} पेपर हैं (${span})।`
           : `This ${p.subject}${p.subject_code ? ` (${p.subject_code})` : ""} paper is in ${p.language}${p.file_size ? `, a ${fmtSize(p.file_size)} PDF` : ""}${p.memory_based ? `, written from memory by students after the exam` : ""}. Rewind has ${nSubject} ${fullAndShort(p)} ${p.program} ${p.subject} paper${nSubject > 1 ? "s" : ""} (${span})${others.length ? `, and papers for other ${p.program} subjects from ${p.year}` : ""}.`}</p>
         {qtext && <details><summary>{hi ? `इस पेपर के सवाल (${qtext.length})` : `Questions in this paper (${qtext.length})`}</summary>
+          {aiText && <p>{hi ? "इन्हें कंप्यूटर ने PDF से पढ़ा है, इसलिए कुछ शब्द ग़लत हो सकते हैं। सही शब्द PDF में देखें।" : "A computer read these from the PDF, so a few words may be wrong. Check the PDF for the exact words."}</p>}
           <ol>{qtext.map((q, i) => <li key={i}><b>{q.n ? `Q${q.n.replace(/^Q\.?\s*/i, "")}. ` : ""}</b>{q.text}</li>)}</ol></details>}
       </section>
       {more.length > 0 && <section className="rw-group"><div className="rw-row-head"><h2>{hi ? `${loc(lang, p.subject, p.subject_hi)} के और पेपर` : `More ${p.subject} papers`}</h2>

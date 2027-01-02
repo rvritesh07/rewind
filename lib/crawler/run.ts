@@ -237,11 +237,13 @@ export async function runCrawl(sb: Db, opts: RunOptions = {}): Promise<RunSummar
 
 // Papers waiting in the Inbox are sorted again with the latest rules (a new "UX → B.Ed" rule, a new course or subject).
 // Uses the text already read from each paper — no download, no AI. Runs after every crawl and from the admin "Re-check" button.
-export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: number; log?: (s: string) => void } = {}) {
+export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: number; approve?: boolean; log?: (s: string) => void } = {}) {
   const log = opts.log || (() => {}); const out = { checked: 0, published: 0, still: 0 };
   // retyped papers (content) and official PDFs kept for review (file_path)
   let q = sb.from("crawl_items").select("id,source_id,url,entry,link_text,row_text,heading,reason,content,file_path,file_size").eq("status", "review").not("source_id", "is", null).or("content.not.is.null,file_path.not.is.null").order("updated_at").limit(opts.limit ?? 150);
   if (opts.sourceId) q = q.eq("source_id", opts.sourceId);
+  // an admin said yes to everything that only waits for that yes: those papers alone, as if the source published by itself
+  const WAITING = "Waiting for approval"; if (opts.approve) q = q.eq("reason", WAITING);
   const { data: items, error } = await q; if (error) throw new Error(error.message);
   if (!items?.length) return out;
   const srcIds = [...new Set(items.map((i) => i.source_id as string))];
@@ -258,7 +260,7 @@ export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: n
       const now = new Date().toISOString();
       // a file's name says nothing here (header-named sites), and a likely copy needs a person's eye: both stay in the Inbox
       if (!it.file_path || rtu(s) || /looks like a paper already/.test(it.reason || "")) { out.still++; continue; }
-      if (!g.confident || !s.auto_publish) { await sb.from("crawl_items").update({ reason: g.confident ? "Waiting for approval" : g.reason, suggested: g }).eq("id", it.id); out.still++; continue; }
+      if (!g.confident || !(s.auto_publish || opts.approve)) { await sb.from("crawl_items").update({ reason: g.confident ? WAITING : g.reason, suggested: g }).eq("id", it.id); out.still++; continue; }
       let subject_id = g.subject_id;
       if (!subject_id && g.subject_name && s.auto_create_subjects) {
         const { data: made, error: e } = await sb.from("subjects").upsert({ program_id: g.program_id, name: g.subject_name }, { onConflict: "program_id,name" }).select("id,program_id,name,code").single();
@@ -268,6 +270,7 @@ export async function recheckReview(sb: Db, opts: { sourceId?: string; limit?: n
       const { data: paper, error: pe } = await sb.from("papers").insert({ subject_id, year: g.year, variant: g.variant, language: g.language || s.default_language, file_path: it.file_path, file_size: it.file_size, source_url: it.url, source_id: s.id, published: true }).select("id").single();
       if (pe) {
         if (pe.code === "23505") { await deletePaperFiles(sb, [it.file_path]); await sb.from("crawl_items").update({ status: "skipped", reason: "Already on the site", file_path: null, suggested: g, updated_at: now }).eq("id", it.id); out.still++; continue; }
+        if (opts.approve) await sb.from("crawl_items").update({ reason: `Couldn't publish: ${pe.message}`.slice(0, 300) }).eq("id", it.id); // not picked again and again
         out.still++; continue;
       }
       await sb.from("crawl_items").update({ status: "published", reason: null, paper_id: paper.id, suggested: { ...g, subject_id }, updated_at: now }).eq("id", it.id);

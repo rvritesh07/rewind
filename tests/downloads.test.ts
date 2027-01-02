@@ -15,9 +15,9 @@ globalThis.fetch = (async (_u: string | URL, init?: RequestInit) => {
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const token = async (n: number) => (await (await import("../lib/auth")).sign({ id: id(n), email: `s${n}@x.in`, email_confirmed_at: "2026", full_name: null, avatar_url: null, password_hash: null })).token;
-const ask = async (paper: number, tok?: string, cookie = "") => {
+const ask = async (paper: number, tok?: string, cookie = "", ad?: boolean) => {
   const { POST } = await import("../app/api/pass/route");
-  const r = await POST(new Request("http://x/api/pass", { method: "POST", headers: { cookie, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: JSON.stringify({ kind: "dl", paper: id(paper) }) }));
+  const r = await POST(new Request("http://x/api/pass", { method: "POST", headers: { cookie, ...(tok ? { authorization: `Bearer ${tok}` } : {}) }, body: JSON.stringify({ kind: "dl", paper: id(paper), ad }) }));
   return { status: r.status, ...(await r.json()) as { ok?: boolean; t?: string } };
 };
 
@@ -26,6 +26,7 @@ test("the count follows the account across browsers, and two accounts on one bro
   const { FREE } = await import("../lib/passRule");
   for (let i = 1; i <= FREE.dl; i++) assert.equal((await ask(i, a, `rw_v=browser-${i}-aaaaaaaaaaaaaaa`)).ok, true); // a fresh browser each time
   const over = await ask(50, a); assert.equal(over.ok, false); assert.equal(over.t, undefined);
+  assert.equal((await ask(50, a, "", true)).ok, false); // "I watched an ad", while there are none
   assert.equal((await ask(1, a)).ok, true); // already theirs
   assert.equal((await ask(50, b)).ok, true);
 });

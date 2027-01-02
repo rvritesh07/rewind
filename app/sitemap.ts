@@ -11,6 +11,8 @@ export const dynamic = "force-dynamic";
 // Next writes these URLs into the XML as they are, so "&" between filters has to be escaped here.
 // lists at their readable addresses (/pyq/skmu/bca)
 const P = (facets: Facet[]) => listPaths(facets);
+// when every paper's page last changed for Google (its questions became text on the page): it reads a page again only for a newer date
+const PAGES_CHANGED = "2027-01-02T00:00:00Z";
 // shortcut: one file, which Google reads up to 50,000 addresses of; split it (generateSitemaps) before ~45,000 papers
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // every paper with the date it was added (so search engines see what's new); kept an hour, ~one read per paper an hour
@@ -34,6 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/leaderboard`, changeFrequency: "daily", priority: 0.5 },
     ...["about", "faq", "contact", "upload", "request", "plus", "privacy", "terms", "refunds", "shipping", "removal"].map((p) => ({ url: `${SITE.url}/${p}`, changeFrequency: "monthly" as const, priority: 0.3 })),
     ...[...lists].map((q) => ({ url: `${SITE.url}${q}`, changeFrequency: "weekly" as const, priority: q.split("/").length > 4 ? 0.6 : 0.8 })),
-    ...ids.map((p) => ({ url: `${SITE.url}/paper/${p.id}`, ...(p.created_at ? { lastModified: p.created_at.replace(" ", "T").replace(/(T[\d:]+)$/, "$1Z") } : {}), priority: 0.7 })),
+    ...ids.map((p) => ({ url: `${SITE.url}/paper/${p.id}`, ...(p.created_at ? { lastModified: p.created_at > PAGES_CHANGED ? p.created_at.replace(" ", "T").replace(/(T[\d:]+)$/, "$1Z") : PAGES_CHANGED } : {}), priority: 0.7 })),
   ];
 }

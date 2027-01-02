@@ -45,16 +45,20 @@ export function lsh(items: { id: string; sig: Uint32Array }[]): [string, string]
   return [...out].map((k) => k.split("|") as [string, string]);
 }
 
-export type Side = { id: string; body_id: string; year: number; variant: string; language: string; pieces: number };
+export type Side = { id: string; body_id: string; subject_id?: string; year: number; variant: string; language: string; pieces: number };
 /** What to do with two papers whose wording overlaps by `score`:
  *  "same" — one paper twice: merge on its own (same university/board, year, set and language, and nearly all the
  *           wording the same);
- *  "check" — probably the same, an admin decides (a different year or set, or a little less alike);
- *  null — different papers. Sets (A/B/C) and years repeat questions, so those are never merged on their own. */
+ *  "check" — probably the same, an admin decides (nearly the same wording under another year, course or name; or the
+ *           same subject and exam, a little less alike);
+ *  null — different papers. Two sets (30/1/1 and 30/1/2) share most questions on purpose, and two subjects of one exam
+ *         share a page of instructions: of 1,103 pairs waiting in January 2027, 982 were only that. */
 export function verdict(a: Side, b: Side, score: number): "same" | "check" | null {
   if (Math.min(a.pieces, b.pieces) < 40 || a.language !== b.language) return null;
+  const set = (v: string) => /\bset\s*([^·,]+)/i.exec(v)?.[1].trim().toLowerCase(), sa = set(a.variant), sb = set(b.variant);
+  if (sa && sb && sa !== sb) return null;
   const sameExam = a.body_id === b.body_id && a.year === b.year && a.variant.toLowerCase() === b.variant.toLowerCase();
   if (score >= 0.9 && sameExam) return "same";
-  if (score >= 0.75) return "check";
+  if (score >= 0.9 || (score >= 0.75 && sameExam && a.subject_id === b.subject_id)) return "check";
   return null;
 }

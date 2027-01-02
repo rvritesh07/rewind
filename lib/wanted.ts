@@ -43,7 +43,7 @@ export async function wantedFor(q: string): Promise<number> {
   let n = 0;
   for (const w of await getWanted(80)) {
     const s = (w.subject || "").trim().toLowerCase();
-    if (s.length > 2 && (s === t || s.includes(t) || t.includes(s))) n += w.n;
+    if ((w.body || "").trim().toLowerCase() === t || s.length > 2 && (s === t || s.includes(t) || t.includes(s))) n += w.n; // "ssc": a whole exam we don't have
   }
   return n;
 }

@@ -1,6 +1,5 @@
 import { Bar, Page } from "@/components/Skeleton";
-// shaped like the Plus page: the yellow opening, the two amounts over its edge and the button
+// shaped like the page: what it says, the two lengths and the button
 export default function Loading() {
-  return <Page><Bar h={330} r={26} style={{ marginTop: -16 }} />
-    <div style={{ position: "relative", maxWidth: 608, margin: "-60px auto 0" }}><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}><Bar h={232} r={22} /><Bar h={232} r={22} /></div><Bar h={56} r={16} style={{ marginTop: 20 }} /></div></Page>;
+  return <Page><div style={{ maxWidth: 420, margin: "24px auto 0", display: "grid", gap: 10 }}><Bar h={44} r={12} style={{ marginBottom: 26 }} /><Bar h={64} r={16} /><Bar h={64} r={16} /><Bar h={54} r={27} style={{ marginTop: 10 }} /></div></Page>;
 }

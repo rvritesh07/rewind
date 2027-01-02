@@ -12,6 +12,7 @@
 .fbk-got + .fbk-row > * { flex: 1 1 auto; padding: 0 10px }
 .fbk-row a { height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--ink); color: var(--surface); font-weight: 600; font-size: .92rem; text-decoration: none }
 .fbk-got { display: flex; align-items: center; gap: 12px; margin: -4px 20px 12px -6px } .fbk-got .dd { flex: none; margin: 0 } .fbk-got h3 { margin: 0 } .fbk-got p { margin: 4px 0 0; font-size: .9rem; line-height: 1.4; color: var(--ink-2) }
+.fbk-tell { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 999px; background: #FFD43B; color: #141414; font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer }
 .fbk-right { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .92rem; font-weight: 600 } .fbk-right span { flex: 1 } .fbk-right button { flex: none; width: 48px; height: 40px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 1.1rem; cursor: pointer } .fbk-right button:hover { border-color: var(--ink) }
 .fbk-row.chips button { flex: none; height: auto; min-height: 42px; padding: 8px 15px; font-size: .9rem; line-height: 1.25 }
 .fbk-row.chips button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--surface) }
@@ -23,7 +24,7 @@
 .star { fill: var(--surface-2); stroke: var(--line-2) } .star.on { fill: #FFD43B; stroke: #E0AE00 }
 .fbk-show { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0 0; font-size: .84rem; line-height: 1.45; color: var(--ink-2); cursor: pointer } .fbk-show input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink) }
 .fbk-ends { display: flex; justify-content: space-between; margin: 6px 2px 0; color: var(--ink-3); font-size: .76rem }
-.fbk textarea { display: block; width: 100%; height: 64px; min-height: 48px; margin: 10px 0 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; resize: vertical }
+.fbk textarea { display: block; width: 100%; min-height: 64px; max-height: 30vh; margin: 10px 0 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px }
 .fbk textarea:focus { outline: 0; border-color: var(--ink) }
 .fbk-send { width: 100%; height: 44px; margin: 10px 0 0; border: 0; border-radius: 999px; background: var(--ink); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer }
 .fbk-ask { margin: -4px 0 4px; font-size: .9rem; line-height: 1.5; color: var(--ink-2) }

@@ -1,7 +1,7 @@
 import { Bar } from "@/components/Skeleton";
 
 // The account page's own outline while it loads (app/account/loading.tsx, and components/Account.tsx while it reads the
-// session): the same banner, numbers and columns as the real page, so nothing jumps when it arrives. The picture and
+// session): the same picture, name and groups as the real page, so nothing jumps when it arrives. The picture and
 // initial come from the rw_me cookie the header menu keeps (components/UserMenu.tsx), so they show at once.
 export type Me = { a: string; i: string };
 
@@ -17,17 +17,12 @@ export function parseMe(v?: string): Me | null {
 
 export default function AccountSkeleton({ me }: { me?: Me | null }) {
   return (
-    <main className="wrap rw-page ac-pg" role="status" aria-busy="true" aria-label="Loading">
-      <section className="ac-hero">
-        <div className="ac-top">
-          <span className="ac-av">{me?.a ? <img src={me.a} alt="" referrerPolicy="no-referrer" /> : (me?.i || "").toUpperCase()}</span>
-          <div className="ac-id"><Bar w={170} h={22} r={8} /><Bar w={150} h={14} style={{ marginTop: 10 }} /></div>
-        </div>
-        <div className="rw-stats ac-stats">{[0, 1, 2].map((k) => <div key={k} className="rw-card"><Bar w={36} h={22} /><Bar w="70%" h={12} style={{ marginTop: 8 }} /></div>)}</div>
+    <main className="wrap rw-page me-pg" role="status" aria-busy="true" aria-label="Loading">
+      <section className="me-top">
+        <span className="me-av">{me?.a ? <img src={me.a} alt="" referrerPolicy="no-referrer" /> : (me?.i || "").toUpperCase()}</span>
+        <Bar w={170} h={26} r={8} style={{ marginTop: 14 }} /><Bar w={190} h={15} style={{ marginTop: 10 }} />
       </section>
-      <div className="ac-cols">
-        <div className="ac-main"><div className="ac-card ac-sk" /><div className="ac-card ac-sk" /></div>
-        <div className="ac-aside"><div className="ac-card ac-sk tall" /><div className="ac-card ac-sk tall" /></div>
-      </div>
+      <Bar h={68} r={16} />
+      {[4, 4].map((n, k) => <section key={k}><Bar w={90} h={14} style={{ margin: "0 0 12px 4px" }} /><div className="me-group">{Array.from({ length: n }, (_, r) => <div key={r} className="me-row"><Bar w={120} h={15} /></div>)}</div></section>)}
     </main>);
 }

@@ -21,7 +21,7 @@ export default function WriteUs() {
   return (
     <form onSubmit={send}>
       <label htmlFor="wu" style={{ display: "block", marginBottom: 8 }}>Your message</label>
-      <textarea id="wu" className="input" rows={5} required minLength={5} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)} />
+      <textarea id="wu" className="input" rows={5} style={{ minHeight: 130 }} required minLength={5} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)} />
       {msg && <p role="alert">{msg.t}</p>}
       <div style={{ marginTop: 12 }}><button className="rw-btn ink" disabled={busy}>{busy ? "Sending…" : "Send"}</button></div>
     </form>

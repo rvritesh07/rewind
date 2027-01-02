@@ -337,6 +337,15 @@ export const welcome = (o: { name?: string | null }): Email => ({
   sign: "Ritesh, who built Rewind",
   why: "You're getting this because you created a Rewind account.",
 });
+/** Once, the day after: they made an account but never typed the code (1 in 6 do). No code in it: those last 10 minutes. */
+export const finishSignup = (o: { name?: string | null }): Email => ({
+  kind: "update", art: "door",
+  subject: "Your Rewind account is one step away", preheader: "Sign in and we'll send you a fresh code.",
+  status: "Confirm your email", title: ["One step left.", "Then you're in."],
+  lines: [hey(o.name, "Rewind is nearly ready for you. The code we emailed never got used."), "Sign in with this email and we'll send a new code. Or tap Continue with Google, which needs no code.", "Didn't sign up? Ignore this. We won't write again."],
+  cta: { label: "Finish signing up", url: url("/account?mode=signin") },
+  why: "You're getting this once, because this address was used to sign up on Rewind.",
+});
 export const passwordChanged = (o: { name?: string | null; at: number }): Email => ({
   kind: "essential", art: "stamp",
   subject: "Your Rewind password was changed", preheader: "Was it you? Then there's nothing to do.",
@@ -441,7 +450,7 @@ export const supportReply = (): Email => ({
 const N = "Ritesh Kumar", UP = Date.parse("2027-01-03T13:19:00Z"), PAY = "pay_Rk29XyQ81mNp";
 export const SAMPLES: Record<string, Email> = {
   welcome: welcome({ name: N }),
-  "code-signup": codeEmail({ kind: "signup", code: "482913" }), "code-sign-in": codeEmail({ kind: "magic", code: "482913" }), "code-reset": codeEmail({ kind: "recovery", code: "482913" }), "code-reset-hi": codeEmail({ kind: "recovery", code: "482913", hi: true }), "code-admin": codeEmail({ kind: "admin", code: "482913" }),
+  "finish-signup": finishSignup({ name: N }), "code-signup": codeEmail({ kind: "signup", code: "482913" }), "code-sign-in": codeEmail({ kind: "magic", code: "482913" }), "code-reset": codeEmail({ kind: "recovery", code: "482913" }), "code-reset-hi": codeEmail({ kind: "recovery", code: "482913", hi: true }), "code-admin": codeEmail({ kind: "admin", code: "482913" }),
   "password-changed": passwordChanged({ name: N, at: UP }), "account-paused": accountPaused({ name: N, until: UP }), "account-back": accountBack({ name: N }), "account-deleted": accountDeleted({ name: N }),
   "plus-on": plusOn({ name: N, plan: "Monthly", amount: 29, until: UP, payId: PAY }), "plus-more": plusMore({ name: N, plan: "Exam pass", amount: 79, until: UP, payId: PAY }), "plus-failed": plusFailed({ name: N, plan: "Exam pass", amount: 79 }),
   "plus-ending": plusEnding({ name: N, plan: "Monthly", until: UP }), "plus-last-day": plusLastDay({ name: N, until: UP }), "plus-ended": plusEnded({ name: N }), "plus-back": plusBack({ name: N }), "plus-refund": plusRefund({ name: N, plan: "Monthly", amount: 29, payId: PAY }),

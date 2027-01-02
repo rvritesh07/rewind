@@ -30,7 +30,7 @@
 .em-acts .btn { justify-content: center; min-width: 0; padding: 0 8px; font-size: 14px; white-space: nowrap } .em-acts .btn-primary, .em-acts .em-note { grid-column: 1 / -1 } .em-acts .btn-primary { font-size: 15.5px }
 .em-make { flex: 1; min-height: 0; display: flex; flex-direction: column } .em-make .em-frame { flex: 1 1 48% }
 .em-form { flex: 1 1 52%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 12px; padding: 14px 14px 24px; border-top: 1px solid var(--line) }
-.em-form .field { display: grid; gap: 5px } .em-form .field > label { font: 500 13px var(--f-body); color: var(--ink-2) } .em-form .input { width: 100%; font-size: 16px } .em-form textarea { resize: none }
+.em-form .field { display: grid; gap: 5px } .em-form .field > label { font: 500 13px var(--f-body); color: var(--ink-2) } .em-form .input { width: 100%; font-size: 16px }
 .em-styles { display: flex; min-height: 52px; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 3px 14px } .em-styles::-webkit-scrollbar { display: none }
 .em-styles :is(button, label) { flex: none; height: 44px; display: grid; place-items: center; padding: 0 15px; border: 1px solid var(--line-2); border-radius: 12px; font: 600 13.5px var(--f-body); cursor: pointer }
 .em-styles :is([aria-pressed="true"], .on) { outline: 2.5px solid var(--ink); outline-offset: 1.5px } .em-styles :is(label, button) { background: var(--surface); color: var(--ink) } .em-styles input { position: absolute; opacity: 0; width: 1px; height: 1px } .em-styles label:focus-within { outline: 2.5px solid var(--sun) }

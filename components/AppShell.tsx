@@ -23,6 +23,12 @@ function takeMoved() {
 
 export default function AppShell() {
   useEffect(() => { takeMoved(); }, []);
+  // every text box grows as you type: the stylesheet does it (field-sizing), and this where the browser can't yet
+  useEffect(() => {
+    if (CSS.supports("field-sizing", "content")) return;
+    const grow = (e: Event) => { const t = e.target; if (t instanceof HTMLTextAreaElement) { t.style.height = "auto"; t.style.height = `${t.scrollHeight + t.offsetHeight - t.clientHeight}px`; } };
+    addEventListener("input", grow); return () => removeEventListener("input", grow);
+  }, []);
   useEffect(() => {
     const onPrompt = (e: Event) => { e.preventDefault(); window.__rwInstall = e as Window["__rwInstall"]; window.dispatchEvent(new Event("rw-installable")); };
     window.addEventListener("beforeinstallprompt", onPrompt);

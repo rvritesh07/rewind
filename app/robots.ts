@@ -3,7 +3,7 @@ import { SITE } from "@/lib/site";
 // Everything under /api/ is an action or private. /api/file (a paper's PDF) too: it needs the "are you a person" pass, so a
 // crawler was only ever sent to /verify, which is shut (1,705 "blocked" pages in Search Console, Dec 2026). /api/thumb: a
 // picture that isn't drawn yet is drawn on the spot by the paid container, so a crawler walking 20,000 would wake it all day.
-// /removal?paper=…: the same form once per paper.
+// /removal?paper=…: the old per-paper address of the one form.
 // Search engines may index the site so students can find it, and so may AI *search* bots (ChatGPT search, Perplexity,
 // Claude, DuckDuckGo answers): they quote a page and link back to it. AI *training* crawlers and scrapers may not touch
 // anything (they're also blocked at the server, see middleware.ts). Allowed by choice, so Rewind can show up in their

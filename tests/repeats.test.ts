@@ -2,6 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { comeBack, readable, split, units, vocab, type Unit } from "../lib/repeats";
+import { isInstruction } from "../lib/questions";
+import { onlyQuestions, verdicts } from "../scripts/repeatJudge";
 import type { PaperContent } from "../lib/rebuild/types";
 
 // a small library, so that ordinary words are known and topic words stay rare
@@ -46,4 +48,21 @@ test("parts of 'answer the following' are questions of their own; a bilingual pa
   const c: PaperContent = { v: 1, instructions: [], sections: [{ questions: [{ n: "1", text: "Answer the following questions:", parts: [{ n: "a", text: "What is a cell?" }, { n: "b", text: "What is a gene?" }] }, { n: "2", text: "Define force. 2", alt: { text: "Define energy." } }] }] };
   assert.deepEqual(units(c, 0).map((x) => [x.n, x.text]), [["1 (a)", "What is a cell?"], ["1 (b)", "What is a gene?"], ["2", "Define force."], ["2", "Define energy."]]);
   assert.deepEqual(split("DNA की संरचना क्या है ? What is the structure of DNA ?"), ["DNA की संरचना क्या है ?", "What is the structure of DNA ?"]);
+});
+
+test("a heading printed every year is not a question, however it was scanned", () => {
+  for (const t of ["Section . B there are 5 Long Answer Type Questions. Answer any 4 questtons in approximately 200 to 250 words each, for which 10 marks are prescribed.",
+    "Use of any electronic appliance is strictly prohibited. Short Answer Type Questiona compulsory to answer each question :", "Section . B there are 5 long answer type questions. Answer any 4 questio! , for which 10 marks are prescribed.",
+    "Section - B, there are 5 long answer tyne questions out of which any 3 Question are to be answered.", "Candidates are requiet to give thetr ansWers in their own words as far as practicable.", "Draw neat and clear diagrams wherever necessary.",
+    "खण्ड-ख में कुल 2 दीर्घ उत्तरीय प्रश्न हैं, जिनमें से किसी एक प्रश्न का उत्तर लगभग 200 से 250 शब्दों में देना है, जिसके लिए 10 अंक निर्धारित है ।", "इस परीक्षण पुस्तिका में 120 प्रश्नांश दिए गए हैं ।"]) assert.ok(isInstruction(t), t);
+  for (const t of ["What will you do for the betterment of Chetna Session in school ?", "Which Mughal Emperor prohibited the use of tobacco?", "Dr. Ranganathan prescribed which five fundamental categories?", "Find the length of the wire from the point O to the top of Section B.",
+    "6 cm त्रिज्या वाले एक वृत्त के एक त्रिज्यखण्ड का क्षेत्रफल ज्ञात कीजिए", "फ़ादर बुल्के के व्यक्तित्व को अपने शब्दों में लिखिए।"]) assert.ok(!isInstruction(t), t);
+  const c: PaperContent = { v: 1, instructions: [], sections: [{ questions: [{ n: "1", text: "Describe the classification of immunoglobulins and their properties.Section–B (Short Answer Type Questions) 4×8=32" }] }] };
+  assert.equal(units(c, 0)[0].text, "Describe the classification of immunoglobulins and their properties.");
+});
+
+test("only lines read as questions are shown; one not read yet waits, and a reply that isn't a list of numbers decides nothing", () => {
+  assert.deepEqual(verdicts("2, 3h", 4), [1, 0, 2, 1]); assert.deepEqual(verdicts("none", 2), [1, 1]);
+  for (const bad of ["Here are the bad lines: 2", "9", ""]) assert.equal(verdicts(bad, 4), null, bad);
+  assert.deepEqual(onlyQuestions([{ t: "What is a cell?" }], {}), { again: [], waiting: 1 });
 });

@@ -490,6 +490,22 @@ export function Inbox({ statuses: only, start = "" }: { statuses?: string[]; sta
     await new Promise((r) => setTimeout(r, 1700)); load(); // the page refills from the papers still waiting
     setBulk(null); setMsg({ ok: okN === todo.length, t: `Published ${okN} of ${todo.length}.${okN < todo.length ? " The others show what went wrong on their cards." : ""}` }); loadCounts();
   };
+  // One source at once: everything that was recognised and only waits for a yes (the rest stays for a person)
+  const publishSource = async () => {
+    const waiting = () => db.from("crawl_items").select("id", { count: "exact", head: true }).eq("status", "review").eq("source_id", from).eq("reason", "Waiting for approval");
+    const { count } = await waiting(); if (!count) { setMsg({ ok: true, t: `Nothing from ${scopeName} is only waiting for a yes. The rest need a class, subject or year first.` }); return; }
+    if (!window.confirm(`Publish ${count} paper${count > 1 ? "s" : ""} from ${scopeName}?\n\nOnly the ones already filed under a class, subject and year. Keep this page open until it's done.`)) return;
+    setBulk({ done: 0, of: count }); let n = 0, idle = 0, err = "";
+    try {
+      for (;;) {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch("/api/admin/crawl", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token || ""}` }, body: JSON.stringify({ action: "approve-source", sourceId: from }) });
+        const j = await r.json().catch(() => ({ error: `HTTP ${r.status}` })); if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+        n += j.published; setBulk({ done: n, of: count }); if (!j.checked || (!j.published && ++idle > 2)) break; // nothing left, or the ones left can't be published
+      }
+    } catch (e) { err = (e as Error).message; }
+    setBulk(null); setMsg({ ok: !err, t: `Published ${n} of ${count}.${err ? ` Stopped: ${err}. Press it again to carry on.` : n < count ? " The others are already on the site, or show why on their cards." : ""}` }); setPage(0); load(); loadCounts();
+  };
   const bodyName = (it: Item, d?: Draft) => { const b = bodies.find((x) => x.id === d?.body_id); return b ? b.short_name || b.name : it.suggested.new_body?.short_name || it.suggested.new_body?.name || src(it.source_id)?.name || "Board"; };
   const [rechecking, setRechecking] = useState(false);
   const recheck = async () => {
@@ -522,6 +538,7 @@ export function Inbox({ statuses: only, start = "" }: { statuses?: string[]; sta
             <option value="">From every source</option><option value="__upload">Uploads by students &amp; admins</option>
             {sources.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>}
           {status === "review" && !start && <button className="btn btn-sm" disabled={rechecking} onClick={recheck} title="Sort these papers again with the latest rules — no download, no AI">{rechecking ? "Re-checking…" : "↻ Re-check with rules"}</button>}
+          {status === "review" && from && from !== "__upload" && <button className="btn btn-sm" disabled={!!bulk} onClick={publishSource} title="Publishes every paper of this source that was recognised and only waits for approval">{bulk ? `Publishing ${bulk.done} of ${bulk.of}…` : "Publish this whole source"}</button>}
           {status === "review" && ready > 1 && <button className="btn btn-sm btn-primary" disabled={!!bulk} onClick={approveAll} title="Publishes every paper on this page whose fields are all filled in">{bulk ? `Publishing ${bulk.done} of ${bulk.of}…` : `Publish all ${ready} ready`}</button>}
         </div>
       </div>

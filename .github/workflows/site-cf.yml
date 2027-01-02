@@ -42,10 +42,17 @@ jobs:
         id: heavy
         continue-on-error: true # the site itself still goes out; the last step then fails the run, so it is noticed
         run: set -o pipefail; npx wrangler deploy -c workers/heavy/wrangler.jsonc 2>&1 | grep -v "^#" | tail -25 | tee -a /tmp/site.log
+      # each version's styles and scripts (4 days of them): a page opened before this deploy still asks for its own files,
+      # and without them it lost its whole design. Free: kept in GitHub's cache, and Cloudflare only uploads what's new
+      - uses: actions/cache@v4
+        with: { path: /tmp/old-static, key: "old-static-${{ github.run_id }}", restore-keys: old-static- }
       - name: Build and publish (the log is kept for the report below)
         run: |
           set -o pipefail
           for i in 1 2 3; do NODE_OPTIONS=--max-old-space-size=6144 npx opennextjs-cloudflare build 2>&1 | tail -40 | tee -a /tmp/site.log && break; echo "build failed (try $i, Google Fonts often times out)" | tee -a /tmp/site.log; sleep 20; done
+          node scripts/old-browsers.mjs .open-next/assets/_next/static 2>&1 | tee -a /tmp/site.log
+          N=.open-next/assets/_next/static; mkdir -p /tmp/old-static; cp -r $N/. /tmp/old-static/; find /tmp/old-static -type f -mtime +4 -delete
+          cp -r /tmp/old-static/. $N/; echo "styles and scripts kept: $(find $N -type f | wc -l)" | tee -a /tmp/site.log
           (npx wrangler r2 bucket create rewind-site-cache 2>&1 || echo "bucket already there") | tail -5 | tee -a /tmp/site.log
           CI=true npx opennextjs-cloudflare deploy 2>&1 | grep -v "│\|╵\|duplicate-case\|equals-negative-zero\|earlier case\|Floating-point" | tail -120 | tee -a /tmp/site.log; echo "deploy exit: ${PIPESTATUS[0]}" | tee -a /tmp/site.log
       - name: Give the site the service key (the site keeps it between deploys)

@@ -7,15 +7,13 @@
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/authClient";
 import { savePlus, usePlus } from "@/lib/plusClient";
-import Scene from "@/components/Scene";
 import { track } from "@/lib/track";
 import { PLANS, PLUS_ON, type PlanId } from "@/lib/site";
+import { ADS_ON, FREE } from "@/lib/passRule";
 
 type Rzp = { open: () => void; close: () => void; on: (e: string, f: (r: { error?: { description?: string } }) => void) => void };
 declare global { interface Window { Razorpay?: new (o: Record<string, unknown>) => Rzp } }
 
-// what each amount is, in chai
-const CHAI = { month: ["cup", "A chai for the server"], exam: ["kettle", "Chai till exams end"] } as const;
 const day = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 const LATE = "We couldn't confirm the payment yet. If money was taken, Plus switches on within a few minutes.";
 let script: Promise<void> | null = null;
@@ -26,6 +24,15 @@ const loadCheckout = () => (script ??= new Promise<void>((ok, bad) => {
 async function signedIn() { const s = (await auth.getSession()).data.session; return s ? { token: s.access_token, email: s.user.email, uid: s.user.id } : null; }
 
 const Check = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Yes = <span role="img" aria-label="Yes">{Check}</span>, No = <span role="img" aria-label="No">–</span>;
+// what's the same for everyone comes first. "No ads" only once there are ads (lib/passRule ADS_ON)
+const ROWS: [string, React.ReactNode, React.ReactNode][] = [
+  ["Read every paper", Yes, Yes],
+  ["Downloads", `${FREE.dl} a day`, "Unlimited"],
+  ["Papers with Revi", `${FREE.revi} a day`, "Unlimited"],
+  ...(ADS_ON ? [["No ads", No, Yes] as [string, React.ReactNode, React.ReactNode]] : []),
+  ["Ring on your photo", No, Yes],
+];
 
 export default function PlusPlans() {
   const plus = usePlus(true); // fresh on this page
@@ -100,31 +107,25 @@ export default function PlusPlans() {
   useEffect(() => { track("plus"); if (new URLSearchParams(location.search).get("plan") === "month") setPick("month"); }, []);
   const sel = plans.find((p) => p.id === pick) || plans[0];
   const mine = plus?.plan === sel.id;
+  const save = PLANS[0].price * 3 - PLANS[1].price;
   return (
     <div className="px-buy">
-      {plus && (
-        <div className="px-status" role="status">
-          <Scene d="thanks" size={92} />
-          <div><b>Thank you for keeping Rewind free</b><small>{plus.plan === "exam" ? "Exam pass" : "Monthly"} · until {day(plus.until)}</small></div>
-        </div>
-      )}
-      <div className={`plans n${plans.length}`} role="radiogroup" aria-label="Choose a plan">{plans.map((p) => {
-        const on = p.id === sel.id, have = plus?.plan === p.id;
-        return (
-          <button key={p.id} type="button" role="radio" aria-checked={on} className={`plan${on ? " on" : ""}${have ? " mine" : ""}`} onClick={() => setPick(p.id)}>
-            <span className="plan-tick" aria-hidden="true">{on && Check}</span>
-            <Scene d={CHAI[p.id][0]} size={104} />
-            <b className="plan-name">{p.name}{have ? <span className="plan-tag on">Yours</span> : p.best && <span className="plan-tag">Exam season</span>}</b>
-            <span className="plan-price"><strong>₹{p.price}</strong><span>{p.per}</span></span>
-            <small className="plan-chai">{CHAI[p.id][1]}</small>
-          </button>);
-      })}</div>
+      <header className="px-say">
+        {plus ? <><h1>Thank you</h1><p>You have Rewind Plus until <span className="nw">{day(plus.until)}</span>.</p></>
+          : <><h1>Keep Rewind free</h1><p>A student built it alone.<br />Your support pays for the servers.</p></>}
+      </header>
+      {plans.length > 1 && <div className="plans" role="radiogroup" aria-label="Choose how long">{plans.map((p) => (
+        <button key={p.id} type="button" role="radio" aria-checked={p.id === sel.id} className="plan" onClick={() => setPick(p.id)}>
+          <i aria-hidden="true" /><b>{p.id === "exam" ? "3 months" : "1 month"}</b><small>{plus?.plan === p.id ? "Yours now" : p.id === "exam" && !plus ? `Save ₹${save}` : ""}</small><strong>₹{p.price}</strong>
+        </button>))}</div>}
       {mine
-        ? <button type="button" className="plan-go cur" aria-disabled="true" onClick={() => setMsg(`Your ${sel.name} plan is already active until ${day(plus!.until)}.`)}>{Check}Current plan</button>
+        ? <button type="button" className="plan-go cur" aria-disabled="true" onClick={() => setMsg(`Your ${sel.name} plan is already active until ${day(plus!.until)}.`)}>Current plan</button>
         : <button type="button" className="plan-go" disabled={!open || !!busy} aria-busy={busy === sel.id} onClick={() => buy(sel.id)}>
-            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Upgrade to ${sel.name} · ₹${sel.price}` : `Support with ₹${sel.price}`}
+            {!open ? "Coming soon" : busy === sel.id ? "Opening…" : plus ? `Add 3 months for ₹${sel.price}` : `Support with ₹${sel.price}`}
           </button>}
-      <p className="plan-note">{plus && !mine ? "Adds 3 months after your current plan." : sel.note} UPI, card or netbanking.</p>
+      <p className="plan-note">{plus && !mine ? "Starts when your current plan ends." : "One payment. Never renews."}</p>
+      <table className="px-table"><thead><tr><th><span className="sr">What you get</span></th><th scope="col">Free</th><th scope="col">Plus</th></tr></thead>
+        <tbody>{ROWS.map(([t, free, paid]) => <tr key={t}><th scope="row">{t}</th><td>{free}</td><td>{paid}</td></tr>)}</tbody></table>
       {msg && <p className="px-msg" role="alert">{msg}</p>}
       {check && <div className="px-check" role="dialog" aria-modal="true" aria-labelledby="pxc-h" onKeyDown={(e) => { if (e.key === "Escape" && check.state === "failed") setCheck(null); }}>
         <div className="px-check-card">

@@ -23,7 +23,10 @@ test("only the same exam merges on its own; other years and sets go to an admin"
   assert.equal(verdict(side("a"), side("b"), 0.95), "same");
   assert.equal(verdict(side("a"), side("b", { year: 2020 }), 0.95), "check");
   assert.equal(verdict(side("a"), side("b", { variant: "Set B" }), 0.95), "check");
-  assert.equal(verdict(side("a"), side("b"), 0.8), "check");
+  assert.equal(verdict(side("a", { subject_id: "s" }), side("b", { subject_id: "s" }), 0.8), "check");
+  assert.equal(verdict(side("a", { subject_id: "s" }), side("b", { subject_id: "t" }), 0.8), null); // another subject, the same instructions
+  assert.equal(verdict(side("a", { variant: "Main exam · Set 30/1/1" }), side("b", { variant: "Main exam · Set 30/1/2" }), 0.97), null); // two sets
+  assert.equal(verdict(side("a"), side("b", { year: 2020 }), 0.8), null);
   assert.equal(verdict(side("a"), side("b"), 0.5), null);
   assert.equal(verdict(side("a"), side("b", { language: "Hindi" }), 0.99), null);
   assert.equal(verdict(side("a", { pieces: 10 }), side("b"), 0.99), null);

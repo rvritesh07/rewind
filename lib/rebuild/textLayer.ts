@@ -4,8 +4,11 @@
 //              listed as text below it (content.show = "original");
 //   "text"   — readable but no clean questions: kept only as the paper's text (question search, duplicate check);
 //   null     — a scan (no text inside) or unreadable text (an old Hindi font's codes, broken encodings): left for OCR.
+import { flatten } from "../questions";
+import { looseQuestions } from "./loose";
 import { mdLines } from "./markdown";
 import { parsePaper } from "./parse";
+import { thirdPartyMarks } from "./thirdParty";
 import type { PaperContent } from "./types";
 
 const ODD = /[~{}¥§¤|\\^`¡¿•■□�€]/g;
@@ -24,9 +27,10 @@ export function cleanQuestion(n: string, text: string) {
   const word = (w: string) => /^[("'‘“]?(\p{Script=Latin}[\p{Script=Latin}'’-]*|[\u0900-\u0963\u0966-\u097F]+|\d+[.)]?)[.,;:?!)'’”]*$/u.test(w) && !/\d\p{L}|\p{L}\d/u.test(w);
   return t.filter(word).length / t.length >= 0.85;
 }
+/** Cloudflare's "Page N" headings → page breaks; its wrapper headings aren't the paper's text. */
+export const pageMarks = (md: string) => md.split("\n").map((l) => { const pg = l.match(/^#{1,6}\s*Page\s+(\d+)\s*$/i); return pg ? `{${Number(pg[1]) - 1}}${"-".repeat(48)}` : /^#{1,6}\s*(Contents|Metadata)\s*$/i.test(l) || /^#\s+\S+\.pdf\s*$/i.test(l) ? "" : l; }).join("\n");
 export function judgeTextLayer(md: string): { use: "retype" | "below" | "text" | null; c: PaperContent | null } {
-  // Cloudflare's "Page N" headings → page breaks; its wrapper headings aren't the paper's text
-  const m = md.split("\n").map((l) => { const pg = l.match(/^#{1,6}\s*Page\s+(\d+)\s*$/i); return pg ? `{${Number(pg[1]) - 1}}${"-".repeat(48)}` : /^#{1,6}\s*(Contents|Metadata)\s*$/i.test(l) || /^#\s+\S+\.pdf\s*$/i.test(l) ? "" : l; }).join("\n");
+  const m = pageMarks(md);
   const body = m.replace(/\{\d+\}-{10,}/g, "");
   if (!readable(body)) return { use: null, c: null };
   const { lines, pages } = mdLines(m); const c = parsePaper(lines, pages); c.by = "rules"; c.reader = "cloudflare";
@@ -40,4 +44,16 @@ export function judgeTextLayer(md: string): { use: "retype" | "below" | "text" |
     c.sections = [{ questions: kept }]; c.show = "original"; return { use: "below", c };
   }
   return { use: "text", c };
+}
+/** A read paper's text → its questions: the rules reader, or the looser cut (./loose) when that finds next to nothing. */
+export function readText(md: string): PaperContent {
+  const { lines, pages } = mdLines(pageMarks(md)); const c = parsePaper(lines, pages);
+  if (c.quality!.questions < 5 || c.quality!.score < 40) { const s = looseQuestions(lines); if (flatten({ ...c, sections: s }).length > flatten(c).length) c.sections = s; }
+  return c;
+}
+/** The questions that read cleanly, for the paper's page; none when fewer than three do, or for another site's line. */
+export function textQuestions(md: string): { n: string; text: string }[] {
+  const qs = flatten(readText(md)).map((q) => ({ n: q.n, text: q.text.replace(/\s*:{3,}.*$/, "").replace(/(?<=[.?!])[\s\d,+()[\]]+$/, "") }))
+    .filter((q) => cleanQuestion(q.n.replace(/\s*\(.*$/, ""), q.text) && !/\broll no|carry equal marks|same medium/i.test(q.text) && !thirdPartyMarks(q.text).length);
+  return qs.length >= 3 ? qs : [];
 }

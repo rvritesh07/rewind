@@ -500,10 +500,13 @@ html[data-ui="sky"] .pc-act .sv-btn[aria-pressed="true"] { background: var(--sun
 .pc-more b { color: var(--ink); font-size: 15px }
 .pc-more:hover { border-color: var(--ink) }
 .rw-pager { display: flex; justify-content: center; gap: 10px; margin-top: 32px }
-.rw-empty { padding: 56px 24px; text-align: center; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--surface); margin-bottom: 32px }
+/* an empty list or page fits one phone screen, its buttons above the tab bar: the drawing takes the height the words leave */
+:is(.rw-empty, .rw-blank) .dd { width: clamp(88px, calc(100svh - 540px), 160px); height: clamp(88px, calc(100svh - 540px), 160px); margin-bottom: 4px }
+.rw-empty { padding: 24px 20px; text-align: center; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--surface); margin-bottom: 32px }
 html[data-ui="sky"] .rw-empty h2 { margin: 0; font: 600 22px var(--f-body); letter-spacing: -.02em; color: var(--ink) }
-.rw-empty p { margin: 8px auto 20px; max-width: 30em; color: var(--ink-2) }
-.rw-asked { margin: -8px auto 20px; font-weight: 600; color: var(--ink) } /* under "nothing found": you are not the first to ask */
+.rw-empty p { margin: 6px auto 16px; max-width: 30em; color: var(--ink-2); text-wrap: balance }
+.rw-empty-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px } .rw-empty-acts .rw-btn { padding-inline: 16px }
+.rw-list > .rq-form { margin: 0 auto 32px; max-width: 640px; padding: 20px }
 .rw-others { margin-top: 56px }
 .rw-list-req { margin-top: 40px }
 .rw-list .note { margin-bottom: 16px }
@@ -645,7 +648,6 @@ html[data-theme="dark"] .rw-sw[aria-checked="true"] { background: #FFD43B }
 .rw-dr-foot a { color: inherit; text-decoration: none }
 .rw-dr-foot a:hover { color: var(--ink) }
 .rw-dr-foot p { margin-top: 10px; font-size: 12px; line-height: 1.5 }
-.ac-prefs .rw-pref { min-height: 36px }
 @media (max-width: 860px) { .rw-dr-cats { display: grid } }
 @media (max-width: 640px) {
   .rw-dr { top: 0; right: 0; bottom: 0; width: min(400px, 100%); border-radius: 0; padding-top: calc(16px + env(safe-area-inset-top, 0px)); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) }
@@ -690,7 +692,7 @@ html[data-ui="sky"] .rw-page { padding-top: 40px; padding-bottom: 64px }
 .rw-lb-list .nm b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink) }
 .rw-lb-list .nm small { display: block; font-size: 13px; color: var(--ink-3) }
 .rw-lb-list .pts { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
-.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 34px 20px; text-align: center }
+.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 24px 20px; text-align: center }
 .rw-blank b { font-size: 17px; color: var(--ink) }
 .rw-blank span { font-size: 15px; color: var(--ink-2) }
 .rw-blank .rw-btn { margin-top: 10px }
@@ -704,6 +706,7 @@ html[data-ui="sky"] .rw-aside .lb-me { margin: 0; padding: 20px; border: 1px sol
 @media (max-width: 720px) {
   html[data-ui="sky"] .rw-page { padding-top: 16px; padding-bottom: 48px }
   .rw-ph { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 24px }
+  .rw-ph.sv-ph { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px } .sv-ph > div { display: contents } .sv-ph p { grid-area: 2 / 1 / auto / -1; margin: 0 }
   .rw-ph h1 { font-size: 27px } /* the same size .rw-head h1 already uses on a phone */
   .rw-ph p { font-size: 16px }
   .rw-stats, .rw-badges { grid-template-columns: 1fr 1fr; gap: 10px }
@@ -781,72 +784,33 @@ html[data-ui="sky"] .info .gd-list b { font-size: 17px; font-weight: 600; line-h
 html[data-ui="sky"] .info .gd-list small { font-size: 14.5px; line-height: 1.5; color: var(--ink-2) }
 html[data-ui="sky"] .info .gd-list i { position: absolute; top: 20px; right: 20px; font-style: normal; color: var(--ink-3) }
 
-/* ---- your account (components/Account.tsx): page head, then the profile and its lists beside settings and links ---- */
-.ac-pg { max-width: 1120px }
-.ac-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start } /* minmax(0,…): one-line text inside must not widen the page on phones */
-@media (min-width: 960px) { .ac-cols { grid-template-columns: minmax(0, 1fr) 340px } }
-.ac-main, .ac-aside { display: grid; gap: 16px; align-content: start; min-width: 0 }
-html[data-ui="sky"] .ac-pg .ac-card { border-radius: 16px; box-shadow: none; background: var(--surface); border: 1px solid var(--line) }
-.ac-pg .ac-me2 { padding: 22px }
-.ac-pg .ac-me2 .ac-av { width: 64px; height: 64px; background: #FFD43B; color: #16181D; box-shadow: none; font: 600 26px var(--f-body) }
-.ac-pg .ac-id h1 { font: 600 22px/1.2 var(--f-body); letter-spacing: -.02em }
-.ac-pg .ac-pen:hover, .ac-pg .ac-empty a { color: var(--ink) }
-.ac-pg .ac-edit input { border: 1px solid var(--ink-3); border-radius: 12px }
-.ac-stats { grid-template-columns: repeat(3, 1fr) }
-.ac-pg .ac-fold > summary { padding: 18px 22px }
-.ac-pg .ac-fold > summary h2, .ac-set h2 { font: 600 17px var(--f-body); letter-spacing: -.01em; color: var(--ink) }
-.ac-pg .ac-fold > :not(summary) { margin: 0 22px 18px }
-.ac-set { padding: 20px 22px } .ac-set h2 { margin: 0 0 12px }
-.ac-pg .ac-links { padding: 4px 22px }
-html[data-ui="sky"] .ac-stats a, html[data-ui="sky"] .ac-stats a * { text-decoration: none }
-.ac-out2 { width: 100% }
-.ac-pg .ac-st.on { background: color-mix(in srgb, #FFD43B 45%, transparent); color: #3A3115 }
-html[data-theme="dark"] .ac-pg .ac-st.on { color: #FFD43B; background: color-mix(in srgb, #FFD43B 16%, transparent) }
-@media (max-width: 640px) { .ac-stats { grid-template-columns: repeat(3, 1fr) } .ac-stats b { font-size: 22px } .ac-stats span { font-size: 12.5px } }
-/* one column: settings and links come before "Delete account", which stays last */
-@media (max-width: 959px) { .ac-cols { gap: 16px } .ac-main, .ac-aside { display: contents } .ac-pg .ac-danger { order: 9 } }
-/* the head: the same quiet white card as everything else on this page. (It was a photograph of the sky, then a block
-   of brand yellow — both shouted on a page that is otherwise cream, white cards and hairlines.) */
-.ac-pg .ac-hero { border-radius: 14px; overflow: hidden; color: var(--ink); background: var(--surface); border: 1px solid var(--line) }
-.ac-pg .ac-top { display: flex; align-items: center; gap: 14px; padding: 16px }
-.ac-pg .ac-hero .ac-av { flex: none; width: 56px; height: 56px; background: var(--brand); color: var(--brand-ink); font: 600 22px var(--f-body); box-shadow: none }
-.ac-pg .ac-hero .ac-av.plus { padding: 3px; border: 2px solid transparent; color: var(--ink); background: linear-gradient(var(--surface), var(--surface)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box }
-.ac-pg .ac-hero .ac-av.plus img { border-radius: 999px }
-.ac-pg .ac-hero .ac-id { flex: 1; min-width: 0 }
-.ac-pg .ac-hero h1 { display: flex; align-items: center; gap: 2px; margin: 0; font: 600 20px/1.25 var(--f-body); letter-spacing: -.015em; color: var(--ink) }
-.ac-pg .ac-hero .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ac-pg .ac-hero .ac-pen { flex: none; color: var(--ink-3) }
-.ac-pg .ac-hero .ac-pen:hover { background: var(--surface-2); color: var(--ink) }
-.ac-pg .ac-hero .ac-mail { margin: 3px 0 0; font-size: 14px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ac-since { margin: 10px 0 0; font-size: 13px; color: var(--ink-3) }
-
-.ac-pg .ac-hero .ac-edit { max-width: 460px }
-.ac-pg .ac-hero .ac-edit input { border-color: var(--ink-3); background: var(--surface); color: var(--ink) }
-/* the numbers ride on the card's lower edge, split by the same hairline */
-.ac-pg .ac-stats { gap: 0; border-top: 1px solid var(--line) }
-.ac-pg .ac-stats > * { padding: 14px 16px; border: 0; border-radius: 0; background: none }
-.ac-pg .ac-stats > * + * { border-left: 1px solid var(--line) }
-.ac-pg .ac-stats :is(a, button).rw-card:hover { transform: none; box-shadow: none; background: var(--surface-2) }
-.ac-pg .ac-stats b { font-size: 19px }
-.ac-pg .ac-stats span { margin-top: 2px; font-size: 12.5px }
-
-.ac-pg .ac-msg { margin: 16px 0 0 }
-.ac-pg .ac-cols { margin-top: 24px }
-/* while it loads (components/AccountSkeleton.tsx): the same shapes, so nothing moves when the page arrives */
-.ac-pg .ac-hero .skl { background: var(--surface-2) }
-.ac-pg .ac-sk { min-height: 62px } .ac-pg .ac-sk.tall { min-height: 220px }
-@media (max-width: 640px) {
-  .ac-pg .ac-top { padding: 14px; gap: 12px }
-  .ac-pg .ac-hero .ac-av { width: 48px; height: 48px; font-size: 19px }
-  .ac-pg .ac-hero h1 { font-size: 18px }
-  .ac-pg .ac-stats > * { padding: 12px 10px }
-  .ac-pg .ac-stats b { font-size: 17px }
-  .ac-pg .ac-cols { margin-top: 16px }
-}
+/* ---- your account (components/Account.tsx): the student, then plain rows in four groups, like a phone's settings ---- */
+.me-pg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start } .me-pg > * { width: 100%; max-width: 560px; margin-inline: auto }
+.me-top { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center }
+.me-av { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; overflow: hidden; background: var(--surface-2); color: var(--ink); font: 600 34px var(--f-body) } .me-av img { width: 100%; height: 100%; object-fit: cover }
+.me-av.plus { padding: 4px; border: 2px solid transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) border-box } .me-av.plus img { border-radius: 50% }
+html[data-ui="sky"] .me-top h1 { display: flex; align-items: center; justify-content: center; gap: 2px; max-width: 100%; margin: 14px 0 0; padding-left: 30px; font: 600 26px/1.2 var(--f-body); letter-spacing: -.03em; color: var(--ink) }
+.me-top .ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .me-top .ac-pen { flex: none } .me-top .ac-pen:hover { background: var(--surface-2); color: var(--ink) }
+.me-top p { margin: 4px 0 0; max-width: 100%; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere }
+.me-top .ac-edit { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; margin: 16px 0 8px } .me-top .ac-edit input { flex: 1 1 180px; border: 1px solid var(--ink-3); border-radius: 12px; color: var(--ink) }
+.me-pg .plus-offer { margin-block: 0; padding: 14px 16px; border: 0; border-radius: 16px; background: #FFD43B; color: #16181D } .me-pg .plus-offer-ic { display: none } .me-pg .plus-offer-t b { font-size: 16px } .me-pg .plus-offer-t small { font-size: 14px; color: #5B4A00 } .me-pg .plus-offer-go { color: #16181D }
+html[data-ui="sky"] .me-pg h2 { margin: 0 0 10px 4px; font: 500 14px/1.3 var(--f-body); letter-spacing: 0; color: var(--ink-3) }
+.me-group { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface) }
+.me-row, .me-group .rw-pref { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 54px; padding: 0 16px; border: 0; font: 500 16px var(--f-body); color: var(--ink) } .me-group > :not(:first-child) { border-top: 1px solid var(--line) }
+.me-row { background: none; text-align: left; text-decoration: none; list-style: none; -webkit-tap-highlight-color: transparent } :is(a, button, summary).me-row { cursor: pointer } .me-row::-webkit-details-marker { display: none }
+.me-row em { margin-left: auto; font-style: normal; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums } .me-row svg { flex: none; margin-left: auto; color: var(--ink-3); transition: transform .18s } .me-row em + svg { margin-left: 0 } details[open] > .me-row svg { transform: rotate(90deg) }
+:is(a, button, summary).me-row:active { background: var(--surface-2) } @media (hover: hover) { :is(a, button, summary).me-row:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent) } } .me-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 15px }
+.me-del { color: #B42318 } html[data-theme="dark"] .me-del { color: #FF8A80 }
+/* an open row's list: a long one scrolls in its own place, so the rows below stay near */
+.me-in { max-height: 372px; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 14px; font-size: 15px; color: var(--ink-2) } .me-in > p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5 } .me-in .ac-empty a { color: var(--ink) }
+.me-in .rq-clear { padding: 10px 0 0; border: 0; background: none; font: 500 14px var(--f-body); color: var(--ink-2); cursor: pointer } .me-in .ac-st.on { background: var(--surface-2); color: var(--ink-2) }
+.me-since { margin-top: -12px; text-align: center; font-size: 14px; color: var(--ink-3) } .me-pg .ac-msg { margin-block: 0 }
+@media (max-width: 640px) { .me-pg { gap: 26px } }
 
 /* ---- one message and a way forward: not found, errors, offline, unsubscribe, the bot check ---- */
 html[data-ui="sky"] .rw-state { max-width: 640px; min-height: calc(100svh - 300px); display: grid; align-content: center; justify-items: center; gap: 0; padding-block: 72px 96px; text-align: center }
 html[data-ui="sky"] .rw-state h1 { margin: 0; font: 600 clamp(30px, 4vw, 44px)/1.1 var(--f-body); letter-spacing: -.03em; color: var(--ink) }
+@media (max-width: 760px) { html[data-ui="sky"] .rw-state { min-height: calc(100svh - 158px); padding-block: 20px 28px } } /* centred between the header and the tab bar, all of it in view */
 .rw-state > p, .rw-state .vf-card > p { margin: 14px 0 0; max-width: 34em; font-size: 17px; line-height: 1.55; color: var(--ink-2); text-wrap: balance }
 .rw-state-acts, .rw-state form { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
 html[data-ui="sky"] .rw-state.unsub button { height: 46px; padding: 0 22px; border-radius: 12px; box-shadow: none }
@@ -931,6 +895,9 @@ body:has(#content .si-page, #content .vf) > .footer { display: none }
 .lbx-pod .p1 { grid-column: 2 } .lbx-pod .p2 { grid-column: 1 } .lbx-pod .p3 { grid-column: 3 }
 .lbx-pod .lb-av { width: 60px; height: 60px; margin-bottom: 6px; font-size: 1.2rem }
 .lbx-pod .p1 .lb-av { width: 76px; height: 76px; font-size: 1.45rem; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px #FFD43B }
+/* a student on Plus: the header's ring (globals.css .um-pic.plus) around the picture, in place of first place's gold one */
+.lb-ring { position: relative; flex: none; border-radius: 50% } .lb-ring::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 210deg, #FFD43B, #2F6BEA 35%, #9FD0FF 65%, #FFD43B) }
+.lb-ring .lb-av.lb-av.lb-av { margin: 0; box-shadow: 0 0 0 2.5px var(--surface) } .lb-ring:has(.sm)::before { inset: -4px } .lb-ring .lb-av.sm.sm.sm { box-shadow: 0 0 0 2px var(--surface) } .lbx-pod .lb-ring { margin-bottom: 6px }
 .lbx-crown { margin-bottom: -2px }
 .lbx-pod b { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; max-width: 100%; font-size: 15.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .lbx-pod small { font-size: 13px; color: var(--ink-3) }

@@ -1,5 +1,5 @@
 "use client";
-// The signed-in student's Plus, kept in this browser so the badge needs no request on every page: asked again at most
+// The signed-in student's Plus, kept in this browser so the ring needs no request on every page: asked again at most
 // every hour (or right after a payment), so a refund shows here within the hour. Pages listen with usePlus().
 import { useEffect, useState } from "react";
 import { auth } from "./authClient";

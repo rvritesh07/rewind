@@ -4,14 +4,14 @@
 // Meaning vectors: transformers.js (Node) with the same all-MiniLM-L6-v2 file the site serves (public/models).
 import { createHash } from "node:crypto";
 import { d1All } from "../lib/d1";
-import { flatten, packVectors, unpackVectors, DIM, type Shard } from "../lib/questions";
+import { flatten, packVectors, unpackVectors, DIM, type Again, type Shard } from "../lib/questions";
 import { comeBack, units, vocab, type Unit } from "../lib/repeats";
 import type { PaperContent } from "../lib/rebuild/types";
-import { mdLines } from "../lib/rebuild/markdown";
-import { parsePaper } from "../lib/rebuild/parse";
+import { readText } from "../lib/rebuild/textLayer";
+import { judge, onlyQuestions, type Verdicts } from "./repeatJudge";
 import { presign, sitePost } from "./siteFiles";
 
-const RULES = "4"; // change it when lib/repeats finds repeats differently: every subject is worked out again, its vectors reused
+const RULES = "5"; // change it when lib/repeats finds repeats differently: every subject is worked out again, its vectors reused
 const deadline = Date.now() + Number(process.argv[2] || 20) * 60_000;
 type Row = { id: string; subject_id: string; year: number; variant: string; content: string; rid: number };
 
@@ -34,14 +34,15 @@ async function main() {
     for (const r of page) bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), r]);
     if (page.length < 100) break; after = page[page.length - 1].rid;
   }
-  // papers only read by Marker (paper_text) that aren't shown typed out yet but gave enough questions: searchable too.
+  // papers read (paper_text) but not shown typed out: searchable too, when questions can be told apart in their text.
   // Their questions link to the paper itself (its page shows the PDF, so there's no question to jump to).
   after = 0;
   for (;;) {
     const page = await d1All<{ rid: number; id: string; subject_id: string; year: number; variant: string; text: string }>(`SELECT t.rowid AS rid, p.id, p.subject_id, p.year, p.variant, t.text
-      FROM paper_text t JOIN papers p ON p.id = t.id WHERE t.rowid > ? AND p.published AND p.content IS NULL AND t.score >= 40 AND t.questions >= 5 AND t.text IS NOT NULL ORDER BY t.rowid LIMIT 50`, [after]);
+      FROM paper_text t JOIN papers p ON p.id = t.id WHERE t.rowid > ? AND p.published AND p.content IS NULL AND t.text IS NOT NULL ORDER BY t.rowid LIMIT 50`, [after]);
     for (const r of page) {
-      const { lines, pages } = mdLines(r.text); const c = parsePaper(lines, pages); c.untyped = true;
+      const c = readText(r.text); c.untyped = true;
+      if (flatten(c).length < 2) continue;
       bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), { ...r, content: JSON.stringify(c) }]);
     }
     if (page.length < 50) break; after = page[page.length - 1].rid;
@@ -60,7 +61,9 @@ async function main() {
   const embed = await pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8" });
 
   let built = 0, questions = 0, again = 0, withAgain = 0; const DRY = !!process.env.DRY, show: string[] = [];
-  const one = async ([subject, rs]: [string, Row[]]) => {
+  // what came back in every changed subject first, so the new lines are read together, a few dozen to a question
+  const found = new Map<string, { papers: Shard["papers"]; q: Shard["q"]; back: Again[] }>();
+  for (const [subject, rs] of todo) {
     const papers: Shard["papers"] = []; const q: Shard["q"] = []; const us: Unit[] = [];
     for (const r of rs.sort((a, b) => b.year - a.year)) {
       let c: PaperContent; try { c = JSON.parse(r.content); } catch { continue; }
@@ -68,8 +71,14 @@ async function main() {
       const pi = papers.push([r.id, r.year, r.variant]) - 1; us.push(...units(c, pi));
       for (const x of qs) q.push([pi, c.untyped ? "" : x.anchor, x.n, x.text, x.marks]);
     }
+    found.set(subject, { papers, q, back: q.length && new Set(papers.map((p) => p[1])).size > 1 ? comeBack(us, papers.map((p) => p[1]), words) : [] });
+  }
+  const known = (await readJSON<Verdicts>("r2/qindex/judged.json").catch(() => null)) || {};
+  await judge([...found.values()].flatMap((f) => f.back), known);
+  if (!DRY) await writeJSON("r2/qindex/judged.json", known);
+  const one = async ([subject, rs]: [string, Row[]]) => {
+    const { papers, q, back: all } = found.get(subject)!; const { again: back, waiting } = onlyQuestions(all, known);
     if (q.length) {
-      const back = new Set(papers.map((p) => p[1])).size > 1 ? comeBack(us, papers.map((p) => p[1]), words) : [];
       again += back.length; if (back.length) withAgain++;
       if (DRY) { for (const g of back) show.push(`${subject} | ${[...new Set(g.at.map((a) => papers[a[0]][1]))].sort().join(",")} | ${g.t.slice(0, 220)}${g.h && g.h !== g.t ? ` || ${g.h.slice(0, 160)}` : ""}`); return; }
       // questions already in the old file keep their vector; only new ones go through the model
@@ -83,10 +92,10 @@ async function main() {
       }
       await writeJSON(`r2/qindex/${subject}.json`, { v: 1, subject, built: new Date().toISOString(), papers, q, e: packVectors(vec), rep: [], again: back } satisfies Shard);
       built++; questions += q.length;
-    }
-    manifest[subject] = hash(rs);
+    } else if (manifest[subject] && !DRY) await writeJSON(`r2/qindex/${subject}.json`, { v: 1, subject, built: new Date().toISOString(), papers: [], q: [], e: "", rep: [], again: [] } satisfies Shard); // nothing left that is a question: the old file goes
+    if (!waiting) manifest[subject] = hash(rs); // some lines not read yet: the next run does this subject again
   };
-  const queue = [...todo];
+  const queue = [...todo].sort(([a], [b]) => found.get(b)!.back.length - found.get(a)!.back.length); // the ones with something to show first
   await Promise.all(Array.from({ length: 6 }, async () => { for (let s = queue.shift(); s; s = queue.shift()) { if (Date.now() > deadline) { queue.length = 0; console.log("time's up; the rest next run"); break; } await one(s).catch(() => one(s!)).catch((e) => console.log(`${s![0]}: ${e} (next run)`)); } }));
   console.log(`${again} questions came back in another year, in ${withAgain} subjects`);
   if (DRY) { for (const l of show) console.log(l); return; }

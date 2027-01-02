@@ -448,7 +448,7 @@ export default function AiHelper({ paperId: pagePaper, lang }: { paperId?: strin
   };
   // Revi's chat (no paper open): any study question, streamed from app/api/ai/chat; off-topic gets a polite "studies only"
   type C = { q: string; a: string; live?: boolean; err?: string; file?: string; thumb?: string; copied?: boolean; tag?: string }; // err: shown under the answer (cut short, failed); file: the paper attached when this was asked
-  const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat.at(-1)?.live;
+  const [chat, setChat] = useState<C[]>([]); const chatLive = !!chat[chat.length - 1]?.live;
   // Chats are saved like papers are: the id is made when the first question is asked, so an unused Revi saves nothing.
   const lastQ = useRef<Q | undefined>(undefined); const chatId = useRef(""); const chatCtl = useRef(new AbortController());
   // a paper's answers and the chat about it, one at a time in the same place
