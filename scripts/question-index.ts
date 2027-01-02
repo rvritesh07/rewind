@@ -7,10 +7,7 @@ import { d1All } from "../lib/d1";
 import { flatten, packVectors, unpackVectors, DIM, type Again, type Shard } from "../lib/questions";
 import { comeBack, units, vocab, type Unit } from "../lib/repeats";
 import type { PaperContent } from "../lib/rebuild/types";
-import { mdLines } from "../lib/rebuild/markdown";
-import { looseQuestions } from "../lib/rebuild/loose";
-import { parsePaper } from "../lib/rebuild/parse";
-import { pageMarks } from "../lib/rebuild/textLayer";
+import { readText } from "../lib/rebuild/textLayer";
 import { judge, onlyQuestions, type Verdicts } from "./repeatJudge";
 import { presign, sitePost } from "./siteFiles";
 
@@ -44,9 +41,7 @@ async function main() {
     const page = await d1All<{ rid: number; id: string; subject_id: string; year: number; variant: string; text: string }>(`SELECT t.rowid AS rid, p.id, p.subject_id, p.year, p.variant, t.text
       FROM paper_text t JOIN papers p ON p.id = t.id WHERE t.rowid > ? AND p.published AND p.content IS NULL AND t.text IS NOT NULL ORDER BY t.rowid LIMIT 50`, [after]);
     for (const r of page) {
-      const { lines, pages } = mdLines(pageMarks(r.text)); const c = parsePaper(lines, pages); c.untyped = true;
-      // the rules reader found next to nothing: cut it the looser way (lib/rebuild/loose)
-      if (c.quality!.questions < 5 || c.quality!.score < 40) { const s = looseQuestions(lines); if (flatten({ ...c, sections: s }).length > flatten(c).length) c.sections = s; }
+      const c = readText(r.text); c.untyped = true;
       if (flatten(c).length < 2) continue;
       bySubject.set(r.subject_id, [...(bySubject.get(r.subject_id) || []), { ...r, content: JSON.stringify(c) }]);
     }
