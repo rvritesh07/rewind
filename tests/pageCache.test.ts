@@ -18,6 +18,11 @@ test("signed-in, private, client-navigation and non-GET requests are never cache
     assert.equal(pageKey(r, env), null, r.url);
 });
 
+test("a blocked robot never gets a kept page; search engines and ChatGPT do", () => {
+  for (const ua of ["CCBot/2.0", "Mozilla/5.0 (compatible; Bytespider)"]) assert.equal(pageKey(req("/", { "user-agent": ua }), env), null, ua);
+  for (const ua of ["Mozilla/5.0 (compatible; Googlebot/2.1)", "Mozilla/5.0 (compatible; OAI-SearchBot/1.3)", "Mozilla/5.0 (Linux; Android 14) Chrome/150 Mobile Safari/537.36"]) assert.ok(pageKey(req("/", { "user-agent": ua }), env), ua);
+});
+
 test("papers and lists are kept 30 minutes; searches, not-found pages and the rest 2", () => {
   for (const p of ["/", "/paper/x", "/pyq/jac/class-10", "/papers"]) assert.equal(pageTtl(p, "<html>"), 1800, p);
   for (const p of ["/leaderboard", "/blog/x", "/request", "/paperwork"]) assert.equal(pageTtl(p, "<html>"), 120, p);
