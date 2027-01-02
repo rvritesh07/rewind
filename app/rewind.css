@@ -706,7 +706,7 @@ html[data-ui="sky"] .rw-aside .lb-me { margin: 0; padding: 20px; border: 1px sol
 @media (max-width: 720px) {
   html[data-ui="sky"] .rw-page { padding-top: 16px; padding-bottom: 48px }
   .rw-ph { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 24px }
-  .rw-ph.sv-ph { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px } .sv-ph > div { display: contents } .sv-ph p { grid-area: 2 / 1 / auto / -1; margin: 0 }
+  .rw-ph.sv-ph { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px } .sv-ph > div { display: contents } .sv-ph .rw-btn { padding-inline: 12px } .sv-ph p { grid-area: 2 / 1 / auto / -1; margin: 0 }
   .rw-ph h1 { font-size: 27px } /* the same size .rw-head h1 already uses on a phone */
   .rw-ph p { font-size: 16px }
   .rw-stats, .rw-badges { grid-template-columns: 1fr 1fr; gap: 10px }
