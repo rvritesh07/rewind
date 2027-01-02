@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* for Google: the site's name and logo (its results and knowledge panel use these) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson([
           { "@type": "WebSite", name: SITE.name, alternateName: "Rewind PYQ", url: SITE.url },
-          { "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png`, email: SITE.email },
+          { "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/icons/icon-512.png`, image: `${SITE.url}/opengraph-image`, sameAs: [SITE.instagram], email: SITE.email },
         ]) }} />
       </head>
       <body>

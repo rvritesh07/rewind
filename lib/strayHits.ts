@@ -3,6 +3,8 @@
 const ID = "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", DL = new RegExp(`^/api/download/${ID}$`, "i"), ONE = new RegExp(`^${ID}$`, "i");
 export function strayHit(req: Request): Response | null {
   const u = new URL(req.url); if (req.method !== "GET") return null;
+  // an address copied with the marks around it ("**https://rewindpyq.com/**" in ChatGPT's answers): the page meant
+  const clean = u.pathname.replace(/(?:[*)\]>"'`,.;]|%2A|%22|%3E|%60|%5D)+$/i, ""); if (clean !== u.pathname) return Response.redirect(`${u.origin}${clean || "/"}${u.search}`, 301);
   // the paper rides behind the # now, so the form is one page (old links still fill the email in)
   if (u.pathname === "/removal" && u.search) { const id = ONE.exec(u.searchParams.get("paper") || "")?.[1]; return Response.redirect(`${u.origin}/removal${id ? `#paper=${id}` : ""}`, 301); }
   // a style or script of an older version that is no longer kept: a plain "no", not a whole page saying so

@@ -31,5 +31,7 @@ test("old removal and download links are answered without building a page", asyn
   assert.equal(strayHit(req("/removal?paper=%22%3E<script>"))!.headers.get("location"), "https://rewindpyq.com/removal");
   assert.match(await strayHit(req(`/api/download/${ID}`))!.text(), new RegExp(`/paper/${ID}\\?gate=dl`));
   assert.equal(strayHit(req("/_next/static/css/old.css"))!.status, 404);
+  for (const [from, to] of [["/**", "/"], ["/%2A%2A", "/"], ["/pyq/skmu**", "/pyq/skmu"], ["/pyq/skmu).", "/pyq/skmu"], ["/papers**?q=bca", "/papers?q=bca"]]) assert.equal(strayHit(req(from))!.headers.get("location"), `https://rewindpyq.com${to}`, from);
+  for (const p of ["/", "/papers?q=c**", "/pyq/skmu/b-a"]) assert.equal(strayHit(req(p)), null, p);
   for (const r of [req("/removal"), req(`/api/download/${ID}?t=1.x`), req(`/api/download/${ID}?count=1`), req(`/api/download/${ID}`, { cookie: "a=1; rw_hv=1" }), req(`/paper/${ID}`), req("/api/download/x")]) assert.equal(strayHit(r), null, r.url);
 });
