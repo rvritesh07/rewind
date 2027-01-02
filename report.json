@@ -1,0 +1,1402 @@
+[
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/1 (be018082-341b-400a-ac8c-41b0f803e1ca)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/2/1 (924c90fd-074b-4850-a4b4-2b711432f713)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/2 (0027bdeb-6772-413b-b3fd-e0a306524a65)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/2/2 (a283ae76-0523-4c11-a937-19187eb80fd5)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Computer Networks and Html · 2020 · Semester 3 · Nov–Dec (9028a910-ced8-4f59-a4f0-ae38645830f2)",
+  "drop": "University of Delhi · B.A. (Programme) · Computer Networks and Html · 2021 · Semester 3 · Nov–Dec (ca1e7724-10cb-42fc-a181-91bfc05f22d1)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · IT Fundamentals · 2020 · Semester 5 · Nov–Dec (2c85b1a2-654c-4745-8e68-85480f65c902)",
+  "drop": "University of Delhi · Generic Electives (GE) · IT Fundamentals · 2021 · Semester 5 · Nov–Dec (a893b380-4055-418f-af4b-0e3be122d8af)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Tamil Nadu Public Service Commission · Combined Civil Services Examination-IA (Group I A service) · Tamil Eligibility Test · 2025 · Main exam (cbb06e6e-3a97-4b25-b5ed-f48ebd9d6031)",
+  "drop": "Tamil Nadu Public Service Commission · Combined Civil Services Examination – I (Group-I Services) – Main Written Examination · Tamil Eligibility Test · 2025 · Main exam (f378d842-6df5-43cf-b288-5105af87c716)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · B.A. · Malayalam-Internal · 2024 · Main exam (1ae1d380-77bd-498c-a4bf-86b393eb7c05)",
+  "drop": "Mahatma Gandhi University, Kottayam · BA / B.Sc · Malayalam-Internal · 2024 · Main exam (e6ae68b7-4496-4da0-8aed-ef4728bc129a)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/1/1 (e095e259-9291-43c3-bfdb-accce5b6a9ff)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/1/1 (e9bfb059-db18-406c-87da-6fca89f77739)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/1/3 (2881b9d7-d2a1-468b-bd2a-a99a81841b4d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/1/3 (62fa875d-9105-4e64-9860-157efaf9d3d0)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/2/3 (0ed32518-4360-457a-b165-90d5c4d9a95a)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/2/3 (58f77a51-7de2-4273-b270-00bc55a98075)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/3/1 (6f939716-39ea-49c4-be0d-e5ee37feef09)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/3/1 (d6d55569-3fa6-4511-8164-f2ea7d563546)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/3/3 (19528487-5bbf-4a1d-a1fe-a4b1f82d1e7d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/3/3 (5b9166ca-baac-44de-a2e6-e86d2e271761)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/3/2 (e7740a13-1bfd-4ae2-88f4-2a26805dabad)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/3/2 (3a67adcd-dd6a-4efc-8d26-8d45708b7344)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2025 · Main exam · Set 430/1/2 (426e70de-fbf3-4019-ab74-d19389c7fa4d)",
+  "drop": "Central Board of Secondary Education · Class 10 · Mathematics Basic · 2026 · Main exam · Set 430/1/2 (abab87ba-42fc-44ae-8050-ff3bbf0383fe)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Hons.) · Financial Management · 2020 · Semester 5 · Nov–Dec (f65b17ad-3a93-4bc8-a10c-583615d32ca0)",
+  "drop": "University of Delhi · B.Com (Hons.) · Financial Management · 2021 · Semester 5 · Nov–Dec (b629f803-6ab2-4adf-a042-1e729b3155ef)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Data Analysis · 2020 · Semester 3 · Nov–Dec (054d50db-2a29-413b-bca5-e3cdacf538e0)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Data Analysis · 2021 · Semester 3 · Nov–Dec (86d9f112-fe25-4cbc-ab8a-ab9c34db6633)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Sindhi · 2023 · Main exam (d0c5a2e0-165a-44a6-a6d0-398f4f0d2b4b)",
+  "drop": "Central Board of Secondary Education · Class 12 · Sindhi · 2026 · Main exam (27940a06-e0a4-419d-9439-435e7e9bcac1)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Central Board of Secondary Education · Class 12 · Spanish · 2023 · Main exam (f530b3b6-dc94-4295-bcbc-78f55ec93176)",
+  "drop": "Central Board of Secondary Education · Class 12 · Spanish · 2026 · Main exam (057e0934-db54-4008-b0fa-829601f74aa9)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper II General Hindi · 2022 · Advt. 03/2020 (691dbedc-7798-4b6b-8da4-3e28ab017dea)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper II General Hindi · 2022 · Advt. 08/2020 (7a866131-29b1-46ba-99b8-4a6211c6eca4)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper II General Hindi · 2022 · Advt. 09/2020 (d6cd2e14-55c9-4ffd-9b7c-d9ceb76b0a5a)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper II General Hindi · 2022 · Advt. 08/2020 (7a866131-29b1-46ba-99b8-4a6211c6eca4)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper II General Hindi · 2022 · Advt. 09/2020 (d6cd2e14-55c9-4ffd-9b7c-d9ceb76b0a5a)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper II General Hindi · 2022 · Advt. 03/2020 (691dbedc-7798-4b6b-8da4-3e28ab017dea)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper III General Studies · 2022 · Advt. 09/2020 (4db25aad-71b1-44b0-98d3-fd473d72f9c6)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper III General Studies · 2022 · Advt. 03/2020 (191042a8-ffa9-440c-8ede-2df0e0bc6309)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper III General Studies · 2022 · Advt. 03/2020 (191042a8-ffa9-440c-8ede-2df0e0bc6309)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper III General Studies · 2022 · Advt. 08/2020 (fa5b0fcc-40a1-4c67-84e7-698599d09644)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper III General Studies · 2022 · Advt. 09/2020 (4db25aad-71b1-44b0-98d3-fd473d72f9c6)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper III General Studies · 2022 · Advt. 08/2020 (fa5b0fcc-40a1-4c67-84e7-698599d09644)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper I General English · 2022 · Advt. 09/2020 (b0c10b71-6d72-4144-9363-8a18e05890e8)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper I General English · 2022 · Advt. 08/2020 (9ca74c27-31ea-4656-9f22-50d14c52b3a5)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper I General English · 2022 · Advt. 03/2020 (ea246211-f8dc-4909-b73d-ada089d2cb14)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper I General English · 2022 · Advt. 08/2020 (9ca74c27-31ea-4656-9f22-50d14c52b3a5)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper I General English · 2022 · Advt. 09/2020 (b0c10b71-6d72-4144-9363-8a18e05890e8)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper I General English · 2022 · Advt. 03/2020 (ea246211-f8dc-4909-b73d-ada089d2cb14)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper IV General Engineering Science · 2022 · Advt. 09/2020 (eed25abc-07a3-4406-8eea-432e96c6c209)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper IV General Engineering Science · 2022 · Advt. 08/2020 (d0e6e675-ac6f-4f14-8425-f35b758af6d4)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper IV General Engineering Science · 2022 · Advt. 03/2020 (cc369430-8daf-42d3-8a8d-e7a9e58f0105)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Mechanical) · Paper IV General Engineering Science · 2022 · Advt. 08/2020 (d0e6e675-ac6f-4f14-8425-f35b758af6d4)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Bihar Public Service Commission · Assistant Engineer (Electrical) · Paper IV General Engineering Science · 2022 · Advt. 09/2020 (eed25abc-07a3-4406-8eea-432e96c6c209)",
+  "drop": "Bihar Public Service Commission · Assistant Engineer (Civil) · Paper IV General Engineering Science · 2022 · Advt. 03/2020 (cc369430-8daf-42d3-8a8d-e7a9e58f0105)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · BCA · Visual Programming Techniques · 2022 · Main exam (048621be-78a5-48b2-8912-b30ae4dae41d)",
+  "drop": "Mahatma Gandhi University, Kottayam · BA / B.Sc · Visual Programming Techniques · 2022 · Main exam (f1c65110-fff0-4119-91ca-3ab3542479fc)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · BCA · Database Management System · 2022 · Main exam (e8a6c90a-e7af-4d86-8ef9-cce85f75174f)",
+  "drop": "Mahatma Gandhi University, Kottayam · BA / B.Sc · Database Management System · 2022 · Main exam (2dabeedd-d52e-4701-a0b3-65747c86ed87)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Union Public Service Commission · Combined Geo-Scientist and Geologist · General English · 2018 · Main exam (6b9df514-d059-45c0-a793-5b36aae346d9)",
+  "drop": "Union Public Service Commission · Indian Economic Service and Indian Statistical Service · General English · 2018 · Main exam (9226b839-7948-4952-9551-d8b1540046b1)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · British Literature: Poetry and a Play, Selections from Living Literatures · 2020 · Semester 3 · Nov–Dec (94761cd7-f8db-490d-8e69-4d01f15191df)",
+  "drop": "University of Delhi · B.A. (Programme) · British Literature: Poetry and a Play, Selections from Living Literatures · 2021 · Semester 3 · Nov–Dec (35ce8a43-4f79-436e-950a-e0f15714d688)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · B.E. · Ecotourism · 2022 · Main exam (427887af-9a9b-4315-a8aa-3e8d1fb9b406)",
+  "drop": "Mahatma Gandhi University, Kottayam · MBBS · Ecotourism · 2022 · Main exam (3c2412e0-5fc9-4500-ad02-0f164a1dcf8e)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · BCA · Database Management System · 2024 · Main exam (55f4c8a1-87a6-43d3-9f50-3d3f2616ad96)",
+  "drop": "Mahatma Gandhi University, Kottayam · B.Sc · Database Management System · 2024 · Main exam (056ea7e5-57c2-4e3f-b4a6-852e49bd6212)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · BCA · Database Management System · 2024 · Main exam (55f4c8a1-87a6-43d3-9f50-3d3f2616ad96)",
+  "drop": "Mahatma Gandhi University, Kottayam · BA / B.Sc · Database Management System · 2024 · Main exam (a67e4937-65b4-487c-9548-4b64b17c3983)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Programme) · Hindi Gadya-Vikas ke vividh Charan (A) · 2025 · Semester III (8269efe4-38d2-4bff-afef-2685368bb15b)",
+  "drop": "University of Delhi · B.Com (Programme) · Hindi Gadya-Vikas ke vividh Charan (A) · 2025 · Main exam (b900830f-6be5-430c-85b8-0e47c96eb555)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · B.Com · Economics-Internal · 2024 · Main exam (c242b98a-d8e5-459e-b0ff-75aa3b11d286)",
+  "drop": "Mahatma Gandhi University, Kottayam · B.A. · Economics-Internal · 2024 · Main exam (28300f18-6b0a-4676-9d95-234bf2d2c83e)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · B.A. · English-Communication Skills in English · 2024 · Main exam (4c296ab5-2762-4218-bf2f-cfdbdbbe3a64)",
+  "drop": "Mahatma Gandhi University, Kottayam · BA / B.Sc · English-Communication Skills in English · 2024 · Main exam (0a28d727-b017-409d-a085-4c2eb9565029)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Political Science · Making of post-Colonial India · 2025 · Semester III (e2b66f6c-8031-457a-b0a8-feb90ad6008e)",
+  "drop": "University of Delhi · B.A. (Programme) · Making of post-Colonial India · 2025 · Semester III (32ef1b22-844a-493c-b867-1c278bc44482)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Preliminary) · General Knowledge and General Science · 2018 · Main exam (29a97b91-8bd1-4698-a63b-62864bf4c22d)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Preliminary) · General Knowledge and General Science · 2018 · TSP area (cce0b7da-b85e-4cf8-a52f-b9ebf7a26cd0)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "Uttar Pradesh Madhyamik Shiksha Parishad · Class 10 · English · 2012 · Main exam · Set 817 JD (3cbf60d2-97ed-465f-b346-3b25c373b1d7)",
+  "drop": "Uttar Pradesh Madhyamik Shiksha Parishad · Class 10 · English · 2012 · Main exam (65d8b926-3120-438e-a621-7bee94ef09af)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · B.Pharm · Computerised Office Management For Tourism · 2022 · Main exam (4f85b22f-c26c-4e49-999e-9efc49cbfd58)",
+  "drop": "Mahatma Gandhi University, Kottayam · M.A. · Computerised Office Management For Tourism · 2022 · Main exam (1cd52167-aa70-4c2c-bb02-3bc03c559dd2)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Hindi · Pashchatya Kavyashastra · 2020 · Semester 5 · Nov–Dec (21edc559-bc1c-4504-869b-ef7fc9ed61b2)",
+  "drop": "University of Delhi · B.A. (Hons.) Hindi · Pashchatya Kavyashastra · 2021 · Semester 5 · Nov–Dec (d709f209-4141-496a-8f88-fe3a4f1064b5)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · हिंदी भाषा का व्यावहारिक व्याकरण · 2020 · Semester 5 · Nov–Dec (f7fa8086-b53d-407e-aaee-ef0603ba6309)",
+  "drop": "University of Delhi · B.A. (Programme) · हिंदी भाषा का व्यावहारिक व्याकरण · 2021 · Semester 5 · Nov–Dec (b67d076d-1542-4e44-bd24-4be83247e4cf)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Mahatma Gandhi University, Kottayam · BCA · Visual Programming Techniques · 2024 · Main exam (c24658bb-68e2-4fb6-9c7b-9d6caab507ed)",
+  "drop": "Mahatma Gandhi University, Kottayam · BA / B.Sc · Visual Programming Techniques · 2024 · Main exam (6c624747-4c10-43d0-918e-b70099d190fb)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Economics · Applied Econometrics · 2020 · Semester 5 · Nov–Dec (cb92a248-d23a-4348-9fb1-40fe3dc2a934)",
+  "drop": "University of Delhi · B.A. (Hons.) Economics · Applied Econometrics · 2021 · Semester 5 · Nov–Dec (b81e0111-16a5-4b18-89b8-9b0e35fc07a2)"
+ },
+ {
+  "verdict": "same",
+  "score": 1,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 29 Jun, Shift 2 (7c8c0003-ee3b-472a-b67a-e08a69a80f6b)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 29 Jun, Shift 2 (74688812-d05f-4a65-8a6a-b69309a5ef12)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper IV · 2018 · Main exam (691e0fbc-730c-4b09-a2f1-79807aef88fb)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper IV · 2018 · TSP area (abf94539-3d44-4079-9cc0-e2af9168e025)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper III · 2018 · Main exam (b01de43d-386b-49f5-b4c0-0ac491b54aeb)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper III · 2018 · TSP area (8c718406-0905-4e11-842a-e9a32cedeeff)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper II · 2018 · Main exam (4015c772-a848-448f-a7fb-1c39259d2e62)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper II · 2018 · TSP area (e675c439-0353-403f-997a-d74dc87abd10)"
+ },
+ {
+  "verdict": "check",
+  "score": 1,
+  "how": "same file",
+  "keep": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper I · 2018 · Main exam (9ca48c4e-ceb5-41ba-af5e-48b822409333)",
+  "drop": "Rajasthan Public Service Commission · RAS/RTS (Main) · Paper I · 2018 · TSP area (01c45e2c-8221-4a48-a925-bff558dc3ef6)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "Council for the Indian School Certificate Examinations · Class 12 · History · 2024 · Board exam (62ddfa4d-712e-4ca6-8f30-3e5610c2a968)",
+  "drop": "Council for the Indian School Certificate Examinations · Class 12 · History · 2025 · Board exam (efe099f9-4be3-4a50-818d-655a34fc7889)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Programme) · Fundamentals of Financial Management · 2020 · Semester 5 · Nov–Dec (1d75bfb2-f809-4c53-ae44-45a9432c8ad8)",
+  "drop": "University of Delhi · B.Com (Programme) · Fundamentals of Financial Management · 2021 · Semester 5 · Nov–Dec (a643b333-b6ba-41e1-8f8d-dd282c4020af)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Programme) · Principles of Marketing · 2020 · Semester 5 · Nov–Dec (b78b7a49-6175-4fde-a648-db828ba3399f)",
+  "drop": "University of Delhi · B.Com (Programme) · Principles of Marketing · 2021 · Semester 5 · Nov–Dec (20eb9dc9-50b5-48dc-a826-f6790dadd834)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Programme) · Human Resource Management · 2020 · Semester 5 · Nov–Dec (e62da6d1-d8ed-47f4-89bd-72372ab7875a)",
+  "drop": "University of Delhi · B.Com (Programme) · Human Resource Management · 2021 · Semester 5 · Nov–Dec (4d1ceda5-9c82-488a-9a8c-d9ffc8df6c0d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Economics · Development Economics Paper I · 2020 · Semester 5 · Nov–Dec (b16f0465-24ae-439e-861f-2614a26b2d6c)",
+  "drop": "University of Delhi · B.A. (Hons.) Economics · Development Economics Paper I · 2021 · Semester 5 · Nov–Dec (4091ab33-6210-4d38-a02e-4536072139ba)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Data Analysis · 2020 · Semester 5 · Nov–Dec (de66987b-2db1-465d-8f3f-53d81e2d71d9)",
+  "drop": "University of Delhi · B.A. (Programme) · Data Analysis · 2021 · Semester 5 · Nov–Dec (deffda7e-1d42-40a9-a452-f75e08a54c5f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Desktop Publishing (SEC) · 2020 · Semester 5 · Nov–Dec (7d81e3a5-599b-451a-b633-757940e72a5d)",
+  "drop": "University of Delhi · B.A. (Programme) · Desktop Publishing (SEC) · 2021 · Semester 5 · Nov–Dec (ecb3265f-345e-458b-b6b7-5e5b21a1ce67)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Statistics · 2020 · Semester 5 · Nov–Dec (30d85858-e7b2-4ef4-a911-dbf03bc08f5c)",
+  "drop": "University of Delhi · B.A. (Programme) · Statistics · 2021 · Semester 5 · Nov–Dec (b4ec00fd-954d-4f86-aeb1-49a41d57ade3)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Programming in Java · 2020 · Semester 5 · Nov–Dec (3c308c35-9a16-4fea-9122-b99056bff48a)",
+  "drop": "University of Delhi · B.A. (Programme) · Programming in Java · 2021 · Semester 5 · Nov–Dec (2f8f3cd2-d197-4668-9ba6-038ccedf365f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Programming with Python (LOCF) · 2020 · Semester 5 · Nov–Dec (da674da9-90ae-47ce-9093-f4207cca7a28)",
+  "drop": "University of Delhi · B.A. (Programme) · Programming with Python (LOCF) · 2021 · Semester 5 · Nov–Dec (76311a48-2430-4fe6-9007-c3b55040a0fd)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Making of Post-Colonial India (c. 1950-1990) · 2020 · Semester 3 · Nov–Dec (f3379554-541a-469d-af49-f3a85dded21f)",
+  "drop": "University of Delhi · Generic Electives (GE) · Making of Post-Colonial India (c. 1950-1990) · 2021 · Semester 3 · Nov–Dec (adbcd7a4-45b8-4613-97b1-c4289594dd2d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Political Science · Indian Political Thought Paper I · 2020 · Semester 5 · Nov–Dec (b9051af6-2988-4c03-8d51-7e5c5b4f6166)",
+  "drop": "University of Delhi · B.A. (Hons.) Political Science · Indian Political Thought Paper I · 2021 · Semester 5 · Nov–Dec (39d291f3-6762-49c7-b28e-4acf466582a7)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Indian Economy I · 2020 · Semester 3 · Nov–Dec (78ffcf82-9b97-4b5f-813b-a1454d2da78e)",
+  "drop": "University of Delhi · Generic Electives (GE) · Indian Economy I · 2021 · Semester 3 · Nov–Dec (8aa74898-8e31-41d4-9457-54b1b20b5892)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Investing in Stock Market · 2020 · Semester 3 · Nov–Dec (b89080ae-2048-496a-83f3-46bfe4437f68)",
+  "drop": "University of Delhi · Generic Electives (GE) · Investing in Stock Market · 2021 · Semester 3 · Nov–Dec (a9a6995e-4e05-4002-a612-e39b20669ea8)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Academic Writing and Composition · 2020 · Semester 5 · Nov–Dec (745d327b-2a43-46f1-95eb-6f4a8c6f1f82)",
+  "drop": "University of Delhi · Generic Electives (GE) · Academic Writing and Composition · 2021 · Semester 5 · Nov–Dec (ac700337-a639-48d4-aadb-361870f9fe42)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Popular Culture · 2020 · Semester 5 · Nov–Dec (56c70d61-0181-4fdd-84e4-b27a8316d46b)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Popular Culture · 2021 · Semester 5 · Nov–Dec (9812bc35-68f1-41fb-ad11-2c26a29e45ac)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Differential Equations · 2020 · Semester 3 · Nov–Dec (3a09a85f-46cf-49b1-a75f-db53d845a03b)",
+  "drop": "University of Delhi · Generic Electives (GE) · Differential Equations · 2021 · Semester 3 · Nov–Dec (03407eb8-1549-4d5f-a83c-00964f429fac)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Analytic Geometry and Applied Algebra · 2020 · Semester 3 · Nov–Dec (bc84ca27-14f9-4e5f-95db-6d33c291cbca)",
+  "drop": "University of Delhi · B.A. (Programme) · Analytic Geometry and Applied Algebra · 2021 · Semester 3 · Nov–Dec (53bffc6c-2fd0-4f3b-894b-dfc938d97831)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Principles of Macroeconomics Paper I · 2020 · Semester 3 · Nov–Dec (6c5ab9cd-e57a-4f5e-8157-3d71fcadcbbf)",
+  "drop": "University of Delhi · B.A. (Programme) · Principles of Macroeconomics Paper I · 2021 · Semester 3 · Nov–Dec (ccf1812e-814a-4d4c-aa84-4bb93667c0de)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Understanding the Economic Survey & Union Budget · 2020 · Semester 3 · Nov–Dec (80fdf9d2-b279-4484-90d2-b48e4bf68ac0)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Understanding the Economic Survey & Union Budget · 2021 · Semester 3 · Nov–Dec (8e25699a-14b4-4f78-b512-3c0400388dd2)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Discipline Specific Electives (DSE) · Economic Development and Policy in India Paper I · 2020 · Semester 5 · Nov–Dec (7aca6792-2056-40ad-a82a-c596063d3f93)",
+  "drop": "University of Delhi · Discipline Specific Electives (DSE) · Economic Development and Policy in India Paper I · 2021 · Semester 5 · Nov–Dec (53d918e2-33a3-4b0f-acfc-91a7b648592b)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Discipline Specific Electives (DSE) · Public Economics · 2020 · Semester 5 · Nov–Dec (292a1f83-6aba-4212-a314-3b646ad185e8)",
+  "drop": "University of Delhi · Discipline Specific Electives (DSE) · Public Economics (NC) · 2021 · Semester 5 · Nov–Dec (b55c6eb2-0854-4de7-88c2-87b4bb950fae)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Discipline Specific Electives (DSE) · Economic History of India (1857 – 1947) · 2020 · Semester 5 · Nov–Dec (22c0d201-36eb-4549-a676-943a7deff931)",
+  "drop": "University of Delhi · Discipline Specific Electives (DSE) · Economic History of India (1857 – 1947) · 2021 · Semester 5 · Nov–Dec (dddd4c53-8dc8-4cc0-9fe5-2d365f78b43f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Hons.) · Principles of Marketing · 2020 · Semester 5 · Nov–Dec (4f9acff3-55b0-4dd6-a76b-83dea24b0d1b)",
+  "drop": "University of Delhi · B.Com (Hons.) · Principles of Marketing · 2021 · Semester 5 · Nov–Dec (2e05c3dd-00ea-4d11-9d54-7aa6eddd4837)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Political Science · Classical Political Philosophy · 2020 · Semester 5 · Nov–Dec (f3d5c39a-0079-4cc5-930f-391e06314913)",
+  "drop": "University of Delhi · B.A. (Hons.) Political Science · Classical Political Philosophy · 2021 · Semester 5 · Nov–Dec (f5aeffc3-08ae-4b1a-8efc-101358ece74d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Programme) · Entrepreneurship Development · 2020 · Semester 5 · Nov–Dec (27f4d3d0-28cd-4e81-89cc-79257e3f0db2)",
+  "drop": "University of Delhi · B.Com (Programme) · Entrepreneurship Development · 2021 · Semester 5 · Nov–Dec (9808264f-3f1d-440f-b0ca-358ee227a2ae)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Hons.) · Personal Tax Planning · 2020 · Semester 3 · Nov–Dec (e459206d-2b4e-4b51-8284-701040950513)",
+  "drop": "University of Delhi · B.Com (Hons.) · Personal Tax Planning · 2021 · Semester 3 · Nov–Dec (9c19f904-7589-4e07-aa62-137234ee8359)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Word Processing and Presentation Software · 2020 · Semester 3 · Nov–Dec (7e9b155b-fd5f-466f-96b5-272d55413d62)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Word Processing and Presentation Software · 2021 · Semester 3 · Nov–Dec (34830323-87d2-4c6b-81ee-6826562d49c4)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Fundamentals of Human Resource Management · 2025 · Semester V (1a0934e3-cdf7-418e-9b09-6c1077c8d972)",
+  "drop": "University of Delhi · B.Com (Programme) · Fundamentals of Human Resource Management · 2025 · Main exam (5386ab55-d858-4e63-a7d9-577dfc571178)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.99,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2026 · Semester 3 · 3E1250 (d70552c1-6a7e-4ebe-b853-306126584e5a)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2026 · Semester 3 · 3E1250 (0a816f38-6f58-43ac-8598-3c7d8ebc5b1d)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.99,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (587140b0-6ba2-4fc4-8ce4-3ec3455abcc8)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (878ce291-310a-4dc0-bb54-cd9c21756808)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.99,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2026 · Semester 3 · 3E1200 (86e39a18-396e-4659-9bf5-a51e0f22e09f)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2026 · Semester 3 · 3E1200 (0843f853-e6db-4c24-822a-af37454a60b4)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Education and Development · 2025 · Main exam (d6cfc28e-d014-4731-bb10-f0a931f2b228)",
+  "drop": "University of Delhi · B.A. (Programme) · Education and Development · 2025 · Semester V (18e64fc3-b825-4d39-a030-559c89eb65af)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Issues in Twentieth Century World History Paper I · 2020 · Semester 5 · Nov–Dec (0ffa5d16-68c0-463b-b6cc-742e161d5d11)",
+  "drop": "University of Delhi · B.A. (Programme) · Issues in Twentieth Century World History Paper I · 2021 · Semester 5 · Nov–Dec (f3b93a74-e917-4933-bb6f-0a85b0b99cca)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Transportation and Network Flow Problems · 2020 · Semester 5 · Nov–Dec (d3fe6b69-8726-47bf-a1e7-b1b457394513)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Transportation and Network Flow Problems · 2021 · Semester 5 · Nov–Dec (4f0ce38a-c61d-4f7a-92b5-5951bf8649b7)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.99,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Modern Business Organisation · 2020 · Semester 5 · Nov–Dec (1a93a3b6-0e55-4d88-a27a-01de8451cfd0)",
+  "drop": "University of Delhi · Generic Electives (GE) · Modern Business Organisation · 2021 · Semester 5 · Nov–Dec (a80cc2b7-5498-4ae6-914e-34a74acf5fef)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.99,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (0c789a0d-cc04-454a-9160-da0466e4dd68)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (8617c30f-9077-450c-a2be-925c8982ba27)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · History of India, c. 1200–1700 · 2020 · Semester 3 · Nov–Dec (549a2de1-7658-4fb4-9282-7674d15865c8)",
+  "drop": "University of Delhi · B.A. (Programme) · History of India, c. 1200–1700 · 2021 · Semester 3 · Nov–Dec (aad62132-9cae-45f5-9832-c46120cd27f3)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Economics · Indian Economy I · 2020 · Semester 5 · Nov–Dec (fa5bec89-5f6c-4bc2-b32a-4ca10c2424b1)",
+  "drop": "University of Delhi · B.A. (Hons.) Economics · Indian Economy I · 2021 · Semester 5 · Nov–Dec (6825b345-65d0-4fc2-86ab-a23805f566ae)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Computer Algebra System · 2020 · Semester 3 · Nov–Dec (011797b5-6fca-4f65-bace-b757651c8141)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Computer Algebra System · 2021 · Semester 3 · Nov–Dec (bf37e9c9-eb4e-4062-b79d-e97a8e26b886)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Women in Indian History · 2020 · Semester 5 · Nov–Dec (606d90f8-cf7f-4412-b80f-02609513e8b7)",
+  "drop": "University of Delhi · Generic Electives (GE) · Women in Indian History · 2021 · Semester 5 · Nov–Dec (1d5d6548-ccbe-4e8c-a1cd-ed9299c95a33)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Legislative Support · 2020 · Semester 3 · Nov–Dec (9d4dd152-dc15-460d-9d92-0023bb81a54f)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Legislative Support · 2021 · Semester 3 · Nov–Dec (3eb9b30e-e2dd-4891-83dc-e442919ce389)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · Computer Networks · 2020 · Semester 3 · Nov–Dec (ba907b7a-180a-4c09-9202-28254a435b3c)",
+  "drop": "University of Delhi · Generic Electives (GE) · Computer Networks · 2021 · Semester 3 · Nov–Dec (9a8fc292-a1e2-4915-b056-9dbaf7ce3d2f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · General Mathematics Paper I · 2020 · Semester 5 · Nov–Dec (8c092ed7-14f6-48fa-960d-94ff2a7a2405)",
+  "drop": "University of Delhi · Generic Electives (GE) · General Mathematics Paper I · 2021 · Semester 5 · Nov–Dec (59215905-53df-47a5-b2cc-2d92446fcc1e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "University of Delhi · Discipline Specific Electives (DSE) · Money and Banking (NC) · 2020 · Semester 5 · Nov–Dec (2df5803b-5159-4ecb-9ca6-2f4ff82b1f36)",
+  "drop": "University of Delhi · Discipline Specific Electives (DSE) · Money and Banking (NC) · 2021 · Semester 5 · Nov–Dec (0b77942f-ecb0-4406-9ae9-529814421a90)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2026 · Semester 3 · 3E1250 (9db3010a-1753-4955-affc-6eee3e0051d4)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2026 · Semester 3 · 3E1250 (d70552c1-6a7e-4ebe-b853-306126584e5a)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (587140b0-6ba2-4fc4-8ce4-3ec3455abcc8)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (59810788-f2ed-481b-a16a-5389fb075644)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Energy Management · 2025 · Semester 8 · Apr–May (fb019ec1-f1f0-4f30-b41c-e210900f8587)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Energy Management · 2025 · Semester 8 · 8E1937 · Apr–May (ba48a072-ef1f-4119-9692-3a74a59d178c)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 29 Jun, Shift 2 (c0df10b5-9f16-43ec-865b-df60a8964e91)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 29 Jun, Shift 2 (a7153c6a-0ef1-47a1-bd6c-6326e9e0f0e3)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 29 Jun, Shift 2 (df6d404e-0c3d-421a-9d66-a89f3c6ae867)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 29 Jun, Shift 2 (b7e1b30f-89b9-4af8-8e50-a6e3a1f1b014)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 23 Jun, Shift 2 (df0a6878-b5db-4168-96c4-d6c06dd77208)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 23 Jun, Shift 2 (d7e6f5f2-d863-4544-8489-a3289b6ad73f)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 23 Jun, Shift 2 (ff29d5bc-19eb-4ab6-ac07-8840a3d16da3)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 23 Jun, Shift 2 (bd134313-f1c6-4162-a2aa-fbb5ab3723d4)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 23 Jun, Shift 2 (c8816195-f110-45a0-a30e-9a7d0f2db341)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 23 Jun, Shift 2 (b78beef1-f7a9-4df4-a15e-54d282e276c3)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (b49e8b9f-3bd5-400d-ad0c-10fee1e5d190)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (e764fb58-0f42-43e8-95cf-d05c87827f73)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 29 Jun, Shift 2 (e7200ffc-1c8d-4ff1-b8dd-f1db33fe8ddd)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 1 · 29 Jun, Shift 2 (97fbda6e-cebe-4501-ab60-f8d33bd955f3)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.98,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1103 · Feb (ddae8880-c877-4531-bd73-b98faabd583e)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1103 · Feb (6ad9cb44-16c5-4608-9705-b5bd35e0a645)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.97,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Hindi · भारतीय एवं पाश्चात्य रंगमंच सिद्धांत · 2020 · Semester 5 · Nov–Dec (df2a1f81-14fd-441d-8b6b-cd99017a255c)",
+  "drop": "University of Delhi · B.A. (Hons.) Hindi · भारतीय एवं पाश्चात्य रंगमंच सिद्धांत · 2021 · Semester 5 · Nov–Dec (e70e4ac0-adb8-4dfe-879e-9d56f36bbe98)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.97,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Hindi · Hindi Bhasha Sampreshan Aur Sanchar (A) · 2025 · Semester I (c6a7ba9e-715b-4b5e-b107-49779fa9668f)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Hindi Bhasha Sampreshan aur Sanchar (A) · 2025 · Main exam (bfaa2f0f-e1db-459a-af7a-c53fa42101bf)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Birla Institute of Technology, Ranchi · BBA · MN421 Retail Management · 2025 · Monsoon mid-semester (7c40270e-41a4-4e74-bd61-ba095e981023)",
+  "drop": "Birla Institute of Technology, Ranchi · BBA · MN421 Retail Management · 2025 · Monsoon end-semester (1cc34e47-87cf-4055-97c7-647e70889bc8)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (a3c89c47-7abe-467f-95eb-e766526aff5b)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (4a5d217f-f22f-4db1-8834-6a31e80369c7)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2026 · Semester 4 · 4E1303 · Apr–May (30070f34-81d1-4e83-8eed-a50694b56c8d)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Technical Communication · 2026 · Semester 4 · 4E1303 · Apr–May (1accae87-75d3-4aad-b6b7-322230eb62ec)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.97,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · Introduction to Art in the Indian Subcontinent · 2020 · Semester 3 · Nov–Dec (7d85cccd-7614-41c8-9b7d-c1277fcc94ef)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · Introduction to Art in the Indian Subcontinent · 2021 · Semester 3 · Nov–Dec (f36b3e42-dc81-4d80-bb3c-7a1b2020dfd4)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1103 · Feb (ddae8880-c877-4531-bd73-b98faabd583e)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1103 · Feb (b1f2c8d1-6334-45d9-9748-04e417318816)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (2b740aad-b1da-4637-a688-aa9be1b06afe)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (41dbfbce-c216-440a-8ea6-b1b6ef2f782f)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2025 · Semester 3 · 3E1200 · Jan (75e72feb-5d4b-4bfa-b5ea-733a5c3fa341)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2025 · Semester 3 · 3E1200 · Jan (c15bbe63-fc6a-473e-b33c-a1991d0d0709)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.97,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1200 · Feb (8e84f241-f249-4f2d-ab29-72f4c525b735)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1200 · Feb (7c44e236-13ea-40c0-ac05-597b5d70b975)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (654da1b6-374f-45e7-ab4a-dac30d9ccc3f)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (a3c89c47-7abe-467f-95eb-e766526aff5b)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2024 · Semester 3 · 3E1102 (9b1492bb-510b-4b32-a65e-646290c284a6)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Technical Communication · 2024 · Semester 3 · 3E1102 (4437ceae-c103-4dfc-ad57-2e918c66035e)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Energy Management · 2026 · Semester 8 · 8E1937 · Apr (990c2fd6-2b55-4888-ab50-1f604a693f41)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Energy Management · 2026 · Semester 8 · 8E1937 · Apr (bd838cc7-3d29-4d57-b631-6d22cad9c9d9)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Energy Management · 2026 · Semester 8 · 8E1937 · Apr (77247020-a9f1-4a1a-b213-022209c48c99)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Energy Management · 2026 · Semester 8 · 8E1937 · Apr (b37129c2-3a88-4b6e-ab59-c269b06c9981)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (2b740aad-b1da-4637-a688-aa9be1b06afe)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (67fe576b-4d05-4d03-a2a5-9ac18479ab3b)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (9ba20b26-ff9f-4953-ad52-bb50d60f12bd)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (20e712c0-1a07-4bb1-933c-a264ad76b9c8)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (9ba20b26-ff9f-4953-ad52-bb50d60f12bd)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 4E1302 (587140b0-6ba2-4fc4-8ce4-3ec3455abcc8)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2026 · Semester 3 · 3E1200 (6b95432a-4e58-4057-89d9-14e23fc3833e)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2026 · Semester 3 · 3E1200 (86e39a18-396e-4659-9bf5-a51e0f22e09f)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2022 · Semester 4 · 4E1303 (bdd391e2-8b5f-46af-aa0d-c6b010b6037a)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2022 · Semester 4 · 4E1303 (aee07943-5a77-4e24-b225-47e3eb19834d)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 1 · 23 Jun, Shift 2 (a8ab9b9a-8e4a-46b6-b816-9d7808c9b3eb)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 23 Jun, Shift 2 (db17e0e0-40e0-41ea-8717-f17379bbf769)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 1 · 23 Jun, Shift 2 (65eb2bfa-fdbc-4ac3-a45b-1392bd595da6)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 1 · 23 Jun, Shift 2 (daf2920a-3068-4209-b7ad-9f45695be85c)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2024 · Semester 3 · 3E1102 (9b1492bb-510b-4b32-a65e-646290c284a6)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2024 · Semester 3 · 3E1102 (0e2a0446-fd79-4541-b072-2a85ef96aae8)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.96,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (654da1b6-374f-45e7-ab4a-dac30d9ccc3f)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (c275b509-b8eb-4669-b57c-35ad6b3747fa)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.95,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · कार्यालयी हिंदी · 2020 · Semester 3 · Nov–Dec (cbf37625-23b4-4013-9349-a1f840eca67c)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · कार्यालयी हिंदी · 2021 · Semester 3 · Nov–Dec (83024a1b-3b85-4db4-aad3-fb0629047d5a)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.95,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Hindi · कोश विज्ञान: शब्दकोश और विश्वकोश · 2020 · Semester 5 · Nov–Dec (2a362429-8c36-4161-b4c6-e6afc72d9da8)",
+  "drop": "University of Delhi · B.A. (Hons.) Hindi · कोश विज्ञान: शब्दकोश और विश्वकोश · 2021 · Semester 5 · Nov–Dec (a391ca99-6f6c-48bd-9099-25df0848a9cc)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Environmental Engineering and Disaster Management · 2025 · Semester 7 · 7E1811 · Nov–Dec (68b78016-ee06-4444-9ff8-6888b494d444)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Environmental Engineering and Disaster Management · 2025 · Semester 7 · 7E1811 · Nov–Dec (4238de00-a1da-4ce3-b8b1-49de44464fcd)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Energy Management · 2026 · Semester 8 · 8E1937 · Apr (77247020-a9f1-4a1a-b213-022209c48c99)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Energy Management · 2026 · Semester 8 · 8E1937 · Apr (990c2fd6-2b55-4888-ab50-1f604a693f41)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2026 · Semester 4 · 4E1302 · Apr–May (12cb2e17-9b64-49dd-b761-044733f1212d)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2026 · Semester 4 · 4E1302 · Apr–May (9a61f315-8b69-4eb8-8858-8fe125d7252e)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2026 · Semester 4 · 4E1302 · Apr–May (652e2b2f-54ee-4e17-a841-584adab80d7d)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2026 · Semester 4 · 4E1302 · Apr–May (498f598f-6ef0-48f4-bdad-bbf1958eb77a)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2025 · Semester 3 · 3E1200 · Jan (d0aa3a74-82da-4bd4-8e05-de71fe77a585)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2025 · Semester 3 · 3E1200 · Jan (97002360-1260-4584-a882-80417371a726)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2022 · Semester 4 · 4E1303 (bdd391e2-8b5f-46af-aa0d-c6b010b6037a)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2022 · Semester 4 · 4E1303 (5ed8d321-5603-42aa-bab9-6a8b26f01cf2)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Energy Management · 2025 · Semester 8 · 8E1937 · Apr–May (c3dbaa7b-ed68-49b6-95b1-3e07a3baedae)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Energy Management · 2025 · Semester 8 · 8E1937 · Apr–May (ba48a072-ef1f-4119-9692-3a74a59d178c)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.95,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Hons.) · Financial Markets, Institutions and Services · 2020 · Semester 5 · Nov–Dec (66b64738-64e0-4dfd-92dd-f142e21c4e04)",
+  "drop": "University of Delhi · B.Com (Hons.) · Financial Markets, Institutions and Services · 2021 · Semester 5 · Nov–Dec (2412ff59-a648-436a-a202-b7d495a574e4)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (b49e8b9f-3bd5-400d-ad0c-10fee1e5d190)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (2da4eaa0-f227-462a-82f3-82448316dcbc)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (09d4bc7e-0a44-4857-9bbf-3899b2c454c7)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (aad39c87-fb6a-4374-9de7-f7269bacf553)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (c4897817-67a8-43d7-a18d-addf52fff2d9)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (8755c1e5-3015-4b4a-997a-ac5a4be763ce)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (314ce51e-f037-4bfc-a32c-dd6ca66bb562)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2024 · Semester 3 · 3E1250 · Jan–Feb (654da1b6-374f-45e7-ab4a-dac30d9ccc3f)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1103 · Feb (65ed3067-886f-4490-b8b2-a3ec7c060836)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1103 · Feb (ddae8880-c877-4531-bd73-b98faabd583e)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (2b740aad-b1da-4637-a688-aa9be1b06afe)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (642400fb-666a-4ef2-8065-06da8042c261)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 3E1103 (8faeaf06-822a-4340-9307-4fb862c6a64b)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 3E1103 (e3c10597-2d37-455e-a6b5-1862e004ef73)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.95,
+  "how": "text",
+  "keep": "University of Delhi · Generic Electives (GE) · जनपदीय साहित्य · 2020 · Semester 5 · Nov–Dec (e56b9641-c1ee-476e-ab9c-59075a70aee8)",
+  "drop": "University of Delhi · Generic Electives (GE) · जनपदीय साहित्य · 2021 · Semester 5 · Nov–Dec (ccb440ef-8d17-408f-b381-43518f2adcce)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.95,
+  "how": "text",
+  "keep": "University of Delhi · Skill Enhancement Courses (SEC) · भाषा शिक्षण · 2020 · Semester 5 · Nov–Dec (bc6b5cd1-b725-4ae8-8ffb-08472cde018e)",
+  "drop": "University of Delhi · Skill Enhancement Courses (SEC) · भाषा शिक्षण · 2021 · Semester 5 · Nov–Dec (a6565bd3-2498-47ce-a505-cd0304525593)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Data Structures and Algorithms · 2010 · Semester 3 · Feb (36e05b44-036e-4a88-8326-e8145c2ddddc)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Data Structures and Algorithms · 2010 · Semester 3 · 3E1463 · Feb (3ce32d86-4f2c-4d59-92c1-96e4eacdc652)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (b070d83f-e439-4124-924e-40edcd858b74)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (0a3bbcc4-3ab8-45bb-b1c5-51483c601eb7)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.95,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch. · 2022 · Session 2 · 30 Jul, Shift 1 (ef7fc675-db1f-450b-bcec-7a83287d727c)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (e45a840c-5dd1-4b5f-a3d0-4f79de6b47a3)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · B.A. · Computer and Its Application in Economics - 2 · 2022 · March-April exam · Mar–Apr (61db2b26-f6a4-497c-8196-d2cc044752b3)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · B.A. · Old2024-Ba(Eco)6-MA24 - Computer and Its Application in Economics- 2 (Paper 22) (Optional) (Core) · 2024 · March-April exam · Mar–Apr (ce4e0157-5065-4633-8e35-1c09138ee0a0)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · M.A. · Alankarasastra ECT-02 · 2022 · March-April exam · Mar–Apr (d45b96f2-746a-49df-a727-7f5f03fba17f)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · M.A. · Alankarasastra ECT-02 · 2022 · March-April exam (2681342c-c224-4e7b-9183-c4169e968668)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2024 · Semester 3 · 3E1102 (bd6f0042-deb9-444e-a70f-c5a4b6b2ee9e)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Technical Communication · 2024 · Semester 3 · 3E1102 (a0832d0b-2d68-4560-b6aa-b306e7b277e3)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2026 · Semester 4 · 4E1302 · Apr–May (652e2b2f-54ee-4e17-a841-584adab80d7d)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2026 · Semester 4 · 4E1302 · Apr–May (12cb2e17-9b64-49dd-b761-044733f1212d)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2022 · Semester 4 · 4E1303 (bdd391e2-8b5f-46af-aa0d-c6b010b6037a)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Technical Communication · 2022 · Semester 4 · 4E1303 (8c85e412-5b2d-42cc-b837-a61aeb48c2a5)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Energy Management · 2025 · Semester 8 · Apr–May (fb019ec1-f1f0-4f30-b41c-e210900f8587)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Energy Management · 2025 · Semester 8 · 8E1937 · Apr–May (c3dbaa7b-ed68-49b6-95b1-3e07a3baedae)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · B.A. · NEW2025-Bba-Sem6-MA25 - tax palaning · 2025 · October-November exam · Feb–Mar (abb9956f-46ed-466e-8fd8-2bade3ca923c)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · B.A. · OLD2025-Bba-Sem6-July25 - tax planning · 2025 · October-November exam · June–July (b8042e20-fe64-4580-be9c-8f3084114b95)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (2b740aad-b1da-4637-a688-aa9be1b06afe)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1200 · Jan–Feb (e9260b06-b4b4-48cd-90d3-cf35de1a5b04)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · B.A. · NEW2025-Bba-Sem6-MA25 - management accounting · 2025 · October-November exam · Feb–Mar (46f071b0-ed39-4566-93eb-95a5b1f574c1)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · B.A. · OLD2025-Bba-Sem6-July25 - management accounting · 2025 · October-November exam · June–July (0c47aea0-5b44-4aee-af41-cd976bc8f3fe)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Hindi B · 2020 · Nov–Dec exam (1625e0ab-5521-4f7d-93fc-9377bb242292)",
+  "drop": "University of Delhi · B.A. (Programme) · Hindi B · 2021 · Semester 3 · Nov–Dec (212a1f1a-10c8-49db-b410-29618ab18889)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Birla Institute of Technology, Ranchi · B.Sc · PH102 Electricity and Magnetism · 2023 · Monsoon end-semester (5344a01c-ff59-4e1e-af1a-ed7ed606d2a3)",
+  "drop": "Birla Institute of Technology, Ranchi · M.Sc · PH102 Electricity and Magnetism · 2023 · Spring end-semester (779bb159-16c3-4ed2-84dc-93652bdf52f3)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1200 · Feb (8e84f241-f249-4f2d-ab29-72f4c525b735)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2023 · Semester 3 (bdba853b-39a6-499e-9096-ebe7a480fe39)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.94,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1200 · Feb (422da8b1-6ca6-4335-8a5b-dfe10f44d297)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1200 · Feb (8e84f241-f249-4f2d-ab29-72f4c525b735)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Hindi B · 2020 · Nov–Dec exam (1625e0ab-5521-4f7d-93fc-9377bb242292)",
+  "drop": "University of Delhi · B.A. (Programme) · Hindi B · 2020 · Semester 3 · Nov–Dec (893b01af-2ca8-491c-8e12-351fcc4b6977)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.94,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Hindi B · 2020 · Semester 3 · Nov–Dec (893b01af-2ca8-491c-8e12-351fcc4b6977)",
+  "drop": "University of Delhi · B.A. (Programme) · Hindi B · 2021 · Semester 3 · Nov–Dec (212a1f1a-10c8-49db-b410-29618ab18889)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Hindi – A (हिंदी गद्य: उद्भव और विकास) · 2020 · Semester 3 · Nov–Dec (a372424f-59f1-45e8-9072-a3cbd6407e5d)",
+  "drop": "University of Delhi · B.A. (Programme) · Hindi – A (हिंदी गद्य: उद्भव और विकास) · 2021 · Semester 3 · Nov–Dec (0e9729ea-0f42-42e7-8059-3f64d68b1aff)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Environmental Engineering and Disaster Management · 2025 · Semester 7 · 7E1811 · Nov–Dec (68b78016-ee06-4444-9ff8-6888b494d444)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Environmental Engineering and Disaster Management · 2025 · Semester 7 · 7E1811 · Nov–Dec (0258c6f3-d171-49af-afc2-5cc64426355d)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2023 · Semester 4 (f8f8cb1c-86f0-4e45-af23-e46dc3ecd3a4)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Managerial Economics and Financial Accounting · 2023 · Semester 4 · 4E1302 · July (377e6c06-de3b-4d5d-ab0a-3167baf146de)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.93,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (245d4571-21d9-4723-9d71-54f027074afc)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (c59d64d3-39ae-41e3-87ec-4eb73bea7e59)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "West Bengal Joint Entrance Examinations Board · PUBDET (Presidency University UG) · Philosophy · 2017 · Main exam (6ae6775c-4d3f-4424-8934-39fa93acf51f)",
+  "drop": "West Bengal Joint Entrance Examinations Board · PUBDET (Presidency University UG) · Sociology · 2018 · Main exam (630cf760-962a-47fe-8904-295a216b90fb)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.93,
+  "how": "text",
+  "keep": "West Bengal Joint Entrance Examinations Board · PUBDET (Presidency University UG) · Philosophy · 2017 · Main exam (6ae6775c-4d3f-4424-8934-39fa93acf51f)",
+  "drop": "West Bengal Joint Entrance Examinations Board · PUBDET (Presidency University UG) · Philosophy · 2018 · Main exam (0c23c833-ca40-46e3-b9cd-c233d722b3ca)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · M.A. · Grammar · 2022 · March-April exam · Mar–Apr (cdeff23e-0932-43ab-b7f4-9ad0c4c61664)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · M.A. · Siddhantakaumudi CCT-06 · 2022 · March-April exam (88a835c5-72ea-4423-bdfb-69a70dfec730)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Tamil Nadu Public Service Commission · Assistant Section Officer [Translation] in the Tamil Development Information Department · · ASO Translation · Tamil — · 2020 · Main exam (be78af60-04e8-4a21-9537-fd842c365c97)",
+  "drop": "Tamil Nadu Public Service Commission · Assistant Section Officer [Translation] in the Tamil Development Information Department · · ASO Translation · Hindi — · 2020 · Main exam (3ffd9f4f-9a16-472a-8466-ec40299d4b22)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Economic Operation of Power Systems · 2011 · Semester 7 · Nov–Dec (6a174dc9-0ba2-4376-a261-3971fb4d44a1)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Economic Operation of Power Systems · 2011 · Semester 7 · 7E4178 · Nov–Dec (b48b7336-41a8-4362-a08f-07d02e12c75f)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · B.A. · Health and Family Welfare · 2022 · March-April exam · Mar–Apr (8b639033-fadb-4a66-8563-84d98eb048c0)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · B.A. · Health and Family Welfare · 2023 · March-April exam · Mar–Apr (8f60bf56-f5ef-4dfe-b10d-ad313e71dc0a)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (db415845-5ec3-4888-8e1d-ff26e274f591)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (7822c07e-575e-4afd-95df-f8b5050bf7c6)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Digital Electronics · 2023 · Semester 3 · 3E1653 · Feb (04e45d2b-fd1a-47a5-8aa5-81d3d5449994)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Digital Electronics · 2023 · Semester 3 · 3E1653 · Feb (868bca2e-5cb4-48a3-91b8-41c6e18af8f7)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 3E1103 (8faeaf06-822a-4340-9307-4fb862c6a64b)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Managerial Economics and Financial Accounting · 2022 · Semester 4 · 3E1103 (040c3b2d-4d20-46de-b264-1473558c16bf)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Sido Kanhu Murmu University · B.Sc. · Physics · 2020 · Semester 6 (31700a16-8df6-41c6-b6bf-4506d28048b4)",
+  "drop": "Sido Kanhu Murmu University · B.Sc. · Physics (DSE-3) · 2020 · Semester 6 (55cf7c6c-0e86-475e-9a65-3c7508367dba)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · B.A. · History of Gujarat (1707 to 1818 A.D.) · 2022 · March-April exam · Mar–Apr (74df3cd8-377e-44c3-83ca-03451d829284)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · B.A. · History of GUJARAT(1707 A.d to 1818 A.D.) · 2023 · March-April exam · Mar–Apr (69ca04fc-5f17-4384-afda-448164dd7255)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.92,
+  "how": "text",
+  "keep": "University of Delhi · B.Com (Hons.) · Management Accounting · 2020 · Semester 5 · Nov–Dec (46ed6065-344f-4767-8f0d-fbe7da4ce4fb)",
+  "drop": "University of Delhi · B.Com (Hons.) · Management Accounting · 2021 · Semester 5 · Nov–Dec (72bb80ca-49ec-4e63-835d-7cba422245c9)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Birla Institute of Technology, Ranchi · Electrical & Electronics Engineering · EE509 Advanced Power System Analysis · 2024 · Monsoon end-semester (57423eb5-fedc-4437-b208-1aff7b0a498e)",
+  "drop": "Birla Institute of Technology, Ranchi · Electrical & Electronics Engineering · EE509 Advanced Power System Analysis · 2023 · Monsoon end-semester (f92e3bf5-3160-4338-be8e-d08fd4a5fed3)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2026 · Semester 4 · 4E1303 · Apr–May (30070f34-81d1-4e83-8eed-a50694b56c8d)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Technical Communication · 2026 · Semester 4 · 4E1303 · Apr–May (95536f53-5382-484c-8e8d-5d3a7bc9e537)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Data Structures and Algorithms · 2017 · Semester 3 · 3E1652 · Dec (12c7aa6b-6e0b-4115-b491-a8a6bdf099db)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Data Structures and Algorithms · 2017 · Semester 3 · 3E1652 · Dec (932e7f01-1e7e-4ae4-aa08-34ef9313bbc2)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Hons.) Political Science · Introduction To International Relations · 2025 · Semester V (3a5897aa-92a1-43f5-a018-875b0e6dd811)",
+  "drop": "University of Delhi · B.A. (Programme) · Introduction To International Relations · 2025 · Semester V (b3e87f9f-2cb2-463c-b772-db6975437362)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1103 (d154fc1d-53d8-45a9-9a14-1c92181fe23e)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2024 · Semester 3 · 3E1103 (82ed16a6-d40c-40d4-a7fa-f3c918096e5a)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Technical Communication · 2022 · Semester 4 · 4E1303 (bdd391e2-8b5f-46af-aa0d-c6b010b6037a)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Civil · Technical Communication · 2022 · Semester 4 · 4E1303 (b74df4bc-4532-4461-a2a9-c290a23b5de7)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Joint Entrance Examination (Main) · JEE Main · B.Arch & B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (e67eb3eb-b8c7-47aa-957e-1dae28f18c49)",
+  "drop": "Joint Entrance Examination (Main) · JEE Main · B.Planning · 2022 · Session 2 · 30 Jul, Shift 1 (e36e1119-a56f-4d50-9c6c-6bd32655d4ed)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "University of Delhi · B.A. (Programme) · Management in Accounting · 2025 · Semester V (f94c0eb6-4c8d-4eea-ab5f-0ad69506b897)",
+  "drop": "University of Delhi · B.Com (Programme) · Management Accounting · 2025 · Semester V (1a90ccbf-24d5-4354-a6a1-f1c8226d4264)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Computer Science & IT · Environmental Engineering and Disaster Management · 2024 · Semester 7 · 7E1811 (d94cc85b-ae79-4dca-8c6f-1d73eb19ec45)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Environmental Engineering and Disaster Management · 2024 · Semester 7 · 7E1811 (db014250-afb6-4e9f-bea4-41d076cc4347)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2025 · Semester 3 · 3E1200 · Jan (75e72feb-5d4b-4bfa-b5ea-733a5c3fa341)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2025 · Semester 3 · 3E1200 · Jan (d0aa3a74-82da-4bd4-8e05-de71fe77a585)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.91,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · EHV AC/DC Transmission · 2010 · Semester 8 · May–June (4391f170-1bbc-4178-b53c-e5c8f8051f96)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electrical · EHV AC/DC Transmission · 2010 · Semester 8 · 8E4109 · May–June (cc947d88-8cf8-42bb-a2b9-168bf7920081)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · M.A. · Existentialism and Pragmatism · 2022 · March-April exam · Mar–Apr (e994aeff-5c10-449b-aedc-f793e5ad50f8)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · M.A. · Existentialism and Pragmatism · 2023 · March-April exam · Mar–Apr (f754e877-f89b-4769-91cc-7c9995ebfcb4)"
+ },
+ {
+  "verdict": "same",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Technical Communication · 2024 · Semester 3 · 3E1102 (9b1492bb-510b-4b32-a65e-646290c284a6)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Electronics & Communication · Technical Communication · 2024 · Semester 3 · 3E1102 (bd6f0042-deb9-444e-a70f-c5a4b6b2ee9e)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Rajasthan Technical University, Kota · B.Tech Electrical · Managerial Economics and Financial Accounting · 2023 · Semester 3 · 3E1200 · Feb (422da8b1-6ca6-4335-8a5b-dfe10f44d297)",
+  "drop": "Rajasthan Technical University, Kota · B.Tech Mechanical · Managerial Economics and Financial Accounting · 2023 · Semester 3 (bdba853b-39a6-499e-9096-ebe7a480fe39)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Bhakta Kavi Narsinh Mehta University · BBA · New2024-Bba5r-MA24 - Marketing Group - Advanced Marketing Management (507) (Elective) · 2024 · March-April exam · Mar–Apr (bd2f082f-8b75-4f90-9ca9-a50a8f991606)",
+  "drop": "Bhakta Kavi Narsinh Mehta University · B.A. · Advanced Marketing Management (Elect.) · 2026 · March-April exam · Mar–Apr (7fb86d31-abe6-4a63-b336-37b33f78eb29)"
+ },
+ {
+  "verdict": "check",
+  "score": 0.9,
+  "how": "text",
+  "keep": "Birla Institute of Technology, Ranchi · Bio-Engineering · BE407 Nanobiotechnology · 2025 · Monsoon mid-semester (b0706183-eb6a-4691-9236-d52eebcf542d)",
+  "drop": "Birla Institute of Technology, Ranchi · Bio-Engineering · BE407 Nanobiotechnology · 2024 · Monsoon end-semester (ac7603db-b21a-4755-9c48-619879153b64)"
+ }
+]
