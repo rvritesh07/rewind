@@ -1,0 +1,455 @@
+150 universities to look at (after 983fdc0d-e6a4-46a1-bfc4-70ff6637f422)
+-  National Institute of Technology, Jamshedpur: no question-paper link on the home page
+-  Vishwakarma Skills University, Jaipur: no question-paper link on the home page
+-  Bodhisatva University: no paper PDFs on 4 page(s)
+-  Nirwan University: no paper PDFs on 4 page(s)
+-  Indraprastha Institute of Information Technology, Delhi: no paper PDFs on 4 page(s)
+-  Maharshi Panini Sanskrit Evam Vedic Vishwavidyalaya, Ujjain: home page: fetch failed — www.mpsvv.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Acharya NG Ranga Agricultural University, Guntur: home page: fetch failed — www.angrau.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  Sir Padampat Singhania University, Udaipur: no paper PDFs on 4 page(s)
+-  Atria University: no question-paper link on the home page
+-  The Global University: no paper PDFs on 4 page(s)
+-  Karnataka State Rural Development and Panchayat Raj University: no question-paper link on the home page
+-  National Institute of Design (NID) Madhya Pradesh: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Kanpur: no paper PDFs on 2 page(s)
+-  Sindhu Central University (SCU), Ladakh: no paper PDFs on 4 page(s)
+-  Yogi Vemana University, Kadapa: home page: fetch failed — www.yogivemanauniversity.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_C
+-  National Institute of Educational Planning & Administration: no paper PDFs on 4 page(s)
+-  G H Raisoni Skill Tech University Nagpur: home page: fetch failed — www.ghrstu.edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  Homi Bhabha National Institute, Mumbai: home page: fetch failed — www.hbni.ac.in: the site refused the connection [ECONNREFUSED]
+-  Binod Bihari Mahto Koyalanchal University: no paper PDFs on 1 page(s)
+-  Institute of Infrastructure Technology Research and Management (IITRAM): no paper PDFs on 4 page(s)
+-  National Institute of Technology Goa: no paper PDFs on 3 page(s)
+-  Raja Mahendra Pratap Singh University: no paper PDFs on 4 page(s)
+-  South Asian University, New Delhi: no paper PDFs on 4 page(s)
+-  Surajmal University: no paper PDFs on 4 page(s)
+-  Sumandeep Vidyapeeth, Vadodara: home page: HTTP 307 (server: Sucuri/Cloudproxy) — "You are being redirected... Javascript is required. Please enable javascript bef
+-  Maharaj Vinayak Global University, Jaipur: no paper PDFs on 2 page(s)
+-  Raichur University: no paper PDFs on 4 page(s)
+-  North Lakhimpur University: no paper PDFs on 3 page(s)
+-  Rama University Uttar Pradesh: no paper PDFs on 4 page(s)
+-  National Law University and Judicial Academy: no paper PDFs on 4 page(s)
+-  K K University: no paper PDFs on 4 page(s)
+-  DR B R Ambedkar University of Social Sciences: home page: fetch failed — brauss.mp.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  Medi-Caps University: no paper PDFs on 4 page(s)
+-  Jawaharlal Nehru Krishi Vishwavidyalaya, Jabalpur: no paper PDFs on 4 page(s)
+-  Shri Venkateshwara University, Gajraula, J.P Nagar: no paper PDFs on 4 page(s)
+-  K M Krishna Mohan University: no paper PDFs on 3 page(s)
+-  Jawaharlal Institute of Post Graduate Medical Education & Research, Puducherry: no paper PDFs on 4 page(s)
+-  Madhav University: no paper PDFs on 4 page(s)
+-  Vignan's Foundation of Science, Technology & Research, Guntur: no paper PDFs on 4 page(s)
+-  Gujarat National Law University, Gandhinagar: no paper PDFs on 4 page(s)
+-  Chaudhary Charan Singh University, Meerut: no question-paper link on the home page
+-  P.K. University: no paper PDFs on 3 page(s)
+-  Marwadi University: no paper PDFs on 4 page(s)
+-  TERI School of Advanced Studies, New Delhi: no paper PDFs on 4 page(s)
+-  Noida International University: no paper PDFs on 4 page(s)
+-  Krishna University, Machhlipattanam: no paper PDFs on 4 page(s)
+-  Indira Gandhi Institute of Medical Sciences, Patna: no paper PDFs on 1 page(s)
+-  Rajmata Vijayaraje Scindia Krishi Vishwa Vidyalaya, Gwalior: home page: fetch failed — www.rvskvv.net: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Sanjeev Agarwal Global Educational University Bhopal: home page: HTTP 403 (server: cloudflare, cf-ray: a7367ce67ba50c73-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  Maharashi Markandeshwar University, Solan: home page: HTTP 403 (server: cloudflare, cf-ray: a7367ce7089f072c-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  JG University: no question-paper link on the home page
+-  Oriental University, Indore: no paper PDFs on 1 page(s)
+-  Dit University: no paper PDFs on 4 page(s)
+-  Doon University, Dehradun: no paper PDFs on 4 page(s)
+-  Mandsaur University: no paper PDFs on 4 page(s)
+-  Sai Tirupati University: no paper PDFs on 4 page(s)
+-  University of Visvesvaraya College of Engineering: no paper PDFs on 2 page(s)
+-  Shri Krishna University: no paper PDFs on 4 page(s)
+-  National Law School of India University, Bangalore: only 1 PDF(s) on the best page (https://library.nls.ac.in/repository/)
+-  Indian Institute of Mass Communication, New Delhi: no paper PDFs on 4 page(s)
+-  Indira Gandhi Technological and Medical Sciences University, Ziro: no paper PDFs on 4 page(s)
+-  Manipur Technical University: home page: fetch failed — mtu.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Sri Venkateswara University, Tirupathy: no paper PDFs on 4 page(s)
+-  Indira Gandhi National Tribal University, Amarkantak: no paper PDFs on 4 page(s)
+-  Indian Institute of Technology, Ropar: no question-paper link on the home page
+-  Bharath Institute of Higher Education & Research: no paper PDFs on 4 page(s)
+-  Graphic Era University, Dehradun: no paper PDFs on 4 page(s)
+-  Mizoram University, Aizwal: no paper PDFs on 1 page(s)
+-  Munger University: no paper PDFs on 4 page(s)
+-  Sardar Patel University, Balaghat: home page: fetch failed — www.spubgt.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  Baba Mastnath University: no paper PDFs on 3 page(s)
+-  Agriculture University, Jodhpur: no paper PDFs on 4 page(s)
+-  Sri Sathya Sai Institute of Higher Learning: home page: HTTP 403 (server: cloudflare, cf-ray: a73680a8b8171ee8-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  Mahatama Gandhi Antarrashtriya Hindi Vishwavidyalaya, Wardha: no question-paper link on the home page
+-  Jis University: no paper PDFs on 4 page(s)
+-  Krantiguru Shyamji Krishna Verma Kachchh University, Kachchh: no paper PDFs on 4 page(s)
+-  Sushant University: no paper PDFs on 4 page(s)
+-  Gangadhar Meher University: no paper PDFs on 4 page(s)
+-  Central University of Tamil Nadu, Tiruvarur: no paper PDFs on 4 page(s)
+-  Indian Institute of Science Education & Research (IISER), Mohali: no paper PDFs on 3 page(s)
+-  Dr. Shyama Prasad Mukherjee University: home page: fetch failed — www.dspmuranchi.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  The Charutar Vidya Mandal (CVM) University: no question-paper link on the home page
+-  Maharaja Chhatrasal Bundelkhand University: no question-paper link on the home page
+-  Mandya University: home page: fetch failed — www.mandyauniversity.ac.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  Dharmashastra National Law University: no paper PDFs on 4 page(s)
+-  National Institute of Pharmaceutical, Educational and Research, Mohali: no paper PDFs on 1 page(s)
+-  National Institute of Technical Teacher Training & Research Chandigarh: no paper PDFs on 4 page(s)
+-  Ramdeobaba University: no paper PDFs on 4 page(s)
+-  National Institute of Technology, Durgapur: home page: fetch failed — www.nitdgp.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  All India Institute of Medical Sciences Nagpur: no paper PDFs on 4 page(s)
+-  Des Pune University: no paper PDFs on 3 page(s)
+-  Periyar University, Salem: no paper PDFs on 4 page(s)
+-  St. Peter's Institute of Higher Education and Research, Chennai: no paper PDFs on 4 page(s)
+-  Devi Ahilya Vishwavidyalaya, Indore: no paper PDFs on 4 page(s)
+-  All India Institute of Medical Sciences, Rajkot: home page: fetch failed — aiimsrajkot.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEO
+-  Delhi Teachers University: home page: fetch failed — delhiteachersuniversity.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_C
+-  Rai Technology University, Bangalore: no question-paper link on the home page
+-  Gna University: no paper PDFs on 1 page(s)
+-  MBM University: no paper PDFs on 2 page(s)
+-  Avantika University: no paper PDFs on 4 page(s)
+-  Sri Venkateswaraa University: no paper PDFs on 4 page(s)
+-  Quantum University: no paper PDFs on 3 page(s)
+-  Xim University, Bhubaneswar: no paper PDFs on 4 page(s)
+-  Professor Jayashankar Telangana Agricultural University (PJTAU): no paper PDFs on 4 page(s)
+-  Pt. Ravishankar Shukla University, Raipur: home page: HTTP 403 (server: cloudflare, cf-ray: a736828e7e0ec75d-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  Datta Meghe Institute of Higher Education & Research (Deemed to be University): home page: HTTP 404 (server: volt-adc)
+-  International Institute of Information Technology, Hyderabad: no paper PDFs on 1 page(s)
+-  Vikrant University: no paper PDFs on 4 page(s)
+-  Aryavart University: no paper PDFs on 4 page(s)
+-  Indrashil University: no paper PDFs on 4 page(s)
+-  International Institute of Information Technology, Bangalore: no paper PDFs on 3 page(s)
+-  Ramakrishna Mission Vivekananda Educational and Research Institute, Howrah: no paper PDFs on 4 page(s)
+-  Dr. B.R. Ambedkar Open University: home page: fetch failed — www.drbraouap.org: 002DCC190A7F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal erro
+-  Jagadguru Kripalu University: no question-paper link on the home page
+-  Medhavi Skills University: no paper PDFs on 2 page(s)
+-  Sikkim Manipal University, Gangtok: no paper PDFs on 4 page(s)
+-  World University of Design: no paper PDFs on 1 page(s)
+-  DR Subhash University: home page: fetch failed — dsuni.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Rajasthan University of Health Sciences, Jaipur: home page: fetch failed — www.ruhsraj.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Dr Sarvepalli Radhakrishnan Rajasthan Ayurved University, Jodhpur: home page: fetch failed — department.rajasthan.gov.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONN
+-  Gandhi Institute of Engineering and Technology University, Odisha, Gunupur (giet University): no question-paper link on the home page
+-  University of Design, Innovation and Technology, Haryana: no question-paper link on the home page
+-  Magadh University, Bodh Gaya: no question-paper link on the home page
+-  Jamia Hamdard: no paper PDFs on 4 page(s)
+-  Sun Rise University: no paper PDFs on 4 page(s)
+-  Indian Institute of Management, Shillong: no paper PDFs on 4 page(s)
+-  National Law University, Cuttuck: no paper PDFs on 4 page(s)
+-  Aisect University: no paper PDFs on 4 page(s)
+-  Ravenshaw University, Cuttak: home page: Invalid URL
+-  Jain university, Bangalore: home page: HTTP 403 (server: cloudflare, cf-ray: a73683cd4bc7751b-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  Raiganj University: home page: fetch failed — www.raiganjuniversity.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Bareilly International University, Bareilly: no paper PDFs on 2 page(s)
+-  The English and Foreign Languages University, Hyderabad: home page: HTTP 403 (server: nginx) — "403 Forbidden 403 Forbidden nginx"
+-  Indian Institute of Management Udaipur: no paper PDFs on 1 page(s)
+-  Chinmaya Vishwavidyapeeth: home page: HTTP 500 (server: nginx/1.18.0 (Ubuntu)) — "Kerala’s First IKS Deemed University | Chinmaya Vishwa Vidyapeeth Skip to co
+-  Ram Krishna Dharmarth Foundation (RKDF) University: no paper PDFs on 4 page(s)
+-  TransStadia University: home page: fetch failed — www.tsuniv.edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  Netaji Subhash Open University, Kolkata: no question-paper link on the home page
+-  Madanapalle Institute of Technology and Science MITS: no paper PDFs on 2 page(s)
+-  Mahatma Gandhi University, Nalgonda: no paper PDFs on 4 page(s)
+-  Central University of Andhra Pradesh: no paper PDFs on 4 page(s)
+-  Swarrnim Startup & Innovation University: home page: fetch failed — www.swarrnim.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIME
+-  Audisankara University: no paper PDFs on 4 page(s)
+-  Assam University, Silchar: no paper PDFs on 4 page(s)
+-  National Institute of Technology Puducherry: no question-paper link on the home page
+-  DBS Global University: no question-paper link on the home page
+-  Lakulish Yoga University, Ahmedabad: no paper PDFs on 1 page(s)
+-  Maa Shakumbhari University: no paper PDFs on 4 page(s)
+-  Andhra University, Visakhapatnam: home page: fetch failed — www.andhrauniversity.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONN
+-  National Institute of Pharmaceutical Education and Research Rae Bareli: home page: fetch failed — niperraebareli.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TI
+0 of 150 have a paper page
+0 of rows 7109–7408 skipped: their university is not in the catalogue
+300 colleges to look at (after 7108)
+-  Dadhibamanjew Sanskrit College (Shri Jagannath Sanskrit Vishwavidyalaya, Puri): home page: HTTP 403 (server: CloudFront, via: 1.1 07cd926cacea30be011995815cfac2ca.clo) — "ERROR: The request could not be satisfie
+-  DADHICHI COLLEGE OF HIGHER EDUCATION N-POCKET, DADHICHI ROAD, GANGA NAGAR, MEERUT  Ph. No. 3250070, 2704858, 9837772222 (Chaudhary Charan Singh University, Meerut): home page: fetch failed — www.dadchicollegeofeducation.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dadhibaman College, Turmunga (Maharaja Sriram Chandra Bhanja Deo University): home page: fetch failed — dadhibamancollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DADASAHEB RAWAL PHARMAY COLLEGE MANDAL DONDAICHA (Dr. Babasaheb Ambedkar Technological University, Lonere): home page: fetch failed — www.dadasahebrawalpharmacy.in: the site closed the connection (firewall?) [ECONNRESET]
+-  Dadhimati Mahila T. T. College, Sriganganagar (Maharaja Ganga Singh University, Bikaner): home page: fetch failed — www.dmttcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  D A DEGREE ENGINEERING COLLEGE 118 (Gujarat Technological University, Ahmedabad): no question-paper link on the home page
+-  DADI Institute of Engineering & Technology, Nh-5, Gavarapalem, Anakapalle-531002, (CC-U4) (JAWAHARLAL NEHRU TECHNOLOGICAL UNIVERSITY GURAJADA VIZIANAGARAM): no paper PDFs on 3 page(s)
+-  Dadhichi College of Pharmacy (DCP), Cuttack (Biju Patnaik University of Technology, Rourkela): home page: fetch failed — www.dcp.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Dadi Rajmati Devi Mahila Mahavidyalay (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): home page: fetch failed — www.drdckushi.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dagdojirao Deshmukh Arts, Commerce and Science College,Waluj,Gangapur, Aurangabad. (Dr. Babasaheb Ambedkar Marathwada University, Chhatrapati Sambhajinagar): no question-paper link on the home page
+-  DAFFODIL COLLEGE OF HORTICULTURE (ASSAM SCIENCE AND TECHNOLOGY UNIVERSITY): no question-paper link on the home page
+-  DAHIBA SHABHAISINH PARMAR ARTS COLLEGE, GOLLAV (SHRI GOVIND GURU UNIVERSITY): no paper PDFs on 1 page(s)
+-  Daffodils College of Education, Matana Road, Opposite-Police Line, Fatehabad (Ch. Devi Lal University, Sirsa): no paper PDFs on 3 page(s)
+-  Dadi Veeru Naidu Degree College (Andhra University, Visakhapatnam): no paper PDFs on 2 page(s)
+-  Dahiwadi College,  DAHIWADI (Shivaji University, Kolhapur): no paper PDFs on 1 page(s)
+-  DAFFODIL COLLEGE OF AGRICULTURE AND TECHNOLOGY (ASSAM SCIENCE AND TECHNOLOGY UNIVERSITY): no paper PDFs on 1 page(s)
+-  Dakshin Bijni Degree College (BODOLAND UNIVERSITY): home page: fetch failed — dbdegreecollege.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAKSH B.SC NURSING COLLEGE (Bihar University of Health Sciences): no question-paper link on the home page
+-  DAIPURIA COLLEGE OF PHARMACY (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no paper PDFs on 1 page(s)
+-  Daksha First Grade college (University of Mysore, Mysore): no question-paper link on the home page
+-  daipuria college mehgaon bhind (Jiwaji University, Gwalior): no paper PDFs on 4 page(s)
+-  DAKSHINA BHARAT HINDI PRACHAR SABHAS SHRI P V JOSHI LAW COLLEGE (Karnataka State Law University, Hubli): no paper PDFs on 3 page(s)
+-  Dakor Sanskrit Pathshala, Dakor (Shree Somnath Sanskrit University, Junagarh): home page: fetch failed — sssu.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  DAKSHINA BHARAT HINDI PRACHAR SABHA, B.ED. TRAINING COLLEGE, AMBADIMALA, ERNAKULAM (Dakshina Bharat Hindi Prachar Sabha): home page: fetch failed — www.dbhpsbedernakulam.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNEC
+-  DAKSHIN DINAJPUR B ED COLLEGE (Baba Saheb Ambedkar Education University): home page: fetch failed — www.ddbedcollege.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dakshin Kamrup College (Gauhati University, Guwahati): home page: fetch failed — www.dkcollegemirza.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAKSH LAW COLLEGE (MAHARAJA CHHATRASAL BUNDELKHAND UNIVERSITY): home page: fetch failed — www.dakshlawcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAKSHIN SOLAPUR TALUKA SHIKSHAN MANDAL'S   V. G. SHIVDARE COLLEGE OF ARTS, COMMERCE AND SCIENCE, JULE SOLAPUR - 1, VIJAPUR ROAD, SOLAPUR 413004 (Punyashlok Ahilyadevi Holkar Solapur University, Solapur): home page: fetch failed — www.vgscollege.com: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Dakshin Guwahati B.Ed. College (Gauhati University, Guwahati): home page: HTTP 404 (server: Microsoft-IIS/10.0) — "404 - File or directory not found. Server Error 404 - File or directory not fou
+-  Dakshin Kamrup Girls' College (Gauhati University, Guwahati): no paper PDFs on 2 page(s)
+-  Daksh Institute of Pharmaceutical Science, Near Vrandavanpuram, Nayapura Road, Chhatarpur (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no paper PDFs on 1 page(s)
+-  DAKSHIN MAHARASHTRA SHIKSHAN MANDALSS BHAURAO KAKATKAR COLLEGE OF ARTS, SCIENCE & COMMERCE COLLEGE,  BELAGAVI (Rani Channamma University, Belagavi): no paper PDFs on 2 page(s)
+-  DAKSH MAHILA VIDYPEETH, CHANDOK DORAHA, JAHANGIRABAD (Chaudhary Charan Singh University, Meerut): home page: fetch failed — www.dakshmahilavidyapeeth.com: the site name was not found (DNS) [ENOTFOUND]
+-  Daksh Mahavidhyalay (Jai Narain Vyas University, Jodhpur): home page: fetch failed — www.dakshmahavidyalaya.com: the site name was not found (DNS) [ENOTFOUND]
+-  DALIT MITRA KADAM GURUJI COLLEGE OF PHARMACY MANGALWEDHA (Dr. Babasaheb Ambedkar Technological University, Lonere): home page: fetch failed — www.dmkgpharmacy.in: 000DCFA2177F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal er
+-  DALIA NURSING COLLEGE KANERA (Sardar Patel University, Vallabh Vidyanagar): home page: fetch failed — www.dalianursing.org: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Dalgoma Anchalik College (Gauhati University, Guwahati): no paper PDFs on 1 page(s)
+-  DALIA INSTITUTE OF TECHNOLOGY (Gujarat Technological University, Ahmedabad): no paper PDFs on 2 page(s)
+-  DALIA AYURVED COLLEGE AND HOSPITAL, KANERA (Gujarat Ayurveda University, Jamnagar): no paper PDFs on 2 page(s)
+-  DAKSH PHARMACY COLLEGE (Rajiv Gandhi Prodoyogiki Vishwavidyalaya, Bhopal): no paper PDFs on 2 page(s)
+-  DALVEER SINGH DEGREE COLLEGE, SHIKOHABAD (Dr. B. R. Ambedkar University, Agra): home page: fetch failed — www.dalveersinghdegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DALIT MITRA KADAM GURUJI  VIDNYAN MAHAVIDYALY  MANGALWEDHA (Punyashlok Ahilyadevi Holkar Solapur University, Solapur): no question-paper link on the home page
+-  Dalvi Educational & Charitable Trust's Dalvi College of Arts, Commerce and Science, Group Grampanchayat Shirgaon, At. Shenale, Post. Soveli, Tal. Mandangad, Dist. Ratnagiri (University of Mumbai): no question-paper link on the home page
+-  Damdama College (Gauhati University, Guwahati): home page: fetch failed — www.damdamacollege.edu.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Daly College of Business Management (Devi Ahilya Vishwavidyalaya, Indore): home page: HTTP 403 (server: Apache) — "403 Forbidden Forbidden You don't have permission to access this resource. Additionally, a 
+-  Damayantitai Deshmukh B.Ed. College, Ramtek (Kavi Kulguru Kalidas Sanskrit Vishwavidyalaya, Ramtek): no paper PDFs on 2 page(s)
+-  Damber Singh College, 6th mile, Samdur (Sikkim  University, Gangtok): home page: fetch failed — www.res.ac.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Dalmia College,Rajgangpur (Sambalpur University, Sambalpur): no paper PDFs on 4 page(s)
+-  Damodar Valley Teachers Training College,Dhanbad (BINOD BIHARI MAHTO KOYALANCHAL UNIVERSITY): home page: HTTP 403 (server: cloudflare, cf-ray: a73686afef39ad17-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  Damdei Christian College (Manipur University, Imphal): home page: fetch failed — www.damdeicollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Damodar Sanskrit College (Shri Jagannath Sanskrit Vishwavidyalaya, Puri): home page: fetch failed — damodarsanskritdegreecollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DAMODAR RAI DEGREE COLLEGE (Jai Prakash Vishwavidyalaya, Chapra): home page: fetch failed — damodarraidegreecollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dampara Anchalik Mahavidyalaya,Dampara, Cuttack. (Utkal University, Bhubaneswar): home page: fetch failed — www.damparacollege.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAMJI POSALA GAVIT AYURVAD COLLEGE AND HOSPITAL PATHARAI TAL DIST NANDURBAR MAHARASHTRA (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 3 page(s)
+-  Damisetty Bala Suresh Institute of Technology, Kavali (Jawaharlal Nehru Technological University, Anantapur): no paper PDFs on 4 page(s)
+-  DAN College of Edu. for Women Nawan Shehar (Guru Nanak Dev University, Amritsar): home page: fetch failed — www.dancollegeofedu.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_
+-  DANDATEK DEGREE COLLEGE RANGWA LAHARPUR SITAPUR (UNIVERSITY OF LUCKNOW): home page: fetch failed — dandatekdegreecollegest.org: the site name was not found (DNS) [ENOTFOUND]
+-  Dang Seva Mandal's Dadasaheb Bidkar Arts, Science & Commerce College, Peth, Taluka - Peth, District - Nashik 422208 (Savitribai Phule Pune University): home page: fetch failed — www.dadasahebbidkarascclig.com: the site name was not found (DNS) [ENOTFOUND]
+-  Danie College of Education (Tamil Nadu Teachers Education University, Chennai): home page: fetch failed — www.daniebedcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Danteshwari College of Horticulture (MAHATMA GANDHI UDHYANIKEE EVAM VANIKEE VISHWAVIDYALAYA, DURG, C.G): home page: fetch failed — www.dcohrpr.com: the site name was not found (DNS) [ENOTFOUND]
+-  DANG SEVA MANDAL ARTS AND COMMERCE COLLEGE, UMBARTHAN (Savitribai Phule Pune University): no paper PDFs on 1 page(s)
+-  DAN SAHAI MEMORIAL COLLEGE,RAMPUR, KASGANJ (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): home page: fetch failed — www.dsmmre.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Dang Seva Mandal's Arts College, Abhone, Taluka - Kalwan, District - Nashik 423502 (Savitribai Phule Pune University): no paper PDFs on 2 page(s)
+-  Danielson Degree College, Chhindwara (Raja Shankar Shah University,Chhindwara): home page: fetch failed — www.danielsoncollege.com: redirect count exceeded
+-  Darbar Government Sanskrit PG college Jodhpur (Jagadguru Ramanandacharya Rajasthan Sanskrit University, Jaipur): home page: fetch failed — www.gascj.com: the site name was not found (DNS) [ENOTFOUND]
+-  Darbhanga College of Engineering (BIHAR ENGINEERING UNIVERSITY): no question-paper link on the home page
+-  DARBAR GOPLDAS SHIKSHAN MAHAVIDHYALAYA-ALIABADA (Saurashtra University, Rajkot): only 3 PDF(s) on the best page (https://www.dgsmbed.org/oldpapers.php)
+-  D A Pandu Memorial R V Dental College (Rajiv Gandhi University of Health Sciences, Bangalore): no paper PDFs on 2 page(s)
+-  Dapoli Homoeopathy College, Dapoli (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 3 page(s)
+-  Dapoli Education Societys Dapoli Urban Bank Senior Science College Dapoli  Dist Ratnagiri  415 712 (University of Mumbai): no paper PDFs on 3 page(s)
+-  DANTESWARI COLLEGE OF PHARMACY (Chhattisgarh Swami Vivekanand Technical University, Bhilai): no paper PDFs on 4 page(s)
+-  Darbhanga Medical College & Hospital (Bihar University of Health Sciences): no paper PDFs on 3 page(s)
+-  D.A.R. COLLEGE (Krishna University, Machhlipattanam): home page: fetch failed — www.darcollege.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  Daroga Prasad Rai Degree College, Siwan (Jai Prakash Vishwavidyalaya, Chapra): home page: fetch failed — www.dprdcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DARDMAND LAW COLLEGE MAHAD (University of Mumbai): no paper PDFs on 1 page(s)
+-  DARJEELING UNIVERSAL CAMPUS, COLLEGE OF EDUCATION (Baba Saheb Ambedkar Education University): no paper PDFs on 1 page(s)
+-  Daronacharya College of Educaiton (CHAUDHARY RANBIR SINGH UNIVERSITY, JIND): no paper PDFs on 4 page(s)
+-  Darrang College (Gauhati University, Guwahati): no paper PDFs on 4 page(s)
+-  DARJEELING HILL INSTITUTE OF TECHNOLOGY AND MANAGEMENT (Maulana Abul Kalam Azad University of Technology, West Bengal): no paper PDFs on 4 page(s)
+-  Daripally Anantharamulu College of Engineering & Technology (Jawaharlal Nehru Technological University, Hyderabad): home page: fetch failed — www.dare.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  Darshan First Grade Evening College, H.R Layout, Prashanth Nagar, Bangalore-560079 (Bangalore University, Bangalore): home page: blocked by robots.txt
+-  Darshan Singh Memorial Degree College, Baheri (Mahatama Jyotiba Phule Rohilkhand University, Bareilly): home page: fetch failed — www.dsmcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DARSHAN MAHAVIDHYALAY (Jai Narain Vyas University, Jodhpur): home page: fetch failed — darshancollage.com: the site name was not found (DNS) [ENOTFOUND]
+-  DARSHAN SINGH SMRITI MAHAVIDYALAYA, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — www.dssmv.org: the site name was not found (DNS) [ENOTFOUND]
+-  DARRANG COLLEGE OF LAW (BODOLAND UNIVERSITY): home page: fetch failed — ngoi.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  Darshanam Sanskrit Mahavidyalaya, Chharodi (Shree Somnath Sanskrit University, Junagarh): no paper PDFs on 1 page(s)
+-  DARSHAN SINGH MAHILA MAHAVIDYALAYA, BEWAN, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 2 page(s)
+-  DARSHAN DENTAL COLLEGE AND HOSPITAL, UDAIPUR (Rajasthan University of Health Sciences, Jaipur): no paper PDFs on 2 page(s)
+-  Darshan T.T. College, Jhalrapatan, Bhawanimandi Road, Jhalawar (Kota University, Kota): home page: fetch failed — www.darshancollege.com: the site uses a self-signed certificate [DEPTH_ZERO_SELF_SIGNED_CERT]
+-  DARUL ULOOM COLLEGE OF TEACHER EDUCATION, VAZHAKKAD (UNIVERSITY OF CALICUT, MALAPPURAM): home page: fetch failed — www.dutcvazhakkad.org: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  DARUNNUJOOM COLLEGE OF ARTS AND SCIENCE, PERAMBRA (UNIVERSITY OF CALICUT, MALAPPURAM): no question-paper link on the home page
+-  DARWIN MEMORIAL DEGREE COLLEGE, KUDUMULUGUMMA (Berhampur University, Berhampur): home page: fetch failed — www.dmdegreecollege.in: the site closed the connection (firewall?) [ECONNRESET]
+-  DARSH COLLEGE OF EDUCATION (CHAUDHARY RANBIR SINGH UNIVERSITY, JIND): home page: fetch failed — w.w.w.darsh.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEO
+-  DARSH MODEL DEGREE COLLEGE, GOHANA, SONIPAT HARYANA-131301 (Maharshi Dayanand University, Rohtak): home page: fetch failed — www.darshcollege.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIM
+-  Darul Irshad Arabic College, P.O. Paral, Thalassery, Kannur (Kannur University, Kannur): no paper PDFs on 3 page(s)
+-  DARUL ULOOM ARABIC COLLEGE, VAZHAKKAD (UNIVERSITY OF CALICUT, MALAPPURAM): no paper PDFs on 4 page(s)
+-  DARYAO SINGH RATHORE MEMORIAL MAHAVIDYALAYA, GULARIA (Mahatama Jyotiba Phule Rohilkhand University, Bareilly): home page: fetch failed — www.dsrcollegebdn.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dasharath Mahavidyalaya, Baheri (Bundelkhand University,  Jhansi): home page: fetch failed — dasharathmahavidyalaya.org: the site name was not found (DNS) [ENOTFOUND]
+-  Dashmesh Girls College, Badal (Panjab University,Chandigarh): no paper PDFs on 1 page(s)
+-  Dashmesh Khalsa College (Punjabi University, Patiala): no question-paper link on the home page
+-  Daryn College of Education for Women, Jamakhandi (Karnataka State Women University, Bijapur): no paper PDFs on 1 page(s)
+-  DASHA HUMMAD JAIN COLLEGE OF NURSING, HUMADPURAM (Rajasthan University of Health Sciences, Jaipur): no question-paper link on the home page
+-  DASHARATHI HAJRA MEMORIAL COLLEGE, BURDWAN (The University of Burdwan): no paper PDFs on 4 page(s)
+-  Dasarathdeb Memorial College (Tripura University, Agartala): home page: fetch failed — ddmctripura.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEO
+-  DASHRATH PRASAD MAHAVIDYALAYA SALON RAEBARELI (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.dashrathprasadmahavidyalya.in: the site name was not found (DNS) [ENOTFOUND]
+-  Dashrath Sansthan, Hariharpur (Kanri), Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.dasrathsansthan.com: the site name was not found (DNS) [ENOTFOUND]
+-  DASHRATH SINGH SMARAK MAHAVIDYALAYA, NIPANIA, GAURA CHAUKI, GONDA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.dssm.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  DASHRATH PRASAD SINGH INSTITUTE OF HEALTH EDUCATION (Aryabhatta Knoweledge University , Patna): no paper PDFs on 1 page(s)
+-  DASHRATH PRASAD RAMNANDAN PANDEY COLLEGE OF PHARMACY (Bihar University of Health Sciences): no paper PDFs on 2 page(s)
+-  Dashmesh Khalsa College, Muktsar (Panjab University,Chandigarh): home page: fetch failed — dkcmuktsar.com: the site name was not found (DNS) [ENOTFOUND]
+-  DASHRATH PRASAD SINGH INSTITUTE OF TEACHERS EDUCATION (Babasaheb Bhimrao Ambedkar Bihar University, Muzaffarpur): no paper PDFs on 2 page(s)
+-  DASHRATH PRASAD RAMNANDAN PANDEY B.Ed COLLEGE (Magadh University, Bodh Gaya): no paper PDFs on 4 page(s)
+-  DASHRATH VERMA MAHAVIDYALAYA, GAURA BASANTPUR AHIRAULI, AMBEDKAR NAGAR (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — dvcollege.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  DASHRATH YADAV MAHILA MAHAVIDYALAYA  GHAZIPUR (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.dasharathyadav.org.in: the site name was not found (DNS) [ENOTFOUND]
+-  DASWANI NURSING COLLEGE (Rajasthan University of Health Sciences, Jaipur): home page: fetch failed — www.daswaninursingcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  Dasmesh College of  Nursing, Talwandi Road,  Faridkot (Baba Farid University of Health Sciences, Faridkot): home page: fetch failed — www.dasmeshinstitute.com: the site name was not found (DNS) [ENOTFOUND]
+-  Dasmesh Girls College  of Education, Badal (Panjab University,Chandigarh): no question-paper link on the home page
+-  Daswani Dental College and research Centre (Rajasthan University of Health Sciences, Jaipur): no paper PDFs on 1 page(s)
+-  DASMESH COLLEGE OF PHARMACY (MAHARAJA RANJIT SINGH PUNJAB TECHNICAL UNIVERSITY, BATHINDA): no question-paper link on the home page
+-  Dasmesh Girls College Chak Alla Baksh GT Road Mukerian (Panjab University,Chandigarh): no paper PDFs on 4 page(s)
+-  DATA RANPAT DEV COLLEGE OF BSC NURSING AND POST BASIC BSC NURSING (University of Jammu, Jammu Tawi): no question-paper link on the home page
+-  Datta Dwaraka Mahavidyalaya Wakare Tal Karveer  Dist Kolhapur (Shivaji University, Kolhapur): home page: fetch failed — ddmwakare.eduction.in: the site name was not found (DNS) [ENOTFOUND]
+-  DATA RANPAT DEV  OF PHARMACY (University of Jammu, Jammu Tawi): no question-paper link on the home page
+-  DATTAKALA COLLEGE OF PHARMACY, SWAMI CHINCHOLI, DAUND (Savitribai Phule Pune University): no paper PDFs on 1 page(s)
+-  DATTAJIRAO KADAM LAW COLLEGE ICHALKARANJI TAL HATKANGALE DIST KOLHAPUR (Shivaji University, Kolhapur): no paper PDFs on 1 page(s)
+-  Dattajirao Kadam Arts, Science & Commerce College, ICHALKARANJI (Shivaji University, Kolhapur): no paper PDFs on 4 page(s)
+-  Datta Meghe College of Engineering CIDCO Sector III Airoli Navi Mumbai  400 708 (University of Mumbai): no paper PDFs on 2 page(s)
++  DATTA MEGHE AYURVEDIC COLLEGE, HOSPITAL AND RESEARCH CENTRE (Maharashtra University of Health Sciences, Nashik): 15 PDF(s) at https://dmamchrc.edu.in/question-bank/
+-  Dau Kalyan Singh Sonwani Mahavidyalya G-Jamgaon (Pt. Ravishankar Shukla University, Raipur): home page: fetch failed — www.dkssm.in: the site name was not found (DNS) [ENOTFOUND]
+-  Daulatbhai Trivedi Law College (Gujarat University, Ahmedabad): no question-paper link on the home page
+-  DAULATPUR MAHAVIDYALAYA DAULATPUR, BARABANKI (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — daulatpurcollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  Dau Lt Shri Mohan Lal Sahu Govt College Basin, Dist Balod (HEMCHAND YADAV VISHWAVIDYALAYA): home page: fetch failed — www.govtcollege: the site name was not found (DNS) [ENOTFOUND]
+-  DAU DAYAL MAHILA MAHAVIDYALAYA FIROZABAD (Dr. B. R. Ambedkar University, Agra): no paper PDFs on 1 page(s)
+-  DAUND MEDICAL FOUNDATIONS, SUSHRUSHA INSTITUTE OF NURSING SCIENCE, DAUND (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 1 page(s)
+-  DATTA MEGHE COLLEGE OF PHYSIOTHERAPY (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 1 page(s)
+-  DATTA MEGHE COLLEGE OF NURSING (Maharashtra University of Health Sciences, Nashik): no paper PDFs on 4 page(s)
+-  D A V Collage Maudha, Ghazipur (Veer Bahadur Singh Purvanchal University, Jaunpur): home page: fetch failed — www.davcollehegzp.or.in: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V. College, Ambala City (Kurukshetra University, Kurukshetra): no question-paper link on the home page
+-  D.A.V.Centenary College (Maharshi Dayanand University, Rohtak): home page: fetch failed — www.davccfbd.com: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  D.A.V. College, Abohar (Panjab University,Chandigarh): no paper PDFs on 1 page(s)
+-  Dau Uttam Sao Govt. College, Machandur, Dist. -  Durg (C.G.) (HEMCHAND YADAV VISHWAVIDYALAYA): home page: fetch failed — www.dusgcmachandur.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Davana Institute of Advanced Management Studies, Davangere (Davangere University, Davangere): no paper PDFs on 1 page(s)
+-  D.A.V Autonomous College,Titlagarh (RAJENDRA UNIVERSITY): no paper PDFs on 3 page(s)
+-  DAV Centenary College Kotkhai, Distt Shimla (Himachal Pradesh University , Shimla): no paper PDFs on 2 page(s)
+-  DAV College, Hoshiarpur (Panjab University,Chandigarh): home page: fetch failed — www.davchsp.org: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V. College, Bulandshahr Mob.No.9897534305 05732-234655 (Chaudhary Charan Singh University, Meerut): home page: HTTP 403 (server: cloudflare, cf-ray: a7368ac4e813e3d7-MSP) — "Attention Required! | Cloudflare Please enable cookies. S
+-  DAV College for Girls,Garhshankar (Panjab University,Chandigarh): no question-paper link on the home page
+-  D.A.V. College, Cheeka (Kurukshetra University, Kurukshetra): home page: fetch failed — www.davcollegecheeka.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  D.A.V. College Amritsar (Guru Nanak Dev University, Amritsar): no question-paper link on the home page
+-  D.A.V.College for Women (Panjab University,Chandigarh): no paper PDFs on 4 page(s)
+-  D.A.V. College, Bathinda (Punjabi University, Patiala): no paper PDFs on 4 page(s)
+-  D.A.V. College For Girls (Kurukshetra University, Kurukshetra): home page: fetch failed — www.davyamunanagar.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TI
+-  D.A.V.College Jalandhar (Guru Nanak Dev University, Amritsar): no paper PDFs on 3 page(s)
+-  D.A.V. COLLEGE OF EDUCATION (Maharshi Dayanand University, Rohtak): home page: fetch failed — www.davhng.net.in: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V. College, Naneola (Kurukshetra University, Kurukshetra): no question-paper link on the home page
+-  D.A.V. College, Karnal. (Kurukshetra University, Kurukshetra): no paper PDFs on 1 page(s)
+-  DAV College, Malout (Panjab University,Chandigarh): no paper PDFs on 1 page(s)
+-  D.A.V. COLLEGE, KANPUR (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 4 page(s)
+-  D. A. V. COLLEGE MEERUT HAPUR ROAD, KHARKHAUDA, MEERUT Ph. 0121-2883269, 2763289, 9412705545, 9412207835 (Chaudhary Charan Singh University, Meerut): no paper PDFs on 3 page(s)
+-  D.A.V. College Muzaffarnagar (MAA SHAKUMBHARI UNIVERSITY): home page: fetch failed — www.davcollegemzn.org: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  D.A.V.College of Education College Road, Fazilka (Panjab University,Chandigarh): home page: fetch failed — www.davcollegefazilka.com: the site name was not found (DNS) [ENOTFOUND]
+-  DAV COLLEGE OF LAW (MAA SHAKUMBHARI UNIVERSITY): home page: fetch failed — www.davcollegelaw.up-edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAV College of Teacher Education, Koraput (VIKRAM DEV UNIVERSITY): no paper PDFs on 1 page(s)
+-  D.A.V. College, Pundri (Kurukshetra University, Kurukshetra): no paper PDFs on 3 page(s)
+-  D.A.V College of Education for Women Amritsar (Guru Nanak Dev University, Amritsar): no paper PDFs on 2 page(s)
+-  D A V COLLEGE OF EDUCATION, ABOHAR (Panjab University,Chandigarh): no paper PDFs on 4 page(s)
+-  D.A.V.College of Education, Hoshiarpur (Panjab University,Chandigarh): no paper PDFs on 4 page(s)
+-  D.A.V. College, Pehowa (Kurukshetra University, Kurukshetra): no paper PDFs on 2 page(s)
+-  D.A.V.  College, Sadhaura (Kurukshetra University, Kurukshetra): home page: fetch failed — www.davcsadhaura.com: the site name was not found (DNS) [ENOTFOUND]
+-  DAV COLLEGE  RAISINGHNAGAR (Maharaja Ganga Singh University, Bikaner): home page: HTTP 403 (server: cloudflare, cf-ray: a7368bd2794b4bce-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  D.A.V. COLLEGE (SRI GANGANAGAR) (Maharaja Ganga Singh University, Bikaner): no paper PDFs on 1 page(s)
+-  D A V DEGREE COLLEGE, JANSATH (MAA SHAKUMBHARI UNIVERSITY): home page: fetch failed — davdcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DAV EVENING COLLEGE GIRIDIH (Vinoba Bhave University, Hazaribagh): home page: fetch failed — www.daveveningcollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V. DEGREE COLLEGE, LUCKNOW (UNIVERSITY OF LUCKNOW): no paper PDFs on 1 page(s)
+-  D.A.V. DEGREE COLLEGE BUDANA, MUZAFFARNGAR (MAA SHAKUMBHARI UNIVERSITY): no paper PDFs on 1 page(s)
+-  D.A.V.College, Sector 10 (Panjab University,Chandigarh): no paper PDFs on 4 page(s)
+-  David Memorial College of Education for Women (Osmania University, Hyderabad): no question-paper link on the home page
+-  DAVID MEMORIAL COLLEGE OF HOTEL MANAGEMENT (Osmania University, Hyderabad): no paper PDFs on 1 page(s)
+-  D.A.V.Girls College, Kosli. (INDIRA GANDHI UNIVERSITY, MEERPUR): no paper PDFs on 1 page(s)
+-  D.A.V. Girls College, Goluwala (Maharaja Ganga Singh University, Bikaner): home page: fetch failed — www.davgirlscollegegoluwala.org: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V.Institute of Engineering and Technology,Medininagar (Jharkhand University of Technology, Ranchi): no paper PDFs on 4 page(s)
+-  DAVID HARE TEACHERS TRAINING COLLEGE, MALDA (Baba Saheb Ambedkar Education University): no paper PDFs on 3 page(s)
+-  DAV Institute of Engineering and Technology, Jalandhar (I K Gujral Punjab Technical University, Jalandhar): no paper PDFs on 4 page(s)
+-  Davindra Memorial  College of Nursing,  Khemkaran Road, Patti,  Distt. Tarn Taran-143416 (Baba Farid University of Health Sciences, Faridkot): no question-paper link on the home page
+-  D.A.V. Law P.G. College, Sri Ganganagar (Maharaja Ganga Singh University, Bikaner): home page: fetch failed — www.davlawcollegesgnr.com: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V.P.G College, Dehradun (Hemwati Nandan Bahuguna Garhwal Univeristy, Srinagar, Garhwal): home page: fetch failed — www.davpgcollege.in: 000DCFA2177F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal er
+-  D. A. V. P. G. College, Gorakhpur (Deen Dayal Upadhyaya Gorakhpur University, Gorakhpur): no question-paper link on the home page
+-  D A V MODEL COLLEGE, DHAMDHA ROAD (HEMCHAND YADAV VISHWAVIDYALAYA): home page: fetch failed — www.davmc.org: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  D A V. P.G College Azamgarh (Maharaja Suhel Dev State University): home page: fetch failed — davpgcollege.azm.in: the site uses a self-signed certificate [DEPTH_ZERO_SELF_SIGNED_CERT]
+-  DAV Institute of Physiotherapy & Rehabilitation, MHRM, G.T. Road, Jalandhar (Baba Farid University of Health Sciences, Faridkot): no paper PDFs on 1 page(s)
+-  DAV INSTITUTE OF MANAGEMENT (Maharshi Dayanand University, Rohtak): no paper PDFs on 4 page(s)
+-  DAV MAHILA COLLEGE, KATRAS, DHANBAD (BINOD BIHARI MAHTO KOYALANCHAL UNIVERSITY): home page: fetch failed — www.davmm.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  D.A.V. T.T. College, Raisinghnagar (Maharaja Ganga Singh University, Bikaner): home page: fetch failed — www.davttcollegersnr.com: the site name was not found (DNS) [ENOTFOUND]
+-  D.A.V. VELANKER COLLEGE OF COMMERCE. SOLAPUR-413002. DIST. SOLAPUR (Punyashlok Ahilyadevi Holkar Solapur University, Solapur): no question-paper link on the home page
+-  D A V Sansthan Nayanpur Patrahi, Jaunpur (Veer Bahadur Singh Purvanchal University, Jaunpur): no paper PDFs on 1 page(s)
+-  D.A.V.TEACHERS TRAINING COLLEGE, (4 YEAR INTIGRETED COLL) (Maharaja Ganga Singh University, Bikaner): no paper PDFs on 1 page(s)
+-  DAV PG COLLEGE SELFFINANCED COURSES, NARA (MAA SHAKUMBHARI UNIVERSITY): no question-paper link on the home page
+-  D.A.V. School of Business Management, Unit-8, BBSR (Utkal University, Bhubaneswar): no paper PDFs on 2 page(s)
+-  D.A.V. TRAINING COLLEGE, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 3 page(s)
+-  DAV POST GRADUATE COLLEGE MAHARSHI DAYANAND MARG, NARHARPURA, AUSANGANJ, VARANASI (Banaras Hindu University, Banaras): no paper PDFs on 3 page(s)
+-  Dayabhai Patel Physical Education College, Yavatmal. (Sant Gadge Baba Amravati University, Amravati): home page: fetch failed — dpcpeytl.org: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAD ARYA VEDIK DEGREE COLLEGE KUNDAUL,AGRA (Dr. B. R. Ambedkar University, Agra): home page: fetch failed — www.davkundol.com: the site name was not found (DNS) [ENOTFOUND]
+-  DAYA AWADH MAHAVIDYALAYA, MOHAMMADPUR, AMANIGANJ (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.damvcollege.org.in: the site closed the connection (firewall?) [ECONNRESET]
+-  DAYAL GROUP OF INSTITUTIONS, SULTANPUR ROAD, LUCKNOW (UNIVERSITY OF LUCKNOW): no paper PDFs on 1 page(s)
+-  DAW Degree College (Yogi Vemana University, Kadapa): no question-paper link on the home page
+-  DAYAL DEGREE COLLEGE, JEETAMAU, SITAPUR (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.dayaldegreecollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  Dawarka Dass Memorial Sai College of Education, Vill. Kallar, P.O. Jalari, Teh. Nadaun, Distt Hamirpur (Himachal Pradesh University , Shimla): no paper PDFs on 4 page(s)
+-  DAYA AWADH GIRLS COLLEGE OF EDUCATION MOHAMMADPUR AMANIGANJ FAIZABAD (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: HTTP 522 (server: cloudflare, cf-ray: a7368d51bacba22d-MSP) — "dagcofedu.com | 522: Connection timed out Connection time
+-  DAYANAND ACADEMY OF ART CULTURE  AND YOGA (Utkal University of Culture, Bhubaneswar): home page: fetch failed — theday.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAND ACADEMY OF MANAGEMENT STUDIES, GOVIND NAGAR, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — www.damskanpur.org: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAD DINANATH COLLEGE OF MANAGEMENT, KANPUR (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: fetch failed — www.ddckanpur.edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAND ACADEMY OF MANAGEMENT STUDIES, KANPUR (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): no question-paper link on the home page
+-  Dayanand Arya Kanya Mahavidyalaya (Mahatama Jyotiba Phule Rohilkhand University, Bareilly): home page: fetch failed — www.dakcollege.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  Dayanand Arya Kanya Mahavidyalaya, Nagpur (Rashtrasant Tukadoji Maharaj Nagpur University, Nagpur): no paper PDFs on 1 page(s)
+-  Dayanand Arya Balika Mahavidyalaya (Maharshi Dayanand Saraswati University, Ajmer): no paper PDFs on 1 page(s)
+-  Dayanand Arts College, Latur (Swami Ramanand Teerth Marathwada University, Nanded): home page: fetch failed — www.daclatur.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  Dayananda Sagar College of Engineering, BANGALORE (Visvesvaraya Technological University, Belagavi): home page: HTTP 403 (server: cloudflare, cf-ray: a7368e4a3a168bdc-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  Dayananda  Sagar  College  of Architecture, Bengaluru (Visvesvaraya Technological University, Belagavi): no question-paper link on the home page
+-  Dayananda Sagar Evening College, Shavige Malleshwara hill, Kumaraswamy layout , Bangalore-12 (Bangalore University, Bangalore): no paper PDFs on 1 page(s)
+-  Dayananda Sagar Business Academy, Udayapura, BM Kaval, Kanakapura Road, Near Art of Living, Bangalore (Bangalore University, Bangalore): no paper PDFs on 2 page(s)
+-  DAYANAND AYURVEDIC MEDICAL COLLEGE AND HOSPITAL (Kameshwar Singh Darbhanga Sanskrit Vishwavidyalaya, Darbhanga): no question-paper link on the home page
+-  Dayananda Sagar College of Dental Sciences (Rajiv Gandhi University of Health Sciences, Bangalore): no paper PDFs on 4 page(s)
+-  DAYANANDA SAGAR ACADEMY OF TECHNOLOGY AND MANAGEMENT, BANGALORE (Visvesvaraya Technological University, Belagavi): no paper PDFs on 6 page(s)
+-  Dayanand Ayurvedic College, Mahatma Hans Raj Marg, G.T. Road, Jalandhar (GURU RAVIDAS AYURVED UNIVERSITY): home page: timed out after 25 s (www.davayurveda.com)
+-  DAYANAND COLLEGE OF LAW, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): home page: fetch failed — dayanandcollegeoflaw.org: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAND COLLEGE OF ARCHITECTURE, LATUR (Swami Ramanand Teerth Marathwada University, Nanded): home page: HTTP 403 (server: cloudflare, cf-ray: a7368f1a48f5f310-MSP) — "403 Forbidden Forbidden You don't have permission to acce
+-  Dayanand College (Maharshi Dayanand Saraswati University, Ajmer): home page: HTTP 403 (server: hcdn) — "Bot Verification Verifying that you are not a robot..."
+-  DAYANAN DBACHHRAWAN P G COLLEGE, BACHRAWAN RAEBARELI (UNIVERSITY OF LUCKNOW): no question-paper link on the home page
+-  DAYANAND COLLEGE, JAWLA (Maharshi Dayanand Saraswati University, Ajmer): no paper PDFs on 2 page(s)
+-  Dayanand Commerce College, Latur (Swami Ramanand Teerth Marathwada University, Nanded): no paper PDFs on 4 page(s)
++  Dayanand College of Law, Latur (Swami Ramanand Teerth Marathwada University, Nanded): 251 PDF(s) at https://dayanandlaw.org/previous-question-papers/
+-  Dayanand College (Guru  Jambheshwar University of Science and Technology, Hissar): no paper PDFs on 4 page(s)
+-  Dayanand Deenanath College, Institute of Pharmacy, Kanpur (Dr.A.P.J. ABDUL KALAM TECHNICAL UNIVERSITY ,LUCKNOW): home page: fetch failed — ddckanpur.edu.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAND MAHAVIDYALYA SHERPUR NEWLA KARSANDA BARABANKI (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.dmvbbk.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAND MEDICAL COLLEGE AND HOSPITAL COLLEGE OF PHYSIOTHERAPY (Baba Farid University of Health Sciences, Faridkot): no paper PDFs on 1 page(s)
+-  DAYANAND GIRLS P.G. COLLEGE, KANPUR (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 3 page(s)
+-  DAYANAND DANKU PARAGA GYAN UDAI MAHAVIDYALAYA, MURLIPUR, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 1 page(s)
+-  Dayanand Mahila Mahavidyalaya (Kurukshetra University, Kurukshetra): no paper PDFs on 2 page(s)
+-  Dayanand Education Society's Dayanand College of Pharmacy, Latur (Swami Ramanand Teerth Marathwada University, Nanded): home page: fetch failed — www.dayanandpharmacy.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT
+-  Dayanand Education Society's Dayanand Institute of Pharmacy, Barshi Road, Latur (Swami Ramanand Teerth Marathwada University, Nanded): home page: fetch failed — dayanandiop.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  DAYANAND YADAV DEGREE COLLEGE ARJUNGANJ LUCKNOW (UNIVERSITY OF LUCKNOW): home page: fetch failed — www.avmdc.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYANAND VEDIC COLLEGE, ORAI (Bundelkhand University,  Jhansi): home page: fetch failed — www.dvcorai.ac.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  DAYA SAVITRI MAHILA MAHAVIDYALAYA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — dsgirlsdegreecollege.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYARAM VERMA MAHAVIDYALAY PEETHAPUR KUDIYA CHITAUNA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — drvm.org.in: the site refused the connection [ECONNREFUSED]
+-  DAYANAND YADAV LAW COLLEGE (UNIVERSITY OF LUCKNOW): home page: HTTP 503 (server: Apache) — "503 Service Temporarily Unavailable Server Error 503 Service Temporarily Unavailable The se
+-  DAYAPURAM ARTS & SCIENCE COLLEGE (WOMEN),REC (UNIVERSITY OF CALICUT, MALAPPURAM): no paper PDFs on 1 page(s)
+-  Dayanand Womens Training College, Dehradun (Hemwati Nandan Bahuguna Garhwal Univeristy, Srinagar, Garhwal): no paper PDFs on 4 page(s)
+-  Dayanand Science College, Latur (Swami Ramanand Teerth Marathwada University, Nanded): home page: fetch failed — www.dsclatur.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  DAYASHANKAR MAHILA MAHAVIDYALAYA,HANDIA (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.dsmmv.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYASHANKAR SINGH KUSHWAHA MAHAVIDALAYA (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — dskm.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYAWATI COLLEGE OF LAW BHANKANDA, NEAR KUCHESAR ROAD CHOPLA, SIYANA ROAD, GHAZIABAD MOB. 09997086932, 09291565668, 09897043589 (Chaudhary Charan Singh University, Meerut): home page: fetch failed — www.dayawaticollegeoflaw.com: the site name was not found (DNS) [ENOTFOUND]
+-  DAYAWATI MAHAVIDYALAYA (Dr. Ram Manohar Lohia  Awadh University, Faizabad): home page: fetch failed — www.dayawatimahavidyalya.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  DAYAWANTI MEMORIAL COLLEGE OF EDUCATION (GURUGRAM UNIVERSITY, GURUGRAM): no question-paper link on the home page
+-  DAYASHANKAR JAGDISH BAHADUR MAHILA MAHAVIDHYALAY, LOHANGI (Prof. Rajendra Singh (Rajju Bhaiya) University, Prayagraj): home page: fetch failed — www.dayashankarjbmm.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  Dayavihar Degree College, Gadasahi, Kanas (Utkal University, Bhubaneswar): no paper PDFs on 1 page(s)
+-  Dayawanti Punj Training Institute, Sitamadhi, Sant Ravidas Nagar, Bhadohi (Mahatma Gandhi Kashi Vidyapeeth, Varanasi): home page: fetch failed — dpti.org: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  D.B.F. DAYANAND COLLEGE OF ARTS & SCIENCE. DAYANAND NAGER, RAVIWAR PETH-SOLAPUR-413002. (Punyashlok Ahilyadevi Holkar Solapur University, Solapur): home page: fetch failed — www.davsolapur.org: the site name was not found (DNS) [ENOTFOUND]
+-  DBB Institute of PG Studies, Puttur (Sri Venkateswara University, Tirupathy): home page: fetch failed — vedanarayana.dbbn.in: the site name was not found (DNS) [ENOTFOUND]
+-  D.B.College,Bhatli (Sambalpur University, Sambalpur): home page: HTTP 503 (server: nginx) — "503 Service Temporarily Unavailable Server Error 503 Service Temporarily Unavailable The ser
+-  DAYING ERING COLLEGE OF TEACHERs EDUCATION, PASIGHAT (Rajiv Gandhi University, Itanagar): no question-paper link on the home page
+-  D.Banumaiahs Arts & Commerce College, Mysore (University of Mysore, Mysore): home page: fetch failed — www.dbanumaiahcollege.edu.in: the site's security certificate has expired [CERT_HAS_EXPIRED]
+-  D B INSTITUTE OF MANAGEMENT AND RESEARCH, LATUR (Swami Ramanand Teerth Marathwada University, Nanded): no question-paper link on the home page
+-  D. B. COLLEGE OF PHARMACY AND RESEARCH, LATUR (Dr. Babasaheb Ambedkar Technological University, Lonere): no paper PDFs on 1 page(s)
+-  DBAES SAGAR COLLEGE OF PHARMACY (Rajiv Gandhi University of Health Sciences, Bangalore): no paper PDFs on 1 page(s)
+-  DBM SPECIAL COLLEGE OF EDUCATION (CHAUDHARY RANBIR SINGH UNIVERSITY, JIND): home page: fetch failed — dbmspecialschool.com: 000DCFA2177F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal e
+-  D.B.M. COLLEGE OF EDUCATION (CHAUDHARY RANBIR SINGH UNIVERSITY, JIND): home page: fetch failed — www.dbmcollege.com: 000DCFA2177F0000:error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal err
++  DB JAIN COLLEGE (Madras University, Chennai): 15 PDF(s) at https://www.dbjaincollege.org/previous-year-semester-questions/
+-  DBM COLLEGE OF PHARMACY (Chhattisgarh Swami Vivekanand Technical University, Bhilai): no question-paper link on the home page
+-  DBM INSTITUTE OF PHARMACY (Chhattisgarh Swami Vivekanand Technical University, Bhilai): no question-paper link on the home page
+-  D.B.S. COLLEGE, GOVIND NAGAR, (Chatrapati Sahuji Maharaj Kanpur University, Kanpur): no paper PDFs on 3 page(s)
+-  D.B.M.S COLLEGE OF EDUCATION (Kolhan University,  West Singhbhum): no paper PDFs on 4 page(s)
+-  D B Pampa College, Parumala, Pathanamthitta 689 626 (Mahatma Gandhi University, Kottayam): no paper PDFs on 4 page(s)
+-  D.C. JAIN COLLEGE OF EDUCATION (CHAUDHARY RANBIR SINGH UNIVERSITY, JIND): home page: fetch failed — www.dcjaincollege.org: the site name was not found (DNS) [ENOTFOUND]
+-  DCMS College of Physiotherapy, Hyderabad (KALOJI NARAYANA RAO UNIVERSITY OF HEALTH SCIENCES): home page: fetch failed — dcmscollegeofphsyiotherapy.ac.in: the site name was not found (DNS) [ENOTFOUND]
+-  DBSK GIRLS DEGREE COLLEGE, AZMATGARH, AZAMATGARH (Maharaja Suhel Dev State University): no question-paper link on the home page
+-  D.B.S. P.G College, Dehradun (Hemwati Nandan Bahuguna Garhwal Univeristy, Srinagar, Garhwal): home page: fetch failed — dbscollegedehradun.in: the site name could not be looked up (DNS) [EAI_AGAIN]
+-  DBS GROUP, HBL CAMPUS (SRI DEV SUMAN UTTARAKHAND UNIVERSITY, BADSHAHITHOL, TEHRI): home page: HTTP 404 (server: Apache) — "404 – Page Not Found | DBS Global University Alumni | Events | Virtual Tour | Video Gallery
+-  DC COLLEGE OF EDUCATION AND TECHNOLOGY AGSAULI (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): home page: fetch failed — www.dccollege.in: the certificate is for a different site name [ERR_TLS_CERT_ALTNAME_INVALID]
+-  D.C.B. Girls College P.O. Jorhat-785001 (Dibrugarh University, Dibrugarh): no paper PDFs on 4 page(s)
+-  D.C.A.B. College, Obdullahganj, Raisen (Barkatullah University, Bhopal): home page: fetch failed — www.dcabcollege.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIME
+-  D.C.Pavate Education College, Gadag. (Karnataka University, Dharwad): home page: HTTP 404 (server: cloudflare, cf-ray: a73692ff79b4a1eb-MSP) — "ConnectYourDomain Error | Wix.com"
+-  D C NARAKE SENIOR COLLEGE KARANJPHEN TAL SHAHUWADI DIST KOLHAPUR (Shivaji University, Kolhapur): no question-paper link on the home page
+-  DCRM Degree College, Inkollu (ANDHRA KESARI UNIVERSITY): home page: fetch failed — www.daggubatigroup.org: the site name was not found (DNS) [ENOTFOUND]
+-  D.C.S COLLEGE OF EDUCATION (Deenbandhu Chhotu Ram University of Science & Technology, Murthal(Sonepat)): home page: fetch failed — www.dcseducation.in: the site name was not found (DNS) [ENOTFOUND]
+-  D.C. School of Management and Technology, Pullikkanam P.O., Vagamon, ldukki- 685 503 (Mahatma Gandhi University, Kottayam): no question-paper link on the home page
+-  D C NARAKE SENIOR COLLEGE KUDITRE KOPARDE TAL KARVEER DIST KOLHAPUR (Shivaji University, Kolhapur): no question-paper link on the home page
+-  DC SCHOOL OF ARCHITECTURE AND DESIGN (Mahatma Gandhi University, Kottayam): home page: HTTP 404 (server: LiteSpeed) — "Page not found &#8211; DCSMAT Institutions Campus Tour Vagamon Trivandrum info@dcsmatins
+-  DC Patel School of Architecture, APIED, Vallabh Vidyanagar (Sardar Patel University, Vallabh Vidyanagar): home page: fetch failed — www.apied.edu.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT
+-  DCS COLLEGE OF LAW, MURADNAGAR ROAD, BAGHPAT, UTTAR PRADESH (Chaudhary Charan Singh University, Meerut): home page: HTTP 403 (server: cloudflare, cf-ray: a7369372ce5fd133-MSP) — "Just a moment... Enable JavaScript and cookies to continu
+-  D C S COLLEGE OF LAW (Dr. B. R. Ambedkar University, Agra): home page: fetch failed — www.dcs.tt.co.in: the site name was not found (DNS) [ENOTFOUND]
+-  DCS Mahila T T College, Jaipur (University of Rajasthan): home page: fetch failed — www.dcsttcollege.com: the site name was not found (DNS) [ENOTFOUND]
+-  DCS MEMORIAL MAHAVIDYALAYA (RAJA MAHENDRA PRATAP SINGH UNIVERSITY): home page: fetch failed — www.dcsmemorial.com: the site name was not found (DNS) [ENOTFOUND]
+-  D C S P.G. College, Jaipur (University of Rajasthan): no paper PDFs on 1 page(s)
+-  D D CHOKSHI COLLEGE OF SECONDARY EDUCATION (Hemchandracharya North Gujart University, Patan): only 8 PDF(s) on the best page (http://ddchoksibedcollege.edu.in/EN/detail/old-question-papers)
+-  D.D. Bhoyar College of Arts and Science, Mouda (Rashtrasant Tukadoji Maharaj Nagpur University, Nagpur): home page: fetch failed — www.ddbhoyar.ac.in: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEO
+-  D.C.S.K. P G College Mau (Maharaja Suhel Dev State University): home page: fetch failed — www.dcskmau.com: the connection timed out (site blocks this region or is down?) [UND_ERR_CONNECT_TIMEOUT]
+-  D D COLLEGE (SRI DEV SUMAN UTTARAKHAND UNIVERSITY, BADSHAHITHOL, TEHRI): no question-paper link on the home page
+-  D D COLLEGE,DHANUPRA,BHOJPUR (Veer Kunwar Singh University, Arrah): no paper PDFs on 1 page(s)
+-  D.D.Jain College of Education, Kidwai Nagar (Panjab University,Chandigarh): no paper PDFs on 2 page(s)
+-  DD Jain Memorial College for Women, Ludhiana (Panjab University,Chandigarh): no paper PDFs on 2 page(s)
+3 of 300 have a paper page
