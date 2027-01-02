@@ -1,0 +1,200 @@
+d5810e08-da3c-48ba-a35e-5a7973b6cd5a ai: original · saw: none
+7164f4a4-c5b2-4629-8157-081e5efa4e7c ai: original · saw: none
+c150fbd5-23e8-4435-b46d-4af89aeddcad ai: original · saw: none
+c77d9791-805e-4507-bd4f-139f57d0ccde ai: original · saw: none
+8d9f2306-7991-4000-89a4-261246803060 ai: original · saw: none
+18a47528-453f-4274-bead-305e271ff6b5 ai: original · saw: none
+24dfd1d6-2e7c-4f0b-ac45-30c885de1a26 ai: original · saw: none
+757a7db0-aa35-4878-9c08-85b6563c0404 ai: original · saw: none
+ee6f698d-4725-4bb1-8bdf-2ad9278381d6 ai: original · saw: none
+c6842543-2bbe-4e28-9d68-d27a23a19287 ai: original
+caffee28-7b85-434c-a0a3-a341383de967 ai: original · saw: none
+1dc49bbf-e1dc-4c50-a642-766f8a180b34 ai: original · saw: none
+78e1be17-d2fb-4b4f-a37c-0964f7083bf7 ai: original · saw: none
+c302d329-6518-4e99-a1e7-6c755d0a1c1b ai: original · saw: none
+b26ab972-1706-4ea0-b93a-f97f7d41b086 ai: original · saw: none
+947cf64d-54c5-4823-93a9-2f2572d7af56 ai: original · saw: none
+3229374b-ded7-47af-b117-1211169b8d4f ai: original · saw: none
+bb44cd26-3938-4cee-b506-49e9cb33a339 ai: original · saw: none
+f9a2e83a-ea7c-421c-8ada-4fc50dc86d98 ai: original · saw: none
+15c579fc-839c-4e02-a345-c3cb80ace9c8 ai: original · saw: none
+9c2955f0-c80a-409f-9c03-c2e0bc605aa6 ai: original
+8e7295e7-1703-4820-b0c6-b3f65e2c3cca ai: original · saw: none
+1fc514a7-72db-4f1a-b8db-1d84227ace3d ai: original · saw: none
+8cfa25c1-48a6-4f9a-865c-91a2dde1c099 ai: original · saw: none
+4c60d235-f548-48f8-a2e9-0477d4e3c32f ai: original · saw: none
+ea9b86ef-a60d-4d5c-9bfa-7bffdf10dbce ai: original · saw: none
+13565a4e-5787-496a-924c-940c83e8dd09 ai: original · saw: none
+690e42b2-6e82-41f7-9a4b-436edbb3f1ce ai: original · saw: none
+dcbc3803-8d69-40a0-a95f-c09cee4d41ea ai: original · saw: none
+a9c111ff-ad20-4d23-aa50-97fe3f2f0a25 ai: original · saw: none
+e112efa6-d007-4e3a-a5c1-fce2e9e8b727 ai: original · saw: none
+8cf61e70-7a6f-40f1-a5e3-c98c46d0fe62 ai: original · saw: none
+c18f395a-152f-4d3f-bce8-154a459cd6c9 ai: original · saw: none
+dab5041c-5517-42b1-8e18-4dfbc0834fc8 ai: original · saw: none
+ec5773f5-fbbd-4f8c-86ba-c058010691dc ai: original
+9cab96f2-6dd2-468c-a4b2-6944ad2c0ba8 ai: original
+a22fbd86-b3dd-4b8b-9676-d740d5f80e8d ai: original · saw: none
+92503363-7165-4342-83b9-1532fbc6939d ai: original · saw: none
+65fe01da-8a36-40eb-9421-80c19c11daf3 ai: original · saw: none
+80963bbb-f55f-4d0d-9ea2-4d5a960e3aae ai: original · saw: none
+868ddd11-414b-4d03-b625-158cf2a8e61f ai: original · saw: none
+f698c73f-7d82-4dee-bb14-42a319ca9f36 ai: original
+a2022f9c-0332-4ab3-95c6-11c200171882 ai: original · saw: none
+7f4bb84a-e653-48bf-a4ab-abbe3f887517 ai: original · saw: none
+0e51e540-b237-4d78-b0b4-f9bcf8b2c491 ai: original · saw: none
+904928a8-28e7-401e-a582-e87a936bbc32 ai: original · saw: none
+7a8cd11e-8f82-4726-abfc-47e13d708ea9 ai: original · saw: none
+778e2b56-2a8a-4a43-897e-8a6e0a9f7ca6 ai: original · saw: none
+b1965987-04cd-4802-bb1d-e41edb67be1d ai: original · saw: none
+f3960e67-e7fa-4c72-949c-6e5ead63213e ai: original · saw: none
+e54154ed-e08f-4839-9fcd-26bb00cec9ab ai: original · saw: none
+eca75927-0849-4e25-97f0-e1d3ad8a6fe8 ai: original · saw: none
+859b2fd2-7ca3-496e-b364-395d718b0179 ai: original · saw: none
+57ee73c8-6def-4d00-8405-d0eaae402d1f ai: original · saw: none
+7a7cd7a5-b453-48ae-9b62-e08078ac8738 ai: original · saw: none
+7eac387e-a061-41c4-93bb-7495be5222b0 ai: original · saw: none
+f2e4f834-bfe5-4e36-b438-168d55b7ef75 ai: original · saw: none
+3e2d56a1-9348-41f8-9f96-64caeff35a99 ai: original · saw: none
+9da8257a-2c15-4cd4-96f5-13e746331f88 ai: original · saw: none
+5219bda1-6fcc-4c04-ab46-168c8dc1b036 ai: original · saw: none
+6fc4b4be-ce04-4cc6-be33-3280670f8720 ai: original · saw: none
+b00f4974-ff7b-48d3-b7b5-d82767b34cad ai: original · saw: none
+d4d83fb5-f96c-4d9f-97a3-8135813da3e8 ai: original · saw: none
+519282e7-6d9f-4142-ab6f-77879217c2db ai: original · saw: none
+b6aeb564-6292-4a07-8ea7-dcacd06bfcf3 ai: original · saw: none
+889ec0bb-fe99-4172-afab-b87631cb9d4c ai: original · saw: none
+6d66a866-4c6a-4ad7-af9f-024278793381 ai: original · saw: none
+049b543f-313d-4581-9390-4c3376dbb157 ai: original · saw: none
+1d16453d-1695-4c32-a334-38231a140503 ai: original · saw: none
+dc95715d-6924-42e9-b580-a7281895701c ai: original · saw: none
+7b44e825-b268-49b5-a4e6-93731268f7bc ai: original · saw: none
+4a57b381-a24c-4a4f-b3d3-61e5d46269e0 ai: original · saw: none
+991e4577-3e56-45a1-a6ef-ce874ec50c8c ai: original · saw: none
+e691aedd-f204-4d83-badd-22b5ffebc34e ai: original · saw: none
+cb4b4221-3866-45ff-90b1-c2420b9e17af ai: original · saw: none
+40552e4f-4548-42ca-9df8-c2060fff150b ai: original · saw: none
+42ea8823-d455-49e9-827d-ffcc1ac2baed ai: original · saw: none
+6b5a11d3-fb5e-403c-8d7d-57dd0605d807 ai: original · saw: none
+d8f2b88f-350a-4087-859d-d7d2125cc058 ai: original · saw: none
+7b3bdf7a-c562-4a63-846a-04e61290e7e3 ai: original · saw: none
+7c4e7d79-f578-46ed-808f-3cc6b44520ea ai: original · saw: none
+1c022efd-58b2-4c7b-8a16-4c5ee70887e3 ai: original · saw: none
+Warning: Empty "FlateDecode" stream.
+Warning: Empty "FlateDecode" stream.
+Warning: Empty "FlateDecode" stream.
+Warning: Empty "FlateDecode" stream.
+d95829be-0753-44df-9465-c01a955e9f22 ai: original · saw: none
+a5a1d2cd-4ce3-4e28-9d15-5ba78e4f88bf text: original
+7e8661b0-dd3d-47c6-a812-6ad9291081f3 text: original
+Warning: TT: undefined function: 32
+de97ea03-4f6d-446a-853b-d8dd7daa97d9 text: original
+3679eb8c-ea60-475a-80e7-46c7800f08e7 text: original
+dc4b2a92-96ba-4427-a6d1-2cd386017be9 text: original
+dad82939-0966-40a8-a388-8999d0fe3891 text: original
+267ebfdd-6333-491c-bdef-b1cfde03c40a text: original
+48bd6916-7671-4684-a21e-d13268b9cbdb text: original
+0543bb01-1735-48e3-b4bf-80faad63f1dd text: original
+8e29f95d-6b45-42db-a62c-8b9dc6252f91 text: original
+1fc9d47f-ce00-4f36-a567-4288f6b8fa8f text: original
+c0c9bb66-a688-46da-b1d7-aa40d28a805f text: original
+8ecdbb8c-ee92-4ef4-a16f-56dbf24a7b46 text: original
+c7f32101-e2f5-4c4e-8e44-00faedda3f4f text: original
+eea32dbe-b545-4349-a14d-1a64bd086338 text: original
+e98ccfe4-f371-43f1-b65b-1201da4127c4 text: original
+1641a12e-bb3a-4f90-b1a8-efcd212e5e7d text: original
+34e7fec8-f5a5-4dee-9c88-f3b0469e4878 text: original
+5d09e4ec-4252-4059-b5e9-c224481b84f3 text: original
+40bc93ea-b314-4342-9ae7-ce78c455ef08 text: original
+a893ae9b-b9f9-4cbe-bcd0-79dc403a8812 text: original
+8f3483b0-626a-41ba-b2d7-a7bb001e8e81 text: original
+a740b977-3c39-436a-9a41-930d57aaff7e text: original
+abc196c7-d86d-414c-9ed9-5860c32f8ca6 text: original
+79f882bf-d32e-483f-b194-1f6c8dfda083 text: original
+5b80348f-9931-4b9c-bbd2-ed0d3b8a30f2 text: original
+d9555e20-46ef-4c18-888f-f338b00a4d8b text: original
+391c7b1e-0f8b-4248-afb6-1f86ae312ca4 text: original
+5e5ad784-df63-463c-ba92-6bd3c512998e text: original
+70d59d6d-2b51-43f5-bc0e-79f0986d86c3 text: original
+76716a78-3600-49de-bf21-89be7b469a4a text: original
+2dade6f4-b191-4cc8-aa0c-7b0c0823e6f8 text: original
+ad4c4d01-50c2-4998-9cb7-b0524bf20c8c text: original
+879437df-a130-4177-ac1f-da6f10fb638c text: original
+a0b5b4a2-3dde-4344-97ab-edf4fc157081 text: original
+7d974dbb-9c26-4131-b001-f16905e60d91 text: original
+1bf42495-1964-4ea9-aa66-e8a594fa022a text: original
+d024a668-bcb2-44f8-9613-ba4262022652 text: original
+5e933123-d800-4378-b15e-9def94c488a6 text: original
+65ffdd41-bf87-4456-a226-57127f6bd46f text: original
+ac5c6dae-f266-44ff-99cd-8a6c6a45409c text: original
+948a3110-3891-4768-8de5-51e3b1aa23fa text: original
+1e4422a1-b426-4fc9-b207-36f694dc25a3 text: original
+ded65a92-8226-4a25-ad1c-514214147ee3 text: original
+4dc66e6d-1926-4874-8929-91dfda9b4cac text: original
+addd13b7-5ab2-4ccd-8991-b9185eec0f3c text: original
+737197eb-346a-473d-8632-af90ae904960 text: original
+2929d81b-c4f7-4235-b5a9-6bcc1bac875f text: original
+bacd33b5-9053-4a49-b4bb-6d028b5f4bcc text: original
+6d402241-9f7e-491e-8e5f-fe3b349a0309 text: original
+0b4bcdea-dc28-491a-81a9-d7ac54febcc0 text: original
+f0f0d779-1e1c-4597-80c6-f0df0a567681 text: original
+700b6e0b-885e-42b8-b04b-0fe393ce5630 text: original
+f1d5da2e-55c5-4e60-b2c8-d42fc3ccff1e text: original
+35183907-ef95-44b5-b8ef-03bcdd7b9394 text: original
+6d0e1455-9cd2-4e55-aeae-8f4389ad77ec text: original
+c2fad0d2-1e56-4ecd-9d3b-9ace2dbe0aed text: original
+1dd619c1-1120-4b08-8eef-b97f927b070c text: original
+c144769d-ccc0-444c-82dd-2cea8c0c7355 text: original
+89776249-67e0-4e6e-8a66-d622cb68aa19 text: original
+c4c859bb-1dba-432f-82da-a3a1ea780120 text: original
+b8f5d0e6-9442-422e-9231-c80301135519 text: original
+59b96b7e-51c6-4e2d-a68b-97e083bd536a text: original
+cfab64cd-175b-46c8-be44-466437228fa9 text: original
+c71df9a7-ca4d-4fd6-b7cb-0baae47c7514 text: original
+360aa893-ce03-44f7-9162-53c6a3bbd49b text: original
+9ee50a2c-67a1-47cb-bd61-a1d746cd6a77 text: original
+d773d646-edfe-4a5a-b971-4bb801ff072d text: original
+47418d2f-3062-4244-a6d1-6073bce00b8a text: original
+6f3fb8f7-e250-4f06-a535-4950434be44f text: original
+31b52b61-7eba-46f3-902f-0ed6c4deaf2a text: original
+d3d70f66-1953-4957-8b65-7d494fd84b05 text: original
+d087988b-9a37-44d2-b29c-4a918474065e text: original
+27032ca8-067c-47a5-ac4b-6da65b6ad79b text: original
+7964fb14-624b-46ac-a454-932cb8721b19 text: original
+fb81647e-db7e-432f-8c41-0055f16d7335 text: original
+8be14720-918c-4d96-b6b6-414c4869bcd5 text: original
+44081e4a-3b8e-469c-bc23-d1310f27c85a text: original
+3df8a031-bd0a-4ce6-826c-6df1e10329b0 text: original
+db0cd12a-8639-4e5b-8fa8-ad5f832de1bd text: original
+5914e84e-790d-4fd4-9785-f2585b8b6fcf text: original
+2153f0c2-9c25-42bf-a2cb-83a884aea55c text: original
+ae794d7a-5da8-4d01-9ae3-e2d1e0aa6f15 text: original
+9ff0b26d-d9d3-4055-89c2-5e9e4cbac95d text: original
+586d5d43-63b3-46cf-9698-46e809cd0fd6 text: original
+0eca3cff-eb72-47e8-b0d1-4395f46daab5 text: original
+5afd613d-504a-4dcc-a5cc-69135bf846f7 text: original
+a2c0449b-7dcf-487e-a2fe-8f36245ffa6e text: original
+aff19108-319a-4202-be07-aa9d048a2f6a text: original
+1671b6eb-d443-43eb-be69-0f6b408dc432 text: original
+92fbe879-d926-4cf2-81d1-22eada0e37b8 text: original
+73306bc5-e67b-4e72-a0e0-8e1aedd34ef0 text: original
+db415c9e-dd42-4892-8600-2318b93d5bb7 text: original
+9fd96e3c-6b19-48da-8279-47c90a535a61 text: original
+a6c486cb-47e7-48f0-b628-b88dc0264310 text: original
+504d5a98-7ea0-4043-a065-2aaf82f05bd4 text: original
+5f0c04cd-18fe-4161-9311-d8acc70688d7 text: original
+3db3f9b5-1c59-46b6-96b1-408fa140da37 text: original
+8f53f3d1-a428-4477-b668-fa6d3a5a9ec3 text: original
+216c5766-1f12-4866-9899-94b6a347ed6f text: original
+4616336a-d30f-4814-800d-7e1ba77cbde2 text: original
+a0df020c-4e04-4933-84a0-344cfe28de27 text: original
+0fdea77b-9609-46b0-bf2c-5e28142d72b5 text: original
+e0c2298a-7a9d-4b61-8d6a-77cda281fbf6 text: original
+b6fee5c0-5f27-4993-bb48-6d5dbc374d0c text: original
+635b035b-7ebe-4c21-a06f-bafc9bf90c23 text: original
+1f0905dc-7e22-45ea-a558-2a618d03a00c text: original
+d44d23c1-6807-4e13-9559-ad8c189364f5 text: original
+1fb07f73-c7f0-49f5-b36a-2a59921b01ef text: original
+d5fd2c20-a07c-43a2-85b1-5631ea6bb3b7 text: original
+efcd86f2-6ff2-46cc-9177-13f4813a1635 text: original
+done: 845 show the original, 79 keep the retype (another site's mark), 1 couldn't be checked
