@@ -104,7 +104,7 @@ export default function Catalog() {
               <button className="btn btn-sm btn-ghost" type="button" onClick={() => toggle("subjects", s.id, s.active, () => setSubjects((x) => x.map((y) => (y.id === s.id ? { ...y, active: !y.active } : y))))}>{s.active ? "Hide" : "Show"}</button>
               <Del table="subjects" id={s.id} after={() => setSubjects((x) => x.filter((y) => y.id !== s.id))} /></div>
           ))}{!prog ? <p className="hint col-empty">← Pick a class or course to see its subjects.</p> : !subjects.length && <p className="hint col-empty">No subjects yet — add some below.</p>}</div>
-          {prog && <form onSubmit={addSubject} className="col-add"><b>Add subjects</b><textarea className="input" name="name" rows={2} placeholder="One per line, or separated by ; e.g. Physics; Chemistry; Mathematics" style={{ resize: "vertical" }} /><button className="btn btn-sm btn-primary">Add</button></form>}
+          {prog && <form onSubmit={addSubject} className="col-add"><b>Add subjects</b><textarea className="input" name="name" rows={2} placeholder="One per line, or separated by ; e.g. Physics; Chemistry; Mathematics" /><button className="btn btn-sm btn-primary">Add</button></form>}
         </div>
       </div>
 

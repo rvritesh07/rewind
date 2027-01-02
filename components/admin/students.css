@@ -20,7 +20,7 @@
 .st-banned { margin-top: 16px; display: grid; gap: 3px; padding: 12px 14px; border-radius: 12px; font-size: .88rem; background: color-mix(in srgb, var(--pen, #D9452F) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--pen, #D9452F) 30%, var(--line)) }
 .st-banned b { color: var(--pen, #D9452F) }
 .st-len { display: flex; flex-wrap: wrap } .st-len button { flex: 1 1 auto }
-.st-modal textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; resize: vertical; min-width: 0 }
+.st-modal textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; width: 100%; min-height: 84px; min-width: 0 }
 .st-plus { font-weight: 600; color: var(--ok, #138A4B) }
 .st-pages { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--ink-2) }
 .st-err { margin: 0; color: var(--pen, #D9452F); font-size: .88rem }

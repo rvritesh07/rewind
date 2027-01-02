@@ -204,6 +204,7 @@ html[data-ui="sky"] .sky-head h2 { font-size: clamp(24px, 3vw, 34px) }
 /* admin, in the same look: phones stack the catalog's three columns; text boxes use the one font */
 @media (max-width: 760px) { html[data-ui="sky"] .admin .tree { grid-template-columns: minmax(0, 1fr) !important; display: grid } }
 html[data-ui="sky"] :is(textarea, .input, select) { font-family: var(--f-body) }
+html[data-ui="sky"] :is(textarea, .input):focus-visible { outline: 0; border-color: var(--ink); box-shadow: none } /* the border turning ink says it; a ring around it drew the box twice */
 html[data-ui="sky"] .admin .panel { border: 1px solid var(--line); box-shadow: none; border-radius: 16px }
 html[data-ui="sky"] .admin-nav button[aria-current="page"], html[data-ui="sky"] .admin-nav button.on { background: var(--surface); border: 1px solid var(--line) }
 

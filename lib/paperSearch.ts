@@ -231,6 +231,7 @@ export function requestFromSearch(q: string, facets: Pick<Facet, "body" | "body_
   }
   // or by a nickname or its initials ("btu")
   if (!body) for (const f of new Map(facets.map((x) => [x.body, x])).values()) { const own = boardNames(f.body, f.body_short, "").own, w = ws.find((x) => own.includes(x)); if (w) { body = f.body_short || f.body; ws = ws.filter((x) => x !== w && x !== "board" && x !== "university"); break; } }
+  if (!body) { const w = ws.find((x) => KNOWN_EXAMS.has(x)); if (w) { body = w.toUpperCase(); ws = ws.filter((x) => x !== w); } } // an exam we know of but have no papers for ("ssc cgl")
   const cls = ws.map((w) => w.replace(/(st|nd|rd|th)$/, "")).find((w) => /^(?:[1-9]|1[0-2])$/.test(w));
   if (cls) ws = ws.filter((w) => w.replace(/(st|nd|rd|th)$/, "") !== cls && !/^(class|कक्षा)$/.test(w));
   const subject = ws.map((w, i) => (i && /^(of|and|the|in|for)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ");

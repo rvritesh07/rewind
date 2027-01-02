@@ -165,8 +165,12 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   const others = f.subject && f.program ? group(l.facets.filter((x) => x.body_id === l.bodyId && x.program_id === f.program && x.subject_id !== f.subject), (x) => x.subject_id).slice(0, 24) : [];
   const lede = view === "all" ? (hi ? "पहले श्रेणी चुनें, फिर बोर्ड, क्लास और विषय।" : "Pick a category, then your board, class and subject.")
     : view === "category" ? (hi ? `${nP(total || 0)}। कोई ${kindWord(f.category)} चुनें और उसकी क्लास, विषय और साल देखें।` : `${nP(total || 0)}. Pick a ${kindWord(f.category)} to see its classes, subjects and years.`)
-    : f.q ? countText || (hi ? "इससे मेल खाता कोई पेपर अभी नहीं है।" : "No papers match that yet.")
+    : f.q ? countText
     : total ? (hi ? `${years(matching)} के ${nP(total)}। खोलकर पढ़ें या PDF डाउनलोड करें।` : `${nP(total)} from ${years(matching)}. Open one to read it or download the PDF.`) : "";
+
+  // what the request form already knows, from the search or the list they were in
+  const asked = { ...(f.q && (!items.length || missed.length) ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) };
+  const waiting = f.q && !items.length ? await wantedFor(f.q) : 0;
 
   return (
     <main className="wrap rw-list">
@@ -212,18 +216,15 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
             {hasMore && <Link className="rw-btn ink" href={href(f, page + 1, P)}>{t.next} →</Link>}
           </nav>}
         </>
-      ) : <>
-        <div className="rw-empty"><Doodle d="seek" /><h2>{exam ? (hi ? `${exam} के पेपर अभी नहीं हैं` : `No ${exam} papers yet`) : t.none}</h2><p>{exam ? (hi ? "नीचे बताएँ कौन-सा चाहिए, हम ढूँढेंगे।" : "Tell us which one you need below, and we'll look for it.") : f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
-          {/* others are waiting for this one too: asking again adds to their count instead of starting a new request */}
-          {f.q ? await (async () => { const n = await wantedFor(f.q!); return n > 0
-            ? <p className="rw-asked">{hi ? `${n} और स्टूडेंट्स ने भी यही माँगा है।` : `${n} other student${n === 1 ? " has" : "s have"} asked for this too.`}</p>
-            : null; })() : null}
-          {f.q && <Link className="rw-btn line" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>}</div>
-      </>}
+      ) : <RequestPaper lang={l.lang} pre={asked} more={f.q && <Link className="rw-btn line" href="/papers">{hi ? "खोज हटाएँ" : "Clear search"}</Link>} empty={<>
+        <Doodle d="seek" /><h2>{exam ? (hi ? `${exam} के पेपर अभी नहीं हैं` : `No ${exam} papers yet`) : t.none}</h2>
+        {/* others are waiting for this one too: asking again adds to their count instead of starting a new request */}
+        <p>{waiting > 0 ? (hi ? `${waiting} और स्टूडेंट्स ने भी यही माँगा है।` : `${waiting} other student${waiting === 1 ? " has" : "s have"} asked for this too.`)
+          : exam ? (hi ? "बताइए कौन-सा चाहिए, हम ढूँढेंगे।" : "Tell us which one you need and we'll look for it.") : f.q ? (hi ? "वर्तनी जाँचें, या कम शब्दों में खोजें।" : "Check the spelling, or try fewer words.") : (hi ? "दूसरा साल या विषय चुनें, या यह पेपर माँगें।" : "Try another year or subject, or ask us for it.")}</p></>} />}
       {others.length > 0 && <section className="rw-group rw-others"><h2 className="rw-h-sm">{hi ? `${l.program} के दूसरे विषय` : `Other ${l.short || ""} ${l.program} subjects`.replace(/\s+/g, " ")}</h2>
         <div className="rw-chips">{others.map(([id, rs]) => <Link key={id} className="rw-chip" href={P.path({ body: l.bodyId, program: f.program, subject: id }) || href({ body: l.bodyId, program: f.program, subject: id })}>{loc(l.lang, rs[0].subject, rs[0].subject_hi)}</Link>)}</div></section>}
       {f.subject && l.subject && page === 1 && <QuestionSearch subject={f.subject} name={l.subject} lang={l.lang} />}
-      <div className="rw-list-req"><RequestPaper lang={l.lang} band={items.length > 0} doodle open={!items.length} pre={{ ...(f.q && (!items.length || missed.length) ? requestFromSearch(f.q, l.facets) : {}), ...Object.fromEntries(Object.entries({ body: l.body, course: l.program, semester: f.session, subject: l.subject, year: f.year && String(f.year) }).filter(([, v]) => v)) }} /></div>
+      {items.length > 0 && <div className="rw-list-req"><RequestPaper lang={l.lang} band doodle pre={asked} /></div>}
     </main>
   );
 }

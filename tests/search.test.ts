@@ -67,6 +67,7 @@ test("a search with no results fills the request form", async () => {
   assert.deepEqual(requestFromSearch("Class 12th physics JAC", cat), { body: "JAC", course: "Class 12", subject: "Physics", year: "" });
   assert.deepEqual(requestFromSearch("btu ka science ka paper", [{ body: "Bikaner Technical University", body_short: "Bikaner Technical University" }]), { body: "Bikaner Technical University", course: "", subject: "Science", year: "" });
   assert.deepEqual(requestFromSearch("history of india", cat), { body: "", course: "", subject: "History of India", year: "" });
+  assert.deepEqual(requestFromSearch("SSC", cat), { body: "SSC", course: "", subject: "", year: "" }); // the exam, not a subject
 });
 test("a word search shows 3 papers per list, then how many more", async () => {
   const { capPerList } = await import("../lib/paperSearch");

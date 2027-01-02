@@ -500,10 +500,13 @@ html[data-ui="sky"] .pc-act .sv-btn[aria-pressed="true"] { background: var(--sun
 .pc-more b { color: var(--ink); font-size: 15px }
 .pc-more:hover { border-color: var(--ink) }
 .rw-pager { display: flex; justify-content: center; gap: 10px; margin-top: 32px }
-.rw-empty { padding: 56px 24px; text-align: center; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--surface); margin-bottom: 32px }
+/* an empty list or page fits one phone screen, its buttons above the tab bar: the drawing takes the height the words leave */
+:is(.rw-empty, .rw-blank) .dd { width: clamp(88px, calc(100svh - 540px), 160px); height: clamp(88px, calc(100svh - 540px), 160px); margin-bottom: 4px }
+.rw-empty { padding: 24px 20px; text-align: center; border: 1px dashed var(--line-2); border-radius: 16px; background: var(--surface); margin-bottom: 32px }
 html[data-ui="sky"] .rw-empty h2 { margin: 0; font: 600 22px var(--f-body); letter-spacing: -.02em; color: var(--ink) }
-.rw-empty p { margin: 8px auto 20px; max-width: 30em; color: var(--ink-2) }
-.rw-asked { margin: -8px auto 20px; font-weight: 600; color: var(--ink) } /* under "nothing found": you are not the first to ask */
+.rw-empty p { margin: 6px auto 16px; max-width: 30em; color: var(--ink-2); text-wrap: balance }
+.rw-empty-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px } .rw-empty-acts .rw-btn { padding-inline: 16px }
+.rw-list > .rq-form { margin: 0 auto 32px; max-width: 640px; padding: 20px }
 .rw-others { margin-top: 56px }
 .rw-list-req { margin-top: 40px }
 .rw-list .note { margin-bottom: 16px }
@@ -689,7 +692,7 @@ html[data-ui="sky"] .rw-page { padding-top: 40px; padding-bottom: 64px }
 .rw-lb-list .nm b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--ink) }
 .rw-lb-list .nm small { display: block; font-size: 13px; color: var(--ink-3) }
 .rw-lb-list .pts { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap }
-.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 34px 20px; text-align: center }
+.rw-blank { display: grid; justify-items: center; gap: 6px; padding: 24px 20px; text-align: center }
 .rw-blank b { font-size: 17px; color: var(--ink) }
 .rw-blank span { font-size: 15px; color: var(--ink-2) }
 .rw-blank .rw-btn { margin-top: 10px }
@@ -703,6 +706,7 @@ html[data-ui="sky"] .rw-aside .lb-me { margin: 0; padding: 20px; border: 1px sol
 @media (max-width: 720px) {
   html[data-ui="sky"] .rw-page { padding-top: 16px; padding-bottom: 48px }
   .rw-ph { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 24px }
+  .rw-ph.sv-ph { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px } .sv-ph > div { display: contents } .sv-ph p { grid-area: 2 / 1 / auto / -1; margin: 0 }
   .rw-ph h1 { font-size: 27px } /* the same size .rw-head h1 already uses on a phone */
   .rw-ph p { font-size: 16px }
   .rw-stats, .rw-badges { grid-template-columns: 1fr 1fr; gap: 10px }
@@ -806,6 +810,7 @@ html[data-ui="sky"] .me-pg h2 { margin: 0 0 10px 4px; font: 500 14px/1.3 var(--f
 /* ---- one message and a way forward: not found, errors, offline, unsubscribe, the bot check ---- */
 html[data-ui="sky"] .rw-state { max-width: 640px; min-height: calc(100svh - 300px); display: grid; align-content: center; justify-items: center; gap: 0; padding-block: 72px 96px; text-align: center }
 html[data-ui="sky"] .rw-state h1 { margin: 0; font: 600 clamp(30px, 4vw, 44px)/1.1 var(--f-body); letter-spacing: -.03em; color: var(--ink) }
+@media (max-width: 760px) { html[data-ui="sky"] .rw-state { min-height: calc(100svh - 158px); padding-block: 20px 28px } } /* centred between the header and the tab bar, all of it in view */
 .rw-state > p, .rw-state .vf-card > p { margin: 14px 0 0; max-width: 34em; font-size: 17px; line-height: 1.55; color: var(--ink-2); text-wrap: balance }
 .rw-state-acts, .rw-state form { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px }
 html[data-ui="sky"] .rw-state.unsub button { height: 46px; padding: 0 22px; border-radius: 12px; box-shadow: none }

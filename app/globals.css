@@ -419,6 +419,8 @@ body::before { background: var(--bg) }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 28px; box-shadow: var(--sh) }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
 .field > label { font-size: .82rem; font-weight: 500; color: var(--ink-2) }
+/* a text box has no corner to drag: it grows as you type (older browsers: components/AppShell), then scrolls */
+textarea { resize: none; field-sizing: content; max-height: 50vh } textarea.input { min-height: 76px; font: 400 16px/1.45 var(--f-body) }
 .input, .select select { width: 100%; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); padding: 11px 14px; min-width: 0; appearance: none; -webkit-appearance: none }
 .select { position: relative }
 .select select { padding-right: 36px; cursor: pointer }
@@ -869,15 +871,13 @@ a.sync-link { color: var(--brand); font-weight: 600; text-decoration: none } @me
 .rq-cta b { display: block } .rq-cta small { display: block; color: var(--ink-2); font-size: .86rem } .rq-cta > span:nth-child(2) { flex: 1 }
 .rq-cta i { font-style: normal; font-weight: 800; color: var(--brand) }
 .rq-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-weight: 800; font-size: 1.1rem }
-.rq-form { padding: 18px; border-style: solid; display: grid; gap: 14px }
+.rq-form { padding: 18px; border-style: solid; display: grid; gap: 16px; scroll-margin-top: 76px } .rq-form > * { min-width: 0 }
 .rq-head { display: flex; justify-content: space-between; align-items: center } .rq-head b { font-size: 1.1rem }
 .rq-x { border: 0; background: none; width: 34px; height: 34px; border-radius: 9px; cursor: pointer; color: var(--ink-3) } @media (hover: hover) { .rq-x:hover { background: var(--surface-2) }
 }
-.rq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .rq-wide { grid-column: 1 / -1 }
-.rq-form textarea { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2); font-size: 1rem; resize: vertical; font: inherit }
+.rq-form textarea { width: 100%; min-height: 52px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line-2); background: var(--bg); color: var(--ink); font: 400 16px/1.4 var(--f-body) } .rq-form textarea:focus { outline: 0; border-color: var(--ink) }
 .rq-done { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-style: solid; border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: var(--ok-soft) }
 .rq-done .rq-ic { background: var(--ok); color: #fff } .rq-done p { font-size: .88rem; color: var(--ink-2) }
-.rq-grid > * { min-width: 0 }
 
 .acct2 { display: grid; gap: 16px }
 .ac-sec { padding: 20px 22px }
