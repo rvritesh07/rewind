@@ -1,0 +1,185 @@
+url: https://rewindpyq.com
+/ 200 1.255253s
+/papers 200 0.077080s
+/about 200 0.740586s
+/api/status 200 0.376192s
+/opengraph-image 200 0.419538s
+status: {"ok":true,"mail":"cloudflare"}
+heavy: HTTP/2 401  x-served-by: heavy 
+heavy again: Unauthorized [401]
+
+--- log
+└ ƒ /verify                              3.74 kB         117 kB
++ First Load JS shared by all             105 kB
+  ├ chunks/1255-e08acf0b592372e1.js      46.3 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+  └ other shared chunks (total)           4.5 kB
+
+
+ƒ Middleware                             35.7 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+heavy app: 192M
+╭ Deploy a container application deploy changes to your application
+│
+│ Container application changes
+│
+├ EDIT rewind-heavy
+│
+│             "size_mb": 4096
+│           },
+│           "entrypoint": [],
+│ -         "image": "registry.cloudflare.com/bba53556a95653618ac05564040fcb97/rewind-heavy@sha256:15734e764eaec4b876a7ab4ae9cb94a2bc3822530828ad720c264030457e1aec",
+│ +         "image": "registry.cloudflare.com/bba53556a95653618ac05564040fcb97/rewind-heavy@sha256:070dc73c1e2f4a742d61ba21662a1de776e415367909ab1fc2274fa03fb66d15",
+│           "memory": "3GiB",
+│           "memory_mib": 3072,
+│           "network": {
+│
+│
+│  SUCCESS  Modified application rewind-heavy (Application ID: a03686e8-4c73-4d24-9d77-efdf0cda48a4)
+│
+╰ Applied changes 
+
+No targets deployed for rewind-heavy (0.43 sec)
+Current Version ID: 581372b2-8657-48d4-9cb7-34560e566199
+Untagged: rewind-heavy:wrangler-eaec98fc-87f2-423f-ad90-645efc1527d4
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+      1 │ ...2:return em(a,2662,2671,!0,d);case 22:return ek(a,1,10999,ei,3,d...
+        ╵                                  ~~~~
+
+  The earlier case clause is here:
+
+    .open-next/server-functions/default/.next/server/chunks/5215.js:1:147834:
+      1 │ ...1:return em(a,2790,2799,!0,d);case 22:return em(a,2662,2671,!0,d...
+        ╵                                  ~~~~
+
+▲ [WARNING] Comparison with -0 using the "===" operator will also match 0 [equals-negative-zero]
+
+    .open-next/server-functions/default/.next/server/chunks/5879.js:1:31334:
+      1 │ ....unsigned){if(h<0)h+=e;else if(-0===h)return 0}return h}}a.expor...
+        ╵                                   ~~
+
+  Floating-point equality is defined such that 0 and -0 are equal, so "x === -0" returns true for both 0 and -0. You need to use "Object.is(x, -0)" instead to test for -0.
+
+▲ [WARNING] This case clause will never be evaluated because it duplicates an earlier case clause [duplicate-case]
+
+    .open-next/server-functions/default/.next/server/chunks/6878.js:1:372977:
+      1 │ ...2:return em(a,2662,2671,!0,d);case 22:return ek(a,1,10999,ei,3,d...
+        ╵                                  ~~~~
+
+  The earlier case clause is here:
+
+    .open-next/server-functions/default/.next/server/chunks/6878.js:1:372941:
+      1 │ ...1:return em(a,2790,2799,!0,d);case 22:return em(a,2662,2671,!0,d...
+        ╵                                  ~~~~
+
+▲ [WARNING] Comparison with -0 using the "==" operator will also match 0 [equals-negative-zero]
+
+    .open-next/server-functions/default/.next/server/chunks/149.js:1:178198:
+      1 │ ...,a}function Ns(a){return yJ(a)?-0==a?0:a:function(a){if(0>ac8(a,...
+        ╵                                   ~~
+
+  Floating-point equality is defined such that 0 and -0 are equal, so "x === -0" returns true for both 0 and -0. You need to use "Object.is(x, -0)" instead to test for -0.
+
+[35mWorker saved in `.open-next/worker.js` 🚀
+[0m
+OpenNext build complete.
+old browsers: 93 of 263 scripts rewritten
+styles and scripts kept: 469
+  If you think this is a bug, please open an issue at: [4mhttps://github.com/cloudflare/workers-sdk/issues/new/choose[0m
+
+
+🪵  Logs were written to "/home/runner/.config/.wrangler/logs/wrangler-2027-01-02_15-21-39_357.log"
+bucket already there
+
+┌──────────────────────────────┐
+└──────────────────────────────┘
+
+⎔ Establishing remote connection...
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mAI bindings always access remote resources, and so may incur usage charges even in local dev. To suppress this warning, set `remote: true` for the binding definition in your configuration file.[0m
+
+
+
+Populating remote R2 incremental cache...
+[0G 20%|█████████                                    | 1/5 [00:00:<00:00:, 0.00it/s][0G 40%|██████████████████                           | 2/5 [00:00:<00:00:, 400.00it/s][0G 60%|███████████████████████████                  | 3/5 [00:00:<00:00:, 600.00it/s][0G 80%|████████████████████████████████████         | 4/5 [00:00:<00:00:, 666.67it/s][0G100%|█████████████████████████████████████████████| 5/5 [00:00:<00:00:, 833.33it/s]
+Successfully populated cache with 5 entries
+Tag cache does not need populating
+
+ ⛅️ wrangler 4.171.1 (update available 4.177.0)
+───────────────────────────────────────────────
+🌀 Building list of assets...
+✨ Read 842 files from the assets directory /home/runner/work/rewind/rewind/.open-next/assets
+🌀 Starting asset upload...
+🌀 Found 5 new or modified static assets to upload. Proceeding with upload...
++ /BUILD_ID
++ /_next/static/chunks/4947-48e695d72426f947.js
++ /_next/static/css/089d17c3bc26cd11.css
++ /_next/static/chunks/app/admin/page-1862b038a6d92ab6.js
++ /_next/static/chunks/app/(home)/page-d7b1206a6d942cca.js
+Uploaded 1 of 5 assets
+Uploaded 3 of 5 assets
+Uploaded 5 of 5 assets
+✨ Success! Uploaded 5 files (687 already uploaded) (1.30 sec)
+
+Total Upload: 37340.63 KiB / gzip: 8131.91 KiB
+Worker Startup Time: 28 ms
+Your Worker has access to the following bindings:
+Binding                                                                        Resource                     
+env.EMAIL (unrestricted)                                                       Send Email                   
+env.NEXT_INC_CACHE_R2_BUCKET (rewind-site-cache)                               R2 Bucket                    
+env.WORKER_SELF_REFERENCE (rewind-site)                                        Worker                       
+env.DATA (rewind-data)                                                         Worker                       
+env.HEAVY_APP (rewind-heavy#Front)                                             Worker                       
+env.IMAGES                                                                     Images                       
+env.AI                                                                         AI                           
+env.ASSETS                                                                     Assets                       
+env.CF_VERSION                                                                 Worker Version Metadata      
+env.DATA_API_URL ("https://rewind-data.rkritesh2580.work...")                  Environment Variable         
+env.R2_ACCOUNT_ID ("bba53556a95653618ac05564040fcb97")                         Environment Variable         
+env.R2_BUCKET ("rewind-papers")                                                Environment Variable         
+env.HEAVY_VIA ("container")                                                    Environment Variable         
+
+Uploaded rewind-site (13.04 sec)
+Deployed rewind-site triggers (0.41 sec)
+  https://rewind-site.rkritesh2580.workers.dev
+Current Version ID: b1798a8f-ca04-44d6-bcfa-3f76a0af6e84
+
+    .open-next/server-functions/default/handler.mjs:339:55518:
+
+
+
+
+    .open-next/server-functions/default/handler.mjs:2286:259819:
+
+
+    .open-next/server-functions/default/handler.mjs:2286:259779:
+
+
+
+    .open-next/server-functions/default/handler.mjs:2408:35131:
+
+
+
+
+    .open-next/server-functions/default/handler.mjs:3004:163509:
+
+
+    .open-next/server-functions/default/handler.mjs:3004:163469:
+
+
+deploy exit: 0
+DATA_SYNC_KEY length: 64
+🌀 Creating the secret for the Worker "rewind-site"
+✨ Success! Uploaded secret DATA_SYNC_KEY
+RAZORPAY_KEY_ID length: 23
+razorpay mode: live
+RAZORPAY_KEY_SECRET length: 24
+RAZORPAY_WEBHOOK_SECRET length: 24
+NTFY_TOPIC length: 14
+warm 1 / 200 19.364937s
+warm 1 /papers 200 4.411198s
+warm 2 / 200 0.887141s
+warm 2 /papers 200 0.068327s
