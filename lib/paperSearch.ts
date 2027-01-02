@@ -142,7 +142,7 @@ export function readSearch(ix: Index, q: string): Read {
   const add = (word: string, hits: Hit[]) => {
     if (!hits.length) { if (word.length > 1 && !/^(mj|mn)$/.test(word)) unknown.push(say(word)); return; }
     const has = (k: Kind) => hits.some((h) => ix.words.get(h.word)![k].length);
-    const w = has("own") ? 6 : /^class\d/.test(word) ? 3.2 : /^\d{1,3}$/.test(word) ? 0.6 : /^(mj|mn)$/.test(word) ? 0.8 : /^(b|m)(a|sc|com|ed|tech|ca|ba|pharm|lib|phil)$|^(ug|pg|nep|phd|diploma|deled)$/.test(word) ? 2.4 : /^(sem|year|paper|mj|mn|cc|ge|dse|sec|aec|mdc|vac|idc|tre)\d*[a-d]?$/.test(word) ? 2 : has("subject") ? 3 : has("program") ? 2.5 : has("session") ? 1 : 0.6;
+    const w = has("own") ? 6 : /^class\d/.test(word) ? 3.2 : /^\d{1,3}$/.test(word) ? 0.6 : /^\d{4,}$|^[a-z]{2,5}\d{3,}$/.test(word) ? 4 : /^(mj|mn)$/.test(word) ? 0.8 : /^(b|m)(a|sc|com|ed|tech|ca|ba|pharm|lib|phil)$|^(ug|pg|nep|phd|diploma|deled)$/.test(word) ? 2.4 : /^(sem|year|paper|mj|mn|cc|ge|dse|sec|aec|mdc|vac|idc|tre)\d*[a-d]?$/.test(word) ? 2 : has("subject") ? 3 : has("program") ? 2.5 : has("session") ? 1 : 0.6;
     if (!terms.some((t) => t.say === say(word))) terms.push({ say: say(word), hits, w });
   };
   for (let i = 0; i < ws.length; i++) {
@@ -187,7 +187,11 @@ export function find(ix: Index, q: string): Found {
       if (c < top - 0.01 || c < 0.5) return; if (c > top) top = c;
       rows.push({ g, c, mask, score: score + 1.5 * Math.min(1, sub / ix.size[1][ix.at[i * 4 + 2]]) + 0.5 * Math.min(1, prog / ix.size[0][ix.at[i * 4 + 1]]) + 0.2 * Math.log10(1 + ix.papers[2][ix.at[i * 4 + 2]]) + 0.15 * Math.log10(1 + ix.papers[1][ix.at[i * 4 + 1]]) + 0.02 * Math.log10(1 + g.n) });
     });
-    const keep = rows.filter((x) => x.c > top - 0.01); return { top, keep, mask: keep.reduce((a, x) => a | x.mask, 0) };
+    let keep = rows.filter((x) => x.c > top - 0.01);
+    // none has every word, and as many papers have one half as the other ("cse 1022": 1,489 computer papers, one numbered
+    // 1022): only the best one's kind stays, and the words it lacks are named
+    const every = (1 << terms.length) - 1; if (keep.length && !keep.some((x) => (x.mask & every) === every)) { const best = keep.reduce((a, x) => (x.score > a.score ? x : a)).mask; keep = keep.filter((x) => x.mask === best); }
+    return { top, keep, mask: keep.reduce((a, x) => a | x.mask, 0) };
   };
   let terms = r.terms, got = run(terms);
   // a subject that isn't there under its own name: try what else it may be under

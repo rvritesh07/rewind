@@ -39,6 +39,10 @@ test("slips of spelling, by letters and by sound", () => {
   for (const [q, want] of [["phisics jac", "JAC / Class 12 / Physics"], ["chemsitry", "CBSE / Class 12 / Chemistry"], ["acountancy", "CBSE / Class 12 / Accountancy"], ["calss 10 jharkhand bord sainec", "JAC / Class 10 / Science"], ["sknu data mining", "SKMU / BCA / Data Mining"]]) assert.equal(top(q), want, q);
   assert.deepEqual(find(ix, "jac 10 sainec").fixed, [["sainec", "science"]]);
 });
+test("words students really typed wrong, and a code nobody has", () => {
+  assert.equal(top("jac borth 10 maths"), "JAC / Class 10 / Mathematics"); assert.deepEqual(find(ix, "jac 10 maths fenal exam").missed, []);
+  assert.deepEqual(find(ix, "physics history mj 12").hits.map(({ g }) => g.subject), ["History (MJ-12)"]); assert.deepEqual(find(ix, "physics history mj 12").missed, ["physics"]);
+});
 test("two words typed as one", () => { assert.deepEqual(got("class 10th jacmath"), ["JAC / Class 10 / Mathematics"]); assert.deepEqual(got("skmupolitical science sem 5 exam paper"), ["SKMU / B.A. / Political Science (CORE-11)"]); });
 test("class, semester and paper numbers don't mix", () => {
   assert.ok(got("12").every((x) => x.includes("Class 12"))); assert.deepEqual(got("skmu history mj 12"), ["SKMU / UG (FYUGP) / History (MJ-12)"]);

@@ -13,6 +13,7 @@ import PaperCard from "@/components/PaperCard";
 import { BigSearch } from "@/components/ClientBits";
 import { getCategories, getFacetsPacked, getNotes, searchPapers } from "@/lib/data";
 import { unpackFacets } from "@/lib/facetPack";
+import { KNOWN_EXAMS } from "@/lib/searchWords";
 import { requestFromSearch } from "@/lib/paperSearch";
 import { getLang } from "@/lib/lang";
 import { DICT } from "@/lib/i18n";
@@ -109,6 +110,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
   // the finder's last step led to exactly one paper: open it instead of a list of one (the redirect replaces this
   // address, so Back returns to where the search started)
   if (one(searchParams.open1) === "1" && items.length === 1 && !hasMore && page === 1) redirect(`/paper/${items[0].id}`);
+  const exam = f.q && !items.length ? missed.find((w) => KNOWN_EXAMS.has(w))?.toUpperCase() : undefined; // one we know of but have no papers for
   const nFound = found ?? items.length;const plus = found === undefined && hasMore ? "+" : "";
   const countText = f.q ? (items.length ? (hi ? `${nFound.toLocaleString("en-IN")}${plus} पेपर मिले` : `${nFound.toLocaleString("en-IN")}${plus} paper${nFound === 1 && !plus ? "" : "s"} found`) : "")
     : total ? (hi ? `${total.toLocaleString("en-IN")} पेपर` : `${total.toLocaleString("en-IN")} paper${total === 1 ? "" : "s"}`) : "";
@@ -211,7 +213,7 @@ export default async function PapersPage(props: { searchParams: Promise<SP> }) {
           </nav>}
         </>
       ) : <>
-        <div className="rw-empty"><Doodle d="seek" /><h2>{t.none}</h2><p>{f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
+        <div className="rw-empty"><Doodle d="seek" /><h2>{exam ? (hi ? `${exam} के पेपर अभी नहीं हैं` : `No ${exam} papers yet`) : t.none}</h2><p>{exam ? (hi ? "नीचे बताएँ कौन-सा चाहिए, हम ढूँढेंगे।" : "Tell us which one you need below, and we'll look for it.") : f.q ? (hi ? `“${f.q}” के लिए अभी कुछ नहीं मिला। वर्तनी जाँचें, या कम शब्दों में खोजें।` : `Nothing for “${f.q}” yet. Check the spelling, or try fewer words.`) : (hi ? "दूसरा साल या विषय चुनें, या नीचे पेपर रिक्वेस्ट करें।" : "Try another year or subject, or request the paper below.")}</p>
           {/* others are waiting for this one too: asking again adds to their count instead of starting a new request */}
           {f.q ? await (async () => { const n = await wantedFor(f.q!); return n > 0
             ? <p className="rw-asked">{hi ? `${n} और स्टूडेंट्स ने भी यही माँगा है।` : `${n} other student${n === 1 ? " has" : "s have"} asked for this too.`}</p>

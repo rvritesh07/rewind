@@ -4,7 +4,8 @@
 // secrets along.
 // @ts-ignore: made by `opennextjs-cloudflare build`
 import site from "../../.open-next/worker.js";
-import { pageKey } from "../../lib/pageCache";
+import { pageKey, pageTtl } from "../../lib/pageCache";
+import { strayHit } from "../../lib/strayHits";
 
 type Front = { serve(req: Request, vars: Record<string, string>): Promise<Response> };
 type Env = Record<string, unknown> & { HEAVY_APP: Front; HEAVY_VIA?: string; CF_VERSION?: { id: string } };
@@ -17,7 +18,7 @@ const strings = (env: Env) => Object.fromEntries(Object.entries(env).filter((e):
 
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext) {
-    const path = new URL(req.url).pathname;
+    const path = new URL(req.url).pathname, stray = strayHit(req); if (stray) return stray;
     if (env.HEAVY_VIA === "container" && HEAVY.test(path)) {
       const r = await env.HEAVY_APP.serve(req, strings(env));
       const out = new Response(r.body, r); out.headers.set("x-served-by", "heavy"); return out;
@@ -26,8 +27,11 @@ export default {
     if (key) { const hit = await edge.match(key).catch(() => undefined); if (hit) return hit; }
     const res: Response = await site.fetch(req, env, ctx);
     if (key && res.status === 200 && (res.headers.get("content-type") || "").includes("text/html") && !res.headers.has("set-cookie")) {
-      const keep = new Response(res.clone().body, res); keep.headers.set("cache-control", "public, s-maxage=120");
-      ctx.waitUntil(edge.put(key, keep).catch(() => {}));
+      const copy = res.clone();
+      ctx.waitUntil((async () => {
+        const html = await copy.text(), keep = new Response(html, { status: 200, headers: copy.headers });
+        keep.headers.set("cache-control", `public, s-maxage=${pageTtl(path, html)}`); await edge.put(key, keep);
+      })().catch(() => {}));
     }
     const m = THUMB.exec(path);
     if (m && res.status === 404 && env.HEAVY_VIA === "container" && typeof env.DATA_SYNC_KEY === "string") {

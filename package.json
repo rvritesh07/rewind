@@ -71,6 +71,7 @@
       "onnxruntime-node": "file:./tools/stubs/onnxruntime-node",
       "sharp": "$sharp"
     },
+    "parse5": "^8.1.1",
     "postcss": "^8.5.34",
     "terser": "^5.51.3",
     "unzipper": "^0.12.5"

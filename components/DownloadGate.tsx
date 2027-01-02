@@ -1,5 +1,5 @@
 "use client";
-// What a tap on a "Download" link meets: first an account (reading stays open to everyone), then today's free downloads
+// What a tap on a "Download" button (data-dl, not a link: robots followed 16,000 a day) meets: first an account (reading stays open to everyone), then today's free downloads
 // of that account — a tap asks /api/pass: a free one left (or the paper already theirs) → the download starts; none left →
 // this sheet. A link opened on its own is sent here with ?gate=dl, which is the same as a tap. Retyped papers ask from DownloadPdf.
 import { useEffect, useRef, useState } from "react";
@@ -47,8 +47,8 @@ export default function DownloadGate({ paper, file, lang }: { paper: string; fil
     const show = () => { setWhy("limit"); setOpen(true); }; addEventListener("rw:dl-gate", show);
     const ask = () => { setWhy("signin"); setOpen(true); track("signin"); }; addEventListener("rw:dl-signin", ask);
     const tap = (e: MouseEvent) => {
-      const a = (e.target as Element).closest?.<HTMLAnchorElement>(`a[href="/api/download/${paper}"]`);
-      if (!a || e.metaKey || e.ctrlKey || e.button) return; e.preventDefault();
+      const a = (e.target as Element).closest?.(`[data-dl="${paper}"]`);
+      if (!a) return;
       void start();
     };
     document.addEventListener("click", tap);

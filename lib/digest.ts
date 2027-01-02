@@ -2,7 +2,7 @@ import "server-only";
 import { d1All, d1One, d1Run } from "@/lib/d1";
 import { OPT, mailOn, mailUser, once, sendEmail } from "@/lib/mail";
 import { BANS } from "@/lib/bans";
-import { heroMonth, weekly } from "@/lib/emailTemplates";
+import { finishSignup, heroMonth, weekly } from "@/lib/emailTemplates";
 import { EMAIL_DAYS, EMPTY, dated, markSent, pick, runDay, type MailState } from "@/lib/mailFeed";
 import { plusFailures, plusRefunds, plusReminders } from "@/lib/plus";
 import { lastMonth } from "@/lib/people";
@@ -59,16 +59,25 @@ export async function runDigest() {
   const ist = new Date(Date.now() + 5.5 * 3600_000), day = EMAIL_DAYS.includes(ist.getUTCDay()); // the timer runs in UTC; students read it in IST
   const err = (e: unknown) => ({ error: (e as Error).message });
   const push = await dailyPush().catch(err);
-  const plus = await plusReminders().catch(err), failed = await plusFailures().catch(err), refunds = await plusRefunds().catch(err), heroes = ist.getUTCDate() === 2 ? await monthHeroes().catch(err) : undefined;
+  const plus = await plusReminders().catch(err), failed = await plusFailures().catch(err), refunds = await plusRefunds().catch(err), unconfirmed = await remindUnconfirmed().catch(err), heroes = ist.getUTCDate() === 2 ? await monthHeroes().catch(err) : undefined;
   const s = await mailState().catch(() => EMPTY), going = s.run && runDay(s, s.run.id, today()) === s.run.day && !s.gone.includes(s.run.id) ? s.run.id : null;
   const email = day || going ? await weeklyEmail(day ? {} : { id: going! }).catch(err) : { skipped: "not an email day" };
   const wrote = await writeAhead(mailState, saveMails, tellOwner).catch(err);
-  return { push, plus, failed, refunds, heroes, email, wrote };
+  return { push, plus, failed, refunds, unconfirmed, heroes, email, wrote };
 }
 /** The morning call (8.30am in India): the email with today's date on it, if there is one. */
 export async function runOccasion() {
   const day = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10), w = dated(await mailState(), day)[0];
   return { push: { students: 0 }, email: w?.on === day ? await weeklyEmail({ id: w.id }) : { skipped: "nothing dated today" } };
+}
+/** Yesterday's sign-ups whose email was never confirmed: one reminder each, ever. Two days back, so a day the timer
+ *  missed is made up for; older ones are left alone. */
+export async function remindUnconfirmed(now = Date.now()) {
+  if (!mailOn()) return 0; await d1Run(OPT);
+  const at = (h: number) => new Date(now - h * 3600_000).toISOString(); let n = 0;
+  const rows = await d1All<{ id: string }>("SELECT id FROM users WHERE email_confirmed_at IS NULL AND created_at >= ? AND created_at < ? AND lower(email) NOT IN (SELECT email FROM mail_optout) LIMIT 100", [at(48), at(12)]);
+  for (const r of rows) if (await once("finish-signup", r.id)) { await mailUser(r.id, (name) => finishSignup({ name })); n++; }
+  return n;
 }
 /** On the 2nd: a thank you to everyone whose papers went live last month, once each. */
 async function monthHeroes() {

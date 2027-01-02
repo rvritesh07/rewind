@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { checkPassword, claimsOf, pwMark, verify, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, useLink, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
+import { checkPassword, claimsOf, pwMark, verify, createUser, dropCodes, emailCode, findByEmail, findById, hashPassword, sign, signedIn, tooMany, useCode, verifyGoogle, type CodeKind, type User } from "@/lib/auth";
 import { mailOn, mailUser, sendCode } from "@/lib/mail";
 import { passwordChanged, welcome } from "@/lib/emailTemplates";
 import { d1Run } from "@/lib/d1";
@@ -102,13 +102,6 @@ export async function POST(req: Request, props: { params: Promise<{ action: stri
         if (r === "expired") return fail("Code expired", 410);
         if (r === "wrong") return fail("Invalid code");
         return NextResponse.json({ session: await session(await confirmed(u0, kind === "signup")), type: kind }, { headers: { "cache-control": "no-store" } });
-      }
-      // shortcut: links mailed before codes replaced them still work for their hour; remove this case after 9 December 2026
-      case "link": { // the student opened an email link
-        if (await tooMany([`lk:ip:${ipOf(req)}`], 60)) return fail(SLOW, 429);
-        const row = await useLink(String(b.token || "")); if (!row) return fail("This link has expired or was already used. Ask for a new one.", 410);
-        const u = await findById(row.user_id); if (!u) return fail("Account not found", 404);
-        return NextResponse.json({ session: await session(await confirmed(u, row.kind === "signup")), type: row.kind });
       }
       case "google": {
         if (await tooMany([`go:ip:${ipOf(req)}`], 120)) return fail(SLOW, 429);

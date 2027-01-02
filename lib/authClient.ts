@@ -1,7 +1,7 @@
 // The browser half of Rewind's own sign-in (server: app/api/auth). It answers the same calls the old sign-in client
 // did — getSession, onAuthStateChange, signInWithPassword, signUp, signInWithOtp, resetPasswordForEmail, resend,
 // updateUser, signInWithIdToken, signOut, plus verifyOtp for the 6-digit email codes — so the sign-in screens and the rest of the site work unchanged.
-// It also: signs in from an email link (?rw_auth=…), and turns a session from the old service into a Rewind one once.
+// It also turns a session from the old service into a Rewind one once.
 
 type Meta = { full_name?: string; avatar_url?: string };
 export type AuthUser = { id: string; email: string; email_confirmed_at: string | null; created_at?: string; user_metadata: Meta; identities?: { provider: string }[] };
@@ -14,7 +14,7 @@ const KEY = "rw-session";
 const OLD = "sb-eupclkbqfiwuqregmhfa-auth-token"; // the old service's saved session
 let current: AuthSession | null | undefined; // undefined = not read yet
 const subs = new Set<Cb>();
-let ready: Promise<void> | null = null; let firstEvent: Event = "INITIAL_SESSION";
+let ready: Promise<void> | null = null;
 
 const read = (): AuthSession | null => {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null") as AuthSession | null; return s && s.expires_at > Date.now() / 1000 + 60 ? s : null; } catch { return null; }
@@ -60,17 +60,12 @@ async function call(action: string, body: object, token?: string): Promise<{ ses
 }
 const lang = () => (typeof document !== "undefined" && document.documentElement.lang === "hi" ? "hi" : "en");
 
-/** First use on a page: saved session, an email link in the address, or a session from the old service. */
+/** First use on a page: saved session, or a session from the old service. */
 function start() {
   if (ready) return ready;
   ready = (async () => {
     current = read();
-    const u = new URL(window.location.href); const t = u.searchParams.get("rw_auth");
-    if (t) {
-      u.searchParams.delete("rw_auth"); u.searchParams.delete("rw_type"); history.replaceState(history.state, "", u.pathname + u.search + u.hash);
-      const r = await call("link", { token: t });
-      if (r.session) { firstEvent = r.type === "recovery" ? "PASSWORD_RECOVERY" : "SIGNED_IN"; current = r.session; try { localStorage.setItem(KEY, JSON.stringify(r.session)); } catch { /* private mode */ } }
-    } else if (!current) {
+    if (!current) {
       try {
         const old = JSON.parse(localStorage.getItem(OLD) || "null") as { access_token?: string; refresh_token?: string } | null;
         if (old?.access_token || old?.refresh_token) { const r = await call("exchange", { access_token: old.access_token, refresh_token: old.refresh_token }); localStorage.removeItem(OLD); if (r.session) { current = r.session; localStorage.setItem(KEY, JSON.stringify(r.session)); } }
@@ -94,7 +89,7 @@ export const auth = {
   async getUser() { await start(); return { data: { user: current?.user ?? null }, error: current ? null : { message: "Not signed in" } }; },
   onAuthStateChange(cb: Cb) {
     subs.add(cb);
-    void start().then(() => { if (subs.has(cb)) cb(firstEvent, current ?? null); });
+    void start().then(() => { if (subs.has(cb)) cb("INITIAL_SESSION", current ?? null); });
     return { data: { subscription: { unsubscribe: () => { subs.delete(cb); } } } };
   },
   async signInWithPassword(o: { email: string; password: string; options?: { captchaToken?: string } }) {

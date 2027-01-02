@@ -64,15 +64,7 @@ export async function createUser(u: { email: string; password?: string; full_nam
 }
 export const signedIn = (id: string) => d1Run("UPDATE users SET last_sign_in_at = ? WHERE id = ?", [new Date().toISOString(), id]).catch(() => {});
 
-// ---- one-time email links (before codes): only a hash was stored, good for 1 hour and one use
 const hashHex = async (t: string) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t))).toString("hex");
-export async function useLink(t: string) {
-  const h = await hashHex(t);
-  const r = await d1All<{ user_id: string; kind: string; expires_at: string }>("DELETE FROM auth_links WHERE hash = ? RETURNING user_id, kind, expires_at", [h]);
-  const row = r[0]; if (!row || row.expires_at < new Date().toISOString()) return null;
-  return row;
-}
-
 // ---- one-time email codes (confirm, sign in, password reset): 6 digits, good for 10 minutes and one use. They live
 // beside the links; only a keyed hash of the code is kept, and asking for a new code cancels the last one (and any
 // link) of that kind. Wrong guesses are capped per account in the auth route.

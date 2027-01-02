@@ -1,6 +1,6 @@
 import "server-only";
 import { rateHit } from "./limits";
-import { HUMAN_COOKIE, ipOf } from "./human";
+import { HUMAN_COOKIE, checkPass, ipOf, turnstileOn } from "./human";
 
 // Limits for opening/downloading paper files. A student revising opens a few papers an hour; a bulk downloader needs hundreds.
 // Per browser (the Turnstile pass) is strict; per IP is looser because a whole college Wi-Fi or mobile network can share one IP.
@@ -22,6 +22,15 @@ export async function downloadLimit(req: Request): Promise<Response | null> {
     }
   } catch { /* fail open: a slow counter must not stop real students */ }
   return null;
+}
+
+/** Reading a paper without the "are you a person" pass: the first 10 an hour from one network open at once (the check is a
+ *  1.7 MB download, and made new students wait for it before their first paper), then it is asked for. */
+export async function needsCheck(req: Request): Promise<boolean> {
+  if (!turnstileOn()) return false;
+  const pass = (req.headers.get("cookie") || "").match(new RegExp(`(?:^|;\\s*)${HUMAN_COOKIE}=([^;]+)`))?.[1];
+  if (await checkPass(pass, req.headers.get("user-agent") || "")) return false;
+  return !(await rateHit([`nopass:${ipOf(req)}`], 3600, 10).catch(() => false));
 }
 
 function tooMany(win: number) {

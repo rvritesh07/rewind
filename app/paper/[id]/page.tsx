@@ -87,7 +87,7 @@ export default async function PaperPage(
   const ys = [p.year, ...related.map((r) => r.year)], span = Math.min(...ys) === Math.max(...ys) ? String(p.year) : `${Math.min(...ys)}–${Math.max(...ys)}`;
   const report = `mailto:${SITE.support}?subject=${encodeURIComponent(`Problem with a paper: ${paperTitle(p)} (${p.variant})`)}&body=${encodeURIComponent(`Paper: ${SITE.url}/paper/${p.id}\n\nWhat's wrong (wrong year or subject, missing or blurry pages, wrong file…):\n`)}`;
   const dlBtn = (cls: string) => url
-    ? <a className={`btn dl ${cls}`} href={`/api/download/${p.id}`} rel="nofollow"><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></a>
+    ? <button type="button" className={`btn dl ${cls}`} data-dl={p.id}><IDl /><span>{t.download}{p.file_size && cls !== "sm" ? ` · ${fmtSize(p.file_size)}` : ""}</span></button>
     : <DownloadPdf id={p.id} name={slug(`${paperTitle(p)} ${p.variant}`)} label={<><IDl /><span>{t.download}</span></>} auto={cls !== "sm" && (searchParams.dl === "1" || searchParams.print === "1")} />;
   // who the file comes from, said plainly
   const source = p.has_content && content?.show !== "original" ? null : p.origin === "third_party" ? (hi ? "दूसरी वेबसाइट की कॉपी (स्कैन)" : "Copy from another website (scan)") : p.origin === "upload" ? (hi ? "एक स्टूडेंट ने शेयर किया" : "Shared by a student") : (hi ? "आधिकारिक (बोर्ड / यूनिवर्सिटी की वेबसाइट से)" : "Official (from the board / university website)");
@@ -151,7 +151,7 @@ export default async function PaperPage(
           </dl>
           {years.length > 0 && <><h3 className="rw-side-h">{t.other}</h3><div className="rw-chips sm">{years.map((r) => <Link key={r.id} className="rw-chip" href={`/paper/${r.id}`} prefetch={false}>{r.label}</Link>)}</div></>}
           <div className="rw-slinks">
-            <Link href={`/removal?paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
+            <Link href={`/removal#paper=${p.id}`}>{hi ? "यह पेपर आपका है? हटाने का अनुरोध करें" : "Own this paper? Request removal"}</Link>
             <a href={report}>{hi ? "इस पेपर में कोई गड़बड़ी? बताएँ" : "Something wrong with this paper? Tell us"}</a>
           </div>
           {donateOn() && <Link className="sp-nudge" href="/support">{hi ? <>Rewind हमेशा फ़्री है। <b>इसे चलाने में मदद करें</b></> : <>Rewind is free for everyone. <b>Help keep it running</b></>}</Link>}

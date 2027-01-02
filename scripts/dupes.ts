@@ -22,7 +22,7 @@ async function main() {
   // every published paper, a page at a time by rowid
   const papers: P[] = []; let after = 0;
   for (;;) {
-    const page = await d1All<P>(`SELECT p.rowid AS rid, p.id, g.body_id, s.program_id, p.year, p.variant, p.language, p.file_path, p.file_size, p.created_at, p.origin,
+    const page = await d1All<P>(`SELECT p.rowid AS rid, p.id, g.body_id, p.subject_id, s.program_id, p.year, p.variant, p.language, p.file_path, p.file_size, p.created_at, p.origin,
         p.content IS NOT NULL AS has_content, json_extract(p.content, '$.marks') AS marks, b.name || ' · ' || g.name || ' · ' || s.name || ' · ' || p.year || ' · ' || p.variant AS title
       FROM papers p JOIN subjects s ON s.id = p.subject_id JOIN programs g ON g.id = s.program_id JOIN bodies b ON b.id = g.body_id
       WHERE p.published AND p.rowid > ? ORDER BY p.rowid LIMIT 1000`, [after]);

@@ -3,6 +3,7 @@ import { AI_BOTS, TOOLS, HUMAN_COOKIE, checkPass, turnstileOn } from "@/lib/huma
 
 // 1. AI crawlers / scrapers: blocked everywhere (robots.txt stays readable so they can see they're not welcome).
 // 2. Paper files, downloads, uploads and requests: only for real browsers that passed Cloudflare Turnstile.
+//    A paper opened to read is let through to app/api/file, which allows a few an hour before it asks (lib/rateLimit).
 const GATED = /^\/api\/(file|download|upload|request|storage\/presign)(\/|$)/;
 const NOAI = "noai, noimageai, noarchive";
 
@@ -32,7 +33,7 @@ export async function middleware(req: NextRequest) {
 
   if (GATED.test(pathname)) {
     if (!ua || TOOLS.test(ua)) return new NextResponse("Please open Rewind in a browser.", { status: 403 });
-    if (turnstileOn() && !(await checkPass(req.cookies.get(HUMAN_COOKIE)?.value, ua))) {
+    if (pathname !== "/api/file" && turnstileOn() && !(await checkPass(req.cookies.get(HUMAN_COOKIE)?.value, ua))) {
       if (req.method === "GET") {
         const u = req.nextUrl.clone(); u.pathname = "/verify"; u.search = `?next=${encodeURIComponent(pathname + req.nextUrl.search)}`;
         return NextResponse.redirect(u, 302);

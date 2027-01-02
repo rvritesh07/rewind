@@ -32,17 +32,13 @@ CREATE INDEX IF NOT EXISTS programs_body ON programs(body_id);
 CREATE INDEX IF NOT EXISTS subjects_program ON subjects(program_id);
 CREATE INDEX IF NOT EXISTS papers_subject ON papers(subject_id, year);
 CREATE INDEX IF NOT EXISTS papers_created ON papers(created_at);
--- opening a paper's PDF looks the paper up by its file (/api/file): without this every view read the whole papers table
-CREATE INDEX IF NOT EXISTS papers_file ON papers(file_path);
+-- opening a paper's PDF (/api/file) looks it up by file_path: papers_file_path_key (UNIQUE, made with the table) covers that
 -- a student's own uploads (My uploads, the hourly limit, "where you last uploaded"); papers_uploads covers published ones only
 CREATE INDEX IF NOT EXISTS papers_uploader ON papers(uploaded_by, created_at);
 CREATE INDEX IF NOT EXISTS crawl_items_uploader ON crawl_items(uploaded_by, created_at);
-CREATE INDEX IF NOT EXISTS crawl_items_status ON crawl_items(status, created_at);
-CREATE INDEX IF NOT EXISTS crawl_items_source ON crawl_items(source_id, status);
 -- the crawler takes a source's next links in id order ("after the last one I took", lib/crawler/run.ts): with id in the
 -- index the database seeks straight to that point instead of reading the source's whole queue to sort it
 CREATE INDEX IF NOT EXISTS crawl_items_pick ON crawl_items(source_id, status, id);
-CREATE INDEX IF NOT EXISTS crawl_items_url ON crawl_items(url);
 CREATE INDEX IF NOT EXISTS requests_status ON paper_requests(status, created_at);
 CREATE INDEX IF NOT EXISTS requests_user ON paper_requests(user_id, created_at);
 CREATE INDEX IF NOT EXISTS search_log_time ON search_log(created_at);
@@ -103,3 +99,12 @@ CREATE TABLE IF NOT EXISTS post_claps (slug TEXT NOT NULL, who TEXT NOT NULL, n 
 -- Comments under the articles (lib/comments). status: on, held (being checked), gone (removed, text wiped)
 CREATE TABLE IF NOT EXISTS post_comments (id TEXT PRIMARY KEY, slug TEXT NOT NULL, user_id TEXT NOT NULL, parent TEXT, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'held', at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')));
 CREATE INDEX IF NOT EXISTS post_comments_slug ON post_comments (slug, status, at);
+
+-- what's popular (the home page): only the few hundred downloaded papers, not all 30,000
+CREATE INDEX IF NOT EXISTS papers_popular ON papers (subject_id, downloads) WHERE published AND downloads > 0;
+-- exact or near copies of papers_file_path_key, crawl_items_status_at, crawl_items_pick and crawl_items_url_entry_key:
+-- every save of a paper or a find was written once more for each
+DROP INDEX IF EXISTS papers_file;
+DROP INDEX IF EXISTS crawl_items_status;
+DROP INDEX IF EXISTS crawl_items_source;
+DROP INDEX IF EXISTS crawl_items_url;
